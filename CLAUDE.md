@@ -41,7 +41,7 @@ Não existe suíte JUnit. O que existe (teste de API contra o jar de verdade e t
 
 ```
 .railway/railway.ts   os serviços do Railway (web, Grimório = a api, Postgres), o volume e as variáveis
-api/                  serviço "Grimório": pom.xml, Dockerfile, src/
+api/                  serviço "API": pom.xml, Dockerfile, src/
 web/                  serviço "web": Caddyfile (proxy, cabeçalhos, redirects, 404), Dockerfile, site/
 docker-compose.yaml   o web (e um Postgres opcional) para rodar a composição na máquina
 
@@ -720,14 +720,15 @@ armadilhas do `ddl-auto` acima foram confirmadas assim.
 Três serviços no Railway, declarados em `.railway/railway.ts` e aplicados pela CLI
 (`railway config plan`, depois `apply`; o README tem o passo a passo e o contorno do Windows):
 
-- **`web`** (`web/`): Caddy com `web/site`. Dono do domínio `rpggrimorio.com.br` (Registro.br, DNS no
+- **`WEB`** (`web/`): Caddy com `web/site`. Dono do domínio `rpggrimorio.com.br` (Registro.br, DNS no
   Cloudflare com a nuvem cinza, "DNS only") e do antigo `grimorio-rpg.up.railway.app`, que continua ligado e o Caddy
   manda para o novo com 301 (menos `/api`, `/midia` e `/saude`). Os dois ficam no painel do Railway, não na IaC; trocar
   de domínio é mudar `DOMINIO` em `railway.ts` (vira `URL_PUBLICA`) e o host antigo no `Caddyfile`. Repassa `/api/*` e `/midia/*` para
   `API_URL` com `flush_interval -1` (SSE e download do pacote em fluxo) e espera até 30 s se a api
   estiver acordando ou trocando de deploy. Healthcheck `/saude`, que não depende da api.
-- **`Grimório`** (`api/`): a api. O nome é o do serviço que já existia, de propósito: renomear pela
-  IaC apaga e recria o serviço, e o volume junto. Volume `campanha-volume` em `/data`, sem domínio
+- **`API`** (`api/`): a api. **A IaC acha serviço e volume pelo nome**: renomeie no painel primeiro e só depois em
+  `railway.ts`; renomear só no arquivo faz o `plan` apagar e recriar o serviço, e o volume junto (aconteceu em
+  01/12/2026, com `Grimório`→`API` e `web`→`WEB` trocados só no painel). Volume `api-volume` em `/data`, sem domínio
   público, `URL_PUBLICA` apontando para o domínio do web. Healthcheck `/api/ping`.
 - **`Postgres`**: template do Railway.
 
@@ -753,6 +754,6 @@ assume dezenas de gigas de heap e nunca devolve memória.
   CI roda o teste de API também contra um S3 de teste (`adobe/s3mock`).
 
 Upload pelo app morre em arquivo que leve mais de 5 minutos subindo, limite do proxy
-do Railway. Para livro grande: `railway volume -s "Grimório" files upload "livro.pdf"
+do Railway. Para livro grande: `railway volume -s "API" files upload "livro.pdf"
 /midia/c1/pdf/LB.pdf` e depois **Reescanear o volume** em Biblioteca › Livros › Avançado: o
 reescanear cataloga e copia para o bucket, e o **Liberar o volume** tira a cópia do disco depois.

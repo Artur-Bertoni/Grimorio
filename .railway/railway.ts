@@ -25,8 +25,9 @@ export default defineRailway(() => {
   Object.assign(banco, { deploy: { ...banco.deploy, sleepApplication: true } });
 
   // Livros, trilhas, imagens e modelos de campanha. Volume so se prende a um servico: por isso a
-  // midia mora na api, e o web so repassa /midia para ela.
-  const midia = volume("campanha-volume", {
+  // midia mora na api, e o web so repassa /midia para ela. O nome e o do painel: a IaC acha cada recurso
+  // pelo nome, e um nome diferente daqui vira "apagar o que existe e criar outro" no plan.
+  const midia = volume("api-volume", {
     region: REGIAO,
     sizeMB: 5000,
     allowOnlineResize: true,
@@ -37,10 +38,10 @@ export default defineRailway(() => {
   // A regiao nao muda depois de criado (iad = leste dos EUA, perto do us-east4 do resto).
   const arquivos = bucket("midia", { region: "iad" });
 
-  // A api (Spring Boot, pasta api/). O nome "Grimório" e o do servico que ja existia: renomear pela
-  // IaC apagaria e recriaria o servico, e o volume junto. Sem dominio publico: so o web fala com ela,
+  // A api (Spring Boot, pasta api/). Os nomes API e WEB sao os do painel. Renomear um servico se faz
+  // no painel primeiro e aqui depois: renomear so aqui apagaria e recriaria o servico, e o volume junto. Sem dominio publico: so o web fala com ela,
   // pela rede privada (grimorio.railway.internal).
-  const api = service("Grimório", {
+  const api = service("API", {
     source: codigo("api"),
     build: dockerfile("api"),
     deploy: {
@@ -69,7 +70,7 @@ export default defineRailway(() => {
   });
 
   // O front (pasta web/): Caddy com os arquivos, sem build. Repassa /api e /midia para a api.
-  const web = service("web", {
+  const web = service("WEB", {
     source: codigo("web"),
     build: dockerfile("web"),
     deploy: {
@@ -83,7 +84,7 @@ export default defineRailway(() => {
     env: {
       PORT: "8080",
       // referencia ao endereco privado da api: acompanha se ele mudar, e o canvas mostra a ligacao
-      API_URL: "${{Grimório.RAILWAY_PRIVATE_DOMAIN}}:8080",
+      API_URL: "${{API.RAILWAY_PRIVATE_DOMAIN}}:8080",
       URL_PUBLICA: `https://${DOMINIO}`,
     },
   });

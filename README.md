@@ -52,8 +52,8 @@ São três serviços no Railway, um projeto `Grimório`, só com o ambiente `pro
 
 | Serviço | Pasta | O que é | Domínio público |
 |---|---|---|---|
-| `web` | [`web/`](web/) | O front (HTML, JS e CSS sem build) servido por Caddy, que repassa `/api` e `/midia` para a api | `rpggrimorio.com.br` (o antigo `grimorio-rpg.up.railway.app` redireciona) |
-| `Grimório` | [`api/`](api/) | A api Spring Boot. Volume em `/data` só para índice de busca, miniaturas e cache | não (só rede privada) |
+| `WEB` | [`web/`](web/) | O front (HTML, JS e CSS sem build) servido por Caddy, que repassa `/api` e `/midia` para a api | `rpggrimorio.com.br` (o antigo `grimorio-rpg.up.railway.app` redireciona) |
+| `API` | [`api/`](api/) | A api Spring Boot. Volume em `/data` só para índice de busca, miniaturas e cache | não (só rede privada) |
 | `Postgres` | — | Banco, template oficial do Railway | não |
 | `midia` (bucket) | — | Os arquivos originais: PDFs, trilha, imagens e modelos de campanha (S3 do Railway) | não |
 
@@ -65,8 +65,8 @@ navegador ──https──▶ web (Caddy) ──┬── /api, /midia ──�
 ```
 
 Para o navegador tudo continua numa origem só, então cookie de sessão, CSRF e CSP funcionam como
-antes. O serviço da api manteve o nome `Grimório` porque é o que já existia: renomear pela IaC
-apagaria e recriaria o serviço, e o volume junto.
+antes. A IaC acha cada serviço e volume pelo nome: para renomear, troque no painel primeiro e depois em
+`railway.ts`. Renomear só no arquivo faz o `plan` apagar e recriar o serviço, e o volume junto.
 
 **Todo push na `main` é deploy em produção.** Cada serviço só redeploya quando a pasta dele muda:
 mexer na tela não reinicia a api (nem derruba o SSE de quem está jogando), e mexer na api não
@@ -98,7 +98,7 @@ destrói algo (volume, serviço, variável) e o `apply` pede confirmação.
 > ```
 
 Fica fora do arquivo, no painel: o **domínio** `*.up.railway.app` (a IaC do Railway não registra
-domínio; ele fica no serviço `web`, porta 8080) e os valores de `DATABASE_URL`, `DB_HOST` e `DB_PORT`,
+domínio; ele fica no serviço `WEB`, porta 8080) e os valores de `DATABASE_URL`, `DB_HOST` e `DB_PORT`,
 que já existiam e o arquivo preserva.
 
 ### Subindo do zero
@@ -107,7 +107,7 @@ que já existiam e o arquivo preserva.
 2. **New → Database → Add PostgreSQL**, mantendo o nome `Postgres`.
 3. `railway link` e `railway config apply`: o volume, a api e o web aparecem e fazem o primeiro deploy.
    Na api, `DATABASE_URL` vale `${{Postgres.DATABASE_URL}}`.
-4. No serviço `web`: **Settings → Networking → Generate Domain**, porta **8080**. Se o domínio for
+4. No serviço `WEB`: **Settings → Networking → Generate Domain**, porta **8080**. Se o domínio for
    outro, troque `DOMINIO` em `railway.ts` e aplique de novo.
 
 Não há login de bootstrap: abra o site, clique em **Criar uma conta**, e a primeira conta criada
@@ -163,14 +163,14 @@ de 180 MB). Alternativa: enviar ao volume pelo CLI e usar **Reescanear o volume*
 Biblioteca › Livros › Avançado.
 
 ```bash
-railway volume --service "Grimório" files upload "Livro.pdf" /c1/pdf/LB.pdf
+railway volume --service "API" files upload "Livro.pdf" /c1/pdf/LB.pdf
 ```
 
 `c1` é o número da campanha e o nome do arquivo precisa ser a abreviação do livro.
 
 ## Variáveis
 
-Da api (`Grimório`):
+Da api (`API`):
 
 | variável | padrão | para quê |
 |---|---|---|
@@ -242,7 +242,7 @@ Não há suíte JUnit. Existem dois testes de ponta a ponta, ambos rodados no CI
 
 ```
 .railway/railway.ts                       serviços, volume e variáveis do Railway
-api/                                      serviço "Grimório": pom.xml, Dockerfile
+api/                                      serviço "API": pom.xml, Dockerfile
 api/src/main/java/br/com/grimorio/        config · model · repo · service · web
 web/                                      serviço "web": Caddyfile, Dockerfile
 web/site/                                 index.html, pages/, components/ (templates), css/, js/, vendor/

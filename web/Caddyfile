@@ -31,9 +31,11 @@
 	# URL_PUBLICA com 301, para o buscador nao ver dois sites iguais e o link de convite antigo
 	# continuar valendo (o {uri} leva o ?convite=). /api e /midia ficam de fora: um fetch POST que
 	# segue 301 vira GET, e a aba aberta antes do deploy quebraria. /saude e o healthcheck.
+	# Enquanto URL_PUBLICA ainda for o proprio endereco antigo, nao redireciona: seria um loop.
 	@enderecoAntigo {
 		host grimorio-rpg.up.railway.app
 		not path /saude /api/* /midia/*
+		not expression `"{$URL_PUBLICA}".endsWith("//grimorio-rpg.up.railway.app")`
 	}
 	redir @enderecoAntigo {$URL_PUBLICA}{uri} 301
 
