@@ -229,13 +229,6 @@ public class CampanhaService {
                 .ifPresent(convites::delete);
     }
 
-    /** O convite existe e ainda vale? O cadastro confere isto antes de criar a conta. */
-    @Transactional(readOnly = true)
-    public boolean conviteValido(String token) {
-        if (token == null || token.isBlank()) return false;
-        return convites.findByToken(token.trim()).filter(Convite::valido).isPresent();
-    }
-
     /** Devolve a campanha em que a pessoa entrou. */
     @Transactional
     public Campanha aceitarConvite(String token, Long usuarioId) {

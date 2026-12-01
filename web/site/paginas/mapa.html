@@ -17,11 +17,6 @@
   </div>
 </template>
 
-<!-- aviso de obra: o que quem nao e administrador ve no lugar do mapa enquanto a administracao nao liberar o mapa (MAPA_LIBERADO, js/mapa-dados.js) -->
-<template id="t-mapa-wip">
-  <div class="mpwip"><p class="mpwipsel">WIP</p><h1>{{ Vm('mapa') }} em construção</h1><p class="lead">Esta parte ainda está sendo feita e ainda não está liberada.</p></div>
-</template>
-
 <!-- abre: {mapas, camadas, sel, des, desenhos, tokens} (quais secoes estao abertas), camadas: [{id, nome, n, oculta, trancada}], cores: [[valor, rótulo]], estilo: {cor, esp, preench, vis}, nSel, tudoTrancado, tudoVisivel, temArea (ha um molde de area na tela), desenhos: [{id, nome, sel, trancado, oculto}] -->
 <!-- gm, polling (sem tempo real, so pergunta de tempos em tempos), mapas: [{id, nome, ativo, aberto}], tokens: [{id, nome, img, oculto, meu, sel, resta}] -->
 <template id="t-mapa-painel">

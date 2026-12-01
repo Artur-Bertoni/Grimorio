@@ -343,7 +343,6 @@ public class ArmazenamentoMidia {
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("cofre", cofre.descricao());
         r.put("remoto", cofre.remoto());
-        r.put("links", true);
         try {
             FileStore fs = Files.getFileStore(raizGeral());
             r.put("livre", fs.getUsableSpace());

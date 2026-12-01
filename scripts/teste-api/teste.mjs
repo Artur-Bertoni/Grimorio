@@ -191,8 +191,7 @@ console.log("\n=== campanha, convite, guia e mesa ===");
   tokenConvite = r.d?.token;
   ok(r.s === 200 && tokenConvite, "cria convite de jogador", r.d);
 
-  r = await jogador.post("/api/registrar", { login: "jogador", nome: "Jogador", senha: SENHA });
-  ok(r.s === 403, "cadastro fechado sem convite", r.d);
+  await jogador.ping();
   r = await jogador.post("/api/registrar", { login: "jogador", nome: "Jogador", senha: SENHA, convite: tokenConvite });
   ok(r.s === 200 && r.d?.campanha === cid, "cadastro com convite entra na campanha", r.d);
   r = await jogador.entrar("jogador", SENHA);
@@ -1254,12 +1253,40 @@ console.log("\n=== administracao e suporte ===");
   await mestre.put(`/api/admin/usuarios/${uid}`, { admin: false });
   r = await t.get("/api/admin/usuarios");
   ok(r.s === 403, "rebaixar vale na hora");
+  r = await t.post("/api/campanhas", { nome: "Mesa do terceiro", sistema: "" });
+  const orfa = r.d?.id;
+  ok(r.s === 200 && orfa, "terceiro cria uma campanha", r.d);
   r = await mestre.del(`/api/admin/usuarios/${uid}`);
   ok(r.s === 204 || r.s === 200, "admin remove usuario", r.s);
+  r = await mestre.get("/api/admin/campanhas");
+  ok((r.d || []).find(x => x.id === orfa)?.mestres?.length === 0, "a campanha de quem saiu fica sem mestre na lista", r.d);
+  r = await mestre.del(`/api/admin/campanhas/${orfa}`);
+  ok(r.s === 204, "admin apaga a campanha sem mestre", r.s);
+  r = await mestre.get("/api/admin/campanhas");
+  ok(!(r.d || []).some(x => x.id === orfa), "a campanha apagada sai da lista");
   r = await jogador.post("/api/suporte", { assunto: "oi", mensagem: "teste de suporte" });
   ok(r.s === 200, "suporte grava o chamado mesmo sem SMTP", r.d);
   r = await mestre.get("/api/admin/suporte");
   ok(r.s === 200 && JSON.stringify(r.d).includes("teste de suporte"), "admin ve o chamado", r.d);
+  const chamado = (r.d || []).find(x => x.mensagem === "teste de suporte");
+  ok(chamado?.resolvido === false, "chamado novo chega em aberto", chamado);
+  r = await jogador.put(`/api/admin/suporte/${chamado?.id}`, { resolvido: true });
+  ok(r.s === 403, "jogador nao marca chamado como resolvido", r.s);
+  r = await mestre.put(`/api/admin/suporte/${chamado?.id}`, { resolvido: true });
+  ok(r.s === 200, "admin marca o chamado como resolvido", r.d);
+  r = await mestre.get("/api/admin/sistema");
+  ok(r.s === 200 && (r.d?.sistema?.suporteAberto ?? -1) >= 0 && typeof r.d?.sistema?.conectados === "number" && typeof r.d?.deploy === "object",
+    "visao geral traz suporte em aberto, conectados e o deploy", r.d?.sistema);
+  r = await mestre.get("/api/admin/suporte");
+  ok((r.d || []).find(x => x.id === chamado?.id)?.resolvido === true, "o chamado volta resolvido", r.d);
+  r = await mestre.get("/api/admin/campanhas");
+  const cAdm = (r.d || []).find(x => x.id === cid);
+  ok(r.s === 200 && Array.isArray(cAdm?.mestres) && cAdm.mestres.length >= 1 && typeof cAdm.jogadores === "number",
+    "admin ve quem mestra cada campanha", cAdm);
+  r = await mestre.del(`/api/admin/campanhas/${cid}`);
+  ok(r.s === 409, "admin nao apaga campanha que tem mestre", r);
+  r = await jogador.del(`/api/admin/campanhas/${cid}`);
+  ok(r.s === 403, "jogador nao apaga campanha pela administracao", r.s);
 }
 
 console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha ===");

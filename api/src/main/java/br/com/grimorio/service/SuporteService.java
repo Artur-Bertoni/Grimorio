@@ -10,6 +10,7 @@ import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -118,10 +119,17 @@ public class SuporteService {
             m.put("contexto", c.getContexto());
             m.put("enviado", c.isEnviado());
             m.put("erro", c.getErro());
+            m.put("resolvido", c.isResolvido());
             m.put("em", c.getCriadoEm().toEpochMilli());
             out.add(m);
         }
         return out;
+    }
+
+    @Transactional
+    public void resolver(Long id, boolean resolvido) {
+        Chamado c = chamados.findById(id).orElseThrow(() -> new IllegalArgumentException("mensagem não encontrada"));
+        c.setResolvido(resolvido);
     }
 
     /** E-mail de sistema para uma pessoa (o link de redefinir senha), pelo mesmo provedor do suporte. */

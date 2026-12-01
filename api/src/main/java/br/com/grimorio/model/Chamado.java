@@ -42,6 +42,10 @@ public class Chamado {
     @Column(length = 300)
     private String erro;
 
+    /* a administracao marca quando ja respondeu; a visao geral conta so as abertas */
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean resolvido = false;
+
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm = Instant.now();
 
@@ -64,5 +68,7 @@ public class Chamado {
     public void setEnviado(boolean enviado) { this.enviado = enviado; }
     public String getErro() { return erro; }
     public void setErro(String erro) { this.erro = erro; }
+    public boolean isResolvido() { return resolvido; }
+    public void setResolvido(boolean resolvido) { this.resolvido = resolvido; }
     public Instant getCriadoEm() { return criadoEm; }
 }

@@ -256,7 +256,7 @@ function fxPinta(fx){
   var vs=fichaVariantes(c);
   fx.corpo.innerHTML=htmlDe("t-ficha-corpo",{edTopo:fx.ed==="topo",edTok:fx.ed==="tok",rola:!!fichaFormula(),nome:f.nome,
     dono:GM&&!f.minha?f.dono:"",jogador:!!f.jogador,img:fichaIcone(f),proprio:!!c.img,inicial:fichaInicial(f.nome),
-    visao:c.visao==null?"":String(c.visao),donos:fxDonos(fx),mapa:!mapaBloqueado(),tokens:fxTokensHtml(fx),
+    visao:c.visao==null?"":String(c.visao),donos:fxDonos(fx),tokens:fxTokensHtml(fx),
     lapisTopo:fxLapis(fx,"topo","o nome e o ícone"),lapisTok:fxLapis(fx,"tok","as variações do "+vmin("token")),
     variantes:vs.map(function(v,i){ return {i:i,nome:v.nome||"",img:IMG(v.img,"mini")}; }),
     secoes:fichaSecoes(c).map(function(s){ s.ed=fx.ed==="s:"+s.nome; s.lapis=fxLapis(fx,"s:"+s.nome,"a seção "+s.nome); return s; })});
@@ -416,7 +416,6 @@ function fxLigaVariantes(fx){
 
 /* ---- os tokens da ficha nos mapas: quem pode pôr e ligar e o mestre e o dono da ficha ---- */
 function fxCarregaTokens(fx){
-  if(mapaBloqueado()){ return; }
   api(cAPI("/fichas/"+fx.f.id+"/tokens"))
     .then(function(l){ fx.toks=Array.isArray(l)?l:[]; })
     .catch(function(){ fx.toks=[]; })

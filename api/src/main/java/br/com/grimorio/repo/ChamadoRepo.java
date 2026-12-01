@@ -9,4 +9,5 @@ public interface ChamadoRepo extends JpaRepository<Chamado, Long> {
     List<Chamado> findTop100ByOrderByCriadoEmDesc();
     long countByUsuarioIdAndCriadoEmAfter(Long usuarioId, Instant desde);
     long countByEnviadoFalse();
+    long countByResolvidoFalse();
 }

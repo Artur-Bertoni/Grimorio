@@ -10,13 +10,11 @@ function mpPainelAberto(){
    na mais recente); o jogador ve o espelho que vai para a mesa. */
 function mpSessaoIni(){ return GM?(curSess()||D.sessoes[D.sessoes.length-1]||null):null; }
 function viewMapa(){
-  if(mapaBloqueado()){ return htmlDe("t-mapa-wip",{}); }
   var m=MP.mapa, si=mpSessaoIni();
   return htmlDe("t-mapa",{guia:botaoGuia(),ini:GM?(si?iniHtml(si):""):iniPubHtml(),iniBotao:!!si,iniAberta:!!si&&!!(S.ini||iniDe(si).lista.length),gm:GM,carregado:MP.carregado,espera:MP.carregado?"":htmlDe("t-carregando-sm",{texto:""}),tem:!!m,nome:m?.nome||"",ativo:!!m?.ativo,cena:GM?mpRotuloCena(mpCenaLigada(m)):"",
     painel:mpPainelAberto(),reguaModo:MP.reguaModo,ferr:MP.ferramenta,desAberto:!!MP.flyDes,desAtiva:MP_FORMAS.includes(MP.ferramenta),enquadre:mpVista().modo||"preenche",nTokens:MP.els.filter(function(e){ return e.tipo==="TOKEN"; }).length});
 }
 function hydrateMapa(v){
-  if(mapaBloqueado()){ return; }
   mpLiga();
   var si=mpSessaoIni(); if(si){ iniLigar(v,si); }
   if(!MP.carregado&&!MP.carregando){ mpSincroniza(); }
@@ -714,7 +712,7 @@ function mpAbreHistorico(){
 /* ---------- teclado ---------- */
 /* Só com a tela do Mapa à vista. atalho() já respeita campo de texto, janela aberta, tour e a
    preferência de atalhos; o Ctrl+Z do toast de "Desfazer" (camadas.js) vem antes e tem prioridade. */
-function mpTeclado(){ return mpNaTela()&&!mapaBloqueado()&&!!MP.mapa; }
+function mpTeclado(){ return mpNaTela()&&!!MP.mapa; }
 atalho({tecla:"r",quando:mpTeclado,faz:function(){ mpFerramenta(MP.ferramenta==="regua"?"mover":"regua"); }});
 atalho({tecla:"v",quando:mpTeclado,faz:function(){ mpFerramenta("mover"); }});
 /* Enter, Delete e as teclas das ferramentas nao valem com o foco num botao: la elas ja tem o sentido de sempre. */

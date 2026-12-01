@@ -17,11 +17,6 @@ var MP={lista:[],id:null,mapa:null,els:[],seq:0,sel:null,cid:null,carregado:fals
 var MP_POLL_MS=3000;
 /* os pedacos da imagem que o jogador recebe (js/mapa-motor.js, mpTile), por mapa e lugar */
 var MPT={};
-/* WIP: o tabletop esta em construcao (docs/plano-tabletop.md). Enquanto a administracao nao liberar
-   (Administracao > Mapa, `mapa.liberado` na tabela config, que vem em /api/sessao), so ela abre a
-   aba Mapa; os outros veem o aviso. A decisao de liberar para todos e do dono. */
-var MAPA_LIBERADO=false;
-function mapaBloqueado(){ return !MAPA_LIBERADO&&!ADMIN; }
 /* Encaixar na grade: o mestre escolhe e vale para todos (regras.encaixe do mapa, ligado de saida). Com
    ele desligado ninguem e encaixado; so o mestre tem o Alt, que inverte a regra naquele arraste. */
 function mpAlternaEncaixe(){

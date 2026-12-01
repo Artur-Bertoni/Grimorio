@@ -37,7 +37,7 @@
     regras.classList.remove("falta"); faltaNaSenha(senhaEl.value); });
   var alt=$("alt"), hint=$("hint"), campoNome=$("campoNome");
   var params=new URLSearchParams(location.search), convite=params.get("convite")||"", token=params.get("redefinir")||"";
-  var modo="entrar", registroAberto=false, porEmail=false;
+  var modo="entrar", porEmail=false;
 
   function mostra(qual){ f.hidden=qual!=="f"; $("fEsq").hidden=qual!=="esq"; $("fRed").hidden=qual!=="red"; }
   function pinta(){
@@ -47,7 +47,6 @@
     $("nome").required=criar;
     senhaEl.setAttribute("autocomplete",criar?"new-password":"current-password");
     alt.textContent=criar?"Já tenho conta":"Criar uma conta";
-    alt.hidden=!(registroAberto||convite||criar);
     $("esqueci").hidden=criar;
     hint.textContent=convite
       ? "Você chegou por um convite. Entre ou crie a conta e já cai na campanha."
@@ -59,10 +58,9 @@
   }
   alt.onclick=function(){ modo=(modo==="criar")?"entrar":"criar"; limpaErros(f); pinta(); $("login").focus(); };
 
-  fetch("/api/ping",{credentials:"same-origin"})
-    .then(function(r){ return r.json(); })
-    .then(function(j){ registroAberto=!!j?.registroAberto; pinta(); })
-    .catch(function(){ pinta(); });
+  /* o ping deixa o cookie de CSRF que o formulario precisa para postar */
+  fetch("/api/ping",{credentials:"same-origin"}).catch(function(){ /* sem rede o envio mostra o erro */ });
+  pinta();
   fetch("/api/publico/recuperacao",{credentials:"same-origin"})
     .then(function(r){ return r.json(); }).then(function(j){ porEmail=!!j?.porEmail; })
     .catch(function(){ porEmail=false; });

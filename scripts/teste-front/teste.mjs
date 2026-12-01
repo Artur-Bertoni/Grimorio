@@ -1146,7 +1146,7 @@ titulo('ajustes');
 await pg.click('#btnAjustes');
 await espera(450);
 const secs = await pg.locator('[data-aj]').allInnerTexts();
-ok(secs.length === 12 && !secs.some(x => /consulta/i.test(x)), 'doze secoes para mestre admin, sem a consulta rapida (ela edita na propria aba): ' + secs.join(' | '));
+ok(secs.length === 17 && !secs.some(x => /consulta/i.test(x)), 'dezessete secoes para mestre admin (oito da administracao), sem a consulta rapida (ela edita na propria aba): ' + secs.join(' | '));
 ok((await pg.locator('#ajBody h2').first().innerText()).trim() === secs[0].trim(), 'o titulo da secao e o mesmo nome do item do menu');
 ok(/^configurações$/i.test((await pg.locator('h1.page').innerText()).trim()) && /configurações/i.test(await pg.locator('#btnAjustes').innerText()), 'a area se chama Configuracoes');
 ok(!(await pg.locator('#rodape').isVisible()), 'dentro da campanha nao ha rodape: o suporte fica em Configuracoes');
@@ -1185,23 +1185,28 @@ await pg.keyboard.press('Escape');
 await espera(300);
 await ctx.request.post(B + '/__cheio/0');
 await pg.locator('[data-aj="admin"]').click();
-await espera(500);
+await espera(600);
 if (DOM) await foto('r014-aj-admin');
 const arm = await pg.locator('#adArm').innerText();
-ok(/compartilhados: 4 cópias evitadas, economizando 305\.2 MB/i.test(arm) && /Campanha de teste/.test(arm), 'administracao mostra o armazenamento e o uso por campanha');
-ok(/bucket midia-teste/.test(arm) && /a caminho do bucket: 2/i.test(arm) && /liberadas: 715\.3 MB/i.test(arm),
+ok(/4 cópias evitadas, economizando 305\.2 MB/i.test(arm) && /Campanha de teste/.test(arm), 'administracao mostra o armazenamento e o uso por campanha');
+ok(/715\.3 MB de cópias antigas/i.test(arm) && /bucket midia-teste/.test(await pg.locator('#adGeral').innerText()) && /2 arquivo\(s\) ainda só no volume/i.test(await pg.locator('.adavisos').innerText()),
   'administracao mostra onde estao os arquivos, o que falta copiar e o que o volume pode liberar', arm);
+const geral = await pg.locator('#adGeral').innerText();
+ok(/H2/.test(geral) && /1 dia/.test(geral) && /dafd293/.test(geral) && /grimorio\.exemplo\.com/.test(geral) && /grimorio\.railway\.internal/.test(geral),
+  'visao geral mostra os servicos: banco, tempo no ar, commit do deploy, endereco publico e rede privada', geral);
+ok((await pg.locator('.adkpi').count()) === 5 && /1 sem mestre/i.test(await pg.locator('.adkpis').innerText()) && /conectadas agora/i.test(geral),
+  'visao geral tem os numeros do topo, com as campanhas sem mestre e quem esta conectado');
+ok((await pg.locator('.adsvc').count()) === 5, 'um cartao por servico: web, api, banco, bucket e volume');
+ok(/sem chave da ia/i.test(await pg.locator('.adavisos').innerText()) && (await pg.locator('[data-adir="integracoes"]').count()) >= 1,
+  'o que pede atencao aponta para a secao que resolve');
+ok(!/registr|cadastro|liberar a aba mapa/i.test(await pg.locator('#ajBody').innerText()) && (await pg.locator('#adReg, #adMapa').count()) === 0,
+  'a administracao nao tem mais o cadastro fechado nem a trava do mapa');
 ok(await pg.locator('#adLibera').isEnabled(), 'com copias antigas no volume, o botao de liberar fica ativo');
 await pg.locator('#adLibera').click();
 await espera(300);
 ok(await pg.locator('.ov.confirma, .confirma').first().isVisible(), 'liberar o volume pede confirmacao antes');
 await pg.locator('[data-nao]').first().click();
 await espera(300);
-ok(/H2/.test(await pg.locator('#adSis').innerText()) && /1 dia/.test(await pg.locator('#adSis').innerText()), 'administracao mostra banco e tempo no ar');
-ok(/Modelo de teste/.test(await pg.locator('#adMod').innerText()), 'administracao lista os modelos de campanha');
-ok((await pg.locator('#adMod [data-modcapa]').count()) === 1 && (await pg.locator('#adMod .modcapa img').count()) === 1 && (await pg.locator('#adMod [data-modsemcapa]').count()) === 1,
-  'cada modelo mostra a miniatura da capa e os botoes de trocar e tirar a capa');
-ok((await pg.locator('#adModCa option').count()) >= 1, 'administracao oferece salvar como modelo uma campanha que a pessoa mestra');
 await pg.locator('#adMigra').click();
 await espera(500);
 ok(/2 arquivo\(s\) copiados para o bucket/i.test(await pg.locator('.toast').last().innerText()), 'copiar para o bucket responde na tela');
@@ -1210,13 +1215,58 @@ await espera(300);
 await pg.locator('.confirma [data-sim], .ov [data-sim]').first().click();
 await espera(500);
 ok(/715\.3 MB liberados no volume/i.test(await pg.locator('.toast').last().innerText()), 'liberar o volume, confirmado, responde na tela');
+await pg.locator('.adavisos [data-adir="integracoes"]').first().click();
+await espera(500);
+ok(await pg.locator('[data-aj="integracoes"][aria-current], [data-aj="integracoes"].on').count() + (await pg.locator('#iaK').count()) >= 1, 'o botao do aviso leva a secao IA e e-mail');
+
+titulo('administracao: suporte, campanhas, contas e modelos');
+await pg.locator('[data-aj="chamados"]').click();
+await espera(500);
+if (DOM) await foto('r014b-aj-chamados');
+ok((await pg.locator('#adSup .supit').count()) === 1 && /Abertas \(1\)/.test(await pg.locator('[data-adver="abertas"]').innerText()), 'mensagens de suporte abrem nas que estao em aberto');
 await ctx.request.post(B + '/__csrf');
-await pg.locator('#adReg').click();
+await pg.locator('[data-supres]').first().click();
 await espera(800);
 const csrf = await (await ctx.request.post(B + '/__csrf-estado')).json();
-ok(csrf.falha === false && csrf.repetiu >= 1 && /Salvo/i.test(await pg.locator('.toast').last().innerText()), 'recusa por token CSRF e repetida sozinha e o ajuste salva');
-await pg.locator('#adReg').click();
+ok(csrf.falha === false && csrf.repetiu >= 1 && /resolvida/i.test(await pg.locator('.toast').last().innerText()), 'recusa por token CSRF e repetida sozinha e a mensagem fica resolvida');
+ok((await pg.locator('#adSup .supit').count()) === 0 && /nenhuma mensagem em aberto/i.test(await pg.locator('#adSup').innerText()), 'resolvida, ela sai das abertas');
+await pg.locator('[data-adver="todas"]').click();
+await espera(300);
+ok((await pg.locator('#adSup .supit.feito').count()) === 1 && /reabrir/i.test(await pg.locator('[data-supres]').first().innerText()), 'em todas, a resolvida aparece marcada e pode ser reaberta');
+await pg.locator('[data-aj="campanhas"]').click();
 await espera(500);
+if (DOM) await foto('r014c-aj-campanhas');
+const tabCa = await pg.locator('#adCa').innerText();
+ok((await pg.locator('#adCa tbody tr').count()) === 3 && /Mestre de teste/.test(tabCa) && /sem mestre/i.test(tabCa), 'a lista de campanhas mostra quem mestra e a que ficou sem mestre');
+ok((await pg.locator('#adCa [data-carm]').count()) === 1, 'so a campanha sem mestre pode ser apagada pela administracao');
+await pg.locator('#adCaQ').fill('abandon');
+await espera(200);
+ok((await pg.locator('#adCa tbody tr').count()) === 1, 'a busca filtra as campanhas');
+await pg.locator('#adCa [data-carm]').click();
+await espera(300);
+await pg.locator('.confirma [data-sim], .ov [data-sim]').first().click();
+await espera(500);
+ok((await pg.locator('#adCa tbody tr').count()) === 0 && /apagada/i.test(await pg.locator('.toast').last().innerText()), 'apagar a campanha sem mestre, confirmado, tira ela da lista');
+await pg.locator('[data-aj="contas"]').click();
+await espera(500);
+if (DOM) await foto('r014d-aj-contas');
+ok((await pg.locator('#adUs tbody tr').count()) === 3 && /desativada/i.test(await pg.locator('#adUs').innerText()), 'a lista de contas mostra o acesso de cada uma');
+ok((await pg.locator('#adUs [data-ad="1"]').count()) === 0 && (await pg.locator('#adUs [data-ad="2"]').count()) === 1, 'ninguem tira o proprio acesso de administracao');
+await pg.locator('#adUsQ').fill('jogadora');
+await espera(200);
+ok((await pg.locator('#adUs tbody tr').count()) === 1 && /1 de 3/.test(await pg.locator('#adUsN').innerText()), 'a busca filtra as contas');
+await pg.locator('[data-aj="modelos"]').click();
+await espera(700);
+if (DOM) await foto('r014e-aj-modelos');
+ok(/Modelo de teste/.test(await pg.locator('#adMod').innerText()), 'administracao lista os modelos de campanha');
+ok((await pg.locator('#adMod [data-modcapa]').count()) === 1 && (await pg.locator('#adMod .admodcapa img').count()) === 1 && (await pg.locator('#adMod [data-modsemcapa]').count()) === 1,
+  'cada modelo mostra a capa e os botoes de trocar e tirar a capa');
+const capaMod = await pg.locator('#adMod .admodcapa').first().boundingBox(), capaImg = await pg.locator('#adMod .admodcapa img').first().boundingBox();
+ok(capaMod && capaImg && Math.abs(capaMod.width - capaImg.width) < 2 && Math.abs(capaMod.height - capaImg.height) < 2, 'a imagem da capa preenche a moldura inteira', JSON.stringify([capaMod, capaImg]));
+ok((await pg.locator('#adModCa option').count()) >= 1, 'administracao oferece salvar como modelo uma campanha que a pessoa mestra');
+await pg.locator('[data-aj="integracoes"]').click();
+await espera(500);
+if (DOM) await foto('r014f-aj-integracoes');
 ok((await pg.locator('#smS').inputValue()) === '••••••••••••' && (await pg.locator('#iaK').inputValue()) === '••••••••••••'
   && (await pg.locator('#smS').getAttribute('type')) === 'password', 'segredo ja salvo aparece em bolinhas, sem o valor de verdade');
 await pg.locator('#smOk').click();
@@ -1911,7 +1961,7 @@ await espera(300);
 if (DOM) await foto('r039-msec-resumos');
 await pg.click('#btnAjustes');
 await espera(400);
-ok((await pg.locator('[data-aj]').count()) === 8 && (await pg.locator('#mSaiCamp').count()) === 0, 'ajustes do jogador: aparencia, privacidade, guias, conta, suporte e as tres da administracao');
+ok((await pg.locator('[data-aj]').count()) === 13 && (await pg.locator('#mSaiCamp').count()) === 0, 'ajustes do jogador: aparencia, privacidade, guias, conta, suporte e as oito da administracao');
 
 titulo('cadastro: regras de senha');
 await pg.goto(B + '/paginas/login.html');

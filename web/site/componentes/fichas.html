@@ -58,7 +58,7 @@
     <div v-else class="fxid"><h3 class="fxnome">{{ nome }}</h3><p v-if="dono" class="muted m0">{{ jogador ? 'de ' + dono : vmin('npc') + ' · ' + dono }}</p><p v-if="visao !== ''" class="muted sm m0">Enxerga {{ visao }} {{ visao === '1' ? 'casa' : 'casas' }} na névoa</p></div>
     <span class="fxlapis" v-html="lapisTopo"></span>
 
-    <section v-if="mapa" :class="edTok ? 'fxtok ed' : 'fxtok'" aria-labelledby="fxTokT"><div class="fxbhd"><h4 id="fxTokT">{{ Vm('tokens') }}</h4><span data-solta v-html="lapisTok"></span></div>
+    <section :class="edTok ? 'fxtok ed' : 'fxtok'" aria-labelledby="fxTokT"><div class="fxbhd"><h4 id="fxTokT">{{ Vm('tokens') }}</h4><span data-solta v-html="lapisTok"></span></div>
       <p v-if="!variantes.length && !edTok" class="muted sm m0">{{ img ? 'Sem variações: o ' + vmin('token') + ' usa o ícone.' : 'Sem imagem de ' + vmin('token') + '. Use o lápis para pôr uma ou mais variações.' }}</p>
       <ul v-if="variantes.length" class="fxvars" v-attr:data-ordena="edTok ? 'fxvar' : null">
         <li v-for="v in variantes" class="fxvar" v-attr:data-item="edTok ? String(v.i) : null" v-attr:data-alca="edTok ? '' : null">

@@ -30,7 +30,8 @@ var TEMPLATES=[
   "paginas/sessao.html",
   "componentes/mapa.html",
   "paginas/mapa.html",
-  "paginas/configuracoes.html"
+  "paginas/configuracoes.html",
+  "paginas/admin.html"
 ];
 
 function carregarTemplates(){

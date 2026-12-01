@@ -123,6 +123,10 @@ function zera() {
     membros: [{ usuarioId: 1, nome: 'Mestre de teste', login: 'mestre', papel: 'MESTRE', dono: true },
               { usuarioId: 2, nome: 'Jogadora', login: 'jogadora', papel: 'JOGADOR', dono: false }],
     convites: [], mural: [], notas: '', seq: 100, suporte: [], cheio: false,
+    admCamps: [
+      { id: 1, nome: 'Campanha de teste', sistema: 'd20 genérico', mestres: ['Mestre de teste'], dono: 'Mestre de teste', jogadores: 1, arquivos: 12, bytes: 9e8, conectados: 1, criadaEm: Date.now() - 864e6, arquivada: false },
+      { id: 2, nome: 'Mesa em branco', sistema: '', mestres: ['Mestre de teste'], dono: 'Mestre de teste', jogadores: 0, arquivos: 3, bytes: 4e8, conectados: 0, criadaEm: Date.now() - 864e5, arquivada: false },
+      { id: 9, nome: 'Mesa abandonada', sistema: '', mestres: [], dono: null, jogadores: 2, arquivos: 0, bytes: 0, conectados: 0, criadaEm: Date.now() - 3e10, arquivada: false }],
   };
 }
 zera();
@@ -455,7 +459,7 @@ http.createServer(async (req, res) => {
   let m;
   try {
     if (M === 'GET') {
-      if (p === '/api/ping') return envia(res, 200, { ok: true, csrf: 't0', registroAberto: true });
+      if (p === '/api/ping') return envia(res, 200, { ok: true, csrf: 't0' });
       if (p === '/api/sessao') return envia(res, 200, { ...ST.perfil, campanhas: CAMPS });
       if (p === '/api/campanhas') return envia(res, 200, CAMPS);
       /* um modelo de campanha cadastrado pela administracao, com capa */
@@ -492,16 +496,23 @@ http.createServer(async (req, res) => {
       if (/^\/api\/c\/\d+\/notas$/.test(p)) return envia(res, 200, { texto: ST.notas });
       if (/^\/api\/campanhas\/\d+\/membros$/.test(p)) return envia(res, 200, ST.membros);
       if (/^\/api\/campanhas\/\d+\/convites$/.test(p)) return envia(res, 200, ST.convites);
-      if (p === '/api/admin/config') return envia(res, 200, { iaConfigurada: true, iaModelo: '', registroAberto: true,
+      if (p === '/api/admin/config') return envia(res, 200, { iaConfigurada: true, iaModelo: '',
         emailProvedor: 'smtp', smtpHost: 'smtp.exemplo.com', smtpPorta: '587', smtpSenhaSalva: true, emailChaveSalva: false, emailConfigurado: true });
       if (p === '/__ultconfig') return envia(res, 200, ST.ultConfig || {});
       if (p === '/api/admin/sistema') return envia(res, 200, {
         armazenamento: { cofre: 'bucket midia-teste', remoto: true, pendentes: 2, noVolume: 7.5e8, links: true, livre: 8e9, total: 10e9, usado: 1.5e9, economizado: 3.2e8, compartilhados: 4,
           porCampanha: [{ id: 1, nome: 'Campanha de teste', arquivos: 12, bytes: 9e8, compartilhados: 2 }, { id: 2, nome: 'Mesa em branco', arquivos: 3, bytes: 4e8, compartilhados: 2 }] },
-        sistema: { banco: 'H2 2.2.224', midiaDir: '/data/midia', java: '21.0.5', memoriaUsada: 2e8, memoriaMax: 5.12e8, noArDesde: Date.now() - 90000000,
-          contas: 3, campanhas: 3, suporteNaoEnviado: ST.suporte.length } });
-      if (p === '/api/admin/suporte') return envia(res, 200, ST.suporte.map((x, i) => ({ id: i + 1, autor: 'Mestre de teste (mestre)', ...x, enviado: false, em: Date.now() })));
-      if (p === '/api/admin/usuarios' || p === '/api/admin/campanhas') return envia(res, 200, []);
+        sistema: { banco: 'H2 2.2.224', volumeDir: '/data/midia', java: '25.0.1', memoriaUsada: 2e8, memoriaMax: 5.12e8, noArDesde: Date.now() - 90000000,
+          contas: 3, campanhas: 3, suporteNaoEnviado: ST.suporte.length, suporteAberto: ST.suporte.filter(x => !x.resolvido).length, conectados: 2,
+          urlPublica: 'https://grimorio.exemplo.com', iaConfigurada: false, emailConfigurado: true },
+        deploy: { servico: 'Grimório', ambiente: 'production', commit: 'dafd2931c0ffee', ramo: 'main', mensagem: 'web acha a api pela rede privada',
+          privado: 'grimorio.railway.internal' } });
+      if (p === '/api/admin/suporte') return envia(res, 200, ST.suporte.map((x, i) => ({ id: i + 1, autor: 'Mestre de teste (mestre)', ...x, enviado: false, resolvido: !!x.resolvido, em: Date.now() })));
+      if (p === '/api/admin/usuarios') return envia(res, 200, [
+        { id: 1, login: 'mestre', nome: 'Mestre de teste', admin: true, ativo: true, campanhas: 2 },
+        { id: 2, login: 'jogadora', nome: 'Jogadora de teste', admin: false, ativo: true, campanhas: 1 },
+        { id: 3, login: 'antiga', nome: 'Conta antiga', admin: false, ativo: false, campanhas: 0 }]);
+      if (p === '/api/admin/campanhas') return envia(res, 200, ST.admCamps);
       if (p.startsWith('/api/')) return envia(res, 200, {});
       if (/^\/midia\/c\d+\/pdf\/.+\.pdf$/.test(p)) return envia(res, 200, PDF3, 'application/pdf');
       if (p === '/__ficha.pdf') return envia(res, 200, PDF_FICHA, 'application/pdf');
@@ -540,6 +551,7 @@ http.createServer(async (req, res) => {
     if ((m = p.match(/^\/__sse\/(\d)$/))) { SEM_SSE = m[1] === '0'; return envia(res, 200, { ok: true }); }
     if (M === 'PUT') {
       if (p === '/api/admin/config') { ST.ultConfig = b; return envia(res, 200, { ok: true }); }
+      if ((m = p.match(/^\/api\/admin\/suporte\/(\d+)$/))) { const x = ST.suporte[Number(m[1]) - 1]; if (!x) return envia(res, 404, {}); x.resolvido = !!b.resolvido; return envia(res, 200, { ok: true }); }
       /* o mestre entrega a ficha a alguem da mesa (0: volta para ele, ficha de NPC) */
       if ((m = p.match(/^\/api\/c\/(\d+)\/fichas\/(\d+)\/dono$/))) {
         const f = (FICHAS[m[1]] || []).find(x => x.id === Number(m[2])); if (!f) return envia(res, 404, {});
@@ -664,6 +676,11 @@ http.createServer(async (req, res) => {
       return envia(res, 200, {});
     }
     if (M === 'DELETE') {
+      if ((m = p.match(/^\/api\/admin\/campanhas\/(\d+)$/))) {
+        const c = ST.admCamps.find(x => x.id === Number(m[1])); if (!c) return envia(res, 404, {});
+        if (c.mestres.length) return envia(res, 409, { erro: 'esta campanha tem mestre' });
+        ST.admCamps = ST.admCamps.filter(x => x !== c); res.writeHead(204, { 'Set-Cookie': 'XSRF-TOKEN=t0; Path=/' }); return res.end();
+      }
       if ((m = p.match(/^\/api\/c\/(\d+)\/fichas\/(\d+)$/))) {
         FICHAS[m[1]] = (FICHAS[m[1]] || []).filter(x => x.id !== Number(m[2]));
         res.writeHead(204, { 'Set-Cookie': 'XSRF-TOKEN=t0; Path=/' }); return res.end();

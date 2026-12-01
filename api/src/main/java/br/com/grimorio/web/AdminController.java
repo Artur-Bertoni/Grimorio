@@ -1,12 +1,16 @@
 package br.com.grimorio.web;
 
+import br.com.grimorio.model.Membro;
+import br.com.grimorio.model.Papel;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.repo.CampanhaRepo;
 import br.com.grimorio.repo.MembroRepo;
+import br.com.grimorio.repo.MidiaRepo;
 import br.com.grimorio.service.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.*;
 
 /** Contas, campanhas e configuracao do servidor. A rota inteira passa por AdminAutorizacao;
@@ -20,9 +24,6 @@ public class AdminController {
     private static final String EMAIL_PROVEDOR = "emailProvedor";
     private static final String EMAIL_CHAVE = "emailChave";
     private static final String SMTP_SENHA = "smtpSenha";
-    private static final String REGISTRO_ABERTO = "registroAberto";
-    private static final String MAPA_LIBERADO = "mapaLiberado";
-
 
     private final UsuarioService usuarios;
     private final ConfigService config;
@@ -30,9 +31,16 @@ public class AdminController {
     private final CampanhaRepo campanhas;
     private final MembroRepo membros;
     private final SuporteService suporte;
+    private final MidiaRepo midias;
+    private final List<CanalSse> canais;
+    private final ApagaCampanhaService apagador;
 
-    public AdminController(UsuarioService usuarios, ConfigService config, IaService ia,
-                           CampanhaRepo campanhas, MembroRepo membros, SuporteService suporte) {
+    public AdminController(UsuarioService usuarios, ConfigService config, IaService ia, // NOSONAR: a Administracao junta contas, campanhas e configuracao
+                           CampanhaRepo campanhas, MembroRepo membros, SuporteService suporte,
+                           MidiaRepo midias, List<CanalSse> canais, ApagaCampanhaService apagador) {
+        this.midias = midias;
+        this.canais = canais;
+        this.apagador = apagador;
         this.usuarios = usuarios;
         this.config = config;
         this.ia = ia;
@@ -89,20 +97,61 @@ public class AdminController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Todas as campanhas, com quem mestra, quantos jogam, o espaco que a midia dela ocupa e quem
+     * esta com ela aberta agora. Uma consulta por tabela, nunca uma por campanha.
+     */
     @GetMapping("/campanhas")
     public List<Map<String, Object>> todasCampanhas() {
+        Map<Long, String> nomes = new HashMap<>();
+        for (Usuario u : usuarios.todos()) nomes.put(u.getId(), u.getNome());
+        Map<Long, List<String>> mestres = new HashMap<>();
+        Map<Long, Integer> jogadores = new HashMap<>();
+        for (Membro mb : membros.findAll()) {
+            String nome = nomes.get(mb.getUsuarioId());
+            /* vinculo de conta que ja nao existe (removida antes de o vinculo sair junto) nao conta */
+            if (nome == null) continue;
+            if (mb.getPapel() == Papel.MESTRE) mestres.computeIfAbsent(mb.getCampanhaId(), k -> new ArrayList<>()).add(nome);
+            else jogadores.merge(mb.getCampanhaId(), 1, Integer::sum);
+        }
+        Map<Long, long[]> arquivos = new HashMap<>();
+        for (Object[] l : midias.totaisPorCampanha())
+            arquivos.put((Long) l[0], new long[]{((Number) l[1]).longValue(), ((Number) l[2]).longValue()});
+        Map<Long, Set<Long>> agora = conectados();
         List<Map<String, Object>> out = new ArrayList<>();
         campanhas.findAllByOrderByNomeAsc().forEach(c -> {
+            long[] a = arquivos.getOrDefault(c.getId(), new long[2]);
+            List<String> ms = mestres.getOrDefault(c.getId(), List.of());
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", c.getId());
             m.put("nome", c.getNome());
             m.put("sistema", c.getSistema());
-            m.put("donoId", c.getDonoId());
-            m.put("membros", membros.countByCampanhaId(c.getId()));
+            m.put("mestres", ms);
+            m.put("dono", nomes.get(c.getDonoId()));
+            m.put("jogadores", jogadores.getOrDefault(c.getId(), 0));
+            m.put("arquivos", a[0]);
+            m.put("bytes", a[1]);
+            m.put("conectados", agora.getOrDefault(c.getId(), Set.of()).size());
+            m.put("criadaEm", c.getCriadoEm() == null ? null : c.getCriadoEm().toEpochMilli());
             m.put("arquivada", c.isArquivada());
             out.add(m);
         });
         return out;
+    }
+
+    /** As contas com a tela de cada campanha aberta, somando o aviso da campanha e o do mapa. */
+    private Map<Long, Set<Long>> conectados() {
+        Map<Long, Set<Long>> r = new HashMap<>();
+        for (CanalSse canal : canais)
+            canal.conectados().forEach((cid, uids) -> r.computeIfAbsent(cid, k -> new HashSet<>()).addAll(uids));
+        return r;
+    }
+
+    /** So campanha sem mestre: as outras, so quem as criou apaga (ApagaCampanhaService confere). */
+    @DeleteMapping("/campanhas/{id}")
+    public ResponseEntity<Void> apagarCampanha(@PathVariable Long id) throws IOException {
+        apagador.apagarSemMestre(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/config")
@@ -120,8 +169,6 @@ public class AdminController {
         m.put("emailConfigurado", suporte.envioConfigurado());
         m.put("iaConfigurada", ia.configurada());
         m.put(IA_MODELO, config.get(ConfigService.IA_MODELO, IaService.MODELO_PADRAO));
-        m.put(REGISTRO_ABERTO, config.registroAberto());
-        m.put(MAPA_LIBERADO, config.mapaLiberado());
         return m;
     }
 
@@ -133,8 +180,6 @@ public class AdminController {
            do padrao numa versao nova nao chegava a quem so salvou o formulario */
         if (body.containsKey(IA_MODELO)) config.set(ConfigService.IA_MODELO, aparado(body.get(IA_MODELO)));
         gravarEmail(body);
-        if (body.containsKey(REGISTRO_ABERTO)) config.set(ConfigService.REGISTRO_ABERTO, umOuZero(body.get(REGISTRO_ABERTO)));
-        if (body.containsKey(MAPA_LIBERADO)) config.set(ConfigService.MAPA_LIBERADO, umOuZero(body.get(MAPA_LIBERADO)));
         return Map.of("ok", true);
     }
 
@@ -158,9 +203,5 @@ public class AdminController {
 
     private static String aparado(String s) {
         return s == null ? "" : s.trim();
-    }
-
-    private static String umOuZero(String s) {
-        return "true".equalsIgnoreCase(s) || "1".equals(s) ? "1" : "0";
     }
 }

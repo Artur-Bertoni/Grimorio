@@ -153,7 +153,7 @@ arquivo, então o mesmo livro em duas campanhas é um objeto. Sem as variáveis 
 CI), o "bucket" é a pasta `api/dados/objetos`.
 
 Arquivos de antes do bucket são copiados para ele sozinhos, a cada boot, e continuam abrindo do volume
-enquanto isso. Em **Administração › Armazenamento** aparece o que falta copiar; **Liberar o volume**
+enquanto isso. Em **Administração › Visão geral** aparece o que falta copiar; **Liberar o volume**
 apaga do volume as cópias que o bucket já tem (só elas, e pede confirmação).
 
 ### Arquivos grandes
@@ -192,7 +192,7 @@ Do `web`:
 | `API_URL` | onde está a api (`grimorio.railway.internal:8080` no Railway, `host.docker.internal:8080` no compose) |
 | `URL_PUBLICA` | endereço absoluto da imagem de prévia do link de convite (`og:image` do login) |
 
-SMTP, chave da IA, cadastro aberto, textos legais e liberação do mapa são configurados pela tela de
+SMTP, chave da IA e textos legais são configurados pela tela de
 Administração e ficam na tabela `config`.
 
 ## Modelo de dados

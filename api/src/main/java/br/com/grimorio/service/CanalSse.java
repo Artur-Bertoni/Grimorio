@@ -11,9 +11,11 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
@@ -23,6 +25,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 
 /**
  * Um canal de empurrao do servidor (SSE) por campanha: quem esta inscrito, a batida que segura a
@@ -128,6 +131,15 @@ public abstract class CanalSse {
                 entregar(l, i, () -> i.em().send(SseEmitter.event().name(nome).data(dados)));
             }
         });
+    }
+
+    /** As contas com o fluxo aberto agora, por campanha: a Administracao mostra quem esta na mesa. */
+    public Map<Long, Set<Long>> conectados() {
+        Map<Long, Set<Long>> r = new HashMap<>();
+        porCampanha.forEach((cid, l) -> {
+            if (!l.isEmpty()) r.put(cid, l.stream().map(Inscrito::uid).collect(Collectors.toSet()));
+        });
+        return r;
     }
 
     private interface Envio { void run() throws IOException; }

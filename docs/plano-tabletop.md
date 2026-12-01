@@ -7,17 +7,12 @@ o quadro atual é um canvas de territórios e cartões, não um mapa.
 Este arquivo é o contrato entre as sessões. **Ao terminar uma fase, atualize a seção "Andamento"
 no fim**: o que ficou pronto, o que mudou em relação ao plano e o que a próxima fase precisa saber.
 
-## ⚠️ WIP: a aba Mapa está bloqueada (não tire sem ordem do dono)
+## A trava WIP saiu (01/12/2026)
 
-Enquanto o tabletop não estiver **inteiro pronto** (todas as fases abaixo), a aba "Mapa" mostra um
-grande aviso "WIP" no lugar do mapa para **todo mundo, menos quem é administrador do sistema**
-(o admin usa a aba livremente, para testar). O dono commita o trabalho parcial com isso ligado.
-
-- O interruptor agora é uma opção da administração (Administração › Mapa (tabletop) › "Liberar a aba
-  Mapa para todos"), gravada em `mapa.liberado` na tabela `config` (padrão: fechado) e entregue a todos
-  em `/api/sessao` como `mapaLiberado`. No front, `MAPA_LIBERADO` em `static/js/mapa-dados.js`
-  (`mapaBloqueado()` devolve `!MAPA_LIBERADO && !ADMIN`). O aviso é o template `t-mapa-wip` em `static/paginas/mapa.html`
-  e o estilo `.mpwip` em `css/mapa.css`.
+Durante as fases abaixo a aba "Mapa" mostrava um aviso "WIP" para quem não era administrador, com um
+interruptor na Administração (`mapa.liberado` na tabela `config`). O dono mandou tirar a trava e o
+interruptor: a aba abre para todo mundo e a chave antiga, se ainda estiver no banco, é ignorada. As
+menções a `MAPA_WIP` nas fases abaixo são históricas.
 - **Nenhuma sessão de fase liga o interruptor por conta própria, nem remove o aviso.** Isso só acontece
   quando o dono disser que o tabletop está pronto (depois da Fase 5).
 - O bloqueio é só de tela: a API `/api/c/{cid}/mapas` continua respondendo a qualquer membro,

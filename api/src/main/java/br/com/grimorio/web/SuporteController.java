@@ -32,6 +32,14 @@ public class SuporteController {
         return suporte.recentes();
     }
 
+    public record Resolucao(boolean resolvido) { }
+
+    @PutMapping("/admin/suporte/{id}")
+    public Map<String, Object> resolver(@PathVariable Long id, @RequestBody Resolucao r) {
+        suporte.resolver(id, r.resolvido());
+        return Map.of("ok", true);
+    }
+
     @PostMapping("/admin/suporte/teste")
     public ResponseEntity<?> testar() {
         try {

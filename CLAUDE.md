@@ -256,7 +256,7 @@ original direto no disco.
 - **Original de antes do bucket** continua em `/data/midia/c{id}/{pdf,audio,img}` até a Administração
   liberar: tudo lê de lá enquanto o cofre não tem (`legado`). O boot copia para o cofre, em segundo
   plano, o que ainda não foi (`migrarParaCofre`, só copia). **Liberar o volume** (Administração ›
-  Armazenamento) apaga do volume o que o cofre já tem com o mesmo tamanho. O reescanear segue o mesmo
+  Visão geral) apaga do volume o que o cofre já tem com o mesmo tamanho. O reescanear segue o mesmo
   caminho: arquivo posto direto no volume (`railway volume files upload`) é catalogado e copiado.
 - `/midia/c{id}/…` é servido por `MidiaArquivoController`, depois de `MidiaAutorizacao`: trecho por
   trecho do cofre (Range, que o pdf.js e o `<audio>` usam), ETag = hash, `private`.
@@ -286,8 +286,8 @@ versão fixa no `pom.xml`.
 
 **Mapa (tabletop)**: fora do guia e da mesa, em três tabelas (`mapa`, `mapa_elemento` com `tipo`
 TOKEN/DESENHO/PAREDE/FOG, `mapa_historico`) mais `mapa_explorado` (memória da névoa por jogador). Plano,
-decisões e o que cada fase entregou: `docs/plano-tabletop.md`. A aba fica atrás de um aviso WIP para quem não
-é administrador até o dono liberar (`mapa.liberado`). O pacote leva os mapas (`MapaPacote`: entram desligados e
+decisões e o que cada fase entregou: `docs/plano-tabletop.md`. A aba abre para todos (a trava WIP saiu em
+01/12/2026). O pacote leva os mapas (`MapaPacote`: entram desligados e
 sem dono nem ficha); modelos de campanha nunca os levam. Imagem de mapa não sai pela mídia para o jogador, só em
 pedaços cortados pela névoa (`MapaTiles`).
 **Moldes de mapa** (`js/mapa-moldes.js`): "Novo mapa" abre uma galeria de geradores (masmorra, taverna, nave…). Cada
@@ -369,8 +369,8 @@ tela:
   (10 por IP por hora) e "esqueci a senha" (5 por conta por hora). O IP vem do `X-Forwarded-For`,
   que o cliente pode forjar: por isso existe a contagem só por conta. Rota pública nova que crie
   algo ou mande e-mail entra no freio.
-- **Com o cadastro fechado, o convite é conferido antes de a conta existir**
-  (`CampanhaService.conviteValido`). Um convite inventado criava a conta e só falhava depois.
+- **O cadastro é sempre aberto** (a opção de fechá-lo saiu em 01/12/2026); o freio por IP acima é o que segura
+  script criando conta. O convite só decide em que campanha a conta nova entra.
 - **Link que sai por e-mail usa `AppProps.urlPublicaResolvida()`** (`URL_PUBLICA` ou
   `RAILWAY_PUBLIC_DOMAIN`), nunca o cabeçalho Host: montar pelo Host deixava qualquer um receber o
   token de redefinição da senha alheia.

@@ -210,7 +210,7 @@ function acertaAntesDeDesenhar(){
 }
 /* tela que ocupa a janela inteira, sem rolagem da pagina: o quadro da sessao e o mapa */
 function telaDeQuadro(){
-  return (GM&&S.view==="sessao"&&S.vmode==="canvas"&&!BOOTERR)||(S.view==="mapa"&&!!CID&&!mapaBloqueado());
+  return (GM&&S.view==="sessao"&&S.vmode==="canvas"&&!BOOTERR)||(S.view==="mapa"&&!!CID);
 }
 function render(){
   acertaAntesDeDesenhar();

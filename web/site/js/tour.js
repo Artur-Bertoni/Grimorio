@@ -27,7 +27,6 @@ function marcaTourVisto(k){
 }
 function guiaVisto(id){ return tourVisto("guia-"+id); }
 function guiaInicial(){ return GM?"inicio-m":"inicio-j"; }
-function guiaLiberado(id){ return !id.endsWith("-mapa")||!mapaBloqueado(); }
 function guiaInfo(id){
   var j=vmin("jogadores"), m=vmin("mestre");
   var I={
@@ -59,14 +58,14 @@ function guiaDaTela(){
   if(GM)id={home:"m-campanha",sessoes:"m-sessoes",sessao:"m-sessoes",elenco:"m-elenco",biblioteca:"m-biblioteca",mesa:"m-mesa",mapa:"m-mapa"}[S.view]||null;
   else if(S.view==="mesa")id="j-"+S.msec;
   else if(S.view==="mapa")id="j-mapa";
-  return id&&guiaInfo(id).desc&&guiaLiberado(id)?id:null;
+  return id&&guiaInfo(id).desc?id:null;
 }
 /* o botao ? que mora ao lado do titulo de cada aba */
 function botaoGuia(){ var id=guiaDaTela(); return id?htmlDe("t-guia-botao",guiaInfo(id)):""; }
 /* a lista de Configuracoes > Guias */
 function guiaItem(id){ var g=guiaInfo(id); g.visto=guiaVisto(id); return g; }
 function gruposDeGuias(){
-  var ab=function(l){ return l.filter(guiaLiberado).map(guiaItem); };
+  var ab=function(l){ return l.map(guiaItem); };
   if(!GM)return [{titulo:"Guia inicial",itens:[guiaItem("inicio-j")]},{titulo:"Cada aba",abas:true,itens:ab(GUIAS_JOGADOR)}];
   return [{titulo:"Guias iniciais",itens:[guiaItem("inicio-m"),guiaItem("inicio-j")]},
     {titulo:"Abas do "+vmin("mestre"),abas:true,itens:ab(GUIAS_MESTRE)},
@@ -126,7 +125,7 @@ function guiaInicioMestre(){
     {a:'#tabs [data-aba="elenco"]',ir:tourIr("elenco"),t:"Elenco",x:"Personagens, NPCs, locais e "+vmin("evidencias")+", cadastrados uma vez e usados em qualquer "+vmin("sessao")+"."},
     {a:'#tabs [data-aba="biblioteca"]',ir:tourIr("biblioteca"),t:"Biblioteca",x:"Livros em PDF, trilha sonora e imagens."},
     {a:'#tabs [data-aba="mesa"]',ir:tourIr("mesa",function(){ S.msec="resumos"; }),t:Vm("mesa"),x:"Exatamente o que os "+j+" veem. Daqui você publica resumos e libera conteúdo."},
-    mapaBloqueado()?null:{a:'#tabs [data-aba="mapa"]',t:Vm("mapa"),x:"Um "+vmin("mapa")+" interativo, ao vivo para a "+vmin("mesa")+": "+vmin("tokens")+", régua, paredes e névoa."},
+    {a:'#tabs [data-aba="mapa"]',t:Vm("mapa"),x:"Um "+vmin("mapa")+" interativo, ao vivo para a "+vmin("mesa")+": "+vmin("tokens")+", régua, paredes e névoa."},
     {a:".acts",t:"Sempre à mão",x:"No alto ficam a busca (tecla /), a trilha sonora, os dados, o painel de rolagens e as Configurações."},
     passoGuias(),
     {t:"Pronto para jogar",x:"Boa "+vmin("sessao")+"! Quando quiser os detalhes de uma aba, é só abrir o guia dela."}
@@ -144,7 +143,7 @@ function guiaInicioJogador(){
     {a:'[data-msec="fichas"]',ir:irMesa("fichas"),t:Vm("fichas"),x:"As fichas dos seus personagens. Clicar num número rola o dado."},
     {a:'[data-msec="notas"]',ir:irMesa("notas"),t:"Minhas anotações",x:"Um caderno só seu: nem o "+m+" lê."},
     {a:'[data-msec="mural"]',ir:irMesa("mural"),t:"Mural",x:"Recados que a "+vmin("mesa")+" toda vê, inclusive o "+m+"."},
-    mapaBloqueado()?null:{a:'#tabs [data-aba="mapa"]',t:Vm("mapa"),x:"O "+vmin("mapa")+" que o "+m+" mostrar, com o seu "+vmin("token")+" para mover."},
+    {a:'#tabs [data-aba="mapa"]',t:Vm("mapa"),x:"O "+vmin("mapa")+" que o "+m+" mostrar, com o seu "+vmin("token")+" para mover."},
     {a:".acts",t:"Sempre à mão",x:"No alto ficam a busca (tecla /), os dados, o painel de rolagens e as Configurações."},
     passoGuias(),
     {t:"Pronto para jogar",x:"Boa "+vmin("sessao")+"! Quando quiser os detalhes de uma aba, é só abrir o guia dela."}
@@ -193,7 +192,7 @@ function guiaSessoes(){
     {a:'[data-vm="roteiro"]',ir:quadro,t:Vm("quadro")+" ou "+vmin("roteiro"),x:"A mesma "+s+" em lista, uma "+vmin("cena")+" depois da outra. No celular, ela já abre assim."},
     {a:".roteiro",ir:roteiro,t:"O "+vmin("roteiro"),x:"Cada "+vmin("cena")+" abre e fecha no lugar. Arraste pelas três barrinhas para reordenar e use + "+vmin("cena")+" no fim."},
     {a:".roteiro details.scn",opc:1,ir:roteiro,t:"Os blocos da "+vmin("cena"),x:"Uma "+vmin("cena")+" é feita de blocos: leitura em voz alta, lista, quem está lá, para avançar, diálogo, segredo só seu (fica borrado até você clicar), testes, trilha e imagens. Escolha o tipo e use + bloco: ele já entra aberto. O lápis de cada bloco libera os campos no lugar, e numa lista Enter abre o item seguinte."},
-    {ir:roteiro,t:"Durante o jogo",x:"No bloco de testes, Pedir manda o teste para a tela dos "+j+" rolarem. No bloco de trilha, um clique toca a faixa com troca suave. Com a "+vmin("cena")+" aberta numa janela, as setas passam para a anterior e a próxima"+(mapaBloqueado()?".":", e o ícone de "+vmin("mapa")+" abre o "+vmin("mapa")+" ligado a ela.")});
+    {ir:roteiro,t:"Durante o jogo",x:"No bloco de testes, Pedir manda o teste para a tela dos "+j+" rolarem. No bloco de trilha, um clique toca a faixa com troca suave. Com a "+vmin("cena")+" aberta numa janela, as setas passam para a anterior e a próxima"+", e o ícone de "+vmin("mapa")+" abre o "+vmin("mapa")+" ligado a ela."});
   return L;
 }
 function guiaElenco(){
@@ -371,7 +370,6 @@ function guiaTopoJogador(){
 function abrirGuia(id,fim){
   fecharTour(true);
   if(!CID)return;
-  if(mapaBloqueado())return iniciaTour(id,fim);
   mpCarregaLista().then(function(){ iniciaTour(id,fim); },function(){ MP.lista=[]; iniciaTour(id,fim); });
 }
 function iniciaTour(id,fim){

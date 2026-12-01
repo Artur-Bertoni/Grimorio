@@ -61,7 +61,6 @@ public class SessaoController {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("ok", true);
         m.put("csrf", csrf == null ? null : csrf.getToken());
-        m.put("registroAberto", config.registroAberto());
         return m;
     }
 
@@ -122,10 +121,7 @@ public class SessaoController {
         public String convite;
     }
 
-    /**
-     * Cria conta. So funciona com registro aberto, ou com um convite valido
-     * em maos, ou quando o servidor ainda nao tem nenhum usuario.
-     */
+    /** Cria conta. O cadastro e sempre aberto; a primeira conta do servidor vira a administracao. */
     @PostMapping("/registrar")
     public ResponseEntity<Object> registrar(@RequestBody NovoCadastro c, HttpServletRequest req) {
         /* conta nova e barata de criar: sem freio, um script enchia o banco de contas */
@@ -136,15 +132,7 @@ public class SessaoController {
         Usuario u;
         primeiraConta.lock();
         try {
-            boolean primeiro = usuarios.quantos() == 0;
-        /* Com o cadastro fechado, o convite e a unica porta, entao ele e conferido ANTES de a conta
-           existir. Antes so se olhava se o campo vinha preenchido: um convite inventado criava a
-           conta e so falhava na hora de entrar na campanha. */
-            if (!primeiro && !config.registroAberto() && !(temConvite && campanhas.conviteValido(c.convite)))
-                return ResponseEntity.status(403).body(Map.of("erro", temConvite
-                        ? "esse convite não existe mais ou já foi usado; peça outro a quem mestra"
-                        : "o cadastro está fechado no momento", "codigo", "proibido"));
-            u = usuarios.criar(c.login, c.nome, c.senha, primeiro);
+            u = usuarios.criar(c.login, c.nome, c.senha, usuarios.quantos() == 0);
         } finally {
             primeiraConta.unlock();
         }

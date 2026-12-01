@@ -247,7 +247,7 @@ function boot(){
   try{ aplicarFx(); aplicarTema(temaAtivo()); }catch(error_){ /* falha aqui nao muda o que a pessoa ve */ }
   try{ $("#view").innerHTML=htmlDe("t-carregando"); }catch(error_){ /* falha aqui nao muda o que a pessoa ve */ }
   api("/api/sessao").then(function(s){
-    EU=s; ADMIN=!!s.admin; IACFG=!!s.iaConfigurada; MYID=String(s.id||""); MAPA_LIBERADO=!!s.mapaLiberado;
+    EU=s; ADMIN=!!s.admin; IACFG=!!s.iaConfigurada; MYID=String(s.id||"");
     CAMPANHAS=s.campanhas||[];
     var cv=parametro("convite");
     if(!cv)return null;

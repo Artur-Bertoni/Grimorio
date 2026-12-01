@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import br.com.grimorio.model.Usuario;
+import br.com.grimorio.repo.MembroRepo;
 import br.com.grimorio.repo.UsuarioRepo;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,10 +22,12 @@ public class UsuarioService implements UserDetailsService {
 
     private final UsuarioRepo repo;
     private final PasswordEncoder enc;
+    private final MembroRepo membros;
 
-    public UsuarioService(UsuarioRepo repo, PasswordEncoder enc) {
+    public UsuarioService(UsuarioRepo repo, PasswordEncoder enc, MembroRepo membros) {
         this.repo = repo;
         this.enc = enc;
+        this.membros = membros;
     }
 
     @Override
@@ -211,6 +214,8 @@ public class UsuarioService implements UserDetailsService {
     public void remover(Long id) {
         Usuario u = buscar(id);
         if (u.isAdmin()) throw new IllegalArgumentException("tire o administrador antes de remover");
+        /* o vinculo com as campanhas sai junto: sobrando, a campanha parecia ter um mestre que nao existe */
+        membros.deleteByUsuarioId(id);
         repo.delete(u);
     }
 }

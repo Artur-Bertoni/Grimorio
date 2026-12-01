@@ -15,5 +15,6 @@ public interface MembroRepo extends JpaRepository<Membro, Long> {
     List<Object[]> campanhasPorUsuario();
     List<Membro> findByCampanhaIdOrderByPapelAscIdAsc(Long campanhaId);
     void deleteByCampanhaId(Long campanhaId);
+    void deleteByUsuarioId(Long usuarioId);
     long countByCampanhaId(Long campanhaId);
 }

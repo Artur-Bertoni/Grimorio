@@ -104,7 +104,7 @@ async function paginaDeAjuste(s) {
   await pg.setViewportSize({ width: L, height: A });
   console.log('  30-config-' + s);
 }
-await ['campanha', 'mesa', 'vocab', 'busca', 'aparencia', 'privacidade', 'guias', 'conta', 'suporte', 'admin', 'textos', 'uso']
+await ['campanha', 'mesa', 'vocab', 'busca', 'aparencia', 'privacidade', 'guias', 'conta', 'suporte', 'admin', 'contas', 'campanhas', 'modelos', 'chamados', 'integracoes', 'textos', 'uso']
   .reduce((fila, s) => fila.then(() => paginaDeAjuste(s)), Promise.resolve());
 
 /* a ficha aberta (fecha o que o guia da aba abriu) */

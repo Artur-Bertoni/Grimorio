@@ -13,8 +13,6 @@ public class ConfigService {
 
     public static final String IA_CHAVE = "ia.apiKey";
     public static final String IA_MODELO = "ia.modelo";
-    public static final String REGISTRO_ABERTO = "registro.aberto";
-    public static final String MAPA_LIBERADO = "mapa.liberado";
 
     private final ConfigRepo repo;
 
@@ -40,25 +38,11 @@ public class ConfigService {
     }
 
     @Transactional(readOnly = true)
-    /** Aberto por padrao: o servidor nasce sem conta e sem variavel de ambiente. */
-    public boolean registroAberto() {
-        return !"0".equals(get(REGISTRO_ABERTO, "1"));
-    }
-
-    /** Fechado por padrao: enquanto o tabletop esta em obra, so a administracao abre a aba Mapa. */
-    @Transactional(readOnly = true)
-    public boolean mapaLiberado() {
-        return "1".equals(get(MAPA_LIBERADO, "0"));
-    }
-
-    @Transactional(readOnly = true)
     public Map<String, Object> publico() {
         Map<String, Object> m = new LinkedHashMap<>();
         String k = get(IA_CHAVE, "");
         m.put("iaConfigurada", !k.isBlank());
         m.put("iaModelo", get(IA_MODELO, IaService.MODELO_PADRAO));
-        m.put("registroAberto", registroAberto());
-        m.put("mapaLiberado", mapaLiberado());
         return m;
     }
 }

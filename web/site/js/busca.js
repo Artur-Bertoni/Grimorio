@@ -240,7 +240,7 @@ function perguntarClaude(q,trechos,back){
     var m=$("#aiTxt",ov); if(!m)return;
     var msg=(e&&e.message)||"Não deu certo";
     m.innerHTML=htmlDe("t-ia-erro",{msg:msg,admin:!!ADMIN});
-    var b=$("#aiCfg",ov); if(b)b.onclick=function(){ ov.close(); abrirAdmin(); };
+    var b=$("#aiCfg",ov); if(b)b.onclick=function(){ ov.close(); irAjuste("integracoes"); };
   });
 }
 
