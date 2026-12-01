@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{{env "URL_PUBLICA"}}/</loc></url>
+  <url><loc>{{env "URL_PUBLICA"}}/privacidade</loc></url>
+  <url><loc>{{env "URL_PUBLICA"}}/termos</loc></url>
+</urlset>

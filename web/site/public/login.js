@@ -37,7 +37,8 @@
     regras.classList.remove("falta"); faltaNaSenha(senhaEl.value); });
   var alt=$("alt"), hint=$("hint"), campoNome=$("campoNome");
   var params=new URLSearchParams(location.search), convite=params.get("convite")||"", token=params.get("redefinir")||"";
-  var modo="entrar", porEmail=false;
+  /* "Criar conta gratis" da pagina inicial chega com ?criar=1 */
+  var modo=params.has("criar")?"criar":"entrar", porEmail=false;
 
   function mostra(qual){ f.hidden=qual!=="f"; $("fEsq").hidden=qual!=="esq"; $("fRed").hidden=qual!=="red"; }
   function pinta(){
@@ -83,12 +84,13 @@
         avisa("A senha ainda precisa de: "+falta.join(", ")+".","Senha fraca"); erroCampo("senha","A senha ainda não atende às regras abaixo."); return; }
       var em=$("email").value.trim();
       if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ erroCampo("email","Esse e-mail parece errado."); return; }
+      if(!$("aceite").checked){ erroCampo("aceite","Para criar a conta, aceite os termos de uso e a política de privacidade."); return; }
     }
     b.disabled=true;
     if(modo==="criar"){
       b.textContent="Criando…";
       fetch("/api/registrar",{method:"POST",credentials:"same-origin",headers:cabecalho(true),
-        body:JSON.stringify({login:login,senha:senha,nome:$("nome").value,convite:convite})})
+        body:JSON.stringify({login:login,senha:senha,nome:$("nome").value,convite:convite,aceite:$("aceite").checked})})
         .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){
           if(!r.ok){ b.disabled=false; pinta(); avisa(j?.erro||"não consegui criar a conta"); return; }
           var em2=$("email").value.trim();

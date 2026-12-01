@@ -1,6 +1,7 @@
 package br.com.grimorio.service;
 
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -70,8 +71,19 @@ public class UsuarioService implements UserDetailsService {
         return repo.count();
     }
 
+    /** Conta criada pela Administracao: a pessoa nao passou pelo aceite dos termos. */
     @Transactional
     public Usuario criar(String login, String nome, String senha, boolean admin) {
+        return nova(login, nome, senha, admin, null);
+    }
+
+    /** {@code termosAceitosEm}: quando a pessoa aceitou os termos no cadastro. */
+    @Transactional
+    public Usuario criar(String login, String nome, String senha, boolean admin, Instant termosAceitosEm) {
+        return nova(login, nome, senha, admin, termosAceitosEm);
+    }
+
+    private Usuario nova(String login, String nome, String senha, boolean admin, Instant termosAceitosEm) {
         String l = login == null ? "" : login.trim().toLowerCase();
         if (!l.matches("[a-z0-9._-]{3,40}"))
             throw new IllegalArgumentException("login: de 3 a 40 caracteres, letras, numeros, ponto, hifen ou underline");
@@ -83,6 +95,7 @@ public class UsuarioService implements UserDetailsService {
         u.setNome(nome == null || nome.isBlank() ? l : nome.trim());
         u.setSenhaHash(enc.encode(senha));
         u.setAdmin(admin);
+        u.setTermosAceitosEm(termosAceitosEm);
         return repo.save(u);
     }
 

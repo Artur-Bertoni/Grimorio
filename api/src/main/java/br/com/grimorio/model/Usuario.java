@@ -58,6 +58,11 @@ public class Usuario {
     @Column(length = 1000)
     private String tours;
 
+    /* Quando a pessoa marcou "li e aceito os termos e a privacidade" no cadastro: e a prova do aceite.
+       Anulavel de proposito: conta antiga e conta criada pela Administracao nao passaram por ele. */
+    @Column(name = "termos_aceitos_em")
+    private Instant termosAceitosEm;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getLogin() { return login; }
@@ -78,6 +83,8 @@ public class Usuario {
     public void setEmail(String email) { this.email = email; }
     public String getResetHash() { return resetHash; }
     public void setResetHash(String resetHash) { this.resetHash = resetHash; }
+    public Instant getTermosAceitosEm() { return termosAceitosEm; }
+    public void setTermosAceitosEm(Instant termosAceitosEm) { this.termosAceitosEm = termosAceitosEm; }
     public Instant getResetAte() { return resetAte; }
     public void setResetAte(Instant resetAte) { this.resetAte = resetAte; }
     public String getTours() { return tours; }

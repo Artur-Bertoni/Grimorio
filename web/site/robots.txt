@@ -1,4 +1,6 @@
 User-agent: *
-Allow: /pages/login.html
-Allow: /icons/
-Disallow: /
+Disallow: /api/
+Disallow: /midia/
+Disallow: /components/
+
+Sitemap: {{env "URL_PUBLICA"}}/sitemap.xml

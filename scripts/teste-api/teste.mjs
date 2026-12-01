@@ -132,7 +132,18 @@ const mestre = new Pessoa("mestre"), jogador = new Pessoa("jogador"), anonimo = 
 console.log("\n=== publico e CSRF ===");
 {
   let r = await anonimo.get("/");
-  ok(r.s === 302 && /\/pages\/login\.html$/.test(r.h.get("location") || ""), "a casca (/) sem login vai para o login", r.s);
+  ok(r.s === 200 && /<h1>/.test(r.bruto.toString()) && !/noindex/.test(r.bruto.toString()) && !/id="view"/.test(r.bruto.toString()),
+     "/ sem login mostra a pagina inicial publica, indexavel", r.s);
+  ok(/rel="canonical" href="https?:\/\/[^"\/]+\/"/.test(r.bruto.toString()), "a pagina inicial leva canonical absoluto",
+     (r.bruto.toString().match(/rel="canonical" href="[^"]*"/) || [])[0]);
+  ok(/cookie/i.test(r.h.get("vary") || ""), "/ varia pelo cookie (casca ou pagina inicial)", r.h.get("vary"));
+  r = await anonimo.get("/?convite=abc");
+  ok(r.s === 302 && /\/pages\/login\.html\?convite=abc$/.test(r.h.get("location") || ""), "link de convite sem login vai ao login com o token", r.h.get("location"));
+  r = await anonimo.get("/robots.txt");
+  ok(r.s === 200 && /Sitemap: https?:\/\/[^\s\/]+\/sitemap\.xml/.test(r.bruto.toString()) && !/^Disallow: \/$/m.test(r.bruto.toString()),
+     "robots.txt libera a pagina inicial e aponta o sitemap", r.bruto.toString());
+  r = await anonimo.get("/sitemap.xml");
+  ok(r.s === 200 && /<loc>https?:\/\/[^<\/]+\/<\/loc>/.test(r.bruto.toString()), "sitemap.xml com enderecos absolutos", r.bruto.toString().slice(0, 200));
   r = await anonimo.get("/login.html?convite=abc");
   ok(r.s >= 300 && r.s < 400 && /pages\/login\.html/.test(r.h.get("location") || "") && /convite=abc/.test(r.h.get("location") || ""),
      "/login.html redireciona para pages/login.html preservando ?convite=", r.h.get("location"));
@@ -145,7 +156,7 @@ console.log("\n=== publico e CSRF ===");
   ok(r.s === 200, "healthcheck do web responde sem depender de login", r.s);
   r = await anonimo.get("/api/sessao");
   ok(r.s === 401 || r.s === 403 || (r.s >= 300 && r.s < 400), "API sem login nao responde 200", r.s);
-  r = await anonimo.post("/api/registrar", { login: "x", senha: "y" }, { semCsrf: true });
+  r = await anonimo.post("/api/registrar", { login: "x", senha: "y", aceite: true }, { semCsrf: true });
   ok(r.s === 403 && r.d?.codigo === "csrf", "POST sem token CSRF -> 403 codigo csrf", r.d);
 }
 
@@ -153,15 +164,17 @@ console.log("\n=== cadastro e login ===");
 {
   await mestre.ping();
   ok(!!mestre.cookies["XSRF-TOKEN"], "/api/ping entrega o cookie XSRF-TOKEN");
-  let r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: "abc" });
+  let r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: SENHA });
+  ok(r.s === 400 && r.d?.codigo === "aceite", "cadastro sem aceitar os termos e recusado", r.d);
+  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: "abc", aceite: true });
   ok(r.s >= 400, "senha curta e recusada", r.d);
-  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: "abcdef123" });
+  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: "abcdef123", aceite: true });
   ok(r.s >= 400 && /especial/.test(JSON.stringify(r.d)), "senha sem caractere especial e recusada", r.d);
-  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: "abcdef#!" });
+  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: "abcdef#!", aceite: true });
   ok(r.s >= 400 && /n[uú]mero/.test(JSON.stringify(r.d)), "senha sem numero e recusada", r.d);
-  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: SENHA });
+  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: SENHA, aceite: true });
   ok(r.s === 200 && r.d?.admin === true, "primeira conta vira administradora", r.d);
-  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Outro", senha: SENHA });
+  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Outro", senha: SENHA, aceite: true });
   ok(r.s >= 400, "login repetido e recusado", r.s);
   r = await mestre.entrar("mestre", "senha-errada1!");
   ok(r.s === 401, "senha errada -> 401", r.s);
@@ -192,7 +205,7 @@ console.log("\n=== campanha, convite, guia e mesa ===");
   ok(r.s === 200 && tokenConvite, "cria convite de jogador", r.d);
 
   await jogador.ping();
-  r = await jogador.post("/api/registrar", { login: "jogador", nome: "Jogador", senha: SENHA, convite: tokenConvite });
+  r = await jogador.post("/api/registrar", { login: "jogador", nome: "Jogador", senha: SENHA, convite: tokenConvite, aceite: true });
   ok(r.s === 200 && r.d?.campanha === cid, "cadastro com convite entra na campanha", r.d);
   r = await jogador.entrar("jogador", SENHA);
   ok(r.s === 200, "jogador faz login");
@@ -411,7 +424,7 @@ console.log("\n=== mapa (tabletop) ===");
   await leitor.cancel();
 
   const outro = new Pessoa("outro");
-  await outro.post("/api/registrar", { login: "outro", nome: "Outro", senha: SENHA });
+  await outro.post("/api/registrar", { login: "outro", nome: "Outro", senha: SENHA, aceite: true });
   r = await outro.get(`/api/c/${cid}/mapas/eventos`);
   ok(r.s === 403 || r.s === 401, "quem nao e da campanha nao abre o SSE", r.s);
   r = await outro.get(`/api/c/${cid}/mapas/${mid}/tile/0/0`);

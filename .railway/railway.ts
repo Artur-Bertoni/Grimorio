@@ -6,7 +6,9 @@ import { bucket, defineRailway, github, postgres, preserve, project, ref, servic
 // O codigo continua indo pelo git push na main; cada servico so redeploya quando a pasta dele muda.
 
 const REPOSITORIO = "Artur-Bertoni/Grimorio";
-const DOMINIO = "grimorio-rpg.up.railway.app";
+// dominio proprio (Registro.br, DNS no Cloudflare); o grimorio-rpg.up.railway.app continua ligado no painel
+// e o Caddy manda quem chega por ele para ca (301)
+const DOMINIO = "rpggrimorio.com.br";
 const REGIAO = "us-east4-eqdc4a";
 
 const codigo = (pasta: string) => github(REPOSITORIO, { branch: "main", rootDirectory: pasta });
@@ -77,7 +79,7 @@ export default defineRailway(() => {
       restartPolicyMaxRetries: 5,
       sleepApplication: true,
     },
-    // o dominio (DOMINIO, porta 8080) fica no painel: a IaC do Railway nao registra *.up.railway.app
+    // os dominios (DOMINIO e o *.up.railway.app antigo, porta 8080) ficam no painel, nao na IaC
     env: {
       PORT: "8080",
       // referencia ao endereco privado da api: acompanha se ele mudar, e o canvas mostra a ligacao

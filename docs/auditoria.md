@@ -50,7 +50,7 @@ sem isso.
 - **Endereço por hash** (`#/c/1/elenco`), não por caminho: o jar só serve arquivos e `/api`.
 - **Entraram a pedido**: recuperação de senha por e-mail, privacidade e termos editáveis,
   contagem de uso anônima e própria (sem serviço externo, sem cookie novo, por isso sem banner),
-  404 com tema, ícones e prévia de convite. **Não** há sitemap (app de acesso restrito, `noindex`).
+  404 com tema, ícones e prévia de convite. Desde 01/12/2026 há página inicial pública indexável em `/` (`pages/inicio.html`), robots.txt e sitemap; o app continua `noindex`.
 - Dourado é do **primário**. Alternância ligada, filtro ativo e afins usam fundo `--bg4` e um
   segundo sinal (traço, visto, `aria-pressed`), nunca dourado.
 

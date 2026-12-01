@@ -13,6 +13,7 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
@@ -119,6 +120,8 @@ public class SessaoController {
         public String nome;
         public String senha;
         public String convite;
+        /** a caixa "li e aceito os termos de uso e a política de privacidade" */
+        public boolean aceite;
     }
 
     /** Cria conta. O cadastro e sempre aberto; a primeira conta do servidor vira a administracao. */
@@ -128,11 +131,15 @@ public class SessaoController {
         if (freio.excedeu("cadastro:" + req.getRemoteAddr(), CADASTROS_POR_HORA, Duration.ofHours(1)))
             return ResponseEntity.status(429).body(Map.of("erro", "cadastros demais deste endereço; tente mais tarde",
                     "codigo", "muitas-tentativas"));
+        /* o aceite e conferido aqui, nao so na tela: a data gravada e a prova de que ele aconteceu */
+        if (!c.aceite)
+            return ResponseEntity.badRequest().body(Map.of("erro", "para criar a conta, aceite os termos de uso e a política de privacidade",
+                    "codigo", "aceite"));
         boolean temConvite = c.convite != null && !c.convite.isBlank();
         Usuario u;
         primeiraConta.lock();
         try {
-            u = usuarios.criar(c.login, c.nome, c.senha, usuarios.quantos() == 0);
+            u = usuarios.criar(c.login, c.nome, c.senha, usuarios.quantos() == 0, Instant.now());
         } finally {
             primeiraConta.unlock();
         }

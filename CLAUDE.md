@@ -71,7 +71,7 @@ api/src/main/resources/application.yml
 
 web/site/
   index.html   a casca: marcação fixa, e a lista ordenada de css/ e js/. Sem o cookie
-               GRIMORIO_LEMBRAR o Caddy manda direto ao login
+               GRIMORIO_LEMBRAR o Caddy serve em / a página inicial pública (pages/inicio.html)
   pages/     templates HTML das páginas (mapa, campanha, sessoes, sessao, elenco,
                biblioteca, mesa, configuracoes) e login.html, a única página
                inteira dali: é pública, /login.html redireciona para ela e o Caddy
@@ -84,9 +84,11 @@ web/site/
   js/          o JS que preenche e liga cada página ou componente (nucleo,
                componentes, camadas, nolugar (edição no lugar), tema, tour (guias), musica, cena, pagina-*, configuracoes,
                rotas, render…)
+  pages/inicio.html   a página inicial pública, a única indexável (ver "Busca" abaixo)
   pages/legal.html, 404.html   privacidade/termos (públicas) e a página de endereço inexistente
-  public/      o JS das páginas públicas (tema, login, legal): a CSP não aceita script inline
-  icons/, favicon.ico, manifest.webmanifest, robots.txt   gerados por scripts/teste-front/icones.mjs
+  public/      o JS das páginas públicas (tema, inicio, login, legal): a CSP não aceita script inline
+  icons/, favicon.ico, manifest.webmanifest   gerados por scripts/teste-front/icones.mjs
+  robots.txt, sitemap.xml   templates do Caddy (o domínio vem de URL_PUBLICA)
   vendor/      pdf.js (módulos .mjs), petite-vue e as fontes, para não depender de CDN
 ```
 
@@ -274,7 +276,11 @@ com o caminho para o suporte.
 **Conta**: o e-mail é opcional e só serve para redefinir a senha (`/api/publico/senha/esqueci` e
 `/redefinir`, token de uma hora guardado só como hash; sem SMTP a tela manda pedir à
 administração). A resposta do "esqueci" é a mesma exista a conta ou não. Tours vistos ficam na
-conta (`usuario.tours`). **Privacidade e termos** são texto do administrador (`texto.*` na tabela
+conta (`usuario.tours`). **Aceite**: o cadastro exige marcar "li e aceito os termos e a privacidade" (`aceite: true` em `/api/registrar`; sem ele, 400
+`codigo: "aceite"`) e grava `usuario.termos_aceitos_em`, a prova do aceite; conta criada pela Administração fica sem data.
+**Não há banner de cookies de propósito**: os três cookies (sessão, `GRIMORIO_LEMBRAR`, `XSRF-TOKEN`) são necessários e o guia
+de cookies da ANPD dispensa consentimento para eles. Cookie, script ou serviço de terceiros novo (análise, anúncio, pagamento)
+muda isso e entra também no texto padrão de `TextosService`. **Privacidade e termos** são texto do administrador (`texto.*` na tabela
 `config`, Administração › Textos legais), com um padrão em `TextosService`, e abrem sem login em
 `/privacidade` e `/termos`. **Uso** (`metrica`) é contagem anônima por dia e evento, sem pessoa
 nem campanha; o front manda `tela:{nome}` a cada troca de tela, e quem quiser desliga em
@@ -381,6 +387,12 @@ tela:
 
 Ao mexer em qualquer rota nova que devolva conteúdo, pergunte primeiro: um jogador
 pode pedir isso? Se não, exija MESTRE no controller.
+
+**Busca (Google)**: o que o buscador vê é só `/` sem cookie, que o Caddy responde com `pages/inicio.html` (rewrite, sem
+redirect, com `Vary: Cookie`), mais `/privacidade` e `/termos`. Login, casca e 404 continuam `noindex`. Quem já usou o app
+neste aparelho (`grim_pele` no `localStorage`) pula da página inicial para o login (`public/inicio.js`), e `/?convite=`
+sem cookie vai direto ao login com o token. Texto da página inicial é promessa pública: funcionalidade que sair do app sai
+dela também.
 
 ## Armadilhas que já derrubaram produção
 
@@ -708,8 +720,10 @@ armadilhas do `ddl-auto` acima foram confirmadas assim.
 Três serviços no Railway, declarados em `.railway/railway.ts` e aplicados pela CLI
 (`railway config plan`, depois `apply`; o README tem o passo a passo e o contorno do Windows):
 
-- **`web`** (`web/`): Caddy com `web/site`. Dono do domínio `grimorio-rpg.up.railway.app` (o domínio
-  fica no painel: a IaC não registra `*.up.railway.app`). Repassa `/api/*` e `/midia/*` para
+- **`web`** (`web/`): Caddy com `web/site`. Dono do domínio `rpggrimorio.com.br` (Registro.br, DNS no
+  Cloudflare com a nuvem cinza, "DNS only") e do antigo `grimorio-rpg.up.railway.app`, que continua ligado e o Caddy
+  manda para o novo com 301 (menos `/api`, `/midia` e `/saude`). Os dois ficam no painel do Railway, não na IaC; trocar
+  de domínio é mudar `DOMINIO` em `railway.ts` (vira `URL_PUBLICA`) e o host antigo no `Caddyfile`. Repassa `/api/*` e `/midia/*` para
   `API_URL` com `flush_interval -1` (SSE e download do pacote em fluxo) e espera até 30 s se a api
   estiver acordando ou trocando de deploy. Healthcheck `/saude`, que não depende da api.
 - **`Grimório`** (`api/`): a api. O nome é o do serviço que já existia, de propósito: renomear pela

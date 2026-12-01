@@ -93,6 +93,11 @@ html[data-fx="off"] *{animation:none!important;transition:none!important}
 .regras.falta li:not(.ok){color:var(--blood2)}
 .regras.falta li:not(.ok)::before{border-color:var(--blood2)}
 .regras.falta{animation:treme .45s}
+/* caixa do aceite: desenho do site, nao o do navegador */
+label.aceite{display:flex;gap:.625rem;align-items:flex-start;margin:1.125rem 0 0;font:400 .9375rem/1.45 var(--body);letter-spacing:0;text-transform:none;color:var(--fg2);cursor:pointer}
+label.aceite a{color:var(--gold)}
+label.aceite input{appearance:none;flex:0 0 auto;width:1.25rem;height:1.25rem;min-height:0;margin:.125rem 0 0;padding:0;border:1.5px solid var(--campo-borda);border-radius:.1875rem;background:var(--bg);cursor:pointer}
+label.aceite input:checked{background:var(--fg2) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M4 8.5l2.5 2.5L12 5.5%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/85% no-repeat;border-color:var(--fg2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hint{margin:1rem 0 0;font-size:.9375rem;color:var(--fg2);line-height:1.45}
 .hint[hidden]{display:none}
@@ -129,6 +134,8 @@ footer a{color:var(--gold)}
       <input id="email" name="email" type="email" autocomplete="email" aria-describedby="emailDica emailErro">
       <span class="dica" id="emailDica">Só para recuperar a senha se você esquecer. Ninguém da mesa vê.</span>
       <span class="erro" id="emailErro"></span>
+      <label class="aceite" for="aceite"><input id="aceite" name="aceite" type="checkbox" aria-describedby="aceiteErro"><span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">termos de uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
+      <span class="erro" id="aceiteErro"></span>
     </div>
     <button class="btn" id="b" type="submit">Entrar</button>
     <div class="acoes"><button type="button" class="lnk" id="alt">Criar uma conta</button><button type="button" class="lnk" id="esqueci">Esqueci a senha</button></div>

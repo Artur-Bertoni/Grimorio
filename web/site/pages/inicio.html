@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grimório · Painel de mesa de RPG para mestres e jogadores</title>
+<meta name="description" content="Organize sua campanha de RPG num só lugar: sessões e cenas, NPCs e locais, livros em PDF com busca, mapa com névoa, fichas e dados. Grátis, em português e para qualquer sistema.">
+<link rel="canonical" href="{{env "URL_PUBLICA"}}/">
+<meta name="theme-color" content="#130d0f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Grimório">
+<meta property="og:url" content="{{env "URL_PUBLICA"}}/">
+<meta property="og:title" content="Grimório · Painel de mesa de RPG">
+<meta property="og:description" content="Campanha, sessões, elenco, livros, mapa e a mesa dos jogadores num só lugar. Grátis e para qualquer sistema.">
+<meta property="og:image" content="{{env "URL_PUBLICA"}}/icons/previa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Um dado de vinte faces e o nome Grimório">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icons/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/vendor/fontes.css">
+<!-- dado estruturado: nao e executado, entao a CSP (script-src self) nao o barra -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","name":"Grimório","alternateName":"Grimório RPG","url":"{{env "URL_PUBLICA"}}/","inLanguage":"pt-BR"},
+ {"@type":"WebApplication","name":"Grimório","url":"{{env "URL_PUBLICA"}}/","applicationCategory":"GameApplication",
+  "operatingSystem":"Navegador (computador e celular)","inLanguage":"pt-BR",
+  "description":"Painel de mesa de RPG agnóstico de sistema: campanha, sessões, elenco, biblioteca de livros com busca, mapa com névoa, fichas e rolagem de dados.",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}
+]}
+</script>
+<script src="/public/tema.js"></script>
+<script src="/public/inicio.js"></script>
+<style>
+:root{--bg:#0a0708;--bg2:#130d0f;--bg3:#1c1416;--line:#322328;--line2:#48313a;--fg:#ece4d9;--fg2:#b7a9a2;--fg3:#8f817d;
+--gold:#c9a227;--gold2:#e8c45a;--blood:#b3122a;--blood2:#e5455a;--sobre-gold:#140e02;--sombra:#000;
+--disp:"Cinzel",Georgia,serif;--body:"Spectral",Georgia,serif;--ui:"Barlow Condensed","Arial Narrow",sans-serif;
+--rc:.3125rem;color-scheme:dark}
+html[data-estilo="fantasia"]{--rc:.625rem}
+html[data-estilo="misterio"]{--rc:1.25rem}
+html[data-estilo="investigacao"]{--rc:.25rem}
+html[data-estilo="ficcao"]{--rc:1.125rem .25rem 1.125rem .25rem}
+*{box-sizing:border-box}
+html{font-size:clamp(16px,calc(11px + .36vw),18px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.6 var(--body)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(70% 45% at 50% 0%,color-mix(in srgb,var(--blood) 24%,transparent),transparent 70%),
+  radial-gradient(60% 40% at 50% 110%,color-mix(in srgb,var(--gold) 8%,transparent),transparent 70%)}
+a{color:var(--gold)}
+a:hover{color:var(--gold2)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.salto{position:absolute;left:-999px;top:.5rem;background:var(--bg2);padding:.5rem 1rem;border-radius:var(--rc)}
+.salto:focus{left:.5rem;z-index:2}
+.larg{max-width:68rem;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
+
+header.topo{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:1rem;padding-bottom:1rem}
+.marca{display:flex;align-items:center;gap:.625rem;color:var(--fg);text-decoration:none;font:800 1.25rem/1 var(--disp);letter-spacing:.08em}
+.marca svg{width:2.25rem;height:2.25rem}
+.marca i{color:var(--blood2);font-style:normal}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 1.25rem;border:1px solid var(--gold);
+  border-radius:.1875rem;background:var(--gold);color:var(--sobre-gold);font:600 1rem/1 var(--ui);letter-spacing:.03em;text-decoration:none;
+  transition:background-color .18s,box-shadow .22s}
+.btn:hover{background:var(--gold2);border-color:var(--gold2);color:var(--sobre-gold);box-shadow:0 .375rem 1.25rem -.375rem var(--gold)}
+.btn.sec{background:none;color:var(--gold)}
+.btn.sec:hover{background:var(--bg3);color:var(--gold2);box-shadow:none}
+
+.heroi{text-align:center;padding-top:3rem;padding-bottom:3.5rem}
+.eyebrow{font:600 .8125rem/1.3 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--blood2);margin:0 0 .75rem}
+h1{font:800 clamp(2rem,6vw,3.4rem)/1.1 var(--disp);letter-spacing:.04em;margin:0 auto 1rem;max-width:22ch;
+  text-shadow:0 0 1.75rem color-mix(in srgb,var(--blood2) 40%,transparent)}
+.lead{font-size:1.15rem;color:var(--fg2);max-width:40rem;margin:0 auto 1.75rem}
+.acoes{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+.nota{font:600 .875rem/1.4 var(--ui);color:var(--fg3);margin:1rem 0 0}
+
+section{padding-top:2.5rem;padding-bottom:2.5rem}
+h2{font:700 clamp(1.4rem,3.5vw,1.9rem)/1.2 var(--disp);margin:0 0 .5rem;text-align:center}
+.sub{color:var(--fg2);text-align:center;max-width:40rem;margin:0 auto 2rem}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(15.5rem,1fr));gap:1rem;list-style:none;margin:0;padding:0}
+.grade li{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--rc);padding:1.25rem 1.25rem 1.125rem;
+  background-image:linear-gradient(90deg,transparent,var(--blood) 18%,var(--gold) 50%,var(--blood) 82%,transparent);background-size:100% 2px;background-repeat:no-repeat}
+h3{font:700 1.05rem/1.3 var(--disp);margin:0 0 .375rem;color:var(--fg)}
+.grade p{margin:0;color:var(--fg2);font-size:.9375rem}
+
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;list-style:none;margin:0;padding:0;counter-reset:p}
+.passos li{counter-increment:p;padding:1rem 0 0;border-top:1px solid var(--line2)}
+.passos li::before{content:counter(p);display:block;font:800 1.75rem/1 var(--disp);color:var(--gold);margin-bottom:.375rem}
+.passos p{margin:0;color:var(--fg2);font-size:.9375rem}
+
+.perguntas{max-width:46rem;margin:0 auto}
+details{border-bottom:1px solid var(--line2);padding:.875rem 0}
+summary{cursor:pointer;font:700 1rem/1.4 var(--disp);color:var(--fg)}
+details p{margin:.625rem 0 0;color:var(--fg2)}
+
+.fim{text-align:center;padding-top:3rem;padding-bottom:3.5rem}
+footer{border-top:1px solid var(--line);padding-top:1.5rem;padding-bottom:2rem;display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;justify-content:center;
+  font:600 .875rem/1.4 var(--ui);color:var(--fg3)}
+.marcas{flex:1 1 100%;text-align:center;font:400 .75rem/1.4 var(--body);color:var(--fg3)}
+html[data-fx="off"] *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:600px){.heroi{padding-top:2rem;padding-bottom:2.5rem}.acoes .btn{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<a class="salto" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo larg">
+  <a class="marca" href="/" aria-label="Grimório, página inicial">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.5 21.1,6.75 21.1,17.25 12,22.5 2.9,17.25 2.9,6.75" fill="var(--blood)"/><polygon points="7,8.5 17,8.5 12,17.2" fill="var(--fg)" fill-opacity=".3"/><g fill="none" stroke="var(--gold)" stroke-width=".45" stroke-linejoin="round" stroke-linecap="round"><polygon points="12,1.5 21.1,6.75 21.1,17.25 12,22.5 2.9,17.25 2.9,6.75"/><polygon points="7,8.5 17,8.5 12,17.2"/><path d="M12 1.5 7 8.5M12 1.5 17 8.5M2.9 6.75 7 8.5M21.1 6.75 17 8.5M2.9 17.25 7 8.5M2.9 17.25 12 17.2M21.1 17.25 17 8.5M21.1 17.25 12 17.2M12 22.5V17.2"/></g></svg>
+    <span>Grim<i>ório</i></span>
+  </a>
+  <a class="btn sec" href="/pages/login.html">Entrar</a>
+</header>
+
+<main id="conteudo">
+  <div class="heroi larg">
+    <p class="eyebrow">Mesa de RPG</p>
+    <h1>O painel do mestre e a mesa dos jogadores num só lugar</h1>
+    <p class="lead">O Grimório organiza a sua campanha de RPG: sessões e cenas, NPCs e locais, os livros em PDF com busca,
+      o mapa com névoa e as fichas. Você decide o que os jogadores veem, e eles acompanham pelo navegador ou pelo celular.</p>
+    <div class="acoes">
+      <a class="btn" href="/pages/login.html?criar=1">Criar conta grátis</a>
+      <a class="btn sec" href="/pages/login.html">Já tenho conta</a>
+    </div>
+    <p class="nota">Em português. Funciona com qualquer sistema: D&amp;D, Tormenta, Ordem Paranormal, Call of Cthulhu ou o seu.</p>
+  </div>
+
+  <section class="larg" aria-labelledby="t-faz">
+    <h2 id="t-faz">O que dá para fazer</h2>
+    <p class="sub">Tudo o que o mestre consulta durante o jogo, a um clique, e só o que ele liberar chega aos jogadores.</p>
+    <ul class="grade">
+      <li><h3>Campanha e sessões</h3><p>Planeje cada sessão em cenas, com blocos de texto, imagens e os personagens que aparecem nela.</p></li>
+      <li><h3>Elenco</h3><p>Personagens, NPCs, locais e pistas com retrato e descrição, ligados às sessões em que entram.</p></li>
+      <li><h3>Biblioteca com busca</h3><p>Envie os seus livros em PDF e ache regras e trechos pela busca. Áudio para a trilha e imagens também.</p></li>
+      <li><h3>Mapa da mesa</h3><p>Tokens, paredes, portas e névoa de guerra. O jogador só enxerga o que o personagem dele veria.</p></li>
+      <li><h3>Fichas</h3><p>Monte o modelo de ficha do seu sistema, entregue cada uma ao jogador e role os atributos direto dela.</p></li>
+      <li><h3>Dados</h3><p>Rolagens como 2d6+3 ou 4d6dl1 sorteadas no servidor, abertas para a mesa ou só para o mestre.</p></li>
+      <li><h3>A mesa dos jogadores</h3><p>Resumos, evidências, quem é quem e a iniciativa: os jogadores veem o que você liberar, ao vivo.</p></li>
+      <li><h3>Temas para cada clima</h3><p>Fantasia, terror, mistério, investigação e ficção científica, com efeitos próprios em cada tema.</p></li>
+    </ul>
+  </section>
+
+  <section class="larg" aria-labelledby="t-comeca">
+    <h2 id="t-comeca">Como começa</h2>
+    <p class="sub">Uma campanha em branco abre num guia de primeiros passos.</p>
+    <ol class="passos">
+      <li><h3>Crie a sua conta</h3><p>Só login e senha. O e-mail é opcional e serve apenas para recuperar a senha.</p></li>
+      <li><h3>Abra uma campanha</h3><p>Comece do zero ou de um modelo e troque o vocabulário pelo do seu sistema.</p></li>
+      <li><h3>Convide a mesa</h3><p>Mande o link de convite. Quem entrar cai direto na campanha, como jogador ou como mestre.</p></li>
+    </ol>
+  </section>
+
+  <section class="larg" aria-labelledby="t-perguntas">
+    <h2 id="t-perguntas">Perguntas frequentes</h2>
+    <div class="perguntas">
+      <details><summary>O Grimório é grátis?</summary><p>Sim. Criar a conta, abrir campanhas e convidar jogadores não custa nada.</p></details>
+      <details><summary>Serve para qual sistema de RPG?</summary><p>Para qualquer um. Os nomes das coisas (atributos, perícias, como se chama um NPC) são configuráveis, e nenhuma regra de sistema vem fixa no app.</p></details>
+      <details><summary>É uma mesa virtual (VTT)?</summary><p>Tem mapa com tokens e névoa, mas o foco é o painel do mestre: preparar a sessão, consultar os livros e liberar o que os jogadores podem ver. Serve tanto para jogo online quanto presencial.</p></details>
+      <details><summary>Os jogadores veem as minhas anotações?</summary><p>Não. O que é do mestre fica no servidor e só sai para quem é mestre daquela campanha. O jogador recebe apenas o que foi liberado.</p></details>
+      <details><summary>Funciona no celular?</summary><p>Funciona no navegador do celular, do tablet e do computador, e pode ser instalado na tela inicial como um app.</p></details>
+    </div>
+  </section>
+
+  <div class="fim larg">
+    <h2>Sua próxima sessão começa aqui</h2>
+    <p class="sub">Crie a conta e monte a primeira campanha em poucos minutos.</p>
+    <div class="acoes"><a class="btn" href="/pages/login.html?criar=1">Criar conta grátis</a></div>
+  </div>
+</main>
+
+<footer class="larg"><span>Grimório</span><a href="/privacidade">Privacidade</a><a href="/termos">Termos de uso</a>
+  <small class="marcas">D&amp;D, Tormenta, Ordem Paranormal e Call of Cthulhu são marcas dos seus donos. O Grimório não é afiliado a eles.</small></footer>
+</body>
+</html>

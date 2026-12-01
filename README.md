@@ -52,7 +52,7 @@ São três serviços no Railway, um projeto `Grimório`, só com o ambiente `pro
 
 | Serviço | Pasta | O que é | Domínio público |
 |---|---|---|---|
-| `web` | [`web/`](web/) | O front (HTML, JS e CSS sem build) servido por Caddy, que repassa `/api` e `/midia` para a api | `grimorio-rpg.up.railway.app` |
+| `web` | [`web/`](web/) | O front (HTML, JS e CSS sem build) servido por Caddy, que repassa `/api` e `/midia` para a api | `rpggrimorio.com.br` (o antigo `grimorio-rpg.up.railway.app` redireciona) |
 | `Grimório` | [`api/`](api/) | A api Spring Boot. Volume em `/data` só para índice de busca, miniaturas e cache | não (só rede privada) |
 | `Postgres` | — | Banco, template oficial do Railway | não |
 | `midia` (bucket) | — | Os arquivos originais: PDFs, trilha, imagens e modelos de campanha (S3 do Railway) | não |
@@ -190,7 +190,7 @@ Do `web`:
 |---|---|
 | `PORT` | porta do Caddy (`8080`) |
 | `API_URL` | onde está a api (`grimorio.railway.internal:8080` no Railway, `host.docker.internal:8080` no compose) |
-| `URL_PUBLICA` | endereço absoluto da imagem de prévia do link de convite (`og:image` do login) |
+| `URL_PUBLICA` | domínio público do site: prévia do convite (`og:image`), canonical da página inicial, robots.txt e sitemap.xml |
 
 SMTP, chave da IA e textos legais são configurados pela tela de
 Administração e ficam na tabela `config`.

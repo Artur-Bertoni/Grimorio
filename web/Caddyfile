@@ -27,6 +27,16 @@
 }
 
 :{$PORT:8080} {
+	# Endereco antigo (o *.up.railway.app de antes do dominio proprio): quem navega por ele vai para
+	# URL_PUBLICA com 301, para o buscador nao ver dois sites iguais e o link de convite antigo
+	# continuar valendo (o {uri} leva o ?convite=). /api e /midia ficam de fora: um fetch POST que
+	# segue 301 vira GET, e a aba aberta antes do deploy quebraria. /saude e o healthcheck.
+	@enderecoAntigo {
+		host grimorio-rpg.up.railway.app
+		not path /saude /api/* /midia/*
+	}
+	redir @enderecoAntigo {$URL_PUBLICA}{uri} 301
+
 	# a api ja comprime o JSON e a midia sai como esta: compressao so no estatico, abaixo
 	handle /api/* {
 		import api
@@ -45,13 +55,24 @@
 		encode zstd gzip
 
 		# A casca so abre para quem tem o cookie de lembrar (o Spring grava em todo login e apaga
-		# no Sair). Sem ele, vai direto para o login, sem piscar a tela de carregamento. Cookie
-		# vencido nao e problema: o primeiro /api responde 401 e o nucleo.js manda ao login.
+		# no Sair). Sem ele, / mostra a pagina inicial publica, que e o que o buscador indexa (o
+		# endereco fica /, sem redirect); quem ja usou o app neste aparelho vai dela ao login
+		# (public/inicio.js). Cookie vencido nao e problema: o primeiro /api responde 401 e o
+		# nucleo.js manda ao login. O link de convite (/?convite=) vai direto ao login, com o token.
+		@convite {
+			path / /index.html
+			query convite=*
+			not header_regexp Cookie (^|;\s*)GRIMORIO_LEMBRAR=
+		}
+		redir @convite /pages/login.html{?query} 302
 		@anonimo {
 			path / /index.html
 			not header_regexp Cookie (^|;\s*)GRIMORIO_LEMBRAR=
 		}
-		redir @anonimo /pages/login.html 302
+		rewrite @anonimo /pages/inicio.html
+		# o mesmo / responde a casca ou a pagina inicial conforme o cookie
+		@raiz path / /index.html
+		header @raiz Vary Cookie
 
 		# endereco antigo do login, que ainda circula em favorito e convite (?convite= vai junto)
 		redir /login.html /pages/login.html{?query} 302
@@ -59,8 +80,12 @@
 		rewrite /privacidade /pages/legal.html
 		rewrite /termos /pages/legal.html
 
-		# a previa do convite (WhatsApp, Discord) so aceita imagem com endereco absoluto
-		templates /pages/login.html
+		# a previa do convite (WhatsApp, Discord) so aceita imagem com endereco absoluto, e o
+		# canonical, o robots.txt e o sitemap.xml tambem precisam do dominio publico
+		@modelos path /pages/login.html /pages/inicio.html /robots.txt /sitemap.xml
+		templates @modelos {
+			mime text/html text/plain text/xml application/xml
+		}
 
 		# Sem hash no nome dos arquivos: o navegador guarda e pergunta se mudou (304 pelo ETag e
 		# Last-Modified). max-age deixaria quem abriu antes de um deploy com o JS velho.
