@@ -110,6 +110,37 @@ public class ModeloService {
         return n;
     }
 
+    /**
+     * Para o painel da Administracao: quanto os zips ocupam, quantos ainda so estao no volume (o que
+     * o "copiar para o bucket" levaria) e quantos bytes o "liberar o volume" tiraria do disco.
+     */
+    public Map<String, Long> estadoNoCofre() throws IOException {
+        long bytes = 0;
+        long pendentes = 0;
+        long noVolume = 0;
+        Set<String> ids = new HashSet<>();
+        try (var st = Files.list(pasta())) {
+            for (Path p : st.filter(x -> x.getFileName().toString().matches(ID_VALIDO + "\\.zip")).toList()) {
+                String id = p.getFileName().toString().replace(EXT_ZIP, "");
+                long t = Files.size(p);
+                ids.add(id);
+                bytes += t;
+                if (cofre.tamanho(chaveZip(id)) == t) noVolume += t;
+                else pendentes++;
+            }
+        }
+        /* o que ja saiu do volume esta so no cofre: conta pelo json de cada modelo */
+        try (var st = Files.list(pasta())) {
+            for (Path p : st.filter(x -> x.getFileName().toString().matches(ID_VALIDO + "\\.json")).toList()) {
+                String id = p.getFileName().toString().replace(EXT_JSON, "");
+                if (ids.contains(id)) continue;
+                long t = cofre.tamanho(chaveZip(id));
+                if (t > 0) bytes += t;
+            }
+        }
+        return Map.of("bytes", bytes, "pendentes", pendentes, "noVolume", noVolume);
+    }
+
     /** Apaga do volume os zips que ja estao no cofre com o mesmo tamanho. Devolve os bytes liberados. */
     public long liberarVolume() throws IOException {
         long liberado = 0;

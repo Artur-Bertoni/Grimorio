@@ -5,6 +5,7 @@ import br.com.grimorio.repo.CampanhaRepo;
 import br.com.grimorio.repo.ChamadoRepo;
 import br.com.grimorio.service.ArmazenamentoMidia;
 import br.com.grimorio.service.CanalSse;
+import br.com.grimorio.service.ConfigService;
 import br.com.grimorio.service.IaService;
 import br.com.grimorio.service.ModeloService;
 import br.com.grimorio.service.SuporteService;
@@ -30,6 +31,9 @@ import java.util.Set;
 @RequestMapping("/api/admin")
 public class AdminSistemaController {
 
+    /** O limite do bucket em GB, que a Administracao define no cartao dele (a barra mede contra isso). */
+    public static final String LIMITE_COFRE = "cofre.limiteGb";
+
     private final UsuarioService usuarios;
     private final CampanhaRepo campanhas;
     private final ArmazenamentoMidia midia;
@@ -40,10 +44,12 @@ public class AdminSistemaController {
     private final List<CanalSse> canais;
     private final IaService ia;
     private final SuporteService suporte;
+    private final ConfigService config;
 
     public AdminSistemaController(UsuarioService usuarios, CampanhaRepo campanhas, ArmazenamentoMidia midia, // NOSONAR: o painel le um pouco de cada parte do servidor
                                   ChamadoRepo chamados, DataSource banco, AppProps props, ModeloService modelos,
-                                  List<CanalSse> canais, IaService ia, SuporteService suporte) {
+                                  List<CanalSse> canais, IaService ia, SuporteService suporte, ConfigService config) {
+        this.config = config;
         this.canais = canais;
         this.ia = ia;
         this.suporte = suporte;
@@ -57,11 +63,20 @@ public class AdminSistemaController {
     }
 
     @GetMapping("/sistema")
-    public Map<String, Object> sistema() {
+    public Map<String, Object> sistema() throws java.io.IOException {
         Map<Long, String> nomes = new HashMap<>();
         campanhas.findAll().forEach(c -> nomes.put(c.getId(), c.getNome()));
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("armazenamento", midia.estadoArmazenamento(nomes));
+        Map<String, Object> a = new LinkedHashMap<>(midia.estadoArmazenamento(nomes));
+        /* os zips dos modelos tambem moram no cofre: entram no que ele guarda, no que falta copiar e no
+           que o volume pode liberar (os botoes copiar e liberar ja tratam os dois) */
+        Map<String, Long> mod = modelos.estadoNoCofre();
+        a.put("modelos", mod.get("bytes"));
+        a.put("usado", ((Number) a.get("usado")).longValue() + mod.get("bytes"));
+        a.put("pendentes", ((Number) a.get("pendentes")).longValue() + mod.get("pendentes"));
+        a.put("noVolume", ((Number) a.get("noVolume")).longValue() + mod.get("noVolume"));
+        a.put("limite", limiteDoCofre());
+        m.put("armazenamento", a);
         Map<String, Object> s = new LinkedHashMap<>();
         s.put("banco", nomeDoBanco());
         /* o volume da api so guarda o derivado (indice de busca, miniaturas, cache): o original esta no cofre */
@@ -83,6 +98,16 @@ public class AdminSistemaController {
         m.put("sistema", s);
         m.put("deploy", deploy());
         return m;
+    }
+
+    /** O limite que a Administracao deu ao bucket, em bytes, ou 0: um bucket S3 nao tem capacidade fixa. */
+    private long limiteDoCofre() {
+        try {
+            double gb = Double.parseDouble(config.get(LIMITE_COFRE, "0").replace(',', '.'));
+            return gb > 0 ? (long) (gb * 1024 * 1024 * 1024) : 0;
+        } catch (NumberFormatException _) {
+            return 0;
+        }
     }
 
     /** Contas distintas com alguma campanha aberta agora (o aviso da campanha ou o do mapa). */

@@ -51,6 +51,7 @@ function avisosAdmin(s,a){
   if(a.pendentes)l.push({texto:a.pendentes+" arquivo(s) ainda só no volume, a caminho do bucket."});
   if(a.total>0&&admPc(a.total-a.livre,a.total)>=90)l.push({texto:"O volume está com "+admPc(a.total-a.livre,a.total)+"% usado. Ele guarda só o que se refaz (índice, miniaturas, cache)."});
   if(a.noVolume)l.push({texto:mb(a.noVolume)+" de cópias antigas no volume já estão no bucket e podem ser liberadas."});
+  if(a.limite>0&&admPc(a.usado,a.limite)>=90)l.push({texto:"O bucket está com "+admPc(a.usado,a.limite)+"% do limite que você definiu."});
   return l;
 }
 function admGeral(alvo,mk){
@@ -64,26 +65,29 @@ function admGeral(alvo,mk){
         {n:s.conectados||0,rot:"conectadas agora",sub:"com uma "+vmin("campanha")+" aberta"},
         {n:s.suporteAberto||0,rot:"suporte em aberto",alerta:!!s.suporteAberto},
         {n:mb(a.usado||0),rot:"no bucket"}];
-      $("#adGeral",ov).innerHTML=htmlDe("t-adm-geral-corpo",{k:k,avisos:avisosAdmin(s,a),s:s,d:d,a:a,
+      $("#sisGeral",ov).innerHTML=htmlDe("t-adm-geral-corpo",{k:k,avisos:avisosAdmin(s,a),s:s,d:d,a:a,
         commit:(d.commit||"").slice(0,7),noAr:admDuracao(s.noArDesde?Date.now()-s.noArDesde:0),
-        memPc:admPc(s.memoriaUsada,s.memoriaMax),volPc:admPc(a.total-a.livre,a.total)});
-      $$("[data-adir]",ov).forEach(function(b){ b.onclick=function(){ irAjuste(b.dataset.adir); }; });
-      $("#adArm",ov).innerHTML=htmlDe("t-admin-armazenamento",{a:a});
-      $("#adLibera",ov).disabled=!a.noVolume;
-    }).catch(function(e){ $("#adGeral",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui ler o estado do servidor: "+mensagemDeErro(e)});
-      $("#adArm",ov).innerHTML=""; });
+        memPc:admPc(s.memoriaUsada,s.memoriaMax),volPc:admPc(a.total-a.livre,a.total),bucketPc:admPc(a.usado,a.limite)});
+      var lim=$("#sisLimite",ov); if(lim)lim.onclick=function(){ limiteDoBucket(a.limite,pinta); };
+      $$("[data-sisir]",ov).forEach(function(b){ b.onclick=function(){ irAjuste(b.dataset.sisir); }; });
+      $("#sisArm",ov).innerHTML=htmlDe("t-admin-armazenamento",{a:a});
+      /* cada botao so vale quando ha o que fazer */
+      $("#sisMigra",ov).disabled=!a.pendentes;
+      $("#sisLibera",ov).disabled=!a.noVolume;
+    }).catch(function(e){ $("#sisGeral",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui ler o estado do servidor: "+mensagemDeErro(e)});
+      $("#sisArm",ov).innerHTML=""; });
   }
   pinta();
-  $("#adMigra",ov).onclick=function(){ var b=this; b.disabled=true; b.textContent="Copiando…";
+  $("#sisMigra",ov).onclick=function(){ var b=this; b.disabled=true; b.textContent="Copiando…";
     api("/api/admin/armazenamento/migrar",{method:"POST"}).then(function(r){
       var n=(r.copiados||0)+(r.modelos||0);
       if(r.faltando) toast(r.faltando+" arquivo(s) do catálogo não estão em lugar nenhum","aviso");
       else toast(n?n+" arquivo(s) copiados para o bucket":"Nada a copiar: tudo já está no bucket","ok");
       pinta(); })
-     .catch(falhouAdmin)
-     .finally(function(){ b.disabled=false; b.textContent="Copiar para o bucket agora"; }); };
+     .catch(function(e){ b.disabled=false; falhouAdmin(e); })
+     .finally(function(){ b.textContent="Copiar para o bucket agora"; }); };
   /* apagar do volume nao tem volta: so sai o que o bucket ja tem com o mesmo tamanho, e mesmo assim confirma */
-  $("#adLibera",ov).onclick=function(){ var b=this;
+  $("#sisLibera",ov).onclick=function(){ var b=this;
     confirmar("Apaga do volume as cópias antigas dos arquivos que já estão no bucket. O que ainda não foi copiado fica onde está.",
       {titulo:"Liberar o volume?",sim:"Liberar"}).then(function(sim){
       if(!sim)return;
@@ -94,15 +98,26 @@ function admGeral(alvo,mk){
        .catch(function(e){ b.disabled=false; b.textContent="Liberar o volume"; falhouAdmin(e); }); }); };
 }
 
+/* Um bucket S3 nao tem capacidade fixa: o limite e o que a administracao quer gastar, e a barra
+   do cartao mede contra ele. Vazio ou zero tira o limite. */
+function limiteDoBucket(atual,depois){
+  var gb=atual>0?Math.round(atual/1073741824*100)/100:"";
+  formulario("Limite do bucket",[{k:"gb",rot:"Limite (GB)",tipo:"num",
+      dica:"Quanto você aceita guardar no bucket. Vazio tira o limite; a barra do cartão mede contra este número."}],{gb:gb},
+    {salvar:function(w){
+      api("/api/admin/config",{method:"PUT",body:{cofreLimiteGb:w.gb==null?"":String(w.gb)}})
+        .then(function(){ toast(w.gb?"Limite do bucket: "+w.gb+" GB":"Bucket sem limite","ok"); depois(); }).catch(falhouAdmin); }});
+}
+
 /* ---------- contas ---------- */
 
 function admContas(alvo,mk){
-  var ov=mk("",htmlDe("t-adm-contas",{})), todas=[], q=$("#adUsQ",ov);
+  var ov=mk("",htmlDe("t-adm-contas",{})), todas=[], q=$("#sisUsQ",ov);
   function pinta(){
     var t=admTermo(q), l=todas.filter(function(u){ return !t||norm(u.nome+" "+u.login).indexOf(t)>=0; });
-    $("#adUs",ov).innerHTML=htmlDe("t-admin-usuarios",{filtrado:!!t,usuarios:l.map(function(u){
+    $("#sisUs",ov).innerHTML=htmlDe("t-admin-usuarios",{filtrado:!!t,usuarios:l.map(function(u){
       return {id:u.id,nome:u.nome,login:u.login,campanhas:u.campanhas,admin:u.admin,ativo:u.ativo,eu:String(u.id)===MYID}; })});
-    $("#adUsN",ov).textContent=t?l.length+" de "+todas.length:todas.length+" conta(s)";
+    $("#sisUsN",ov).textContent=t?l.length+" de "+todas.length:todas.length+" conta(s)";
     ligaAcoes();
   }
   function ligaAcoes(){
@@ -125,7 +140,7 @@ function admContas(alvo,mk){
   }
   function carrega(){
     api("/api/admin/usuarios").then(function(us){ todas=Array.isArray(us)?us:[]; pinta(); })
-      .catch(function(){ $("#adUs",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar."}); });
+      .catch(function(){ $("#sisUs",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar."}); });
   }
   admFiltro(q,pinta);
   carrega();
@@ -141,13 +156,13 @@ function admContas(alvo,mk){
 /* ---------- campanhas ---------- */
 
 function admCampanhas(alvo,mk){
-  var ov=mk("",htmlDe("t-adm-campanhas",{})), todas=[], q=$("#adCaQ",ov);
+  var ov=mk("",htmlDe("t-adm-campanhas",{})), todas=[], q=$("#sisCaQ",ov);
   function pinta(){
     var t=admTermo(q), l=todas.filter(function(c){ return !t||norm([c.nome,c.sistema].concat(c.mestres||[]).join(" ")).indexOf(t)>=0; });
-    $("#adCa",ov).innerHTML=htmlDe("t-admin-campanhas",{filtrado:!!t,orfas:l.some(function(c){ return c.semMestre; }),
+    $("#sisCa",ov).innerHTML=htmlDe("t-admin-campanhas",{filtrado:!!t,orfas:l.some(function(c){ return c.semMestre; }),
       campanhas:l.map(function(c){ return {id:c.id,nome:c.nome,sistema:c.sistema,mestres:c.mestres||[],semMestre:!(c.mestres||[]).length,
         jogadores:c.jogadores||0,bytes:c.bytes||0,conectados:c.conectados||0,criada:admData(c.criadaEm),arquivada:!!c.arquivada}; })});
-    $("#adCaN",ov).textContent=t?l.length+" de "+todas.length:todas.length+" "+(todas.length===1?vmin("campanha"):vmin("campanhas"));
+    $("#sisCaN",ov).textContent=t?l.length+" de "+todas.length:todas.length+" "+(todas.length===1?vmin("campanha"):vmin("campanhas"));
     $$("[data-carm]",ov).forEach(function(b){ b.onclick=function(){
       var c=todas.find(function(x){ return String(x.id)===b.dataset.carm; }); if(!c)return;
       confirmar("Guia, mesa, mídia, fichas e mapas de “"+c.nome+"” somem do servidor. Isso não volta.",
@@ -158,7 +173,7 @@ function admCampanhas(alvo,mk){
   }
   function carrega(){
     api("/api/admin/campanhas").then(function(cs){ todas=Array.isArray(cs)?cs:[]; pinta(); })
-      .catch(function(){ $("#adCa",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar."}); });
+      .catch(function(){ $("#sisCa",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar."}); });
   }
   admFiltro(q,pinta);
   carrega();
@@ -219,20 +234,20 @@ function admModelos(alvo,mk){
   function pinta(){
     api("/api/modelos").then(function(l){
       lista=Array.isArray(l)?l:[];
-      var box=$("#adMod",ov), v=Date.now();
+      var box=$("#sisMod",ov), v=Date.now();
       box.innerHTML=htmlDe("t-admin-modelos",{modelos:lista.map(function(m){
         return {id:m.id,nome:m.nome,sistema:m.sistema,descricao:m.descricao,tamanho:m.tamanho,
           capa:m.temCapa?"/api/modelos/"+encodeURIComponent(m.id)+"/capa?v="+v:""}; })});
       liga(box,"data-moded",editarModelo); liga(box,"data-modrm",apagarModelo);
       liga(box,"data-modcapa",capaModelo); liga(box,"data-modsemcapa",semCapaModelo);
-    }).catch(function(){ $("#adMod",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar os modelos."}); });
+    }).catch(function(){ $("#sisMod",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar os modelos."}); });
   }
   pinta();
-  $("#adModEnv",ov).onclick=function(){
+  $("#sisModEnv",ov).onclick=function(){
     escolherArquivos(false,".zip").then(function(fs){ return fs.length?enviarModelos(fs,pinta):null; }).catch(falhouAdmin); };
-  $("#adModSal",ov).onclick=function(){
+  $("#sisModSal",ov).onclick=function(){
     var h=tarefaLonga("Salvando como modelo","Empacotando a "+vmin("campanha")+" no servidor…");
-    api("/api/admin/modelos/campanha/"+encodeURIComponent($("#adModCa",ov).value),{method:"POST"})
+    api("/api/admin/modelos/campanha/"+encodeURIComponent($("#sisModCa",ov).value),{method:"POST"})
       .then(function(m){ h.fim("Modelo “"+(m?.nome||"")+"” pronto. Ele já aparece em Como começar.","ok"); pinta(); })
       .catch(function(e){ h.fim("Não consegui salvar o modelo: "+mensagemDeErro(e),"erro"); }); };
 }
@@ -248,13 +263,13 @@ function admChamados(alvo,mk){
     var lista=ver==="abertas"?abertas:todas;
     var ov=mk("",htmlDe("t-adm-chamados",{ver:ver,abertas:abertas.length,todas:todas.length,
       lista:htmlDe("t-admin-suporte",{mensagens:lista,abertas:ver==="abertas"})}));
-    $$("[data-adver]",ov).forEach(function(b){ b.onclick=function(){ ver=b.dataset.adver; pinta(true); }; });
+    $$("[data-sisver]",ov).forEach(function(b){ b.onclick=function(){ ver=b.dataset.sisver; pinta(true); }; });
     $$("[data-supres]",ov).forEach(function(b){ b.onclick=function(){
       var res=b.dataset.v==="true", id=b.dataset.supres;
       api("/api/admin/suporte/"+id,{method:"PUT",body:{resolvido:res}}).then(function(){
         var x=todas.find(function(m){ return String(m.id)===id; }); if(x)x.resolvido=res;
         toast(res?"Marcada como resolvida":"Reaberta","ok"); pinta(true); }).catch(falhouAdmin); }; });
-    var f=focar&&$("[data-adver=\""+ver+"\"]",ov); if(f)f.focus();
+    var f=focar&&$("[data-sisver=\""+ver+"\"]",ov); if(f)f.focus();
   }
   mk("",htmlDe("t-carregando-sm",{texto:""}));
   api("/api/admin/suporte").then(function(l){ todas=Array.isArray(l)?l:[]; pinta(); })

@@ -24,6 +24,7 @@ public class AdminController {
     private static final String EMAIL_PROVEDOR = "emailProvedor";
     private static final String EMAIL_CHAVE = "emailChave";
     private static final String SMTP_SENHA = "smtpSenha";
+    private static final String LIMITE_COFRE = "cofreLimiteGb";
 
     private final UsuarioService usuarios;
     private final ConfigService config;
@@ -169,6 +170,7 @@ public class AdminController {
         m.put("emailConfigurado", suporte.envioConfigurado());
         m.put("iaConfigurada", ia.configurada());
         m.put(IA_MODELO, config.get(ConfigService.IA_MODELO, IaService.MODELO_PADRAO));
+        m.put(LIMITE_COFRE, config.get(AdminSistemaController.LIMITE_COFRE, ""));
         return m;
     }
 
@@ -180,6 +182,7 @@ public class AdminController {
            do padrao numa versao nova nao chegava a quem so salvou o formulario */
         if (body.containsKey(IA_MODELO)) config.set(ConfigService.IA_MODELO, aparado(body.get(IA_MODELO)));
         gravarEmail(body);
+        if (body.containsKey(LIMITE_COFRE)) config.set(AdminSistemaController.LIMITE_COFRE, limiteGb(body.get(LIMITE_COFRE)));
         return Map.of("ok", true);
     }
 
@@ -199,6 +202,19 @@ public class AdminController {
         if (chave != null && !chave.isBlank()) config.set(SuporteService.EMAIL_CHAVE, chave.trim());
         String senha = body.get(SMTP_SENHA);
         if (senha != null && !senha.isEmpty()) config.set(SuporteService.SMTP_SENHA, senha);
+    }
+
+    /* vazio ou zero tira o limite; o resto precisa ser um numero positivo de GB */
+    private static String limiteGb(String s) {
+        String v = aparado(s).replace(',', '.');
+        if (v.isEmpty()) return "";
+        try {
+            double gb = Double.parseDouble(v);
+            if (gb < 0 || gb > 1_000_000) throw new IllegalArgumentException("o limite do bucket vai de 0 a 1.000.000 GB");
+            return gb == 0 ? "" : v;
+        } catch (NumberFormatException _) {
+            throw new IllegalArgumentException("o limite do bucket precisa ser um número de GB");
+        }
     }
 
     private static String aparado(String s) {

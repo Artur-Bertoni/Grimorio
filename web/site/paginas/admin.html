@@ -5,46 +5,48 @@
 <!-- a casca: os numeros, o que pede atencao, os servicos e o armazenamento chegam depois -->
 <template id="t-adm-geral">
   <p class="lead">O estado do Grimório neste servidor: os serviços do Railway, o que pede atenção e onde estão os arquivos.</p>
-  <div id="adGeral"><p class="muted sm">carregando…</p></div>
-  <section class="fld adsec" aria-labelledby="adArmT"><h3 class="flb" id="adArmT">Armazenamento</h3>
-    <div id="adArm"><p class="muted sm">carregando…</p></div>
-    <div class="addrow"><button type="button" class="btn sec m" id="adMigra">Copiar para o bucket agora</button><button type="button" class="btn dang m" id="adLibera">Liberar o volume</button></div>
+  <div id="sisGeral"><p class="muted sm">carregando…</p></div>
+  <section class="fld sis-sec" aria-labelledby="sisArmT"><h3 class="flb" id="sisArmT">Armazenamento</h3>
+    <div id="sisArm"><p class="muted sm">carregando…</p></div>
+    <div class="addrow"><button type="button" class="btn sec m" id="sisMigra" disabled>Copiar para o bucket agora</button><button type="button" class="btn dang m" id="sisLibera" disabled>Liberar o volume</button></div>
     <p class="sm muted">A api copia para o bucket sozinha a cada inicialização. "Liberar o volume" apaga do volume só as cópias antigas que o bucket já tem com o mesmo tamanho.</p></section>
 </template>
 
 <!-- k: numeros do topo; avisos: [{texto, aj (secao que resolve), rot}]; svc: os cartoes de servico; s, d: sistema e deploy de /api/admin/sistema -->
 <template id="t-adm-geral-corpo">
-  <ul class="adkpis" aria-label="Números do servidor">
-    <li v-for="x in k" :class="'adkpi' + (x.alerta ? ' alerta' : '')"><span class="adkn">{{ x.n }}</span><span class="adkr">{{ x.rot }}</span><span v-if="x.sub" class="adks">{{ x.sub }}</span></li>
+  <ul class="sis-kpis" aria-label="Números do servidor">
+    <li v-for="x in k" :class="'sis-kpi' + (x.alerta ? ' alerta' : '')"><span class="sis-kn">{{ x.n }}</span><span class="sis-kr">{{ x.rot }}</span><span v-if="x.sub" class="sis-ks">{{ x.sub }}</span></li>
   </ul>
-  <section v-if="avisos.length" class="fld adsec" aria-labelledby="adAvT"><h3 class="flb" id="adAvT">Pede atenção</h3>
-    <ul class="adavisos"><li v-for="a in avisos"><span class="addot" aria-hidden="true"></span><span class="cresce">{{ a.texto }}</span><button v-if="a.aj" type="button" class="tbtn" :data-adir="a.aj">{{ a.rot }}</button></li></ul></section>
-  <section class="fld adsec" aria-labelledby="adSvcT"><h3 class="flb" id="adSvcT">Serviços</h3>
-    <div class="adsvcs">
-      <article class="adsvc"><header><b>web</b><span class="chip ok">no ar</span></header><p class="sm muted m0">Caddy: entrega as páginas e repassa /api e /midia para a api.</p>
-        <dl class="addl"><dt>Endereço público</dt><dd v-if="s.urlPublica"><a class="dourado quebra" :href="s.urlPublica" target="_blank" rel="noopener">{{ s.urlPublica }}</a></dd><dd v-else class="perigo-tx">não configurado</dd></dl></article>
-      <article class="adsvc"><header><b>{{ d.servico || 'api' }}</b><span class="chip ok">no ar</span></header><p class="sm muted m0">A api: contas, campanhas, mídia e tempo real. Sem domínio público, só pela rede privada.</p>
-        <dl class="addl"><dt>No ar há</dt><dd>{{ noAr }}</dd>
-          <dt>Memória</dt><dd><span class="admedidor" aria-hidden="true"><i :style="'width:' + memPc + '%'"></i></span>{{ mb(s.memoriaUsada || 0) }} de {{ mb(s.memoriaMax || 0) }}</dd>
+  <section v-if="avisos.length" class="fld sis-sec" aria-labelledby="sisAvT"><h3 class="flb" id="sisAvT">Pede atenção</h3>
+    <ul class="sis-avisos"><li v-for="a in avisos"><span class="sis-dot" aria-hidden="true"></span><span class="cresce">{{ a.texto }}</span><button v-if="a.aj" type="button" class="tbtn" :data-sisir="a.aj">{{ a.rot }}</button></li></ul></section>
+  <section class="fld sis-sec" aria-labelledby="sisSvcT"><h3 class="flb" id="sisSvcT">Serviços</h3>
+    <div class="sis-svcs">
+      <article class="sis-svc"><header><b>web</b><span class="chip ok">no ar</span></header><p class="sm muted m0">Caddy: entrega as páginas e repassa /api e /midia para a api.</p>
+        <dl class="sis-dl"><dt>Endereço público</dt><dd v-if="s.urlPublica"><a class="dourado quebra" :href="s.urlPublica" target="_blank" rel="noopener">{{ s.urlPublica }}</a></dd><dd v-else class="perigo-tx">não configurado</dd></dl></article>
+      <article class="sis-svc"><header><b>{{ d.servico || 'api' }}</b><span class="chip ok">no ar</span></header><p class="sm muted m0">A api: contas, campanhas, mídia e tempo real. Sem domínio público, só pela rede privada.</p>
+        <dl class="sis-dl"><dt>No ar há</dt><dd>{{ noAr }}</dd>
+          <dt>Memória</dt><dd><span class="sis-medidor" aria-hidden="true"><i :style="'width:' + memPc + '%'"></i></span>{{ mb(s.memoriaUsada || 0) }} de {{ mb(s.memoriaMax || 0) }} em uso</dd>
           <dt>Java</dt><dd>{{ s.java || '?' }}</dd>
-          <dt v-if="d.commit">Deploy</dt><dd v-if="d.commit"><code>{{ commit }}</code><span v-if="d.ramo" class="muted"> · {{ d.ramo }}</span><span v-if="d.mensagem" class="admsg">{{ d.mensagem }}</span></dd>
+          <dt v-if="d.commit">Deploy</dt><dd v-if="d.commit"><code>{{ commit }}</code><span v-if="d.ramo" class="muted"> · {{ d.ramo }}</span><span v-if="d.mensagem" class="sis-msg">{{ d.mensagem }}</span></dd>
           <dt v-if="d.ambiente">Ambiente</dt><dd v-if="d.ambiente">{{ d.ambiente }}</dd>
           <dt v-if="d.privado">Rede privada</dt><dd v-if="d.privado"><code class="quebra">{{ d.privado }}</code></dd></dl></article>
-      <article class="adsvc"><header><b>Banco</b><span class="chip ok">no ar</span></header><p class="sm muted m0">Contas, campanhas, guia, mesa, fichas e mapas.</p>
-        <dl class="addl"><dt>Banco</dt><dd>{{ s.banco || '?' }}</dd></dl></article>
-      <article class="adsvc"><header><b>Bucket</b><span :class="'chip' + (a.remoto ? ' ok' : '')">{{ a.remoto ? 'S3' : 'pasta local' }}</span></header><p class="sm muted m0">Os arquivos originais: livros, trilha, imagens e modelos.</p>
-        <dl class="addl"><dt>Onde</dt><dd>{{ a.cofre || '?' }}</dd><dt>Ocupa</dt><dd>{{ mb(a.usado || 0) }}</dd>
-          <dt v-if="a.pendentes">Falta copiar</dt><dd v-if="a.pendentes" class="perigo-tx">{{ a.pendentes }} arquivo(s)</dd></dl></article>
-      <article class="adsvc"><header><b>Volume</b><span :class="'chip' + (volPc >= 90 ? ' b' : ' ok')">{{ a.total > 0 ? volPc + '% usado' : 'sem medida' }}</span></header><p class="sm muted m0">Só o que a api refaz: índice de busca, miniaturas e cache.</p>
-        <dl class="addl"><dt v-if="a.total > 0">Livre</dt><dd v-if="a.total > 0"><span class="admedidor" aria-hidden="true"><i :style="'width:' + volPc + '%'"></i></span>{{ mb(a.livre) }} de {{ mb(a.total) }}</dd>
+      <article class="sis-svc"><header><b>Banco</b><span class="chip ok">no ar</span></header><p class="sm muted m0">Contas, campanhas, guia, mesa, fichas e mapas.</p>
+        <dl class="sis-dl"><dt>Banco</dt><dd>{{ s.banco || '?' }}</dd></dl></article>
+      <article class="sis-svc"><header><b>Bucket</b><span :class="'chip' + (bucketPc >= 90 ? ' b' : ' ok')">{{ a.limite > 0 ? bucketPc + '% usado' : (a.remoto ? 'S3' : 'pasta local') }}</span></header><p class="sm muted m0">Os arquivos originais: livros, trilha, imagens e modelos.</p>
+        <dl class="sis-dl"><dt>Onde</dt><dd>{{ a.cofre || '?' }}</dd>
+          <dt>Ocupa</dt><dd><span v-if="a.limite > 0" data-solta><span class="sis-medidor" aria-hidden="true"><i :style="'width:' + bucketPc + '%'"></i></span>{{ mb(a.usado || 0) }} de {{ mb(a.limite) }} em uso</span><span v-else data-solta>{{ mb(a.usado || 0) }} em uso, sem limite definido</span><span v-if="a.modelos" class="sis-sub">{{ mb(a.modelos) }} são dos modelos de campanha</span></dd>
+          <dt v-if="a.pendentes">Falta copiar</dt><dd v-if="a.pendentes" class="perigo-tx">{{ a.pendentes }} arquivo(s)</dd></dl>
+        <div class="addrow"><button type="button" class="tbtn" id="sisLimite">{{ a.limite > 0 ? 'Mudar o limite' : 'Definir um limite' }}</button></div></article>
+      <article class="sis-svc"><header><b>Volume</b><span :class="'chip' + (volPc >= 90 ? ' b' : ' ok')">{{ a.total > 0 ? volPc + '% usado' : 'sem medida' }}</span></header><p class="sm muted m0">Só o que a api refaz: índice de busca, miniaturas e cache.</p>
+        <dl class="sis-dl"><dt v-if="a.total > 0">Ocupa</dt><dd v-if="a.total > 0"><span class="sis-medidor" aria-hidden="true"><i :style="'width:' + volPc + '%'"></i></span>{{ mb(a.total - a.livre) }} de {{ mb(a.total) }} em uso</dd>
           <dt>Pasta</dt><dd><code class="quebra">{{ s.volumeDir || '?' }}</code></dd></dl></article>
     </div></section>
 </template>
 
 <!-- a: o bloco armazenamento de /api/admin/sistema -->
 <template id="t-admin-armazenamento">
-  <p class="sm m0">Os arquivos de mídia ocupam <b>{{ mb(a.usado || 0) }}</b><span v-if="a.noVolume">, e <b>{{ mb(a.noVolume) }}</b> de cópias antigas no volume já podem ser liberadas</span>.<span v-if="a.compartilhados"> Arquivos iguais são guardados uma vez só: <b>{{ a.compartilhados }}</b> cópias evitadas, economizando <b>{{ mb(a.economizado || 0) }}</b>.</span></p>
-  <div v-if="(a.porCampanha || []).length" class="adtabw"><table class="adtab"><caption class="sr-only">Espaço por {{ vmin('campanha') }}</caption>
+  <p class="sm m0">Os arquivos guardados ocupam <b>{{ mb(a.usado || 0) }}</b><span v-if="a.noVolume">, e <b>{{ mb(a.noVolume) }}</b> de cópias antigas no volume já podem ser liberadas</span>.<span v-if="a.compartilhados"> Arquivos iguais são guardados uma vez só: <b>{{ a.compartilhados }}</b> cópias evitadas, economizando <b>{{ mb(a.economizado || 0) }}</b>.</span></p>
+  <div v-if="(a.porCampanha || []).length" class="sis-tabw"><table class="sis-tab"><caption class="sr-only">Espaço por {{ vmin('campanha') }}</caption>
     <thead><tr><th scope="col">{{ Vm('campanha') }}</th><th scope="col" class="num">Arquivos</th><th scope="col" class="num">Tamanho</th><th scope="col" class="num">Compartilhados</th></tr></thead>
     <tbody><tr v-for="c in a.porCampanha"><td data-rot="">{{ c.nome }}</td><td class="num" data-rot="Arquivos">{{ c.arquivos }}</td><td class="num" data-rot="Tamanho">{{ mb(c.bytes) }}</td><td class="num" data-rot="Compartilhados">{{ c.compartilhados }}</td></tr></tbody></table></div>
   <p v-if="(a.porCampanha || []).length" class="sm muted">O tamanho conta tudo que a {{ vmin('campanha') }} usa, inclusive o que ela divide com outras.</p>
@@ -54,21 +56,21 @@
 
 <template id="t-adm-contas">
   <p class="lead">Quem tem conta neste servidor. Qualquer pessoa cria a própria conta pela tela de entrada; aqui você cria uma por ela, troca a senha ou dá acesso à administração.</p>
-  <div class="adfiltro"><label class="rotulo cresce"><span class="sr-only">Procurar conta</span><input class="inp" id="adUsQ" type="search" placeholder="Procurar por nome ou login" autocomplete="off"></label><span class="sm muted" id="adUsN" aria-live="polite"></span></div>
-  <div id="adUs"><p class="muted sm">carregando…</p></div>
-  <section class="fld adsec" aria-labelledby="adNovaT"><h3 class="flb" id="adNovaT">Criar uma conta</h3>
+  <div class="sis-filtro"><label class="rotulo cresce"><span class="sr-only">Procurar conta</span><input class="inp" id="sisUsQ" type="search" placeholder="Procurar por nome ou login" autocomplete="off"></label><span class="sm muted" id="sisUsN" aria-live="polite"></span></div>
+  <div id="sisUs"><p class="muted sm">carregando…</p></div>
+  <section class="fld sis-sec" aria-labelledby="sisNovaT"><h3 class="flb" id="sisNovaT">Criar uma conta</h3>
     <div class="form cvform"><label>Login<input class="inp" id="auL" autocomplete="off"></label><label>Nome<input class="inp" id="auN" autocomplete="off"></label><label>Senha<input class="inp" id="auS" type="password" autocomplete="new-password"></label><button type="button" class="btn sec m" id="auGo">Criar a conta</button></div>
     <p class="sm muted">A senha precisa de pelo menos 6 caracteres, com letra, número e um caractere especial. Passe a senha à pessoa por um canal seguro.</p></section>
 </template>
 
 <!-- usuarios: [{id, nome, login, campanhas, admin, ativo, eu}] -->
 <template id="t-admin-usuarios">
-  <div v-if="usuarios.length" class="adtabw"><table class="adtab"><caption class="sr-only">Contas</caption>
+  <div v-if="usuarios.length" class="sis-tabw"><table class="sis-tab"><caption class="sr-only">Contas</caption>
     <thead><tr><th scope="col">Conta</th><th scope="col" class="num">{{ Vm('campanhas') }}</th><th scope="col">Acesso</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
-    <tbody><tr v-for="u in usuarios"><td data-rot=""><b>{{ u.nome }}</b><span class="adsub">{{ u.login }}</span></td>
+    <tbody><tr v-for="u in usuarios"><td data-rot=""><b>{{ u.nome }}</b><span class="sis-sub">{{ u.login }}</span></td>
       <td class="num" data-rot="Campanhas">{{ u.campanhas }}</td>
       <td data-rot="Acesso"><span v-if="u.admin" class="chip g">admin</span><span v-if="!u.ativo" class="chip b">desativada</span><span v-if="!u.admin && u.ativo" class="muted sm">comum</span></td>
-      <td class="adacoes"><button type="button" class="tbtn" :data-pw="u.id">Trocar senha</button><button v-if="!u.eu" type="button" class="tbtn" :data-ad="u.id" :data-v="String(!u.admin)">{{ u.admin ? 'Tirar admin' : 'Tornar admin' }}</button><button v-if="!u.admin" type="button" class="tbtn d" :data-ur="u.id">Remover</button></td></tr></tbody></table></div>
+      <td class="sis-acoes"><button type="button" class="tbtn" :data-pw="u.id">Trocar senha</button><button v-if="!u.eu" type="button" class="tbtn" :data-ad="u.id" :data-v="String(!u.admin)">{{ u.admin ? 'Tirar admin' : 'Tornar admin' }}</button><button v-if="!u.admin" type="button" class="tbtn d" :data-ur="u.id">Remover</button></td></tr></tbody></table></div>
   <p v-else class="empty">{{ filtrado ? 'Nenhuma conta com esse nome.' : 'Nenhuma conta.' }}</p>
 </template>
 
@@ -76,20 +78,20 @@
 
 <template id="t-adm-campanhas">
   <p class="lead">Todas as {{ vmin('campanhas') }} do servidor, com quem mestra. O conteúdo delas é de quem mestra: daqui não se abre guia nem mesa.</p>
-  <div class="adfiltro"><label class="rotulo cresce"><span class="sr-only">Procurar {{ vmin('campanha') }}</span><input class="inp" id="adCaQ" type="search" v-attr:placeholder="'Procurar por ' + vmin('campanha') + ', sistema ou ' + vmin('mestre')" autocomplete="off"></label><span class="sm muted" id="adCaN" aria-live="polite"></span></div>
-  <div id="adCa"><p class="muted sm">carregando…</p></div>
+  <div class="sis-filtro"><label class="rotulo cresce"><span class="sr-only">Procurar {{ vmin('campanha') }}</span><input class="inp" id="sisCaQ" type="search" v-attr:placeholder="'Procurar por ' + vmin('campanha') + ', sistema ou ' + vmin('mestre')" autocomplete="off"></label><span class="sm muted" id="sisCaN" aria-live="polite"></span></div>
+  <div id="sisCa"><p class="muted sm">carregando…</p></div>
 </template>
 
 <!-- campanhas: [{id, nome, sistema, mestres:[], jogadores, bytes, conectados, criada, semMestre, arquivada}] -->
 <template id="t-admin-campanhas">
-  <div v-if="campanhas.length" class="adtabw"><table class="adtab"><caption class="sr-only">{{ Vm('campanhas') }}</caption>
+  <div v-if="campanhas.length" class="sis-tabw"><table class="sis-tab"><caption class="sr-only">{{ Vm('campanhas') }}</caption>
     <thead><tr><th scope="col">{{ Vm('campanha') }}</th><th scope="col">{{ Vm('mestre') }}</th><th scope="col" class="num">{{ Vm('jogadores') }}</th><th scope="col" class="num">Mídia</th><th scope="col">Criada</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
-    <tbody><tr v-for="c in campanhas" :class="c.semMestre ? 'orfa' : ''"><td data-rot=""><b>{{ c.nome }}</b><span class="adsub">{{ c.sistema || 'sem sistema' }}<span v-if="c.arquivada"> · arquivada</span></span></td>
+    <tbody><tr v-for="c in campanhas" :class="c.semMestre ? 'orfa' : ''"><td data-rot=""><b>{{ c.nome }}</b><span class="sis-sub">{{ c.sistema || 'sem sistema' }}<span v-if="c.arquivada"> · arquivada</span></span></td>
       <td :data-rot="Vm('mestre')"><span v-if="c.semMestre" class="chip b">sem {{ vmin('mestre') }}</span><span v-else>{{ c.mestres.join(', ') }}</span></td>
-      <td class="num" :data-rot="Vm('jogadores')">{{ c.jogadores }}<span v-if="c.conectados" class="adsub adon" :title="c.conectados + ' com a ' + vmin('campanha') + ' aberta agora'">{{ c.conectados }} agora</span></td>
+      <td class="num" :data-rot="Vm('jogadores')">{{ c.jogadores }}<span v-if="c.conectados" class="sis-sub sis-on" :title="c.conectados + ' com a ' + vmin('campanha') + ' aberta agora'">{{ c.conectados }} agora</span></td>
       <td class="num" data-rot="Mídia">{{ c.bytes ? mb(c.bytes) : '—' }}</td>
       <td data-rot="Criada">{{ c.criada }}</td>
-      <td class="adacoes"><button v-if="c.semMestre" type="button" class="tbtn d" :data-carm="c.id">Apagar</button></td></tr></tbody></table></div>
+      <td class="sis-acoes"><button v-if="c.semMestre" type="button" class="tbtn d" :data-carm="c.id">Apagar</button></td></tr></tbody></table></div>
   <p v-else class="empty">{{ filtrado ? 'Nenhuma ' + vmin('campanha') + ' com esse nome.' : 'Nenhuma ' + vmin('campanha') + ' ainda.' }}</p>
   <p v-if="orfas" class="sm muted">{{ Vm('campanha') }} sem {{ vmin('mestre') }} é a de quem teve a conta removida: ninguém mais entra para cuidar dela, então só ela pode ser apagada daqui.</p>
 </template>
@@ -99,19 +101,19 @@
 <!-- minhas: [{id, nome}] campanhas que a pessoa mestra -->
 <template id="t-adm-modelos">
   <p class="lead">Aparecem em “Como começar” para qualquer pessoa que criar uma {{ vmin('campanha') }}. A {{ vmin('campanha') }} nova recebe uma cópia inteira do modelo, com livros, trilha e imagens.</p>
-  <div id="adMod"><p class="muted sm">carregando…</p></div>
-  <section class="fld adsec" aria-labelledby="adModT"><h3 class="flb" id="adModT">Adicionar modelos</h3>
-    <div class="addrow"><button type="button" class="btn sec m" id="adModEnv">Enviar pacotes (.zip)</button><span class="sm muted">Dá para escolher vários de uma vez.</span></div>
-    <div class="addrow"><label class="rotulo cresce">Ou salve como modelo uma {{ vmin('campanha') }} que você mestra<select class="inp" id="adModCa" v-attr:disabled="minhas.length ? null : true"><option v-for="c in minhas" v-attr:value="String(c.id)">{{ c.nome }}</option></select></label><button type="button" class="btn sec m" id="adModSal" v-attr:disabled="minhas.length ? null : true">Salvar como modelo</button></div>
+  <div id="sisMod"><p class="muted sm">carregando…</p></div>
+  <section class="fld sis-sec" aria-labelledby="sisModT"><h3 class="flb" id="sisModT">Adicionar modelos</h3>
+    <div class="addrow"><button type="button" class="btn sec m" id="sisModEnv">Enviar pacotes (.zip)</button><span class="sm muted">Dá para escolher vários de uma vez.</span></div>
+    <div class="addrow"><label class="rotulo cresce">Ou salve como modelo uma {{ vmin('campanha') }} que você mestra<select class="inp" id="sisModCa" v-attr:disabled="minhas.length ? null : true"><option v-for="c in minhas" v-attr:value="String(c.id)">{{ c.nome }}</option></select></label><button type="button" class="btn sec m" id="sisModSal" v-attr:disabled="minhas.length ? null : true">Salvar como modelo</button></div>
     <p class="sm muted">O modelo guarda a {{ vmin('campanha') }} como ela está agora; mudanças depois não chegam a ele.</p></section>
 </template>
 
 <!-- modelos: [{id, nome, sistema, descricao, tamanho, capa (url ou vazio)}] -->
 <template id="t-admin-modelos">
-  <ul v-if="modelos.length" class="admods"><li v-for="m in modelos" class="admod">
-    <span class="admodcapa" aria-hidden="true"><img v-if="m.capa" :src="m.capa" alt="" loading="lazy"><span v-else class="admodsem">sem capa</span></span>
-    <div class="admodtx"><b>{{ m.nome }}</b><span class="adsub">{{ m.sistema || 'sem sistema' }} · {{ mb(m.tamanho) }}</span><p v-if="m.descricao" class="sm muted m0">{{ m.descricao }}</p></div>
-    <div class="adacoes"><button type="button" class="tbtn" :data-modcapa="m.id" :aria-label="'Trocar a capa de ' + m.nome">{{ m.capa ? 'Trocar capa' : 'Pôr capa' }}</button><button v-if="m.capa" type="button" class="tbtn" :data-modsemcapa="m.id" :aria-label="'Tirar a capa de ' + m.nome">Tirar capa</button><button type="button" class="tbtn ico" :data-moded="m.id" :title="'Editar ' + m.nome" :aria-label="'Editar ' + m.nome"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2.6a1.6 1.6 0 0 1 2.3 0l.1.1a1.6 1.6 0 0 1 0 2.3L5.8 12.6 2.6 13.4l.8-3.2Z"/><path d="M9.7 3.9l2.4 2.4"/></svg></button>
+  <ul v-if="modelos.length" class="sis-mods"><li v-for="m in modelos" class="sis-mod">
+    <span class="sis-modcapa" aria-hidden="true"><img v-if="m.capa" :src="m.capa" alt="" loading="lazy"><span v-else class="sis-modsem">sem capa</span></span>
+    <div class="sis-modtx"><b>{{ m.nome }}</b><span class="sis-sub">{{ m.sistema || 'sem sistema' }} · {{ mb(m.tamanho) }}</span><p v-if="m.descricao" class="sm muted m0">{{ m.descricao }}</p></div>
+    <div class="sis-acoes"><button type="button" class="tbtn" :data-modcapa="m.id" :aria-label="'Trocar a capa de ' + m.nome">{{ m.capa ? 'Trocar capa' : 'Pôr capa' }}</button><button v-if="m.capa" type="button" class="tbtn" :data-modsemcapa="m.id" :aria-label="'Tirar a capa de ' + m.nome">Tirar capa</button><button type="button" class="tbtn ico" :data-moded="m.id" :title="'Editar ' + m.nome" :aria-label="'Editar ' + m.nome"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2.6a1.6 1.6 0 0 1 2.3 0l.1.1a1.6 1.6 0 0 1 0 2.3L5.8 12.6 2.6 13.4l.8-3.2Z"/><path d="M9.7 3.9l2.4 2.4"/></svg></button>
       <button type="button" class="tbtn d" :data-modrm="m.id">Apagar</button></div></li></ul>
   <p v-else class="empty">Nenhum modelo ainda. Envie um pacote ou salve uma {{ vmin('campanha') }} sua.</p>
 </template>
@@ -121,8 +123,8 @@
 <!-- abertas, todas: contagens; ver: "abertas" ou "todas" -->
 <template id="t-adm-chamados">
   <p class="lead">O que chega por Configurações › Suporte. Toda mensagem fica guardada aqui, tenha saído por e-mail ou não.</p>
-  <div class="fchips m0" role="group" aria-label="Quais mensagens mostrar"><button type="button" class="fchip" data-adver="abertas" :aria-pressed="String(ver === 'abertas')">Abertas ({{ abertas }})</button><button type="button" class="fchip" data-adver="todas" :aria-pressed="String(ver === 'todas')">Todas ({{ todas }})</button></div>
-  <div id="adSup" class="suplist mt-3"><span data-solta v-html="lista"></span></div>
+  <div class="fchips m0" role="group" aria-label="Quais mensagens mostrar"><button type="button" class="fchip" data-sisver="abertas" :aria-pressed="String(ver === 'abertas')">Abertas ({{ abertas }})</button><button type="button" class="fchip" data-sisver="todas" :aria-pressed="String(ver === 'todas')">Todas ({{ todas }})</button></div>
+  <div id="sisSup" class="suplist mt-3"><span data-solta v-html="lista"></span></div>
 </template>
 
 <!-- mensagens: [{id, assunto, autor, em, contato, mensagem, contexto, enviado, erro, resolvido}] -->
@@ -139,10 +141,10 @@
 
 <template id="t-adm-integracoes">
   <p class="lead">Os serviços de fora que a api usa. As chaves ficam só no servidor: o navegador de ninguém as recebe.</p>
-  <section class="fld adsec" aria-labelledby="adIaT"><h3 class="flb" id="adIaT">IA (Anthropic)</h3>
+  <section class="fld sis-sec" aria-labelledby="sisIaT"><h3 class="flb" id="sisIaT">IA (Anthropic)</h3>
     <div class="addrow"><label class="rotulo cresce">Chave da API da Anthropic<input class="inp" id="iaK" type="password" placeholder="sk-ant-..." autocomplete="off"></label><label class="rotulo cresce">Modelo<input class="inp" id="iaM" placeholder="o padrão da versão"></label><button type="button" class="btn sec m" id="iaKs">Salvar</button></div>
     <p class="sm muted" id="iaKst">…</p></section>
-  <section class="fld adsec" aria-labelledby="adMailT"><h3 class="flb" id="adMailT">E-mail</h3>
+  <section class="fld sis-sec" aria-labelledby="sisMailT"><h3 class="flb" id="sisMailT">E-mail</h3>
     <p class="sm muted m0">Leva as mensagens de suporte e o link de redefinir a senha.</p>
     <div class="fgrid"><label class="rotulo fc fc-m">E-mail que recebe o suporte<input class="inp" id="smD" type="email"></label>
       <label class="rotulo fc fc-m">Envio por<select id="smV" class="inp"><option value="smtp">SMTP (Gmail, Outlook…)</option><option value="resend">Resend (HTTPS, grátis)</option><option value="brevo">Brevo (HTTPS, grátis)</option></select></label>

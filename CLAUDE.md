@@ -263,7 +263,9 @@ original direto no disco.
 - PDF repetido não é reprocessado: `IndexadorPdf.copiarIndiceDoGemeo()` copia o índice de busca da cópia
   já indexada, trocando sigla, nome e `publico` para a campanha que recebe.
 - O painel do administrador (`/api/admin/sistema`) mostra onde os arquivos estão, o que falta copiar
-  e o que o volume pode liberar; nada disso aparece para mestre ou jogador.
+  e o que o volume pode liberar (mídia e zips de modelo somados); nada disso aparece para mestre ou jogador.
+  Um bucket S3 não tem capacidade: o Railway cobra por GB guardado (o Hobby vai até 1 TB). A barra do cartão
+  do bucket mede contra o limite que a administração define nele (`cofre.limiteGb` na tabela `config`).
 
 Antes de gravar, o servidor confere o espaço livre no disco onde o envio passa (o cache). Sem
 espaço responde **507** com `codigo: "armazenamento-cheio"`, e a tela mostra `avisoArmazenamento()`
@@ -426,7 +428,13 @@ front de texto com outra extensão precisa entrar lá.
 Um `src` cru resolve na raiz do site e dá 404 silencioso. Foi exatamente isso que
 quebrou a foto de hover dos personagens.
 
-**5. Maven Central pode estar bloqueado em ambiente de agente.** Se `mvn` não resolver
+**5. Id ou classe que começa com "ad" some para quem usa bloqueador de anúncio.** O Opera (que vem
+com bloqueador ligado), o uBlock e as listas como a EasyList escondem `#adMod`, `.admod` e parecidos. A
+lista de modelos da Administração sumiu inteira em produção (01/12/2026), sem erro no console e passando
+em todos os testes. A Administração usa o prefixo `sis` (`#sisMod`, `.sis-tab`); nome novo no DOM não
+começa com "ad" (nem `banner`, `sponsor`, `promo`).
+
+**6. Maven Central pode estar bloqueado em ambiente de agente.** Se `mvn` não resolver
 dependência, é egress, não o `pom.xml`.
 
 ## Convenções

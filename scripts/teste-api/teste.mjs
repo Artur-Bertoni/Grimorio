@@ -1277,6 +1277,13 @@ console.log("\n=== administracao e suporte ===");
   r = await mestre.get("/api/admin/sistema");
   ok(r.s === 200 && (r.d?.sistema?.suporteAberto ?? -1) >= 0 && typeof r.d?.sistema?.conectados === "number" && typeof r.d?.deploy === "object",
     "visao geral traz suporte em aberto, conectados e o deploy", r.d?.sistema);
+  ok(typeof r.d?.armazenamento?.modelos === "number" && r.d?.armazenamento?.limite === 0, "armazenamento soma os modelos e nasce sem limite do bucket", r.d?.armazenamento);
+  r = await mestre.put("/api/admin/config", { cofreLimiteGb: "abc" });
+  ok(r.s === 400, "limite do bucket que nao e numero e recusado", r);
+  r = await mestre.put("/api/admin/config", { cofreLimiteGb: "2" });
+  r = await mestre.get("/api/admin/sistema");
+  ok(r.d?.armazenamento?.limite === 2 * 1024 ** 3, "o limite do bucket vale em GB", r.d?.armazenamento?.limite);
+  await mestre.put("/api/admin/config", { cofreLimiteGb: "" });
   r = await mestre.get("/api/admin/suporte");
   ok((r.d || []).find(x => x.id === chamado?.id)?.resolvido === true, "o chamado volta resolvido", r.d);
   r = await mestre.get("/api/admin/campanhas");
