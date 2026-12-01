@@ -98,7 +98,7 @@ public class SecurityConfig {
             .formLogin(f -> f
                 /* a pagina mora no servico web; declarar o endereco impede o Spring de gerar a tela de
                    login padrao dele em /login */
-                .loginPage("/paginas/login.html")
+                .loginPage("/pages/login.html")
                 .loginProcessingUrl("/api/login")
                 .usernameParameter("login")
                 .passwordParameter("senha")

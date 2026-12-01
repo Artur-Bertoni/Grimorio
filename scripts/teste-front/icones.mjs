@@ -1,7 +1,7 @@
 // Gera os icones e a imagem de previa a partir de logoSvg(), a unica fonte do d20.
 // Mudou o desenho da logo ou as cores do Sangue? Rode de novo (com o stub no ar):
 //   node stub.mjs &   node icones.mjs
-// Grava em web/site/icones/ e o favicon.ico na raiz de web/site/.
+// Grava em web/site/icons/ e o favicon.ico na raiz de web/site/.
 import { chromium } from 'playwright-core';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const STATIC = join(AQUI, '..', '..', 'web', 'site');
-const DEST = join(STATIC, 'icones');
+const DEST = join(STATIC, 'icons');
 const B = process.env.BASE || 'http://127.0.0.1:8099';
 mkdirSync(DEST, { recursive: true });
 
@@ -25,7 +25,7 @@ function navegador() {
 
 const br = await chromium.launch({ executablePath: navegador() });
 const pg = await (await br.newContext({ deviceScaleFactor: 1 })).newPage();
-await pg.goto(B + '/paginas/login.html');
+await pg.goto(B + '/pages/login.html');
 await pg.evaluate(() => localStorage.setItem('grim_tour_mestre_1', '1'));
 await pg.goto(B + '/');
 await pg.waitForFunction(() => typeof logoSvg === 'function' && document.getElementById('templates'));

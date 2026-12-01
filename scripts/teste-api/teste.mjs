@@ -132,13 +132,13 @@ const mestre = new Pessoa("mestre"), jogador = new Pessoa("jogador"), anonimo = 
 console.log("\n=== publico e CSRF ===");
 {
   let r = await anonimo.get("/");
-  ok(r.s === 302 && /\/paginas\/login\.html$/.test(r.h.get("location") || ""), "a casca (/) sem login vai para o login", r.s);
+  ok(r.s === 302 && /\/pages\/login\.html$/.test(r.h.get("location") || ""), "a casca (/) sem login vai para o login", r.s);
   r = await anonimo.get("/login.html?convite=abc");
-  ok(r.s >= 300 && r.s < 400 && /paginas\/login\.html/.test(r.h.get("location") || "") && /convite=abc/.test(r.h.get("location") || ""),
-     "/login.html redireciona para paginas/login.html preservando ?convite=", r.h.get("location"));
-  r = await anonimo.get("/paginas/login.html");
+  ok(r.s >= 300 && r.s < 400 && /pages\/login\.html/.test(r.h.get("location") || "") && /convite=abc/.test(r.h.get("location") || ""),
+     "/login.html redireciona para pages/login.html preservando ?convite=", r.h.get("location"));
+  r = await anonimo.get("/pages/login.html");
   ok(r.s === 200, "login.html e publico");
-  ok(/og:image" content="https?:\/\/[^"\/]+\/icones\/previa\.png"/.test(r.bruto.toString()),
+  ok(/og:image" content="https?:\/\/[^"\/]+\/icons\/previa\.png"/.test(r.bruto.toString()),
      "a previa do convite leva endereco absoluto (URL_PUBLICA no servico web)", (r.bruto.toString().match(/og:image" content="[^"]*"/) || [])[0]);
   ok(/script-src 'self'/.test(r.h.get("content-security-policy") || ""), "pagina publica sai com a CSP", r.h.get("content-security-policy"));
   r = await anonimo.get("/saude");

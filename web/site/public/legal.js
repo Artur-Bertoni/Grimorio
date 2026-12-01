@@ -1,4 +1,4 @@
-/* Privacidade e termos (paginas/legal.html): o texto vem da administracao, sem login. */
+/* Privacidade e termos (pages/legal.html): o texto vem da administracao, sem login. */
 (function(){
   "use strict";
   document.title=(/termos/.test(location.pathname)?"Termos de uso":"Privacidade")+" · Grimório";

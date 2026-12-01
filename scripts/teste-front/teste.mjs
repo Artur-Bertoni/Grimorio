@@ -1975,7 +1975,7 @@ await espera(400);
 ok((await pg.locator('[data-aj]').count()) === 13 && (await pg.locator('#mSaiCamp').count()) === 0, 'ajustes do jogador: aparencia, privacidade, guias, conta, suporte e as oito da administracao');
 
 titulo('cadastro: regras de senha');
-await pg.goto(B + '/paginas/login.html');
+await pg.goto(B + '/pages/login.html');
 await espera(600);
 await pg.locator('#alt').click();
 await espera(200);

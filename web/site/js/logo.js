@@ -5,7 +5,7 @@
    Um d20 visto de frente, com as faces sombreadas como se a luz viesse de cima: a base e
    uma cor so do tema e cada face ganha uma camada clara ou escura por cima. Recebe c(k),
    que devolve a cor de um token: var(--k) na pagina, o hex do tema no favicon.
-   O desenho esta em componentes/marca.html; aqui fica so a geometria das faces. */
+   O desenho esta em components/marca.html; aqui fica so a geometria das faces. */
 var LOGO_PONTOS={t:"12,1.5",ur:"21.1,6.75",dr:"21.1,17.25",b:"12,22.5",dl:"2.9,17.25",ul:"2.9,6.75",a:"7,8.5",bb:"17,8.5",cc:"12,17.2"};
 var LOGO_POLIGONOS=[];
 [["t a bb",.55],["t ul a",.3],["t ur bb",.12],["ul dl a",-.1],["ur dr bb",-.42],

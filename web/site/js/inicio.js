@@ -64,7 +64,7 @@ var bh=document.getElementById("brandHome");
 if(bh)bh.onclick=function(){ if(PRONTO||CID)trocarCampanha(); };
 function medeTopo(){ document.documentElement.style.setProperty("--hh",($(".top").offsetHeight||56)+"px"); }
 window.addEventListener("resize",medeTopo);
-/* os templates de paginas/ e componentes/ precisam estar no lugar antes da primeira tela.
+/* os templates de pages/ e components/ precisam estar no lugar antes da primeira tela.
    Script classico (sem modulo): nao ha await no topo, por isso a corrente de promessa */
 carregarTemplates().then(boot).catch(function(e){ // NOSONAR: script classico nao tem await de topo
   document.getElementById("view").textContent="Não consegui carregar a interface: "+mensagemDeErro(e)+" Recarregue a página."; });

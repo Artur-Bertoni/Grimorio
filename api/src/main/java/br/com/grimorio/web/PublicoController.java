@@ -78,7 +78,7 @@ public class PublicoController {
                 base = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
             }
             String link = UriComponentsBuilder.fromUriString(base)
-                    .path("/paginas/login.html").queryParam("redefinir", par.getValue()).toUriString();
+                    .path("/pages/login.html").queryParam("redefinir", par.getValue()).toUriString();
             try {
                 email.enviarPara(par.getKey().getEmail(), "[Grimório] Redefinir a senha",
                         "Olá, " + par.getKey().getNome() + ".\n\n"

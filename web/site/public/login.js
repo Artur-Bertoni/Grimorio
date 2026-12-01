@@ -1,4 +1,4 @@
-/* A tela de entrar, criar conta e redefinir a senha (paginas/login.html). */
+/* A tela de entrar, criar conta e redefinir a senha (pages/login.html). */
 (function(){
   "use strict";
   function $(id){ return document.getElementById(id); }

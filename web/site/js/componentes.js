@@ -1,37 +1,37 @@
 /* Templates HTML das paginas e dos componentes, e o preenchimento deles com petite-vue. */
 "use strict";
 
-/* Cada arquivo em paginas/ e componentes/ guarda um ou mais <template id="...">. Eles sao
+/* Cada arquivo em pages/ e components/ guarda um ou mais <template id="...">. Eles sao
    lidos uma vez, antes da partida, e ficam num bloco escondido no fim do <body>.
    Arquivo novo de template precisa entrar nesta lista (o do mapa entrou com o tabletop). */
 var TEMPLATES=[
-  "componentes/marca.html",
-  "componentes/nolugar.html",
-  "componentes/navegacao.html",
-  "componentes/estado.html",
-  "componentes/quadro.html",
-  "componentes/tour.html",
-  "componentes/suporte.html",
-  "componentes/conta.html",
-  "componentes/busca-config.html",
-  "componentes/janelas.html",
-  "componentes/midia.html",
-  "componentes/pagina.html",
-  "paginas/sessoes.html",
-  "paginas/elenco.html",
-  "componentes/momentos.html",
-  "componentes/fichas.html",
-  "componentes/rolagens.html",
-  "componentes/busca.html",
-  "componentes/formulario.html",
-  "paginas/biblioteca.html",
-  "paginas/campanha.html",
-  "paginas/mesa.html",
-  "paginas/sessao.html",
-  "componentes/mapa.html",
-  "paginas/mapa.html",
-  "paginas/configuracoes.html",
-  "paginas/admin.html"
+  "components/marca.html",
+  "components/nolugar.html",
+  "components/navegacao.html",
+  "components/estado.html",
+  "components/quadro.html",
+  "components/tour.html",
+  "components/suporte.html",
+  "components/conta.html",
+  "components/busca-config.html",
+  "components/janelas.html",
+  "components/midia.html",
+  "components/pagina.html",
+  "pages/sessoes.html",
+  "pages/elenco.html",
+  "components/momentos.html",
+  "components/fichas.html",
+  "components/rolagens.html",
+  "components/busca.html",
+  "components/formulario.html",
+  "pages/biblioteca.html",
+  "pages/campanha.html",
+  "pages/mesa.html",
+  "pages/sessao.html",
+  "components/mapa.html",
+  "pages/mapa.html",
+  "pages/configuracoes.html",
+  "pages/admin.html"
 ];
 
 function carregarTemplates(){

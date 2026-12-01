@@ -72,11 +72,11 @@ api/src/main/resources/application.yml
 web/site/
   index.html   a casca: marcação fixa, e a lista ordenada de css/ e js/. Sem o cookie
                GRIMORIO_LEMBRAR o Caddy manda direto ao login
-  paginas/     templates HTML das páginas (mapa, campanha, sessoes, sessao, elenco,
+  pages/     templates HTML das páginas (mapa, campanha, sessoes, sessao, elenco,
                biblioteca, mesa, configuracoes) e login.html, a única página
                inteira dali: é pública, /login.html redireciona para ela e o Caddy
                preenche a og:image por template (`{{env "URL_PUBLICA"}}`)
-  componentes/ templates HTML dos componentes (janelas, formulário, busca, dados,
+  components/ templates HTML dos componentes (janelas, formulário, busca, dados,
                fichas, momentos, logo, estados de carregando/vazio…)
   css/         folhas de estilo, na ordem da cascata: tokens.css (escalas) primeiro,
                controles.css (botão, aba, campo, chip, aviso) antes de pele.css, e de
@@ -84,13 +84,13 @@ web/site/
   js/          o JS que preenche e liga cada página ou componente (nucleo,
                componentes, camadas, nolugar (edição no lugar), tema, tour (guias), musica, cena, pagina-*, configuracoes,
                rotas, render…)
-  paginas/legal.html, 404.html   privacidade/termos (públicas) e a página de endereço inexistente
-  publico/     o JS das páginas públicas (tema, login, legal): a CSP não aceita script inline
-  icones/, favicon.ico, manifest.webmanifest, robots.txt   gerados por scripts/teste-front/icones.mjs
+  pages/legal.html, 404.html   privacidade/termos (públicas) e a página de endereço inexistente
+  public/      o JS das páginas públicas (tema, login, legal): a CSP não aceita script inline
+  icons/, favicon.ico, manifest.webmanifest, robots.txt   gerados por scripts/teste-front/icones.mjs
   vendor/      pdf.js (módulos .mjs), petite-vue e as fontes, para não depender de CDN
 ```
 
-Os nomes curtos abaixo (`js/nucleo.js`, `css/tokens.css`, `paginas/…`) são relativos a `web/site/`.
+Os nomes curtos abaixo (`js/nucleo.js`, `css/tokens.css`, `pages/…`) são relativos a `web/site/`.
 
 O front é JS de navegador sem build: `var`, `function`, sem módulos. Não introduza
 bundler, framework nem TypeScript sem combinar: a imagem do web é o Caddy com os arquivos
@@ -112,7 +112,7 @@ Três regras seguram a divisão em arquivos:
 ### Templates: o HTML mora em arquivo .html, não no JS
 
 Nenhum JS monta marcação em string. A marcação fica em `<template id="t-…">` dentro de
-`paginas/*.html` e `componentes/*.html`; o JS só junta os dados e liga os eventos.
+`pages/*.html` e `components/*.html`; o JS só junta os dados e liga os eventos.
 `componentes.js` lê todos esses arquivos uma vez antes da partida (lista `TEMPLATES`:
 **arquivo novo de template entra nela**) e `htmlDe("t-x", dados)` devolve o HTML pronto,
 preenchido pelo petite-vue (`vendor/petite-vue.js`, 6 KB, sem build). É só motor de
@@ -199,7 +199,7 @@ devolve string, `render()` põe no lugar e `hydrateX(v)` liga os eventos por id 
 - **Abaixo de 900px as abas viram a barra de baixo** e Trilha, Dados, Rolagens e Configurações
   vão para o menu "Mais" (`#btnMais`). O jogador não tem aba "Mesa": as seções da mesa são as
   abas dele; na barra de baixo cabem 4 e o resto vai para a aba "Mais". Ícone de aba novo é um
-  ramo em `componentes/navegacao.html`.
+  ramo em `components/navegacao.html`.
 - Imagem em lista ou miniatura usa `IMG(caminho, "mini")`: o servidor gera e guarda a versão de
   até 512px (`Miniaturas`, em `img/.mini/`) na primeira vez que alguém pede.
 
@@ -612,7 +612,7 @@ formulario("Editar · npc", [
 - **Remoção não pergunta "tem certeza?": faz e oferece desfazer** (`comDesfazer`), que
   guarda o guia e a mesa inteiros por 7 segundos. A exceção é arquivo no servidor
   (Biblioteca) e apagar a campanha: aí não tem volta, então a confirmação é de verdade.
-- Um campo é o template `t-campo` (`componentes/formulario.html`); tipo novo de campo
+- Um campo é o template `t-campo` (`components/formulario.html`); tipo novo de campo
   é um ramo `v-else-if` lá, e o grupo monta as linhas por dentro chamando `campoHtml`.
 - **Reordenar é sempre arrastar, nunca setinha de subir/descer** (`js/ordenar.js`). A lista
   ganha `data-ordena="nome"`, cada item `data-item="índice"`, o cabeçalho `data-alca` e a alça
@@ -633,7 +633,7 @@ fazia cada "adicionar" jogar a pessoa para o começo da página. Cena aberta
 
 As abas do mestre são Campanha (`home`), Sessões (`sessoes` é a lista, `sessao` é uma
 aberta), Elenco, Biblioteca e Mesa; a engrenagem abre `ajustes`. Quem renderiza uma
-aba nova: escreva o template em `paginas/`, devolva `htmlDe(...)` numa `viewX()`, ligue
+aba nova: escreva o template em `pages/`, devolva `htmlDe(...)` numa `viewX()`, ligue
 os eventos numa `hydrateX(v)` e registre as duas no `render()` e em `renderTabs()`.
 
 As seções de Configurações (a engrenagem; no código, `S.view="ajustes"` e `viewAjustes`) reaproveitam as funções `abrirMembros`, `abrirCampanha`,

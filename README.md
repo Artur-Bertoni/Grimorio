@@ -245,7 +245,7 @@ Não há suíte JUnit. Existem dois testes de ponta a ponta, ambos rodados no CI
 api/                                      serviço "Grimório": pom.xml, Dockerfile
 api/src/main/java/br/com/grimorio/        config · model · repo · service · web
 web/                                      serviço "web": Caddyfile, Dockerfile
-web/site/                                 index.html, paginas/, componentes/ (templates), css/, js/, vendor/
+web/site/                                 index.html, pages/, components/ (templates), css/, js/, vendor/
 docker-compose.yaml                       o web (e um Postgres opcional) para rodar na máquina
 scripts/                                  teste-api, teste-front
 docs/                                     auditorias, decisões e plano do mapa

@@ -1,4 +1,4 @@
 User-agent: *
-Allow: /paginas/login.html
-Allow: /icones/
+Allow: /pages/login.html
+Allow: /icons/
 Disallow: /

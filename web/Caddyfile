@@ -51,16 +51,16 @@
 			path / /index.html
 			not header_regexp Cookie (^|;\s*)GRIMORIO_LEMBRAR=
 		}
-		redir @anonimo /paginas/login.html 302
+		redir @anonimo /pages/login.html 302
 
 		# endereco antigo do login, que ainda circula em favorito e convite (?convite= vai junto)
-		redir /login.html /paginas/login.html{?query} 302
+		redir /login.html /pages/login.html{?query} 302
 		# privacidade e termos: a mesma pagina, que escolhe o texto pelo caminho
-		rewrite /privacidade /paginas/legal.html
-		rewrite /termos /paginas/legal.html
+		rewrite /privacidade /pages/legal.html
+		rewrite /termos /pages/legal.html
 
 		# a previa do convite (WhatsApp, Discord) so aceita imagem com endereco absoluto
-		templates /paginas/login.html
+		templates /pages/login.html
 
 		# Sem hash no nome dos arquivos: o navegador guarda e pergunta se mudou (304 pelo ETag e
 		# Last-Modified). max-age deixaria quem abriu antes de um deploy com o JS velho.
@@ -97,7 +97,7 @@
 			root * /srv
 			header Content-Type "text/html; charset=utf-8"
 			header Cache-Control "no-cache"
-			rewrite * /paginas/404.html
+			rewrite * /pages/404.html
 			file_server {
 				status 404
 			}

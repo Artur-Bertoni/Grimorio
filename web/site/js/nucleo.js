@@ -105,7 +105,7 @@ function api(url,opt,repetido){
   var m=(opt.method||"GET").toUpperCase();
   if(m!=="GET"&&m!=="HEAD"){ var t=cookie("XSRF-TOKEN"); if(t)opt.headers["X-XSRF-TOKEN"]=t; }
   return fetch(url,opt).catch(function(){ var x=new Error(ERRO_HTTP[0]); x.status=0; throw x; }).then(function(r){
-    if(r.status===401){ location.href="/paginas/login.html"; throw new Error("sessão expirada"); }
+    if(r.status===401){ location.href="/pages/login.html"; throw new Error("sessão expirada"); }
     if(r.status===204)return null;
     var ct=r.headers.get("content-type")||"";
     return (ct.indexOf("json")>=0?r.json():r.text()).then(function(b){

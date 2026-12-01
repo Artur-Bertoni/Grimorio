@@ -309,6 +309,6 @@ function temaWire(ov){
     $$("[data-mov]",ov).forEach(function(x){ x.setAttribute("aria-pressed",(x.dataset.mov==="1")===lig); }); }; });
 }
 function sair(){
-  api("/api/logout",{method:"POST"}).then(function(){ location.href="/paginas/login.html"; })
-   .catch(function(){ location.href="/paginas/login.html"; });
+  api("/api/logout",{method:"POST"}).then(function(){ location.href="/pages/login.html"; })
+   .catch(function(){ location.href="/pages/login.html"; });
 }

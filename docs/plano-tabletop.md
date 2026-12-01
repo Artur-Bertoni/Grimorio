@@ -101,7 +101,7 @@ pode pedir isso?". Ficha de outra pessoa continua respondendo 404.
 
 **Front.** Canvas 2D próprio, sem build, no padrão do projeto (`var`, `function`, scripts clássicos,
 ordem das tags em `index.html`). Arquivos novos: `js/mapa-*.js`, `css/mapa.css`,
-`paginas/mapa.html`, `componentes/mapa.html` (entra na lista `TEMPLATES` de `componentes.js`).
+`pages/mapa.html`, `components/mapa.html` (entra na lista `TEMPLATES` de `componentes.js`).
 Textos pelo vocabulário `V()`. Tela nova entra em `NOME_TELA`, `TELA_DO_NOME`, `TITULO_DA_TELA`
 (`rotas.js`), em `render()` e `renderTabs()`. Cores só por token CSS, escalas de `tokens.css`,
 botões só as variantes de `controles.css`, tudo que abre por cima via `camadas.js`, atalhos via

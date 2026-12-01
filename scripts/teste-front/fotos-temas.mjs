@@ -31,7 +31,7 @@ const pg = await ctx.newPage();
 pg.on('pageerror', e => console.log('ERRO DE PAGINA: ' + e.message));
 const foto = n => pg.screenshot({ path: join(FOTOS, n + '.png') });
 for (const t of temas) {
-  await pg.goto(B + '/paginas/login.html');
+  await pg.goto(B + '/pages/login.html');
   await pg.evaluate(x => { localStorage.setItem('grim_tema', x); /* login.html nao carrega o js dos guias: a lista vai escrita (js/tour.js) */
     ['inicio-m', 'inicio-j', 'm-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo',
       'j-resumos', 'j-ev', 'j-quem', 'j-regras', 'j-fichas', 'j-notas', 'j-mural', 'j-mapa', 'j-topo'].forEach(g => localStorage.setItem('grim_tour_guia-' + g + '_1', '1')); }, t);
@@ -46,7 +46,7 @@ for (const t of temas) {
   await pg.click('#brandHome');
   await pg.waitForTimeout(900);
   await foto(t + '-4-home');
-  await pg.goto(B + '/paginas/login.html');
+  await pg.goto(B + '/pages/login.html');
   await pg.waitForTimeout(700);
   await foto(t + '-5-login');
   console.log('ok ' + t);
