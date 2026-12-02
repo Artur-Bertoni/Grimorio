@@ -1,5 +1,6 @@
+{{- $logado := .Cookie "GRIMORIO_LEMBRAR"}}
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR"{{if $logado}} data-logado{{end}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -40,7 +41,7 @@
 <link rel="stylesheet" href="/public/site.css">
 </head>
 <body>
-{{include "/partes/topo.html" ""}}
+{{include "/partes/topo.html" "inicio"}}
 
 <main id="conteudo">
   <div class="heroi larg">
@@ -49,8 +50,12 @@
     <p class="lead">O Grimório organiza a sua campanha de RPG: sessões e cenas, NPCs e locais, os livros em PDF com busca,
       o mapa com névoa e as fichas. Você decide o que os jogadores veem, e eles acompanham pelo navegador ou pelo celular.</p>
     <div class="acoes">
+      {{- if $logado}}
+      <a class="btn" href="/#/campanhas">Abrir minhas campanhas</a>
+      {{- else}}
       <a class="btn" href="/pages/login.html?criar=1">Criar conta grátis</a>
       <a class="btn sec" href="/pages/login.html">Já tenho conta</a>
+      {{- end}}
     </div>
     <p class="nota">Em português. Funciona com qualquer sistema: D&amp;D, Tormenta, Ordem Paranormal, Call of Cthulhu ou o seu.</p>
   </div>
@@ -90,7 +95,7 @@
   <section class="larg" aria-labelledby="t-perguntas">
     <h2 id="t-perguntas">Perguntas frequentes</h2>
     <div class="perguntas">
-      <details><summary>O Grimório é grátis?</summary><p>Sim. Criar a conta, abrir campanhas e convidar jogadores não custa nada, e não há anúncios. Quem quiser ajudar a manter o servidor pode <a href="/apoie">apoiar o projeto</a>.</p></details>
+      <details><summary>O Grimório é grátis?</summary><p>Sim. Criar a conta, abrir campanhas e convidar jogadores não custa nada, e não há anúncios. Quem quiser ajudar a manter o servidor pode <a href="/sobre#apoie">apoiar o projeto</a>.</p></details>
       <details><summary>Serve para qual sistema de RPG?</summary><p>Para qualquer um. Os nomes das coisas (atributos, perícias, como se chama um NPC) são configuráveis, e nenhuma regra de sistema vem fixa no app.</p></details>
       <details><summary>É uma mesa virtual (VTT)?</summary><p>Tem mapa com tokens e névoa, mas o foco é o painel do mestre: preparar a sessão, consultar os livros e liberar o que os jogadores podem ver. Serve tanto para jogo online quanto presencial.</p></details>
       <details><summary>Os jogadores veem as minhas anotações?</summary><p>Não. O que é do mestre fica no servidor e só sai para quem é mestre daquela campanha. O jogador recebe apenas o que foi liberado.</p></details>
@@ -101,7 +106,7 @@
   <div class="fim larg">
     <h2>Sua próxima sessão começa aqui</h2>
     <p class="sub">Crie a conta e monte a primeira campanha em poucos minutos.</p>
-    <div class="acoes"><a class="btn" href="/pages/login.html?criar=1">Criar conta grátis</a></div>
+    <div class="acoes">{{if $logado}}<a class="btn" href="/#/campanhas">Abrir minhas campanhas</a>{{else}}<a class="btn" href="/pages/login.html?criar=1">Criar conta grátis</a>{{end}}</div>
   </div>
 </main>
 

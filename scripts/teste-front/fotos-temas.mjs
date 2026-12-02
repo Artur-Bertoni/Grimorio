@@ -43,7 +43,7 @@ for (const t of temas) {
   await foto(t + '-2-elenco');
   const ed = pg.locator('.pc .edb, .cad').first();
   if (await ed.count()) { await ed.click(); await pg.waitForTimeout(700); await foto(t + '-3-janela'); await pg.keyboard.press('Escape'); }
-  await pg.click('#brandHome');
+  await pg.evaluate(() => trocarCampanha());
   await pg.waitForTimeout(900);
   await foto(t + '-4-home');
   await pg.goto(B + '/pages/login.html');

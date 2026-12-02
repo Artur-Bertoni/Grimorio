@@ -1,11 +1,21 @@
+{{- /* O topo das paginas publicas: a marca e as quatro abas do site. Argumento: a aba atual ("inicio",
+       "guias", "sobre" ou vazio). Com o cookie de lembrar a pessoa tem conta: Inicio vai a /inicio (o /
+       dela e o app) e Campanhas abre o app; sem ele, Campanhas leva ao login e aparece o Entrar. */ -}}
+{{- $logado := .Cookie "GRIMORIO_LEMBRAR"}}{{$aba := index .Args 0}}
+{{- $inicio := "/"}}{{if $logado}}{{$inicio = "/inicio"}}{{end}}
 <a class="salto" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo larg">
-  <a class="marca" href="/" aria-label="Grimório, página inicial">
+  <a class="marca" href="{{$inicio}}" aria-label="Grimório, página inicial">
     <img src="/icons/icone.svg" width="36" height="36" alt="">
     <span>Grim<i>ório</i></span>
   </a>
-  <nav aria-label="Site">
-    <a href="/guias/"{{if eq (index .Args 0) "guias"}} aria-current="page"{{end}}>Guias</a>
-    <a class="btn sec" href="/pages/login.html">Entrar</a>
+  <nav class="abas" aria-label="Site">
+    <a href="{{$inicio}}"{{if eq $aba "inicio"}} aria-current="page"{{end}}>Início</a>
+    <a href="{{if $logado}}/#/campanhas{{else}}/pages/login.html{{end}}">Campanhas</a>
+    <a href="/guias/"{{if eq $aba "guias"}} aria-current="page"{{end}}>Guias</a>
+    <a href="/sobre"{{if eq $aba "sobre"}} aria-current="page"{{end}}>Sobre</a>
   </nav>
+  {{- if not $logado}}
+  <a class="btn sec entrar" href="/pages/login.html">Entrar</a>
+  {{- end}}
 </header>

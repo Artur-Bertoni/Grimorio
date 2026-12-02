@@ -1,4 +1,4 @@
-/* A pagina /apoie (pages/apoie.html): os botoes que copiam o Pix. */
+/* A pagina /sobre (pages/sobre.html): os botoes que copiam o Pix. */
 (function(){
   "use strict";
   var aviso=document.getElementById("copiaAviso");

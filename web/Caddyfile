@@ -81,8 +81,13 @@
 		# privacidade e termos: a mesma pagina, que escolhe o texto pelo caminho
 		rewrite /privacidade /pages/legal.html
 		rewrite /termos /pages/legal.html
-		# o apoio voluntario (Pix e apoio mensal)
-		rewrite /apoie /pages/apoie.html
+		# Sobre o Grimorio, com o apoio voluntario (Pix e apoio mensal). /apoie era a pagina do apoio e continua
+		# no link da campanha do Apoia.se: leva a parte do apoio
+		rewrite /sobre /pages/sobre.html
+		redir /apoie /sobre#apoie 301
+		# a pagina inicial para quem tem conta (o / dessa pessoa e o app): o topo das paginas publicas e a
+		# logo do app levam aqui
+		rewrite /inicio /pages/inicio.html
 
 		# Guias (paginas publicas para a busca): /guias/{nome} e o Markdown guias/textos/{nome}.md montado
 		# por guias/_guia.html, que tambem da 404 a rascunho e a nome inexistente. O texto cru e os pedacos
@@ -94,10 +99,14 @@
 
 		# a previa do convite (WhatsApp, Discord) so aceita imagem com endereco absoluto, e o
 		# canonical, o robots.txt e o sitemap.xml tambem precisam do dominio publico
-		@modelos path /pages/login.html /pages/inicio.html /pages/apoie.html /robots.txt /sitemap.xml /guias/*
+		@modelos path /pages/login.html /pages/inicio.html /pages/sobre.html /robots.txt /sitemap.xml /guias/*
 		templates @modelos {
 			mime text/html text/plain text/xml application/xml
 		}
+		# o topo das paginas publicas muda com o cookie de lembrar (abas de quem tem conta). O header roda antes
+		# do rewrite: casa o endereco que a pessoa pediu
+		@publicas path /inicio /sobre /guias/*
+		header @publicas Vary Cookie
 
 		# Sem hash no nome dos arquivos: o navegador guarda e pergunta se mudou (304 pelo ETag e
 		# Last-Modified). max-age deixaria quem abriu antes de um deploy com o JS velho.

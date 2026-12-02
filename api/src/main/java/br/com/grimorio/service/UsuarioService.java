@@ -184,10 +184,11 @@ public class UsuarioService implements UserDetailsService {
         }
     }
 
-    /** Marca um guia (ou os primeiros passos de uma campanha) como visto na conta. So aceita os nomes conhecidos. */
+    /** Marca como visto na conta um guia, os primeiros passos de uma campanha ou o aviso de apoio (que o
+     *  mestre ve uma vez so, ao encerrar a terceira sessao). So aceita os nomes conhecidos. */
     @Transactional
     public void marcarTour(Long id, String tour) {
-        if (tour == null || !tour.matches("guia-(?:inicio|m|j)-[a-z]{1,12}|passos-\\d{1,12}")) return;
+        if (tour == null || !tour.matches("guia-(?:inicio|m|j)-[a-z]{1,12}|passos-\\d{1,12}|aviso-apoio")) return;
         Usuario u = buscar(id);
         java.util.Set<String> vistos = new java.util.TreeSet<>(toursVistos(u));
         String junto = String.join(",", vistos);

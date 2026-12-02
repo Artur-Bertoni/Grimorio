@@ -31,4 +31,5 @@
   <div class="fld mt-4"><span class="flb">Resumo para os {{ vmin('jogadores') }}</span>
     <p class="sm muted">É o que eles leem na {{ Vm('mesa') }} para lembrar o que aconteceu.</p>
     <div class="addrow"><button class="btn" id="encRes">Escrever o resumo agora</button><button class="btn sec" id="encDep">Depois</button></div></div>
+  <p v-if="apoio" class="sm muted mt-4">O Grimório é grátis, sem anúncios e mantido por uma pessoa só. Se ele está ajudando a sua mesa, <a class="dourado" href="/sobre#apoie" target="_blank" rel="noopener">considere apoiar o projeto</a>. Este aviso não aparece de novo.</p>
 </template>

@@ -97,7 +97,10 @@ function aplicarEncerramento(s){
   var Um=Vm("sessao");
   var blocos=[{titulo:Vm("cenas")+" que passaram adiante",itens:pend.map(function(c){return c.n+" · "+c.titulo;})},
     {titulo:Vm("territorios")+" levados junto",itens:movTerr}].filter(function(b){ return b.itens.length; });
-  var ov=overlay(Um+" encerrada",htmlDe("t-encerrada",{Um:Um,numero:s.numero,prox:prox?prox.numero:null,blocos:blocos}));
+  /* uma vez por conta, na terceira sessao encerrada: quem chegou ate aqui ja sabe se o Grimorio ajuda a mesa */
+  var apoio=D.sessoes.filter(function(x){ return x.status==="encerrada"; }).length>=3&&!tourVisto("aviso-apoio");
+  if(apoio)marcaTourVisto("aviso-apoio");
+  var ov=overlay(Um+" encerrada",htmlDe("t-encerrada",{Um:Um,numero:s.numero,prox:prox?prox.numero:null,blocos:blocos,apoio:apoio}));
   $("#encDep",ov).onclick=function(){ ov.close(); };
   $("#encRes",ov).onclick=function(){ ov.close();
     var hoje=""; try{ hoje=new Date().toLocaleDateString("pt-BR"); }catch(error_){ /* falha aqui nao muda o que a pessoa ve */ }

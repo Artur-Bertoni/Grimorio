@@ -270,11 +270,18 @@ body.fora #btnRol{display:none!important}
 .guiait b{color:var(--fg)}
 
 /* ---- rodape ---- */
-body.fora main{min-height:calc(100dvh - var(--hh,3.5rem) - 4.25rem)}
-body:not(.fora) main:not(.board){min-height:calc(100dvh - var(--hh,3.5rem))}
-/* o rodape (privacidade, termos, suporte) so aparece fora de uma campanha: na tela de trabalho ele
-   ocupava o fim do roteiro sem servir a tarefa. Dentro da campanha o suporte fica em Configuracoes. */
-body.board .rodape,body:not(.fora) .rodape{display:none}
+/* O rodape (guias, apoio, privacidade, termos, suporte) aparece em toda tela, menos no mapa e no quadro
+   da sessao (body.board), que ocupam a tela inteira (decisao do dono, 02/12/2026). O main empurra o
+   rodape para o fim da tela quando o conteudo e curto. */
+main:not(.board){min-height:calc(100dvh - var(--hh,3.5rem) - 4.25rem)}
+body.board .rodape{display:none}
+@media (max-width:900px){
+  /* no celular as barras fixas de baixo (abas e, na sessao, a de jogo) cobririam o rodape: ele leva a
+     margem delas, e o main deixa de reservar esse espaco de novo */
+  body.comabas main:not(.board){padding-bottom:var(--s-6);min-height:calc(100dvh - var(--hh,3.5rem) - 4.25rem - var(--barra-h))}
+  body.comabas main:not(.board):has(.sessbarra){padding-bottom:var(--s-6)}
+  body.comabas:has(main .sessbarra) .rodape{margin-bottom:calc(var(--barra-h) + 4.5rem)}
+}
 
 /* ---- armazenamento cheio ---- */
 .sheet.cheiosheet{max-width:30rem}

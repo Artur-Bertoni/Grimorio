@@ -37,7 +37,7 @@
   <div class="fim larg">
     <h2>Organize a sua campanha num só lugar</h2>
     <p class="sub">Sessões, elenco, livros, mapa e a mesa dos jogadores. Grátis e para qualquer sistema.</p>
-    <div class="acoes"><a class="btn" href="/pages/login.html?criar=1">Criar conta grátis</a></div>
+    <div class="acoes">{{if .Cookie "GRIMORIO_LEMBRAR"}}<a class="btn" href="/#/campanhas">Abrir minhas campanhas</a>{{else}}<a class="btn" href="/pages/login.html?criar=1">Criar conta grátis</a>{{end}}</div>
   </div>
 </main>
 {{include "/partes/rodape.html"}}

@@ -5,7 +5,7 @@
 {{- range $f := listFiles "/guias/textos"}}{{if hasSuffix ".md" $f}}{{$d := readFile (print "/guias/textos/" $f) | splitFrontMatter}}{{if not $d.Meta.rascunho}}
   <url><loc>{{env "URL_PUBLICA"}}/guias/{{trimSuffix ".md" $f}}</loc><lastmod>{{$d.Meta.atualizado}}</lastmod></url>
 {{- end}}{{end}}{{end}}
-  <url><loc>{{env "URL_PUBLICA"}}/apoie</loc></url>
+  <url><loc>{{env "URL_PUBLICA"}}/sobre</loc></url>
   <url><loc>{{env "URL_PUBLICA"}}/privacidade</loc></url>
   <url><loc>{{env "URL_PUBLICA"}}/termos</loc></url>
 </urlset>

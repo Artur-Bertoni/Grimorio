@@ -44,7 +44,7 @@ const exe = acharNavegador();
 if (!exe) { console.error('Nao achei Edge nem Chrome. Aponte um com NAVEGADOR=caminho.'); process.exit(2); }
 
 const erros = [], falhas = [];
-const ok = (c, msg) => { if (!c) falhas.push(msg); console.log((c ? '  ok  ' : '  XX  ') + msg); };
+const ok = (c, msg, extra) => { if (!c) { falhas.push(msg); } console.log((c ? '  ok  ' : '  XX  ') + msg + (!c && extra !== undefined ? ' -> ' + JSON.stringify(extra).slice(0, 300) : '')); };
 const titulo = t => console.log('\n=== ' + t + ' ===');
 
 const nav = await chromium.launch({ executablePath: exe });
@@ -78,10 +78,10 @@ const retrato = () => pg.evaluate(() => {
   const fora = new Set(['TEMPLATE', 'SCRIPT', 'STYLE']), linhas = [];
   const volatil = /^(data-(id|eled|elver|ellib|ses|ficha|resp|ini|mres|mresd|mdel|lib|pick|cenaid)|id|style|aria-pressed|title)$/;
   (function anda(n, p) {
-    if (n.nodeType === 3) { const t = n.data.replace(/\s+/g, ' ').trim(); if (t) linhas.push(p + '"' + t.slice(0, 80) + '"'); return; }
+    if (n.nodeType === 3) { const t = n.data.replace(/\s+/g, ' ').trim(); if (t) { linhas.push(p + '"' + t.slice(0, 80) + '"'); } return; }
     if (n.nodeType !== 1 || fora.has(n.tagName) || n.id === 'templates' || n.classList.contains('atmo') || n.classList.contains('toast')) return;
-    const at = [...n.attributes].filter(a => a.name !== 'class').map(a => volatil.test(a.name) ? a.name : a.name + '=' + a.value.slice(0, 60)).sort();
-    linhas.push(p + n.tagName.toLowerCase() + ([...n.classList].sort().map(c => '.' + c).join('')) + (at.length ? ' [' + at.join(' ') + ']' : ''));
+    const at = [...n.attributes].filter(a => a.name !== 'class').map(a => volatil.test(a.name) ? a.name : a.name + '=' + a.value.slice(0, 60)).sort((a, b) => a.localeCompare(b));
+    linhas.push(p + n.tagName.toLowerCase() + ([...n.classList].sort((a, b) => a.localeCompare(b)).map(c => '.' + c).join('')) + (at.length ? ' [' + at.join(' ') + ']' : ''));
     for (const c of n.childNodes) anda(c, p + ' ');
   })(document.body, '');
   return linhas.join('\n');
@@ -99,10 +99,10 @@ const andaTour = async () => {
   for (; n < 60; n++) {
     await espera(900);
     if (!(await pg.locator('.tour').count())) break;
-    ult = await pg.locator('.tourn').innerText();
-    const f = await pg.locator('.tour').getAttribute('data-falta');
+    ult = await pg.locator('.tourn').innerText(); // NOSONAR: passos de tela em sequencia, um depende do anterior
+    const f = await pg.locator('.tour').getAttribute('data-falta'); // NOSONAR: passos de tela em sequencia, um depende do anterior
     if (f) faltas.push(ult + ': ' + f);
-    await pg.locator('.tour [data-t="vai"]').click();
+    await pg.locator('.tour [data-t="vai"]').click(); // NOSONAR: passos de tela em sequencia, um depende do anterior
   }
   return { faltas, n, ult };
 };
@@ -127,9 +127,9 @@ await ctx.request.get(B + '/api/zerar');
 /* com DOM= ligado, o sorteio da pagina vira sempre a mesma sequencia: dois retratos so diferem
    se o HTML mudou, nao porque o d20 caiu em outro numero */
 if (DOM) await pg.addInitScript(() => {
-  let s = 12345; const prox = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  let s = 12345; const prox = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
   Math.random = prox;
-  crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(prox() * 4294967296); return a; };
+  crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) { a[i] = Math.floor(prox() * 4294967296); } return a; };
 });
 
 titulo('campanha de teste abre');
@@ -203,7 +203,7 @@ ok(g.versao === 3, 'guia no formato atual');
 titulo('mapa do mestre');
 await pg.locator('#tabs .tab[data-aba="mapa"]').click();
 await espera(900);
-ok(/#\/c\/1\/mapa$/.test(pg.url()) && await pg.locator('#mpNovo').isVisible(), 'aba Mapa tem endereco e, sem mapa, oferece criar o primeiro: ' + pg.url());
+ok(pg.url().endsWith('#/c/1/mapa') && await pg.locator('#mpNovo').isVisible(), 'aba Mapa tem endereco e, sem mapa, oferece criar o primeiro: ' + pg.url());
 await pg.locator('#mpNovo').click(); await espera(350);
 ok(await pg.locator('.ov .mmgal').isVisible() && (await pg.locator('.ov [data-mm]').count()) === 17, 'criar o primeiro mapa abre a galeria: grade em branco, imagem e os 15 moldes');
 await pg.locator('.ov [data-mm="branco"]').click(); await espera(350);
@@ -387,8 +387,8 @@ ok(await pg.evaluate(() => mpRotuloDoToken(MP.els.find(e => e.tipo === 'TOKEN').
 await pg.keyboard.press('a'); await espera(100);
 ok(await pg.evaluate(() => MP.ferramenta) === 'a-cone', 'a tecla A liga o molde de area (cone, de saida)');
 await arrastaMundo([700, 1100], [1050, 1100]);
-const ar = await pg.evaluate(() => { var f = MP.area && mpAreaForma(MP.area); return f && { k: f.k, txt: f.txt, n: f.pts.length }; });
-ok(!!ar && ar.k === 'p' && ar.n === 3 && /m$/.test(ar.txt), 'o cone mede o comprimento na unidade do mapa: ' + (ar && ar.txt));
+const ar = await pg.evaluate(() => { const f = MP.area && mpAreaForma(MP.area); return f && { k: f.k, txt: f.txt, n: f.pts.length }; });
+ok(!!ar && ar.k === 'p' && ar.n === 3 && ar.txt.endsWith('m'), 'o cone mede o comprimento na unidade do mapa: ' + ar?.txt);
 await pg.keyboard.press('Enter'); await espera(800);
 em = await estadoMapa(1, mid);
 ok(em.elementos.filter(e => e.tipo === 'DESENHO').length === 6 && await pg.evaluate(() => MP.area) === null, 'Enter fixa o cone no mapa como desenho');
@@ -403,9 +403,9 @@ ok((await estadoMapa(1, mid)).elementos.length >= 7, 'Ctrl+Z traz de volta tudo 
 
 /* cada guia de aba do mestre, agora com mapa: todo passo acha o elemento que aponta */
 for (const id of await pg.evaluate(() => GUIAS_MESTRE)) {
-  await pg.evaluate(i => abrirGuia(i), id);
-  await espera(500);
-  const r = await andaTour();
+  await pg.evaluate(i => abrirGuia(i), id); // NOSONAR: passos de tela em sequencia, um depende do anterior
+  await espera(500); // NOSONAR: passos de tela em sequencia, um depende do anterior
+  const r = await andaTour(); // NOSONAR: passos de tela em sequencia, um depende do anterior
   ok(r.faltas.length === 0 && r.n >= 3, "guia " + id + ": " + r.n + " passos, todos acham o elemento" + (r.faltas.length ? ": " + r.faltas.join(" | ") : ""));
 }
 await pg.evaluate(() => { S.view = "mapa"; render(); });
@@ -451,7 +451,7 @@ await pg.evaluate(() => mpAbrir(MP.id));
 await espera(500);
 
 titulo('mapa: moldes prontos (mestre)');
-await pg.evaluate(() => { MM_FILTRO = 'todos'; mpNovoMapa(); }); await espera(1500);
+await pg.evaluate(() => { window.MM_FILTRO = 'todos'; mpNovoMapa(); }); await espera(1500);
 ok(await pg.locator('.ov [data-mm-prev]').evaluateAll(cs => cs.length === 15 && cs.every(c => c.width > 50)), 'a galeria pinta a previa de cada um dos 15 moldes');
 await foto('13a-mapa-moldes');
 await pg.locator('.ov [data-mm-filtro="scifi"]').click(); await espera(200);
@@ -466,7 +466,7 @@ ok(prev1 > 1000 && prev1 !== prev2, 'Gerar outro sorteia outra planta na previa'
 ok(await pg.locator('.ov [data-back]').isVisible(), 'a previa do molde tem Voltar para a galeria');
 await pg.locator('#mmNome').fill('Cripta');
 await pg.locator('#mmCria').click(); await espera(3000);
-const md = await pg.evaluate(() => ({ nome: MP.mapa && MP.mapa.nome, img: MP.mapa && MP.mapa.imagem, fog: MP.mapa && MP.mapa.regras.fog,
+const md = await pg.evaluate(() => ({ nome: MP.mapa?.nome, img: MP.mapa?.imagem, fog: MP.mapa?.regras.fog,
   paredes: MP.els.filter(e => e.tipo === 'PAREDE').length, portas: MP.els.filter(e => e.tipo === 'PAREDE' && e.dados.kind === 'porta').length,
   ocultos: MP.els.filter(e => e.tipo === 'TOKEN' && !e.visivel).length, pjs: MP.els.filter(e => e.tipo === 'TOKEN' && e.visivel && /^Personagem [1-4]$/.test(e.dados.nome)).length }));
 ok(md.nome === 'Cripta' && (md.img || '').startsWith('img/'), 'o molde cria o mapa com a imagem do chao enviada: ' + JSON.stringify(md));
@@ -508,7 +508,7 @@ await pg.locator('#mpFogModo').selectOption('visao'); await espera(900);
 em = await estadoMapa(1, mw);
 ok(em.mapa.regras.fog === 'visao' && /não saem do servidor/i.test(await pg.locator('#mpPainel').innerText()) && !/s[oó] visual/i.test(await pg.locator('#mpPainel').innerText()), 'ligar a nevoa pela visao fica no mapa e o painel diz que os jogadores so recebem o que ela deixa ver');
 ok(await pg.evaluate(() => mpRevelado(630, 525) && !mpRevelado(770, 525) && !mpRevelado(1500, 100)), 'a visao do heroi alcanca ate a parede e nao passa dela, nem alem do alcance');
-ok(await pg.evaluate(() => { var t = MP.els.find(e => e.dados.nome === 'Heroi'); return !mpOculto(t); }), 'com a nevoa o mestre ainda ve tudo (translucida)');
+ok(await pg.evaluate(() => { const t = MP.els.find(e => e.dados.nome === 'Heroi'); return !mpOculto(t); }), 'com a nevoa o mestre ainda ve tudo (translucida)');
 await pg.locator('#mpFogComo').check(); await espera(300);
 ok(await pg.evaluate(() => MP.comoJogador && mpOculto(MP.els.find(e => e.dados.nome === 'Monstro')) && !mpOculto(MP.els.find(e => e.dados.nome === 'Heroi'))), '"ver como os jogadores" esconde o que a nevoa cobre e deixa o que e do jogador');
 ok((await pg.locator('.mpitem', { hasText: 'Monstro' }).count()) === 0 && (await pg.locator('.mpitem', { hasText: 'Heroi' }).count()) === 1, 'a lista de tokens do painel acompanha: o que a nevoa cobre sai dela');
@@ -548,7 +548,7 @@ const aCentro = await alfa(455, 525), aBorda = await alfa(455, 105 + 8), aFora =
 ok(aCentro >= 250 && aBorda > 5 && aBorda < 245 && aFora <= 2, 'a borda da visao e suave: aberta no centro (' + aCentro + '), meio aberta perto do alcance (' + aBorda + ') e fechada alem (' + aFora + ')');
 /* fumaca: anda por cima da nevoa e some junto com as animacoes do site */
 ok(await pg.evaluate(() => mpFumacaViva() && !!MPC.fumTex), 'com a nevoa ligada e as animacoes ligadas a fumaca esta viva');
-await pg.evaluate(() => { window.__nf = 0; window.__of = mpPintaFumaca; mpPintaFumaca = function () { window.__nf++; return window.__of.apply(this, arguments); }; });
+await pg.evaluate(() => { window.__nf = 0; window.__of = mpPintaFumaca; window.mpPintaFumaca = function () { window.__nf++; return window.__of.apply(this, arguments); }; });
 await espera(700);
 ok(await pg.evaluate(() => window.__nf) >= 4, 'a fumaca redesenha sozinha varias vezes por segundo: ' + await pg.evaluate(() => window.__nf));
 await pg.evaluate(() => { document.documentElement.dataset.fx = 'off'; });
@@ -673,7 +673,7 @@ await pg.locator('[data-nlb="cp"] [data-nl-pronto]').click();
 await espera(400);
 ok((await pg.locator('[data-nlb]').count()) === 0, 'Pronto fecha a edicao');
 ok(await pg.evaluate(() => document.activeElement?.dataset?.nlAbre === 'cp'), 'fechar devolve o foco ao lapis');
-ok(/Linha um\.\s*\n\s*Linha dois\./.test(await pg.locator('#view').innerText()), 'quebra de linha preservada');
+ok(/Linha um\.[^\S\n]*\n\s*Linha dois\./.test(await pg.locator('#view').innerText()), 'quebra de linha preservada');
 await espera(300);
 ok(await pg.waitForFunction(() => /salvo/i.test(document.querySelector('#saveSt').innerText), null, { timeout: 2500 }).then(() => true, () => false), 'indicador mostra salvo');
 
@@ -763,7 +763,7 @@ ok((await pg.locator('article.pc').count()) === 3, 'tres personagens');
 const fotos = await pg.evaluate(() => [...document.querySelectorAll('article.pc .por img')]
   .map(i => ({ mk: i.classList.contains('mk'), src: i.getAttribute('src'), w: i.naturalWidth })));
 ok(fotos.length === 6 && fotos.every(f => f.w > 0), 'seis imagens carregaram (3 + 3 de hover)');
-ok(fotos.every(f => /^\/midia\/c1\/img\//.test(f.src)), 'todas passam pelo IMG()');
+ok(fotos.every(f => f.src.startsWith('/midia/c1/img/')), 'todas passam pelo IMG()');
 await foto('02-elenco-personagens');
 
 titulo('elenco: criar NPC com imagem, liberar, editar');
@@ -844,7 +844,7 @@ await pg.locator(blkT + ' [data-nl-pronto]').click();
 await espera(900);
 ok(/Furtividade/i.test(await pg.locator('.cenasheet').innerText()), 'bloco com itens repetidos (testes) gravou');
 const blTeste = (await guia(1)).sessoes.flatMap(x => x.cenas).flatMap(c => c.blocos).find(b => b.tipo === 'testes' && b.itens[0]?.p === 'Furtividade');
-ok(blTeste && blTeste.itens.length === 2 && blTeste.itens[0].f[0] === '12 · ninguém ouve', 'os dois testes e o resultado foram para o guia');
+ok(blTeste?.itens.length === 2 && blTeste.itens[0].f[0] === '12 · ninguém ouve', 'os dois testes e o resultado foram para o guia');
 const tiposBloco = () => pg.locator('.cenasheet .sbody > .blk .flb').allInnerTexts();
 const blocosAntes = await tiposBloco();
 await arrastar(pg.locator('.cenasheet .sbody > .blk').nth(1).locator('.blkhd'), pg.locator('.cenasheet .sbody > .blk').first(), 'antes');
@@ -1056,7 +1056,7 @@ await pg.keyboard.press('Escape');
 await espera(300);
 // o aviso dura 4,5s e a sondagem roda a cada 6s: quem conta e um observador, nao uma espera fixa
 await pg.evaluate(() => { window.__rol = []; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
-  if (n.classList && n.classList.contains('rol')) window.__rol.push(n.textContent); }))).observe(document.body, { childList: true }); });
+  if (n.classList?.contains('rol')) window.__rol.push(n.textContent); }))).observe(document.body, { childList: true }); });
 await ctx.request.post(B + '/__rolagem-de-outro/1');
 /* com o aviso do servidor (SSE) a rolagem chega em menos de 2 s; antes dependia da pergunta de 6 em 6 */
 await espera(1800);
@@ -1146,10 +1146,10 @@ titulo('ajustes');
 await pg.click('#btnAjustes');
 await espera(450);
 const secs = await pg.locator('[data-aj]').allInnerTexts();
-ok(secs.length === 17 && !secs.some(x => /consulta/i.test(x)), 'dezessete secoes para mestre admin (oito da administracao), sem a consulta rapida (ela edita na propria aba): ' + secs.join(' | '));
+ok(secs.length === 18 && !secs.some(x => /consulta/i.test(x)), 'dezoito secoes para mestre admin (oito da administracao), sem a consulta rapida (ela edita na propria aba): ' + secs.join(' | '));
 ok((await pg.locator('#ajBody h2').first().innerText()).trim() === secs[0].trim(), 'o titulo da secao e o mesmo nome do item do menu');
 ok(/^configurações$/i.test((await pg.locator('h1.page').innerText()).trim()) && /configurações/i.test(await pg.locator('#btnAjustes').innerText()), 'a area se chama Configuracoes');
-ok(!(await pg.locator('#rodape').isVisible()), 'dentro da campanha nao ha rodape: o suporte fica em Configuracoes');
+ok(await pg.locator('#rodape').isVisible(), 'o rodape aparece tambem em Configuracoes (so some no mapa e no quadro)');
 const grupos = await pg.locator('.ajmenu .ajgt').allInnerTexts();
 ok(grupos.length === 3 && /esta campanha/i.test(grupos[0]) && /você/i.test(grupos[1]) && /sistema/i.test(grupos[2]), 'o menu de Configuracoes tem os tres grupos de escopo: ' + grupos.join(' | '));
 await foto('09-ajustes');
@@ -1342,17 +1342,17 @@ await espera(600);
 await pg.locator('.eigrid button[data-pick]').first().click();
 await espera(700);
 const camps = await (await ctx.request.get(B + '/api/campanhas')).json();
-ok(/^img\//.test(camps.find(c => c.id === 1).capa || ''), 'capa escolhida nos ajustes vai para a campanha');
+ok((camps.find(c => c.id === 1).capa || '').startsWith('img/'), 'capa escolhida nos ajustes vai para a campanha');
 ok(await pg.locator('#caCapa img').evaluate(i => i.naturalWidth > 0), 'previa da capa carrega nos ajustes');
 await pg.locator('[data-aj="aparencia"]').click();
 await espera(300);
 if (DOM) await foto('r019-aj-aparencia');
 ok((await pg.locator('button[data-tema]').count()) === 11, 'onze temas');
 ok((await pg.locator('.temagen').count()) === 5, 'temas agrupados em cinco estilos');
-ok(await pg.evaluate(() => document.documentElement.getAttribute('data-tema')) === 'sangue', 'html sabe o tema em uso');
+ok(await pg.evaluate(() => document.documentElement.dataset.tema) === 'sangue', 'html sabe o tema em uso');
 await pg.locator('[data-tema="veu"]').click();
 await espera(700);
-ok(await pg.evaluate(() => document.documentElement.getAttribute('data-estilo')) === 'misterio', 'tema troca o estilo da pagina');
+ok(await pg.evaluate(() => document.documentElement.dataset.estilo) === 'misterio', 'tema troca o estilo da pagina');
 ok(await pg.evaluate(() => /Cormorant/.test(getComputedStyle(document.querySelector('h1,h2')).fontFamily)), 'estilo troca a letra dos titulos');
 ok(await pg.evaluate(() => document.fonts.check('700 20px "Cormorant Garamond"')), 'fonte do estilo carrega do vendor');
 await foto('09c-tema-misterio');
@@ -1360,18 +1360,18 @@ await pg.locator('[data-tema="neon"]').click();
 await espera(700);
 ok(await pg.evaluate(() => document.fonts.check('800 20px "Oxanium"')), 'fonte da ficcao carrega');
 await pg.locator('[data-mov="0"]').click();
-ok(await pg.evaluate(() => document.documentElement.getAttribute('data-fx')) === 'off', 'da para desligar as animacoes');
+ok(await pg.evaluate(() => document.documentElement.dataset.fx) === 'off', 'da para desligar as animacoes');
 await pg.locator('[data-mov="1"]').click();
 await pg.locator('#temaLimpa').click();
 await espera(700);
-ok(await pg.evaluate(() => document.documentElement.getAttribute('data-estilo')) === 'terror', 'voltar ao tema da mesa desfaz o estilo');
+ok(await pg.evaluate(() => document.documentElement.dataset.estilo) === 'terror', 'voltar ao tema da mesa desfaz o estilo');
 await pg.locator('[data-aj="campanha"]').click();
 await espera(400);
 if (DOM) await foto('r020-aj-campanha');
 await pg.locator('#caTema').selectOption('veu');
 await espera(1200);
 ok((await mesa(1)).tema === 'veu', 'mestre define o tema sugerido da campanha');
-ok(await pg.evaluate(() => document.documentElement.getAttribute('data-tema')) === 'veu', 'sem tema pessoal, a sugestao ja veste a tela');
+ok(await pg.evaluate(() => document.documentElement.dataset.tema) === 'veu', 'sem tema pessoal, a sugestao ja veste a tela');
 await pg.locator('[data-aj="aparencia"]').click();
 await espera(400);
 if (DOM) await foto('r021-aj-aparencia');
@@ -1384,7 +1384,7 @@ await espera(400);
 if (DOM) await foto('r022-aj-campanha');
 await pg.locator('#caTema').selectOption('');
 await espera(1200);
-ok(await pg.evaluate(() => document.documentElement.getAttribute('data-tema')) === 'sangue', 'tirar a sugestao volta ao padrao');
+ok(await pg.evaluate(() => document.documentElement.dataset.tema) === 'sangue', 'tirar a sugestao volta ao padrao');
 await pg.locator('[data-aj="aparencia"]').click();
 await espera(300);
 if (DOM) await foto('r023-aj-aparencia');
@@ -1573,7 +1573,7 @@ ok(await pg.locator('#mpCanvas').isVisible() && (await pg.locator('.inibar .inic
 await foto('16-mapa-iniciativa');
 ok(/turno 1/i.test(await pg.locator('.inibar .inirod').innerText()), 'a iniciativa fala em turno, como o mapa');
 await pg.evaluate(() => { MP.avisouEm = 0; });
-for (let i = 0; i <= nIni && !/turno 2/i.test(await pg.locator('.inibar .inirod').innerText()); i++) { await pg.locator('#iniProx').click(); await espera(500); }
+for (let i = 0; i <= nIni && !/turno 2/i.test(await pg.locator('.inibar .inirod').innerText()); i++) { await pg.locator('#iniProx').click(); await espera(500); } // NOSONAR: passos de tela em sequencia, um depende do anterior
 await espera(300);
 ok(/turno 2/i.test(await pg.locator('.inibar .inirod').innerText()) && (await pg.locator('.toast', { hasText: /Turno 2 começou/ }).count()) >= 1, 'a ordem dar a volta comeca o turno 2 e avisa na tela');
 
@@ -1598,7 +1598,7 @@ ok(JSON.parse(fichas[0].json).visao === undefined, 'apagar o campo tira o alcanc
 await pg.locator('#fxIcone').click(); await espera(600);
 await pg.locator('.ov [data-pick]').first().click(); await espera(1000);
 fichas = await (await ctx.request.get(B + '/api/c/1/fichas')).json();
-ok(/^img\//.test(JSON.parse(fichas[0].json).img || '') && await pg.locator('.fxavaimg img').count() === 1, 'o icone escolhido na ficha fica nela');
+ok((JSON.parse(fichas[0].json).img || '').startsWith('img/') && await pg.locator('.fxavaimg img').count() === 1, 'o icone escolhido na ficha fica nela');
 /* edicao por bloco: o lapis de uma secao abre so ela e fecha o topo */
 await pg.locator('.fxsec .edb[data-fxed^="s:"]').first().click(); await espera(300);
 ok((await pg.locator('.fxsec.ed').count()) === 1 && (await pg.locator('#fxNome').count()) === 0 && (await pg.locator('.fxsec:not(.ed) [data-fv]').count()) === 0,
@@ -1706,7 +1706,7 @@ const livro = { docs: [{ id: 'lb', abrev: 'LB', nome: 'Livro Basico', paginas: 4
   { d: 'lb', p: 31, s: 'Combate', t: 'Quando seus PV chegam a 0 você cai. A Defesa sobe com escudo. 1d20.' },
   { d: 'lb', p: 32, s: 'Combate', t: 'Recuperar PV. Defesa. 1d20.' }] };
 await pg.route('**/api/c/1/indice', r => r.fulfill({ json: livro }));
-await pg.evaluate(() => { IDX = null; IDXp = null; window.__modeloAntes = JSON.stringify({ m: MESA.fichaModelo, f: MESA.fichaFormula }); });
+await pg.evaluate(() => { window.IDX = null; window.IDXp = null; window.__modeloAntes = JSON.stringify({ m: MESA.fichaModelo, f: MESA.fichaFormula }); });
 await pg.locator('#fxLivros').click(); await espera(1500);
 const lidos = await pg.locator('.ov .flcampo').allInnerTexts();
 ok(lidos.some(x => /Agilidade/.test(x)) && lidos.some(x => /Acrobacia/.test(x)) && lidos.some(x => x.includes('Pontos de vida (PV)')) && lidos.some(x => /Defesa/.test(x)),
@@ -1761,11 +1761,11 @@ await pg.reload();
 await espera(1600);
 
 titulo('home de campanhas');
-await pg.click('#brandHome');
+await pg.evaluate(() => trocarCampanha());
 await espera(700);
 ok((await pg.locator('[data-entrar]').count()) === 3, 'lista as tres campanhas');
 const capa = await pg.locator('[data-entrar="1"] .ccimg img').evaluate(i => ({ src: i.getAttribute('src'), w: i.naturalWidth }));
-ok(/^\/midia\/c1\/img\//.test(capa.src) && capa.w > 0, 'capa aparece no cartao da home: ' + capa.src);
+ok(capa.src.startsWith('/midia/c1/img/') && capa.w > 0, 'capa aparece no cartao da home: ' + capa.src);
 ok((await pg.locator('[data-entrar="2"] .ccini').count()) === 1, 'campanha sem capa mostra a inicial');
 ok(await pg.locator('[data-entrar="1"] .ccses').innerText() === 'Próxima: Sessão 1 · A chegada'
   && await pg.locator('[data-entrar="3"] .ccses').innerText() === 'Última: Capítulo 4 · O porão'
@@ -1839,7 +1839,7 @@ const gDep = await (await ctx.request.get(B + '/api/c/2/guia')).json();
 ok(gDep.versao === vAntes && /Velha/.test(gDep.json) && JSON.parse(gDep.json).versao === 2, 'e o que esta no servidor nao e regravado');
 
 titulo('jogador');
-await pg.click('#brandHome');
+await pg.evaluate(() => trocarCampanha());
 await espera(600);
 await pg.locator('[data-entrar="3"]').click();
 await espera(1100);
@@ -1848,9 +1848,9 @@ ok(await pg.locator('.tour').isVisible() && /guia inicial/i.test(await pg.locato
 const tj = await andaTour();
 ok(tj.faltas.length === 0 && tj.n >= 12 && tj.n <= 13, 'o guia inicial do jogador passa por cada aba: ' + tj.n + ' passos que acham o elemento' + (tj.faltas.length ? ': ' + tj.faltas.join(' | ') : ''));
 for (const id of await pg.evaluate(() => GUIAS_JOGADOR)) {
-  await pg.evaluate(i => abrirGuia(i), id);
-  await espera(500);
-  const r = await andaTour();
+  await pg.evaluate(i => abrirGuia(i), id); // NOSONAR: passos de tela em sequencia, um depende do anterior
+  await espera(500); // NOSONAR: passos de tela em sequencia, um depende do anterior
+  const r = await andaTour(); // NOSONAR: passos de tela em sequencia, um depende do anterior
   ok(r.faltas.length === 0 && r.n >= 1, 'guia ' + id + ' do jogador: ' + r.n + ' passos, todos acham o elemento' + (r.faltas.length ? ': ' + r.faltas.join(' | ') : ''));
 }
 await espera(600);
@@ -1921,7 +1921,7 @@ await espera(600);
 ok(await pg.evaluate(() => MP.els.some(e => e.id === 302)) && /Guarda/.test(await pg.locator('#mpPainel').innerText()), 'do outro lado da parede a visao do token alcanca o guarda e ele aparece, na tela e na lista');
 await pg.locator('[data-msec="resumos"]').click(); await espera(500);
 ok((await pg.locator('.sugtema').count()) === 0, 'quem segue o tema das mesas nao e perguntado sobre o tema sugerido');
-ok(await pg.evaluate(() => document.documentElement.getAttribute('data-tema')) === 'luar', 'e a campanha abre direto no tema do mestre');
+ok(await pg.evaluate(() => document.documentElement.dataset.tema) === 'luar', 'e a campanha abre direto no tema do mestre');
 await pg.evaluate(() => { window.__viu = []; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
   if (n.classList) window.__viu.push(n.className); }))).observe(document.body, { childList: true }); });
 const m3 = await (await ctx.request.get(B + '/api/c/3/mesa')).json();
@@ -1946,7 +1946,7 @@ await pg.locator('[data-msec="quem"]').click();
 await espera(400);
 if (DOM) await foto('r035-msec-quem');
 const qimg = await pg.locator('.qcard img').first().evaluate(i => ({ src: i.getAttribute('src'), w: i.naturalWidth }));
-ok(/^\/midia\/c3\/img\//.test(qimg.src) && qimg.w > 0, 'foto do NPC passa pelo IMG() e carrega: ' + qimg.src);
+ok(qimg.src.startsWith('/midia/c3/img/') && qimg.w > 0, 'foto do NPC passa pelo IMG() e carrega: ' + qimg.src);
 ok((await pg.locator('#view .cad.mloc').count()) === 1 && await pg.locator('#view .cad.mloc img').evaluate(i => i.naturalWidth > 0), 'lugares viram cartao com imagem');
 await pg.locator('[data-msec="notas"]').click();
 await espera(500);
@@ -1972,7 +1972,7 @@ await espera(300);
 if (DOM) await foto('r039-msec-resumos');
 await pg.click('#btnAjustes');
 await espera(400);
-ok((await pg.locator('[data-aj]').count()) === 13 && (await pg.locator('#mSaiCamp').count()) === 0, 'ajustes do jogador: aparencia, privacidade, guias, conta, suporte e as oito da administracao');
+ok((await pg.locator('[data-aj]').count()) === 14 && (await pg.locator('#mSaiCamp').count()) === 0, 'ajustes do jogador: aparencia, privacidade, guias, conta, suporte, sobre e as oito da administracao');
 
 titulo('cadastro: regras de senha');
 await pg.goto(B + '/pages/login.html');
@@ -1994,7 +1994,7 @@ await pg.locator('#avisoX').click();
 ok(await pg.locator('#aviso').isHidden(), 'o aviso fecha no X');
 await pg.goto(B + '/');
 await espera(1500);
-ok((await pg.locator('[data-entrar]').count()) > 0 && /#\/campanhas$/.test(pg.url()), 'entrar no site sem endereco cai sempre na lista de campanhas, nunca numa mesa aberta: ' + pg.url());
+ok((await pg.locator('[data-entrar]').count()) > 0 && pg.url().endsWith('#/campanhas'), 'entrar no site sem endereco cai sempre na lista de campanhas, nunca numa mesa aberta: ' + pg.url());
 await pg.goto(B + '/?convite=abc123');
 await espera(1800);
 ok(/#\/c\/2\//.test(pg.url()) && !/convite=/.test(pg.url()), 'link de convite entra direto na campanha que convidou e limpa o endereco: ' + pg.url());
@@ -2004,13 +2004,13 @@ await espera(1500);
 
 titulo('celular');
 await pg.setViewportSize({ width: 390, height: 800 });
-await pg.click('#brandHome');
+await pg.evaluate(() => trocarCampanha());
 await espera(500);
 await pg.locator('[data-entrar="1"]').click();
 await espera(1200);
 for (const a of ['Campanha', 'Elenco', 'Biblioteca', 'Mesa']) {
-  await aba(a);
-  const sobra = await pg.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  await aba(a); // NOSONAR: passos de tela em sequencia, um depende do anterior
+  const sobra = await pg.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); // NOSONAR: passos de tela em sequencia, um depende do anterior
   ok(sobra <= 1, a + ' nao estoura a largura (' + sobra + 'px)');
 }
 await aba('Campanha');
@@ -2035,9 +2035,9 @@ ok(await pg.evaluate(() => document.activeElement?.id === 'btnMais'), 'Esc fecha
 
 titulo('larguras de tablet e notebook: navegacao inteira e sem rolagem lateral');
 for (const w of [600, 768, 1024, 1180, 1440]) {
-  await pg.setViewportSize({ width: w, height: 900 });
-  await espera(350);
-  const m = await pg.evaluate(() => {
+  await pg.setViewportSize({ width: w, height: 900 }); // NOSONAR: passos de tela em sequencia, um depende do anterior
+  await espera(350); // NOSONAR: passos de tela em sequencia, um depende do anterior
+  const m = await pg.evaluate(() => { // NOSONAR: passos de tela em sequencia, um depende do anterior
     /* .sobra: aba que no celular mora num menu (o Mapa do mestre fica no Mais do topo) */
     const abas = [...document.querySelectorAll('#tabs .tab')].filter(t => !t.classList.contains('sobra') || getComputedStyle(t).display !== 'none');
     const vis = abas.filter(t => { const r = t.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.right <= innerWidth + 1; }).length;
@@ -2050,7 +2050,7 @@ titulo('regressoes da segunda auditoria');
 await pg.setViewportSize({ width: 1024, height: 800 });
 await pg.locator('#tabs .tab[data-aba="sessoes"]').click(); await espera(500);
 await pg.locator('[data-ses]').first().click(); await espera(900);
-const vaza = await pg.evaluate(() => [...document.querySelectorAll('.boardbar button, .bbacoes button')].filter(b => { if (!b.offsetWidth) return false; const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), c = b.getBoundingClientRect(); return t.left < c.left - 1 || t.right > c.right + 1; }).map(b => b.textContent.trim()));
+const vaza = await pg.evaluate(() => [...document.querySelectorAll('.boardbar button, .bbacoes button')].filter(b => { if (!b.offsetWidth) { return false; } const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), c = b.getBoundingClientRect(); return t.left < c.left - 1 || t.right > c.right + 1; }).map(b => b.textContent.trim()));
 ok(vaza.length === 0, 'em 1024px nenhum botao da barra da sessao tem o texto vazando' + (vaza.length ? ': ' + vaza.join(', ') : ''));
 await pg.setViewportSize({ width: 390, height: 800 }); await espera(300);
 await pg.evaluate(() => { S.vmodeEscolhido = false; S.vmode = 'roteiro'; render(); }); await espera(500);
@@ -2105,7 +2105,7 @@ await espera(350);
 ok(await pg.locator('.ov [role=dialog][aria-modal=true]').count() === 1, 'janela e um dialogo de verdade (role e aria-modal)');
 ok(await pg.evaluate(() => !!document.activeElement?.closest('.ov')), 'o foco entra na janela');
 ok(await pg.evaluate(() => document.querySelector('#view').inert && document.querySelector('header.top').inert), 'o fundo fica inerte enquanto a janela esta aberta');
-for (let i = 0; i < 12; i++) await pg.keyboard.press('Tab');
+for (let i = 0; i < 12; i++) await pg.keyboard.press('Tab'); // NOSONAR: passos de tela em sequencia, um depende do anterior
 ok(await pg.evaluate(() => !!document.activeElement?.closest('.ov')), 'Tab gira dentro da janela');
 await pg.keyboard.press('Escape');
 await espera(350);
@@ -2125,12 +2125,12 @@ ok(await pg.locator('#tabs .tab[aria-current="page"]').innerText().then(t => /bi
 
 titulo('tema: o seu fora das campanhas, o da mesa dentro');
 {
-  const temaDa = () => pg.evaluate(() => document.documentElement.getAttribute('data-tema'));
+  const temaDa = () => pg.evaluate(() => document.documentElement.dataset.tema);
   const guardado = k => pg.evaluate(x => localStorage.getItem(x), k);
   const aparencia = async () => { await pg.click('#btnAjustes'); await espera(400); await pg.locator('[data-aj="aparencia"]').click(); await espera(400); };
-  const entra = async () => { await pg.click('#brandHome'); await espera(700); await pg.locator('[data-entrar="3"]').click(); await espera(1500); };
+  const entra = async () => { await pg.evaluate(() => trocarCampanha()); await espera(700); await pg.locator('[data-entrar="3"]').click(); await espera(1500); };
   await pg.evaluate(() => { localStorage.removeItem('grim_tema'); localStorage.removeItem('grim_segue'); localStorage.removeItem('grim_tema_c3'); });
-  await pg.click('#brandHome');
+  await pg.evaluate(() => trocarCampanha());
   await espera(700);
   await aparencia();
   ok((await pg.locator('#temaLimpa').count()) === 0 && (await pg.locator('#temaCamp').count()) === 0, 'fora de uma campanha a aparencia nao mostra os botoes do tema da mesa');
@@ -2138,12 +2138,12 @@ titulo('tema: o seu fora das campanhas, o da mesa dentro');
   await espera(600);
   ok(await temaDa() === 'pergaminho' && await guardado('grim_tema') === 'pergaminho', 'fora de uma campanha o clique define o seu tema');
   ok((await pg.locator('.temacard[data-tema="pergaminho"] .tseu').count()) === 1, 'o seu tema leva a etiqueta na lista');
-  await pg.click('#brandHome');
+  await pg.evaluate(() => trocarCampanha());
   await espera(700);
   ok(await temaDa() === 'pergaminho', 'a lista de campanhas fica no seu tema');
   await entra();
   ok(await temaDa() === 'luar', 'ao abrir a campanha com tema sugerido, a tela muda para o tema dela');
-  await pg.click('#brandHome');
+  await pg.evaluate(() => trocarCampanha());
   await espera(900);
   ok(await temaDa() === 'pergaminho', 'ao sair da campanha volta o seu tema');
   await entra();
@@ -2156,7 +2156,7 @@ titulo('tema: o seu fora das campanhas, o da mesa dentro');
   await pg.locator('#temaCamp').click();
   await espera(500);
   ok(await guardado('grim_tema_c3') === 'noir' && (await pg.locator('.temacard[data-tema="noir"] .tesc').count()) === 1, 'definir como meu tema grava a escolha e marca o cartao como escolhido');
-  await pg.click('#brandHome');
+  await pg.evaluate(() => trocarCampanha());
   await espera(900);
   ok(await temaDa() === 'pergaminho', 'fora da campanha continua o seu tema');
   await entra();
@@ -2167,7 +2167,7 @@ titulo('tema: o seu fora das campanhas, o da mesa dentro');
   ok(await temaDa() === 'luar' && await guardado('grim_tema_c3') === null, 'voltar ao tema da mesa apaga a escolha');
   await pg.locator('[data-tema="veu"]').click();
   await espera(400);
-  await pg.click('#brandHome');
+  await pg.evaluate(() => trocarCampanha());
   await espera(900);
   ok(await temaDa() === 'pergaminho', 'previa nao gravada some ao sair da aparencia');
   await entra();
@@ -2186,7 +2186,7 @@ titulo('qualidade de cor: contraste dos temas e nenhuma cor solta');
   const temaJs = readFileSync(join(AQUI, '..', '..', 'web', 'site', 'js', 'tema.js'), 'utf8');
   const ini = temaJs.indexOf('var TEMAS={'), fim = temaJs.indexOf('\n};', ini) + 3;
   const TEMAS = (0, eval)('(' + temaJs.slice(ini + 10, fim - 1) + ')');
-  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const hex = h => [1, 3, 5].map(i => Number.parseInt(h.slice(i, i + 2), 16));
   const lum = c => { const a = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; };
   const cr = (a, b) => { const x = lum(hex(a)), y = lum(hex(b)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const ruins = [];
@@ -2202,11 +2202,29 @@ titulo('qualidade de cor: contraste dos temas e nenhuma cor solta');
   const pasta = join(AQUI, '..', '..', 'web', 'site', 'css'), soltas = [];
   for (const f of readdirSync(pasta).filter(x => x.endsWith('.css'))) {
     readFileSync(join(pasta, f), 'utf8').split('\n').forEach((l, i) => {
-      const semDef = l.replace(/--[a-z0-9-]+\s*:[^;]+;?/gi, '').replace(/mask[^;]*/g, '').replace(/url\([^)]*\)/g, '');
+      const semDef = l.replace(/--[a-z0-9-]+\s*:[^;]+;?/gi, '').replace(/mask[^;]*/g, '').replace(/url\([^)]*\)/g, ''); // NOSONAR: classes disjuntas, sem retrocesso
       if (/rgba?\(|#[0-9a-f]{3,8}\b/i.test(semDef)) soltas.push(f + ':' + (i + 1));
     });
   }
   ok(soltas.length === 0, 'cor so por token nas folhas (fora de definicao de token e de mascara)' + (soltas.length ? ': ' + soltas.join(', ') : ''));
+}
+
+console.log('\n=== rodape e logo ===');
+{
+  await pg.setViewportSize({ width: 1280, height: 900 }); await espera(300);
+  await pg.evaluate(() => trocarCampanha()); await espera(700);
+  await pg.locator('[data-entrar="3"]').click(); await espera(1500);
+  await pg.evaluate(() => { S.view = 'elenco'; render(); }); await espera(500);
+  const rd = await pg.evaluate(() => { const r = document.getElementById('rodape');
+    return { visivel: getComputedStyle(r).display !== 'none', apoio: [...r.querySelectorAll('a')].some(a => a.getAttribute('href') === '/sobre#apoie') }; });
+  ok(rd.visivel && rd.apoio, 'dentro da campanha o rodape aparece, com o link do apoio', rd);
+  await pg.evaluate(() => { S.view = 'mapa'; render(); }); await espera(800);
+  ok(await pg.evaluate(() => getComputedStyle(document.getElementById('rodape')).display === 'none'), 'no mapa o rodape some');
+  /* a espera deixa a gravacao pendente terminar: com ela, o navegador perguntaria antes de sair */
+  await pg.evaluate(() => { S.view = 'elenco'; render(); }); await espera(1500);
+  await pg.route('**/inicio', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>inicio</title>' }));
+  await Promise.all([pg.waitForURL('**/inicio', { timeout: 5000 }).catch(() => {}), pg.click('#brandHome')]);
+  ok(new URL(pg.url()).pathname === '/inicio', 'a logo do app leva a pagina inicial do site', pg.url());
 }
 
 await nav.close();

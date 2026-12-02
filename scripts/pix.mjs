@@ -1,6 +1,6 @@
-// Gera o "Pix copia e cola" estatico (BR Code, sem valor fixo) da pagina /apoie.
+// Gera o "Pix copia e cola" estatico (BR Code, sem valor fixo) da pagina /sobre (parte do apoio).
 //   node scripts/pix.mjs "<chave>" "<nome do recebedor>" "<cidade>" ["<identificador>"] ["<descricao>"]
-// Cole o resultado em $pix, no topo de web/site/pages/apoie.html. Nome ate 25 caracteres e cidade ate 15,
+// Cole o resultado em $pix, no topo de web/site/pages/sobre.html. Nome ate 25 caracteres e cidade ate 15,
 // sem acento: o banco de quem paga mostra o nome que esta no cadastro da chave, nao este. O identificador
 // (so letras e numeros, ate 25) aparece no extrato de quem recebe e separa os Pix de apoio dos outros;
 // use o mesmo do QR gerado no app do banco.

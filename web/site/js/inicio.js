@@ -61,7 +61,9 @@ atalho({tecla:"k",ctrl:true,quando:function(){ return !!CID; },faz:function(){ a
 atalho({tecla:"/",quando:function(){ return !!CID; },faz:function(){ abrirBusca(); }});
 
 var bh=document.getElementById("brandHome");
-if(bh)bh.onclick=function(){ if(PRONTO||CID)trocarCampanha(); };
+/* a logo leva a pagina inicial do site (/inicio), que tem as abas Inicio, Campanhas, Guias e Sobre (decisao do
+   dono, 02/12/2026). E outra pagina: gravacao pendente faz o navegador perguntar antes (nucleo.js). */
+if(bh)bh.onclick=function(){ location.href="/inicio"; };
 function medeTopo(){ document.documentElement.style.setProperty("--hh",($(".top").offsetHeight||56)+"px"); }
 window.addEventListener("resize",medeTopo);
 /* os templates de pages/ e components/ precisam estar no lugar antes da primeira tela.

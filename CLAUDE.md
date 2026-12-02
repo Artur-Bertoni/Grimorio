@@ -86,7 +86,7 @@ web/site/
                rotas, render…)
   pages/inicio.html   a página inicial pública, indexável como os guias (ver "Busca" abaixo)
   guias/       os guias públicos: textos/*.md (um por guia), _guia.html (o modelo do artigo), index.html
-  partes/      topo, rodapé e lista de guias, incluídos pelo Caddy na página inicial e nos guias
+  partes/      topo (as abas do site), rodapé e lista de guias, incluídos pelo Caddy na página inicial, nos guias e em /sobre
                (o visual dos dois é public/site.css)
   pages/legal.html, 404.html   privacidade/termos (públicas) e a página de endereço inexistente
   public/      o JS das páginas públicas (tema, inicio, login, legal): a CSP não aceita script inline
@@ -392,13 +392,21 @@ Ao mexer em qualquer rota nova que devolva conteúdo, pergunte primeiro: um joga
 pode pedir isso? Se não, exija MESTRE no controller.
 
 **Busca (Google)**: o que o buscador vê é só `/` sem cookie, que o Caddy responde com `pages/inicio.html` (rewrite, sem
-redirect, com `Vary: Cookie`), mais `/privacidade`, `/termos` e os **guias** (`/guias/`, um Markdown por guia em
+redirect, com `Vary: Cookie`), mais `/sobre`, `/privacidade`, `/termos` e os **guias** (`/guias/`, um Markdown por guia em
 `guias/textos/`, montado pelo Caddy; como escrever e publicar em `docs/guias.md`). Login, casca e 404 continuam `noindex`. Quem já usou o app
-neste aparelho (`grim_pele` no `localStorage`) pula da página inicial para o login (`public/inicio.js`), e `/?convite=`
-sem cookie vai direto ao login com o token. Texto da página inicial e dos guias é promessa pública: funcionalidade que sair do app sai
+neste aparelho (`grim_pele` no `localStorage`) e chega de fora pula da página inicial para o login (`public/inicio.js`;
+vindo de um link do próprio site, fica), e `/?convite=`
+sem cookie vai direto ao login com o token.
+**O site tem quatro abas** no topo das páginas públicas (`partes/topo.html`): Início, Campanhas, Guias e Sobre. O Caddy lê o
+cookie de lembrar no modelo (`.Cookie`): com ele, Início é `/inicio` (o `/` dessa pessoa é o app) e Campanhas abre o app;
+sem ele, Campanhas leva ao login e aparece o Entrar. A logo do app leva a `/inicio` (decisão do dono, 02/12/2026), e a
+lista de campanhas fica na aba Campanhas. Texto da página inicial e dos guias é promessa pública: funcionalidade que sair do app sai
 deles também.
 
-**Apoio** (`/apoie`, `pages/apoie.html`, link no rodapé das páginas públicas e em Configurações › Suporte): doação voluntária,
+**Apoio** (a parte `#apoie` de `/sobre`, `pages/sobre.html`; o antigo `/apoie`, que está no link da campanha do Apoia.se,
+redireciona para ela): link no rodapé das páginas públicas e do app, em Configurações › Sobre o Grimório
+(que também leva aos guias e à página inicial) e › Suporte, e uma linha na janela de sessão encerrada, uma vez por conta, na
+terceira encerrada (`aviso-apoio`, guardado como os guias). Doação voluntária,
 que não libera nada no app (os termos dizem isso). O Pix copia e cola e o QR (`public/pix-qr.png`) são os do app do banco
 (`scripts/pix.mjs` gera um código equivalente se a chave mudar; o teste de API confere o CRC); o QR aparece quando o arquivo existe, e o cartão do apoio mensal quando `$apoiase`, no topo da página, tiver o
 endereço. Só links: widget ou script de plataforma de pagamento muda a CSP e a política de privacidade.
@@ -553,8 +561,8 @@ Guias e ele abre sozinho na primeira entrada com aquele papel. Cada aba tem um *
 (`GUIAS_MESTRE`, `GUIAS_JOGADOR`, mais a "Barra do topo"), que abre sozinho na primeira visita à
 aba depois do inicial (`guiaNaTela()`, chamado pelo `render()` na troca de tela), pelo botão ? ao
 lado do título (`botaoGuia()`, passado como `guia` a cada template de cabeçalho) e pela lista de
-Configurações › Guias. Visto fica na conta como `guia-{id}` (o servidor só aceita esse formato, em
-`UsuarioService.marcarTour`) e no navegador (`grim_tour_guia-{id}_{usuario}`). Fechar devolve a
+Configurações › Guias. Visto fica na conta como `guia-{id}` (o servidor só aceita esse formato, `passos-{campanha}` e
+`aviso-apoio`, em `UsuarioService.marcarTour`) e no navegador (`grim_tour_guia-{id}_{usuario}`). Fechar devolve a
 pessoa à tela de onde o guia saiu. Cada passo é `{a: seletor, ir: troca de tela, t, x}`; `opc:1`
 marca alvo que pode não existir (lista vazia), e o texto tem de valer sem o destaque. Funcionalidade
 nova que aparece na tela ganha um passo no guia da aba dela, e o teste anda por todos os guias e

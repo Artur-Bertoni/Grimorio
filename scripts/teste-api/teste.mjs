@@ -169,11 +169,13 @@ console.log("\n=== publico e CSRF ===");
                      ["/guias/textos/" + textos[0], "o Markdown cru"], ["/partes/topo.html", "pedaco de pagina"]];
   if (rascunho) proibidos.push(["/guias/" + rascunho.replace(/\.md$/, ""), "rascunho"]);
   r = await anonimo.get("/apoie");
+  ok(r.s === 301 && r.h.get("location") === "/sobre#apoie", "/apoie (o link da campanha do Apoia.se) leva a parte do apoio em /sobre", r.h.get("location"));
+  r = await anonimo.get("/sobre");
   {
     const { crc16 } = await import("../pix.mjs");
     const pix = (r.bruto.toString().match(/id="pixCodigo">([^<]+)</) || [])[1] || "";
     ok(r.s === 200 && /^000201.*6304[0-9A-F]{4}$/.test(pix) && crc16(pix.slice(0, -4)) === pix.slice(-4),
-       "/apoie mostra o Pix copia e cola com o CRC certo", pix.slice(-12));
+       "/sobre mostra o Pix copia e cola com o CRC certo", pix.slice(-12));
   }
   const respostas = await Promise.all(proibidos.map(([c]) => anonimo.get(c)));
   proibidos.forEach(([c, por], i) => ok(respostas[i].s === 404, `${por} da 404`, `${c} -> ${respostas[i].s}`));

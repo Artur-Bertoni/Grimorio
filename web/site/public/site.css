@@ -68,10 +68,14 @@ html[data-fx="off"] *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:600px){.heroi{padding-top:2rem;padding-bottom:2.5rem}.acoes .btn{flex:1 1 100%}}
 
-/* topo com navegacao (guias) */
-.topo nav{display:flex;align-items:center;gap:1rem;font:600 1rem/1 var(--ui)}
-.topo nav a:not(.btn){color:var(--fg2);text-decoration:none}
-.topo nav a:not(.btn):hover,.topo nav a[aria-current]{color:var(--gold2)}
+/* as abas do site no topo (partes/topo.html); no celular descem para uma linha propria */
+header.topo{flex-wrap:wrap}
+.abas{display:flex;align-items:center;gap:.25rem;margin-left:auto;font:600 1.0625rem/1 var(--ui);letter-spacing:.02em}
+.abas a{display:flex;align-items:center;min-height:2.75rem;padding:0 .875rem;color:var(--fg2);text-decoration:none;
+  border-bottom:2px solid transparent;transition:color .18s,border-color .18s}
+.abas a:hover{color:var(--fg)}
+.abas a[aria-current]{color:var(--fg);border-bottom-color:var(--gold)}
+.entrar{flex:0 0 auto}
 
 /* lista de guias (pagina inicial e /guias/) */
 .guias{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;list-style:none;margin:0;padding:0}
@@ -112,9 +116,11 @@ html[data-fx="off"] *{animation:none!important;transition:none!important}
 .chamada p{color:var(--fg2);margin:0 0 1.25rem}
 .relacionados{margin:3rem 0 0}
 .relacionados h2{text-align:left;font-size:1.25rem;margin:0 0 1rem}
-@media (max-width:600px){.topo nav{gap:.75rem}.texto table{display:block;overflow-x:auto}}
+@media (max-width:600px){.texto table{display:block;overflow-x:auto}
+  .abas{order:3;flex:1 1 100%;margin-left:0;justify-content:space-between;border-top:1px solid var(--line);gap:0}
+  .abas a{flex:1 1 0;justify-content:center;padding:0 .25rem}}
 
-/* /apoie */
+/* /sobre: o apoio */
 .apoio{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem}
 .cartao{flex:1 1 20rem;max-width:34rem;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--rc);padding:1.5rem;
   background-image:linear-gradient(90deg,transparent,var(--blood) 18%,var(--gold) 50%,var(--blood) 82%,transparent);background-size:100% 2px;background-repeat:no-repeat}

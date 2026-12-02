@@ -66,7 +66,7 @@
     <aside class="chamada" aria-labelledby="t-chamada">
       <h2 id="t-chamada">Monte a sua campanha no Grimório</h2>
       <p>Sessões em cenas, NPCs e locais, os livros com busca, o mapa e a mesa dos jogadores num só lugar. Grátis e para qualquer sistema.</p>
-      <a class="btn" href="/pages/login.html?criar=1">Criar conta grátis</a>
+      {{if .Cookie "GRIMORIO_LEMBRAR"}}<a class="btn" href="/#/campanhas">Abrir minhas campanhas</a>{{else}}<a class="btn" href="/pages/login.html?criar=1">Criar conta grátis</a>{{end}}
     </aside>
     {{- /* "Outros guias" so com algum outro publicado */}}
     {{- $outros := 0}}{{range $f := listFiles "/guias/textos"}}{{if and (hasSuffix ".md" $f) (ne $f (print $g ".md"))}}

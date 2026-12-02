@@ -13,7 +13,7 @@ function secoesAjustes(){
     ["busca","Busca","campanha"]);
   l.push(["aparencia","Aparência","voce"],["privacidade","Privacidade e acessibilidade","voce"]);
   if(CID)l.push(["guias","Guias","voce"]);
-  l.push(["conta","Conta","voce"],["suporte","Suporte","voce"]);
+  l.push(["conta","Conta","voce"],["suporte","Suporte","voce"],["sobre","Sobre o Grimório","voce"]);
   if(ADMIN)l.push.apply(l,itensAdmin().concat([["textos","Textos legais","sistema"],["uso","Uso","sistema"]]));
   return l;
 }
@@ -86,6 +86,7 @@ function hydrateAjustes(v){
   else if(k==="busca")ajustesBusca(alvo);
   else if(k==="suporte")abrirSuporte(null,mk);
   else if(k==="guias")ajusteGuias(alvo);
+  else if(k==="sobre")alvo.innerHTML=htmlDe("t-aj-sobre",{});
   else if(k==="campanha"){
     abrirCampanha(null,mk);
   }
