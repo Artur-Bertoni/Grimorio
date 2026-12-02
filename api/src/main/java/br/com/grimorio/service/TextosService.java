@@ -34,6 +34,8 @@ public class TextosService {
 
                 Com quem os dados são compartilhados: com os prestadores que fazem o serviço funcionar, que só tratam os dados para isso. A hospedagem do servidor, do banco e dos arquivos é de um provedor de nuvem (hoje o Railway, com servidores nos Estados Unidos), o que é uma transferência internacional de dados. Se a administração configurar o envio de e-mail, o provedor de e-mail recebe o endereço e a mensagem de recuperação de senha. Se configurar a inteligência artificial, as perguntas feitas a ela e os trechos de livros usados como contexto vão ao provedor da IA para gerar a resposta. O que é do mestre nunca é mostrado aos jogadores, e o jogador só vê o que o mestre liberou.
 
+                Apoio pelo Pix ou por plataforma de apoio: o pagamento acontece fora do Grimório, no seu banco ou na plataforma, que tem a própria política de privacidade. Quem recebe vê o nome que o banco ou a plataforma informa, usa só para registrar o apoio e não o liga à sua conta.
+
                 Por quanto tempo: enquanto a sua conta existir. Quando você pede a remoção, os dados da conta são apagados; o que faz parte de campanhas de outras pessoas é tratado caso a caso, para não desmontar a mesa delas.
 
                 Seus direitos (art. 18 da LGPD): confirmar se tratamos seus dados, ter acesso a eles, corrigir (o nome e o e-mail mudam em Configurações › Conta), pedir uma cópia, a anonimização ou a remoção, saber com quem eles são compartilhados e reclamar à Autoridade Nacional de Proteção de Dados (ANPD). Para qualquer pedido, use Configurações › Suporte; quem não consegue entrar na conta pode pedir a quem mestra a sua mesa que encaminhe.
@@ -53,6 +55,8 @@ public class TextosService {
                 Convivência: respeite as pessoas da mesa. Quem administra pode desativar contas que abusem do serviço, de outras pessoas ou destes termos.
 
                 Serviço: o Grimório é oferecido como está, sem garantia de funcionar sem interrupção. Guarde cópia do que for importante (o mestre pode exportar a campanha em pacote).
+
+                Apoio: contribuições pelo Pix ou por plataforma de apoio são doações voluntárias para manter o serviço. Não compram recurso, espaço nem prioridade, e o Grimório é o mesmo para quem apoia e para quem não apoia.
 
                 Encerramento: você pode sair de uma campanha a qualquer momento e pedir a remoção da sua conta pelo suporte.
 

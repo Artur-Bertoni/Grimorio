@@ -20,6 +20,8 @@ services:
       PORT: "8080"
       API_URL: host.docker.internal:8080
       URL_PUBLICA: http://localhost:8000
+      # os guias marcados como rascunho (web/site/guias/textos) abrem aqui, nunca em producao
+      GUIAS_RASCUNHOS: "1"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

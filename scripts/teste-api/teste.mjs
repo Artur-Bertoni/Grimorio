@@ -134,22 +134,55 @@ console.log("\n=== publico e CSRF ===");
   let r = await anonimo.get("/");
   ok(r.s === 200 && /<h1>/.test(r.bruto.toString()) && !/noindex/.test(r.bruto.toString()) && !/id="view"/.test(r.bruto.toString()),
      "/ sem login mostra a pagina inicial publica, indexavel", r.s);
-  ok(/rel="canonical" href="https?:\/\/[^"\/]+\/"/.test(r.bruto.toString()), "a pagina inicial leva canonical absoluto",
+  ok(/rel="canonical" href="https?:\/\/[^"/]+\/"/.test(r.bruto.toString()), "a pagina inicial leva canonical absoluto",
      (r.bruto.toString().match(/rel="canonical" href="[^"]*"/) || [])[0]);
   ok(/cookie/i.test(r.h.get("vary") || ""), "/ varia pelo cookie (casca ou pagina inicial)", r.h.get("vary"));
   r = await anonimo.get("/?convite=abc");
-  ok(r.s === 302 && /\/pages\/login\.html\?convite=abc$/.test(r.h.get("location") || ""), "link de convite sem login vai ao login com o token", r.h.get("location"));
+  ok(r.s === 302 && (r.h.get("location") || "").endsWith("/pages/login.html?convite=abc"), "link de convite sem login vai ao login com o token", r.h.get("location"));
   r = await anonimo.get("/robots.txt");
-  ok(r.s === 200 && /Sitemap: https?:\/\/[^\s\/]+\/sitemap\.xml/.test(r.bruto.toString()) && !/^Disallow: \/$/m.test(r.bruto.toString()),
+  ok(r.s === 200 && /Sitemap: https?:\/\/[^\s/]+\/sitemap\.xml/.test(r.bruto.toString()) && !/^Disallow: \/$/m.test(r.bruto.toString()),
      "robots.txt libera a pagina inicial e aponta o sitemap", r.bruto.toString());
   r = await anonimo.get("/sitemap.xml");
-  ok(r.s === 200 && /<loc>https?:\/\/[^<\/]+\/<\/loc>/.test(r.bruto.toString()), "sitemap.xml com enderecos absolutos", r.bruto.toString().slice(0, 200));
+  ok(r.s === 200 && /<loc>https?:\/\/[^</]+\/<\/loc>/.test(r.bruto.toString()), "sitemap.xml com enderecos absolutos", r.bruto.toString().slice(0, 200));
+  const guiaNoMapa = (r.bruto.toString().match(/<loc>https?:\/\/[^</]+(\/guias\/[a-z0-9-]+)<\/loc>/) || [])[1];
+  ok(!!guiaNoMapa, "o sitemap lista os guias publicados", r.bruto.toString().slice(0, 400));
+  r = await anonimo.get("/guias/");
+  ok(r.s === 200 && /<h1>/.test(r.bruto.toString()) && guiaNoMapa && r.bruto.toString().includes(`href="${guiaNoMapa}"`),
+     "/guias/ lista os guias", r.s);
+  if (guiaNoMapa) {
+    r = await anonimo.get(guiaNoMapa);
+    const g = r.bruto.toString();
+    ok(r.s === 200 && /<h1>[^<]+<\/h1>/.test(g) && /<h2/.test(g) && !/noindex|no value/.test(g),
+       "um guia abre montado do Markdown, indexavel", r.s);
+    ok(new RegExp(`rel="canonical" href="https?://[^"/]+${guiaNoMapa}"`).test(g), "o guia leva canonical absoluto",
+       (g.match(/rel="canonical" href="[^"]*"/) || [])[0]);
+    let ld = null;
+    try { ld = JSON.parse((g.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1]); } catch { /* fica null */ }
+    ok(ld?.["@graph"]?.some(x => x["@type"] === "Article" && x.headline), "o guia leva dado estruturado de artigo valido");
+  }
+  /* um rascunho qualquer do repositorio (o servidor web leva a mesma pasta); sem nenhum, nao ha o que conferir */
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const pastaGuias = new URL("../../web/site/guias/textos/", import.meta.url);
+  const textos = readdirSync(pastaGuias).filter(n => n.endsWith(".md"));
+  const rascunho = textos.find(n => /^rascunho:\s*true\s*$/m.test(readFileSync(new URL(n, pastaGuias), "utf8")));
+  const proibidos = [["/guias/nao-existe", "guia inexistente"], ["/guias/_guia.html", "o modelo pedido direto"],
+                     ["/guias/textos/" + textos[0], "o Markdown cru"], ["/partes/topo.html", "pedaco de pagina"]];
+  if (rascunho) proibidos.push(["/guias/" + rascunho.replace(/\.md$/, ""), "rascunho"]);
+  r = await anonimo.get("/apoie");
+  {
+    const { crc16 } = await import("../pix.mjs");
+    const pix = (r.bruto.toString().match(/id="pixCodigo">([^<]+)</) || [])[1] || "";
+    ok(r.s === 200 && /^000201.*6304[0-9A-F]{4}$/.test(pix) && crc16(pix.slice(0, -4)) === pix.slice(-4),
+       "/apoie mostra o Pix copia e cola com o CRC certo", pix.slice(-12));
+  }
+  const respostas = await Promise.all(proibidos.map(([c]) => anonimo.get(c)));
+  proibidos.forEach(([c, por], i) => ok(respostas[i].s === 404, `${por} da 404`, `${c} -> ${respostas[i].s}`));
   r = await anonimo.get("/login.html?convite=abc");
   ok(r.s >= 300 && r.s < 400 && /pages\/login\.html/.test(r.h.get("location") || "") && /convite=abc/.test(r.h.get("location") || ""),
      "/login.html redireciona para pages/login.html preservando ?convite=", r.h.get("location"));
   r = await anonimo.get("/pages/login.html");
   ok(r.s === 200, "login.html e publico");
-  ok(/og:image" content="https?:\/\/[^"\/]+\/icons\/previa\.png"/.test(r.bruto.toString()),
+  ok(/og:image" content="https?:\/\/[^"/]+\/icons\/previa\.png"/.test(r.bruto.toString()),
      "a previa do convite leva endereco absoluto (URL_PUBLICA no servico web)", (r.bruto.toString().match(/og:image" content="[^"]*"/) || [])[0]);
   ok(/script-src 'self'/.test(r.h.get("content-security-policy") || ""), "pagina publica sai com a CSP", r.h.get("content-security-policy"));
   r = await anonimo.get("/saude");
@@ -1294,6 +1327,7 @@ console.log("\n=== administracao e suporte ===");
   r = await mestre.put("/api/admin/config", { cofreLimiteGb: "abc" });
   ok(r.s === 400, "limite do bucket que nao e numero e recusado", r);
   r = await mestre.put("/api/admin/config", { cofreLimiteGb: "2" });
+  ok(r.s === 200, "limite do bucket em numero e aceito", r.s);
   r = await mestre.get("/api/admin/sistema");
   ok(r.d?.armazenamento?.limite === 2 * 1024 ** 3, "o limite do bucket vale em GB", r.d?.armazenamento?.limite);
   await mestre.put("/api/admin/config", { cofreLimiteGb: "" });

@@ -81,10 +81,20 @@
 		# privacidade e termos: a mesma pagina, que escolhe o texto pelo caminho
 		rewrite /privacidade /pages/legal.html
 		rewrite /termos /pages/legal.html
+		# o apoio voluntario (Pix e apoio mensal)
+		rewrite /apoie /pages/apoie.html
+
+		# Guias (paginas publicas para a busca): /guias/{nome} e o Markdown guias/textos/{nome}.md montado
+		# por guias/_guia.html, que tambem da 404 a rascunho e a nome inexistente. O texto cru e os pedacos
+		# de pagina (partes/) so existem para os modelos: pelo endereco, 404.
+		@guia path_regexp ^/guias/[a-z0-9-]+$
+		rewrite @guia /guias/_guia.html
+		@interno path /guias/textos/* /partes/*
+		error @interno 404
 
 		# a previa do convite (WhatsApp, Discord) so aceita imagem com endereco absoluto, e o
 		# canonical, o robots.txt e o sitemap.xml tambem precisam do dominio publico
-		@modelos path /pages/login.html /pages/inicio.html /robots.txt /sitemap.xml
+		@modelos path /pages/login.html /pages/inicio.html /pages/apoie.html /robots.txt /sitemap.xml /guias/*
 		templates @modelos {
 			mime text/html text/plain text/xml application/xml
 		}

@@ -84,7 +84,10 @@ web/site/
   js/          o JS que preenche e liga cada página ou componente (nucleo,
                componentes, camadas, nolugar (edição no lugar), tema, tour (guias), musica, cena, pagina-*, configuracoes,
                rotas, render…)
-  pages/inicio.html   a página inicial pública, a única indexável (ver "Busca" abaixo)
+  pages/inicio.html   a página inicial pública, indexável como os guias (ver "Busca" abaixo)
+  guias/       os guias públicos: textos/*.md (um por guia), _guia.html (o modelo do artigo), index.html
+  partes/      topo, rodapé e lista de guias, incluídos pelo Caddy na página inicial e nos guias
+               (o visual dos dois é public/site.css)
   pages/legal.html, 404.html   privacidade/termos (públicas) e a página de endereço inexistente
   public/      o JS das páginas públicas (tema, inicio, login, legal): a CSP não aceita script inline
   icons/, favicon.ico, manifest.webmanifest   gerados por scripts/teste-front/icones.mjs
@@ -389,10 +392,16 @@ Ao mexer em qualquer rota nova que devolva conteúdo, pergunte primeiro: um joga
 pode pedir isso? Se não, exija MESTRE no controller.
 
 **Busca (Google)**: o que o buscador vê é só `/` sem cookie, que o Caddy responde com `pages/inicio.html` (rewrite, sem
-redirect, com `Vary: Cookie`), mais `/privacidade` e `/termos`. Login, casca e 404 continuam `noindex`. Quem já usou o app
+redirect, com `Vary: Cookie`), mais `/privacidade`, `/termos` e os **guias** (`/guias/`, um Markdown por guia em
+`guias/textos/`, montado pelo Caddy; como escrever e publicar em `docs/guias.md`). Login, casca e 404 continuam `noindex`. Quem já usou o app
 neste aparelho (`grim_pele` no `localStorage`) pula da página inicial para o login (`public/inicio.js`), e `/?convite=`
-sem cookie vai direto ao login com o token. Texto da página inicial é promessa pública: funcionalidade que sair do app sai
-dela também.
+sem cookie vai direto ao login com o token. Texto da página inicial e dos guias é promessa pública: funcionalidade que sair do app sai
+deles também.
+
+**Apoio** (`/apoie`, `pages/apoie.html`, link no rodapé das páginas públicas e em Configurações › Suporte): doação voluntária,
+que não libera nada no app (os termos dizem isso). O Pix copia e cola e o QR (`public/pix-qr.png`) são os do app do banco
+(`scripts/pix.mjs` gera um código equivalente se a chave mudar; o teste de API confere o CRC); o QR aparece quando o arquivo existe, e o cartão do apoio mensal quando `$apoiase`, no topo da página, tiver o
+endereço. Só links: widget ou script de plataforma de pagamento muda a CSP e a política de privacidade.
 
 ## Armadilhas que já derrubaram produção
 
