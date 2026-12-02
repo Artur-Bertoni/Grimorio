@@ -108,14 +108,18 @@ public class TratadorDeErros {
     }
 
     private static ResponseEntity<Object> respostaDoSpring(HttpStatusCode status) {
-        String erro = switch (status.value()) {
+        return ResponseEntity.status(status).body(Map.of("erro", fraseDoStatus(status.value())));
+    }
+
+    /** A frase que a tela mostra para um status sem mensagem propria (tambem a do /error, em ErroController). */
+    static String fraseDoStatus(int status) {
+        return switch (status) {
             case 405 -> "método não aceito neste endereço";
             case 415 -> "tipo de conteúdo não aceito";
             case 406 -> "formato de resposta não disponível";
             case 404 -> "não encontrado";
-            default -> status.is4xxClientError() ? "pedido inválido" : "o servidor falhou ao atender este pedido";
+            default -> status >= 400 && status < 500 ? "pedido inválido" : "o servidor falhou ao atender este pedido";
         };
-        return ResponseEntity.status(status).body(Map.of("erro", erro));
     }
 
     /* Erro inesperado: o detalhe tecnico fica no log; a tela recebe uma frase que serve a quem usa */

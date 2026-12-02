@@ -6,19 +6,22 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 
 /**
- * Textos de privacidade e de termos de uso. O texto e da administracao (Administracao › Textos legais); sem nada gravado vale o padrao
- * abaixo, que descreve o que o Grimorio de fato guarda.
+ * Textos de privacidade e de termos de uso (Administracao › Textos legais) e a lista de apoiadores da pagina /sobre
+ * (Administracao › Apoiadores, um nome por linha, so de quem autorizou). O texto e da administracao; sem nada gravado vale o
+ * padrao abaixo, que descreve o que o Grimorio de fato guarda (a lista comeca vazia, e o /sobre esconde a parte dela).
  */
 @Service
 public class TextosService {
 
     public static final String PRIVACIDADE = "privacidade";
     public static final String TERMOS = "termos";
+    public static final String APOIADORES = "apoiadores";
     private static final String PREFIXO = "texto.";
 
     private static final Map<String, String> TITULOS = Map.of(
             PRIVACIDADE, "Privacidade",
-            TERMOS, "Termos de uso");
+            TERMOS, "Termos de uso",
+            APOIADORES, "Apoiadores");
 
     private static final Map<String, String> PADRAO = Map.of(
             PRIVACIDADE, """
@@ -34,7 +37,7 @@ public class TextosService {
 
                 Com quem os dados são compartilhados: com os prestadores que fazem o serviço funcionar, que só tratam os dados para isso. A hospedagem do servidor, do banco e dos arquivos é de um provedor de nuvem (hoje o Railway, com servidores nos Estados Unidos), o que é uma transferência internacional de dados. Se a administração configurar o envio de e-mail, o provedor de e-mail recebe o endereço e a mensagem de recuperação de senha. Se configurar a inteligência artificial, as perguntas feitas a ela e os trechos de livros usados como contexto vão ao provedor da IA para gerar a resposta. O que é do mestre nunca é mostrado aos jogadores, e o jogador só vê o que o mestre liberou.
 
-                Apoio pelo Pix ou por plataforma de apoio: o pagamento acontece fora do Grimório, no seu banco ou na plataforma, que tem a própria política de privacidade. Quem recebe vê o nome que o banco ou a plataforma informa, usa só para registrar o apoio e não o liga à sua conta.
+                Apoio pelo Pix ou por plataforma de apoio: o pagamento acontece fora do Grimório, no seu banco ou na plataforma, que tem a própria política de privacidade. Quem recebe vê o nome que o banco ou a plataforma informa, usa só para registrar o apoio e não o liga à sua conta. O nome de quem apoia só aparece na lista de apoiadores da página Sobre se a pessoa autorizar, e sai dela quando pedir.
 
                 Por quanto tempo: enquanto a sua conta existir. Quando você pede a remoção, os dados da conta são apagados; o que faz parte de campanhas de outras pessoas é tratado caso a caso, para não desmontar a mesa delas.
 
@@ -60,7 +63,8 @@ public class TextosService {
 
                 Encerramento: você pode sair de uma campanha a qualquer momento e pedir a remoção da sua conta pelo suporte.
 
-                Mudanças: se estes termos mudarem de forma importante, o Grimório avisa antes de a mudança valer.""");
+                Mudanças: se estes termos mudarem de forma importante, o Grimório avisa antes de a mudança valer.""",
+            APOIADORES, "");
 
     private final ConfigService config;
 

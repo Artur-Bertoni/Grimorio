@@ -78,6 +78,10 @@
 
 		# endereco antigo do login, que ainda circula em favorito e convite (?convite= vai junto)
 		redir /login.html /pages/login.html{?query} 302
+		# o id de sessao que o Tomcat colava no endereco (/pages/login.html;GRIMORIO=..., ate 02/12/2026)
+		# ficou em favorito e historico; sem isto, 404
+		@sessaoNoEndereco path_regexp semsessao ^(.*);GRIMORIO=[^/]*$
+		redir @sessaoNoEndereco {re.semsessao.1}{?query} 301
 		# privacidade e termos: a mesma pagina, que escolhe o texto pelo caminho
 		rewrite /privacidade /pages/legal.html
 		rewrite /termos /pages/legal.html

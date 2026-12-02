@@ -14,7 +14,7 @@ function secoesAjustes(){
   l.push(["aparencia","Aparência","voce"],["privacidade","Privacidade e acessibilidade","voce"]);
   if(CID)l.push(["guias","Guias","voce"]);
   l.push(["conta","Conta","voce"],["suporte","Suporte","voce"],["sobre","Sobre o Grimório","voce"]);
-  if(ADMIN)l.push.apply(l,itensAdmin().concat([["textos","Textos legais","sistema"],["uso","Uso","sistema"]]));
+  if(ADMIN)l.push.apply(l,itensAdmin().concat([["textos","Textos legais","sistema"],["apoiadores","Apoiadores","sistema"],["uso","Uso","sistema"]]));
   return l;
 }
 function menuAjustes(l){
@@ -60,6 +60,16 @@ function ajusteTextos(alvo){
       .then(function(){ toast("Textos salvos","ok"); }).catch(function(e){ toast(mensagemDeErro(e),"erro"); })
       .finally(function(){ b.disabled=false; b.removeAttribute("aria-busy"); }); };
 }
+/* a lista da parte do apoio em /sobre: um nome por linha, gravada como os textos legais (vazia, o /sobre esconde a parte) */
+function ajusteApoiadores(alvo){
+  alvo.innerHTML=htmlDe("t-aj-apoiadores",{});
+  var campo=$("#apNomes",alvo), b=$("#apOk",alvo);
+  api("/api/publico/texto/apoiadores").then(function(j){ campo.value=j.texto||""; }).catch(function(e){ toast(mensagemDeErro(e),"erro"); });
+  b.onclick=function(){ b.disabled=true; b.setAttribute("aria-busy","true");
+    api("/api/admin/textos/apoiadores",{method:"PUT",body:{texto:campo.value}})
+      .then(function(){ toast("Lista de apoiadores salva","ok"); }).catch(function(e){ toast(mensagemDeErro(e),"erro"); })
+      .finally(function(){ b.disabled=false; b.removeAttribute("aria-busy"); }); };
+}
 function ajusteUso(alvo){
   alvo.innerHTML=htmlDe("t-carregando-sm",{texto:""});
   api("/api/admin/metricas?dias=30").then(function(r){
@@ -80,6 +90,7 @@ function hydrateAjustes(v){
   if(montaSecaoAdmin(k,alvo,mk))return;
   if(k==="privacidade")ajustePrivacidade(alvo);
   else if(k==="textos")ajusteTextos(alvo);
+  else if(k==="apoiadores")ajusteApoiadores(alvo);
   else if(k==="uso")ajusteUso(alvo);
   else if(k==="mesa")abrirMembros(null,mk);
   else if(k==="vocab")abrirVocabulario(null,mk);

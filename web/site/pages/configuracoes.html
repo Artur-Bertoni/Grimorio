@@ -50,6 +50,16 @@
   </div>
 </template>
 
+<!-- administracao: a lista de apoiadores de /sobre -->
+<template id="t-aj-apoiadores">
+  <h2 class="sec mb-3">Apoiadores</h2>
+  <p class="lead">Quem apoia o Grimório e autorizou o nome na página Sobre, na parte do apoio. Vazia, a parte não aparece.</p>
+  <div class="form">
+    <label>Um nome por linha<textarea id="apNomes" rows="10" aria-describedby="apNomesD"></textarea><span class="dica" id="apNomesD">Só quem autorizou: pergunte antes de pôr o nome, e tire quando a pessoa pedir. Aparece na ordem em que está aqui.</span></label>
+    <div class="linha"><button type="button" class="btn" id="apOk">Salvar a lista</button><a class="btn sec m" href="/sobre#apoiadores" target="_blank" rel="noopener">Ver na página Sobre</a></div>
+  </div>
+</template>
+
 <!-- administracao: contagem de uso. eventos: [{nome, total}]; dias: [{dia, total, pc}] -->
 <template id="t-aj-uso">
   <h2 class="sec mb-3">Uso</h2>

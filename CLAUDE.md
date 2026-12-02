@@ -410,6 +410,9 @@ terceira encerrada (`aviso-apoio`, guardado como os guias). Doação voluntária
 que não libera nada no app (os termos dizem isso). O Pix copia e cola e o QR (`public/pix-qr.png`) são os do app do banco
 (`scripts/pix.mjs` gera um código equivalente se a chave mudar; o teste de API confere o CRC); o QR aparece quando o arquivo existe, e o cartão do apoio mensal quando `$apoiase`, no topo da página, tiver o
 endereço. Só links: widget ou script de plataforma de pagamento muda a CSP e a política de privacidade.
+A parte "Quem apoia" (`#apoiadores`) vem escondida e `public/sobre.js` a preenche com a lista de Administração › Apoiadores
+(um nome por linha, gravada como os textos legais: `texto.apoiadores`, lida em `/api/publico/texto/apoiadores`). Só entra
+quem autorizou: a privacidade padrão diz isso.
 
 ## Armadilhas que já derrubaram produção
 
@@ -701,6 +704,18 @@ rode com `FOTOS=` e olhe as capturas: teste nenhum avalia se ficou bom de usar.
 Cuidado ao conferir texto com `innerText`: ele devolve o texto já com o
 `text-transform` do CSS aplicado, então rótulo em caixa alta só casa com regex `/i`.
 
+**`espera(ms)` não dorme: sai quando a página assenta**, com `ms` de teto. Uma instrumentação injetada na página conta
+pedido (fetch, XHR), timer curto (até 1,5 s: o debounce do `save()`), `toBlob`, `FileReader`, `new Image()`, quadro
+pedido e animação finita. Laço de redesenho (o halo da vez e a fumaça, a cada 66 ms) e pendência de mais de 8 s não
+seguram. Isso tirou o roteiro de ~11 para ~6 minutos. Três regras para quem escreve passo novo:
+- O que vem **de fora da página** (aviso do SSE depois de um `/__…` no stub) ou depende do **tempo passar** (o cartão
+  que some sozinho, contar redesenhos) não é "assentar": espere o elemento (`locator.waitFor`, `waitForFunction`) ou
+  use `pausa(ms)`, que dorme sempre.
+- Ação cuja falha é engolida com `.catch()` leva `{ timeout }` curto: sem ele, elemento ausente custa os 30 s padrão
+  do Playwright.
+- `ESPERA=fixa` volta a dormir o tempo inteiro (para saber se algo ficou instável por causa da espera) e
+  `ESPERA_DIAG=1` lista, no fim, o que fez as esperas irem até o teto, e marca a conferência que levou mais de 2 s.
+
 **Teste de API (`scripts/teste-api/teste.mjs`)**: bate no jar de verdade, sem stub: cadastro e senha, login e
 CSRF, guia com versão, separação mestre/jogador (guia, mídia, PDF, índice, ficha, admin, rolagem fechada),
 upload, PDF no PDFBox, pacote (exportar e importar) e suporte. Precisa de um servidor **sem contas** e
@@ -759,8 +774,12 @@ arquivos não levarem hash no nome: quem abriu antes de um deploy ficaria com o 
 da api `private` com `Last-Modified`: imagem (`MiniaturaController`) com `max-age` de 5 minutos e PDF/áudio com 1 dia, porque um arquivo pode ser trocado no mesmo caminho e, com prazo longo, o navegador mostrava o velho.
 
 O Caddy confia no `X-Forwarded-*` de quem chega (`trusted_proxies`, só o proxy do Railway alcança o
-web) e repassa para o Spring (`forward-headers-strategy: framework`): é assim que o IP de quem pediu
-chega ao freio de login e o `https` original aos links.
+web) e repassa para o Spring (`server.request.header.forwarded.strategy: framework`, o antigo
+`forward-headers-strategy`): é assim que o IP de quem pediu chega ao freio de login e o `https` original aos links.
+
+**A api só responde 401, nunca manda ao login.** A sessão anda só por cookie (`tracking-modes: cookie`): antes, o
+redirect do `formLogin` saía como `/pages/login.html;GRIMORIO=…`, com o id da sessão na barra e no histórico, e o
+Caddy ainda tira o `;GRIMORIO=` de link antigo.
 
 O `-Xmx512m` no `api/Dockerfile` é de propósito: sem ele a JVM enxerga o teto do plano,
 assume dezenas de gigas de heap e nunca devolve memória.

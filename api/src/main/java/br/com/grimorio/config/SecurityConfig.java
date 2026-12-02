@@ -88,6 +88,9 @@ public class SecurityConfig {
                    (o fluxo SSE do mapa, o download do pacote); conferir de novo no fim dele, com a
                    resposta ja comecada, so geraria erro no log */
                 .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
+                /* a resposta de erro (404, 406) de um pedido que ja passou pela autorizacao: sem isto o
+                   /error de quem nao entrou virava 401 e escondia o erro de verdade */
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 /* Aqui so chegam /api e /midia: as paginas (login, privacidade, termos, a casca) sao do
                    servico web. Estas rotas sao o que a tela de login e a de privacidade pedem sem conta. */
                 .requestMatchers("/api/ping", "/api/registrar", "/api/publico/**").permitAll()
@@ -128,16 +131,13 @@ public class SecurityConfig {
                         ? "{\"erro\":\"a sessão de segurança expirou, tente de novo\",\"codigo\":\"csrf\"}"
                         : "{\"erro\":\"sem permissão para isso\",\"codigo\":\"proibido\"}");
                 })
-                .defaultAuthenticationEntryPointFor(
-                    (req, res, ex) -> {
-                        res.setStatus(401);
-                        res.setContentType(JSON_UTF8);
-                        res.getWriter().write("{\"erro\":\"não autenticado\"}");
-                    },
-                    r -> {
-                        String p = r.getRequestURI();
-                        return p.startsWith("/api/") || p.startsWith("/midia/");
-                    }));
+                /* 401 para tudo, nunca o redirect do formLogin para a tela de login: a api nao serve pagina,
+                   e o redirect saia com a sessao colada no endereco (/pages/login.html;GRIMORIO=...) */
+                .authenticationEntryPoint((req, res, ex) -> {
+                    res.setStatus(401);
+                    res.setContentType(JSON_UTF8);
+                    res.getWriter().write("{\"erro\":\"não autenticado\"}");
+                }));
 
         return http.build();
     }

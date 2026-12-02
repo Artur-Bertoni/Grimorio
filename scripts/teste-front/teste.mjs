@@ -44,12 +44,110 @@ const exe = acharNavegador();
 if (!exe) { console.error('Nao achei Edge nem Chrome. Aponte um com NAVEGADOR=caminho.'); process.exit(2); }
 
 const erros = [], falhas = [];
-const ok = (c, msg, extra) => { if (!c) { falhas.push(msg); } console.log((c ? '  ok  ' : '  XX  ') + msg + (!c && extra !== undefined ? ' -> ' + JSON.stringify(extra).slice(0, 300) : '')); };
-const titulo = t => console.log('\n=== ' + t + ' ===');
+/* com ESPERA_DIAG=1, a conferencia que vem mais de 2 s depois da anterior diz quanto levou: aponta o passo lento */
+let ultimoOk = Date.now();
+const ok = (c, msg, extra) => {
+  if (!c) { falhas.push(msg); }
+  const gasto = Date.now() - ultimoOk; ultimoOk = Date.now();
+  const lento = process.env.ESPERA_DIAG && gasto > 2000 ? '  (+' + (gasto / 1000).toFixed(1) + 's)' : '';
+  console.log((c ? '  ok  ' : '  XX  ') + msg + lento + (!c && extra !== undefined ? ' -> ' + JSON.stringify(extra).slice(0, 300) : ''));
+};
+const INICIO = Date.now();
+const relogio = () => { const s = Math.round((Date.now() - INICIO) / 1000); return Math.floor(s / 60) + 'm' + String(s % 60).padStart(2, '0') + 's'; };
+/* o tempo corrido no titulo de cada bloco mostra onde o roteiro demora */
+const titulo = t => console.log('\n=== ' + t + ' === [' + relogio() + ']');
 
 const nav = await chromium.launch({ executablePath: exe });
 // LARGURA/ALTURA trocam o tamanho da janela: o layout cresce com a tela, entao vale olhar em ultrawide
 const ctx = await nav.newContext({ viewport: { width: +process.env.LARGURA || 1366, height: +process.env.ALTURA || 900 } });
+/* Conta o que a pagina ainda tem por fazer: pedidos (fetch e XHR, que o upload usa) e timers curtos
+   (o debounce do save(), a gravacao enquanto digita). A espera() le isso para sair assim que a tela
+   assentar, em vez de dormir o tempo todo. Timer longo (o desfazer de 7 s, o aviso) nao conta. */
+await ctx.addInitScript(() => {
+  /* cada pendencia guarda o que e e quando comecou: a espera ignora a que passou de 8 s (um fluxo, ou uma que
+     nunca vai fechar) e o ESPERA_DIAG mostra qual foi */
+  const pend = new Map(); let seq = 0;
+  const q = { pend, timers: new Map(), quadros: 0 };
+  /* timer que ja devia ter disparado (pagina ocupada ou timer perdido) sai da conta */
+  q.limpa = agora => { for (const [id, t] of q.timers) if (t < agora - 200) q.timers.delete(id); };
+  q.descreve = el => el ? el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.classList?.length ? '.' + [...el.classList].join('.') : '') : '?';
+  Object.defineProperty(window, '__quieto', { value: q });
+  const marca = d => { const id = ++seq; pend.set(id, { d, t: Date.now() }); return () => { pend.delete(id); }; };
+  const fetchOrig = window.fetch;
+  window.fetch = function (...a) {
+    const fim = marca('fetch ' + String(a[0]?.url || a[0]).replace(location.origin, ''));
+    try { return fetchOrig.apply(this, a).finally(fim); } catch (e) { fim(); throw e; }
+  };
+  const abreOrig = XMLHttpRequest.prototype.open, enviaOrig = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (m, u, ...r) { this.__pedido = m + ' ' + u; return abreOrig.call(this, m, u, ...r); };
+  XMLHttpRequest.prototype.send = function (...a) {
+    const fim = marca('xhr ' + this.__pedido);
+    this.addEventListener('loadend', fim, { once: true });
+    try { return enviaOrig.apply(this, a); } catch (e) { fim(); throw e; }
+  };
+  /* trabalho assincrono que nao e pedido nem timer: o chao do molde vira imagem (toBlob) antes do envio,
+     a imagem escolhida e lida (FileReader) e reduzida (Image fora da pagina, createImageBitmap) */
+  const toBlobOrig = HTMLCanvasElement.prototype.toBlob;
+  HTMLCanvasElement.prototype.toBlob = function (cb, ...a) {
+    const fim = marca('toBlob');
+    return toBlobOrig.call(this, function (b) { try { return cb(b); } finally { fim(); } }, ...a);
+  };
+  if (window.createImageBitmap) {
+    const cibOrig = window.createImageBitmap;
+    window.createImageBitmap = (...a) => { const fim = marca('createImageBitmap'); return cibOrig.apply(window, a).finally(fim); };
+  }
+  for (const m of ['readAsDataURL', 'readAsArrayBuffer', 'readAsText', 'readAsBinaryString']) {
+    const orig = FileReader.prototype[m];
+    if (orig) FileReader.prototype[m] = function (...a) { this.addEventListener('loadend', marca('FileReader'), { once: true }); return orig.apply(this, a); };
+  }
+  /* so conta a imagem criada com new Image() (o mapa carrega o chao e a visao assim). A que o htmlDe monta fora da
+     pagina so para tirar o HTML e descarta muitas vezes nunca avisa que terminou, e prenderia cada espera */
+  const ImageOrig = window.Image;
+  const ImageContada = function (...a) { const i = new ImageOrig(...a); i.__contada = true; return i; };
+  ImageContada.prototype = ImageOrig.prototype;
+  window.Image = ImageContada;
+  const srcImg = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    configurable: true, enumerable: srcImg.enumerable, get: srcImg.get,
+    set(v) {
+      if (v && this.__contada && !this.isConnected) {
+        const fim = marca('imagem ' + String(v).replace(location.origin, '').slice(0, 80));
+        this.addEventListener('load', fim, { once: true }); this.addEventListener('error', fim, { once: true });
+      }
+      srcImg.set.call(this, v);
+    }
+  });
+  /* quadro pedido e ainda nao pintado (o mapa anima a camera assim); laco sem fim so faz a espera ir ate o teto */
+  const rafOrig = window.requestAnimationFrame, cafOrig = window.cancelAnimationFrame, quadros = new Set();
+  window.requestAnimationFrame = function (cb) {
+    const id = rafOrig.call(window, t => { quadros.delete(id); q.quadros = quadros.size; return cb(t); });
+    quadros.add(id); q.quadros = quadros.size; return id;
+  };
+  window.cancelAnimationFrame = function (id) { quadros.delete(id); q.quadros = quadros.size; return cafOrig.call(window, id); };
+  /* Laco: o halo da vez e a fumaca da nevoa redesenham a cada 66 ms sem fim (dispara, desenha, rearma). Esperar
+     por eles e esperar o teto. Timer de redesenho que se rearma ate 50 ms depois de disparar, 3 vezes no ultimo
+     segundo e meio com o mesmo intervalo, e laco e nao conta. O debounce (save()) e cancelado antes de rearmar, nunca dispara no meio:
+     continua contando. */
+  const disparou = new Map(), elos = new Map();
+  const ehLaco = (d, agora) => {
+    /* so ritmo de redesenho (16 a 100 ms) rearmado logo em seguida: intervalo 0 e fila de trabalho (as previas dos
+       moldes), e o timer de 420 ms do guia, rearmado a cada passo que o teste avanca, nao e laco */
+    if (d < 16 || d > 100) return false;
+    const ult = disparou.get(d);
+    if (ult === undefined || agora - ult > 50) return false;
+    const l = (elos.get(d) || []).filter(t => agora - t < 1500); l.push(agora); elos.set(d, l);
+    return l.length >= 3;
+  };
+  const stOrig = window.setTimeout, ctOrig = window.clearTimeout;
+  window.setTimeout = function (fn, ms, ...r) {
+    if (typeof fn !== 'function') return stOrig.call(window, fn, ms, ...r);
+    const d = Number(ms) || 0, agora = Date.now();
+    const id = stOrig.call(window, function () { q.timers.delete(id); disparou.set(d, Date.now()); return fn.apply(this, r); }, ms);
+    if (d <= 1500 && !ehLaco(d, agora)) q.timers.set(id, agora + d);
+    return id;
+  };
+  window.clearTimeout = function (id) { q.timers.delete(id); return ctOrig.call(window, id); };
+});
 const pg = await ctx.newPage();
 pg.on('pageerror', e => erros.push('pageerror: ' + e.message));
 pg.on('console', m => {
@@ -59,7 +157,41 @@ pg.on('console', m => {
   if (m.type() === 'error' && !/403|507|409/.test(m.text()) && !/\/(mapas\/)?eventos$/.test(m.location()?.url || '') && !/EventSource/.test(m.text())) erros.push('console: ' + m.text());
 });
 pg.on('dialog', d => d.accept());
-const espera = ms => pg.waitForTimeout(ms);
+/* espera(ms): ate a pagina assentar, com ms de teto. Assentada e duas leituras seguidas sem pedido em
+   andamento, sem timer curto pendente, sem animacao finita rodando (a infinita, de enfeite, nao conta)
+   e sem imagem carregando. ESPERA=fixa volta a dormir o tempo inteiro, para conferir se algo ficou
+   instavel por causa dela. pausa(ms) dorme sempre: para o que vem de fora da pagina (o aviso do SSE). */
+const ESPERA_FIXA = process.env.ESPERA === 'fixa';
+const pausa = ms => pg.waitForTimeout(ms);
+/* devolve '' quando assentou, ou o que ainda ocupa a pagina (ESPERA_DIAG=1 soma isso no fim) */
+const quieta = () => {
+  const q = window.__quieto; if (!q) return '';
+  const agora = Date.now();
+  q.limpa(agora);
+  const presa = [...q.pend.values()].find(p => agora - p.t < 8000);
+  if (presa) return presa.d;
+  if (q.timers.size > 0) return 'timer ' + [...new Set([...q.timers.values()].map(t => Math.round((t - agora) / 50) * 50))].join(',') + 'ms';
+  if (q.quadros > 0) return 'quadro (requestAnimationFrame)';
+  const an = document.getAnimations().find(a => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime));
+  if (an) return 'animacao ' + (an.animationName || an.transitionProperty || '?') + ' em ' + q.descreve(an.effect?.target);
+  /* a preguicosa fora da tela nunca termina de carregar: nao conta */
+  const im = [...document.images].find(i => i.src && !i.complete && i.loading !== 'lazy');
+  return im ? 'imagem na pagina ' + im.src.replace(location.origin, '') : '';
+};
+const DIAG = process.env.ESPERA_DIAG ? new Map() : null;
+const espera = async ms => {
+  if (ESPERA_FIXA) return pg.waitForTimeout(ms);
+  const fim = Date.now() + ms;
+  await pg.waitForTimeout(Math.min(ms, 20)); // o clique ou a tecla comecam o trabalho deles
+  let seguidas = 0, motivo = '';
+  while (Date.now() < fim) {
+    try { motivo = await pg.evaluate(quieta); } catch { motivo = 'navegando'; } // NOSONAR: leituras em sequencia, uma depois da outra
+    seguidas = motivo ? 0 : seguidas + 1;
+    if (seguidas >= 2) return;
+    await pg.waitForTimeout(Math.max(0, Math.min(15, fim - Date.now()))); // NOSONAR: intervalo entre as leituras
+  }
+  if (DIAG && motivo) { const d = DIAG.get(motivo) || { n: 0, ms: 0 }; d.n++; d.ms += ms; DIAG.set(motivo, d); }
+};
 /* reordenar arrastando (js/ordenar.js): pega pela alca e solta antes ou depois do alvo */
 async function arrastar(alca, alvo, lado = 'antes') {
   const a = await alca.boundingBox(), b = await alvo.boundingBox();
@@ -94,15 +226,19 @@ const aba = async rot => { await pg.locator('#tabs .tab', { hasText: rot }).firs
 const guia = async cid => JSON.parse((await (await ctx.request.get(B + '/api/c/' + cid + '/guia')).json()).json);
 const mesa = async cid => JSON.parse((await (await ctx.request.get(B + '/api/c/' + cid + '/mesa')).json()).json);
 /* anda pelo tour aberto ate o fim; devolve os passos cujo elemento nao apareceu */
+/* O que se confere e se cada passo acha o elemento, nao o deslize: sem a transicao do cartao e do foco, e com o
+   clique disparado direto (o click() do Playwright espera o botao parar de andar), cada passo custava ~0,6 s a
+   mais, e o roteiro anda por uns 150 passos */
 const andaTour = async () => {
   const faltas = []; let n = 0, ult = '';
+  await pg.addStyleTag({ content: '.tour,.tourfoco{transition:none!important;animation:none!important}' });
   for (; n < 60; n++) {
     await espera(900);
     if (!(await pg.locator('.tour').count())) break;
     ult = await pg.locator('.tourn').innerText(); // NOSONAR: passos de tela em sequencia, um depende do anterior
     const f = await pg.locator('.tour').getAttribute('data-falta'); // NOSONAR: passos de tela em sequencia, um depende do anterior
     if (f) faltas.push(ult + ': ' + f);
-    await pg.locator('.tour [data-t="vai"]').click(); // NOSONAR: passos de tela em sequencia, um depende do anterior
+    await pg.locator('.tour [data-t="vai"]').dispatchEvent('click'); // NOSONAR: passos de tela em sequencia, um depende do anterior
   }
   return { faltas, n, ult };
 };
@@ -528,7 +664,7 @@ ok(em.mapa.regras.fogMemoria === true && em.mapa.regras.fog === 'visao' && em.ma
 ok(await lido(455, 200) && !(await lido(455, 1200)), 'com a memoria ligada, o que o heroi enxerga entra no explorado');
 await pg.evaluate(() => mpMudaElemento(MP.els.find(e => e.dados.nome === 'Heroi'), { dados: { y: 1200 } })); await espera(900);
 ok(await pg.evaluate(() => !mpRevelado(455, 200)) && await lido(455, 200) && await lido(455, 1200), 'ao se afastar, o lugar sai da vista mas continua lembrado, e o novo entra no explorado');
-await espera(1800);
+await pausa(1800); // o explorado vai ao navegador com atraso: aqui o tempo e o que se testa
 ok(await pg.evaluate(() => !!localStorage.getItem(MPC.exp.chave)), 'o explorado fica guardado no navegador');
 ok(await pg.evaluate(async () => { MPC.exp = null; mpExplorado(); await new Promise(r => setTimeout(r, 500)); const e = MPC.exp; return e.cv.getContext('2d').getImageData(Math.round(455 * e.esc), Math.round(200 * e.esc), 1, 1).data[3] > 0; }), 'e volta quando a pagina abre de novo');
 await pg.locator('#mpFogEsquece').click(); await espera(300);
@@ -549,12 +685,12 @@ ok(aCentro >= 250 && aBorda > 5 && aBorda < 245 && aFora <= 2, 'a borda da visao
 /* fumaca: anda por cima da nevoa e some junto com as animacoes do site */
 ok(await pg.evaluate(() => mpFumacaViva() && !!MPC.fumTex), 'com a nevoa ligada e as animacoes ligadas a fumaca esta viva');
 await pg.evaluate(() => { window.__nf = 0; window.__of = mpPintaFumaca; window.mpPintaFumaca = function () { window.__nf++; return window.__of.apply(this, arguments); }; });
-await espera(700);
+await pausa(700); // conta redesenhos num intervalo: o laco da fumaca nao segura a espera()
 ok(await pg.evaluate(() => window.__nf) >= 4, 'a fumaca redesenha sozinha varias vezes por segundo: ' + await pg.evaluate(() => window.__nf));
 await pg.evaluate(() => { document.documentElement.dataset.fx = 'off'; });
 await espera(300); await pg.evaluate(() => { window.__nf = 0; }); await espera(600);
 ok(await pg.evaluate(() => !mpFumacaViva() && window.__nf <= 1), 'com as animacoes desligadas (Configuracoes > Aparencia) a fumaca para: ' + await pg.evaluate(() => window.__nf));
-await pg.evaluate(() => { document.documentElement.dataset.fx = 'on'; mpPintaFumaca = window.__of; mpDesenha(); }); await espera(300);
+await pg.evaluate(() => { document.documentElement.dataset.fx = 'on'; window.mpPintaFumaca = window.__of; mpDesenha(); }); await espera(300);
 await abreSecao('pincel');
 /* pincel: B liga, arrastar pinta uma area que revela (ou cobre), com diametro, formato e borda do painel */
 ok((await pg.locator('#mpPincelCasas').inputValue()) === '2' && (await pg.locator('#mpPincelPonta').inputValue()) === 'redondo' && (await pg.locator('#mpPincelBorda').inputValue()) === 'macia', 'o painel tem o pincel: 2 casas, redondo, borda macia');
@@ -1050,7 +1186,7 @@ ok(rols[0].lados === 6 && rols[0].publica === false, 'mestre escolhe rolar escon
 ok(/fechada/i.test(await pg.locator('#ddFeed .ddit').first().innerText()), 'rolagem escondida aparece marcada');
 await pg.locator('[data-vis="1"]').click();
 await ctx.request.post(B + '/__rolagem-de-outro/1');
-await espera(3200);
+await pg.locator("#ddFeed", { hasText: "Jogadora" }).waitFor({ timeout: 5000 }).catch(() => {}); // vem pelo aviso do servidor, de fora da pagina
 ok(/Jogadora/.test(await pg.locator('#ddFeed').innerText()), 'rolagem de outra pessoa chega na janela aberta');
 await pg.keyboard.press('Escape');
 await espera(300);
@@ -1059,7 +1195,7 @@ await pg.evaluate(() => { window.__rol = []; new MutationObserver(ms => ms.forEa
   if (n.classList?.contains('rol')) window.__rol.push(n.textContent); }))).observe(document.body, { childList: true }); });
 await ctx.request.post(B + '/__rolagem-de-outro/1');
 /* com o aviso do servidor (SSE) a rolagem chega em menos de 2 s; antes dependia da pergunta de 6 em 6 */
-await espera(1800);
+await pausa(1800); // o SSE tem de trazer em menos de 2 s: o prazo e o que se testa
 ok(await pg.evaluate(() => avisosAoVivo()), 'o aviso da campanha (SSE) esta ligado');
 ok((await pg.evaluate(() => window.__rol)).some(t => /Jogadora rolou 1d20: 13/.test(t)), 'rolagem de outra pessoa avisa com a janela fechada, pelo aviso do servidor');
 await pg.locator('#btnDados').click();
@@ -1082,7 +1218,7 @@ await salvar();
 await espera(600);
 rols = await (await ctx.request.get(B + '/api/c/1/rolagens')).json();
 ok(rols[0].pedido === true && rols[0].rotulo === 'Furtividade' && rols[0].formula === '1d20+2', 'mestre pede um teste a mesa');
-await espera(2800);
+await pg.locator("#ddFeed .ddit.ped").first().waitFor({ timeout: 5000 }).catch(() => {}); // pelo aviso do servidor
 ok(/pede/i.test(await pg.locator('#ddFeed .ddit.ped').first().innerText()), 'o pedido aparece na lista da mesa');
 await pg.keyboard.press('Escape');
 await espera(300);
@@ -1146,13 +1282,28 @@ titulo('ajustes');
 await pg.click('#btnAjustes');
 await espera(450);
 const secs = await pg.locator('[data-aj]').allInnerTexts();
-ok(secs.length === 18 && !secs.some(x => /consulta/i.test(x)), 'dezoito secoes para mestre admin (oito da administracao), sem a consulta rapida (ela edita na propria aba): ' + secs.join(' | '));
+ok(secs.length === 19 && !secs.some(x => /consulta/i.test(x)), 'dezenove secoes para mestre admin (nove da administracao), sem a consulta rapida (ela edita na propria aba): ' + secs.join(' | '));
 ok((await pg.locator('#ajBody h2').first().innerText()).trim() === secs[0].trim(), 'o titulo da secao e o mesmo nome do item do menu');
 ok(/^configurações$/i.test((await pg.locator('h1.page').innerText()).trim()) && /configurações/i.test(await pg.locator('#btnAjustes').innerText()), 'a area se chama Configuracoes');
 ok(await pg.locator('#rodape').isVisible(), 'o rodape aparece tambem em Configuracoes (so some no mapa e no quadro)');
 const grupos = await pg.locator('.ajmenu .ajgt').allInnerTexts();
 ok(grupos.length === 3 && /esta campanha/i.test(grupos[0]) && /você/i.test(grupos[1]) && /sistema/i.test(grupos[2]), 'o menu de Configuracoes tem os tres grupos de escopo: ' + grupos.join(' | '));
 await foto('09-ajustes');
+{
+  /* a lista de /sobre: o stub nao conhece os textos, entao o teste responde as duas rotas */
+  let gravado = null;
+  await pg.route('**/api/publico/texto/apoiadores', r => r.fulfill({ json: { chave: 'apoiadores', texto: 'Fulana de Tal', padrao: false } }));
+  await pg.route('**/api/admin/textos/apoiadores', r => { gravado = r.request().postDataJSON(); return r.fulfill({ json: { ok: true } }); });
+  await pg.locator('[data-aj="apoiadores"]').click();
+  await espera(300);
+  ok(await pg.locator('#apNomes').inputValue() === 'Fulana de Tal', 'Administracao › Apoiadores mostra a lista gravada');
+  await pg.locator('#apNomes').fill('Fulana de Tal\nCiclano');
+  await pg.locator('#apOk').click();
+  await espera(300);
+  ok(gravado?.texto === 'Fulana de Tal\nCiclano', 'Administracao › Apoiadores grava a lista de /sobre', gravado);
+  await pg.unroute('**/api/publico/texto/apoiadores');
+  await pg.unroute('**/api/admin/textos/apoiadores');
+}
 await pg.locator('[data-aj="suporte"]').click();
 await espera(300);
 if (DOM) await foto('r012-aj-suporte');
@@ -1174,7 +1325,7 @@ await espera(600);
 const [seletor] = await Promise.all([pg.waitForEvent('filechooser'), pg.locator('#eiUp').click()]);
 await seletor.setFiles({ name: 'grande.png', mimeType: 'image/png', buffer: Buffer.alloc(2000, 1) });
 await espera(1000);
-ok(/espaço do servidor acabou/i.test(await pg.locator('.cheio').innerText().catch(() => '')), 'envio com o armazenamento cheio mostra o aviso proprio');
+ok(/espaço do servidor acabou/i.test(await pg.locator('.cheio').innerText({ timeout: 3000 }).catch(() => '')), 'envio com o armazenamento cheio mostra o aviso proprio');
 await pg.locator('#chSup').click();
 await espera(400);
 ok((await pg.locator('.ov #suA').inputValue()) === 'Armazenamento cheio' && /armazenamento/i.test(await pg.locator('.ov #suM').inputValue()),
@@ -1538,7 +1689,7 @@ await espera(1300);
 await pg.locator('#sesVolta').click(); await espera(300);
 await pg.locator('[data-ses]').first().click(); await espera(250);
 ok((await pg.locator('.capitulo').count()) === 0, 'reabrir a mesma sessao no mesmo dia nao cobre a tela de novo');
-await espera(2700);
+await pausa(2700); // o cartao some sozinho depois de um tempo
 ok((await pg.locator('.capitulo').count()) === 0, 'o cartao some sozinho');
 await pg.locator('#iniBtn').click();
 await espera(300);
@@ -1685,10 +1836,10 @@ await espera(300);
 const pdfFicha = await (await ctx.request.get(B + '/__ficha.pdf')).body();
 await pg.locator('#fxArq').setInputFiles({ name: 'lia.pdf', mimeType: 'application/pdf', buffer: pdfFicha });
 await espera(2500);
-ok(/Li \d+ campos/i.test(await pg.locator('.tarefasheet [data-fimtx]').innerText().catch(() => '')), 'importar ficha de PDF corre numa tarefa que diz no fim quantos campos leu');
+ok(/Li \d+ campos/i.test(await pg.locator('.tarefasheet [data-fimtx]').innerText({ timeout: 3000 }).catch(() => '')), 'importar ficha de PDF corre numa tarefa que diz no fim quantos campos leu');
 await pg.locator('.tarefasheet [data-ok]').click();
 await espera(800);
-ok((await pg.locator('#fxNome').inputValue().catch(() => '')) === 'Lia', 'importa ficha de PDF e acha o nome (a ficha abre no modo edicao para conferir)');
+ok((await pg.locator('#fxNome').inputValue({ timeout: 3000 }).catch(() => '')) === 'Lia', 'importa ficha de PDF e acha o nome (a ficha abre no modo edicao para conferir)');
 await pg.keyboard.press('Escape');
 await espera(900);
 fichas = await (await ctx.request.get(B + '/api/c/1/fichas')).json();
@@ -1724,12 +1875,12 @@ fichas = await (await ctx.request.get(B + '/api/c/1/fichas')).json();
 const bruma = JSON.parse((fichas.find(f => f.nome === 'Bruma') || { json: '{"campos":[]}' }).json).campos;
 ok(bruma.some(c => c.rot === 'Acrobacia' && c.sec === 'Perícias'), 'Criar uma ficha com isso cria a ficha com os campos achados');
 await pg.unroute('**/api/c/1/indice');
-await pg.evaluate(() => { const a = JSON.parse(window.__modeloAntes); MESA.fichaModelo = a.m; MESA.fichaFormula = a.f; salvarMesa(); IDX = null; IDXp = null; });
+await pg.evaluate(() => { const a = JSON.parse(window.__modeloAntes); MESA.fichaModelo = a.m; MESA.fichaFormula = a.f; salvarMesa(); window.IDX = null; window.IDXp = null; });
 await espera(800);
 const pdfImg = await (await ctx.request.get(B + '/__ficha-imagem.pdf')).body();
 await pg.locator('#fxArq').setInputFiles({ name: 'escaneada.pdf', mimeType: 'application/pdf', buffer: pdfImg });
 await espera(1500);
-ok(/só imagem.*IA/i.test(await pg.locator('.tarefasheet [data-fimtx]').innerText().catch(() => '')), 'PDF so imagem sem IA explica que precisa da IA');
+ok(/só imagem.*IA/i.test(await pg.locator('.tarefasheet [data-fimtx]').innerText({ timeout: 3000 }).catch(() => '')), 'PDF so imagem sem IA explica que precisa da IA');
 await pg.locator('.tarefasheet [data-ok]').click();
 await espera(300);
 await ctx.request.post(B + '/__ia/1');
@@ -1746,7 +1897,7 @@ await pg.locator('.tarefasheet [data-ok]').click();
 await espera(800);
 const imp = await (await ctx.request.get(B + '/__ultimport')).json();
 ok(imp.imagens === 1 && imp.tam > 1000, 'PDF so imagem vai desenhado para a IA ler: ' + JSON.stringify(imp));
-ok((await pg.locator('#fxNome').inputValue().catch(() => '')) === 'Da imagem', 'a ficha lida da imagem abre para conferir');
+ok((await pg.locator('#fxNome').inputValue({ timeout: 3000 }).catch(() => '')) === 'Da imagem', 'a ficha lida da imagem abre para conferir');
 await pg.keyboard.press('Escape');
 await espera(800);
 await pg.locator('[data-ficha]').filter({ hasText: 'Da imagem' }).click();
@@ -1869,7 +2020,7 @@ await arrastaToken(302, 1);
 ej = await estadoMapa(3, 31);
 ok(ej.elementos.find(e => e.id === 302).dados.x === 735, 'e nao move o token dos outros');
 const xOutro = (await (await ctx.request.post(B + '/__mapa-move-outro/3')).json()).x;
-await espera(800);
+await pausa(800); // o movimento de outra pessoa chega pelo SSE, de fora da pagina
 ok(await pg.evaluate(() => MP.els.find(e => e.id === 302).dados.x) === xOutro, 'o que outra pessoa move chega pelo SSE sem recarregar');
 await foto('14-mapa-jogador');
 titulo('mapa: deslocamento do turno e desfazer (jogador)');
@@ -1916,7 +2067,7 @@ ok(await pg.evaluate(() => MP.medida.contorno === true && MP.medida.trilha.lengt
 await pg.evaluate(() => { MP.medida = null; MP.rotaSrv = null; });
 await arrastaToken(301, 2);
 ej = await estadoMapa(3, 31);
-ok(ej.elementos.find(e => e.id === 301).dados.x === p301.dx + 140 && !/parede/i.test(await pg.locator('.toast').last().innerText().catch(() => '')), 'arrastar o token para o outro lado da parede segue a rota que a contorna: o servidor aceita');
+ok(ej.elementos.find(e => e.id === 301).dados.x === p301.dx + 140 && !/parede/i.test(await pg.locator('.toast').last().innerText({ timeout: 500 }).catch(() => '')), 'arrastar o token para o outro lado da parede segue a rota que a contorna: o servidor aceita');
 await espera(600);
 ok(await pg.evaluate(() => MP.els.some(e => e.id === 302)) && /Guarda/.test(await pg.locator('#mpPainel').innerText()), 'do outro lado da parede a visao do token alcanca o guarda e ele aparece, na tela e na lista');
 await pg.locator('[data-msec="resumos"]').click(); await espera(500);
@@ -1929,7 +2080,8 @@ const j3 = JSON.parse(m3.json);
 j3.npcs.push({ id: 'n77', nome: 'Recem-chegada', img: 'img/npc-1.png', desc: 'Acabou de aparecer.' });
 await ctx.request.put(B + '/api/c/3/mesa', { data: { json: JSON.stringify(j3), versao: m3.versao } });
 await ctx.request.post(B + '/__pedido-de-outro/3');
-await espera(7000);
+/* a carta e o pedido chegam pelo aviso do servidor: espera os dois aparecerem, com 9 s de teto */
+await pg.waitForFunction(() => window.__viu.some(c => /revela/.test(c)) && window.__viu.some(c => /pedido/.test(c)), null, { timeout: 9000 }).catch(() => {});
 const viu = await pg.evaluate(() => window.__viu);
 ok(viu.some(c => /revela/.test(c)), 'o que o mestre libera vira carta na tela do jogador');
 ok(viu.some(c => /pedido/.test(c)), 'pedido de teste do mestre aparece para o jogador');
@@ -1972,7 +2124,7 @@ await espera(300);
 if (DOM) await foto('r039-msec-resumos');
 await pg.click('#btnAjustes');
 await espera(400);
-ok((await pg.locator('[data-aj]').count()) === 14 && (await pg.locator('#mSaiCamp').count()) === 0, 'ajustes do jogador: aparencia, privacidade, guias, conta, suporte, sobre e as oito da administracao');
+ok((await pg.locator('[data-aj]').count()) === 15 && (await pg.locator('#mSaiCamp').count()) === 0, 'ajustes do jogador: aparencia, privacidade, guias, conta, suporte, sobre e as nove da administracao');
 
 titulo('cadastro: regras de senha');
 await pg.goto(B + '/pages/login.html');
@@ -2089,7 +2241,7 @@ const lado = await pg.evaluate(() => { const m = document.querySelector('.ajmenu
 ok(lado.volta === 'none' && lado.aoLado, 'na tela larga o menu de Configuracoes fica ao lado da secao, sem o voltar do celular');
 ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#saveSt .svdot')).opacity === '0'), 'sem nada gravando, o ponto de gravacao fica escondido');
 await pg.setViewportSize({ width: 390, height: 800 }); await espera(300);
-await pg.click('#btnAjustes').catch(() => {});
+await pg.click('#btnAjustes', { timeout: 500 }).catch(() => {}); // no celular a engrenagem mora no menu Mais: sem ela, segue
 await pg.evaluate(() => { S.view = 'home'; render(); }); await espera(500);
 await pg.setViewportSize({ width: 320, height: 700 }); await espera(400);
 const m320 = await pg.evaluate(() => ({ sobra: document.documentElement.scrollWidth - innerWidth,
@@ -2227,8 +2379,14 @@ console.log('\n=== rodape e logo ===');
   ok(new URL(pg.url()).pathname === '/inicio', 'a logo do app leva a pagina inicial do site', pg.url());
 }
 
+const velhas = DIAG ? await pg.evaluate(() => [...window.__quieto.pend.values()].filter(p => Date.now() - p.t >= 8000).map(p => p.d)).catch(() => []) : [];
 await nav.close();
-console.log('\n================');
+if (DIAG) {
+  if (velhas.length) console.log('\npendencias que nunca fecharam (a espera ignora depois de 8 s): ' + [...new Set(velhas)].join(' | '));
+  console.log('\nesperas que foram ate o teto, por motivo:');
+  for (const [m, d] of [...DIAG].sort((a, b) => b[1].ms - a[1].ms)) console.log('  ' + String(Math.round(d.ms / 1000)).padStart(4) + 's  ' + String(d.n).padStart(4) + 'x  ' + m);
+}
+console.log('\n================ [' + relogio() + (ESPERA_FIXA ? ', espera fixa' : '') + ']');
 console.log('falhas: ' + falhas.length + (falhas.length ? '\n - ' + falhas.join('\n - ') : ''));
 console.log('erros de pagina: ' + erros.length + (erros.length ? '\n - ' + erros.join('\n - ') : ''));
 process.exit(falhas.length || erros.length ? 1 : 0);

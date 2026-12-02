@@ -170,12 +170,23 @@ console.log("\n=== publico e CSRF ===");
   if (rascunho) proibidos.push(["/guias/" + rascunho.replace(/\.md$/, ""), "rascunho"]);
   r = await anonimo.get("/apoie");
   ok(r.s === 301 && r.h.get("location") === "/sobre#apoie", "/apoie (o link da campanha do Apoia.se) leva a parte do apoio em /sobre", r.h.get("location"));
+  r = await anonimo.get("/pages/login.html;GRIMORIO=ABC123");
+  ok(r.s === 301 && r.h.get("location") === "/pages/login.html", "link antigo com a sessao no endereco perde o ;GRIMORIO e abre o login", r.h.get("location"));
+  {
+    /* era assim que o id da sessao ia parar na barra: a api mandava ao login e o Tomcat colava ;GRIMORIO= */
+    const html = await fetch(B + "/api/ping", { headers: { Accept: "text/html" }, redirect: "manual" });
+    const loc = html.headers.get("location") || "";
+    ok(!loc.includes(";GRIMORIO=") && html.status !== 302 && html.status !== 303, "a api nunca manda ao login com a sessao colada no endereco", html.status + " " + loc);
+    ok(html.status === 406 && /json/.test(html.headers.get("content-type") || "") && (await html.json()).erro,
+       "pedido de navegador numa rota da api recebe o erro em JSON (o /error da api nao procura pagina)", html.status);
+  }
   r = await anonimo.get("/sobre");
   {
     const { crc16 } = await import("../pix.mjs");
     const pix = (r.bruto.toString().match(/id="pixCodigo">([^<]+)</) || [])[1] || "";
     ok(r.s === 200 && /^000201.*6304[0-9A-F]{4}$/.test(pix) && crc16(pix.slice(0, -4)) === pix.slice(-4),
        "/sobre mostra o Pix copia e cola com o CRC certo", pix.slice(-12));
+    ok(/<section[^>]*id="apoiadores"[^>]*hidden/.test(r.bruto.toString()), "/sobre traz a parte dos apoiadores escondida, para o script preencher");
   }
   const respostas = await Promise.all(proibidos.map(([c]) => anonimo.get(c)));
   proibidos.forEach(([c, por], i) => ok(respostas[i].s === 404, `${por} da 404`, `${c} -> ${respostas[i].s}`));
@@ -1375,6 +1386,12 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   ok(r.s === 200 && r.d?.padrao === false, "admin grava os termos", r.d);
   r = await anonimo.get("/api/publico/texto/termos");
   ok(r.d?.texto === "Termos da mesa de teste.", "termos gravados aparecem para todos");
+  r = await anonimo.get("/api/publico/texto/apoiadores");
+  ok(r.s === 200 && r.d?.texto === "" && r.d?.padrao === true, "a lista de apoiadores comeca vazia (o /sobre esconde a parte)", r.d);
+  r = await jogador.put("/api/admin/textos/apoiadores", { texto: "Eu mesmo" });
+  ok(r.s === 403, "jogador nao se poe na lista de apoiadores", r.s);
+  r = await mestre.put("/api/admin/textos/apoiadores", { texto: "Fulana\nCiclano" });
+  ok(r.s === 200 && r.d?.texto === "Fulana\nCiclano", "admin grava a lista de apoiadores", r.d);
   r = await anonimo.get("/api/publico/texto/segredo");
   ok(r.s === 400, "texto desconhecido e recusado", r.s);
 

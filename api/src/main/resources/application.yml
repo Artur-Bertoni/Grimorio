@@ -2,7 +2,11 @@ server:
   port: ${PORT:8080}
   # atras do Caddy (servico web) e do proxy do Railway: o endereco que vai nos links (redefinir
   # senha) precisa ser o https publico, nao o http interno. O Caddy repassa X-Forwarded-*.
-  forward-headers-strategy: framework
+  # (era server.forward-headers-strategy, que o Spring Boot 4.2 aposentou)
+  request:
+    header:
+      forwarded:
+        strategy: framework
   compression:
     enabled: true
     mime-types: application/json,application/javascript,text/html,text/css,text/plain,application/manifest+json,image/svg+xml
@@ -10,6 +14,9 @@ server:
   servlet:
     session:
       timeout: 30d
+      # so cookie: sem isto o Tomcat cola a sessao no endereco (;GRIMORIO=...) quando ainda nao sabe
+      # se o navegador aceita cookie, e o id da sessao ia parar na barra, no historico e no Referer
+      tracking-modes: cookie
       cookie:
         name: GRIMORIO
         same-site: lax
@@ -37,8 +44,10 @@ spring:
   servlet:
     multipart:
       enabled: true
-      max-file-size: 2GB # NOSONAR: livros e trilhas grandes sobem pelo app, de proposito
-      max-request-size: 2100MB # NOSONAR: idem, so membros logados chegam aqui
+      # livros e trilhas grandes sobem pelo app, de proposito, e so membros logados chegam aqui.
+      # Variavel para o Railway poder baixar o teto sem rebuild (o proxy dele corta em 5 min de envio).
+      max-file-size: ${ENVIO_MAX:2GB}
+      max-request-size: ${PEDIDO_MAX:2100MB}
       file-size-threshold: 2MB
   mvc:
     problemdetails:
