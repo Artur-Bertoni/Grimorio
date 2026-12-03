@@ -13,11 +13,8 @@ import org.springframework.stereotype.Service;
 import br.com.grimorio.model.Metrica;
 import br.com.grimorio.repo.MetricaRepo;
 
-/** Contagem de uso anonima (ver {@link Metrica}). */
 @Service
 public class MetricaService {
-
-    /* so nomes curtos e previsiveis: nada de texto livre que pudesse carregar dado de alguem */
     private static final Pattern EVENTO = Pattern.compile("[a-z0-9:_-]{1,60}");
     private final MetricaRepo repo;
 
@@ -25,8 +22,6 @@ public class MetricaService {
         this.repo = repo;
     }
 
-    /* sem @Transactional de proposito: a corrida do insert e engolida abaixo, e dentro de uma
-       transacao ela marcaria tudo para desfazer e estouraria no commit */
     public void contar(String evento) {
         String e = evento == null ? "" : evento.trim().toLowerCase();
         if (!EVENTO.matcher(e).matches()) throw new IllegalArgumentException("evento inválido");
@@ -41,12 +36,10 @@ public class MetricaService {
         try {
             repo.saveAndFlush(m);
         } catch (DataIntegrityViolationException corrida) {
-            /* duas contagens do mesmo evento no mesmo instante: a outra ja criou a linha; perder
-               uma unidade de uma contagem aproximada nao vale um erro na tela de ninguem */
+            /* ignorado */
         }
     }
 
-    /** Total por evento nos ultimos dias, e o total por dia, para a tela de Administracao. */
     public Map<String, Object> resumo(int dias) {
         int d = Math.max(1, Math.min(dias, 365));
         LocalDate desde = LocalDate.now(ZoneOffset.UTC).minusDays(d - 1L);

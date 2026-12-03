@@ -1,14 +1,20 @@
 package br.com.grimorio.web;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import br.com.grimorio.config.AppProps;
-import br.com.grimorio.service.Freio;
-
+import br.com.grimorio.security.Freio;
+import br.com.grimorio.service.GuiaService;
+import br.com.grimorio.service.SuporteService;
+import br.com.grimorio.service.TextosService;
+import br.com.grimorio.service.UsuarioService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,35 +24,30 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import br.com.grimorio.service.SuporteService;
-import br.com.grimorio.service.TextosService;
-import br.com.grimorio.service.UsuarioService;
-
-/**
- * O que a tela de login, a de privacidade e a de termos pedem antes de haver sessao. Nada aqui
- * devolve dado de conta: o pedido de redefinicao responde igual exista a conta ou nao.
- */
 @RestController
 @RequestMapping("/api/publico")
 public class PublicoController {
-
     private static final Logger log = LoggerFactory.getLogger(PublicoController.class);
     private static final int PEDIDOS_POR_HORA = 5;
+    private static final MediaType TEXTO = new MediaType("text", "plain", StandardCharsets.UTF_8);
 
     private final TextosService textos;
     private final UsuarioService usuarios;
     private final SuporteService email;
-    /* freio contra quem usa o "esqueci a senha" para encher a caixa de alguem */
     private final Freio freio;
     private final AppProps props;
+    private final GuiaService guias;
+    private final Atual atual;
 
     public PublicoController(TextosService textos, UsuarioService usuarios, SuporteService email,
-                             Freio freio, AppProps props) {
+                             Freio freio, AppProps props, GuiaService guias, Atual atual) {
         this.textos = textos;
         this.usuarios = usuarios;
         this.email = email;
         this.freio = freio;
         this.props = props;
+        this.guias = guias;
+        this.atual = atual;
     }
 
     @GetMapping("/texto/{chave}")
@@ -54,7 +55,18 @@ public class PublicoController {
         return textos.ler(chave);
     }
 
-    /** A tela de login pergunta se ha como mandar e-mail, para explicar o caminho certo. */
+    @GetMapping("/guias")
+    public ResponseEntity<String> guias() {
+        return ResponseEntity.ok().contentType(TEXTO).body(guias.listaParaPagina(atual.adminSeLogado()));
+    }
+
+    @GetMapping("/guias/{slug}")
+    public ResponseEntity<String> guia(@PathVariable String slug) {
+        return guias.textoParaPagina(slug, atual.adminSeLogado())
+                .map(t -> ResponseEntity.ok().contentType(TEXTO).body(t))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @GetMapping("/recuperacao")
     public Map<String, Object> recuperacao() {
         return Map.of("porEmail", email.envioConfigurado());
@@ -78,7 +90,7 @@ public class PublicoController {
                 base = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
             }
             String link = UriComponentsBuilder.fromUriString(base)
-                    .path("/pages/login.html").queryParam("redefinir", par.getValue()).toUriString();
+                    .path("/login").queryParam("redefinir", par.getValue()).toUriString();
             try {
                 email.enviarPara(par.getKey().getEmail(), "[Grimório] Redefinir a senha",
                         "Olá, " + par.getKey().getNome() + ".\n\n"

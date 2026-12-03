@@ -12,17 +12,17 @@
 <meta property="og:site_name" content="Grimório">
 <meta property="og:title" content="Você foi convidado para uma mesa no Grimório">
 <meta property="og:description" content="Entre ou crie a sua conta e veja o que o mestre liberou para a mesa.">
-<meta property="og:image" content="{{env "URL_PUBLICA"}}/icons/previa.png">
+<meta property="og:image" content="{{env "URL_PUBLICA"}}/images/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Um dado de vinte faces e o nome Grimório">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/icons/icone.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icons/180.png">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="/vendor/fontes.css">
-<script src="/public/tema.js"></script>
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="manifest" href="/meta/manifest.webmanifest">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<script src="/js/site-theme.js"></script>
 <style>
 :root{--bg:#0a0708;--bg2:#130d0f;--bg3:#1c1416;--line:#322328;--line2:#48313a;--fg:#ece4d9;--fg2:#b7a9a2;--fg3:#8f817d;
 --gold:#c9a227;--gold2:#e8c45a;--blood:#b3122a;--blood2:#e5455a;--blood-dim:#5e0f1c;--ok:#7ba36f;--sobre-blood:#ffffff;--sobre-gold:#140e02;--campo-borda:#736063;
@@ -93,7 +93,6 @@ html[data-fx="off"] *{animation:none!important;transition:none!important}
 .regras.falta li:not(.ok){color:var(--blood2)}
 .regras.falta li:not(.ok)::before{border-color:var(--blood2)}
 .regras.falta{animation:treme .45s}
-/* caixa do aceite: desenho do site, nao o do navegador */
 label.aceite{display:flex;gap:.625rem;align-items:flex-start;margin:1.125rem 0 0;font:400 .9375rem/1.45 var(--body);letter-spacing:0;text-transform:none;color:var(--fg2);cursor:pointer}
 label.aceite a{color:var(--gold)}
 label.aceite input{appearance:none;flex:0 0 auto;width:1.25rem;height:1.25rem;min-height:0;margin:.125rem 0 0;padding:0;border:1.5px solid var(--campo-borda);border-radius:.1875rem;background:var(--bg);cursor:pointer}
@@ -112,9 +111,8 @@ footer a{color:var(--gold)}
   <svg class="selo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="23.1" rx="7.5" ry=".9" fill="var(--bg)" fill-opacity=".55"/><polygon points="12,1.5 7,8.5 17,8.5" fill="var(--blood)"/><polygon points="12,1.5 7,8.5 17,8.5" fill="var(--fg)" fill-opacity="0.28"/><polygon points="12,1.5 2.9,6.75 7,8.5" fill="var(--blood)"/><polygon points="12,1.5 2.9,6.75 7,8.5" fill="var(--fg)" fill-opacity="0.15"/><polygon points="12,1.5 21.1,6.75 17,8.5" fill="var(--blood)"/><polygon points="12,1.5 21.1,6.75 17,8.5" fill="var(--fg)" fill-opacity="0.06"/><polygon points="2.9,6.75 2.9,17.25 7,8.5" fill="var(--blood)"/><polygon points="2.9,6.75 2.9,17.25 7,8.5" fill="var(--bg)" fill-opacity="0.08"/><polygon points="21.1,6.75 21.1,17.25 17,8.5" fill="var(--blood)"/><polygon points="21.1,6.75 21.1,17.25 17,8.5" fill="var(--bg)" fill-opacity="0.32"/><polygon points="2.9,17.25 7,8.5 12,17.2" fill="var(--blood)"/><polygon points="2.9,17.25 7,8.5 12,17.2" fill="var(--bg)" fill-opacity="0.17"/><polygon points="21.1,17.25 17,8.5 12,17.2" fill="var(--blood)"/><polygon points="21.1,17.25 17,8.5 12,17.2" fill="var(--bg)" fill-opacity="0.38"/><polygon points="2.9,17.25 12,22.5 12,17.2" fill="var(--blood)"/><polygon points="2.9,17.25 12,22.5 12,17.2" fill="var(--bg)" fill-opacity="0.34"/><polygon points="21.1,17.25 12,22.5 12,17.2" fill="var(--blood)"/><polygon points="21.1,17.25 12,22.5 12,17.2" fill="var(--bg)" fill-opacity="0.51"/><polygon points="7,8.5 17,8.5 12,17.2" fill="var(--blood)"/><polygon points="7,8.5 17,8.5 12,17.2" fill="var(--fg)" fill-opacity="0.31"/><g fill="none" stroke="var(--gold)" stroke-width=".45" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".9"><polygon points="12,1.5 21.1,6.75 21.1,17.25 12,22.5 2.9,17.25 2.9,6.75"/><polygon points="7,8.5 17,8.5 12,17.2"/><path d="M12 1.5 7 8.5M12 1.5 17 8.5M2.9 6.75 7 8.5M21.1 6.75 17 8.5M2.9 17.25 7 8.5M2.9 17.25 12 17.2M21.1 17.25 17 8.5M21.1 17.25 12 17.2M12 22.5V17.2"/></g><text x="12" y="13.05" text-anchor="middle" font-size="4.4" font-weight="800" font-family="Cinzel, Georgia, serif" fill="var(--bg)" fill-opacity=".82">20</text><path d="M8.4 4.1 11.1 2.5" stroke="var(--fg)" stroke-opacity=".75" stroke-width=".6" stroke-linecap="round"/></svg>
   <h1>Grim<i>ório</i></h1>
   <p class="sub">Mesa de RPG</p>
-  <div class="aviso" id="aviso" role="alert" hidden><p><b id="avisoTit">Não deu</b><span id="avisoTxt"></span></p><button type="button" id="avisoX" aria-label="Fechar o aviso">✕</button></div>
+  <div class="aviso" id="aviso" role="alert" hidden><p><b id="avisoTit">Ops</b><span id="avisoTxt"></span></p><button type="button" id="avisoX" aria-label="Fechar o aviso">✕</button></div>
 
-  <!-- entrar e criar conta -->
   <form id="f" autocomplete="on" novalidate>
     <label for="login">Login</label>
     <input id="login" name="login" autocapitalize="none" autocomplete="username" required aria-describedby="loginErro">
@@ -132,7 +130,7 @@ footer a{color:var(--gold)}
       <span class="erro" id="nomeErro"></span>
       <label for="email">E-mail (opcional)</label>
       <input id="email" name="email" type="email" autocomplete="email" aria-describedby="emailDica emailErro">
-      <span class="dica" id="emailDica">Só para recuperar a senha se você esquecer. Ninguém da mesa vê.</span>
+      <span class="dica" id="emailDica">Para recuperar a senha. Ninguém da mesa vê.</span>
       <span class="erro" id="emailErro"></span>
       <label class="aceite" for="aceite"><input id="aceite" name="aceite" type="checkbox" aria-describedby="aceiteErro"><span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">termos de uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
       <span class="erro" id="aceiteErro"></span>
@@ -142,10 +140,9 @@ footer a{color:var(--gold)}
     <p class="hint" id="hint"></p>
   </form>
 
-  <!-- pedir o link de redefinicao -->
   <form id="fEsq" novalidate hidden>
     <h2>Esqueci a senha</h2>
-    <p class="hint" id="esqTexto">Escreva o seu login ou o e-mail da conta. Se ele estiver cadastrado, chega um link para escolher uma senha nova.</p>
+    <p class="hint" id="esqTexto">Escreva seu login ou e-mail e enviaremos um link para criar uma senha nova.</p>
     <label for="esqConta">Login ou e-mail</label>
     <input id="esqConta" autocapitalize="none" autocomplete="username" aria-describedby="esqErro">
     <span class="erro" id="esqErro"></span>
@@ -153,7 +150,6 @@ footer a{color:var(--gold)}
     <div class="acoes"><button type="button" class="lnk" id="esqVolta">Voltar para entrar</button></div>
   </form>
 
-  <!-- escolher a senha nova, vindo do link do e-mail -->
   <form id="fRed" novalidate hidden>
     <h2>Escolha uma senha nova</h2>
     <label for="redSenha">Senha nova</label>
@@ -167,6 +163,6 @@ footer a{color:var(--gold)}
   </form>
 </main>
 <footer><a href="/privacidade">Privacidade</a><a href="/termos">Termos de uso</a></footer>
-<script src="/public/login.js"></script>
+<script src="/js/site-login.js"></script>
 </body>
 </html>

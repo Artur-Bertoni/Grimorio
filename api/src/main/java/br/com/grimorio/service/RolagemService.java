@@ -16,12 +16,9 @@ import java.util.regex.Pattern;
 
 @Service
 public class RolagemService {
-
-    /* um termo da formula: 2d6, d20, 4d6dl1, 2d20kh1, ou um numero solto */
     private static final Pattern TERMO = Pattern.compile(
             "([+-]?)(?:(\\d{0,2})d(\\d{1,4})(?:(kh|kl|dh|dl)(\\d{1,2}))?|(\\d{1,4}))");
     private static final int MAX_TERMOS = 8, MAX_DADOS = 100;
-    /* o id e global, entao a janela e larga: na pratica sobram as ultimas centenas da campanha */
     private static final long GUARDA = 2000;
 
     private final RolagemRepo rolagens;
@@ -35,12 +32,9 @@ public class RolagemService {
         this.camp = camp;
     }
 
-    /** O resultado de uma formula, ja sorteado. */
     public record Resultado(String formula, String detalhe, int total, int lados, int extremo) { }
 
-    /** Le e sorteia. Formula ruim vira IllegalArgumentException com a razao. */
     public Resultado sortear(String bruta) {
-        /* "2d6 3" sem o espaco viraria 2d63: numero colado em numero e sempre falta de sinal */
         if (bruta != null && bruta.matches(".*\\d\\s+\\d.*")) throw new IllegalArgumentException("falta + ou - entre as partes");
         String f = bruta == null ? "" : bruta.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
         if (f.isEmpty()) throw new IllegalArgumentException("escreva a rolagem, por exemplo 2d6+3");
@@ -51,9 +45,9 @@ public class RolagemService {
         boolean todosMax = true, todosUm = true, teveDado = false;
         while (pos < f.length()) {
             m.region(pos, f.length());
-            if (!m.lookingAt() || m.end() == pos) throw new IllegalArgumentException("nao entendi a rolagem perto de \"" + f.substring(pos) + "\"");
+            if (!m.lookingAt() || m.end() == pos) throw new IllegalArgumentException("não entendi a rolagem perto de \"" + f.substring(pos) + "\"");
             if (pos > 0 && m.group(1).isEmpty()) throw new IllegalArgumentException("falta + ou - entre as partes");
-            if (++termos > MAX_TERMOS) throw new IllegalArgumentException("partes demais numa rolagem so");
+            if (++termos > MAX_TERMOS) throw new IllegalArgumentException("partes demais numa rolagem só");
             int sinal = "-".equals(m.group(1)) ? -1 : 1;
             String op = pos == 0 ? (sinal < 0 ? "-" : "") : (sinal < 0 ? " - " : " + ");
             String opN = pos == 0 ? (sinal < 0 ? "-" : "") : (sinal < 0 ? "-" : "+");
@@ -67,7 +61,7 @@ public class RolagemService {
                 int l = Integer.parseInt(m.group(3));
                 if (qtd < 1 || qtd > 50) throw new IllegalArgumentException("de 1 a 50 dados por parte");
                 if (l < 2 || l > 1000) throw new IllegalArgumentException("dado de 2 a 1000 lados");
-                if ((dadosTotal += qtd) > MAX_DADOS) throw new IllegalArgumentException("dados demais numa rolagem so");
+                if ((dadosTotal += qtd) > MAX_DADOS) throw new IllegalArgumentException("dados demais numa rolagem só");
                 int[] v = new int[qtd];
                 for (int i = 0; i < qtd; i++) v[i] = 1 + sorte.nextInt(l);
                 boolean[] fora = new boolean[qtd];
@@ -75,8 +69,7 @@ public class RolagemService {
                 if (mod != null) {
                     int k = Integer.parseInt(m.group(5));
                     if (k < 1 || k >= qtd && mod.startsWith("d") || k > qtd)
-                        throw new IllegalArgumentException("nao da para manter ou descartar " + k + " de " + qtd);
-                    /* kh/kl dizem quantos ficam; dh/dl, quantos saem. Tudo vira "tirar N dos menores/maiores". */
+                        throw new IllegalArgumentException("não dá para manter ou descartar " + k + " de " + qtd);
                     int tirar = mod.startsWith("k") ? qtd - k : k;
                     boolean tiraMenores = mod.equals("kh") || mod.equals("dl");
                     Integer[] ordem = new Integer[qtd];
@@ -109,7 +102,6 @@ public class RolagemService {
         return new Resultado(norma.toString(), det.toString(), total, tipos == 1 ? lados : 0, extremo);
     }
 
-    /** Quem ve: do jogador, a regra da mesa decide; do mestre, ele escolhe na hora de rolar. */
     @Transactional
     public Map<String, Object> rolar(Long cid, Usuario u, String formula, Boolean publicaPedida,
                                      String rotulo, Long pedidoId) {
@@ -133,11 +125,9 @@ public class RolagemService {
         return mapa(r, u.getId());
     }
 
-    /** O mestre pede um teste: aparece para a mesa toda, e cada um rola o seu. */
     @Transactional
     public Map<String, Object> pedir(Long cid, Usuario u, String formula, String rotulo) {
         camp.exigeMestre(cid, u.getId());
-        /* sorteia so para validar e normalizar: o pedido em si nao tem resultado */
         Resultado res = sortear(formula);
         Rolagem r = nova(cid, u, true);
         r.setFormula(res.formula());
@@ -154,7 +144,6 @@ public class RolagemService {
         boolean mestre = camp.exigeMembro(cid, uid) == Papel.MESTRE;
         List<Map<String, Object>> out = new ArrayList<>();
         for (Rolagem r : rolagens.findTop60ByCampanhaIdAndIdGreaterThanOrderByIdDesc(cid, desde == null ? 0L : desde)) {
-            /* o corte e aqui, nao na tela: rolagem fechada de outra pessoa nem sai do servidor */
             if (!mestre && !r.isPublica() && !Objects.equals(r.getUsuarioId(), uid)) continue;
             out.add(mapa(r, uid));
         }

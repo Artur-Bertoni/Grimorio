@@ -1,5 +1,3 @@
-<!-- Guias: o cartao, o botao ? das abas e a lista de Configuracoes (js/tour.js) -->
-
 <template id="t-tour">
   <div class="tourfoco"></div>
   <div class="tourcard">
@@ -14,19 +12,17 @@
   <i v-for="k in total" :class="k - 1 === atual ? 'on' : (k - 1 < atual ? 'ja' : null)"></i>
 </template>
 
-<!-- o botao ? ao lado do titulo de cada aba: id e nome do guia da tela -->
 <template id="t-guia-botao">
   <button type="button" class="ibtn ico guiab" :data-guia="id" :title="'Guia: ' + nome" :aria-label="'Abrir o guia: ' + nome">?</button>
 </template>
 
-<!-- grupos: [{titulo, abas (o grupo dos guias de aba do papel, para onde o guia inicial aponta), itens:[{id, nome, desc, visto}]}]; inicial: o id do guia inicial do papel; musica: a musica de fundo ligada; som: o som da pagina ligado -->
 <template id="t-aj-guias">
   <h2 class="sec mb-3">Guias</h2>
-  <p class="lead">O guia inicial passa rápido por todas as abas. Os outros explicam uma aba de cada vez, com tudo o que ela faz. Cada um abre sozinho na primeira vez que você entra na aba, e também pelo botão ? ao lado do título.</p>
+  <p class="lead">Um guia rápido por todas as abas e um para cada aba. Também abrem pelo botão ? ao lado do título.</p>
   <div class="addrow"><button type="button" class="btn" :data-guia="inicial">Rever o guia inicial</button></div>
   <section v-for="g in grupos" :class="'fld mt-4' + (g.abas ? ' guiasabas' : '')" :aria-label="g.titulo"><h3 class="flb">{{ g.titulo }}</h3>
     <ul class="guialista"><li v-for="x in g.itens" class="guiait"><div class="cresce"><b>{{ x.nome }}</b><p class="sm muted m0">{{ x.desc }}</p></div><span v-if="x.visto" class="chip">Visto</span><button type="button" class="btn sec m" :data-guia="x.id" :aria-label="'Ver o guia: ' + x.nome">Ver</button></li></ul></section>
   <div class="fld mt-4"><span class="flb">Música</span>
     <label class="sw"><input type="checkbox" role="switch" id="guiaMus" v-attr:checked="musica" v-attr:disabled="!som"><span>Música medieval de fundo durante os guias</span></label>
-    <p class="sm muted m0">Composta para o Grimório. {{ som ? 'Segue o volume dos sons, em Aparência.' : 'Os sons estão desligados em Aparência, ligue-os para ouvir a música.' }}</p></div>
+    <p class="sm muted m0">{{ som ? 'Segue o volume dos sons, em Aparência.' : 'Ligue os sons em Aparência para ouvir.' }}</p></div>
 </template>

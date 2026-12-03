@@ -1,0 +1,20 @@
+{{- $logado := .Cookie "GRIMORIO_LEMBRAR"}}{{$aba := index .Args 0}}
+{{- $inicio := "/"}}{{if $logado}}{{$inicio = "/inicio"}}{{end}}
+<a class="salto" href="#conteudo">Pular para o conteúdo</a>
+<header class="faixa-topo"><div class="topo">
+  <a class="marca" href="{{$inicio}}" aria-label="Grimório, página inicial">
+    <img src="/images/icon.svg" width="36" height="36" alt="">
+    <span>Grim<i>ório</i></span>
+  </a>
+  <nav class="abas" aria-label="Site">
+    <a href="{{$inicio}}"{{if eq $aba "inicio"}} aria-current="page"{{end}}>Início</a>
+    <a href="{{if $logado}}/#/campanhas{{else}}/login{{end}}">Campanhas</a>
+    <a href="/guias/"{{if eq $aba "guias"}} aria-current="page"{{end}}>Guias</a>
+    <a href="/sobre"{{if eq $aba "sobre"}} aria-current="page"{{end}}>Sobre</a>
+  </nav>
+  {{- if $logado}}
+  <a class="engrenagem" href="/#/configuracoes" aria-label="Configurações" title="Configurações"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></a>
+  {{- else}}
+  <a class="btn sec entrar" href="/login">Entrar</a>
+  {{- end}}
+</div></header>

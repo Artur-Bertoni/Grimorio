@@ -13,13 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.util.*;
 
-/** Contas, campanhas e configuracao do servidor. A rota inteira passa por AdminAutorizacao;
- *  armazenamento e saude moram em AdminSistemaController. */
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
-
-    /* nomes dos campos do formulario de configuracao, lidos e gravados pela tela */
     private static final String IA_MODELO = "iaModelo";
     private static final String EMAIL_PROVEDOR = "emailProvedor";
     private static final String EMAIL_CHAVE = "emailChave";
@@ -36,7 +32,7 @@ public class AdminController {
     private final List<CanalSse> canais;
     private final ApagaCampanhaService apagador;
 
-    public AdminController(UsuarioService usuarios, ConfigService config, IaService ia, // NOSONAR: a Administracao junta contas, campanhas e configuracao
+    public AdminController(UsuarioService usuarios, ConfigService config, IaService ia, // NOSONAR
                            CampanhaRepo campanhas, MembroRepo membros, SuporteService suporte,
                            MidiaRepo midias, List<CanalSse> canais, ApagaCampanhaService apagador) {
         this.midias = midias;
@@ -52,7 +48,6 @@ public class AdminController {
 
     @GetMapping("/usuarios")
     public List<Map<String, Object>> listar() {
-        /* uma contagem agrupada em vez de uma consulta por conta (era N+1) */
         Map<Long, Long> porConta = new HashMap<>();
         for (Object[] l : membros.campanhasPorUsuario()) porConta.put((Long) l[0], (Long) l[1]);
         List<Map<String, Object>> out = new ArrayList<>();
@@ -98,10 +93,6 @@ public class AdminController {
         return ResponseEntity.noContent().build();
     }
 
-    /**
-     * Todas as campanhas, com quem mestra, quantos jogam, o espaco que a midia dela ocupa e quem
-     * esta com ela aberta agora. Uma consulta por tabela, nunca uma por campanha.
-     */
     @GetMapping("/campanhas")
     public List<Map<String, Object>> todasCampanhas() {
         Map<Long, String> nomes = new HashMap<>();
@@ -110,7 +101,6 @@ public class AdminController {
         Map<Long, Integer> jogadores = new HashMap<>();
         for (Membro mb : membros.findAll()) {
             String nome = nomes.get(mb.getUsuarioId());
-            /* vinculo de conta que ja nao existe (removida antes de o vinculo sair junto) nao conta */
             if (nome == null) continue;
             if (mb.getPapel() == Papel.MESTRE) mestres.computeIfAbsent(mb.getCampanhaId(), k -> new ArrayList<>()).add(nome);
             else jogadores.merge(mb.getCampanhaId(), 1, Integer::sum);
@@ -140,7 +130,6 @@ public class AdminController {
         return out;
     }
 
-    /** As contas com a tela de cada campanha aberta, somando o aviso da campanha e o do mapa. */
     private Map<Long, Set<Long>> conectados() {
         Map<Long, Set<Long>> r = new HashMap<>();
         for (CanalSse canal : canais)
@@ -148,7 +137,6 @@ public class AdminController {
         return r;
     }
 
-    /** So campanha sem mestre: as outras, so quem as criou apaga (ApagaCampanhaService confere). */
     @DeleteMapping("/campanhas/{id}")
     public ResponseEntity<Void> apagarCampanha(@PathVariable Long id) throws IOException {
         apagador.apagarSemMestre(id);
@@ -158,7 +146,6 @@ public class AdminController {
     @GetMapping("/config")
     public Map<String, Object> lerConfig() {
         Map<String, Object> m = new LinkedHashMap<>();
-        /* SMTP: tudo volta menos a senha, como a chave da IA */
         m.put("suporteEmail", suporte.destino());
         m.put("smtpHost", config.get(SuporteService.SMTP_HOST, ""));
         m.put("smtpPorta", config.get(SuporteService.SMTP_PORTA, "587"));
@@ -174,12 +161,9 @@ public class AdminController {
         return m;
     }
 
-    /** So o que veio no corpo muda: a tela manda uma secao por vez. */
     @PutMapping("/config")
     public Map<String, Object> gravarConfig(@RequestBody Map<String, String> body) {
         if (body.containsKey("iaApiKey")) config.set(ConfigService.IA_CHAVE, aparado(body.get("iaApiKey")));
-        /* modelo vazio fica vazio: gravar o padrao por extenso congelava o servidor nele, e a troca
-           do padrao numa versao nova nao chegava a quem so salvou o formulario */
         if (body.containsKey(IA_MODELO)) config.set(ConfigService.IA_MODELO, aparado(body.get(IA_MODELO)));
         gravarEmail(body);
         if (body.containsKey(LIMITE_COFRE)) config.set(AdminSistemaController.LIMITE_COFRE, limiteGb(body.get(LIMITE_COFRE)));
@@ -197,14 +181,12 @@ public class AdminController {
             if (!SuporteService.PROVEDORES.contains(p)) throw new IllegalArgumentException("provedor de e-mail desconhecido");
             config.set(SuporteService.EMAIL_PROVEDOR, p);
         }
-        /* chave e senha vazias mantem a que esta salva: o campo nunca vem preenchido do servidor */
         String chave = body.get(EMAIL_CHAVE);
         if (chave != null && !chave.isBlank()) config.set(SuporteService.EMAIL_CHAVE, chave.trim());
         String senha = body.get(SMTP_SENHA);
         if (senha != null && !senha.isEmpty()) config.set(SuporteService.SMTP_SENHA, senha);
     }
 
-    /* vazio ou zero tira o limite; o resto precisa ser um numero positivo de GB */
     private static String limiteGb(String s) {
         String v = aparado(s).replace(',', '.');
         if (v.isEmpty()) return "";

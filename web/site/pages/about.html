@@ -1,0 +1,118 @@
+{{- $apoiase := "https://apoia.se/rpggrimorio"}}
+{{- $pix := "00020101021126790014br.gov.bcb.pix013696425893-505c-427c-88ca-e05952649a5d0217Apoio ao Grimório5204000053039865802BR5924ARTUR BERTONI DOS SANTOS6008BRASILIA62160512SXQRGRIMORIO6304B94A"}}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sobre o Grimório · Apoie o projeto</title>
+<meta name="description" content="O que é o Grimório, quem faz e como apoiar: grátis e sem anúncios, ele se mantém com Pix de qualquer valor e apoio mensal.">
+<link rel="canonical" href="{{env "URL_PUBLICA"}}/sobre">
+<meta name="theme-color" content="#130d0f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Grimório">
+<meta property="og:url" content="{{env "URL_PUBLICA"}}/sobre">
+<meta property="og:title" content="Sobre o Grimório">
+<meta property="og:description" content="Grátis e sem anúncios. Ajude a manter o servidor com um Pix de qualquer valor.">
+<meta property="og:image" content="{{env "URL_PUBLICA"}}/images/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site-theme.js"></script>
+<script src="/js/site-about.js" defer></script>
+</head>
+<body>
+{{include "/components/site-header.html" "sobre"}}
+<main id="conteudo">
+  <div class="heroi curto larg">
+    <p class="eyebrow">Sobre</p>
+    <h1>Sobre o Grimório</h1>
+    <p class="lead">Um painel de mesa de RPG para mestres e jogadores, em português e para qualquer sistema. É grátis,
+      não tem anúncios e é feito e mantido por uma pessoa só.</p>
+  </div>
+
+  <section class="larg" aria-labelledby="t-projeto">
+    <h2 id="t-projeto">O projeto</h2>
+    <ul class="grade">
+      <li><h3>Para qualquer sistema</h3><p>Nenhuma regra vem fixa: o vocabulário, as fichas e a organização da campanha se ajustam ao jogo da sua mesa.</p></li>
+      <li><h3>O que é do mestre fica com o mestre</h3><p>Anotações, segredos e livros só chegam aos jogadores quando o mestre libera.</p></li>
+      <li><h3>Grátis e sem anúncios</h3><p>Sem propaganda, sem venda de dados e sem plano pago. O custo do servidor é coberto por quem decide apoiar.</p></li>
+    </ul>
+  </section>
+
+  <section class="larg" id="apoie" aria-labelledby="t-apoie">
+    <h2 id="t-apoie">Apoie o Grimório</h2>
+    <p class="sub">Manter o Grimório no ar tem custo todo mês.
+      Se o Grimório ajuda a sua mesa, qualquer valor ajuda a mantê-lo no ar.</p>
+    <div class="apoio">
+      <div class="cartao">
+        <h2>Pix de qualquer valor</h2>
+        <p>Uma vez, quando quiser. Sem cadastro em nenhum site.</p>
+        {{- if fileExists "/images/pix-qr.png"}}
+        <img class="qr" src="/images/pix-qr.png" width="240" height="240" alt="QR code do Pix para apoiar o Grimório">
+        <p class="nota">Aponte a câmera do app do banco para o código.</p>
+        {{- end}}
+        <h3>Pix copia e cola</h3>
+        <div class="copia">
+          <code id="pixCodigo">{{$pix}}</code>
+          <button class="btn" type="button" data-copia="pixCodigo">Copiar código</button>
+        </div>
+        <h3>Chave aleatória</h3>
+        <div class="copia">
+          <code id="pixChave">96425893-505c-427c-88ca-e05952649a5d</code>
+          <button class="btn sec" type="button" data-copia="pixChave">Copiar chave</button>
+        </div>
+        <p class="nota" id="copiaAviso" role="status" aria-live="polite"></p>
+        <p class="nota">O app do banco mostra o nome de quem recebe antes de você confirmar: Artur Bertoni dos Santos.</p>
+      </div>
+      {{- if $apoiase}}
+      <div class="cartao">
+        <h2>Apoio mensal</h2>
+        <p>Um valor fixo por mês pelo Apoia.se, a plataforma brasileira de financiamento coletivo, com recompensas simbólicas de agradecimento. Dá para cancelar quando quiser.</p>
+        <a class="btn" href="{{$apoiase}}" rel="noopener" target="_blank">Apoiar todo mês</a>
+      </div>
+      {{- end}}
+    </div>
+  </section>
+
+  <section class="larg" id="apoiadores" aria-labelledby="t-apoiadores" hidden>
+    <h2 id="t-apoiadores">Quem apoia</h2>
+    <p class="sub">Obrigado a quem ajuda a manter o Grimório no ar.</p>
+    <ul class="apoiadores" id="listaApoiadores"></ul>
+  </section>
+
+  <section class="larg" aria-labelledby="t-para">
+    <h2 id="t-para">Para onde vai o apoio</h2>
+    <ul class="grade">
+      <li><h3>Servidor e banco de dados</h3><p>A hospedagem que mantém as campanhas no ar, de dia e de noite.</p></li>
+      <li><h3>Espaço para os arquivos</h3><p>Os livros em PDF, os mapas, as imagens e as trilhas que cada mesa envia.</p></li>
+      <li><h3>Domínio e melhorias</h3><p>O endereço do site e o tempo para corrigir defeitos e criar o que as mesas pedem.</p></li>
+    </ul>
+  </section>
+
+  <section class="larg" aria-labelledby="t-combinado">
+    <h2 id="t-combinado">O combinado</h2>
+    <div class="perguntas">
+      <details><summary>O que eu ganho apoiando?</summary><p>A satisfação de ajudar uma ferramenta que você usa. O apoio é uma doação voluntária: não libera recurso, espaço extra nem prioridade, e o Grimório continua o mesmo para todo mundo, apoiando ou não.</p></details>
+      <details><summary>O Grimório vai deixar de ser grátis?</summary><p>Não há planos para isso. O apoio existe justamente para que ele continue grátis.</p></details>
+      <details><summary>Meus dados vão junto com o Pix?</summary><p>O pagamento acontece no seu banco, fora do Grimório. Quem recebe vê o nome que o banco informa, como em qualquer Pix, e isso não é ligado à sua conta no Grimório.</p></details>
+    </div>
+  </section>
+
+  <section class="larg" aria-labelledby="t-contato">
+    <h2 id="t-contato">Contato e textos legais</h2>
+    <div class="perguntas">
+      <details><summary>Encontrei um problema ou tenho uma sugestão</summary><p>Dentro do Grimório, use Configurações › Suporte, ou o link "Falar com o suporte" no rodapé. A mensagem chega a quem mantém o projeto.</p></details>
+      <details><summary>Tenho direitos sobre um material que está no Grimório</summary><p>Avise pelo suporte. O material é retirado enquanto o caso é avaliado, como dizem os <a href="/termos">termos de uso</a>.</p></details>
+      <details><summary>Como os meus dados são tratados?</summary><p>Está na <a href="/privacidade">política de privacidade</a>: o que é guardado, para quê e quais são os seus direitos pela LGPD.</p></details>
+    </div>
+  </section>
+</main>
+{{include "/components/site-footer.html"}}
+</body>
+</html>

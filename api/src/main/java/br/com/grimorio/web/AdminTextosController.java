@@ -13,14 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.grimorio.service.MetricaService;
 import br.com.grimorio.service.TextosService;
 
-/**
- * Administracao › Textos legais e Administracao › Uso. Fica sob /api/admin, entao passa por
- * AdminAutorizacao como o resto.
- */
 @RestController
 @RequestMapping("/api/admin")
 public class AdminTextosController {
-
     private final TextosService textos;
     private final MetricaService metricas;
 

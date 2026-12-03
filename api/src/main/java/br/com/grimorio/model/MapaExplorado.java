@@ -3,17 +3,9 @@ package br.com.grimorio.model;
 import jakarta.persistence.*;
 import java.time.Instant;
 
-/**
- * O que um jogador ja viu de um mapa com a nevoa pela visao e a memoria ligada. E uma grade de casas
- * pequenas (a mesma do corte da nevoa, MapaNevoa), um bit por casa, em base64. Mora no servidor porque
- * e ele quem decide que pedaco da imagem o jogador recebe: uma memoria no navegador deixaria o jogador
- * pedir o que nunca viu. {@code ver} e o {@code fogVer} das regras quando foi gravada; "esquecer o
- * explorado" sobe o numero e a linha antiga deixa de valer.
- */
 @Entity
 @Table(name = "mapa_explorado", indexes = @Index(name = "ix_mapa_explorado", columnList = "mapa_id, usuario_id"))
 public class MapaExplorado {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -30,14 +22,12 @@ public class MapaExplorado {
     @Column(nullable = false, columnDefinition = "integer not null default 0")
     private int ver;
 
-    /** colunas e linhas da grade quando foi gravada: o mapa mudou de tamanho, a memoria recomeca */
     @Column(nullable = false, columnDefinition = "integer not null default 0")
     private int colunas;
 
     @Column(nullable = false, columnDefinition = "integer not null default 0")
     private int linhas;
 
-    /** 512 x 512 casas no maximo: 32 KB de bits, uns 44 mil caracteres em base64 */
     @Column(nullable = false, length = 60000, columnDefinition = "varchar(60000) not null default ''")
     private String bits = "";
 

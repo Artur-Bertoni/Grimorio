@@ -3,9 +3,9 @@ package br.com.grimorio.web;
 import br.com.grimorio.model.Midia;
 import br.com.grimorio.model.Papel;
 import br.com.grimorio.service.CampanhaService;
-import br.com.grimorio.service.MapaService;
-import br.com.grimorio.service.MidiaService;
 import br.com.grimorio.service.PacoteService;
+import br.com.grimorio.service.map.MapaService;
+import br.com.grimorio.service.media.MidiaService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +22,6 @@ import java.util.Set;
 @RestController
 @RequestMapping("/api/c/{cid}")
 public class MidiaController {
-
     private static final String K_REAPROVEITADO = "reaproveitado";
 
     private final CampanhaService camp;
@@ -40,7 +39,6 @@ public class MidiaController {
         this.atual = atual;
     }
 
-    /** A imagem de mapa do tabletop fica fora da lista do jogador: ele so a recebe em pedacos, cortados pela nevoa. */
     @GetMapping("/midia")
     public Map<String, Object> catalogo(@PathVariable Long cid) {
         boolean mestre = camp.exigeMembro(cid, atual.id()) == Papel.MESTRE;
@@ -98,7 +96,6 @@ public class MidiaController {
         return r;
     }
 
-    /** Campos opcionais: so o que vier e alterado. */
     public static class CorpoVisibilidade {
         public Boolean publico;
         public String nome;
@@ -142,13 +139,11 @@ public class MidiaController {
             @RequestParam(required = false) Boolean imagens) throws IOException {
         camp.exigeMestre(cid, atual.id());
         String nome = "campanha-" + cid + ".zip";
-        /* "imagens" e o nome antigo do parametro, de quando so as imagens iam no pacote */
         boolean comArquivos = !Boolean.FALSE.equals(arquivos != null ? arquivos : imagens);
         StreamingResponseBody corpo = out -> pacote.exportar(cid, comArquivos, out);
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + nome + "\"")
-                /* o zip sai em fluxo, sem Content-Length: a tela usa isto para a barra de progresso */
                 .header("X-Tamanho-Estimado", String.valueOf(pacote.tamanhoEstimado(cid, comArquivos)))
                 .body(corpo);
     }

@@ -16,14 +16,8 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
-/**
- * Indices de texto dos livros, por campanha, lidos do volume.
- * Cada arquivo de indice traz "publico": true|false. O jogador so recebe os
- * publicos; o mestre recebe tudo. O corte e aqui, nao na tela.
- */
 @Service
 public class IndiceService {
-
     private static final Logger log = LoggerFactory.getLogger(IndiceService.class);
     private static final String VAZIO = "{\"docs\":[],\"pages\":[]}";
 
@@ -125,11 +119,6 @@ public class IndiceService {
         return out;
     }
 
-    /**
-     * Diz se ja existe indice para esse livro. Aceita o arquivo simples
-     * (LB.json) e os partidos (AS02-P.json publico, AS02-M.json do mestre),
-     * que e como um livro pode ter parte das paginas liberada e parte nao.
-     */
     public boolean temLivro(Long campanhaId, String abrev) {
         if (abrev == null || abrev.isBlank()) return false;
         String alvo = abrev.toUpperCase();
@@ -146,7 +135,6 @@ public class IndiceService {
         }
     }
 
-    /** Marca um indice ja gravado como publico ou nao, e limpa o cache. */
     public void marcarPublico(Long campanhaId, String abrev, boolean publico) {
         Path f = pastaIndice(campanhaId).resolve(abrev.toUpperCase() + ".json");
         if (!Files.isRegularFile(f)) return;

@@ -5,14 +5,8 @@ import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
-/**
- * Textos de privacidade e de termos de uso (Administracao › Textos legais) e a lista de apoiadores da pagina /sobre
- * (Administracao › Apoiadores, um nome por linha, so de quem autorizou). O texto e da administracao; sem nada gravado vale o
- * padrao abaixo, que descreve o que o Grimorio de fato guarda (a lista comeca vazia, e o /sobre esconde a parte dela).
- */
 @Service
 public class TextosService {
-
     public static final String PRIVACIDADE = "privacidade";
     public static final String TERMOS = "termos";
     public static final String APOIADORES = "apoiadores";
@@ -85,7 +79,6 @@ public class TextosService {
         return r;
     }
 
-    /** Grava o texto do administrador; vazio volta ao padrao. */
     public void gravar(String chave, String texto) {
         if (!conhecido(chave)) throw new IllegalArgumentException("texto desconhecido");
         String t = texto == null ? "" : texto.trim();

@@ -1,8 +1,8 @@
 package br.com.grimorio.config;
 
 import br.com.grimorio.repo.UsuarioRepo;
-import br.com.grimorio.service.ArmazenamentoMidia;
 import br.com.grimorio.service.ModeloService;
+import br.com.grimorio.service.media.ArmazenamentoMidia;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationRunner;
@@ -16,7 +16,6 @@ import java.nio.file.Paths;
 
 @Configuration
 public class Inicializacao {
-
     private static final Logger log = LoggerFactory.getLogger(Inicializacao.class);
 
     @Bean
@@ -28,8 +27,6 @@ public class Inicializacao {
             log.info("Pasta de midia: {}", raiz);
 
             if (usuarios.count() == 0) log.warn(" Nenhuma conta cadastrada.");
-            /* em segundo plano: copiar para o cofre o que ainda so esta no volume (de antes do bucket).
-               So copia, nunca apaga; calcular hash e subir livro grande demora, e o site nao espera */
             Thread t = new Thread(() -> {
                 try { midia.migrarParaCofre(); modelos.migrarParaCofre(); }
                 catch (Exception e) { log.warn("Copia do volume para o cofre falhou: {}", e.getMessage()); }

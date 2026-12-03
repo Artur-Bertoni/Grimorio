@@ -3,17 +3,9 @@ package br.com.grimorio.model;
 import jakarta.persistence.*;
 import java.time.Instant;
 
-/**
- * Mapa do tabletop. Mora fora do guia e da mesa: muda a cada token arrastado, e regravar o guia
- * inteiro a cada movimento seria caro e brigaria com a versao otimista dele. So um mapa por
- * campanha fica {@code ativo}: e o unico que o jogador ve. A imagem e um caminho em {@code img/},
- * como no guia; largura e altura sao as do original, e as coordenadas dos elementos estao nessa
- * escala, seja qual for a versao reduzida que a tela carregar.
- */
 @Entity
 @Table(name = "mapa", indexes = @Index(name = "ix_mapa_campanha", columnList = "campanha_id"))
 public class Mapa {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -33,15 +25,12 @@ public class Mapa {
     @Column(nullable = false, columnDefinition = "integer not null default 0")
     private int altura;
 
-    /** tipo, tamanho da casa, deslocamento, opacidade, escala, unidade e regra de diagonal */
     @Column(nullable = false, length = 4000, columnDefinition = "varchar(4000) not null default '{}'")
     private String grid = "{}";
 
-    /** quem move os tokens (e, nas fases seguintes, o limite de deslocamento) */
     @Column(nullable = false, length = 4000, columnDefinition = "varchar(4000) not null default '{}'")
     private String regras = "{}";
 
-    /** sobe a cada operacao no mapa ou num elemento dele: e o que o polling compara */
     @Column(nullable = false, columnDefinition = "bigint not null default 0")
     private long seq;
 
@@ -51,7 +40,6 @@ public class Mapa {
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean ativo;
 
-    /** id da cena do guia a que o mapa esta ligado; vazio quando nao esta */
     @Column(name = "cena_id", nullable = false, length = 80, columnDefinition = "varchar(80) not null default ''")
     private String cenaId = "";
 

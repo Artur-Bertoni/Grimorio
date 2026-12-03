@@ -1,12 +1,12 @@
 package br.com.grimorio.web;
 
-import br.com.grimorio.service.MapaService;
-import br.com.grimorio.service.MapaService.CorpoElemento;
-import br.com.grimorio.service.MapaService.CorpoLote;
-import br.com.grimorio.service.MapaService.CorpoMapa;
-import br.com.grimorio.service.MapaService.CorpoRota;
-import br.com.grimorio.service.MapaService.CorpoTurno;
-import br.com.grimorio.service.MapaVisao;
+import br.com.grimorio.service.map.MapaService.CorpoElemento;
+import br.com.grimorio.service.map.MapaService.CorpoLote;
+import br.com.grimorio.service.map.MapaService.CorpoMapa;
+import br.com.grimorio.service.map.MapaService.CorpoRota;
+import br.com.grimorio.service.map.MapaService.CorpoTurno;
+import br.com.grimorio.service.map.MapaService;
+import br.com.grimorio.service.map.MapaVisao;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
@@ -18,15 +18,9 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Tabletop. Quem decide o que cada um ve e o MapaService: aqui so entra quem pediu e sai a
- * resposta. Mapa e elemento novo, remocao e troca do mapa ativo sao do mestre; o jogador le o
- * mapa ativo e move o que ele pode mover.
- */
 @RestController
 @RequestMapping("/api/c/{cid}/mapas")
 public class MapaController {
-
     private final MapaService mapas;
     private final Atual atual;
 
@@ -37,13 +31,11 @@ public class MapaController {
 
     public static class CorpoAtivo { public boolean ativo = true; }
 
-    /** onde o jogador apontou, em coordenadas do mapa */
     public static class CorpoPing {
         public double x;
         public double y;
     }
 
-    /** seq: a operacao a desfazer; sem ele, a ultima da pessoa */
     public static class CorpoDesfazer { public Long seq; }
 
     @GetMapping
@@ -51,11 +43,6 @@ public class MapaController {
         return mapas.listar(cid, atual.id());
     }
 
-    /**
-     * Empurrao do servidor (SSE). A conferencia de membro vem antes de abrir o fluxo: quem nao
-     * participa recebe o 403 de sempre, em JSON, e nao um fluxo vazio. O proxy nao pode guardar
-     * nem comprimir o fluxo, senao o evento chega atrasado.
-     */
     @GetMapping("/eventos")
     public ResponseEntity<SseEmitter> eventos(@PathVariable long cid) {
         SseEmitter em = mapas.inscrever(cid, atual.id());
@@ -71,7 +58,6 @@ public class MapaController {
         return mapas.criar(cid, atual.id(), c);
     }
 
-    /** {@code desde}: o seq que a tela ja tem. Igual ao atual, a resposta e so o seq (polling). */
     @GetMapping("/{mid}")
     public Map<String, Object> estado(@PathVariable long cid, @PathVariable long mid, @RequestParam(required = false) Long desde) {
         return mapas.estado(cid, atual.id(), mid, desde);
@@ -93,13 +79,11 @@ public class MapaController {
         return ResponseEntity.noContent().build();
     }
 
-    /** A iniciativa passou de turno: zera o deslocamento gasto no mapa ativo (so o mestre). */
     @PostMapping("/turno")
     public Map<String, Object> novoTurno(@PathVariable long cid) {
         return mapas.novoTurno(cid, atual.id());
     }
 
-    /** O navegador do mestre informa a iniciativa (turno, vez e quem esta nela); o resto do mapa segue dai. */
     @PutMapping("/turno")
     public Map<String, Object> sincronizaTurno(@PathVariable long cid, @RequestBody CorpoTurno c) {
         return mapas.sincronizaTurno(cid, atual.id(), c);
@@ -110,16 +94,11 @@ public class MapaController {
         return mapas.desfazer(cid, atual.id(), mid, c == null ? null : c.seq);
     }
 
-    /** O mestre le tudo; o jogador, so o que ele mesmo fez. */
     @GetMapping("/{mid}/historico")
     public List<Map<String, Object>> historico(@PathVariable long cid, @PathVariable long mid, @RequestParam(defaultValue = "60") int limite) {
         return mapas.historico(cid, atual.id(), mid, limite);
     }
 
-    /**
-     * Um pedaco de 512px da imagem do mapa. O jogador so recebe o que a nevoa deixa ver; {@code v} e a versao
-     * que o estado informou: igual a de agora, o navegador pode guardar o pedaco, senao nao.
-     */
     @GetMapping("/{mid}/tile/{tx}/{ty}")
     public ResponseEntity<Resource> tile(@PathVariable long cid, @PathVariable long mid, @PathVariable int tx, @PathVariable int ty,
                                          @RequestParam(required = false) String v) {
@@ -128,13 +107,11 @@ public class MapaController {
         return ResponseEntity.ok().cacheControl(cc).contentType(MediaType.parseMediaType(p.tipo())).body(p.corpo());
     }
 
-    /** A rota que contorna as paredes ate onde o token esta sendo arrastado (a tela do jogador nao recebe as paredes). */
     @PostMapping("/{mid}/rota")
     public Map<String, Object> rota(@PathVariable long cid, @PathVariable long mid, @RequestBody CorpoRota c) {
         return mapas.rota(cid, atual.id(), mid, c);
     }
 
-    /** Aponta um ponto do mapa para todos verem por alguns segundos. Nada fica gravado. */
     @PostMapping("/{mid}/ping")
     public ResponseEntity<Void> ping(@PathVariable long cid, @PathVariable long mid, @RequestBody CorpoPing c) {
         mapas.ping(cid, atual.id(), mid, c.x, c.y);
@@ -146,7 +123,6 @@ public class MapaController {
         return mapas.criarElemento(cid, atual.id(), mid, c);
     }
 
-    /** Mover ou organizar a selecao inteira (so o mestre): uma operacao, um desfazer. */
     @PutMapping("/{mid}/elementos")
     public Map<String, Object> lote(@PathVariable long cid, @PathVariable long mid, @RequestBody CorpoLote c) {
         return mapas.lote(cid, atual.id(), mid, c);

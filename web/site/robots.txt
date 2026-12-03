@@ -1,7 +1,0 @@
-User-agent: *
-Disallow: /api/
-Disallow: /midia/
-Disallow: /components/
-Disallow: /partes/
-
-Sitemap: {{env "URL_PUBLICA"}}/sitemap.xml

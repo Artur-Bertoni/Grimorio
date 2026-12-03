@@ -3,12 +3,9 @@ package br.com.grimorio.model;
 import jakarta.persistence.*;
 import java.time.Instant;
 
-/** Mensagem para o suporte. Fica no banco sempre, mesmo quando o e-mail nao sai:
- *  servidor sem SMTP configurado nao pode perder a reclamacao de ninguem. */
 @Entity
 @Table(name = "chamado")
 public class Chamado {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -22,7 +19,6 @@ public class Chamado {
     @Column(name = "autor_login", nullable = false, length = 60)
     private String autorLogin;
 
-    /* e-mail que a pessoa deixou para a resposta; a conta nao guarda e-mail */
     @Column(length = 200)
     private String contato;
 
@@ -32,7 +28,6 @@ public class Chamado {
     @Column(nullable = false, length = 10000)
     private String mensagem;
 
-    /* campanha, tela e navegador de onde veio: ajuda a reproduzir */
     @Column(length = 1000)
     private String contexto;
 
@@ -42,7 +37,6 @@ public class Chamado {
     @Column(length = 300)
     private String erro;
 
-    /* a administracao marca quando ja respondeu; a visao geral conta so as abertas */
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean resolvido = false;
 

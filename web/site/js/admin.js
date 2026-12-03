@@ -1,31 +1,26 @@
-/* Administracao do servidor: as secoes do grupo "Sistema" de Configuracoes. Cada uma recebe o
-   alvo da pagina e o "fabricante" (emPagina), como as outras secoes de Configuracoes. */
 "use strict";
 
-/* chave da secao -> [rotulo do menu, quem monta]; a ordem e a do menu */
 var SECOES_ADMIN=[
   ["admin","Visão geral",function(alvo,mk){ admGeral(alvo,mk); }],
   ["contas","Contas",function(alvo,mk){ admContas(alvo,mk); }],
   ["campanhas",null,function(alvo,mk){ admCampanhas(alvo,mk); }],
   ["modelos","Modelos de campanha",function(alvo,mk){ admModelos(alvo,mk); }],
+  ["artigos","Guias do site",function(alvo,mk){ admGuias(alvo,mk); }],
   ["chamados","Mensagens de suporte",function(alvo,mk){ admChamados(alvo,mk); }],
   ["integracoes","IA e e-mail",function(alvo,mk){ admIntegracoes(alvo,mk); }]
 ];
 function itensAdmin(){
   return SECOES_ADMIN.map(function(x){ return [x[0],x[1]||Vm("campanhas"),"sistema"]; });
 }
-/* devolve true se a chave e de uma secao da administracao (e ja a montou) */
 function montaSecaoAdmin(k,alvo,mk){
   var s=SECOES_ADMIN.find(function(x){ return x[0]===k; });
   if(!s)return false;
   if(!ADMIN){ alvo.innerHTML=htmlDe("t-vazio",{texto:"Só a administração."}); return true; }
   s[2](alvo,mk); return true;
 }
-/* leva a outra secao de Configuracoes (os botoes do "Pede atencao") */
 function irAjuste(k){ S.view="ajustes"; S.aj=k; render(); }
 function falhouAdmin(e){ toast(mensagemDeErro(e),"erro"); }
 
-/* "3 dias e 4 h", "5 h", "12 min" */
 function admDuracao(ms){
   ms=Math.max(0,ms||0);
   var h=Math.floor(ms/3600000), d=Math.floor(h/24);
@@ -34,23 +29,21 @@ function admDuracao(ms){
 }
 function admData(ms){ try{ return ms?new Date(ms).toLocaleDateString("pt-BR"):"—"; }catch(error_){ return "—"; } }
 function admPc(parte,total){ return total>0?Math.max(0,Math.min(100,Math.round(parte*100/total))):0; }
-/* liga uma busca que filtra a lista enquanto a pessoa digita */
 function admFiltro(inp,pinta){ if(inp)inp.oninput=function(){ pinta(); }; }
 function admTermo(inp){ return norm((inp&&inp.value)||"").trim(); }
 
 /* ---------- visao geral ---------- */
 
-/* o que pede atencao, cada item com o caminho para resolver */
 function avisosAdmin(s,a){
   var l=[];
   if(s.suporteAberto)l.push({texto:s.suporteAberto+" mensagem(ns) de suporte em aberto.",aj:"chamados",rot:"Ler"});
   if(s.suporteNaoEnviado)l.push({texto:s.suporteNaoEnviado+" mensagem(ns) de suporte não saíram por e-mail.",aj:"integracoes",rot:"Ver o e-mail"});
-  if(!s.emailConfigurado)l.push({texto:"O envio de e-mail não está configurado: o suporte fica só registrado aqui e ninguém consegue redefinir a senha sozinho.",aj:"integracoes",rot:"Configurar"});
-  if(!s.urlPublica)l.push({texto:"A api não sabe o endereço público (URL_PUBLICA): o link de redefinir a senha não sai por e-mail."});
-  if(!s.iaConfigurada)l.push({texto:"Sem chave da IA: o botão de perguntar à IA na busca não funciona.",aj:"integracoes",rot:"Pôr a chave"});
-  if(a.pendentes)l.push({texto:a.pendentes+" arquivo(s) ainda só no volume, a caminho do bucket."});
-  if(a.total>0&&admPc(a.total-a.livre,a.total)>=90)l.push({texto:"O volume está com "+admPc(a.total-a.livre,a.total)+"% usado. Ele guarda só o que se refaz (índice, miniaturas, cache)."});
-  if(a.noVolume)l.push({texto:mb(a.noVolume)+" de cópias antigas no volume já estão no bucket e podem ser liberadas."});
+  if(!s.emailConfigurado)l.push({texto:"O e-mail não está configurado: ninguém consegue redefinir a senha sozinho.",aj:"integracoes",rot:"Configurar"});
+  if(!s.urlPublica)l.push({texto:"Falta o endereço público do site (URL_PUBLICA)."});
+  if(!s.iaConfigurada)l.push({texto:"Sem chave da IA, a pergunta à IA fica desligada.",aj:"integracoes",rot:"Pôr a chave"});
+  if(a.pendentes)l.push({texto:a.pendentes+" arquivo(s) ainda a caminho do bucket."});
+  if(a.total>0&&admPc(a.total-a.livre,a.total)>=90)l.push({texto:"O volume está com "+admPc(a.total-a.livre,a.total)+"% usado."});
+  if(a.noVolume)l.push({texto:mb(a.noVolume)+" no volume já estão no bucket e podem ser liberados."});
   if(a.limite>0&&admPc(a.usado,a.limite)>=90)l.push({texto:"O bucket está com "+admPc(a.usado,a.limite)+"% do limite que você definiu."});
   return l;
 }
@@ -71,7 +64,6 @@ function admGeral(alvo,mk){
       var lim=$("#sisLimite",ov); if(lim)lim.onclick=function(){ limiteDoBucket(a.limite,pinta); };
       $$("[data-sisir]",ov).forEach(function(b){ b.onclick=function(){ irAjuste(b.dataset.sisir); }; });
       $("#sisArm",ov).innerHTML=htmlDe("t-admin-armazenamento",{a:a});
-      /* cada botao so vale quando ha o que fazer */
       $("#sisMigra",ov).disabled=!a.pendentes;
       $("#sisLibera",ov).disabled=!a.noVolume;
     }).catch(function(e){ $("#sisGeral",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui ler o estado do servidor: "+mensagemDeErro(e)});
@@ -81,14 +73,13 @@ function admGeral(alvo,mk){
   $("#sisMigra",ov).onclick=function(){ var b=this; b.disabled=true; b.textContent="Copiando…";
     api("/api/admin/armazenamento/migrar",{method:"POST"}).then(function(r){
       var n=(r.copiados||0)+(r.modelos||0);
-      if(r.faltando) toast(r.faltando+" arquivo(s) do catálogo não estão em lugar nenhum","aviso");
-      else toast(n?n+" arquivo(s) copiados para o bucket":"Nada a copiar: tudo já está no bucket","ok");
+      if(r.faltando) toast(r.faltando+" arquivo(s) não foram encontrados","aviso");
+      else toast(n?n+" arquivo(s) copiados para o bucket":"Tudo já está no bucket","ok");
       pinta(); })
      .catch(function(e){ b.disabled=false; falhouAdmin(e); })
      .finally(function(){ b.textContent="Copiar para o bucket agora"; }); };
-  /* apagar do volume nao tem volta: so sai o que o bucket ja tem com o mesmo tamanho, e mesmo assim confirma */
   $("#sisLibera",ov).onclick=function(){ var b=this;
-    confirmar("Apaga do volume as cópias antigas dos arquivos que já estão no bucket. O que ainda não foi copiado fica onde está.",
+    confirmar("Apaga do volume o que já está no bucket.",
       {titulo:"Liberar o volume?",sim:"Liberar"}).then(function(sim){
       if(!sim)return;
       b.disabled=true; b.textContent="Liberando…";
@@ -98,12 +89,10 @@ function admGeral(alvo,mk){
        .catch(function(e){ b.disabled=false; b.textContent="Liberar o volume"; falhouAdmin(e); }); }); };
 }
 
-/* Um bucket S3 nao tem capacidade fixa: o limite e o que a administracao quer gastar, e a barra
-   do cartao mede contra ele. Vazio ou zero tira o limite. */
 function limiteDoBucket(atual,depois){
   var gb=atual>0?Math.round(atual/1073741824*100)/100:"";
   formulario("Limite do bucket",[{k:"gb",rot:"Limite (GB)",tipo:"num",
-      dica:"Quanto você aceita guardar no bucket. Vazio tira o limite; a barra do cartão mede contra este número."}],{gb:gb},
+      dica:"Vazio tira o limite."}],{gb:gb},
     {salvar:function(w){
       api("/api/admin/config",{method:"PUT",body:{cofreLimiteGb:w.gb==null?"":String(w.gb)}})
         .then(function(){ toast(w.gb?"Limite do bucket: "+w.gb+" GB":"Bucket sem limite","ok"); depois(); }).catch(falhouAdmin); }});
@@ -124,7 +113,7 @@ function admContas(alvo,mk){
     $$("[data-pw]",ov).forEach(function(b){ b.onclick=function(){
       var uid=b.dataset.pw;
       formulario("Nova senha",[{k:"senha",rot:"Nova senha",tipo:"senha",obrig:true,
-          dica:"Pelo menos 6 caracteres, com letra, número e um caractere especial.",
+          dica:"6 caracteres ou mais, com letra, número e caractere especial.",
           valida:function(v){ var f=faltaNaSenha(String(v||"")); return f.length?"Falta: "+f.join(", ")+".":""; }}],{senha:""},
         {rotSalvar:"Trocar a senha",salvar:function(w){
           api("/api/admin/usuarios/"+uid,{method:"PUT",body:{senha:w.senha}})
@@ -165,7 +154,7 @@ function admCampanhas(alvo,mk){
     $("#sisCaN",ov).textContent=t?l.length+" de "+todas.length:todas.length+" "+(todas.length===1?vmin("campanha"):vmin("campanhas"));
     $$("[data-carm]",ov).forEach(function(b){ b.onclick=function(){
       var c=todas.find(function(x){ return String(x.id)===b.dataset.carm; }); if(!c)return;
-      confirmar("Guia, mesa, mídia, fichas e mapas de “"+c.nome+"” somem do servidor. Isso não volta.",
+      confirmar("Tudo de “"+c.nome+"” será apagado para sempre.",
         {titulo:"Apagar esta "+vmin("campanha")+" sem "+vmin("mestre")+"?",sim:"Apagar para sempre"}).then(function(sim){
         if(!sim)return;
         api("/api/admin/campanhas/"+c.id,{method:"DELETE"})
@@ -191,13 +180,12 @@ function editarModelo(m,depois){
 }
 function apagarModelo(m,depois){
   var apagou=false;
-  confirmar("Quem criar uma "+vmin("campanha")+" não vai mais ver “"+m.nome+"”. As "+vmin("campanhas")+" que já começaram por ele não mudam.",
+  confirmar("“"+m.nome+"” deixa de aparecer em Como começar. As "+vmin("campanhas")+" criadas com ele não mudam.",
       {titulo:"Apagar este modelo?",sim:"Apagar o modelo"})
     .then(function(sim){ apagou=sim; return sim?api("/api/admin/modelos/"+encodeURIComponent(m.id),{method:"DELETE"}):null; })
     .then(function(){ if(apagou){ toast("Modelo apagado","ok"); depois(); } })
     .catch(falhouAdmin);
 }
-/* troca a capa do cartao do modelo; so o cartao muda, a campanha criada continua sem imagem */
 function capaModelo(m,depois){
   escolherArquivos(false,".webp,.png,.jpg,.jpeg,.gif").then(function(fs){
     if(!fs.length)return null;
@@ -209,14 +197,13 @@ function semCapaModelo(m,depois){
   api("/api/admin/modelos/"+encodeURIComponent(m.id)+"/capa",{method:"DELETE"})
     .then(function(){ toast("Capa tirada","ok"); depois(); }).catch(falhouAdmin);
 }
-/* envia os pacotes um depois do outro: cada um vira um modelo, e um que falha nao para os outros */
 function enviarModelos(fs,depois){
   var prontos=0, falhas=[], h=tarefaLonga("Enviando modelos");
   function proximo(i){
     if(i>=fs.length)return Promise.resolve();
     var fd=new FormData(), tx=(fs.length>1?"Pacote "+(i+1)+" de "+fs.length+": ":"")+fs[i].name;
     fd.append("arquivo",fs[i]);
-    return upload("/api/admin/modelos",fd,function(fr){ if(fr>=1)h.passo(tx+" · conferindo no servidor…",null); else h.passo(tx,(i+fr)/fs.length); })
+    return upload("/api/admin/modelos",fd,function(fr){ if(fr>=1)h.passo(tx+" · conferindo…",null); else h.passo(tx,(i+fr)/fs.length); })
       .then(function(){ prontos++; },function(e){ falhas.push(fs[i].name+": "+mensagemDeErro(e)); })
       .then(function(){ return proximo(i+1); });
   }
@@ -246,17 +233,59 @@ function admModelos(alvo,mk){
   $("#sisModEnv",ov).onclick=function(){
     escolherArquivos(false,".zip").then(function(fs){ return fs.length?enviarModelos(fs,pinta):null; }).catch(falhouAdmin); };
   $("#sisModSal",ov).onclick=function(){
-    var h=tarefaLonga("Salvando como modelo","Empacotando a "+vmin("campanha")+" no servidor…");
+    var h=tarefaLonga("Salvando como modelo","Preparando o modelo…");
     api("/api/admin/modelos/campanha/"+encodeURIComponent($("#sisModCa",ov).value),{method:"POST"})
-      .then(function(m){ h.fim("Modelo “"+(m?.nome||"")+"” pronto. Ele já aparece em Como começar.","ok"); pinta(); })
+      .then(function(m){ h.fim("Modelo “"+(m?.nome||"")+"” pronto.","ok"); pinta(); })
       .catch(function(e){ h.fim("Não consegui salvar o modelo: "+mensagemDeErro(e),"erro"); }); };
+}
+
+/* ---------- guias do site ---------- */
+
+function enviarGuias(fs,depois){
+  var prontos=0, falhas=[], h=tarefaLonga("Enviando guias");
+  function proximo(i){
+    if(i>=fs.length)return Promise.resolve();
+    var fd=new FormData(), tx=(fs.length>1?"Guia "+(i+1)+" de "+fs.length+": ":"")+fs[i].name;
+    fd.append("arquivo",fs[i]);
+    return upload("/api/admin/guias",fd,function(fr){ h.passo(tx,(i+Math.min(fr,1))/fs.length); })
+      .then(function(){ prontos++; },function(e){ falhas.push(fs[i].name+": "+mensagemDeErro(e)); })
+      .then(function(){ return proximo(i+1); });
+  }
+  return proximo(0).then(function(){
+    var msg=prontos===1?"1 guia publicado.":prontos+" guias publicados.";
+    if(falhas.length)msg=(prontos?msg+" ":"")+"Não entraram:";
+    h.fim(msg,falhas.length?(prontos?"aviso":"erro"):"ok",falhas);
+    depois(); });
+}
+function apagarGuia(g,depois){
+  var apagou=false;
+  confirmar("“"+g.titulo+"” sai de /guias e do Google com o tempo.",{titulo:"Apagar este guia?",sim:"Apagar o guia"})
+    .then(function(sim){ apagou=sim; return sim?api("/api/admin/guias/"+encodeURIComponent(g.slug),{method:"DELETE"}):null; })
+    .then(function(){ if(apagou){ toast("Guia apagado","ok"); depois(); } })
+    .catch(falhouAdmin);
+}
+function admGuias(alvo,mk){
+  var ov=mk("",htmlDe("t-adm-guias",{})), lista=[];
+  function pinta(){
+    api("/api/admin/guias").then(function(l){
+      lista=Array.isArray(l)?l:[];
+      var box=$("#sisGui",ov);
+      box.innerHTML=htmlDe("t-admin-guias",{guias:lista.map(function(g){
+        var d=String(g.atualizado||"").split("-");
+        return {slug:g.slug,titulo:g.titulo,rascunho:!!g.rascunho,tamanho:g.tamanho,data:d.length===3?d[2]+"/"+d[1]+"/"+d[0]:""}; })});
+      $$("[data-guirm]",box).forEach(function(b){ b.onclick=function(){
+        var g=lista.find(function(x){ return x.slug===b.dataset.guirm; }); if(g)apagarGuia(g,pinta); }; });
+    }).catch(function(){ $("#sisGui",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar os guias."}); });
+  }
+  pinta();
+  $("#sisGuiEnv",ov).onclick=function(){
+    escolherArquivos(false,".md,.markdown,text/markdown").then(function(fs){ return fs.length?enviarGuias(fs,pinta):null; }).catch(falhouAdmin); };
 }
 
 /* ---------- mensagens de suporte ---------- */
 
 function admChamados(alvo,mk){
   var todas=[], ver=null;
-  /* redesenha a secao inteira; o foco volta ao filtro em uso */
   function pinta(focar){
     var abertas=todas.filter(function(x){ return !x.resolvido; });
     if(!ver)ver=abertas.length||!todas.length?"abertas":"todas";
@@ -279,9 +308,9 @@ function admChamados(alvo,mk){
 /* ---------- IA e e-mail ---------- */
 
 var DICAS_EMAIL={
-  smtp:"Funciona em hospedagem que libera a saída SMTP. Railway Trial e Hobby bloqueiam: dá \"Couldn't connect\". Gmail: smtp.gmail.com, porta 587, senha de app.",
-  resend:"resend.com › API Keys › Create API Key. Sem domínio próprio, deixe o remetente vazio (usa onboarding@resend.dev) e crie a conta Resend com o mesmo e-mail que recebe o suporte: sem domínio verificado, o Resend só entrega para o dono da conta. 3.000 e-mails/mês grátis.",
-  brevo:"brevo.com › SMTP e API › Chaves de API. Em Remetentes, adicione e verifique o e-mail que vai enviar e escreva o mesmo no campo remetente. 300 e-mails/dia grátis."};
+  smtp:"Gmail: smtp.gmail.com, porta 587, com senha de app. Se der \"Couldn't connect\", a hospedagem bloqueia SMTP: use Resend ou Brevo.",
+  resend:"resend.com › API Keys › Create API Key. Sem domínio próprio, deixe o remetente vazio e use no Resend o mesmo e-mail que recebe o suporte.",
+  brevo:"brevo.com › SMTP e API › Chaves de API. Verifique o remetente em Remetentes e use o mesmo e-mail aqui."};
 function admIntegracoes(alvo,mk){
   var ov=mk("",htmlDe("t-adm-integracoes",{}));
   function mostraProv(){ var p=$("#smV",ov).value;
@@ -289,15 +318,15 @@ function admIntegracoes(alvo,mk){
     $("#smDica",ov).textContent=DICAS_EMAIL[p]||""; }
   $("#smV",ov).onchange=mostraProv; mostraProv();
   api("/api/admin/config").then(function(c){
-    $("#iaKst",ov).textContent=c.iaConfigurada?"Chave salva. Deixar o campo como está mantém a chave.":"Nenhuma chave salva ainda: o botão de perguntar à IA não funciona.";
+    $("#iaKst",ov).textContent=c.iaConfigurada?"Chave salva.":"Nenhuma chave salva.";
     campoSecreto($("#iaK",ov),!!c.iaConfigurada);
     campoSecreto($("#smS",ov),!!c.smtpSenhaSalva); campoSecreto($("#smK",ov),!!c.emailChaveSalva);
     $("#iaM",ov).value=c.iaModelo||"";
     $("#smD",ov).value=c.suporteEmail||""; $("#smH",ov).value=c.smtpHost||""; $("#smP",ov).value=c.smtpPorta||"";
     $("#smU",ov).value=c.smtpUsuario||""; $("#smR",ov).value=c.smtpRemetente||"";
     $("#smV",ov).value=c.emailProvedor||"smtp"; mostraProv();
-    $("#smSt",ov).textContent=(c.emailConfigurado?"Envio configurado. ":"Envio não configurado: as mensagens ficam só registradas em Mensagens de suporte. ")
-      +((c.emailProvedor==="smtp"?c.smtpSenhaSalva:c.emailChaveSalva)?"Já há uma "+(c.emailProvedor==="smtp"?"senha":"chave")+" salva; deixar o campo como está mantém.":"");
+    $("#smSt",ov).textContent=(c.emailConfigurado?"Envio configurado. ":"Envio não configurado. ")
+      +((c.emailProvedor==="smtp"?c.smtpSenhaSalva:c.emailChaveSalva)?"Já há uma "+(c.emailProvedor==="smtp"?"senha":"chave")+" salva.":"");
   }).catch(falhouAdmin);
   $("#smOk",ov).onclick=function(){
     var corpo={suporteEmail:$("#smD",ov).value,emailProvedor:$("#smV",ov).value,smtpHost:$("#smH",ov).value,
@@ -306,7 +335,7 @@ function admIntegracoes(alvo,mk){
     if(sn!==null)corpo.smtpSenha=sn; if(ch!==null)corpo.emailChave=ch;
     api("/api/admin/config",{method:"PUT",body:corpo}).then(function(){ toast("E-mail salvo","ok"); }).catch(falhouAdmin); };
   $("#smT",ov).onclick=function(){ var b=this; b.disabled=true; $("#smSt",ov).textContent="enviando o teste…";
-    api("/api/admin/suporte/teste",{method:"POST"}).then(function(r){ $("#smSt",ov).textContent="Teste enviado para "+r.para+". Confira a caixa de entrada (e o spam)."; })
+    api("/api/admin/suporte/teste",{method:"POST"}).then(function(r){ $("#smSt",ov).textContent="Teste enviado para "+r.para+". Confira também o spam."; })
       .catch(function(e){ $("#smSt",ov).textContent=(e&&e.message)||"não deu"; })
       .finally(function(){ b.disabled=false; }); };
   $("#iaKs",ov).onclick=function(){

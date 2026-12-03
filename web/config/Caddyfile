@@ -1,0 +1,131 @@
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static 0.0.0.0/0 ::/0
+	}
+}
+
+(api) {
+	reverse_proxy {$API_URL:localhost:8080} {
+		flush_interval -1
+		lb_try_duration 30s
+		lb_try_interval 500ms
+	}
+}
+
+:{$PORT:8080} {
+	@enderecoAntigo {
+		host grimorio-rpg.up.railway.app
+		not path /saude /api/* /midia/*
+		not expression `"{$URL_PUBLICA}".endsWith("//grimorio-rpg.up.railway.app")`
+	}
+	redir @enderecoAntigo {$URL_PUBLICA}{uri} 301
+
+	handle /api/* {
+		import api
+	}
+	handle /midia/* {
+		import api
+	}
+
+	handle /saude {
+		respond "ok" 200
+	}
+
+	handle {
+		root * /srv
+		encode zstd gzip
+
+		@convite {
+			path / /index.html
+			query convite=*
+			not header_regexp Cookie (^|;\s*)GRIMORIO_LEMBRAR=
+		}
+		redir @convite /login{?query} 302
+		@anonimo {
+			path / /index.html
+			not header_regexp Cookie (^|;\s*)GRIMORIO_LEMBRAR=
+		}
+		rewrite @anonimo /pages/home.html
+		@app {
+			path / /index.html
+			header_regexp Cookie (^|;\s*)GRIMORIO_LEMBRAR=
+		}
+		rewrite @app /pages/app.html
+		redir /pages/app.html / 302
+		@raiz path / /index.html
+		header @raiz Vary Cookie
+
+		redir /login.html /login{?query} 302
+		redir /pages/login.html /login{?query} 302
+		rewrite /login /pages/login.html
+		@sessaoNoEndereco path_regexp semsessao ^(.*);GRIMORIO=[^/]*$
+		redir @sessaoNoEndereco {re.semsessao.1}{?query} 301
+		rewrite /privacidade /pages/legal.html
+		rewrite /termos /pages/legal.html
+		rewrite /sobre /pages/about.html
+		redir /apoie /sobre#apoie 301
+		rewrite /inicio /pages/home.html
+
+		redir /guias /guias/ 301
+		rewrite /guias/ /pages/guides.html
+		@guia path_regexp ^/guias/[a-z0-9-]+$
+		rewrite @guia /pages/guide.html
+		rewrite /favicon.ico /images/favicon.ico
+		rewrite /robots.txt /meta/robots.txt
+		rewrite /sitemap.xml /meta/sitemap.xml
+		rewrite /manifest.webmanifest /meta/manifest.webmanifest
+		@iconeAntigo path_regexp icone ^/icons/([0-9].*\.png)$
+		redir @iconeAntigo /images/icon-{re.icone.1} 301
+		@imagemAntiga path_regexp imagem ^/icons/(icon\.svg|preview\.png)$
+		redir @imagemAntiga /images/{re.imagem.1} 301
+		@interno path /components/site-*
+		error @interno 404
+
+		@modelos path /pages/home.html /pages/about.html /pages/login.html /pages/guides.html /pages/guide.html /meta/robots.txt /meta/sitemap.xml
+		templates @modelos {
+			mime text/html text/plain text/xml application/xml
+		}
+		@publicas path /inicio /sobre /guias /guias/*
+		header @publicas Vary Cookie
+
+		header Cache-Control "no-cache"
+
+		@js path *.js *.mjs
+		header @js Content-Type "text/javascript; charset=utf-8"
+		@css path *.css
+		header @css Content-Type "text/css; charset=utf-8"
+		@manifesto path *.webmanifest
+		header @manifesto Content-Type "application/manifest+json; charset=utf-8"
+
+		header {
+			Content-Security-Policy "script-src 'self' 'unsafe-eval'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+			Referrer-Policy same-origin
+			Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+			X-Content-Type-Options nosniff
+			X-Frame-Options DENY
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			-Server
+		}
+
+		file_server
+	}
+
+	handle_errors 404 {
+		@navegador header Accept *text/html*
+		handle @navegador {
+			root * /srv
+			header Content-Type "text/html; charset=utf-8"
+			header Cache-Control "no-cache"
+			rewrite * /pages/404.html
+			file_server {
+				status 404
+			}
+		}
+		handle {
+			header Content-Type "application/json"
+			respond `{"erro":"não encontrado"}` 404
+		}
+	}
+}

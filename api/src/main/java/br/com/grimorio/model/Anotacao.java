@@ -3,12 +3,10 @@ package br.com.grimorio.model;
 import jakarta.persistence.*;
 import java.time.Instant;
 
-/** Caderno privado de um usuario dentro de uma campanha. So o dono le. */
 @Entity
 @Table(name = "anotacao",
        uniqueConstraints = @UniqueConstraint(name = "uk_anotacao", columnNames = {"campanha_id", "usuario_id"}))
 public class Anotacao {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

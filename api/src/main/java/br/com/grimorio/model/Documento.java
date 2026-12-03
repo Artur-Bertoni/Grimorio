@@ -3,15 +3,10 @@ package br.com.grimorio.model;
 import jakarta.persistence.*;
 import java.time.Instant;
 
-/**
- * Documento JSON grande de uma campanha: "guia" (so do mestre) e "mesa"
- * (visivel a todos). Substitui a tabela doc, que era de campanha unica.
- */
 @Entity
 @Table(name = "documento",
        uniqueConstraints = @UniqueConstraint(name = "uk_documento", columnNames = {"campanha_id", "chave"}))
 public class Documento {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

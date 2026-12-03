@@ -13,15 +13,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-/**
- * Descobre o banco sozinho:
- *  1. DATABASE_URL no formato do Railway (postgresql://usuario:senha@host:porta/base)
- *  2. JDBC_URL + JDBC_USER + JDBC_SENHA, se preferir montar na mao
- *  3. nada disso -> H2 em arquivo, para rodar na sua maquina sem instalar banco
- */
 @Configuration
 public class BancoConfig {
-
     private static final Logger log = LoggerFactory.getLogger(BancoConfig.class);
 
     @Bean
@@ -74,10 +67,6 @@ public class BancoConfig {
         return v == null ? padrao : v;
     }
 
-    /**
-     * Parse na mao em vez de java.net.URI: senha gerada pode ter caractere que
-     * quebra o URI, e o lastIndexOf('@') resolve senha com arroba.
-     */
     static final class Pg {
         final String jdbc, usuario, senha;
 

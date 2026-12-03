@@ -6,7 +6,6 @@ import java.time.Instant;
 @Entity
 @Table(name = "campanha")
 public class Campanha {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -23,14 +22,9 @@ public class Campanha {
     @Column(length = 40)
     private String tema = "sangue";
 
-    /* Capa na lista de campanhas. Mora aqui e nao no guia porque a lista nao abre o guia
-       de cada campanha. Caminho relativo a pasta de midia da campanha (img/foo.webp).
-       Nullable de proposito: coluna nova em tabela com linhas (ver CLAUDE.md, armadilha 1). */
     @Column(length = 300)
     private String capa = "";
 
-    /* Rolagem de jogador: aberta para a mesa toda ou so para quem rolou e o mestre.
-       DEFAULT explicito: coluna NOT NULL nova em tabela com linhas (CLAUDE.md, armadilha 1). */
     @Column(name = "rolagens_abertas", nullable = false, columnDefinition = "boolean not null default true")
     private boolean rolagensAbertas = true;
 
@@ -43,9 +37,6 @@ public class Campanha {
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm = Instant.now();
 
-    /* A sessao que o cartao da lista de campanhas mostra, ja resumida (UltimaSessao): uma para
-       quem mestra (do guia) e outra para quem joga (da mesa), porque a lista nao abre documentos
-       de megas. Nulo e "ainda nao calculado" (campanha de antes da coluna); vazio, "nada a mostrar". */
     @Column(name = "sessao_guia", length = 400)
     private String sessaoGuia;
 

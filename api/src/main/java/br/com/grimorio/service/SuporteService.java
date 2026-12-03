@@ -27,18 +27,12 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-/** Contato com o suporte: grava a mensagem e tenta mandar por e-mail. O SMTP e o destino
- *  ficam na tabela config (Administracao), como a chave da IA; o destino padrao vem de
- *  grimorio.suporte-email. A senha do SMTP nunca volta para o navegador. */
 @Service
 public class SuporteService {
-
     private static final Logger log = LoggerFactory.getLogger(SuporteService.class);
     public static final String SMTP_HOST = "smtp.host", SMTP_PORTA = "smtp.porta", SMTP_USUARIO = "smtp.usuario",
             SMTP_SENHA = "smtp.senha", SMTP_REMETENTE = "smtp.remetente", DESTINO = "suporte.email",
             EMAIL_PROVEDOR = "email.provedor", EMAIL_CHAVE = "email.apiKey";
-    /* Por que o e-mail tem tres caminhos: hospedagem barata (Railway Trial/Hobby) bloqueia a saida
-       SMTP (portas 25/465/587), e ai nenhuma senha resolve. Brevo e Resend falam HTTPS. */
     public static final Set<String> PROVEDORES = Set.of("smtp", "brevo", "resend");
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final ObjectMapper om = JsonMapper.builder().build();
@@ -72,7 +66,6 @@ public class SuporteService {
         String ct = limpa(contato, 200);
         if (!ct.isEmpty() && !ct.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))
             throw new IllegalArgumentException("o e-mail para resposta parece errado");
-        /* freio contra clique repetido e abuso: o e-mail do suporte e de uma pessoa */
         if (chamados.countByUsuarioIdAndCriadoEmAfter(u.getId(), Instant.now().minus(Duration.ofHours(1))) >= POR_HORA)
             throw new IllegalArgumentException("muitas mensagens em pouco tempo; tente de novo daqui a pouco");
 
@@ -132,13 +125,11 @@ public class SuporteService {
         c.setResolvido(resolvido);
     }
 
-    /** E-mail de sistema para uma pessoa (o link de redefinir senha), pelo mesmo provedor do suporte. */
     public void enviarPara(String para, String assunto, String corpo) throws Exception {
         if (!envioConfigurado()) throw new IllegalStateException("o envio de e-mail não está configurado");
         enviar(para, null, assunto, corpo);
     }
 
-    /** Botao "enviar e-mail de teste" da Administracao: devolve o erro do SMTP por extenso. */
     public void testar() throws Exception {
         if (!envioConfigurado()) throw new IllegalStateException(provedor().equals("smtp")
                 ? "preencha o servidor SMTP primeiro" : "cole a chave do provedor primeiro");
@@ -155,17 +146,14 @@ public class SuporteService {
                 + "\n" + c.getMensagem() + "\n";
     }
 
-    /** Mensagem para a tela: o erro cru do SMTP ("Couldn't connect to host") nao diz que a causa
-     *  costuma ser o bloqueio da hospedagem, e e o que mais confunde. */
     public String explicar(Throwable e) { return explica(e); }
 
     private String explica(Throwable e) {
         String m = e.getMessage() == null ? e.toString() : e.getMessage();
         String baixo = m.toLowerCase();
-        /* erro de rede (nao de senha): o que a hospedagem que bloqueia SMTP produz, em varias formas */
         boolean rede = java.util.stream.Stream.of("connect", "timed out", "timeout", "reading response", "refused", "unreachable", "reset", "broken pipe").anyMatch(baixo::contains);
         if (provedor().equals("smtp") && rede && !baixo.contains("auth") && !baixo.contains("password") && !baixo.contains("credential"))
-            return m + " — o servidor provavelmente bloqueia a saída SMTP (Railway Trial e Hobby bloqueiam). Troque o provedor para Brevo ou Resend, que usam HTTPS.";
+            return m + ". A hospedagem pode estar bloqueando SMTP: tente Brevo ou Resend.";
         return m;
     }
 
@@ -182,8 +170,6 @@ public class SuporteService {
         return b == null || b.isBlank() ? padrao : b.replaceAll("/+$", "");
     }
 
-    /* Resend: sem dominio proprio so manda de onboarding@resend.dev e so para o e-mail da conta
-       Resend; com dominio verificado, de qualquer endereco dele. */
     private void enviarResend(String para, String responderPara, String assunto, String corpo) throws Exception {
         String de = config.get(SMTP_REMETENTE, "").trim();
         ObjectNode j = om.createObjectNode();
@@ -195,7 +181,6 @@ public class SuporteService {
         postJson(base("https://api.resend.com") + "/emails", "Authorization", "Bearer " + config.get(EMAIL_CHAVE, "").trim(), j);
     }
 
-    /* Brevo: o remetente precisa estar verificado na conta Brevo (Remetentes e IPs). */
     private void enviarBrevo(String para, String responderPara, String assunto, String corpo) throws Exception {
         String de = config.get(SMTP_REMETENTE, "").trim();
         if (de.isEmpty()) throw new IllegalStateException("o Brevo exige um remetente verificado: preencha o campo Remetente");
@@ -232,7 +217,6 @@ public class SuporteService {
         p.put("mail.smtp.host", host);
         p.put("mail.smtp.port", String.valueOf(porta));
         p.put("mail.smtp.auth", String.valueOf(!usuario.isEmpty()));
-        /* 465 e SSL direto; o resto (587, 25) sobe para TLS com STARTTLS */
         if (porta == 465) p.put("mail.smtp.ssl.enable", "true");
         else p.put("mail.smtp.starttls.enable", "true");
         p.put("mail.smtp.connectiontimeout", "10000");

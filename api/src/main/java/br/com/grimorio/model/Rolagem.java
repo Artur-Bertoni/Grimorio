@@ -3,12 +3,9 @@ package br.com.grimorio.model;
 import jakarta.persistence.*;
 import java.time.Instant;
 
-/** Uma rolagem de dado feita pela tela, ou um pedido de teste do mestre (pedido = true).
- *  O sorteio e do servidor: o navegador so manda a formula. */
 @Entity
 @Table(name = "rolagem", indexes = @Index(name = "ix_rolagem_campanha", columnList = "campanha_id, id"))
 public class Rolagem {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -22,41 +19,33 @@ public class Rolagem {
     @Column(name = "autor_nome", nullable = false, length = 80)
     private String autorNome;
 
-    /* formula ja normalizada pelo servidor: 2d6+3, 2d20kh1 */
     @Column(nullable = false, length = 60, columnDefinition = "varchar(60) not null default ''")
     private String formula = "";
 
-    /* os dados que sairam, para a mesa conferir: [6, 4, (1)] + 3 */
     @Column(nullable = false, length = 400, columnDefinition = "varchar(400) not null default ''")
     private String detalhe = "";
 
-    /* para que foi: "Percepcao". Vazio em rolagem solta. */
     @Column(nullable = false, length = 80, columnDefinition = "varchar(80) not null default ''")
     private String rotulo = "";
 
-    /* lados quando a formula e um tipo so de dado; 0 em formula misturada */
     @Column(nullable = false)
     private int lados;
 
     @Column(nullable = false)
     private int valor;
 
-    /* 1: todo dado que contou saiu no maximo. -1: todos sairam 1. 0: nem um nem outro. */
     @Column(nullable = false, columnDefinition = "integer not null default 0")
     private int extremo;
 
-    /* publica: a mesa inteira ve. Fechada: so quem rolou e os mestres. */
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean publica = false;
 
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean mestre = false;
 
-    /* pedido de teste: o mestre pede, ninguem rolou ainda */
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean pedido = false;
 
-    /* rolagem que responde a um pedido */
     @Column(name = "pedido_id")
     private Long pedidoId;
 

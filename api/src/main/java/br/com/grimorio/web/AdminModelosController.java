@@ -9,11 +9,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.Map;
 
-/** Cadastro dos modelos de campanha. Fica sob /api/admin, que o AdminAutorizacao fecha. */
 @RestController
 @RequestMapping("/api/admin/modelos")
 public class AdminModelosController {
-
     private final ModeloService modelos;
     private final CampanhaService camp;
     private final Atual atual;
@@ -29,8 +27,6 @@ public class AdminModelosController {
         return modelos.salvarDoEnvio(arquivo);
     }
 
-    /* Mesmo sendo admin, so vira modelo campanha que a pessoa mestra: administrar o servidor
-       nao da direito de copiar o conteudo da mesa dos outros. */
     @PostMapping("/campanha/{cid}")
     public Map<String, Object> daCampanha(@PathVariable Long cid) throws IOException {
         camp.exigeMestre(cid, atual.id());

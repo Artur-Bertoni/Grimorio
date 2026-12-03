@@ -1,0 +1,27 @@
+<template id="t-carregando">
+  <div class="esqueleto" role="status" aria-live="polite"><span class="sr-only">Carregando…</span>
+    <i class="esq-linha curta" aria-hidden="true"></i><i class="esq-titulo" aria-hidden="true"></i>
+    <div class="esq-grade" aria-hidden="true"><i class="esq-cartao"></i><i class="esq-cartao"></i><i class="esq-cartao"></i></div></div>
+</template>
+
+<template id="t-vazio">
+  <p class="empty">{{ texto }}</p>
+</template>
+
+<template id="t-carregando-sm">
+  <p v-if="texto" class="muted sm" role="status">{{ texto }}</p>
+  <div v-else class="esqueleto pequeno" role="status"><span class="sr-only">Carregando…</span><i class="esq-linha" aria-hidden="true"></i><i class="esq-linha" aria-hidden="true"></i><i class="esq-linha curta" aria-hidden="true"></i></div>
+</template>
+
+<template id="t-abrindo">
+  <div class="abrindo" role="status"><span data-solta v-html="logo"></span><b>{{ nome }}</b><span>Carregando…</span></div>
+</template>
+
+<template id="t-aba-falhou">
+  <div class="panel estado-erro" role="alert">
+    <h1 class="page" tabindex="-1">Esta tela não abriu</h1>
+    <p class="lead">Algo deu errado aqui. Nada foi perdido.</p>
+    <p class="sm muted">Detalhe: {{ mensagem }}</p>
+    <div class="linha"><button type="button" class="btn" id="abaRecarrega">Recarregar a página</button></div>
+  </div>
+</template>

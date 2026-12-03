@@ -6,10 +6,8 @@ import java.time.Instant;
 @Entity
 @Table(name = "midia", indexes = {
         @Index(name = "ix_midia_hash", columnList = "hash"),
-        /* a Biblioteca lista por campanha e tipo; o catalogo e de todas as campanhas do servidor */
         @Index(name = "ix_midia_campanha", columnList = "campanha_id, tipo")})
 public class Midia {
-
     public enum Tipo { PDF, AUDIO, IMG }
 
     @Id
@@ -23,7 +21,6 @@ public class Midia {
     @Column(nullable = false, length = 10)
     private Tipo tipo;
 
-    /** Abreviacao do livro (LB, SH, AS01...) ou chave normalizada da faixa. */
     @Column(nullable = false, length = 120)
     private String chave;
 
@@ -33,7 +30,6 @@ public class Midia {
     @Column(length = 60)
     private String categoria;
 
-    /** Caminho relativo dentro da pasta de midia. */
     @Column(nullable = false, length = 300)
     private String arquivo;
 
@@ -43,19 +39,15 @@ public class Midia {
     @Column(nullable = false)
     private int paginas;
 
-    /** Livro visivel na busca dos jogadores. Falso = so o mestre ve. */
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean publico = false;
 
     @Column(name = "enviado_em", nullable = false)
     private Instant enviadoEm = Instant.now();
 
-    /* SHA-256 do conteudo: e por ele, nunca pelo nome, que dois envios sao o mesmo arquivo.
-       Nullable de proposito (coluna nova em tabela com linhas): o boot preenche o que faltar. */
     @Column(length = 64)
     private String hash;
 
-    /* so na resposta do envio: o arquivo ja estava no volume e nao ocupou espaco novo */
     @Transient
     private boolean reaproveitado;
 

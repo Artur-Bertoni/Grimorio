@@ -12,7 +12,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/c/{cid}/ia")
 public class IaController {
-
     private final IaService ia;
     private final CampanhaService camp;
     private final Atual atual;
@@ -28,7 +27,7 @@ public class IaController {
         Papel papel = camp.exigeMembro(cid, atual.id());
         if (!ia.configurada())
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                    .body(Map.of("erro", "a chave da API nao foi configurada"));
+                    .body(Map.of("erro", "a IA não está disponível agora"));
         try {
             p.mestre = (papel == Papel.MESTRE);
             return ResponseEntity.ok(Map.of("texto", ia.responder(p)));

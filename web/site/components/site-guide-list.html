@@ -1,0 +1,6 @@
+{{- $lista := index .Args 0}}{{$max := index .Args 1}}{{$atual := index .Args 2}}{{$n := 0}}
+<ul class="guias">
+{{- range $l := splitList "\n" $lista}}{{$c := splitList "\t" $l}}{{if and (eq (len $c) 5) (ne (index $c 0) $atual)}}{{if or (eq $max 0) (lt $n $max)}}{{$n = add $n 1}}
+  <li><a href="/guias/{{index $c 0}}"><h3>{{html (index $c 3)}}</h3><p>{{if eq (index $c 2) "1"}}Rascunho · {{end}}{{html (index $c 4)}}</p></a></li>
+{{- end}}{{end}}{{end}}
+</ul>

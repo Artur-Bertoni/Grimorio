@@ -19,12 +19,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import br.com.grimorio.service.CampanhaService;
+import br.com.grimorio.service.map.MapaService;
+import br.com.grimorio.service.media.ArmazenamentoCheioException;
 
 import java.util.Map;
 
 @RestControllerAdvice
 public class TratadorDeErros {
-
     private static final Logger log = LoggerFactory.getLogger(TratadorDeErros.class);
     private static final String CODIGO = "codigo";
 
@@ -36,11 +37,11 @@ public class TratadorDeErros {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<Object> grande(MaxUploadSizeExceededException e) {
         return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
-                .body(Map.of("erro", "arquivo maior que o limite configurado"));
+                .body(Map.of("erro", "arquivo grande demais"));
     }
 
-    @ExceptionHandler(br.com.grimorio.service.ArmazenamentoCheioException.class)
-    public ResponseEntity<Object> cheio(br.com.grimorio.service.ArmazenamentoCheioException e) {
+    @ExceptionHandler(ArmazenamentoCheioException.class)
+    public ResponseEntity<Object> cheio(ArmazenamentoCheioException e) {
         log.warn("Envio recusado: armazenamento de midia cheio");
         return ResponseEntity.status(HttpStatus.INSUFFICIENT_STORAGE)
                 .body(Map.of("erro", "o armazenamento está cheio", CODIGO, "armazenamento-cheio"));
@@ -51,33 +52,27 @@ public class TratadorDeErros {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("erro", msg(e), CODIGO, "proibido"));
     }
 
-    /* bloqueio de movimento do mapa: a tela mostra a frase e devolve o token ao lugar */
-    @ExceptionHandler(br.com.grimorio.service.MapaService.ParedeNoCaminho.class)
-    public ResponseEntity<Object> paredeNoCaminho(br.com.grimorio.service.MapaService.ParedeNoCaminho e) {
+    @ExceptionHandler(MapaService.ParedeNoCaminho.class)
+    public ResponseEntity<Object> paredeNoCaminho(MapaService.ParedeNoCaminho e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", msg(e), CODIGO, "parede"));
     }
 
-    @ExceptionHandler(br.com.grimorio.service.MapaService.LimiteDeMovimento.class)
-    public ResponseEntity<Object> limiteDeMovimento(br.com.grimorio.service.MapaService.LimiteDeMovimento e) {
+    @ExceptionHandler(MapaService.LimiteDeMovimento.class)
+    public ResponseEntity<Object> limiteDeMovimento(MapaService.LimiteDeMovimento e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", msg(e), CODIGO, "limite-de-movimento"));
     }
 
-    /* o cliente fechou a aba no meio de um fluxo (SSE do mapa): nao ha a quem responder, e tentar
-       escrever JSON num text/event-stream so enchia o log de erro */
     @ExceptionHandler({org.springframework.web.context.request.async.AsyncRequestNotUsableException.class,
             org.springframework.web.context.request.async.AsyncRequestTimeoutException.class})
     public void clienteSaiu() {
         log.debug("Fluxo encerrado (cliente saiu ou o tempo acabou)");
     }
 
-    /* mapa ou elemento que a pessoa nao pode ver responde como se nao existisse (como a ficha alheia) */
-    @ExceptionHandler(br.com.grimorio.service.MapaService.NaoAchado.class)
-    public ResponseEntity<Object> mapaNaoAchado(br.com.grimorio.service.MapaService.NaoAchado e) {
+    @ExceptionHandler(MapaService.NaoAchado.class)
+    public ResponseEntity<Object> mapaNaoAchado(MapaService.NaoAchado e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("erro", msg(e)));
     }
 
-    /* Endereco que nao existe. Aqui so chegam /api e /midia (o resto e do servico web, que tem a
-       pagina 404 com o tema): a resposta e sempre JSON. */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<Object> naoAchei(NoResourceFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("erro", "não encontrado"));
@@ -88,10 +83,6 @@ public class TratadorDeErros {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", msg(e)));
     }
 
-    /* Os erros do proprio Spring MVC (JSON quebrado, metodo errado, id que nao e numero, parametro
-       faltando, tipo de conteudo errado) ja sabem o seu status. Sem este tratador o de Exception
-       abaixo pegava todos: um corpo malformado virava 500 com stack trace no log, como se fosse
-       defeito do servidor, e o cliente nao sabia que o erro era dele. */
     @ExceptionHandler(ErrorResponseException.class)
     public ResponseEntity<Object> doSpring(ErrorResponseException e) {
         return respostaDoSpring(e.getStatusCode());
@@ -111,23 +102,21 @@ public class TratadorDeErros {
         return ResponseEntity.status(status).body(Map.of("erro", fraseDoStatus(status.value())));
     }
 
-    /** A frase que a tela mostra para um status sem mensagem propria (tambem a do /error, em ErroController). */
     static String fraseDoStatus(int status) {
         return switch (status) {
-            case 405 -> "método não aceito neste endereço";
+            case 405 -> "não foi possível atender a este pedido";
             case 415 -> "tipo de conteúdo não aceito";
-            case 406 -> "formato de resposta não disponível";
+            case 406 -> "não foi possível responder a este pedido";
             case 404 -> "não encontrado";
-            default -> status >= 400 && status < 500 ? "pedido inválido" : "o servidor falhou ao atender este pedido";
+            default -> status >= 400 && status < 500 ? "pedido inválido" : "algo deu errado; tente de novo";
         };
     }
 
-    /* Erro inesperado: o detalhe tecnico fica no log; a tela recebe uma frase que serve a quem usa */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> geral(Exception e) {
         log.error("Erro nao tratado", e);
         return ResponseEntity.internalServerError()
-                .body(Map.of("erro", "o servidor falhou ao atender este pedido; tente de novo em instantes"));
+                .body(Map.of("erro", "algo deu errado; tente de novo em instantes"));
     }
 
     private String msg(Exception e) {

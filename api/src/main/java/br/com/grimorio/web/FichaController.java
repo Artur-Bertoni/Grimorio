@@ -7,9 +7,9 @@ import br.com.grimorio.repo.FichaRepo;
 import br.com.grimorio.repo.UsuarioRepo;
 import br.com.grimorio.service.CampanhaService;
 import br.com.grimorio.service.IaService;
-import br.com.grimorio.service.MapaFichas;
-import br.com.grimorio.service.MapaService;
-import br.com.grimorio.service.MidiaService;
+import br.com.grimorio.service.map.MapaFichas;
+import br.com.grimorio.service.map.MapaService;
+import br.com.grimorio.service.media.MidiaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,11 +20,9 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.*;
 
-/** Fichas de personagem. Jogador ve e mexe so nas suas; mestre, em todas da campanha. */
 @RestController
 @RequestMapping("/api/c/{cid}/fichas")
 public class FichaController {
-
     private static final int MAX_POR_PESSOA = 30, MAX_JSON = 400_000;
 
     private final FichaRepo fichas;
@@ -36,7 +34,7 @@ public class FichaController {
     private final MapaFichas tokens;
     private final MidiaService midia;
 
-    public FichaController(FichaRepo fichas, UsuarioRepo usuarios, CampanhaService camp, IaService ia, Atual atual, // NOSONAR: ficha, mapa e midia, de proposito
+    public FichaController(FichaRepo fichas, UsuarioRepo usuarios, CampanhaService camp, IaService ia, Atual atual, // NOSONAR
                            MapaService mapas, MapaFichas tokens, MidiaService midia) {
         this.mapas = mapas;
         this.tokens = tokens;
@@ -59,7 +57,6 @@ public class FichaController {
                                : fichas.findByCampanhaIdAndUsuarioIdOrderByNomeAsc(cid, uid);
         Map<Long, String> nomes = new HashMap<>();
         Map<Long, Boolean> deJogador = new HashMap<>();
-        /* ficha sem icone mostra na lista a imagem de um token dela */
         Map<Long, String> deToken = tokens.imagens(cid, uid);
         List<Map<String, Object>> out = new ArrayList<>();
         for (Ficha f : l) {
@@ -67,7 +64,6 @@ public class FichaController {
                     k -> usuarios.findById(k).map(Usuario::getNome).orElse("?"));
             Map<String, Object> m = mapa(f, uid, dono);
             m.put("tokenImg", deToken.getOrDefault(f.getId(), ""));
-            /* ficha de jogador e a de quem joga na campanha; a do mestre e de NPC. A lista separa as duas */
             m.put("jogador", deJogador.computeIfAbsent(f.getUsuarioId(), k -> camp.papelDe(cid, k).map(p -> p != Papel.MESTRE).orElse(false)));
             if (mestre) m.put("donoId", f.getUsuarioId());
             out.add(m);
@@ -75,10 +71,6 @@ public class FichaController {
         return out;
     }
 
-    /**
-     * O icone da ficha enviado por quem pode mexer nela (o jogador nao envia imagem pela Biblioteca). O arquivo
-     * ganha um nome proprio: com o nome que veio, a imagem de alguem que ja tivesse esse nome seria trocada.
-     */
     @PostMapping("/{id}/imagem")
     public ResponseEntity<?> imagem(@PathVariable Long cid, @PathVariable Long id, @RequestParam MultipartFile arquivo) throws IOException {
         Ficha f = minhaOuDoMestre(cid, id);
@@ -91,11 +83,6 @@ public class FichaController {
 
     public static class CorpoDono { public Long usuario; }
 
-    /**
-     * O mestre entrega a ficha a uma pessoa da mesa: ela passa a ver e editar a ficha como se fosse dela, e os tokens
-     * ligados a ficha passam a ser controlados por ela. Sem ninguem ({@code usuario} vazio ou 0), a ficha volta para
-     * o mestre que pediu e vira ficha de NPC.
-     */
     @PutMapping("/{id}/dono")
     public ResponseEntity<?> dono(@PathVariable Long cid, @PathVariable Long id, @RequestBody CorpoDono c) {
         Long uid = atual.id();
@@ -119,7 +106,7 @@ public class FichaController {
         return ResponseEntity.ok(m);
     }
 
-    // ---------- tokens da ficha no mapa (MapaFichas) ----------
+    // ---------- tokens da ficha no mapa ----------
 
     public static class CorpoToken {
         public Long mapa;
@@ -131,14 +118,12 @@ public class FichaController {
         return tokens.tokens(cid, atual.id(), id);
     }
 
-    /** Pôr a ficha num mapa ({@code mapa}) ou ligar a ela um token que ja esta la ({@code mapa} e {@code elemento}). */
     @PostMapping("/{id}/tokens")
     public Map<String, Object> porToken(@PathVariable long cid, @PathVariable long id, @RequestBody CorpoToken c) {
         if (c == null || c.mapa == null) throw new IllegalArgumentException("qual mapa?");
         return c.elemento == null ? tokens.por(cid, atual.id(), id, c.mapa) : tokens.vincular(cid, atual.id(), id, c.mapa, c.elemento);
     }
 
-    /** Desliga o token da ficha; ele continua no mapa. */
     @DeleteMapping("/{id}/tokens/{eid}")
     public ResponseEntity<Void> soltarToken(@PathVariable long cid, @PathVariable long id, @PathVariable long eid) {
         tokens.soltar(cid, atual.id(), id, eid);
@@ -165,11 +150,8 @@ public class FichaController {
         if (f == null) return ResponseEntity.notFound().build();
         aplica(f, c);
         fichas.save(f);
-        /* a vida do token vinculado a esta ficha acompanha a barra dela */
         mapas.vidaDaFicha(cid, f.getId(), f.getConteudo());
-        /* e o alcance da visao dela, na nevoa do mapa */
         mapas.visaoDaFicha(cid, f.getId(), f.getConteudo());
-        /* e as variacoes de token dela */
         mapas.imagemDaFicha(cid, f.getId(), f.getConteudo());
         return ResponseEntity.ok(Map.of("ok", true));
     }
@@ -182,13 +164,11 @@ public class FichaController {
         return ResponseEntity.noContent().build();
     }
 
-    /** Texto tirado de um PDF de ficha vira campos. So quando o servidor tem a IA configurada;
-     *  sem ela, o navegador monta a ficha sozinho com o que conseguir ler. */
     @PostMapping("/importar")
     public ResponseEntity<?> importar(@PathVariable Long cid, @RequestBody CorpoTexto c) {
         camp.exigeMembro(cid, atual.id());
         if (!ia.configurada())
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("erro", "a IA nao esta configurada"));
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("erro", "a IA não está disponível agora"));
         try {
             return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(ia.estruturarFicha(c.texto, c.imagens));
         } catch (IllegalArgumentException e) {
@@ -198,7 +178,6 @@ public class FichaController {
         }
     }
 
-    /* ficha de outra pessoa nao existe para o jogador: 404, nao 403, para nem confirmar o id */
     private Ficha minhaOuDoMestre(Long cid, Long id) {
         Long uid = atual.id();
         boolean mestre = camp.exigeMembro(cid, uid) == Papel.MESTRE;
@@ -211,7 +190,6 @@ public class FichaController {
     private static final long MAX_IMAGEM = 10L * 1024 * 1024;
     private static final Set<String> EXT_IMAGEM = Set.of("png", "jpg", "jpeg", "webp", "gif");
 
-    /** a extensao, se o arquivo for uma imagem que pode ir para a mesa (SVG nao: e documento, carrega script) */
     private static String extensaoDeImagem(MultipartFile a) {
         if (a == null || a.isEmpty() || a.getSize() > MAX_IMAGEM) return null;
         String n = a.getOriginalFilename() == null ? "" : a.getOriginalFilename();

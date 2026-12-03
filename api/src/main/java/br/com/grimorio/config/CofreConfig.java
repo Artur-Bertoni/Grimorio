@@ -1,8 +1,8 @@
 package br.com.grimorio.config;
 
-import br.com.grimorio.service.Cofre;
-import br.com.grimorio.service.CofrePasta;
-import br.com.grimorio.service.CofreS3;
+import br.com.grimorio.service.media.Cofre;
+import br.com.grimorio.service.media.CofrePasta;
+import br.com.grimorio.service.media.CofreS3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
@@ -12,14 +12,8 @@ import org.springframework.core.env.Environment;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-/**
- * Escolhe onde moram os arquivos originais: o bucket, quando as quatro variaveis S3_* existem (no Railway
- * o .railway/railway.ts as liga ao bucket "midia"), ou a pasta {@code objetos/} ao lado da de midia (na
- * maquina e no CI).
- */
 @Configuration
 public class CofreConfig {
-
     private static final Logger log = LoggerFactory.getLogger(CofreConfig.class);
 
     @Bean

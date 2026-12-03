@@ -1,0 +1,127 @@
+package br.com.grimorio.security;
+
+import br.com.grimorio.repo.UsuarioRepo;
+import br.com.grimorio.service.ConfigService;
+import br.com.grimorio.service.UsuarioService;
+import jakarta.servlet.DispatcherType;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+
+import java.security.SecureRandom;
+import java.util.Base64;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+
+@Configuration
+public class SecurityConfig {
+    private static final String JSON_UTF8 = "application/json;charset=UTF-8";
+    private static final String COOKIE_LEMBRAR = "GRIMORIO_LEMBRAR";
+    private static final String CHAVE_LEMBRAR = "seguranca.lembrar";
+    private static final int LEMBRAR_SEG = 30 * 24 * 60 * 60;
+    private static final SecureRandom SORTE = new SecureRandom();
+
+    private final MidiaAutorizacao midiaAutorizacao;
+    private final AdminAutorizacao adminAutorizacao;
+
+    public SecurityConfig(MidiaAutorizacao midiaAutorizacao, AdminAutorizacao adminAutorizacao) {
+        this.midiaAutorizacao = midiaAutorizacao;
+        this.adminAutorizacao = adminAutorizacao;
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http, UsuarioService usuarios, UsuarioRepo repoUsuarios,
+                                    ConfigService config, Freio freio) {
+        CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
+        csrfHandler.setCsrfRequestAttributeName(null);
+        FreioDeLogin freioLogin = new FreioDeLogin(freio);
+
+        http
+            .addFilterBefore(freioLogin, UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(new ContaDoPedido(repoUsuarios), AuthorizationFilter.class)
+            .rememberMe(r -> r
+                .key(chaveDeLembrar(config))
+                .userDetailsService(usuarios)
+                .alwaysRemember(true)
+                .tokenValiditySeconds(LEMBRAR_SEG)
+                .rememberMeCookieName(COOKIE_LEMBRAR))
+            .headers(h -> h
+                .referrerPolicy(rp -> rp.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.SAME_ORIGIN))
+                .permissionsPolicyHeader(pp -> pp.policy("camera=(), microphone=(), geolocation=(), payment=(), usb=()"))
+                .contentSecurityPolicy(csp -> csp.policyDirectives(
+                    "script-src 'self' 'unsafe-eval'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")))
+            .csrf(c -> c
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()) // NOSONAR
+                .csrfTokenRequestHandler(csrfHandler))
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+            .httpBasic(AbstractHttpConfigurer::disable)
+            .authorizeHttpRequests(a -> a
+                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers("/api/ping", "/api/registrar", "/api/publico/**").permitAll()
+                .requestMatchers("/api/admin/**").access(adminAutorizacao)
+                .requestMatchers("/midia/**").access(midiaAutorizacao)
+                .anyRequest().authenticated())
+            .formLogin(f -> f
+                .loginPage("/login")
+                .loginProcessingUrl("/api/login")
+                .usernameParameter("login")
+                .passwordParameter("senha")
+                .successHandler((req, res, auth) -> {
+                    freioLogin.acertou(req);
+                    res.setStatus(200);
+                    res.setContentType(JSON_UTF8);
+                    res.getWriter().write("{\"ok\":true}");
+                })
+                .failureHandler((req, res, ex) -> {
+                    freioLogin.errou(req);
+                    res.setStatus(401);
+                    res.setContentType(JSON_UTF8);
+                    res.getWriter().write("{\"erro\":\"login ou senha inválidos\"}");
+                }))
+            .logout(l -> l
+                .logoutUrl("/api/logout")
+                .logoutSuccessHandler((req, res, auth) -> res.setStatus(204))
+                .deleteCookies("GRIMORIO", COOKIE_LEMBRAR))
+            .exceptionHandling(e -> e
+                .accessDeniedHandler((req, res, ex) -> {
+                    res.setStatus(403);
+                    res.setContentType(JSON_UTF8);
+                    res.getWriter().write(ex instanceof CsrfException
+                        ? "{\"erro\":\"a sessão de segurança expirou, tente de novo\",\"codigo\":\"csrf\"}"
+                        : "{\"erro\":\"sem permissão para isso\",\"codigo\":\"proibido\"}");
+                })
+                .authenticationEntryPoint((req, res, ex) -> {
+                    res.setStatus(401);
+                    res.setContentType(JSON_UTF8);
+                    res.getWriter().write("{\"erro\":\"não autenticado\"}");
+                }));
+
+        return http.build();
+    }
+
+    private static String chaveDeLembrar(ConfigService config) {
+        String k = config.get(CHAVE_LEMBRAR, "");
+        if (k.isBlank()) {
+            byte[] b = new byte[32];
+            SORTE.nextBytes(b);
+            k = Base64.getUrlEncoder().withoutPadding().encodeToString(b);
+            config.set(CHAVE_LEMBRAR, k);
+        }
+        return k;
+    }
+}

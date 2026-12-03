@@ -10,15 +10,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
-/**
- * Contagem de uso, anonima e agregada: quantas vezes um evento ("tela:elenco", "rolagem")
- * aconteceu num dia, no servidor todo. Nao guarda quem, nem campanha, nem endereco: so o
- * numero. E o que o administrador ve em Administracao › Uso, e nada sai do servidor.
- */
 @Entity
 @Table(name = "metrica", uniqueConstraints = @UniqueConstraint(columnNames = { "dia", "evento" }))
 public class Metrica {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

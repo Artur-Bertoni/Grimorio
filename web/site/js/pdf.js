@@ -1,10 +1,6 @@
-/* Visor de PDF. */
 "use strict";
 
 /* ---------- VISOR DE PDF ---------- */
-/* O pdf.js (474 KB) so existe como modulo ES e so desce na primeira vez que alguem abre um PDF:
-   carregar na abertura cobrava de todo jogador que nunca abre livro. import() funciona em script
-   classico; o caminho vai absoluto porque o relativo resolveria contra js/. */
 var PDFJS_CARGA=null;
 function carregaPdfjs(){
   if(!PDFJS_CARGA)PDFJS_CARGA=import(new URL("vendor/pdf.min.mjs",document.baseURI).href).then(function(m){
@@ -39,8 +35,6 @@ async function abrirPdf(ab,page,back){
     $("#pNum",ov).value=st.p;
     try{
       var pg=await st.pdf.doc.getPage(st.p), box=$("#pCanvas",ov);
-      /* o padding cresce com a raiz: descontar um numero fixo deixava a pagina 4px maior que a
-         caixa no ultrawide, e isso acendia a barra de rolagem */
       var cs=getComputedStyle(box);
       var w=box.clientWidth-Number.parseFloat(cs.paddingLeft)-Number.parseFloat(cs.paddingRight)-2,
           h=box.clientHeight-Number.parseFloat(cs.paddingTop)-Number.parseFloat(cs.paddingBottom)-2;
@@ -54,7 +48,6 @@ async function abrirPdf(ab,page,back){
       await pg.render({canvasContext:cv.getContext("2d"),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
       var velho=$("canvas:not(.sai)",box);
       if(dir&&velho&&fxLigado()){
-        /* a velha fica na mesma celula ate a animacao do tema acabar; zoom e resize passam sem dir */
         $$("canvas.sai",box).forEach(function(x){ x.remove(); });
         velho.className="sai"; cv.className="vem";
         box.classList.add("virando"); box.setAttribute("data-dir",dir>0?"f":"b");
@@ -64,7 +57,7 @@ async function abrirPdf(ab,page,back){
         st.vt=setTimeout(function(){ $$("canvas.sai",box).forEach(function(x){ x.remove(); });
           $$("canvas.vem",box).forEach(function(x){ x.className=""; }); box.classList.remove("virando"); },650);
       } else { box.innerHTML=""; box.appendChild(cv); box.classList.remove("virando"); }
-    }catch(error_){ /* falha aqui nao muda o que a pessoa ve */ }
+    }catch(error_){ /* ignorado */ }
     st.busy=false;
   }
   function vai(d){ var n=Math.max(1,Math.min(st.pdf.doc.numPages,st.p+d)); if(n===st.p)return; st.p=n; som("pagina"); draw(d); }

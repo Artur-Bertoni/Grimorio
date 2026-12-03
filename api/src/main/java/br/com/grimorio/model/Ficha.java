@@ -3,12 +3,9 @@ package br.com.grimorio.model;
 import jakarta.persistence.*;
 import java.time.Instant;
 
-/** Ficha de personagem de um membro numa campanha. O dono edita; os mestres veem todas.
- *  O conteudo e JSON livre: os campos sao da campanha, nao de um sistema. */
 @Entity
 @Table(name = "ficha", indexes = @Index(name = "ix_ficha_campanha", columnList = "campanha_id, usuario_id"))
 public class Ficha {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

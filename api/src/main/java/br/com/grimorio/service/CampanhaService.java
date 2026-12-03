@@ -11,7 +11,6 @@ import java.util.*;
 
 @Service
 public class CampanhaService {
-
     private final CampanhaRepo campanhas;
     private final MembroRepo membros;
     private final ConviteRepo convites;
@@ -29,40 +28,35 @@ public class CampanhaService {
         this.documentos = documentos;
     }
 
-    /** Estourada quando o usuario nao pode fazer aquilo naquela campanha. */
     public static class SemAcessoException extends RuntimeException {
         public SemAcessoException(String m) { super(m); }
     }
 
-    /* As conferencias abaixo sao uma leitura de repositorio cada (o repositorio ja e transacional) e
-       sao chamadas de dentro dos metodos transacionais desta classe: @Transactional nelas nao fazia nada. */
     public Campanha porId(Long id) {
         return campanhas.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("campanha nao encontrada"));
+                .orElseThrow(() -> new IllegalArgumentException("campanha não encontrada"));
     }
 
     public Optional<Papel> papelDe(Long campanhaId, Long usuarioId) {
         return membros.findByCampanhaIdAndUsuarioId(campanhaId, usuarioId).map(Membro::getPapel);
     }
 
-    /** Exige que o usuario seja membro. Devolve o papel dele. */
     public Papel exigeMembro(Long campanhaId, Long usuarioId) {
         return papelDe(campanhaId, usuarioId)
-                .orElseThrow(() -> new SemAcessoException("voce nao participa desta campanha"));
+                .orElseThrow(() -> new SemAcessoException("você não participa desta campanha"));
     }
 
     public void exigeMestre(Long campanhaId, Long usuarioId) {
         if (exigeMembro(campanhaId, usuarioId) != Papel.MESTRE)
-            throw new SemAcessoException("so o mestre da campanha faz isso");
+            throw new SemAcessoException("só o mestre da campanha pode fazer isso");
     }
 
     public void exigeDono(Long campanhaId, Long usuarioId) {
         Campanha c = porId(campanhaId);
         if (!Objects.equals(c.getDonoId(), usuarioId))
-            throw new SemAcessoException("so quem criou a campanha faz isso");
+            throw new SemAcessoException("só quem criou a campanha pode fazer isso");
     }
 
-    /* nao e so leitura: campanha de antes da coluna calcula a sessao do cartao uma vez, aqui */
     @Transactional
     public List<Map<String, Object>> minhas(Long usuarioId) {
         List<Membro> meus = membros.findByUsuarioId(usuarioId);
@@ -88,8 +82,6 @@ public class CampanhaService {
         return out;
     }
 
-    /* Quem mestra ve a sessao do guia; quem joga, a da mesa (o guia nao e dele). Nulo na coluna e
-       campanha que ainda nao gravou nada desde que ela existe: le o documento uma vez e guarda. */
     private String sessaoDoCartao(Campanha c, Papel papel) {
         boolean mestre = papel == Papel.MESTRE;
         String s = mestre ? c.getSessaoGuia() : c.getSessaoMesa();
@@ -116,7 +108,6 @@ public class CampanhaService {
         return c;
     }
 
-    /** O que a tela mudou na campanha; campo nulo fica como esta. */
     public record Edicao(String nome, String sistema, String descricao, String tema,
                          Boolean arquivada, String capa, Boolean rolagensAbertas) { }
 
@@ -134,8 +125,6 @@ public class CampanhaService {
         campanhas.save(c);
     }
 
-    /** So imagem da propria campanha: o caminho vira URL /midia/c{id}/..., e a regra de
-     *  acesso de img (qualquer membro) e o que deixa o jogador ver a capa. */
     static String capaValida(String capa) {
         String s = capa.trim();
         if (s.isEmpty()) return "";
@@ -151,7 +140,6 @@ public class CampanhaService {
         exigeMembro(campanhaId, usuarioId);
         Campanha c = porId(campanhaId);
         List<Membro> lista = membros.findByCampanhaIdOrderByPapelAscIdAsc(campanhaId);
-        /* as contas numa consulta so, em vez de uma por membro */
         Map<Long, Usuario> contas = new HashMap<>();
         usuarios.findAllById(lista.stream().map(Membro::getUsuarioId).toList()).forEach(u -> contas.put(u.getId(), u));
         List<Map<String, Object>> out = new ArrayList<>();
@@ -176,7 +164,7 @@ public class CampanhaService {
         if (Objects.equals(c.getDonoId(), alvoId))
             throw new IllegalArgumentException("o dono da campanha continua mestre");
         Membro m = membros.findByCampanhaIdAndUsuarioId(campanhaId, alvoId)
-                .orElseThrow(() -> new IllegalArgumentException("essa pessoa nao esta na campanha"));
+                .orElseThrow(() -> new IllegalArgumentException("essa pessoa não está na campanha"));
         m.setPapel(papel);
         membros.save(m);
     }
@@ -186,7 +174,7 @@ public class CampanhaService {
         exigeMestre(campanhaId, quem);
         Campanha c = porId(campanhaId);
         if (Objects.equals(c.getDonoId(), alvoId))
-            throw new IllegalArgumentException("o dono nao pode ser removido da propria campanha");
+            throw new IllegalArgumentException("o dono não pode ser removido da própria campanha");
         membros.findByCampanhaIdAndUsuarioId(campanhaId, alvoId).ifPresent(membros::delete);
     }
 
@@ -194,7 +182,7 @@ public class CampanhaService {
     public void sair(Long campanhaId, Long usuarioId) {
         Campanha c = porId(campanhaId);
         if (Objects.equals(c.getDonoId(), usuarioId))
-            throw new IllegalArgumentException("o dono nao sai da propria campanha; arquive ou apague");
+            throw new IllegalArgumentException("o dono não pode sair da própria campanha; arquive ou apague");
         membros.findByCampanhaIdAndUsuarioId(campanhaId, usuarioId).ifPresent(membros::delete);
     }
 
@@ -229,12 +217,11 @@ public class CampanhaService {
                 .ifPresent(convites::delete);
     }
 
-    /** Devolve a campanha em que a pessoa entrou. */
     @Transactional
     public Campanha aceitarConvite(String token, Long usuarioId) {
         Convite c = convites.travarPorToken(token == null ? "" : token.trim())
-                .orElseThrow(() -> new IllegalArgumentException("convite nao encontrado"));
-        if (!c.valido()) throw new IllegalArgumentException("esse convite expirou ou ja foi usado");
+                .orElseThrow(() -> new IllegalArgumentException("convite não encontrado"));
+        if (!c.valido()) throw new IllegalArgumentException("esse convite expirou ou já foi usado");
         Campanha camp = porId(c.getCampanhaId());
         if (membros.findByCampanhaIdAndUsuarioId(camp.getId(), usuarioId).isEmpty()) {
             membros.save(new Membro(camp.getId(), usuarioId, c.getPapel()));

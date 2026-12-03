@@ -8,6 +8,9 @@ import br.com.grimorio.repo.CampanhaRepo;
 import br.com.grimorio.repo.FichaRepo;
 import br.com.grimorio.repo.MidiaRepo;
 import br.com.grimorio.repo.UsuarioRepo;
+import br.com.grimorio.service.map.MapaPacote;
+import br.com.grimorio.service.media.ArmazenamentoMidia;
+import br.com.grimorio.service.media.MidiaService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -27,25 +30,9 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.zip.*;
 
-/**
- * Pacote de campanha: um zip com tudo que a campanha tem, para ela sair de um servidor (ou
- * de uma conta) e entrar em outra igual, sem ninguem precisar enviar arquivo de novo.
- *
- *   campanha.json            dados da campanha, guia, mesa, fichas e o catalogo de midia
- *   indice/ABREV.json        indices de busca ja prontos
- *   img/arquivo.webp         imagens
- *   pdf/ABREV.pdf            livros
- *   audio/categoria/x.mp3    faixas da trilha
- *
- * O catalogo ("midia" no campanha.json) leva o que o arquivo sozinho nao diz: o nome de
- * exibicao, a categoria da faixa e se o livro e publico. Pacote sem ele (formato 1) ainda
- * entra: PDF e faixa sao catalogados como o reescanear faria.
- */
 @Service
 public class PacoteService {
-
     private static final Logger log = LoggerFactory.getLogger(PacoteService.class);
-    /* o que vai para a memoria (json e imagem) tem teto baixo; PDF e audio vao direto ao disco */
     private static final long LIMITE_ENTRADA = 80L * 1024 * 1024;
     private static final long LIMITE_ARQUIVO = 2L * 1024 * 1024 * 1024;
     private static final int MAX_ENTRADAS = 5000;
@@ -88,10 +75,9 @@ public class PacoteService {
         exportar(campanhaId, comArquivos, true, saida);
     }
 
-    /** {@code comMapas} falso e o caminho dos modelos de campanha: o repositorio e os modelos nao carregam arte. */
     public void exportar(Long campanhaId, boolean comArquivos, boolean comMapas, OutputStream saida) throws IOException {
         Campanha c = campanhas.findById(campanhaId)
-                .orElseThrow(() -> new IllegalArgumentException("campanha nao encontrada"));
+                .orElseThrow(() -> new IllegalArgumentException("campanha não encontrada"));
         List<Midia> arquivos = comArquivos ? arquivosDoCatalogo(campanhaId) : List.of();
 
         try (ZipOutputStream z = new ZipOutputStream(saida, StandardCharsets.UTF_8)) {
@@ -100,7 +86,6 @@ public class PacoteService {
             z.closeEntry();
             copiarPasta(z, indice.pastaIndice(campanhaId), DIR_INDICE, p -> p.toString().endsWith(".json"));
             if (comArquivos) {
-                /* imagem, PDF e audio ja vem comprimidos: comprimir de novo so gasta processador */
                 z.setLevel(Deflater.BEST_SPEED);
                 for (Midia m : imagensDoCatalogo(campanhaId, comMapas)) copiar(z, DIR_IMG + m.getChave(), m);
                 for (Midia m : arquivos) copiar(z, m.getArquivo(), m);
@@ -109,10 +94,6 @@ public class PacoteService {
         }
     }
 
-    /**
-     * Quanto o pacote deve ter, para a tela mostrar o progresso do download: o zip sai em fluxo,
-     * sem Content-Length. Imagem, PDF e audio quase nao comprimem, entao a soma dos arquivos chega perto.
-     */
     public long tamanhoEstimado(Long campanhaId, boolean comArquivos) throws IOException {
         long t = 64L * 1024 + tamanhoDaPasta(indice.pastaIndice(campanhaId), p -> p.toString().endsWith(".json"));
         if (!comArquivos) return t;
@@ -130,7 +111,6 @@ public class PacoteService {
         return t;
     }
 
-    /* PDF e faixa saem pelo catalogo, que sabe nome e categoria; so vai o que existe (no cofre ou no volume) */
     private List<Midia> arquivosDoCatalogo(Long campanhaId) {
         return catalogo.findByCampanhaId(campanhaId).stream()
                 .filter(m -> m.getTipo() != Midia.Tipo.IMG && caminhoAceito(m))
@@ -139,7 +119,6 @@ public class PacoteService {
                 .toList();
     }
 
-    /* as imagens, sem as dos mapas quando o pacote nao leva mapa (modelo de campanha nao carrega arte) */
     private List<Midia> imagensDoCatalogo(Long campanhaId, boolean comMapas) {
         Set<String> dosMapas = comMapas ? Set.of() : mapas.imagens(campanhaId);
         return catalogo.findByCampanhaId(campanhaId).stream()
@@ -206,7 +185,6 @@ public class PacoteService {
         z.closeEntry();
     }
 
-    /* so sai o que a importacao aceita de volta, senao o arquivo se perderia do outro lado */
     private static boolean caminhoAceito(Midia m) {
         String a = m.getArquivo() == null ? "" : m.getArquivo();
         return m.getTipo() == Midia.Tipo.PDF ? PDF.matcher(a).matches() : AUDIO.matcher(a).matches();
@@ -223,8 +201,6 @@ public class PacoteService {
         }
     }
 
-    /** O mesmo, lendo de qualquer fluxo: e assim que um modelo de campanha (um pacote guardado
-     *  no servidor) entra numa campanha nova. */
     @Transactional(rollbackFor = IOException.class)
     public Map<String, Object> importar(Long campanhaId, Long usuarioId, InputStream zip,
                                         boolean substituirGuia) throws IOException {
@@ -252,14 +228,11 @@ public class PacoteService {
         return imp.resultado();
     }
 
-    /* O estado de uma importacao: o que ja entrou e o que espera o fim do zip. */
     private final class Importacao {
         private final Long campanhaId;
         private final Long usuarioId;
         private final boolean substituirGuia;
         private final boolean comMapas;
-        /* caminho do PDF ou da faixa gravada -> hash. O registro espera o fim do zip, quando o
-           catalogo e os indices (que poupam o PDF de ser reprocessado) ja foram lidos. */
         private final Map<String, ArmazenamentoMidia.Gravado> gravados = new LinkedHashMap<>();
         private final Map<String, JsonNode> meta = new HashMap<>();
         private String nomeCampanha;
@@ -332,10 +305,6 @@ public class PacoteService {
             }
         }
 
-        /* Os donos das fichas sao contas de outro servidor: aqui ninguem e "o mesmo jogador".
-           Elas entram em nome de quem importou (o mestre), com o dono antigo anotado no nome,
-           e o mestre repassa como quiser. Reimportar o mesmo pacote nao duplica: ficha com o
-           mesmo nome ja existente fica como esta. */
         private int importarFichas(Long campanhaId, Long usuarioId, JsonNode lista) {
             if (usuarioId == null || !lista.isArray()) return 0;
             Set<String> tem = new HashSet<>();
@@ -354,7 +323,6 @@ public class PacoteService {
             return n;
         }
 
-        /* a ficha como entra aqui, ou null se o conteudo nao servir */
         private Ficha fichaDoPacote(JsonNode o) {
             JsonNode c = o.path("conteudo");
             if (!c.isObject()) return null;
@@ -377,10 +345,9 @@ public class PacoteService {
                     c.setSistema(n.path("sistema").asString(""));
                 if (c.getDescricao() == null || c.getDescricao().isBlank())
                     c.setDescricao(n.path("descricao").asString(""));
-                /* a capa e uma imagem do pacote, que entra junto em img/ */
                 if (c.getCapa() == null || c.getCapa().isBlank()) {
                     try { c.setCapa(CampanhaService.capaValida(n.path("capa").asString(""))); }
-                    catch (IllegalArgumentException _) { /* pacote com capa estranha: fica sem capa */ }
+                    catch (IllegalArgumentException _) { /* ignorado */ }
                 }
                 String tema = n.path("tema").asString("");
                 if (!tema.isBlank()) c.setTema(tema);
@@ -416,15 +383,12 @@ public class PacoteService {
         }
     }
 
-    /* o PDF e achado pela sigla em maiuscula (pdf/LB.pdf), venha o nome como vier no zip */
     private static String relDoArquivo(String nome) {
         String n = nome.replace('\\', '/');
         if (!PDF.matcher(n).matches()) return n;
         return "pdf/" + n.substring(4, n.length() - 4).toUpperCase(Locale.ROOT) + ".pdf";
     }
 
-    /* Le a entrada atual do zip sem deixar quem le fechar o zip inteiro, e corta no limite: o
-       tamanho declarado no zip nao e confiavel, entao conta o que passa de verdade. */
     private static final class Limitado extends FilterInputStream {
         private final long limite;
         private long lidos;
@@ -455,7 +419,7 @@ public class PacoteService {
 
         @Override
         public void close() {
-            /* o zip continua aberto para a proxima entrada */
+            /* ignorado */
         }
     }
 

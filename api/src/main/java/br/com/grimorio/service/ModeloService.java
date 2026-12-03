@@ -2,6 +2,7 @@ package br.com.grimorio.service;
 
 import br.com.grimorio.config.AppProps;
 import br.com.grimorio.repo.CampanhaRepo;
+import br.com.grimorio.service.media.Cofre;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -22,23 +23,8 @@ import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/**
- * Modelos de campanha: pacotes guardados no servidor que qualquer pessoa escolhe ao criar uma
- * campanha, para comecar com algo pronto em vez da folha em branco.
- *
- * O repositorio nao carrega campanha nenhuma: quem cadastra os modelos e a administracao da
- * servidor, enviando um pacote ou salvando como modelo uma campanha que ela mestra. Cada
- * modelo ocupa tres arquivos, fora de /midia (nada aqui e servido direto):
- *
- *   modelos/{id}.zip  no cofre (o bucket): o pacote, no mesmo formato do Exportar pacote. Modelo de
- *                     antes do bucket fica em {volume}/modelos ate a Administracao liberar o volume
- *   {id}.json         em {volume}/modelos: nome, sistema, descricao e a extensao da capa, para listar
- *                     sem abrir o zip
- *   {id}.capa         em {volume}/modelos: a imagem do cartao, a do pacote ou a que a administracao puser
- */
 @Service
 public class ModeloService {
-
     private static final Logger log = LoggerFactory.getLogger(ModeloService.class);
     private static final String ID_VALIDO = "[a-z0-9]{12}";
     private static final long LIMITE_CAPA = 10L * 1024 * 1024;
@@ -73,7 +59,6 @@ public class ModeloService {
         this.campanhas = campanhas;
     }
 
-    /* ao lado da pasta de midia, no mesmo volume */
     Path pasta() throws IOException {
         Path midia = Paths.get(props.getMidiaDir()).toAbsolutePath().normalize();
         Path p = (midia.getParent() == null ? midia : midia.getParent()).resolve("modelos");
@@ -85,7 +70,6 @@ public class ModeloService {
         return "modelos/" + id + EXT_ZIP;
     }
 
-    /* tamanho do zip: o de antes do bucket, se ainda estiver no volume; senao o do cofre (-1 se nao existe) */
     private long tamanhoZip(String id) throws IOException {
         Path antigo = pasta().resolve(id + EXT_ZIP);
         return Files.isRegularFile(antigo) ? Files.size(antigo) : cofre.tamanho(chaveZip(id));
@@ -96,7 +80,6 @@ public class ModeloService {
         return Files.isRegularFile(antigo) ? Files.newInputStream(antigo) : cofre.abrir(chaveZip(id));
     }
 
-    /** Copia para o cofre os zips de modelo que ainda so estao no volume. So copia. */
     public int migrarParaCofre() throws IOException {
         int n = 0;
         try (var st = Files.list(pasta())) {
@@ -110,10 +93,6 @@ public class ModeloService {
         return n;
     }
 
-    /**
-     * Para o painel da Administracao: quanto os zips ocupam, quantos ainda so estao no volume (o que
-     * o "copiar para o bucket" levaria) e quantos bytes o "liberar o volume" tiraria do disco.
-     */
     public Map<String, Long> estadoNoCofre() throws IOException {
         long bytes = 0;
         long pendentes = 0;
@@ -129,7 +108,6 @@ public class ModeloService {
                 else pendentes++;
             }
         }
-        /* o que ja saiu do volume esta so no cofre: conta pelo json de cada modelo */
         try (var st = Files.list(pasta())) {
             for (Path p : st.filter(x -> x.getFileName().toString().matches(ID_VALIDO + "\\.json")).toList()) {
                 String id = p.getFileName().toString().replace(EXT_JSON, "");
@@ -141,7 +119,6 @@ public class ModeloService {
         return Map.of("bytes", bytes, "pendentes", pendentes, "noVolume", noVolume);
     }
 
-    /** Apaga do volume os zips que ja estao no cofre com o mesmo tamanho. Devolve os bytes liberados. */
     public long liberarVolume() throws IOException {
         long liberado = 0;
         try (var st = Files.list(pasta())) {
@@ -168,7 +145,6 @@ public class ModeloService {
         return out;
     }
 
-    /* o resumo do modelo para a tela, ou vazio se os arquivos dele nao estiverem inteiros */
     private Map<String, Object> ler(Path json) {
         String id = json.getFileName().toString().replace(EXT_JSON, "");
         try {
@@ -194,7 +170,6 @@ public class ModeloService {
         return (ObjectNode) om.readTree(Files.readString(json, StandardCharsets.UTF_8));
     }
 
-    /** O administrador envia um pacote .zip, que vira modelo. */
     public Map<String, Object> salvarDoEnvio(MultipartFile zip) throws IOException {
         if (zip == null || zip.isEmpty()) throw new IllegalArgumentException("arquivo vazio");
         Path tmp = Files.createTempFile(pasta(), "envio", PARCIAL);
@@ -208,8 +183,6 @@ public class ModeloService {
         }
     }
 
-    /** Uma campanha vira modelo: o pacote dela, com todos os arquivos, guardado como esta agora.
-     *  Mexer na campanha depois nao muda o modelo. */
     public Map<String, Object> salvarDaCampanha(Long campanhaId) throws IOException {
         Path tmp = Files.createTempFile(pasta(), CAMPANHA, PARCIAL);
         try {
@@ -222,17 +195,16 @@ public class ModeloService {
         }
     }
 
-    /* le o campanha.json e a capa do pacote; so entao o zip toma o lugar definitivo */
     private Map<String, Object> registrar(Path zip) throws IOException {
         String id = novoId();
         Path dir = pasta();
         ObjectNode meta = om.createObjectNode();
         try (ZipFile z = new ZipFile(zip.toFile(), StandardCharsets.UTF_8)) {
             ZipEntry e = z.getEntry("campanha.json");
-            if (e == null) throw new IllegalArgumentException("o arquivo nao e um pacote de campanha (falta o campanha.json)");
+            if (e == null) throw new IllegalArgumentException("esse arquivo não é um pacote de campanha");
             JsonNode n;
             try (InputStream in = z.getInputStream(e)) { n = om.readTree(in); }
-            if (!n.path("guia").isObject()) throw new IllegalArgumentException("o pacote nao tem guia");
+            if (!n.path("guia").isObject()) throw new IllegalArgumentException("o pacote não tem guia");
             String nome = n.path(NOME).asString("").trim();
             if (nome.isEmpty()) nome = n.path("guia").path(CAMPANHA).path("titulo").asString("").trim();
             meta.put(NOME, corta(nome.isEmpty() ? "Modelo sem nome" : nome, 120));
@@ -241,7 +213,7 @@ public class ModeloService {
             meta.put(CAPA, extrairCapa(z, n.path(CAPA).asString(""), dir.resolve(id + EXT_CAPA)));
             meta.put(CRIADO_EM, Instant.now().toEpochMilli());
         } catch (java.util.zip.ZipException _) {
-            throw new IllegalArgumentException("o arquivo nao e um zip valido");
+            throw new IllegalArgumentException("esse arquivo não é um zip válido");
         }
         cofre.guardar(chaveZip(id), zip, true);
         Files.deleteIfExists(zip);
@@ -250,7 +222,6 @@ public class ModeloService {
         return ler(dir.resolve(id + EXT_JSON));
     }
 
-    /* devolve a extensao da capa gravada, ou vazio */
     private static String extrairCapa(ZipFile z, String capa, Path destino) throws IOException {
         String c = capa == null ? "" : capa.replace('\\', '/');
         if (!c.startsWith("img/") || c.contains("..")) return "";
@@ -272,12 +243,10 @@ public class ModeloService {
         return ler(json);
     }
 
-    /** A administracao troca a capa do cartao do modelo. So o cartao muda: a campanha criada a
-     *  partir dele continua sem imagem, porque a capa nao entra no pacote. */
     public Map<String, Object> trocarCapa(String id, MultipartFile img) throws IOException {
         Path json = arquivo(id, EXT_JSON);
         if (img == null || img.isEmpty()) throw new IllegalArgumentException("imagem vazia");
-        if (img.getSize() > LIMITE_CAPA) throw new IllegalArgumentException("a capa pode ter no maximo 10 MB");
+        if (img.getSize() > LIMITE_CAPA) throw new IllegalArgumentException("a capa pode ter no máximo 10 MB");
         String original = Objects.requireNonNullElse(img.getOriginalFilename(), "");
         String ext = original.substring(original.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
         if (!TIPOS_CAPA.containsKey(ext)) throw new IllegalArgumentException("a capa precisa ser webp, png, jpg ou gif");
@@ -309,7 +278,6 @@ public class ModeloService {
         log.info("Modelo {} removido", id);
     }
 
-    /** A capa do modelo e o tipo dela, para a tela de criar campanha mostrar. */
     public Optional<Map.Entry<Path, String>> capa(String id) throws IOException {
         if (id == null || !id.matches(ID_VALIDO)) return Optional.empty();
         Path json = pasta().resolve(id + EXT_JSON);
@@ -319,7 +287,6 @@ public class ModeloService {
         return tipo == null ? Optional.empty() : Optional.of(Map.entry(img, tipo));
     }
 
-    /** Poe o conteudo do modelo numa campanha, como a importacao de pacote com "substituir". */
     public Map<String, Object> aplicar(Long campanhaId, Long usuarioId, String id) throws IOException {
         arquivo(id, EXT_JSON);
         if (tamanhoZip(id) < 0) throw new IllegalArgumentException(NAO_ENCONTRADO);
@@ -331,8 +298,6 @@ public class ModeloService {
         return r;
     }
 
-    /* O titulo do guia e da mesa e o que aparece no topo da tela. Vindo do modelo seria o nome
-       do modelo ("Estrutura completa"); a campanha e de quem criou, com o nome que essa pessoa deu. */
     private void retitular(Long campanhaId, String nome) {
         if (nome == null || nome.isBlank()) return;
         for (String chave : List.of(DocumentoService.GUIA, DocumentoService.MESA)) {

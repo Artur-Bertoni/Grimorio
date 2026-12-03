@@ -5,22 +5,12 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/**
- * O resumo de uma linha que o cartao da lista de campanhas mostra embaixo do nome: qual sessao
- * foi a ultima, ou, para quem mestra e ainda nao encerrou nenhuma, qual e a proxima.
- *
- * <p>Sai um JSON pequeno ({@code tipo}, {@code rotulo}, {@code n}, {@code titulo}) guardado na
- * propria campanha a cada gravacao do guia ou da mesa, e "" quando nao ha o que mostrar. O rotulo
- * e a palavra que a campanha usa para "sessao" (o vocabulario e dela, nao do codigo).
- */
 public final class UltimaSessao {
-
     private static final ObjectMapper JSON = JsonMapper.builder().build();
     private static final int MAX_TITULO = 120;
 
     private UltimaSessao() { }
 
-    /** Do guia (quem mestra): a ultima sessao encerrada; sem nenhuma, a primeira em aberto. */
     public static String doGuia(String conteudo) {
         JsonNode raiz = le(conteudo);
         if (raiz == null) return "";
@@ -37,7 +27,6 @@ public final class UltimaSessao {
         return "";
     }
 
-    /** Da mesa (quem joga): o resumo publicado de numero mais alto. */
     public static String daMesa(String conteudo) {
         JsonNode raiz = le(conteudo);
         if (raiz == null) return "";
@@ -55,7 +44,6 @@ public final class UltimaSessao {
             JsonNode n = JSON.readTree(conteudo);
             return n != null && n.isObject() ? n : null;
         } catch (RuntimeException e) {
-            // documento ilegivel nao derruba a gravacao nem a lista: o cartao so fica sem a linha
             return null;
         }
     }

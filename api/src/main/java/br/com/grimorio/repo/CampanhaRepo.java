@@ -12,7 +12,6 @@ public interface CampanhaRepo extends JpaRepository<Campanha, Long> {
     List<Campanha> findAllByOrderByNomeAsc();
     long countByDonoId(Long donoId);
 
-    /* update direto: gravar o guia ou a mesa nao carrega a campanha so para trocar o resumo do cartao */
     @Modifying
     @Query("update Campanha c set c.sessaoGuia = :v where c.id = :id")
     void gravaSessaoGuia(@Param("id") Long id, @Param("v") String v);

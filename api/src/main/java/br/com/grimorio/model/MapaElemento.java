@@ -2,17 +2,9 @@ package br.com.grimorio.model;
 
 import jakarta.persistence.*;
 
-/**
- * O que fica em cima de um mapa: token, desenho, parede ou area de fog. Os campos que decidem
- * quem ve e quem mexe (tipo, dono, visivel, bloqueado) sao colunas, porque o servidor filtra por
- * eles antes de responder ao jogador. O resto (posicao, tamanho, rotacao, nome, imagem, vinculo
- * com ficha ou NPC) e JSON em {@code dados}: muda de forma a cada fase, sem pedir coluna nova.
- */
 @Entity
 @Table(name = "mapa_elemento", indexes = @Index(name = "ix_mapa_elemento_mapa", columnList = "mapa_id"))
 public class MapaElemento {
-
-    /** Coluna enum: registrada em AjusteEsquema (o check do banco nao acompanha valor novo sozinho). */
     public enum Tipo { TOKEN, DESENHO, PAREDE, FOG }
 
     @Id
@@ -32,11 +24,9 @@ public class MapaElemento {
     @Column(nullable = false, length = 30, columnDefinition = "varchar(30) not null default ''")
     private String camada = "";
 
-    /** usuario que controla o elemento; 0 quando e so do mestre */
     @Column(nullable = false, columnDefinition = "bigint not null default 0")
     private long dono;
 
-    /** falso: so o mestre ve. O jogador nunca recebe o elemento, nem saber que ele existe. */
     @Column(nullable = false, columnDefinition = "boolean not null default true")
     private boolean visivel = true;
 

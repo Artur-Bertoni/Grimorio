@@ -19,7 +19,6 @@ public interface MapaHistoricoRepo extends JpaRepository<MapaHistorico, Long> {
     List<MapaHistorico> findByMapaIdOrderByIdDesc(Long mapaId, Pageable p);
     List<MapaHistorico> findByMapaIdAndUsuarioIdOrderByIdDesc(Long mapaId, long usuarioId, Pageable p);
 
-    /** o elemento refeito pelo desfazer tem outro id: o que veio antes dele passa a apontar para o novo */
     @Modifying
     @Query("update MapaHistorico h set h.elementoId = :novo where h.mapaId = :mapa and h.elementoId = :antigo")
     void trocaElemento(@Param("mapa") Long mapa, @Param("antigo") long antigo, @Param("novo") long novo);

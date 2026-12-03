@@ -10,7 +10,6 @@ public interface RolagemRepo extends JpaRepository<Rolagem, Long> {
     List<Rolagem> findTop60ByCampanhaIdAndIdGreaterThanOrderByIdDesc(Long campanhaId, Long desde);
     void deleteByCampanhaId(Long campanhaId);
 
-    /* guarda so as ultimas: rolagem e coisa do momento, nao historico */
     @Modifying
     @Query("delete from Rolagem r where r.campanhaId = ?1 and r.id < ?2")
     int apagarAntigas(Long campanhaId, Long antesDe);

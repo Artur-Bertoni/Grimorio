@@ -6,7 +6,6 @@ import java.time.Instant;
 @Entity
 @Table(name = "usuario")
 public class Usuario {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -20,18 +19,10 @@ public class Usuario {
     @Column(name = "senha_hash", nullable = false, length = 100)
     private String senhaHash;
 
-    /* Papel global, de quando o servidor tinha uma campanha so. Hoje o papel e por campanha
-       (Membro) e ninguem le este campo. Ele fica porque a coluna existe NOT NULL nos bancos em
-       uso: tirar o campo faria qualquer cadastro novo falhar no insert. */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private Papel papel = Papel.JOGADOR;
 
-    /**
-     * Administrador do servidor: mexe em usuarios, chave da IA e registro.
-     * O columnDefinition tem DEFAULT de proposito: sem ele o Postgres recusa
-     * adicionar uma coluna NOT NULL numa tabela que ja tem linhas.
-     */
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean admin = false;
 
@@ -41,25 +32,18 @@ public class Usuario {
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm = Instant.now();
 
-    /* E-mail opcional, so para recuperar a senha. Coluna anulavel: entra em tabela com linhas
-       sem precisar de DEFAULT (ver a armadilha do ddl-auto no CLAUDE.md). */
     @Column(length = 200)
     private String email;
 
-    /* Redefinicao de senha: guarda o SHA-256 do token (nunca o token) e ate quando ele vale. */
     @Column(name = "reset_hash", length = 64)
     private String resetHash;
 
     @Column(name = "reset_ate")
     private Instant resetAte;
 
-    /* orientacao ja vista, separada por virgula: guias ("guia-inicio-m", "guia-m-elenco"...) e primeiros passos
-       dispensados ("passos-{campanha}"). Fica na conta para nao voltar em outro aparelho. */
     @Column(length = 1000)
     private String tours;
 
-    /* Quando a pessoa marcou "li e aceito os termos e a privacidade" no cadastro: e a prova do aceite.
-       Anulavel de proposito: conta antiga e conta criada pela Administracao nao passaram por ele. */
     @Column(name = "termos_aceitos_em")
     private Instant termosAceitosEm;
 

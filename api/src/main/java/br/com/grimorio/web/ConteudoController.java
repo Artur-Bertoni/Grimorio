@@ -18,11 +18,9 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.time.Instant;
 import java.util.*;
 
-/** Guia, mesa, indice, mural e anotacoes, sempre dentro de uma campanha. */
 @RestController
 @RequestMapping("/api/c/{cid}")
 public class ConteudoController {
-
     private static final int MAX_NOTAS = 200_000;
     private static final String VERSAO = "versao";
 
@@ -53,12 +51,8 @@ public class ConteudoController {
         public Long versao;
     }
 
-    // ---------- aviso de mudanca (SSE) ----------
+    // ---------- aviso de mudanca ----------
 
-    /**
-     * O empurrao da campanha: "a mesa mudou", "saiu rolagem". A conferencia de membro vem antes de
-     * abrir o fluxo, como no mapa; o proxy nao pode guardar nem comprimir o fluxo.
-     */
     @GetMapping("/eventos")
     public ResponseEntity<SseEmitter> eventos(@PathVariable Long cid) {
         long uid = atual.id();
@@ -70,7 +64,7 @@ public class ConteudoController {
                 .body(eventos.inscrever(cid, uid));
     }
 
-    // ---------- guia (so mestre) ----------
+    // ---------- guia ----------
 
     @GetMapping("/guia")
     public Map<String, Object> lerGuia(@PathVariable Long cid) {
@@ -88,7 +82,7 @@ public class ConteudoController {
         return gravar(cid, DocumentoService.GUIA, c);
     }
 
-    // ---------- mesa (todos leem, mestre escreve) ----------
+    // ---------- mesa ----------
 
     @GetMapping("/mesa")
     public Map<String, Object> lerMesa(@PathVariable Long cid) {
@@ -181,7 +175,7 @@ public class ConteudoController {
         if (p == null) return ResponseEntity.notFound().build();
         boolean dono = Objects.equals(p.getUsuarioId(), atual.id());
         if (!dono && papel != Papel.MESTRE)
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("erro", "nao e seu"));
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("erro", "isso não é seu"));
         mural.delete(p);
         return ResponseEntity.noContent().build();
     }
@@ -204,11 +198,9 @@ public class ConteudoController {
 
     @PostMapping("/rolagens")
     public Map<String, Object> rolar(@PathVariable Long cid, @RequestBody CorpoRolagem c) {
-        /* o botao de dado manda so os lados; a caixa de formula manda o texto */
         int lados = c.lados == null ? 0 : c.lados;
         String f = c.formula != null && !c.formula.isBlank() ? c.formula : "1d" + lados;
         Map<String, Object> r = rolagens.rolar(cid, atual.usuario(), f, c.publica, c.rotulo, c.pedidoId);
-        /* depois do commit (rolar e transacional e ja voltou): quem recebe o aviso le a rolagem gravada */
         eventos.rolagemNova(cid, atual.id(), Boolean.TRUE.equals(r.get("publica")));
         return r;
     }
@@ -241,7 +233,6 @@ public class ConteudoController {
             return x;
         });
         String texto = c.texto == null ? "" : c.texto;
-        /* sem teto, qualquer membro gravava megas por pedido; 200 mil caracteres sao umas 60 paginas */
         if (texto.length() > MAX_NOTAS) throw new IllegalArgumentException("as anotações passaram de 200 mil caracteres");
         a.setTexto(texto);
         a.setAtualizadoEm(Instant.now());

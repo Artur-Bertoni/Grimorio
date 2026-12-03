@@ -7,11 +7,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/** /api/suporte e de qualquer conta logada; o que fica sob /api/admin exige ADMIN no SecurityConfig. */
 @RestController
 @RequestMapping("/api")
 public class SuporteController {
-
     private final SuporteService suporte;
     private final Atual atual;
 

@@ -1,6 +1,5 @@
 package br.com.grimorio.service;
 
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UsuarioService implements UserDetailsService {
-
-    /* find() de um caractere so: o ".*x.*" do matches() volta e tenta de novo em senha longa */
     private static final Pattern TEM_LETRA = Pattern.compile("\\p{L}");
     private static final Pattern TEM_NUMERO = Pattern.compile("\\d");
     private static final Pattern TEM_ESPECIAL = Pattern.compile("[^\\p{L}\\d\\s]");
@@ -35,7 +32,7 @@ public class UsuarioService implements UserDetailsService {
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
         Usuario u = repo.findByLoginIgnoreCase(login)
-                .orElseThrow(() -> new UsernameNotFoundException("usuario nao encontrado"));
+                .orElseThrow(() -> new UsernameNotFoundException("usuário não encontrado"));
         List<String> papeis = u.isAdmin() ? List.of("USUARIO", "ADMIN") : List.of("USUARIO");
         return User.withUsername(u.getLogin())
                 .password(u.getSenhaHash())
@@ -47,7 +44,7 @@ public class UsuarioService implements UserDetailsService {
     @Transactional(readOnly = true)
     public Usuario porLogin(String login) {
         return repo.findByLoginIgnoreCase(login)
-                .orElseThrow(() -> new IllegalStateException("usuario nao encontrado: " + login));
+                .orElseThrow(() -> new IllegalStateException("usuário não encontrado: " + login));
     }
 
     @Transactional(readOnly = true)
@@ -55,10 +52,8 @@ public class UsuarioService implements UserDetailsService {
         return buscar(id);
     }
 
-    /* Chamada interna sem @Transactional: o proxy do Spring so vale para chamada vinda de fora,
-       e quem usa isto ja abre a propria transacao (ou so le, e o repositorio abre a dele). */
     private Usuario buscar(Long id) {
-        return repo.findById(id).orElseThrow(() -> new IllegalArgumentException("usuario nao encontrado"));
+        return repo.findById(id).orElseThrow(() -> new IllegalArgumentException("usuário não encontrado"));
     }
 
     @Transactional(readOnly = true)
@@ -71,13 +66,11 @@ public class UsuarioService implements UserDetailsService {
         return repo.count();
     }
 
-    /** Conta criada pela Administracao: a pessoa nao passou pelo aceite dos termos. */
     @Transactional
     public Usuario criar(String login, String nome, String senha, boolean admin) {
         return nova(login, nome, senha, admin, null);
     }
 
-    /** {@code termosAceitosEm}: quando a pessoa aceitou os termos no cadastro. */
     @Transactional
     public Usuario criar(String login, String nome, String senha, boolean admin, Instant termosAceitosEm) {
         return nova(login, nome, senha, admin, termosAceitosEm);
@@ -86,10 +79,10 @@ public class UsuarioService implements UserDetailsService {
     private Usuario nova(String login, String nome, String senha, boolean admin, Instant termosAceitosEm) {
         String l = login == null ? "" : login.trim().toLowerCase();
         if (!l.matches("[a-z0-9._-]{3,40}"))
-            throw new IllegalArgumentException("login: de 3 a 40 caracteres, letras, numeros, ponto, hifen ou underline");
+            throw new IllegalArgumentException("o login precisa ter de 3 a 40 caracteres, só com letras, números, ponto, hífen ou sublinhado");
         validaSenha(senha);
         if (repo.existsByLoginIgnoreCase(l))
-            throw new IllegalArgumentException("esse login ja existe");
+            throw new IllegalArgumentException("esse login já existe");
         Usuario u = new Usuario();
         u.setLogin(l);
         u.setNome(nome == null || nome.isBlank() ? l : nome.trim());
@@ -99,9 +92,6 @@ public class UsuarioService implements UserDetailsService {
         return repo.save(u);
     }
 
-    /** Regra de senha: 6 caracteres ou mais, com letra, numero e caractere especial. A tela
-     *  confere o mesmo enquanto a pessoa digita; aqui e a garantia. Vale para senha nova e troca:
-     *  conta antiga com senha fraca continua entrando ate trocar. */
     public static void validaSenha(String senha) {
         String s = senha == null ? "" : senha;
         List<String> falta = new ArrayList<>();
@@ -112,7 +102,6 @@ public class UsuarioService implements UserDetailsService {
         if (!falta.isEmpty()) throw new IllegalArgumentException("a senha precisa de " + String.join(", ", falta));
     }
 
-    /** Confere a senha em texto puro contra o hash guardado. */
     public boolean conferirSenha(Long id, String senha) {
         if (senha == null || senha.isEmpty()) return false;
         return enc.matches(senha, buscar(id).getSenhaHash());
@@ -130,7 +119,6 @@ public class UsuarioService implements UserDetailsService {
     private static final java.time.Duration VALIDADE_RESET = java.time.Duration.ofHours(1);
     private final java.security.SecureRandom sorte = new java.security.SecureRandom();
 
-    /** E-mail de recuperacao: vazio tira; formato errado ou repetido em outra conta e recusado. */
     @Transactional
     public void definirEmail(Long id, String email) {
         Usuario u = buscar(id);
@@ -143,8 +131,6 @@ public class UsuarioService implements UserDetailsService {
         repo.save(u);
     }
 
-    /** Pedido de redefinicao: devolve a conta e o token em texto (para o link do e-mail) quando a
-     *  conta existe, esta ativa e tem e-mail. Guarda so o hash do token, valido por uma hora. */
     @Transactional
     public java.util.Optional<java.util.Map.Entry<Usuario, String>> pedirRedefinicao(String loginOuEmail) {
         String k = loginOuEmail == null ? "" : loginOuEmail.trim();
@@ -161,7 +147,6 @@ public class UsuarioService implements UserDetailsService {
         });
     }
 
-    /** Troca a senha com o token do e-mail. Token usado, vencido ou desconhecido da o mesmo erro. */
     @Transactional
     public Usuario redefinir(String token, String senha) {
         String t = token == null ? "" : token.trim();
@@ -184,8 +169,6 @@ public class UsuarioService implements UserDetailsService {
         }
     }
 
-    /** Marca como visto na conta um guia, os primeiros passos de uma campanha ou o aviso de apoio (que o
-     *  mestre ve uma vez so, ao encerrar a terceira sessao). So aceita os nomes conhecidos. */
     @Transactional
     public void marcarTour(Long id, String tour) {
         if (tour == null || !tour.matches("guia-(?:inicio|m|j)-[a-z]{1,12}|passos-\\d{1,12}|aviso-apoio")) return;
@@ -210,7 +193,7 @@ public class UsuarioService implements UserDetailsService {
     @Transactional
     public void ativo(Long id, boolean ativo) {
         Usuario u = buscar(id);
-        if (u.isAdmin() && !ativo) throw new IllegalArgumentException("nao da para desativar um administrador");
+        if (u.isAdmin() && !ativo) throw new IllegalArgumentException("não dá para desativar um administrador");
         u.setAtivo(ativo);
         repo.save(u);
     }
@@ -228,7 +211,6 @@ public class UsuarioService implements UserDetailsService {
     public void remover(Long id) {
         Usuario u = buscar(id);
         if (u.isAdmin()) throw new IllegalArgumentException("tire o administrador antes de remover");
-        /* o vinculo com as campanhas sai junto: sobrando, a campanha parecia ter um mestre que nao existe */
         membros.deleteByUsuarioId(id);
         repo.delete(u);
     }

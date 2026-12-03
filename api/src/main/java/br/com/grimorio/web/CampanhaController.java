@@ -5,7 +5,7 @@ import br.com.grimorio.model.Convite;
 import br.com.grimorio.model.Papel;
 import br.com.grimorio.service.ApagaCampanhaService;
 import br.com.grimorio.service.CampanhaService;
-import br.com.grimorio.service.MidiaService;
+import br.com.grimorio.service.media.MidiaService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,13 +15,11 @@ import java.util.*;
 @RestController
 @RequestMapping("/api")
 public class CampanhaController {
-
     private final CampanhaService svc;
     private final Atual atual;
     private final MidiaService midia;
     private final ApagaCampanhaService apagador;
 
-    /* apagar a campanha mora em ApagaCampanhaService: e ele que conhece todas as tabelas dela */
     public CampanhaController(CampanhaService svc, Atual atual, MidiaService midia, ApagaCampanhaService apagador) {
         this.svc = svc;
         this.atual = atual;

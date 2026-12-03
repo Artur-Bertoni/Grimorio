@@ -10,7 +10,6 @@ import java.time.Instant;
 
 @Service
 public class DocumentoService {
-
     public static final String GUIA = "guia";
     public static final String MESA = "mesa";
 
@@ -28,7 +27,6 @@ public class DocumentoService {
                 .orElseGet(() -> new Documento(campanhaId, chave, "{}"));
     }
 
-    /** A versao sem trazer o conteudo; documento que ainda nao existe esta na versao 0. */
     @Transactional(readOnly = true)
     public long versao(Long campanhaId, String chave) {
         return repo.versaoDe(campanhaId, chave).orElse(0L);
@@ -44,7 +42,6 @@ public class DocumentoService {
         d.setVersao(d.getVersao() + 1);
         d.setAtualizadoEm(Instant.now());
         repo.save(d);
-        // o cartao da lista de campanhas le daqui a sessao que mostra, sem abrir o documento
         if (GUIA.equals(chave)) campanhas.gravaSessaoGuia(campanhaId, UltimaSessao.doGuia(d.getConteudo()));
         else if (MESA.equals(chave)) campanhas.gravaSessaoMesa(campanhaId, UltimaSessao.daMesa(d.getConteudo()));
         return d.getVersao();
@@ -53,7 +50,7 @@ public class DocumentoService {
     public static class ConflitoException extends RuntimeException {
         private final long versaoAtual;
         public ConflitoException(long versaoAtual) {
-            super("versao desatualizada, a atual e " + versaoAtual);
+            super("alguém mudou isto ao mesmo tempo; versão atual " + versaoAtual);
             this.versaoAtual = versaoAtual;
         }
         public long getVersaoAtual() { return versaoAtual; }

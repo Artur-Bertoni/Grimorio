@@ -1,8 +1,5 @@
 server:
   port: ${PORT:8080}
-  # atras do Caddy (servico web) e do proxy do Railway: o endereco que vai nos links (redefinir
-  # senha) precisa ser o https publico, nao o http interno. O Caddy repassa X-Forwarded-*.
-  # (era server.forward-headers-strategy, que o Spring Boot 4.2 aposentou)
   request:
     header:
       forwarded:
@@ -14,8 +11,6 @@ server:
   servlet:
     session:
       timeout: 30d
-      # so cookie: sem isto o Tomcat cola a sessao no endereco (;GRIMORIO=...) quando ainda nao sabe
-      # se o navegador aceita cookie, e o id da sessao ia parar na barra, no historico e no Referer
       tracking-modes: cookie
       cookie:
         name: GRIMORIO
@@ -27,7 +22,6 @@ server:
 
 spring:
   web:
-    # o front e o cache dele (no-cache + Last-Modified) agora sao do servico web (web/Caddyfile)
     error:
       whitelabel:
         enabled: false
@@ -44,23 +38,18 @@ spring:
   servlet:
     multipart:
       enabled: true
-      # livros e trilhas grandes sobem pelo app, de proposito, e so membros logados chegam aqui.
-      # Variavel para o Railway poder baixar o teto sem rebuild (o proxy dele corta em 5 min de envio).
       max-file-size: ${ENVIO_MAX:2GB}
       max-request-size: ${PEDIDO_MAX:2100MB}
       file-size-threshold: 2MB
   mvc:
     problemdetails:
       enabled: false
-    # o pacote sai em fluxo, com PDFs e trilha: o padrao de 30s do Tomcat cortaria o download
     async:
       request-timeout: 60m
 
 grimorio:
   midia-dir: ${MIDIA_DIR:./dados/midia}
   suporte-email: ${SUPORTE_EMAIL:artur_b_santos@hotmail.com}
-  # endereco dos links que vao por e-mail. No Railway e o dominio do servico web (a api nao tem
-  # dominio publico, entao o RAILWAY_PUBLIC_DOMAIN dela fica vazio): .railway/railway.ts define
   url-publica: ${URL_PUBLICA:}
 
 logging:

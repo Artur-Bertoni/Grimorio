@@ -15,10 +15,8 @@ public interface MidiaRepo extends JpaRepository<Midia, Long> {
     List<Midia> findByHashIsNull();
     List<Midia> findByHashIsNotNullOrderByIdAsc();
     long countByHash(String hash);
-    /* o caminho logico (pdf/LB.pdf, img/x.webp) e unico por campanha; findFirst so por seguranca */
     Optional<Midia> findFirstByCampanhaIdAndArquivo(Long campanhaId, String arquivo);
 
-    /** [campanhaId, arquivos, bytes]: a lista de campanhas da Administracao, numa consulta so. */
     @Query("select m.campanhaId, count(m), coalesce(sum(m.tamanho), 0) from Midia m group by m.campanhaId")
     List<Object[]> totaisPorCampanha();
 }

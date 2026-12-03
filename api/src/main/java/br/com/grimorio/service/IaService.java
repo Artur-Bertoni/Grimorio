@@ -19,20 +19,11 @@ import java.time.Duration;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/** Encaminha a pergunta do app para a API da Anthropic com a chave do mestre. */
 @Service
 public class IaService {
-
-    /* A linha Sonnet na geracao atual: mais barata que a 4.5 que estava aqui e mais capaz. Quem
-       escolheu outro modelo em Administracao continua com o seu. */
     public static final String MODELO_PADRAO = "claude-sonnet-5-5";
-    /* Modelos que aceitam output_config.effort; nos mais antigos o campo da 400. Nos atuais o
-       raciocinio vem ligado e gasta do max_tokens, entao o esforco e o teto andam juntos. */
     private static final Pattern ACEITA_ESFORCO = Pattern.compile(
             "claude-(fable|mythos|opus|sonnet|haiku)-5.*|claude-opus-4-[5-8].*|claude-sonnet-4-6.*");
-    /* Recusa por classificador de seguranca: nestes, o servidor tenta outro modelo sozinho
-       ("fallbacks": "default") em vez de devolver a recusa crua. Pergunta de regra de jogo com
-       violencia de ficcao e o caso tipico de falso positivo numa mesa de RPG. */
     private static final Pattern ACEITA_FALLBACK = Pattern.compile(
             "claude-(fable-5-[12]|mythos-5-[12]|opus-5(-5)?|sonnet-5-5)");
     private static final String BETA_FALLBACK = "server-side-fallback-2026-07-01";
@@ -56,12 +47,10 @@ public class IaService {
     }
 
     public static class Pergunta {
-        public String pergunta; // NOSONAR: o nome e o contrato do JSON que a tela manda
+        public String pergunta; // NOSONAR
         public List<Trecho> trechos;
         public boolean mestre;
-        /** Nome do sistema de regras da mesa, se a campanha declarar um. */
         public String sistema;
-        /** Nome da campanha, se houver. */
         public String campanha;
     }
 
@@ -74,7 +63,7 @@ public class IaService {
 
     public String responder(Pergunta p) {
         String chave = config.get(ConfigService.IA_CHAVE, "");
-        if (chave.isBlank()) throw new IllegalStateException("a chave da API nao foi configurada");
+        if (chave.isBlank()) throw new IllegalStateException("a IA não está disponível agora");
         if (p == null || p.pergunta == null || p.pergunta.isBlank())
             throw new IllegalArgumentException("pergunta vazia");
 
@@ -83,11 +72,9 @@ public class IaService {
         String ctx = trechosDosLivros(p.trechos);
         if (!ctx.isEmpty()) sistema += "\n\n--- TRECHOS DOS LIVROS ---\n" + ctx;
 
-        /* consulta de regra na mesa: resposta curta e rapida, esforco baixo; o teto cobre o raciocinio */
         return chamar(chave, modelo, sistema, p.pergunta, 6000, "low");
     }
 
-    /* ate 12 trechos de ate 6 mil caracteres: a busca da tela ja mandou os melhores primeiro */
     private static String trechosDosLivros(List<Trecho> trechos) {
         StringBuilder ctx = new StringBuilder();
         if (trechos == null) return "";
@@ -140,31 +127,26 @@ public class IaService {
             com val "1" ou "". Agrupe em secoes como a ficha agrupa. Nao invente valor: campo vazio \
             na ficha fica com val vazio, e rotulo sem sentido fica de fora. No maximo 150 campos.""";
 
-    /** Ficha de personagem (de um PDF) vira campos. Chega como texto extraido, ou como as
-     *  paginas desenhadas em imagem quando o PDF nao tem texto (ficha escaneada ou so arte).
-     *  Devolve o JSON como texto, ja conferido: {"nome":"", "campos":[{sec,rot,tipo,val,max}]}. */
     public String estruturarFicha(String texto, List<String> imagens) {
         String chave = config.get(ConfigService.IA_CHAVE, "");
-        if (chave.isBlank()) throw new IllegalStateException("a chave da API nao foi configurada");
+        if (chave.isBlank()) throw new IllegalStateException("a IA não está disponível agora");
         String t = texto == null ? "" : texto;
         if (t.length() > 40000) t = t.substring(0, 40000);
         ArrayNode conteudo = paginasDaFicha(imagens);
-        if (t.isBlank() && conteudo.isEmpty()) throw new IllegalArgumentException("nao veio nada da ficha para ler");
+        if (t.isBlank() && conteudo.isEmpty()) throw new IllegalArgumentException("não encontrei nada para ler na ficha");
         conteudo.addObject().put("type", "text").put("text", t.isBlank()
                 ? "Estas sao as paginas da ficha. Leia e monte os campos." : t);
-        /* ate 150 campos em JSON, lidos de texto baguncado ou de imagem: esforco medio, teto largo */
         String bruto = chamar(chave, config.get(ConfigService.IA_MODELO, MODELO_PADRAO), SISTEMA_FICHA, conteudo, 16000, "medium");
         return fichaConferida(bruto);
     }
 
-    /* as paginas em imagem, ate MAX_IMAGENS; so base64 limpo (o navegador manda sem o prefixo data:) */
     private ArrayNode paginasDaFicha(List<String> imagens) {
         ArrayNode conteudo = om.createArrayNode();
         if (imagens == null) return conteudo;
         List<String> paginas = imagens.stream().filter(b -> b != null && !b.isBlank()).limit(MAX_IMAGENS).toList();
         for (String b64 : paginas) {
-            if (b64.length() > MAX_IMAGEM) throw new IllegalArgumentException("pagina grande demais");
-            if (!BASE64.matcher(b64).matches()) throw new IllegalArgumentException("imagem da pagina veio estragada");
+            if (b64.length() > MAX_IMAGEM) throw new IllegalArgumentException("página grande demais");
+            if (!BASE64.matcher(b64).matches()) throw new IllegalArgumentException("não consegui ler a imagem da página");
             ObjectNode img = conteudo.addObject();
             img.put("type", "image");
             ObjectNode src = img.putObject("source");
@@ -175,27 +157,24 @@ public class IaService {
         return conteudo;
     }
 
-    /* a IA as vezes embrulha o JSON em texto: pega do primeiro { ao ultimo } e confere a forma */
     private String fichaConferida(String bruto) {
         int a = bruto.indexOf('{');
         int b = bruto.lastIndexOf('}');
-        if (a < 0 || b <= a) throw new IllegalStateException("a IA nao devolveu uma ficha");
+        if (a < 0 || b <= a) throw new IllegalStateException("a IA não devolveu uma ficha");
         JsonNode n;
         try {
             n = om.readTree(bruto.substring(a, b + 1));
         } catch (RuntimeException _) {
-            throw new IllegalStateException("a ficha que a IA devolveu veio quebrada");
+            throw new IllegalStateException("a IA não conseguiu montar a ficha; tente de novo");
         }
-        if (!n.path("campos").isArray()) throw new IllegalStateException("a IA nao devolveu os campos da ficha");
+        if (!n.path("campos").isArray()) throw new IllegalStateException("a IA não devolveu os campos da ficha");
         return om.writeValueAsString(n);
     }
 
-    /* usuario e texto puro, ou um ArrayNode de blocos (imagem + texto) */
     private String chamar(String chave, String modelo, String sistema, Object usuario, int maxTokens, String esforco) {
         boolean fallback = ACEITA_FALLBACK.matcher(modelo).matches();
         String corpo = om.writeValueAsString(corpo(modelo, sistema, usuario, maxTokens, esforco, fallback));
         HttpRequest.Builder rb = HttpRequest.newBuilder(URI.create(ENDPOINT))
-                /* a ficha com teto de 16 mil tokens e raciocinio passa facil dos 2 minutos */
                 .timeout(Duration.ofSeconds(300))
                 .header("content-type", "application/json")
                 .header("x-api-key", chave)
@@ -208,10 +187,10 @@ public class IaService {
             res = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("a chamada a API foi interrompida", e);
+            throw new IllegalStateException("a IA não respondeu; tente de novo", e);
         } catch (IOException e) {
             log.warn("IA indisponivel", e);
-            throw new IllegalStateException("nao consegui falar com a API: " + e.getMessage(), e);
+            throw new IllegalStateException("não consegui falar com a IA: " + e.getMessage(), e);
         }
         if (res.statusCode() != 200) {
             if (log.isWarnEnabled()) log.warn("IA falhou: {} / {}", res.statusCode(), recorta(res.body()));
@@ -234,20 +213,18 @@ public class IaService {
         return corpo;
     }
 
-    /* a mensagem da API vai junto do status quando o corpo for o JSON de erro dela */
     private String erroDaApi(HttpResponse<String> res) {
         String msg = "a API respondeu " + res.statusCode();
         try {
             JsonNode err = om.readTree(res.body()).path("error").path("message");
             if (!err.isMissingNode()) msg += ": " + err.asString();
         } catch (RuntimeException _) {
-            /* corpo que nao e JSON (proxy, pagina de erro): fica so o status */
+            /* ignorado */
         }
         return msg;
     }
 
     private static String textoDaResposta(JsonNode n) {
-        /* recusa vem com 200: sem olhar o stop_reason, a tela recebia texto vazio ou pela metade */
         String parada = n.path("stop_reason").asString();
         if ("refusal".equals(parada))
             throw new IllegalStateException("a IA não quis responder a isso; tente reformular a pergunta");

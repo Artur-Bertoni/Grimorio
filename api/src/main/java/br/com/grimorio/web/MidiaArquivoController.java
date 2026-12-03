@@ -22,27 +22,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.grimorio.model.Midia;
 import br.com.grimorio.repo.MidiaRepo;
-import br.com.grimorio.service.ArmazenamentoMidia;
-import br.com.grimorio.service.Miniaturas;
+import br.com.grimorio.service.media.ArmazenamentoMidia;
+import br.com.grimorio.service.media.Miniaturas;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/**
- * Os arquivos da campanha: {@code /midia/c{id}/{pdf|audio|img}/...}. Quem pode pedir cada um ja foi
- * decidido antes, no filtro (MidiaAutorizacao); aqui so se entrega.
- *
- * <p>O original vem do cofre (o bucket), do cache ou, enquanto nao migrou, do volume. Responde a Range
- * (o pdf.js carrega so as paginas visitadas, o {@code <audio>} pula para o meio) e usa o hash do conteudo
- * como ETag: imagem trocada com o mesmo nome muda de hash, e o navegador pega a nova. Imagem guarda por 5
- * minutos; PDF e audio por um dia. Sempre {@code private}: um proxy no caminho nao pode entregar o arquivo
- * de uma campanha para outra pessoa.
- *
- * <p>Imagem com {@code ?mini=1} sai na miniatura de ate 512px (lista, cartao); com {@code ?mapa=1}, na
- * versao de ate 4096px que o tabletop desenha. As duas ficam no volume e sao refeitas se a imagem mudar.
- */
 @RestController
 public class MidiaArquivoController {
-
     private static final Logger log = LoggerFactory.getLogger(MidiaArquivoController.class);
     private static final Pattern FAIXA = Pattern.compile("^bytes=(\\d{0,18})-(\\d{0,18})$");
     private static final Duration PRAZO_IMAGEM = Duration.ofMinutes(5);
@@ -160,7 +146,6 @@ public class MidiaArquivoController {
         try (InputStream in = c.abertura().abrir(ini, fim); OutputStream out = res.getOutputStream()) {
             in.transferTo(out);
         } catch (IOException e) {
-            /* quem pediu fechou a aba ou o pdf.js cancelou o trecho: nao ha a quem responder */
             if (clienteSaiu(e)) log.debug("Envio de midia interrompido: {}", e.getMessage());
             else log.warn("Envio de midia falhou no meio: {}", e.toString());
         }
@@ -178,7 +163,6 @@ public class MidiaArquivoController {
         }
     }
 
-    /* If-Range: o trecho so vale se o arquivo ainda e o mesmo que o navegador tem; senao vai inteiro */
     private static boolean faixaValeAinda(HttpServletRequest req, String etag, long modificado) {
         String ir = req.getHeader("If-Range");
         if (ir == null) return true;

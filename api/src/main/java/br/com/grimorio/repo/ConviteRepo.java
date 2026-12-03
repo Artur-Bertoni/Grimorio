@@ -12,7 +12,6 @@ import java.util.Optional;
 public interface ConviteRepo extends JpaRepository<Convite, Long> {
     Optional<Convite> findByToken(String token);
 
-    /** Le o convite travando a linha ate o fim da transacao: dois aceites ao mesmo tempo nao passam do limite de usos. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Convite c where c.token = :token")
     Optional<Convite> travarPorToken(@Param("token") String token);

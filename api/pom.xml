@@ -60,7 +60,6 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- e-mail do suporte: a API e a implementacao direto, sem o starter. A versao vem do BOM do Boot. -->
         <dependency>
             <groupId>jakarta.mail</groupId>
             <artifactId>jakarta.mail-api</artifactId>
@@ -69,8 +68,6 @@
             <groupId>org.eclipse.angus</groupId>
             <artifactId>angus-mail</artifactId>
         </dependency>
-        <!-- bucket S3 do Railway (arquivos originais da midia). Cliente HTTP do proprio Java: sem Netty
-             nem Apache HttpClient, que o SDK puxaria por padrao. -->
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>s3</artifactId>
@@ -96,7 +93,6 @@
             <artifactId>pdfbox</artifactId>
             <version>${pdfbox.version}</version>
         </dependency>
-        <!-- le WebP para gerar a miniatura das imagens (o ImageIO do JDK so le jpg, png, gif e bmp) -->
         <dependency>
             <groupId>com.twelvemonkeys.imageio</groupId>
             <artifactId>imageio-webp</artifactId>
@@ -118,9 +114,6 @@
     <build>
         <finalName>grimorio</finalName>
         <plugins>
-            <!-- Gera os metadados das propriedades grimorio.* (AppProps): o editor passa a conhecer e
-                 documentar midia-dir, url-publica etc. no application.yml. So roda na compilacao, nao
-                 entra no jar. A partir do JDK 23 o processador precisa ser declarado aqui. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
