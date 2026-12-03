@@ -90,11 +90,14 @@ function marcaCorpo(v,board){
   v.classList.toggle("board",board);
   document.body.classList.toggle("jogador",!GM&&!!CID);
   document.body.classList.toggle("fora",!CID);
+  document.body.classList.remove("partida-config");
   if(!CID&&rpAberto()){ $("#rolPainel").hidden=true; clearInterval(RP.iv); }
   if(S.view!=="sessao")document.body.classList.remove("painel-aberto");
   document.documentElement.style.setProperty("--hh",($(".top").offsetHeight||56)+"px");
   var ba=$("#btnAjustes");
   if(ba){ ba.classList.toggle("on",S.view==="ajustes"); ba.setAttribute("aria-pressed",S.view==="ajustes"?"true":"false"); }
+  var ac=$("#abaCampanhas");
+  if(ac){ if(!CID&&S.view!=="ajustes")ac.setAttribute("aria-current","page"); else ac.removeAttribute("aria-current"); }
 }
 function desenhaTela(v,tela){
   try{ v.innerHTML=tela.v(); }
@@ -217,7 +220,6 @@ function render(){
   renderTabs();
   var v=$("#view"), board=telaDeQuadro();
   marcaCorpo(v,board);
-  pintarMarca();
   var chave=chaveDaTela(), y=window.scrollY||0, mesma=(chave===ULT); ULT=chave;
   /* bloco aberto no lugar (js/nolugar.js) fecha quando a tela muda: o que foi digitado ja esta gravado */
   if(!mesma)nlFecha(true);

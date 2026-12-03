@@ -33,6 +33,12 @@ function alternaAjustes(){
   render();
 }
 $("#btnAjustes").onclick=alternaAjustes;
+/* a aba Campanhas do topo de fora (o do site): troca de tela aqui mesmo, sem recarregar o app */
+$("#abaCampanhas").onclick=function(e){
+  e.preventDefault();
+  if(CID||!PRONTO)return;
+  S.view=CAMPANHAS.length?"escolher":"semcampanha"; render();
+};
 
 /* Menu "Mais" do celular: as acoes que nao cabem no topo. Cada item aciona o botao de verdade,
    que continua existindo (escondido) para o tour e os atalhos. */

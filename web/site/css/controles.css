@@ -71,8 +71,13 @@
 .acts{display:flex;gap:var(--s-1);flex:0 1 auto;min-width:0;align-items:center}
 .ibtn{position:relative}
 .ibtn .lbl{font-size:var(--fs-3)}
+/* no topo os botoes nao tem borda, como a engrenagem das paginas publicas: o fundo aparece no mouse e quando ligado */
+.acts .ibtn,.acts .ibtn:hover{border-color:transparent;box-shadow:none}
+.acts .ibtn{background:none}
+.acts .ibtn:hover{background:var(--bg3)}
 /* alternancia ligada nao e dourada (o dourado e do primario): fundo mais claro, texto forte e o traco */
 .ibtn.on,.ibtn[aria-pressed="true"],.ibtn[aria-expanded="true"]{border-color:var(--fg3);color:var(--fg);background:var(--bg4)}
+.acts .ibtn:is(.on,[aria-pressed="true"],[aria-expanded="true"]){border-color:transparent}
 /* estado ligado nao e so cor: um traco embaixo do icone */
 .ibtn.on::after,.ibtn[aria-pressed="true"]::after{content:"";position:absolute;left:25%;right:25%;bottom:3px;height:2px;
   border-radius:var(--r-xs);background:currentColor}

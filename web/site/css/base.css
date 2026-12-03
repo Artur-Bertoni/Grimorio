@@ -59,26 +59,44 @@ header.top{
 }
 .topin{display:flex;align-items:center;gap:var(--s-3);max-width:var(--maxw);margin:0 auto;padding-block:var(--s-2);min-width:0;
   padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
-.brand{display:flex;align-items:center;gap:var(--s-2);flex:0 1 auto;min-width:0;max-width:18rem;cursor:pointer;text-align:left;padding:0;border-radius:var(--rb)}
+/* Um topo so, igual nas paginas publicas (partes/topo.html, public/site.css), na lista de campanhas e dentro
+   de uma campanha (decisao do dono, 03/12/2026): a marca Grimorio, as abas a direita com a mesma letra e o traco
+   embaixo da atual, e os botoes sem borda, com a engrenagem por ultimo e so como icone. O que muda entre os tres
+   e so quais abas aparecem. Mudou aqui, mude la tambem. */
+.brand{display:flex;align-items:center;gap:var(--s-3);flex:0 1 auto;min-width:0;max-width:18rem;cursor:pointer;text-align:left;padding:0;border-radius:var(--rb)}
 .brand:hover #brandNome{color:var(--gold)}
-.sigil{width:1.875rem;height:1.875rem;flex:0 0 auto;overflow:visible}
+.sigil{width:2.25rem;height:2.25rem;flex:0 0 auto;overflow:visible}
 .brtx{display:flex;flex-direction:column;min-width:0}
-.brand b{font-family:var(--disp);font-weight:var(--fw-titulo);font-size:var(--fs-4);letter-spacing:var(--tr-caixa);line-height:var(--lh-titulo);
+.brand b{font-family:var(--disp);font-weight:var(--fw-titulo);font-size:var(--fs-5);letter-spacing:var(--tr-caixa);line-height:var(--lh-solida);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#brandSub{display:block;font-family:var(--ui);font-size:var(--fs-1);letter-spacing:var(--tr-caixa-larga);text-transform:uppercase;color:var(--fg3);margin-top:2px;white-space:nowrap}
-nav.tabs{display:flex;gap:2px;flex:1 0 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.brand b i{font-style:normal;color:var(--blood2)}
+nav.tabs{display:flex;gap:var(--s-1);flex:0 0 auto;margin-left:auto;min-width:0;overflow-x:auto;scrollbar-width:none}
 nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs:empty{flex:1 1 auto}
 #btnMais{display:none}
 nav.tabs .tabmais{display:none}
+/* as abas da campanha com o desenho das do site: sem caixa, so o traco (o ::after de pele.css) */
+nav.tabs .tab{min-height:var(--alvo);font-size:var(--fs-4)}
+nav.tabs .tab:hover,nav.tabs .tab[aria-current="page"]{font-weight:var(--fw-enfase);background:none;border-color:transparent}
+nav.tabs .tab:hover,nav.tabs .tab[aria-current="page"]{color:var(--fg)}
+/* fora de uma campanha (lista, Configuracoes da pessoa) as abas sao as quatro do site: Campanhas e esta tela */
+.abas-site{display:none}
+body.fora nav.tabs{display:none}
+body.fora .abas-site{display:flex;align-items:center;gap:var(--s-1);margin-left:auto;flex:0 0 auto;min-width:0;
+  font-family:var(--ui);font-weight:var(--fw-enfase);font-size:var(--fs-4);letter-spacing:var(--tr-fino);line-height:var(--lh-titulo)}
+.abas-site a{position:relative;display:flex;align-items:center;min-height:var(--alvo);padding:0 var(--s-3);color:var(--fg2);text-decoration:none;white-space:nowrap}
+.abas-site a:hover,.abas-site a[aria-current]{color:var(--fg)}
+/* antes da primeira tela, quem chega em #/configuracoes (js/casca.js) */
+body.partida-config #abaCampanhas{color:var(--fg2)}
+.acts .ibtn{min-height:var(--alvo)}
+#btnAjustes .lbl{display:none}
+#btnAjustes{padding:0;width:var(--alvo)}
 /* rotulo dos botoes so com folga: abaixo de 1280px fica o icone, com o nome em aria-label e title */
 /* so os botoes do topo viram icone: os da barra da sessao nao tem icone e precisam do texto */
-@media (max-width:1280px){ .acts .ibtn .lbl{display:none} .acts .ibtn{padding:0;width:var(--ctl-m)} .acts .ibtn .kbd{display:none} }
+@media (max-width:1280px){ .acts .ibtn .lbl{display:none} .acts .ibtn{padding:0;width:var(--alvo)} .acts .ibtn .kbd{display:none} }
 
 /* ---------- CELULAR E TABLET EM PE: barra de abas embaixo ---------- */
 @media (max-width:900px){
-  .topin{gap:var(--s-2);padding-block:var(--s-1)}
-  #brandSub{display:none}
+  .topin{gap:var(--s-2)}
   .brand{flex:1 1 auto;max-width:none}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-barra);display:flex;gap:0;justify-content:space-around;
     background:var(--bg2);border-top:1px solid var(--line2);box-shadow:0 -.5rem 1.5rem -1rem var(--sh);
@@ -100,6 +118,15 @@ nav.tabs .tabmais{display:none}
   #btnMais{display:inline-flex}
   .acts{flex:0 0 auto}
   .acts .savest{order:-1}
+  /* fora de uma campanha o menu Mais so teria Configuracoes: a engrenagem fica a vista, como no site */
+  body.fora #btnAjustes{display:inline-flex}
+  body.fora #btnMais{display:none}
+}
+/* no celular as abas do site descem para uma linha propria, como em public/site.css */
+@media (max-width:600px){
+  body.fora .topin{flex-wrap:wrap}
+  body.fora .abas-site{order:3;flex:1 1 100%;margin-left:0;justify-content:space-between;gap:0;border-top:1px solid var(--line)}
+  body.fora .abas-site a{flex:1 1 0;justify-content:center;padding:0 var(--s-1)}
 }
 @media (max-width:900px) and (min-width:601px){ .brand b{font-size:var(--fs-5)} }
 

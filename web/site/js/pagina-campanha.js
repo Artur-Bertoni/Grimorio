@@ -146,7 +146,7 @@ function trocarCampanha(){
   api("/api/sessao").then(function(s2){ EU=s2; ADMIN=!!s2.admin; CAMPANHAS=s2.campanhas||[];
     CID=null; GM=false; PRONTO=true; S.view=CAMPANHAS.length?"escolher":"semcampanha"; desligaAvisos();
     /* fora da campanha volta o tema da pessoa */
-    TEMA_PREVIA=null; trocarTema(temaAtivo()); pintarMarca();
+    TEMA_PREVIA=null; trocarTema(temaAtivo());
     render(); }).catch(function(e){ toast("Não consegui listar suas campanhas. "+mensagemDeErro(e),"erro"); });
 }
 /* ---------- navegacao interna de uma pagina ---------- */

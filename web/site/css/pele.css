@@ -58,11 +58,13 @@ header.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1p
 .brand .sigil{filter:drop-shadow(0 .125rem .25rem var(--sh))}
 .brand:hover .sigil{transform:rotate(-14deg) scale(1.14);filter:drop-shadow(0 0 .5rem color-mix(in srgb,var(--blood2) 70%,transparent))}
 .brand #brandNome{transition:color var(--dur-2)}
-.tab::after{content:"";position:absolute;left:.75rem;right:.75rem;bottom:.1875rem;height:2px;border-radius:var(--r-xs);
+.abas-site a{transition:color var(--dur-2)}
+/* o traco da aba atual e o mesmo nas abas da campanha, nas do site dentro do app e nas paginas publicas (public/site.css) */
+.tab::after,.abas-site a::after{content:"";position:absolute;left:.75rem;right:.75rem;bottom:.1875rem;height:2px;border-radius:var(--r-xs);
   background:linear-gradient(90deg,var(--blood2),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform var(--dur-3) var(--ease)}
-.tab:hover::after{transform:scaleX(.35)}
-
-.tab[aria-current="page"]::after{transform:scaleX(1)}
+.tab:hover::after,.abas-site a:hover::after{transform:scaleX(.35)}
+.tab[aria-current="page"]::after,.abas-site a[aria-current]::after{transform:scaleX(1)}
+body.partida-config #abaCampanhas::after{transform:scaleX(0)}
 /* o risco so se desenha quando a aba muda: as abas sao refeitas a cada render() */
 .trocaaba .tab[aria-current="page"]::after{animation:risca var(--dur-3) var(--ease)}
 @keyframes risca{from{transform:scaleX(0)}}

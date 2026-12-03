@@ -398,9 +398,15 @@ neste aparelho (`grim_pele` no `localStorage`) e chega de fora pula da página i
 vindo de um link do próprio site, fica), e `/?convite=`
 sem cookie vai direto ao login com o token.
 **O site tem quatro abas** no topo das páginas públicas (`partes/topo.html`): Início, Campanhas, Guias e Sobre. O Caddy lê o
-cookie de lembrar no modelo (`.Cookie`): com ele, Início é `/inicio` (o `/` dessa pessoa é o app) e Campanhas abre o app;
-sem ele, Campanhas leva ao login e aparece o Entrar. A logo do app leva a `/inicio` (decisão do dono, 02/12/2026), e a
-lista de campanhas fica na aba Campanhas. Texto da página inicial e dos guias é promessa pública: funcionalidade que sair do app sai
+cookie de lembrar no modelo (`.Cookie`): com ele, Início é `/inicio` (o `/` dessa pessoa é o app), Campanhas abre o app e
+aparece a engrenagem (`/#/configuracoes`); sem ele, Campanhas leva ao login e aparece o Entrar. A logo do app leva a `/inicio`
+(decisão do dono, 02/12/2026), e a lista de campanhas fica na aba Campanhas. **O topo é um só** (decisão do dono, 03/12/2026):
+nas páginas públicas, na lista de campanhas e dentro de uma campanha ele tem a mesma faixa, largura (90rem), altura, marca
+(sempre "Grimório"; o nome da campanha fica no sobretítulo de cada página), abas à direita com o traço embaixo da atual e
+botões sem borda, com a engrenagem por último e só ícone. Só as abas mudam: fora de uma campanha, `#abasSite` em
+`index.html` (com `body.fora`, em `base.css`) mostra as quatro do site, e Campanhas troca de tela sem recarregar. O site
+não carrega os tokens do app: `public/site.css` repete os valores de `base.css`, `pele.css` e `controles.css`, então
+mudança no topo vai nos dois, e aba nova do site entra em `partes/topo.html` e em `#abasSite`. Texto da página inicial e dos guias é promessa pública: funcionalidade que sair do app sai
 deles também.
 
 **Apoio** (a parte `#apoie` de `/sobre`, `pages/sobre.html`; o antigo `/apoie`, que está no link da campanha do Apoia.se,

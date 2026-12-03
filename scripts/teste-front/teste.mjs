@@ -1284,7 +1284,7 @@ await espera(450);
 const secs = await pg.locator('[data-aj]').allInnerTexts();
 ok(secs.length === 19 && !secs.some(x => /consulta/i.test(x)), 'dezenove secoes para mestre admin (nove da administracao), sem a consulta rapida (ela edita na propria aba): ' + secs.join(' | '));
 ok((await pg.locator('#ajBody h2').first().innerText()).trim() === secs[0].trim(), 'o titulo da secao e o mesmo nome do item do menu');
-ok(/^configurações$/i.test((await pg.locator('h1.page').innerText()).trim()) && /configurações/i.test(await pg.locator('#btnAjustes').innerText()), 'a area se chama Configuracoes');
+ok(/^configurações$/i.test((await pg.locator('h1.page').innerText()).trim()) && (await pg.locator('#btnAjustes').getAttribute('aria-label')) === 'Configurações', 'a area se chama Configuracoes (a engrenagem do topo e so icone, com o nome no aria-label)');
 ok(await pg.locator('#rodape').isVisible(), 'o rodape aparece tambem em Configuracoes (so some no mapa e no quadro)');
 const grupos = await pg.locator('.ajmenu .ajgt').allInnerTexts();
 ok(grupos.length === 3 && /esta campanha/i.test(grupos[0]) && /você/i.test(grupos[1]) && /sistema/i.test(grupos[2]), 'o menu de Configuracoes tem os tres grupos de escopo: ' + grupos.join(' | '));

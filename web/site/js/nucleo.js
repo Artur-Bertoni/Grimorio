@@ -214,7 +214,7 @@ function puxaMesa(){
       return api(cAPI("/mesa")).then(function(m){ VMESA=m.versao;
         var antes=idsMesa(), vz=MESA.ini?MESA.ini.vez+"/"+MESA.ini.rodada:"", ra=MESA.ini?MESA.ini.rodada:0;
         aplicaMesa(m);
-        reaplicaTema(); pintarMarca(); refreshMesa(); revelaNovos(antes); sugereTema();
+        reaplicaTema(); refreshMesa(); revelaNovos(antes); sugereTema();
         if(!GM&&MESA.ini&&(MESA.ini.vez+"/"+MESA.ini.rodada)!==vz)som("vez");
         /* quem nao esta na tela do mapa (que recebe o aviso na hora) fica sabendo do turno novo por aqui */
         if(!GM&&MESA.ini&&MESA.ini.rodada!==ra)mpAvisaTurno(MESA.ini.rodada); });
@@ -261,11 +261,12 @@ function boot(){
 }
 
 function escolherCampanha(){
-  if(!CAMPANHAS.length){ PRONTO=true; S.view="semcampanha"; render(); return; }
-  var alvo=null;
   /* O endereco manda: F5 ou link reabre a tela em que a pessoa estava. Sem endereco (quem
-     acabou de entrar no site) a partida e sempre a lista de campanhas, nunca uma mesa aberta. */
+     acabou de entrar no site) a partida e sempre a lista de campanhas, nunca uma mesa aberta.
+     Configuracoes abre mesmo sem campanha: a engrenagem do topo do site leva a #/configuracoes. */
   var r=lerRota(location.hash);
+  if(!CAMPANHAS.length&&r?.view!=="ajustes"){ PRONTO=true; S.view="semcampanha"; render(); return; }
+  var alvo=null;
   if(r?.cid){ alvo=CAMPANHAS.find(function(c){return String(c.id)===String(r.cid);})||null; if(alvo)ROTA_PENDENTE=r; }
   else if(r?.view==="ajustes"){ PRONTO=true; S.view="ajustes"; S.aj=r.sub||""; render(); return; }
   if(!alvo&&CONVIDOU)alvo=CAMPANHAS.find(function(c){return String(c.id)===String(CONVIDOU);})||null;
@@ -295,7 +296,7 @@ function entrarNaCampanha(cid){
   Promise.all(ps).then(function(){
     if(GM&&!D.campanha)D.campanha={titulo:c.nome,sistema:c.sistema||""};
     normalizaCampanha();
-    PRONTO=true; aplicarTema(temaAtivo()); pintarMarca();
+    PRONTO=true; aplicarTema(temaAtivo());
     if(ROTA_PENDENTE&&String(ROTA_PENDENTE.cid)===String(CID))aplicaRota(ROTA_PENDENTE);
     ROTA_PENDENTE=null;
     render(); zeraDados(); puxaRolagens(false); sondaMesa();
@@ -342,15 +343,10 @@ function normalizaCampanha(){
   D.elenco.personagens.forEach(function(p){ if(!Array.isArray(p.fichas))p.fichas=[]; });
   D.sessoes.forEach(normalizaSessao);
 }
-/* fora de campanha a marca e o app; dentro, o nome da campanha (antes ficava o da ultima aberta) */
+/* o nome da campanha aberta, para os cabecalhos das paginas e o titulo da aba do navegador. A marca do topo e
+   sempre Grimorio (o mesmo topo das paginas publicas, decisao do dono, 03/12/2026) */
 function tituloApp(){
   if(!CID)return "Grimório";
   if(GM&&D?.campanha?.titulo)return D.campanha.titulo;
   return MESA?.titulo||"Grimório";
-}
-function pintarMarca(){
-  var b=document.getElementById("brandNome");
-  if(b)b.textContent=tituloApp();
-  var sb=document.getElementById("brandSub");
-  if(sb)sb.textContent=CID?(GM?"Mesa do "+V("mestre"):Vm("mesa")):"Suas "+vmin("campanhas");
 }

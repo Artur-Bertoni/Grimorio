@@ -193,7 +193,7 @@ function abrirCampanha(back,mk){
      .then(function(){ gravado=agora;
        if(D.campanha){ D.campanha.sistema=sis; D.campanha.titulo=nome; save(); salvarMesa(); }
        estadoSalvo("salvo"); return api("/api/sessao"); })
-     .then(function(s2){ CAMPANHAS=s2.campanhas||[]; pintarMarca(); })
+     .then(function(s2){ CAMPANHAS=s2.campanhas||[]; })
      .catch(function(e){ estadoSalvo("não salvou",true); toast(mensagemDeErro(e),"erro"); }); }
   $("#caNome",ov).addEventListener("change",gravaIdentidade);
   $("#caSis",ov).addEventListener("change",gravaIdentidade);

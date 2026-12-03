@@ -95,5 +95,5 @@ html[data-estilo="ficcao"] h1.page{text-shadow:0 0 1.25rem color-mix(in srgb,var
 html[data-estilo="ficcao"] :is(.ccard,.cad,.pc,.evcard):hover{border-color:var(--blood2);
   box-shadow:var(--e2),0 0 0 1px color-mix(in srgb,var(--blood2) 45%,transparent),
     0 0 1.75rem -.25rem color-mix(in srgb,var(--blood2) 60%,transparent)}
-html[data-estilo="ficcao"] .tab::after{background:linear-gradient(90deg,var(--gold),var(--blood2));box-shadow:0 0 .5rem var(--gold)}
+html[data-estilo="ficcao"] :is(.tab,.abas-site a)::after{background:linear-gradient(90deg,var(--gold),var(--blood2));box-shadow:0 0 .5rem var(--gold)}
 html[data-estilo="ficcao"] .btn:hover{box-shadow:var(--brilho)}
