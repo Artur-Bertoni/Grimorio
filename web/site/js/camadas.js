@@ -292,3 +292,25 @@ document.addEventListener("keydown",function(e){
   e.preventDefault(); t.click();
 });
 atalho({tecla:"z",ctrl:true,quando:function(e){ return !!ULTIMA_ACAO&&!emCampoDeTexto(e); },faz:function(){ ULTIMA_ACAO.fn(); }});
+
+/* A dica (i) do campo vive dentro da janela, que rola e corta o que passa da borda: a caixa
+   fica em position:fixed e este trecho a encaixa na tela (abaixo do icone, ou acima se faltar
+   lugar, sempre dentro da largura visivel). */
+(function () {
+  function encaixaDica(e) {
+    var ic = e.target && e.target.closest ? e.target.closest(".dicai") : null;
+    if (!ic) return;
+    var tip = ic.nextElementSibling;
+    if (!tip || !tip.classList.contains("dicatip")) return;
+    var r = ic.getBoundingClientRect(), m = 8;
+    tip.style.maxWidth = Math.min(320, innerWidth - 2 * m) + "px";
+    tip.style.left = "0px"; tip.style.top = "0px";
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var x = Math.max(m, Math.min(r.left - 8, innerWidth - w - m));
+    var y = r.bottom + 4;
+    if (y + h > innerHeight - m && r.top - 4 - h >= m) y = r.top - 4 - h;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  document.addEventListener("mouseover", encaixaDica);
+  document.addEventListener("focusin", encaixaDica);
+})();
