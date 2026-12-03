@@ -36,7 +36,7 @@ function guiaInfo(id){
     "m-sessoes":[Vm("sessoes"),"A lista, o "+vmin("quadro")+", o painel, a iniciativa, liberar e encerrar."],
     "m-elenco":["Elenco","Personagens, NPCs, locais e "+vmin("evidencias")+", e o que liberar."],
     "m-biblioteca":["Biblioteca","Livros em PDF, trilha sonora e imagens."],
-    "m-mesa":[Vm("mesa"),"O que os "+j+" veem: resumos, fichas, mural e o resto."],
+    "m-mesa":[Vm("mesa"),"O que os "+j+" veem, resumos, fichas, mural e o resto."],
     "m-mapa":[Vm("mapa"),vmin("tokens")+", régua, desenhos, paredes, névoa e iniciativa."],
     "m-topo":["Barra do topo","Busca, trilha, dados, rolagens, configurações e suporte."],
     "j-resumos":["Resumos","O que aconteceu em cada "+vmin("sessao")+"."],
