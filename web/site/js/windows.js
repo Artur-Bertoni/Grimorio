@@ -40,8 +40,8 @@ function projetar(src,cap){
   var ho=GM?pistaPorImg(src):null;
   p.innerHTML=htmlDe("t-projecao",{src:IMG(src),legenda:cap||"",liberar:ho?libBtnHtml("projLib"):""});
   if(ho)libWire(p,"projLib","pistas",ho);
-  function close(){ if(!document.body.contains(p))return; p.remove(); document.removeEventListener("keydown",k); fecharCamada(p); }
-  function k(e){ if(e.key!=="Escape")return; var l=$("#layer"); if(l&&l.lastElementChild!==p)return; e.stopPropagation(); close(); }
+  function close(){ if(!document.body.contains(p)){ return; } p.remove(); document.removeEventListener("keydown",k); fecharCamada(p); }
+  function k(e){ if(e.key!=="Escape"){ return; } var l=$("#layer"); if(l&&l.lastElementChild!==p){ return; } e.stopPropagation(); close(); }
   p.close=close;
   p.querySelector("[data-close]").onclick=close;
   p.addEventListener("click",function(e){if(e.target===p)close();});

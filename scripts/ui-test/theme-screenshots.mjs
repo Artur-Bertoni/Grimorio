@@ -27,7 +27,7 @@ const ctx = await nav.newContext({ viewport: { width: +process.env.LARGURA || 13
 const pg = await ctx.newPage();
 pg.on('pageerror', e => console.log('ERRO DE PAGINA: ' + e.message));
 const foto = n => pg.screenshot({ path: join(FOTOS, n + '.png') });
-for (const t of temas) {
+async function fotografaTema(t) {
   await pg.goto(B + '/login');
   await pg.evaluate(x => { localStorage.setItem('grim_tema', x);
     ['inicio-m', 'inicio-j', 'm-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo',
@@ -48,4 +48,5 @@ for (const t of temas) {
   await foto(t + '-5-login');
   console.log('ok ' + t);
 }
+await temas.reduce((fila, t) => fila.then(() => fotografaTema(t)), Promise.resolve());
 await nav.close();

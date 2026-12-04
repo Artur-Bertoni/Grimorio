@@ -30,7 +30,7 @@ function admDuracao(ms){
 function admData(ms){ try{ return ms?new Date(ms).toLocaleDateString("pt-BR"):"—"; }catch(error_){ return "—"; } }
 function admPc(parte,total){ return total>0?Math.max(0,Math.min(100,Math.round(parte*100/total))):0; }
 function admFiltro(inp,pinta){ if(inp)inp.oninput=function(){ pinta(); }; }
-function admTermo(inp){ return norm((inp&&inp.value)||"").trim(); }
+function admTermo(inp){ return norm((inp?.value)||"").trim(); }
 
 /* ---------- visao geral ---------- */
 
@@ -63,14 +63,19 @@ function admGeral(alvo,mk){
         memPc:admPc(s.memoriaUsada,s.memoriaMax),volPc:admPc(a.total-a.livre,a.total),bucketPc:admPc(a.usado,a.limite)});
       var lim=$("#sisLimite",ov); if(lim)lim.onclick=function(){ limiteDoBucket(a.limite,pinta); };
       $$("[data-sisir]",ov).forEach(function(b){ b.onclick=function(){ irAjuste(b.dataset.sisir); }; });
-      $("#sisArm",ov).innerHTML=htmlDe("t-admin-armazenamento",{a:a});
+      pintaArm(a);
       $("#sisMigra",ov).disabled=!a.pendentes;
       $("#sisLibera",ov).disabled=!a.noVolume;
     }).catch(function(e){ $("#sisGeral",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui ler o estado do servidor: "+mensagemDeErro(e)});
       $("#sisArm",ov).innerHTML=""; });
   }
+  function pintaArm(a){
+    var box=$("#sisArm",ov), pg=paginar("sis:arm",a.porCampanha||[],10,"Páginas do espaço por "+vmin("campanha"));
+    box.innerHTML=htmlDe("t-admin-armazenamento",{a:a,campanhas:pg.itens,pag:pg.nav});
+    ligarPaginas(box,function(){ pintaArm(a); });
+  }
   pinta();
-  $("#sisMigra",ov).onclick=function(){ var b=this; b.disabled=true; b.textContent="Copiando…";
+  $("#sisMigra",ov).onclick=function(ev){ var b=ev.currentTarget; b.disabled=true; b.textContent="Copiando…";
     api("/api/admin/armazenamento/migrar",{method:"POST"}).then(function(r){
       var n=(r.copiados||0)+(r.modelos||0);
       if(r.faltando) toast(r.faltando+" arquivo(s) não foram encontrados","aviso");
@@ -78,15 +83,16 @@ function admGeral(alvo,mk){
       pinta(); })
      .catch(function(e){ b.disabled=false; falhouAdmin(e); })
      .finally(function(){ b.textContent="Copiar para o bucket agora"; }); };
-  $("#sisLibera",ov).onclick=function(){ var b=this;
+  function liberaVolume(b){
+    b.disabled=true; b.textContent="Liberando…";
+    api("/api/admin/armazenamento/liberar",{method:"POST"}).then(function(r){
+      b.textContent="Liberar o volume";
+      toast(r.liberado?mb(r.liberado)+" liberados no volume":"Nada a liberar","ok"); pinta(); })
+     .catch(function(e){ b.disabled=false; b.textContent="Liberar o volume"; falhouAdmin(e); });
+  }
+  $("#sisLibera",ov).onclick=function(ev){ var b=ev.currentTarget;
     confirmar("Apaga do volume o que já está no bucket.",
-      {titulo:"Liberar o volume?",sim:"Liberar"}).then(function(sim){
-      if(!sim)return;
-      b.disabled=true; b.textContent="Liberando…";
-      api("/api/admin/armazenamento/liberar",{method:"POST"}).then(function(r){
-        b.textContent="Liberar o volume";
-        toast(r.liberado?mb(r.liberado)+" liberados no volume":"Nada a liberar","ok"); pinta(); })
-       .catch(function(e){ b.disabled=false; b.textContent="Liberar o volume"; falhouAdmin(e); }); }); };
+      {titulo:"Liberar o volume?",sim:"Liberar"}).then(function(sim){ if(sim)liberaVolume(b); }); };
 }
 
 function limiteDoBucket(atual,depois){
@@ -103,11 +109,17 @@ function limiteDoBucket(atual,depois){
 function admContas(alvo,mk){
   var ov=mk("",htmlDe("t-adm-contas",{})), todas=[], q=$("#sisUsQ",ov);
   function pinta(){
-    var t=admTermo(q), l=todas.filter(function(u){ return !t||norm(u.nome+" "+u.login).indexOf(t)>=0; });
-    $("#sisUs",ov).innerHTML=htmlDe("t-admin-usuarios",{filtrado:!!t,usuarios:l.map(function(u){
+    var t=admTermo(q), l=todas.filter(function(u){ return !t||norm(u.nome+" "+u.login).includes(t); });
+    var pg=paginar("sis:contas",l,20,"Páginas das contas");
+    $("#sisUs",ov).innerHTML=htmlDe("t-admin-usuarios",{filtrado:!!t,pag:pg.nav,usuarios:pg.itens.map(function(u){
       return {id:u.id,nome:u.nome,login:u.login,campanhas:u.campanhas,admin:u.admin,ativo:u.ativo,eu:String(u.id)===MYID}; })});
     $("#sisUsN",ov).textContent=t?l.length+" de "+todas.length:todas.length+" conta(s)";
+    ligarPaginas($("#sisUs",ov),pinta);
     ligaAcoes();
+  }
+  function removeConta(uid){
+    api("/api/admin/usuarios/"+uid,{method:"DELETE"})
+      .then(function(){ toast("Conta removida","ok"); carrega(); }).catch(falhouAdmin);
   }
   function ligaAcoes(){
     $$("[data-pw]",ov).forEach(function(b){ b.onclick=function(){
@@ -115,23 +127,19 @@ function admContas(alvo,mk){
       formulario("Nova senha",[{k:"senha",rot:"Nova senha",tipo:"senha",obrig:true,
           dica:"6 caracteres ou mais, com letra, número e caractere especial.",
           valida:function(v){ var f=faltaNaSenha(String(v||"")); return f.length?"Falta: "+f.join(", ")+".":""; }}],{senha:""},
-        {rotSalvar:"Trocar a senha",salvar:function(w){
-          api("/api/admin/usuarios/"+uid,{method:"PUT",body:{senha:w.senha}})
-            .then(function(){toast("Senha trocada","ok");}).catch(falhouAdmin); }}); }; });
+        {rotSalvar:"Trocar a senha",salvar:function(w){ admTrocaSenha(uid,w.senha); }}); }; });
     $$("[data-ad]",ov).forEach(function(b){ b.onclick=function(){
       api("/api/admin/usuarios/"+b.dataset.ad,{method:"PUT",body:{admin:b.dataset.v==="true"}})
         .then(function(){ toast(b.dataset.v==="true"?"Agora é admin":"Deixou de ser admin","ok"); carrega(); }).catch(falhouAdmin); }; });
     $$("[data-ur]",ov).forEach(function(b){ b.onclick=function(){
-      confirmar("A pessoa perde o acesso ao Grimório. As "+vmin("campanhas")+" que só ela mestrava ficam sem "+vmin("mestre")+".",{titulo:"Remover essa conta?",sim:"Remover a conta"}).then(function(sim){
-        if(!sim)return;
-        api("/api/admin/usuarios/"+b.dataset.ur,{method:"DELETE"})
-          .then(function(){ toast("Conta removida","ok"); carrega(); }).catch(falhouAdmin); }); }; });
+      confirmar("A pessoa perde o acesso ao Grimório. As "+vmin("campanhas")+" que só ela mestrava ficam sem "+vmin("mestre")+".",{titulo:"Remover essa conta?",sim:"Remover a conta"})
+        .then(function(sim){ if(sim)removeConta(b.dataset.ur); }); }; });
   }
   function carrega(){
     api("/api/admin/usuarios").then(function(us){ todas=Array.isArray(us)?us:[]; pinta(); })
       .catch(function(){ $("#sisUs",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar."}); });
   }
-  admFiltro(q,pinta);
+  admFiltro(q,function(){ paginaInicial("sis:contas"); pinta(); });
   carrega();
   $("#auGo",ov).onclick=function(){
     var senha=$("#auS",ov).value, falta=faltaNaSenha(senha);
@@ -147,24 +155,28 @@ function admContas(alvo,mk){
 function admCampanhas(alvo,mk){
   var ov=mk("",htmlDe("t-adm-campanhas",{})), todas=[], q=$("#sisCaQ",ov);
   function pinta(){
-    var t=admTermo(q), l=todas.filter(function(c){ return !t||norm([c.nome,c.sistema].concat(c.mestres||[]).join(" ")).indexOf(t)>=0; });
-    $("#sisCa",ov).innerHTML=htmlDe("t-admin-campanhas",{filtrado:!!t,orfas:l.some(function(c){ return c.semMestre; }),
-      campanhas:l.map(function(c){ return {id:c.id,nome:c.nome,sistema:c.sistema,mestres:c.mestres||[],semMestre:!(c.mestres||[]).length,
+    var t=admTermo(q), l=todas.filter(function(c){ return !t||norm([c.nome,c.sistema].concat(c.mestres||[]).join(" ")).includes(t); });
+    var pg=paginar("sis:campanhas",l,20,"Páginas das "+vmin("campanhas"));
+    $("#sisCa",ov).innerHTML=htmlDe("t-admin-campanhas",{filtrado:!!t,pag:pg.nav,orfas:l.some(function(c){ return !(c.mestres||[]).length; }),
+      campanhas:pg.itens.map(function(c){ return {id:c.id,nome:c.nome,sistema:c.sistema,mestres:c.mestres||[],semMestre:!(c.mestres||[]).length,
         jogadores:c.jogadores||0,bytes:c.bytes||0,conectados:c.conectados||0,criada:admData(c.criadaEm),arquivada:!!c.arquivada}; })});
     $("#sisCaN",ov).textContent=t?l.length+" de "+todas.length:todas.length+" "+(todas.length===1?vmin("campanha"):vmin("campanhas"));
+    ligarPaginas($("#sisCa",ov),pinta);
     $$("[data-carm]",ov).forEach(function(b){ b.onclick=function(){
       var c=todas.find(function(x){ return String(x.id)===b.dataset.carm; }); if(!c)return;
       confirmar("Tudo de “"+c.nome+"” será apagado para sempre.",
-        {titulo:"Apagar esta "+vmin("campanha")+" sem "+vmin("mestre")+"?",sim:"Apagar para sempre"}).then(function(sim){
-        if(!sim)return;
-        api("/api/admin/campanhas/"+c.id,{method:"DELETE"})
-          .then(function(){ toast("“"+c.nome+"” apagada","ok"); carrega(); }).catch(falhouAdmin); }); }; });
+        {titulo:"Apagar esta "+vmin("campanha")+" sem "+vmin("mestre")+"?",sim:"Apagar para sempre"})
+        .then(function(sim){ if(sim)apagaOrfa(c); }); }; });
+  }
+  function apagaOrfa(c){
+    api("/api/admin/campanhas/"+c.id,{method:"DELETE"})
+      .then(function(){ toast("“"+c.nome+"” apagada","ok"); carrega(); }).catch(falhouAdmin);
   }
   function carrega(){
     api("/api/admin/campanhas").then(function(cs){ todas=Array.isArray(cs)?cs:[]; pinta(); })
       .catch(function(){ $("#sisCa",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar."}); });
   }
-  admFiltro(q,pinta);
+  admFiltro(q,function(){ paginaInicial("sis:campanhas"); pinta(); });
   carrega();
 }
 
@@ -218,15 +230,19 @@ function admModelos(alvo,mk){
   function doId(id){ return lista.find(function(x){ return x.id===id; }); }
   function liga(box,attr,fn){ $$("["+attr+"]",box).forEach(function(b){ b.onclick=function(){
     var m=doId(b.getAttribute(attr)); if(m)fn(m,pinta); }; }); }
+  var versao=Date.now();
+  function desenha(){
+    var box=$("#sisMod",ov), pg=paginar("sis:modelos",lista,10,"Páginas dos modelos");
+    box.innerHTML=htmlDe("t-admin-modelos",{pag:pg.nav,modelos:pg.itens.map(function(m){
+      return {id:m.id,nome:m.nome,sistema:m.sistema,descricao:m.descricao,tamanho:m.tamanho,
+        capa:m.temCapa?"/api/modelos/"+encodeURIComponent(m.id)+"/capa?v="+versao:""}; })});
+    liga(box,"data-moded",editarModelo); liga(box,"data-modrm",apagarModelo);
+    liga(box,"data-modcapa",capaModelo); liga(box,"data-modsemcapa",semCapaModelo);
+    ligarPaginas(box,desenha);
+  }
   function pinta(){
     api("/api/modelos").then(function(l){
-      lista=Array.isArray(l)?l:[];
-      var box=$("#sisMod",ov), v=Date.now();
-      box.innerHTML=htmlDe("t-admin-modelos",{modelos:lista.map(function(m){
-        return {id:m.id,nome:m.nome,sistema:m.sistema,descricao:m.descricao,tamanho:m.tamanho,
-          capa:m.temCapa?"/api/modelos/"+encodeURIComponent(m.id)+"/capa?v="+v:""}; })});
-      liga(box,"data-moded",editarModelo); liga(box,"data-modrm",apagarModelo);
-      liga(box,"data-modcapa",capaModelo); liga(box,"data-modsemcapa",semCapaModelo);
+      lista=Array.isArray(l)?l:[]; versao=Date.now(); desenha();
     }).catch(function(){ $("#sisMod",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar os modelos."}); });
   }
   pinta();
@@ -266,15 +282,18 @@ function apagarGuia(g,depois){
 }
 function admGuias(alvo,mk){
   var ov=mk("",htmlDe("t-adm-guias",{})), lista=[];
+  function desenha(){
+    var box=$("#sisGui",ov), pg=paginar("sis:guias",lista,20,"Páginas dos guias");
+    box.innerHTML=htmlDe("t-admin-guias",{pag:pg.nav,guias:pg.itens.map(function(g){
+      var d=String(g.atualizado||"").split("-");
+      return {slug:g.slug,titulo:g.titulo,rascunho:!!g.rascunho,tamanho:g.tamanho,data:d.length===3?d[2]+"/"+d[1]+"/"+d[0]:""}; })});
+    $$("[data-guirm]",box).forEach(function(b){ b.onclick=function(){
+      var g=lista.find(function(x){ return x.slug===b.dataset.guirm; }); if(g)apagarGuia(g,pinta); }; });
+    ligarPaginas(box,desenha);
+  }
   function pinta(){
     api("/api/admin/guias").then(function(l){
-      lista=Array.isArray(l)?l:[];
-      var box=$("#sisGui",ov);
-      box.innerHTML=htmlDe("t-admin-guias",{guias:lista.map(function(g){
-        var d=String(g.atualizado||"").split("-");
-        return {slug:g.slug,titulo:g.titulo,rascunho:!!g.rascunho,tamanho:g.tamanho,data:d.length===3?d[2]+"/"+d[1]+"/"+d[0]:""}; })});
-      $$("[data-guirm]",box).forEach(function(b){ b.onclick=function(){
-        var g=lista.find(function(x){ return x.slug===b.dataset.guirm; }); if(g)apagarGuia(g,pinta); }; });
+      lista=Array.isArray(l)?l:[]; desenha();
     }).catch(function(){ $("#sisGui",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar os guias."}); });
   }
   pinta();
@@ -282,21 +301,28 @@ function admGuias(alvo,mk){
     escolherArquivos(false,".md,.markdown,text/markdown").then(function(fs){ return fs.length?enviarGuias(fs,pinta):null; }).catch(falhouAdmin); };
 }
 
+function admTrocaSenha(uid,senha){
+  api("/api/admin/usuarios/"+uid,{method:"PUT",body:{senha:senha}})
+    .then(function(){toast("Senha trocada","ok");}).catch(falhouAdmin);
+}
+
 /* ---------- mensagens de suporte ---------- */
 
 function admChamados(alvo,mk){
   var todas=[], ver=null;
+  function marcaResolvido(id,res){ var x=todas.find(function(m){ return String(m.id)===id; }); if(x)x.resolvido=res; }
   function pinta(focar){
     var abertas=todas.filter(function(x){ return !x.resolvido; });
     if(!ver)ver=abertas.length||!todas.length?"abertas":"todas";
-    var lista=ver==="abertas"?abertas:todas;
+    var lista=ver==="abertas"?abertas:todas, pg=paginar("sis:chamados",lista,10,"Páginas das mensagens");
     var ov=mk("",htmlDe("t-adm-chamados",{ver:ver,abertas:abertas.length,todas:todas.length,
-      lista:htmlDe("t-admin-suporte",{mensagens:lista,abertas:ver==="abertas"})}));
-    $$("[data-sisver]",ov).forEach(function(b){ b.onclick=function(){ ver=b.dataset.sisver; pinta(true); }; });
+      lista:htmlDe("t-admin-suporte",{mensagens:pg.itens,abertas:ver==="abertas",pag:pg.nav})}));
+    $$("[data-sisver]",ov).forEach(function(b){ b.onclick=function(){ ver=b.dataset.sisver; paginaInicial("sis:chamados"); pinta(true); }; });
+    ligarPaginas(ov,function(){ pinta(); });
     $$("[data-supres]",ov).forEach(function(b){ b.onclick=function(){
       var res=b.dataset.v==="true", id=b.dataset.supres;
       api("/api/admin/suporte/"+id,{method:"PUT",body:{resolvido:res}}).then(function(){
-        var x=todas.find(function(m){ return String(m.id)===id; }); if(x)x.resolvido=res;
+        marcaResolvido(id,res);
         toast(res?"Marcada como resolvida":"Reaberta","ok"); pinta(true); }).catch(falhouAdmin); }; });
     var f=focar&&$("[data-sisver=\""+ver+"\"]",ov); if(f)f.focus();
   }
@@ -332,16 +358,16 @@ function admIntegracoes(alvo,mk){
     var corpo={suporteEmail:$("#smD",ov).value,emailProvedor:$("#smV",ov).value,smtpHost:$("#smH",ov).value,
       smtpPorta:$("#smP",ov).value,smtpUsuario:$("#smU",ov).value,smtpRemetente:$("#smR",ov).value};
     var sn=segredoDe($("#smS",ov)), ch=segredoDe($("#smK",ov));
-    if(sn!==null)corpo.smtpSenha=sn; if(ch!==null)corpo.emailChave=ch;
+    if(sn!==null){ corpo.smtpSenha=sn; } if(ch!==null)corpo.emailChave=ch;
     api("/api/admin/config",{method:"PUT",body:corpo}).then(function(){ toast("E-mail salvo","ok"); }).catch(falhouAdmin); };
-  $("#smT",ov).onclick=function(){ var b=this; b.disabled=true; $("#smSt",ov).textContent="enviando o teste…";
+  $("#smT",ov).onclick=function(ev){ var b=ev.currentTarget; b.disabled=true; $("#smSt",ov).textContent="enviando o teste…";
     api("/api/admin/suporte/teste",{method:"POST"}).then(function(r){ $("#smSt",ov).textContent="Teste enviado para "+r.para+". Confira também o spam."; })
-      .catch(function(e){ $("#smSt",ov).textContent=(e&&e.message)||"não deu"; })
+      .catch(function(e){ $("#smSt",ov).textContent=(e?.message)||"não deu"; })
       .finally(function(){ b.disabled=false; }); };
   $("#iaKs",ov).onclick=function(){
     var k=segredoDe($("#iaK",ov)), corpo={iaModelo:$("#iaM",ov).value};
     if(k!==null)corpo.iaApiKey=k;
     api("/api/admin/config",{method:"PUT",body:corpo})
-      .then(function(){ if(k!==null)IACFG=!!k.trim(); toast("IA salva","ok"); })
+      .then(function(){ if(k!==null){ IACFG=!!k.trim(); } toast("IA salva","ok"); }) // NOSONAR
       .catch(falhouAdmin); };
 }

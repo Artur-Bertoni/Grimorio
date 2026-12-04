@@ -28,6 +28,7 @@ public class SessaoController {
     private final MetricaService metricas;
 
     private static final int CADASTROS_POR_HORA = 10;
+    private static final int VISITAS_POR_HORA = 120;
     private static final String LOGIN = "login";
 
     private final Freio freio;
@@ -47,9 +48,20 @@ public class SessaoController {
         public String evento;
     }
 
+    public static class Visita {
+        public String pagina;
+    }
+
     @PostMapping("/metrica")
     public ResponseEntity<Void> metrica(@RequestBody Uso u) {
         metricas.contar(u.evento);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/publico/visita")
+    public ResponseEntity<Void> visita(@RequestBody Visita v, HttpServletRequest req) {
+        if (!freio.excedeu("visita:" + req.getRemoteAddr(), VISITAS_POR_HORA, Duration.ofHours(1)))
+            metricas.contarVisita(v.pagina);
         return ResponseEntity.noContent().build();
     }
 

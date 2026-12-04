@@ -66,7 +66,7 @@ function musicaAgenda(){
     if(MUSICA.k>=MUS_EVENTOS.length){ MUSICA.k=0; MUSICA.t0+=MUS_VOLTA*MUS_COLCHEIA; }
   }
 }
-function musicaAcorda(){ var s=MUSICA.no; if(s&&s.ctx.state==="suspended")s.ctx.resume().catch(function(){ /* ignorado */ }); }
+function musicaAcorda(){ var s=MUSICA.no; if(s?.ctx.state==="suspended")s.ctx.resume().catch(function(){ /* ignorado */ }); }
 function musicaToca(){
   if(MUSICA.no||!musicaQuer())return;
   var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;

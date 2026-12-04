@@ -19,7 +19,7 @@ var NL_SEM_CONTEUDO={tipo:1,cat:1,id:1,n:1};
 function nlEd(k){ return !!k&&NL.k===k; }
 function nlAlvo(k){
   var p=String(k||"").split(":"), f=NL_ALVOS[p[0]];
-  return f?f.apply(null,p.slice(1)):null;
+  return f?f(...p.slice(1)):null;
 }
 function nlRedesenho(){ render(); refreshCenaModal(); }
 function nlDesenha(a){ (a?.desenha||nlRedesenho)(); }
@@ -99,7 +99,7 @@ if(!NL_CRESCE_CSS&&window.MutationObserver){
 
 function nlCampo(e){
   var c=e.target?.closest?.("[data-nl]"); if(!c){ return null; }
-  var r=c.closest("[data-nlb]"); if(!r||r.dataset.nlb!==NL.k){ return null; }
+  var r=c.closest("[data-nlb]"); if(r?.dataset.nlb!==NL.k){ return null; }
   var a=nlAlvo(NL.k);
   return a?{c:c,r:r,a:a,p:c.dataset.nl}:null;
 }
@@ -113,7 +113,7 @@ document.addEventListener("input",function(e){
   var o=nlCampo(e); if(!o){ return; }
   pset(o.a.obj,o.p,nlLe(o.c));
   if(o.a.mudou){ o.a.mudou(o.p,o.c); }
-  if(o.c.hasAttribute("data-nl-re")){ nlRefaz(o.a,o.p); return; }
+  if(o.c.dataset.nlRe!=null){ nlRefaz(o.a,o.p); return; }
   nlGrava(o.a);
 });
 
@@ -136,7 +136,7 @@ document.addEventListener("keydown",function(e){
   var o=nlCampo(e); if(!o||e.isComposing){ return; }
   if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); nlFecha(); return; }
   var tratou=o.a.tecla?o.a.tecla(e,o):false;
-  if(!tratou&&o.c.hasAttribute("data-nl-li")){ tratou=nlTeclaDeLista(e,o); }
+  if(!tratou&&o.c.dataset.nlLi!=null){ tratou=nlTeclaDeLista(e,o); }
   if(tratou){ e.preventDefault(); e.stopPropagation(); }
 },true);
 document.addEventListener("click",function(e){ if(e.target.closest?.("summary .nl")){ e.preventDefault(); } },true);
@@ -148,7 +148,7 @@ document.addEventListener("click",function(e){
   if(lp){ e.preventDefault(); e.stopPropagation();
     if(NL.k===lp.dataset.nlAbre){ nlFecha(); } else { nlAbre(lp.dataset.nlAbre); }
     return; }
-  var r=t.closest("[data-nlb]"); if(!r||r.dataset.nlb!==NL.k){ return; }
+  var r=t.closest("[data-nlb]"); if(r?.dataset.nlb!==NL.k){ return; }
   var b=t.closest("[data-nl-pronto],[data-nl-add],[data-nl-del],[data-nl-img],[data-nl-addimg],[data-nl-alt],[data-nl-tira]");
   if(!b){ return; }
   var a=nlAlvo(NL.k); if(!a){ return; }
@@ -165,13 +165,13 @@ function nlBotao(a,b){
   if(d.nlImg!=null){ var p=d.nlImg, k2=NL.k;
     escolherImagem(pget(a.obj,p)||"").then(function(r){
       if(r==null||NL.k!==k2){ return; }
-      pset(a.obj,p,r); nlRefaz(a,null); focar($('[data-nl-img="'+CSS.escape(p)+'"]',nlRaiz(k2))); });
+      pset(a.obj,p,r); nlRefaz(a,null); focar($('[data-nl-img="'+CSS.escape(p)+'"]',nlRaiz(k2))); }).catch(function(){ /* ignorado */ });
     return; }
   if(d.nlAddimg!=null){ var lp=d.nlAddimg, k3=NL.k;
     escolherImagem("").then(function(r){
       if(!r||NL.k!==k3){ return; }
       var l=pget(a.obj,lp); if(!Array.isArray(l)){ l=[]; pset(a.obj,lp,l); }
-      l.push(r); nlRefaz(a,null); focar($('[data-nl-addimg="'+CSS.escape(lp)+'"]',nlRaiz(k3))); });
+      l.push(r); nlRefaz(a,null); focar($('[data-nl-addimg="'+CSS.escape(lp)+'"]',nlRaiz(k3))); }).catch(function(){ /* ignorado */ });
   }
 }
 function nlAcrescenta(a,p,molde){

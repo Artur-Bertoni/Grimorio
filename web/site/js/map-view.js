@@ -277,7 +277,7 @@ function mpSeguePincel(e){
   var r=MP.rascunho, q=mpMundo(e);
   MP.pincelCur=q;
   if(r?.forma!=="traco"){ return; }
-  var u=r.pts[r.pts.length-1];
+  var u=r.pts.at(-1);
   if(Math.hypot(q.x-u[0],q.y-u[1])>=Math.max(2/mpVista().z,r.larg*0.12)){ r.pts.push([q.x,q.y]); }
 }
 function mpAfinaTraco(pts){

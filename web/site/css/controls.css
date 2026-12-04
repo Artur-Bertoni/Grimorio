@@ -321,3 +321,10 @@ label.sw>.dica{flex-basis:100%;padding-left:calc(2.25rem + var(--s-2))}
 .addrow:has(>.rotulo){align-items:flex-end;gap:var(--s-2) var(--s-3)}
 .addrow:has(>.rotulo)>.btn,.addrow:has(>.rotulo)>button{flex:0 0 auto;align-self:flex-end}
 :is([role=dialog],[role=alertdialog],[role=menu]):focus{outline:none}
+
+.pags{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s-2) var(--s-4);margin-top:var(--s-3);padding-top:var(--s-3);border-top:1px solid var(--line);font-size:var(--fs-2);color:var(--fg3)}
+.pags-conta,.pags-n{font-variant-numeric:tabular-nums}
+.pags-bts{display:flex;align-items:center;gap:var(--s-2)}
+.pags-n{color:var(--fg2);min-width:7.5rem;text-align:center}
+@media (pointer:coarse){ .pags .btn{min-height:var(--alvo)} }
+@media (max-width:600px){ .pags{justify-content:center} .pags-conta{flex-basis:100%;text-align:center} }

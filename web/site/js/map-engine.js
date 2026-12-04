@@ -100,7 +100,7 @@ function mpPosNaTela(el){
 }
 function mpDeslizaMudados(antigos,novos,via){
   var pos={};
-  (antigos||[]).forEach(function(e){ if(e.tipo==="TOKEN"){ pos[e.id]=[mpNum(e.dados?.x,NaN),mpNum(e.dados?.y,NaN)]; } });
+  (antigos||[]).forEach(function(e){ if(e.tipo==="TOKEN"){ pos[e.id]=[mpNum(e.dados?.x,Number.NaN),mpNum(e.dados?.y,Number.NaN)]; } });
   (novos||[]).forEach(function(e){
     var p=pos[e.id];
     if(e.tipo!=="TOKEN"||!p||MP.arrastando?.includes(String(e.id))){ return; }
@@ -332,7 +332,7 @@ function mpTerminaTrajeto(doisCliques){
   var r=MP.regua;
   if(!r?.pts){ return; }
   if(doisCliques&&r.pts.length>1){
-    var u=r.pts[r.pts.length-1], v=r.pts[r.pts.length-2];
+    var u=r.pts.at(-1), v=r.pts.at(-2);
     if(Math.hypot(u.x-v.x,u.y-v.y)<2){ r.pts.pop(); }
   }
   r.fim=true; r.cursor=null; mpDesenha();
@@ -344,7 +344,7 @@ function mpPintaMedidas(ctx,z,cor){
   if(r?.pts){
     var t=r.pts.map(function(q){ return [q.x,q.y]; });
     if(r.cursor&&!r.fim){ t.push([r.cursor.x,r.cursor.y]); }
-    if(t.length>1){ mpPintaTraco(ctx,z,cor,{x0:t[0][0],y0:t[0][1],x1:t[t.length-1][0],y1:t[t.length-1][1],trilha:t,fantasma:0}); }
+    if(t.length>1){ mpPintaTraco(ctx,z,cor,{x0:t[0][0],y0:t[0][1],x1:t.at(-1)[0],y1:t.at(-1)[1],trilha:t,fantasma:0}); }
     return;
   }
   if(r&&(r.a.x!==r.b.x||r.a.y!==r.b.y)){ mpPintaTraco(ctx,z,cor,{x0:r.a.x,y0:r.a.y,x1:r.b.x,y1:r.b.y,fantasma:0,visao:true}); }
@@ -352,7 +352,7 @@ function mpPintaMedidas(ctx,z,cor){
 function mpDistTrilha(t){
   var s=0;
   for(var i=1;i<t.length;i++){ s+=mpDistCasas(t[i-1][0],t[i-1][1],t[i][0],t[i][1]); }
-  var u=t[t.length-1];
+  var u=t.at(-1);
   return Math.max(s,mpDistCasas(t[0][0],t[0][1],u[0],u[1]));
 }
 function mpRotuloMedida(a){
@@ -597,7 +597,7 @@ function mpComecaArraste(e){
     MP.regua={a:a,b:a};
     return {m:"r",sx:e.clientX,sy:e.clientY,moveu:false};
   }
-  if(f.indexOf("a-")===0){
+  if(f.startsWith("a-")){
     var o=mpPontoDaArea(e,p);
     MP.area={tipo:f.slice(2),a:o,b:o};
     return {m:"a",sx:e.clientX,sy:e.clientY,moveu:false};
@@ -717,7 +717,7 @@ function mpFechaPoligono(doisCliques){
   if(!r){ return; }
   var pts=r.pts.slice();
   if(doisCliques&&pts.length>1){
-    var u=pts[pts.length-1], a=pts[pts.length-2];
+    var u=pts.at(-1), a=pts.at(-2);
     if(Math.hypot(u[0]-a[0],u[1]-a[1])<2){ pts.pop(); }
   }
   MP.rascunho=null;
@@ -733,40 +733,36 @@ function mpTerminaCaixa(a,cancelou){
     .map(function(el){ return String(el.id); });
   mpSelecionaIds(a.base.concat(ids.filter(function(i){ return !a.base.includes(i); })));
 }
+var MP_SEGUE={
+  pn:function(arr,e){ mpSeguePincel(e); },
+  r:function(arr,e){ MP.regua.b=mpPontoDaRegua(e,mpMundo(e)); },
+  a:function(arr,e){ MP.area.b=mpPontoDaArea(e,mpMundo(e)); },
+  dl:function(arr,e){
+    var q=mpMundo(e), pl=MP.rascunho.pts, u=pl.at(-1);
+    if(Math.hypot(q.x-u[0],q.y-u[1])*mpVista().z>=3){ pl.push([q.x,q.y]); }
+  },
+  d:function(arr,e){ var b=mpPontoDesenho(e,mpMundo(e)); MP.rascunho.pts[1]=[b.x,b.y]; },
+  s:function(arr,e){ arr.b=mpMundo(e); MP.caixa={a:arr.a,b:arr.b}; },
+  t:function(arr,e){ mpSegueToken(arr,e); },
+  g:function(arr,e){ mpSegueGrupo(arr,e); },
+  p:function(arr,e,dx,dy){ var v=mpVista(); v.x=arr.ox+dx; v.y=arr.oy+dy; }
+};
 function mpSegueArraste(arr,e){
   var dx=e.clientX-arr.sx, dy=e.clientY-arr.sy;
   if(!arr.moveu&&Math.abs(dx)<4&&Math.abs(dy)<4){ return; }
   arr.moveu=true;
-  var m=arr.m;
-  if(m==="pn"){
-    mpSeguePincel(e);
-  } else if(m==="r"){
-    MP.regua.b=mpPontoDaRegua(e,mpMundo(e));
-  } else if(m==="a"){
-    MP.area.b=mpPontoDaArea(e,mpMundo(e));
-  } else if(m==="dl"){
-    var q=mpMundo(e), pl=MP.rascunho.pts, u=pl[pl.length-1];
-    if(Math.hypot(q.x-u[0],q.y-u[1])*mpVista().z>=3){ pl.push([q.x,q.y]); }
-  } else if(m==="d"){
-    var b=mpPontoDesenho(e,mpMundo(e));
-    MP.rascunho.pts[1]=[b.x,b.y];
-  } else if(m==="s"){
-    arr.b=mpMundo(e); MP.caixa={a:arr.a,b:arr.b};
-  } else if(m==="t"){
-    MP.arrastando=[String(arr.el.id)];
-    var p=mpMundo(e), d=arr.el.dados;
-    d.x=p.x-arr.dx; d.y=p.y-arr.dy;
-    var s=mpLivre(e)?{x:d.x,y:d.y}:mpEncaixa(d.x,d.y,mpNum(d.tam,1));
-    mpAnotaTrilha(arr,d);
-    var trilha=arr.trilha.concat([[s.x,s.y]]), rota=mpRotaDoToken(arr.ox,arr.oy,s.x,s.y,trilha,arr.el);
-    MP.medida={x0:arr.ox,y0:arr.oy,x1:s.x,y1:s.y,el:arr.el,destino:{x:s.x,y:s.y,R:mpRaio(arr.el)},
-      trilha:Array.isArray(rota)?rota:trilha,semCaminho:rota===false,contorno:Array.isArray(rota),rotaChave:mpChaveRota(arr.el,s.x,s.y)};
-  } else if(m==="g"){
-    mpSegueGrupo(arr,e);
-  } else if(m==="p"){
-    var v=mpVista(); v.x=arr.ox+dx; v.y=arr.oy+dy;
-  }
+  if(Object.hasOwn(MP_SEGUE,arr.m)){ MP_SEGUE[arr.m](arr,e,dx,dy); }
   mpDesenha();
+}
+function mpSegueToken(arr,e){
+  MP.arrastando=[String(arr.el.id)];
+  var p=mpMundo(e), d=arr.el.dados;
+  d.x=p.x-arr.dx; d.y=p.y-arr.dy;
+  var s=mpLivre(e)?{x:d.x,y:d.y}:mpEncaixa(d.x,d.y,mpNum(d.tam,1));
+  mpAnotaTrilha(arr,d);
+  var trilha=arr.trilha.concat([[s.x,s.y]]), rota=mpRotaDoToken(arr.ox,arr.oy,s.x,s.y,trilha,arr.el);
+  MP.medida={x0:arr.ox,y0:arr.oy,x1:s.x,y1:s.y,el:arr.el,destino:{x:s.x,y:s.y,R:mpRaio(arr.el)},
+    trilha:Array.isArray(rota)?rota:trilha,semCaminho:rota===false,contorno:Array.isArray(rota),rotaChave:mpChaveRota(arr.el,s.x,s.y)};
 }
 function mpSegueGrupo(arr,e){
   MP.arrastando=arr.snaps.map(function(s){ return String(s.el.id); });
@@ -793,7 +789,7 @@ function mpAnda(dx,dy,esquerda){
   }),"não consegui mover").catch(function(){ /* ignorado */ });
 }
 function mpAnotaTrilha(arr,d){
-  var u=arr.trilha[arr.trilha.length-1];
+  var u=arr.trilha.at(-1);
   if(Math.hypot(d.x-u[0],d.y-u[1])<mpLado()/2){ return; }
   arr.trilha.push([d.x,d.y]);
   if(arr.trilha.length>50){ arr.trilha=arr.trilha.filter(function(q,i){ return i===0||i%2===0||i===arr.trilha.length-1; }); }

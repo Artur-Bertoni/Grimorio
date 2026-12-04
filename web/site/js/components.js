@@ -53,6 +53,27 @@ function htmlDe(id,dados){
   $$("[class=\"\"]",d).forEach(function(e){ e.removeAttribute("class"); });
   return d.innerHTML;
 }
+/* ---------- paginas de uma lista ---------- */
+var PAGINAS={};
+function paginar(nome,lista,por,rotulo){
+  var total=lista.length, n=Math.max(1,Math.ceil(total/por));
+  var p=Math.min(Math.max(Number(PAGINAS[nome])||0,0),n-1), ini=p*por;
+  PAGINAS[nome]=p;
+  return {itens:lista.slice(ini,ini+por),ini:ini,nav:n>1?htmlDe("t-paginas",{nome:nome,idb:"pg-"+String(nome).replaceAll(/[^a-z0-9]+/gi,"-"),
+    rotulo:rotulo||"Páginas",p:p,n:n,de:ini+1,ate:Math.min(total,ini+por),total:total}):""};
+}
+function paginaFinal(nome){ PAGINAS[nome]=Infinity; }
+function paginaInicial(nome){ PAGINAS[nome]=0; }
+function ligarPaginas(raiz,redesenha){
+  $$("[data-pag]",raiz).forEach(function(b){ b.onclick=function(){
+    if(b.getAttribute("aria-disabled")==="true")return;
+    var id=b.id;
+    PAGINAS[b.dataset.pag]=Number(b.dataset.pg);
+    redesenha();
+    var nb=id&&document.getElementById(id);
+    if(nb){ nb.focus({preventScroll:true}); nb.closest(".pags")?.scrollIntoView({block:"nearest"}); }
+  }; });
+}
 function vmin(k){ return V(k).toLowerCase(); }
 function cabecaPagina(eyebrow,titulo,botao){ return htmlDe("t-cabeca",{eyebrow:eyebrow,titulo:titulo,botao:botao||null,guia:botaoGuia()}); }
 function vAttr(ctx){

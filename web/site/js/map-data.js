@@ -292,7 +292,7 @@ function mpRemoveSelecao(els,deFora){
   return mpLote(soltos.map(function(e){ return {id:e.id,remover:true}; }),"não consegui remover").then(function(r){
     toastAcao(soltos.length+" removidos"+(presos?" ("+presos+" trancados ficaram)":""),"Desfazer",function(){
       if(String(MP.id)!==String(mid))return;
-      mpDesfaz(r?.seq).then(function(ok){ if(ok){ toast("Desfeito"); } });
+      mpDesfazComAviso(r?.seq);
     });
   }).catch(function(){ /* ignorado */ });
 }
@@ -304,10 +304,11 @@ function mpRemoveElemento(el){
     mpRedesenhaTokens();
     toastAcao(mpNomeDoTipo(el)+" removido","Desfazer",function(){
       if(String(MP.id)!==String(mid))return;
-      mpDesfaz(r?.seq).then(function(ok){ if(ok){ toast("Desfeito"); } });
+      mpDesfazComAviso(r?.seq);
     });
   });
 }
+function mpDesfazComAviso(seq){ return mpDesfaz(seq).then(function(ok){ if(ok){ toast("Desfeito"); } }); }
 function mpDesfaz(seq){
   var mid=MP.id;
   if(!mid){ return Promise.resolve(null); }

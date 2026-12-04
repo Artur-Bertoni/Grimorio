@@ -53,14 +53,24 @@
 
 <template id="t-aj-uso">
   <h2 class="sec mb-3">Uso</h2>
-  <p class="lead">Contagem anônima dos últimos {{ periodo }} dias.</p>
-  <p v-if="!eventos.length" class="empty">Nada contado ainda.</p>
-  <div v-else class="usograde">
-    <section aria-labelledby="usoT1"><h3 class="flb" id="usoT1">Por tela e ação</h3>
-      <table class="admtab"><thead><tr><th scope="col">Evento</th><th scope="col" class="num">Total</th></tr></thead>
-        <tbody><tr v-for="e in eventos"><td>{{ e.nome }}</td><td class="num">{{ e.total }}</td></tr></tbody></table></section>
+  <p class="lead">Contagem anônima dos últimos {{ periodo }} dias. Clique num nome para abrir a tela.</p>
+  <ul class="sis-kpis" aria-label="Resumo do período">
+    <li v-for="x in resumo" class="sis-kpi"><span class="sis-kn">{{ x.n }}</span><span class="sis-kr">{{ x.rot }}</span><span v-if="x.sub" class="sis-ks">{{ x.sub }}</span></li>
+  </ul>
+  <div class="usograde mt-4">
+    <section aria-labelledby="usoT1"><h3 class="flb" id="usoT1">Por tela</h3>
+      <div v-for="g in grupos" class="usogrupo"><h4 class="eyebrow usogt">{{ g.titulo }}</h4>
+        <ul class="usolista"><li v-for="e in g.itens" :class="e.total ? '' : 'zero'">
+          <a v-if="e.url" class="usoir" :href="e.url" target="_blank" rel="noopener" :title="'Abrir ' + e.rot + ' numa aba nova'">{{ e.rot }}</a>
+          <button v-else-if="e.ir" type="button" class="usoir" :data-usoir="e.ev" :title="'Ir para ' + e.rot">{{ e.rot }}</button>
+          <span v-else class="usonome">{{ e.rot }}</span>
+          <span class="usob" aria-hidden="true"><i :style="'width:' + e.pc + '%'"></i></span><span class="num">{{ e.total }}</span></li></ul>
+        <p v-if="g.aviso" class="sm muted m0">{{ g.aviso }}</p></div>
+    </section>
     <section aria-labelledby="usoT2"><h3 class="flb" id="usoT2">Por dia</h3>
-      <ul class="usodias"><li v-for="d in dias"><span class="usod">{{ d.dia }}</span><span class="usob" aria-hidden="true"><i :style="'width:' + d.pc + '%'"></i></span><span class="num">{{ d.total }}</span></li></ul></section>
+      <ul class="usolista"><li v-for="d in dias" :class="d.total ? '' : 'zero'"><span class="usonome">{{ d.dia }}</span><span class="usob" aria-hidden="true"><i :style="'width:' + d.pc + '%'"></i></span><span class="num">{{ d.total }}</span></li></ul>
+      <span data-solta v-html="pag"></span>
+    </section>
   </div>
 </template>
 
@@ -97,6 +107,7 @@
   <div v-for="m in membros" class="npcrow entre"><div><b>{{ m.nome }}</b> <span class="muted sm">{{ m.login }} · {{ m.papel === 'MESTRE' ? 'mestre' : 'jogador' }}{{ m.dono ? ' · dono' : '' }}</span></div>
     <div v-if="!m.dono" class="linha"><button class="tbtn" :data-pap="m.usuarioId" :data-v="m.papel === 'MESTRE' ? 'JOGADOR' : 'MESTRE'">{{ m.papel === 'MESTRE' ? 'Tornar ' + vmin('jogador') : 'Tornar ' + vmin('mestre') }}</button><button class="tbtn d" :data-rm="m.usuarioId">Tirar</button></div></div>
   <p v-if="!membros.length" class="empty">Só você por enquanto.</p>
+  <span data-solta v-html="pag"></span>
 </template>
 
 <template id="t-convites-lista">
@@ -104,6 +115,7 @@
     <div v-for="c in convites" class="npcrow entre"><div class="minw0"><b>{{ c.rotulo || 'convite' }}</b> <span class="muted sm">{{ c.papel === 'MESTRE' ? 'mestre' : 'jogador' }} · {{ c.usos }}/{{ c.usosMax }}{{ c.valido ? '' : ' · expirado' }}</span>
       <p class="sm muted quebra">{{ c.url }}</p></div>
       <div class="linha"><button class="tbtn" :data-cp="c.url">Copiar</button><button class="tbtn d" :data-cvdel="c.id">Apagar</button></div></div></span>
+  <span data-solta v-html="pag"></span>
 </template>
 
 <!-- ---------- configuracoes da campanha ---------- -->

@@ -1,14 +1,14 @@
 "use strict";
 
 /* ---------- SESSOES: mover cena, criar, escolher, encerrar ---------- */
-function idxCena(s,id){ for(var i=0;i<s.cenas.length;i++) if(s.cenas[i].id===id)return i; return -1; }
+function idxCena(s,id){ for(var i=0;i<s.cenas.length;i++) { if(s.cenas[i].id===id)return i; } return -1; }
 function moverCena(s,id,terrId,k){
   var i=idxCena(s,id); if(i<0)return;
   var c=s.cenas.splice(i,1)[0];
   c.territorio=terrId;
   var lista=s.cenas.filter(function(x){return x.territorio===terrId;});
   var destino;
-  if(k>=lista.length) destino=lista.length?(s.cenas.indexOf(lista[lista.length-1])+1):s.cenas.length;
+  if(k>=lista.length) destino=lista.length?(s.cenas.indexOf(lista.at(-1))+1):s.cenas.length;
   else destino=s.cenas.indexOf(lista[k]);
   s.cenas.splice(destino,0,c);
   save(); render();
@@ -34,13 +34,17 @@ function linhaSessao(s){
     encerrada:s.status==="encerrada",estado:estadoSessao(s)});
 }
 function viewSessoes(){
+  if(PAGINAS.sessoes==null){ var vez=D.sessoes.findIndex(function(s){ return s.status!=="encerrada"; });
+    PAGINAS.sessoes=Math.floor((vez<0?D.sessoes.length-1:vez)/20); }
+  var pg=paginar("sessoes",D.sessoes,20,"Páginas das "+vmin("sessoes"));
   return htmlDe("t-sessoes",{cabeca:cabecaPagina(tituloApp(),Vm("sessoes"),{id:"sesNova",texto:"+ "+vmin("sessao")}),
-    linhas:D.sessoes.map(linhaSessao).join("")});
+    linhas:pg.itens.map(linhaSessao).join(""),pag:pg.nav});
 }
 function ligarSessoes(v){
   $$("[data-ses]",v).forEach(function(b){ b.onclick=function(){ var id=b.dataset.ses;
     for(var i=0;i<D.sessoes.length;i++) if(D.sessoes[i].id===id){ irSessao(i); return; } }; });
   var n=$("#sesNova",v); if(n)n.onclick=function(){ editarSessao(null); };
+  ligarPaginas(v,render);
 }
 function editarSessao(s){
   var nova=!s, um=V("sessao").toLowerCase();
@@ -64,7 +68,7 @@ function encerrarSessao(){
   var s=curSess(); if(!s)return;
   var um=V("sessao").toLowerCase();
   var pend=s.cenas.filter(function(c){return !c.feito;});
-  var prox=D.sessoes.filter(function(x){return x.numero===s.numero+1;})[0];
+  var prox=D.sessoes.find(function(x){return x.numero===s.numero+1;});
   var ov=overlay("Encerrar "+um+" "+s.numero,htmlDe("t-encerrar",{Um:Vm("sessao"),numero:s.numero,total:s.cenas.length,
     pendentes:pend.map(function(c){ return {n:c.n,titulo:c.titulo}; }),
     prox:prox?{numero:prox.numero,titulo:prox.titulo}:null}));
@@ -74,14 +78,14 @@ function encerrarSessao(){
 function aplicarEncerramento(s){
   var pend=s.cenas.filter(function(c){return !c.feito;}), prox=null, movTerr=[];
   if(pend.length){
-    prox=D.sessoes.filter(function(x){return x.numero===s.numero+1;})[0];
+    prox=D.sessoes.find(function(x){return x.numero===s.numero+1;});
     if(!prox)prox=D.sessoes[novaSessao(s.numero+1)];
     pend.forEach(function(c){
-      var t=(s.territorios||[]).filter(function(x){return x.id===c.territorio;})[0];
-      if(t&&!prox.territorios.filter(function(x){return x.id===t.id;})[0]){
+      var t=(s.territorios||[]).find(function(x){return x.id===c.territorio;});
+      if(t&&!prox.territorios.some(function(x){return x.id===t.id;})){
         prox.territorios.push({id:t.id,nome:t.nome,cor:t.cor}); movTerr.push(t.nome); } });
     ["npcIds","localIds","pistaIds"].forEach(function(k){
-      (s[k]||[]).forEach(function(id){ if(prox[k].indexOf(id)<0)prox[k].push(id); }); });
+      (s[k]||[]).forEach(function(id){ if(!prox[k].includes(id))prox[k].push(id); }); });
     s.cenas=s.cenas.filter(function(c){return !!c.feito;});
     prox.cenas=prox.cenas.concat(pend);
     if(prox.territorios.length>1&&prox.territorios[0].padrao

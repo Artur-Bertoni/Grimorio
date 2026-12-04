@@ -7,7 +7,7 @@
   outro.textContent=chave==="termos"?"Privacidade":"Termos de uso";
   var caixa=document.getElementById("texto");
   fetch("/api/publico/texto/"+chave,{credentials:"same-origin"}).then(function(r){
-    if(!r.ok)throw new Error(String(r.status)); return r.json(); }).then(function(j){
+    if(!r.ok){ throw new Error(String(r.status)); } return r.json(); }).then(function(j){
     var tit=j.titulo||(chave==="termos"?"Termos de uso":"Privacidade");
     document.getElementById("tit").textContent=tit;
     document.title=tit+" · Grimório";

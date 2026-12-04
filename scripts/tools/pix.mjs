@@ -11,7 +11,7 @@ export function crc16(texto) {
   return crc.toString(16).toUpperCase().padStart(4, "0");
 }
 
-const semAcento = s => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/[^A-Za-z0-9 ]/g, "").trim();
+const semAcento = s => s.normalize("NFD").replaceAll(/\p{M}/gu, "").replaceAll(/[^A-Za-z0-9 ]/g, "").trim();
 
 export function brcode(chave, nome, cidade, txid = "***", descricao = "") {
   const n = semAcento(nome).slice(0, 25), c = semAcento(cidade).slice(0, 15);

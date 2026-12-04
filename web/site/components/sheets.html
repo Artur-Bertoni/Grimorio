@@ -19,10 +19,11 @@
 </template>
 
 <template id="t-fichas-lista">
-  <section v-for="g in grupos" class="fxgrupo" v-attr:aria-label="g.titulo || null"><h3 v-if="g.titulo" class="fxgtit">{{ g.titulo }}<span class="chip">{{ g.fichas.length }}</span></h3>
+  <section v-for="g in grupos" class="fxgrupo" v-attr:aria-label="g.titulo || null"><h3 v-if="g.titulo" class="fxgtit">{{ g.titulo }}<span class="chip">{{ g.total }}</span></h3>
     <div class="cadgrid"><button v-for="f in g.fichas" class="cad fxcard" :data-ficha="f.id"><span class="fxlava" aria-hidden="true"><img v-if="f.img" :src="f.img" alt="" loading="lazy"><span v-else data-solta>{{ f.inicial }}</span></span><div class="cb"><b>{{ f.nome }}</b>
       <p>{{ f.dono ? 'de ' + f.dono + ' · ' : '' }}{{ f.campos }} campos</p>
-      <div class="ct2"><span v-for="x in f.barras" class="chip">{{ x.rot }} {{ x.val || 0 }}/{{ x.max }}</span></div></div></button></div></section>
+      <div class="ct2"><span v-for="x in f.barras" class="chip">{{ x.rot }} {{ x.val || 0 }}/{{ x.max }}</span></div></div></button></div>
+    <span data-solta v-html="g.pag"></span></section>
   <p v-if="vazia" class="empty">Nenhuma ficha ainda. Crie uma ou importe um PDF.</p>
   <p v-else-if="semBusca" class="empty">Nenhuma ficha com esse nome.</p>
 </template>

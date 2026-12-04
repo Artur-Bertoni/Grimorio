@@ -4,7 +4,7 @@ function mpPainelAberto(){
   if(MP.painel==null){ MP.painel=window.innerWidth>900; }
   return MP.painel;
 }
-function mpSessaoIni(){ return GM?(curSess()||D.sessoes[D.sessoes.length-1]||null):null; }
+function mpSessaoIni(){ return GM?(curSess()||D.sessoes.at(-1)||null):null; }
 function viewMapa(){
   var m=MP.mapa, si=mpSessaoIni();
   return htmlDe("t-mapa",{guia:botaoGuia(),ini:GM?(si?iniHtml(si):""):iniPubHtml(),iniBotao:!!si,iniAberta:!!si&&!!(S.ini||iniDe(si).lista.length),gm:GM,carregado:MP.carregado,espera:MP.carregado?"":htmlDe("t-carregando-sm",{texto:""}),tem:!!m,nome:m?.nome||"",ativo:!!m?.ativo,cena:GM?mpRotuloCena(mpCenaLigada(m)):"",
@@ -312,7 +312,7 @@ function mpCriaDoMolde(p,nome){
   }).then(function(b){
     var ext=b.type==="image/webp"?"webp":"png", fd=new FormData();
     fd.append("nome",nome);
-    fd.append("arquivo",new File([b],(norm(nome).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"mapa")+"."+ext,{type:b.type}));
+    fd.append("arquivo",new File([b],(norm(nome).replaceAll(/[^a-z0-9]+/g,"-").replaceAll(/^-|-$/g,"")||"mapa")+"."+ext,{type:b.type}));
     return upload(cAPI("/midia/img"),fd);
   }).then(function(r){
     if(!r?.arquivo){ throw new Error("a imagem do "+vmin("mapa")+" não foi enviada"); }
@@ -380,7 +380,7 @@ function mpEditaMapa(){
     remover:function(){
       confirmar("O "+vmin("mapa")+" "+m.nome+" e todos os "+vmin("tokens")+" dele somem. A imagem continua na Biblioteca.",
         {titulo:"Apagar este "+vmin("mapa")+"?",sim:"Apagar"})
-        .then(function(sim){ if(sim){ mpApagaMapa(m.id).catch(function(){ /* ignorado */ }); } });
+        .then(function(sim){ if(sim){ mpApagaMapaQuieto(m.id); } });
     }});
 }
 
@@ -460,6 +460,13 @@ function mpOpcoesDono(){
       .map(function(x){ return [String(x.usuarioId),x.nome||x.login]; }));
   }).catch(function(){ return [["0","Só o "+vmin("mestre")]]; });
 }
+function mpGravaToken(el,mud,fichaAntes,fichaNova){
+  return mpMudaElemento(el,mud)
+    .then(function(){ return mpTrocaFichaDoToken(el,fichaAntes,fichaNova); })
+    .catch(function(){ /* ignorado */ });
+}
+function mpApagaMapaQuieto(id){ return mpApagaMapa(id).catch(function(){ /* ignorado */ }); }
+function mpRemoveQuieto(el){ return mpRemoveElemento(el).catch(function(){ /* ignorado */ }); }
 function mpEditaToken(el){
   if(!GM){ return; }
   Promise.all([mpOpcoesDono(),carregaFichas().catch(function(){ return []; })]).then(function(rs){
@@ -499,14 +506,12 @@ function mpEditaToken(el){
         if(el.bloqueado&&c.bloqueado){ toast("Está trancado: desmarque “Trancado” para salvar mudanças.","aviso"); return; }
         var max=Math.max(0,Number(c.vidaMax)||0), vida=Math.max(0,Number(c.vida)||0);
         var aparencia=vars.length>1?{variante:c.variante}:{img:c.img||""};
-        mpMudaElemento(el,{dono:Number(c.dono)||0,visivel:!!c.visivel,camada:c.camada,bloqueado:!!c.bloqueado,
+        mpGravaToken(el,{dono:Number(c.dono)||0,visivel:!!c.visivel,camada:c.camada,bloqueado:!!c.bloqueado,
           dados:{nome:c.nome,...aparencia,tam:Number(c.tam)||1,rot:c.rot??0,desl:Math.max(0,Number(c.desl)||0),visao:c.visao==null||c.visao===""?null:Math.max(0,Number(c.visao)||0),livre:!!c.livre,vinculo:!!c.vinculo,
-            vidaMax:max,vida:vida,vidaPublica:!!c.vidaPublica,marcas:(c.marcas||[]).filter(function(m){ return String(m.t||"").trim(); })}})
-          .then(function(){ return mpTrocaFichaDoToken(el,d.fichaId==null?"":String(d.fichaId),c.ficha||""); })
-          .catch(function(){ /* ignorado */ });
+            vidaMax:max,vida:vida,vidaPublica:!!c.vidaPublica,marcas:(c.marcas||[]).filter(function(m){ return String(m.t||"").trim(); })}},d.fichaId==null?"":String(d.fichaId),c.ficha||"");
       },
-      remover:function(){ mpRemoveElemento(el).catch(function(){ /* ignorado */ }); }});
-  });
+      remover:function(){ mpRemoveQuieto(el); }});
+  }).catch(function(){ /* ignorado */ });
 }
 
 /* ---------- parede e nevoa ---------- */
@@ -522,7 +527,7 @@ function mpEditaParede(el){
       if(el.bloqueado&&c.bloqueado){ toast("Está trancada: desmarque “Trancada” para salvar mudanças.","aviso"); return; }
       mpMudaElemento(el,{bloqueado:!!c.bloqueado,dados:{kind:c.kind,aberta:!!c.aberta}},"não consegui salvar a parede").catch(function(){ /* ignorado */ });
     },
-    remover:function(){ mpRemoveElemento(el).catch(function(){ /* ignorado */ }); }});
+    remover:function(){ mpRemoveQuieto(el); }});
 }
 function mpEditaFog(el){
   if(!GM){ return; }
@@ -546,7 +551,7 @@ function mpEditaFog(el){
       if(traco){ dados.larg=Math.max(4,Math.round((Number(c.casas)||1)*T)); dados.ponta=c.ponta; dados.suave=c.borda!=="firme"; }
       mpMudaElemento(el,{bloqueado:!!c.bloqueado,dados:dados},"não consegui salvar a área").catch(function(){ /* ignorado */ });
     },
-    remover:function(){ mpRemoveElemento(el).catch(function(){ /* ignorado */ }); }});
+    remover:function(){ mpRemoveQuieto(el); }});
 }
 
 function mpTrocaFichaDoToken(el,antes,depois){
@@ -633,7 +638,7 @@ function mpEditaDesenho(el){
         dados:{rotulo:c.rotulo||"",cor:c.cor,esp:Math.min(12,Math.max(1,Number(c.esp)||3)),preench:c.preench?(mpNum(d.preench,0)||0.25):0}},"não consegui salvar o desenho")
         .catch(function(){ /* ignorado */ });
     },
-    remover:function(){ mpRemoveElemento(el).catch(function(){ /* ignorado */ }); }});
+    remover:function(){ mpRemoveQuieto(el); }});
 }
 
 /* ---------- historico ---------- */
@@ -684,7 +689,7 @@ atalho({tecla:"f",quando:mpMestre,faz:function(){ mpFerramenta(MP.ferramenta==="
 atalho({tecla:"i",quando:mpTeclado,faz:function(){ mpFerramenta(MP.ferramenta==="ping"?"mover":"ping"); }});
 atalho({tecla:"]",quando:function(e){ return mpMestre()&&mpFocoLivre(e)&&mpSelecao().length>0; },faz:function(){ mpAcaoSelecao("frente"); }});
 atalho({tecla:"[",quando:function(e){ return mpMestre()&&mpFocoLivre(e)&&mpSelecao().length>0; },faz:function(){ mpAcaoSelecao("tras"); }});
-atalho({tecla:"a",quando:mpTeclado,faz:function(){ mpFerramenta(MP.ferramenta.indexOf("a-")===0?"mover":(MP.areaTipo||"a-cone")); }});
+atalho({tecla:"a",quando:mpTeclado,faz:function(){ mpFerramenta(MP.ferramenta.startsWith("a-")?"mover":(MP.areaTipo||"a-cone")); }});
 atalho({tecla:"Escape",quando:function(){ return mpTeclado()&&!!(MP.flyDes||MP.regua||MP.area||MP.rascunho||mpSelecao().length||MP.ferramenta==="parede"||MP.ferramenta==="fog"||MP.ferramenta==="pincel"); },faz:function(){
   if(MP.flyDes){ mpGavetaDesenho(false); return; }
   if(MP.regua||MP.area||MP.rascunho){ MP.regua=null; MP.area=null; MP.rascunho=null; } else if(MP.ferramenta==="parede"||MP.ferramenta==="fog"||MP.ferramenta==="pincel"){ mpFerramenta("mover"); } else { mpSelecionaIds([]); }

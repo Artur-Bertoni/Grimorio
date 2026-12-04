@@ -19,7 +19,7 @@ function chaveDaLista(lista){
 function rotuloDaAlca(alca){
   var c=alca.cloneNode(true);
   $$("button,select,input,textarea,.alca",c).forEach(function(x){ x.remove(); });
-  var t=(c.textContent||"").replace(/\s+/g," ").trim();
+  var t=(c.textContent||"").replaceAll(/\s+/g," ").trim();
   if(!t)return "mover";
   return t.length>48?t.slice(0,46)+"…":t;
 }

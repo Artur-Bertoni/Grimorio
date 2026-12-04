@@ -8,15 +8,15 @@ function hydrateVazio(){
 }
 function recarregarGuia(){
   toast("Buscando o guia…");
-  api(cAPI("/guia")).then(function(g){ VGUIA=g.versao;
+  api(cAPI("/guia")).then(function(g){ VGUIA=g.versao; // NOSONAR
     BOOTERR=aceitaGuia(g.json,null);
     if(!BOOTERR){ normalizaCampanha(); cacheGM(g.json); render(); toast("Guia carregado"); return; }
     render(); toast(BOOTERR);
-  }).catch(function(e){ BOOTERR=(e&&e.message)||String(e); render(); toast("Falhou: "+BOOTERR); });
+  }).catch(function(e){ BOOTERR=(e?.message)||String(e); render(); toast("Falhou: "+BOOTERR); });
 }
-function capaUrl(c){ return (c&&c.capa)?"/midia/c"+c.id+"/"+String(c.capa).replace(/^\.?\//,""):""; }
+function capaUrl(c){ return (c?.capa)?"/midia/c"+c.id+"/"+String(c.capa).replace(/^\.?\//,""):""; }
 function capaHtml(c){
-  return htmlDe("t-capa",{capa:capaUrl(c),inicial:String((c&&c.nome)||"?").trim().charAt(0).toUpperCase()});
+  return htmlDe("t-capa",{capa:capaUrl(c),inicial:String((c?.nome)||"?").trim().charAt(0).toUpperCase()});
 }
 var PACOTE=null;
 function chaveDoTexto(t){
@@ -33,15 +33,17 @@ function linhaSessaoDoCartao(txt){
   var rot=s.rotulo||VOCAB_PADRAO.sessao;
   return (s.tipo==="proxima"?"Próxima: ":"Última: ")+rot+" "+s.n+(s.titulo?" · "+s.titulo:"");
 }
-function viewSemCampanha(){ return htmlDe("t-campanhas",{campanhas:null}); }
+function viewSemCampanha(){ return htmlDe("t-campanhas",{campanhas:null,pag:""}); }
 function viewEscolher(){
-  return htmlDe("t-campanhas",{campanhas:CAMPANHAS.map(function(c){
+  var pg=paginar("campanhas",CAMPANHAS,12,"Páginas das suas "+vmin("campanhas"));
+  return htmlDe("t-campanhas",{pag:pg.nav,campanhas:pg.itens.map(function(c){
     return {id:c.id,nome:c.nome,sistema:c.sistema,mestre:c.papel==="MESTRE",arquivada:!!c.arquivada,capa:capaHtml(c),
       sessao:linhaSessaoDoCartao(c.sessao)}; })});
 }
 function hydrateCampanhas(v){
   $$("[data-entrar]",v).forEach(function(b){ b.onclick=function(){
     entrarNaCampanha(b.dataset.entrar); }; });
+  ligarPaginas(v,render);
 
   var pac=$("#ncPac",v);
   if(pac)pac.onclick=function(){ escolherArquivos(false,".zip").then(function(fs){
@@ -56,23 +58,25 @@ function hydrateCampanhas(v){
 
   var ent=$("#ncEntrar",v);
   if(ent)ent.onclick=function(){
-    var k=chaveDoTexto(($("#ncChave",v)||{}).value);
+    var k=chaveDoTexto($("#ncChave",v)?.value);
     if(!k){ erroNoCampo($("#ncChave",v),"Cole a chave ou o link que quem mestra te passou."); return; }
     ent.disabled=true; ent.setAttribute("aria-busy","true");
+    var entrou=null;
     api("/api/convites/"+encodeURIComponent(k),{method:"POST"})
-      .then(function(c){ toast("Você entrou em "+c.nome);
-        return api("/api/sessao").then(function(s2){ CAMPANHAS=s2.campanhas||[]; entrarNaCampanha(c.id); }); })
+      .then(function(c){ toast("Você entrou em "+c.nome); entrou=c.id; return api("/api/sessao"); })
+      .then(function(s2){ CAMPANHAS=s2.campanhas||[]; entrarNaCampanha(entrou); }) // NOSONAR
       .catch(function(e){ ent.disabled=false; ent.removeAttribute("aria-busy"); erroNoCampo($("#ncChave",v),mensagemDeErro(e)); }); };
 
   var go=$("#ncGo",v);
   if(go)go.onclick=function(){
-    var nome=($("#ncNome",v)||{}).value||"", sis=($("#ncSis",v)||{}).value||"";
+    var nome=$("#ncNome",v)?.value||"", sis=$("#ncSis",v)?.value||"";
     if(!nome.trim()){ erroNoCampo($("#ncNome",v),"Dê um nome à campanha."); return; }
     var origem=ORIGEM;
     if(origem==="pacote"&&!PACOTE){ toast("Escolha o pacote .zip, ou outra forma de começar.","aviso"); $("#ncPac",v).focus(); return; }
     go.disabled=true; go.setAttribute("aria-busy","true"); go.textContent="Criando…";
     var h=origem==="branco"?null:tarefaLonga("Criando a campanha","Criando “"+nome.trim()+"”…");
-    var resumo="", falha="";
+    var resumo="", falha="", criada=null;
+    function entra(){ entrarNaCampanha(criada.id); }
     function encheDoModelo(r){
       if(h)h.passo("Montando a partir do modelo…",null);
       return api("/api/c/"+r.id+"/modelo/"+encodeURIComponent(origem.slice(2)),{method:"POST"})
@@ -90,12 +94,11 @@ function hydrateCampanhas(v){
         if(origem.startsWith("m:"))return encheDoModelo(r);
         return origem==="pacote"&&PACOTE?encheDoPacote(r):r;
       })
-      .then(function(r){ PACOTE=null; ORIGEM="branco";
-        return api("/api/sessao").then(function(s2){ CAMPANHAS=s2.campanhas||[];
-          function entra(){ entrarNaCampanha(r.id); }
-          if(!h){ entra(); return; }
-          if(falha)h.fim(falha,"aviso",null,entra);
-          else h.fim("Campanha criada. "+resumo+".","ok",null,entra); }); })
+      .then(function(r){ PACOTE=null; ORIGEM="branco"; criada=r; return api("/api/sessao"); })
+      .then(function(s2){ CAMPANHAS=s2.campanhas||[]; // NOSONAR
+        if(!h){ entra(); return; }
+        if(falha)h.fim(falha,"aviso",null,entra);
+        else h.fim("Campanha criada. "+resumo+".","ok",null,entra); })
       .catch(function(e){ go.disabled=false; go.removeAttribute("aria-busy"); go.textContent="Criar campanha";
         if(h)h.fim("Não consegui criar a campanha: "+mensagemDeErro(e),"erro"); else toast(mensagemDeErro(e),"erro"); }); };
 }
@@ -125,15 +128,15 @@ function ligarOrigens(v){
 }
 function erroNoCampo(campo,msg){ if(!campo)return;
   var id=campo.id+"-erro", e=document.getElementById(id);
-  if(!e){ e=el("span",{"class":"dica erro",id:id}); campo.insertAdjacentElement("afterend",e);
+  if(!e){ e=el("span",{"class":"dica erro",id:id}); campo.after(e);
     campo.setAttribute("aria-describedby",((campo.getAttribute("aria-describedby")||"")+" "+id).trim());
     campo.addEventListener("input",function(){ campo.removeAttribute("aria-invalid"); e.textContent=""; e.hidden=true; }); }
   e.textContent=msg; e.hidden=false; campo.setAttribute("aria-invalid","true"); campo.focus();
 }
 function trocarCampanha(){
-  api("/api/sessao").then(function(s2){ EU=s2; ADMIN=!!s2.admin; CAMPANHAS=s2.campanhas||[];
-    CID=null; GM=false; PRONTO=true; S.view=CAMPANHAS.length?"escolher":"semcampanha"; desligaAvisos();
-    TEMA_PREVIA=null; trocarTema(temaAtivo());
+  api("/api/sessao").then(function(s2){ EU=s2; ADMIN=!!s2.admin; CAMPANHAS=s2.campanhas||[]; // NOSONAR
+    CID=null; GM=false; PRONTO=true; S.view=CAMPANHAS.length?"escolher":"semcampanha"; desligaAvisos(); // NOSONAR
+    TEMA_PREVIA=null; trocarTema(temaAtivo()); // NOSONAR
     render(); }).catch(function(e){ toast("Não consegui listar suas campanhas. "+mensagemDeErro(e),"erro"); });
 }
 /* ---------- navegacao interna de uma pagina ---------- */
@@ -160,7 +163,7 @@ function passosCampanha(){
 }
 function chavePassos(){ return "grim_passos_"+CID+"_"+(MYID||"0"); }
 function passosDispensados(){
-  if((EU?.toursVistos||[]).indexOf("passos-"+CID)>=0)return true;
+  if((EU?.toursVistos||[]).includes("passos-"+CID))return true;
   try{ return localStorage.getItem(chavePassos())==="1"; }catch(error_){ return false; } }
 function viewHome(){
   var c=D.campanha;
@@ -200,7 +203,7 @@ NL_ALVOS.sec=function(i){
   var c=D.campanha, n=+i, s=c.secoes[n];
   if(!s)return null;
   return {obj:s,grava:save,limpa:nlLimpa,
-    abre:function(x){ if(x.tipo==="lista"&&!x.itens.length)x.itens.push(""); if(x.tipo==="cartoes"&&!x.itens.length)x.itens.push(NL_NOVO.cartao()); },
+    abre:function(x){ if(x.tipo==="lista"&&!x.itens.length){ x.itens.push(""); } if(x.tipo==="cartoes"&&!x.itens.length)x.itens.push(NL_NOVO.cartao()); },
     tira:function(){ c.secoes.splice(n,1); },
     remove:function(){ comDesfazer("Seção removida",function(){ c.secoes.splice(n,1); }); }};
 };
@@ -211,7 +214,7 @@ function novaSecao(tipo){
 }
 function ligarPdfs(v){
   $$("[data-doc]",v).forEach(function(b){b.onclick=function(){
-    var m=/([A-Z]+\d*)\s*p?\.?\s*(\d+)/i.exec(b.dataset.doc);
+    var m=/^\s{0,3}([A-Za-z]{1,4}\d{0,2})\s{0,3}[Pp]?\.?\s{0,3}(\d+)/.exec(b.dataset.doc);
     if(m)abrirPdf(m[1].toUpperCase(),+m[2]);
   };});
   $$("[data-open]",v).forEach(function(b){b.onclick=function(){

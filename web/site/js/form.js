@@ -72,11 +72,11 @@ function formulario(titulo,campos,valor,o){
   function ligaImagens(){
     $$("[data-pk]",ov).forEach(function(b){ b.onclick=function(){
       colher(); var p=b.dataset.pk;
-      escolherImagem(pget(w,p)||"").then(function(rel){ if(rel!==null){ pset(w,p,rel); repinta(); } }); }; });
+      escolherImagem(pget(w,p)||"").then(function(rel){ if(rel!==null){ pset(w,p,rel); repinta(); } }).catch(function(){ /* ignorado */ }); }; });
     $$("[data-pkx]",ov).forEach(function(b){ b.onclick=function(){ colher(); pset(w,b.dataset.pkx,""); repinta(); }; });
     $$("[data-pka]",ov).forEach(function(b){ b.onclick=function(){
       colher(); var p=b.dataset.pka;
-      escolherImagem("").then(function(rel){ if(rel){ lista(p).push(rel); repinta(); } }); }; });
+      escolherImagem("").then(function(rel){ if(rel){ lista(p).push(rel); repinta(); } }).catch(function(){ /* ignorado */ }); }; });
   }
   function ligaGrupos(){
     $$("[data-addr]",ov).forEach(function(b){ b.onclick=function(){
@@ -132,7 +132,7 @@ function formulario(titulo,campos,valor,o){
     colher();
     if(JSON.stringify(w)===ini){ fecha(); return; }
     confirmar("As mudanças desta janela ainda não foram salvas.",{titulo:"Descartar o que você mudou?",sim:"Descartar",nao:"Continuar editando"})
-      .then(function(sim){ if(sim){ fechando=true; fecha(); } });
+      .then(function(sim){ if(sim){ fechando=true; fecha(); } }).catch(function(){ /* ignorado */ });
   };
   ligarOrdem(ov,function(l){
     if(l.dataset.ordena!=="form")return null;

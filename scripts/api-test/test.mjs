@@ -158,7 +158,7 @@ console.log("\n=== publico e CSRF ===");
   const respostas = await Promise.all(proibidos.map(([c]) => anonimo.get(c)));
   proibidos.forEach(([c, por], i) => ok(respostas[i].s === 404, `${por} da 404`, `${c} -> ${respostas[i].s}`));
   r = await anonimo.get("/login.html?convite=abc");
-  ok(r.s >= 300 && r.s < 400 && /^\/login\?/.test(r.h.get("location") || "") && /convite=abc/.test(r.h.get("location") || ""),
+  ok(r.s >= 300 && r.s < 400 && (r.h.get("location") || "").startsWith("/login?") && /convite=abc/.test(r.h.get("location") || ""),
      "/login.html redireciona para /login preservando ?convite=", r.h.get("location"));
   r = await anonimo.get("/pages/login.html?redefinir=x");
   ok(r.s >= 300 && r.s < 400 && r.h.get("location") === "/login?redefinir=x", "o endereco antigo do login leva a /login", r.h.get("location"));
@@ -1268,9 +1268,10 @@ console.log("\n=== guias do site ===");
   r = await mestre.get("/guias/rascunho-teste");
   ok(r.s === 200 && /noindex/.test(r.bruto.toString()), "a administracao ve o rascunho no site, fora da busca", r.s);
   r = await mestre.get("/api/admin/guias/guia-teste/arquivo");
-  ok(r.s === 200 && /^---\ntitulo: "Guia de teste"/.test(r.bruto.toString()) && /attachment/.test(r.h.get("content-disposition") || ""),
+  ok(r.s === 200 && r.bruto.toString().startsWith('---\ntitulo: "Guia de teste"') && /attachment/.test(r.h.get("content-disposition") || ""),
      "a administracao baixa o arquivo original do guia", r.h.get("content-disposition"));
   r = await envia(mestre, "guia-teste.md", md("Guia de teste revisto"));
+  ok(r.s === 200, "o mesmo nome e aceito de novo", r.s);
   r = await anonimo.get("/guias/guia-teste");
   ok(/<h1>Guia de teste revisto<\/h1>/.test(r.bruto.toString()), "enviar com o mesmo nome troca o guia", r.s);
   r = await mestre.del("/api/admin/guias/rascunho-teste");
@@ -1400,8 +1401,13 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   ok(r.s === 400, "contagem recusa texto livre", r.s);
   r = await anonimo.post("/api/metrica", { evento: "tela:mesa" });
   ok(r.s === 401 || r.s === 403, "contagem exige conta", r.s);
+  const visita = await fetch(B + "/api/publico/visita", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pagina: "apoie" }) });
+  ok(visita.status === 204, "pagina publica conta a visita sem conta e sem token", visita.status);
+  const visitaRuim = await fetch(B + "/api/publico/visita", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pagina: "qualquer-coisa" }) });
+  ok(visitaRuim.status === 400, "visita so aceita as paginas do site", visitaRuim.status);
   r = await mestre.get("/api/admin/metricas?dias=7");
   ok(r.s === 200 && r.d?.porEvento?.["tela:mesa"] >= 1, "admin ve a contagem somada", r.d);
+  ok(r.d?.porEvento?.["site:apoie"] === 1 && !r.d?.porEvento?.["site:qualquer-coisa"], "a visita do site entra na contagem", r.d?.porEvento);
   r = await jogador.get("/api/admin/metricas");
   ok(r.s === 403, "jogador nao ve a contagem", r.s);
 

@@ -37,7 +37,7 @@ function mpEhSel(id){
 function mpSelecionaIds(ids){
   var l=(ids||[]).map(String);
   MP.multi=l.length>1?l:[];
-  MP.sel=l.length?l[l.length-1]:null;
+  MP.sel=l.length?l.at(-1):null;
 }
 function mpSelecionados(){ return mpSelecao().map(mpEl).filter(Boolean); }
 function mpAlternaSel(id){
@@ -262,7 +262,7 @@ var MPVAR_CHAVE="";
 function mpVarianteAlvo(){
   if(MP.multi.length||MP.sel==null||MP.arrastando){ return null; }
   var el=mpEl(MP.sel);
-  if(!el||el.tipo!=="TOKEN"||mpOculto(el)||mpVariantes(el).length<2||!(GM||el.meu)){ return null; }
+  if(el?.tipo!=="TOKEN"||mpOculto(el)||mpVariantes(el).length<2||!(GM||el.meu)){ return null; }
   return el;
 }
 function mpPosicionaVariantes(){

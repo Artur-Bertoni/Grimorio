@@ -53,7 +53,7 @@ await ctx.addInitScript(() => {
   const fetchOrig = window.fetch;
   window.fetch = function (...a) {
     const fim = marca('fetch ' + String(a[0]?.url || a[0]).replace(location.origin, ''));
-    try { return fetchOrig.apply(this, a).finally(fim); } catch (e) { fim(); throw e; }
+    return Reflect.apply(fetchOrig, this, a).finally(fim);
   };
   const abreOrig = XMLHttpRequest.prototype.open, enviaOrig = XMLHttpRequest.prototype.send;
   XMLHttpRequest.prototype.open = function (m, u, ...r) { this.__pedido = m + ' ' + u; return abreOrig.call(this, m, u, ...r); };
@@ -117,7 +117,7 @@ await ctx.addInitScript(() => {
 const pg = await ctx.newPage();
 pg.on('pageerror', e => erros.push('pageerror: ' + e.message));
 pg.on('console', m => {
-  if (m.type() === 'error' && !/403|507|409/.test(m.text()) && !/\/(mapas\/)?eventos$/.test(m.location()?.url || '') && !/EventSource/.test(m.text()) && !/\/api\/admin\/guias$/.test(m.location()?.url || '')) erros.push('console: ' + m.text());
+  if (m.type() === 'error' && !/403|507|409/.test(m.text()) && !/\/(mapas\/)?eventos$/.test(m.location()?.url || '') && !/EventSource/.test(m.text()) && !(m.location()?.url || '').endsWith('/api/admin/guias')) erros.push('console: ' + m.text());
 });
 pg.on('dialog', d => d.accept());
 const ESPERA_FIXA = process.env.ESPERA === 'fixa';
@@ -164,7 +164,7 @@ const retrato = () => pg.evaluate(() => {
   const fora = new Set(['TEMPLATE', 'SCRIPT', 'STYLE']), linhas = [];
   const volatil = /^(data-(id|eled|elver|ellib|ses|ficha|resp|ini|mres|mresd|mdel|lib|pick|cenaid)|id|style|aria-pressed|title)$/;
   (function anda(n, p) {
-    if (n.nodeType === 3) { const t = n.data.replace(/\s+/g, ' ').trim(); if (t) { linhas.push(p + '"' + t.slice(0, 80) + '"'); } return; }
+    if (n.nodeType === 3) { const t = n.data.replaceAll(/\s+/g, ' ').trim(); if (t) { linhas.push(p + '"' + t.slice(0, 80) + '"'); } return; }
     if (n.nodeType !== 1 || fora.has(n.tagName) || n.id === 'templates' || n.classList.contains('atmo') || n.classList.contains('toast')) return;
     const at = [...n.attributes].filter(a => a.name !== 'class').map(a => volatil.test(a.name) ? a.name : a.name + '=' + a.value.slice(0, 60)).sort((a, b) => a.localeCompare(b));
     linhas.push(p + n.tagName.toLowerCase() + ([...n.classList].sort((a, b) => a.localeCompare(b)).map(c => '.' + c).join('')) + (at.length ? ' [' + at.join(' ') + ']' : ''));
@@ -369,7 +369,7 @@ em = await estadoMapa(1, mid);
 ok(em.elementos.find(e => e.id === t2).dados.x === pr.dx + 70, 'seta do teclado move o token selecionado uma casa');
 await abreMais('hist'); await espera(700);
 const hist = await pg.locator('.ov .mphist').innerText();
-ok(/moveu/.test(hist) && /1 casa/.test(hist) && /Desfeito/i.test(hist) && /desfez/.test(hist), 'o historico lista o que foi feito, o que foi desfeito e a distancia: ' + hist.replace(/\s+/g, ' ').slice(0, 120));
+ok(/moveu/.test(hist) && /1 casa/.test(hist) && /Desfeito/i.test(hist) && /desfez/.test(hist), 'o historico lista o que foi feito, o que foi desfeito e a distancia: ' + hist.replaceAll(/\s+/g, ' ').slice(0, 120));
 await pg.keyboard.press('Escape'); await espera(300);
 await abreMais('turno'); await espera(500);
 ok(/novo turno começou/i.test(await pg.locator('.toast').last().innerText()), 'o botao Novo turno avisa na tela que um turno novo comecou');
@@ -606,7 +606,7 @@ const alfa = (x, y) => pg.evaluate(([a, b]) => { const v = mpVista(), c = MPC, a
 const aCentro = await alfa(455, 525), aBorda = await alfa(455, 105 + 8), aFora = await alfa(455, 105 - 150);
 ok(aCentro >= 250 && aBorda > 5 && aBorda < 245 && aFora <= 2, 'a borda da visao e suave: aberta no centro (' + aCentro + '), meio aberta perto do alcance (' + aBorda + ') e fechada alem (' + aFora + ')');
 ok(await pg.evaluate(() => mpFumacaViva() && !!MPC.fumTex), 'com a nevoa ligada e as animacoes ligadas a fumaca esta viva');
-await pg.evaluate(() => { window.__nf = 0; window.__of = mpPintaFumaca; window.mpPintaFumaca = function () { window.__nf++; return window.__of.apply(this, arguments); }; });
+await pg.evaluate(() => { window.__nf = 0; window.__of = mpPintaFumaca; window.mpPintaFumaca = function () { window.__nf++; return Reflect.apply(window.__of, this, arguments); }; });
 await pausa(700);
 ok(await pg.evaluate(() => window.__nf) >= 4, 'a fumaca redesenha sozinha varias vezes por segundo: ' + await pg.evaluate(() => window.__nf));
 await pg.evaluate(() => { document.documentElement.dataset.fx = 'off'; });
@@ -1358,6 +1358,25 @@ await espera(300);
 await pg.locator('.ov [data-sim]').click().catch(() => {});
 await espera(500);
 ok((await pg.locator('#sisGui tbody tr').count()) === 1, 'apagar o guia tira ele da lista');
+await pg.locator('[data-aj="uso"]').click();
+await espera(500);
+if (DOM) await foto('r014e3-aj-uso');
+{
+  const nomes = await pg.locator('.usolista .usoir, .usolista .usonome').allInnerTexts();
+  ok(['Apoie', 'Termos', 'Mapa', 'acao:antiga'].every(n => nomes.includes(n)), 'o uso lista todas as telas, inclusive as zeradas e as fora do catalogo', nomes.join(' | '));
+  ok((await pg.locator('.usolista a.usoir[href="/sobre#apoie"]').count()) === 1 && (await pg.locator('.usolista li.zero').count()) > 0,
+    'paginas do site viram link e as zeradas aparecem apagadas');
+  ok((await pg.locator('#usoT2 ~ .usolista li').count()) === 10 && /Página 1 de 3/.test(await pg.locator('.pags').innerText()), 'por dia mostra dez dias por pagina');
+  await pg.locator('.pags [data-pg="1"]').click();
+  await espera(300);
+  ok(/Página 2 de 3/.test(await pg.locator('.pags').innerText()) && await pg.evaluate(() => document.activeElement?.id === 'pg-uso-dias-p'),
+    'a paginacao avanca e o foco fica no botao');
+  await pg.locator('.usolista [data-usoir="tela:mesa"]').click();
+  await espera(500);
+  ok(await pg.evaluate(() => S.view === 'mesa'), 'o nome da tela no uso leva a ela');
+  await pg.evaluate(() => { S.view = 'ajustes'; S.aj = 'uso'; render(); });
+  await espera(400);
+}
 await pg.locator('[data-aj="integracoes"]').click();
 await espera(500);
 if (DOM) await foto('r014f-aj-integracoes');
@@ -2276,7 +2295,7 @@ titulo('qualidade de cor: contraste dos temas e nenhuma cor solta');
   const pasta = join(AQUI, '..', '..', 'web', 'site', 'css'), soltas = [];
   for (const f of readdirSync(pasta).filter(x => x.endsWith('.css'))) {
     readFileSync(join(pasta, f), 'utf8').split('\n').forEach((l, i) => {
-      const semDef = l.replace(/--[a-z0-9-]+\s*:[^;]+;?/gi, '').replace(/mask[^;]*/g, '').replace(/url\([^)]*\)/g, ''); // NOSONAR
+      const semDef = l.replaceAll(/--[a-z0-9-]+\s*:[^;]+;?/gi, '').replaceAll(/mask[^;]*/g, '').replaceAll(/url\([^)]*\)/g, ''); // NOSONAR
       if (/rgba?\(|#[0-9a-f]{3,8}\b/i.test(semDef)) soltas.push(f + ':' + (i + 1));
     });
   }

@@ -10,7 +10,7 @@ function secoesAjustes(){
   l.push(["aparencia","Aparência","voce"],["privacidade","Privacidade e acessibilidade","voce"]);
   if(CID)l.push(["guias","Guias","voce"]);
   l.push(["conta","Conta","voce"],["suporte","Suporte","voce"],["sobre","Sobre o Grimório","voce"]);
-  if(ADMIN)l.push.apply(l,itensAdmin().concat([["textos","Textos legais","sistema"],["apoiadores","Apoiadores","sistema"],["uso","Uso","sistema"]]));
+  if(ADMIN)l.push(...itensAdmin(),["textos","Textos legais","sistema"],["apoiadores","Apoiadores","sistema"],["uso","Uso","sistema"]);
   return l;
 }
 function menuAjustes(l){
@@ -32,7 +32,7 @@ function emPagina(alvo,rotulo){
     alvo.innerHTML=htmlDe("t-em-pagina",{titulo:rotulo||titulo,corpo:body});
     alvo.close=function(){ /* ignorado */ }; return alvo; };
 }
-function preferencia(k,padrao){ try{ var v=localStorage.getItem(k); return v==null?padrao:v!=="0"; }catch(error_){ return padrao; } }
+function preferencia(k,padrao){ var v=null; try{ v=localStorage.getItem(k); }catch(error_){ return padrao; } return v==null?padrao:v!=="0"; }
 function gravaPreferencia(k,ligado){ try{ localStorage.setItem(k,ligado?"1":"0"); }catch(error_){ toast("Não consegui guardar a escolha neste navegador.","erro"); } }
 function ajustePrivacidade(alvo){
   alvo.innerHTML=htmlDe("t-aj-privacidade",{metricas:preferencia("grim_metricas",true),atalhos:preferencia("grim_atalhos",true)});
@@ -59,15 +59,74 @@ function ajusteApoiadores(alvo){
       .then(function(){ toast("Lista de apoiadores salva","ok"); }).catch(function(e){ toast(mensagemDeErro(e),"erro"); })
       .finally(function(){ b.disabled=false; b.removeAttribute("aria-busy"); }); };
 }
+function telasDeUso(){
+  return [
+    {titulo:"Dentro de uma "+vmin("campanha"),campanha:true,itens:[
+      {ev:"tela:campanha",rot:Vm("campanha"),view:"home"},{ev:"tela:sessoes",rot:Vm("sessoes"),view:"sessoes"},
+      {ev:"tela:sessao",rot:Vm("sessao")+" aberta",view:"sessoes"},{ev:"tela:elenco",rot:"Elenco",view:"elenco"},
+      {ev:"tela:biblioteca",rot:"Biblioteca",view:"biblioteca"},{ev:"tela:mesa",rot:"Mesa",view:"mesa"},
+      {ev:"tela:mapa",rot:"Mapa",view:"mapa"}]},
+    {titulo:"No app",itens:[
+      {ev:"tela:escolher",rot:"Lista de "+vmin("campanhas"),view:"campanhas"},
+      {ev:"tela:semcampanha",rot:"Primeira entrada, sem "+vmin("campanha"),view:"campanhas"},
+      {ev:"tela:configuracoes",rot:"Configurações",view:"ajustes"}]},
+    {titulo:"Site",itens:[
+      {ev:"site:inicio",rot:"Início",url:"/inicio"},{ev:"site:sobre",rot:"Sobre",url:"/sobre"},
+      {ev:"site:apoie",rot:"Apoie",url:"/sobre#apoie"},{ev:"site:guias",rot:"Guias",url:"/guias/"},
+      {ev:"site:guia",rot:"Um guia aberto",url:"/guias/"},{ev:"site:privacidade",rot:"Privacidade",url:"/privacidade"},
+      {ev:"site:termos",rot:"Termos",url:"/termos"},{ev:"site:login",rot:"Entrar",url:"/login"}]}];
+}
+function usoAlcanca(it){
+  if(it.url||it.view==="campanhas"||it.view==="ajustes")return true;
+  return !!CID&&(GM||!!TELAS_DO_JOGADOR[it.view]);
+}
+function usoIr(it){
+  if(it.view==="ajustes"){ S.aj=""; render(); return; }
+  if(it.view==="campanhas"){ if(CID){ trocarCampanha(); return; } S.view=CAMPANHAS.length?"escolher":"semcampanha"; render(); return; }
+  S.view=it.view; render();
+}
+function usoDias(r){
+  var hoje=new Date(), l=[];
+  for(var i=0;i<r.dias;i++){
+    var d=new Date(Date.UTC(hoje.getUTCFullYear(),hoje.getUTCMonth(),hoje.getUTCDate()-i)), k=d.toISOString().slice(0,10);
+    var rot=i===0?"Hoje":(i===1?"Ontem":d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"UTC"}));
+    l.push({dia:rot,total:Number(r.porDia?.[k])||0});
+  }
+  return l;
+}
+function usoGrupos(r){
+  var ev=r.porEvento||{}, vistos={}, grupos=telasDeUso();
+  grupos.forEach(function(g){ g.itens.forEach(function(it){ vistos[it.ev]=1; it.total=Number(ev[it.ev])||0; it.ir=usoAlcanca(it)&&!it.url; }); });
+  var outros=Object.keys(ev).filter(function(k){ return !vistos[k]; }).map(function(k){ return {ev:k,rot:k,total:Number(ev[k])||0}; });
+  if(outros.length)grupos.push({titulo:"Outros",itens:outros});
+  var max=1;
+  grupos.forEach(function(g){ g.itens.forEach(function(it){ max=Math.max(max,it.total); }); });
+  grupos.forEach(function(g){
+    g.itens.forEach(function(it,i){ it.pc=Math.round(it.total*100/max); it.i=i; });
+    g.itens.sort(function(a,b){ return b.total-a.total||a.i-b.i; });
+    if(g.campanha&&g.itens.some(function(it){ return !it.ir; }))
+      g.aviso=CID?"As telas só do "+vmin("mestre")+" abrem daqui numa "+vmin("campanha")+" que você mestra.":"Entre numa "+vmin("campanha")+" para abrir estas telas daqui.";
+  });
+  return grupos;
+}
 function ajusteUso(alvo){
   alvo.innerHTML=htmlDe("t-carregando-sm",{texto:""});
   api("/api/admin/metricas?dias=30").then(function(r){
-    var dias=Object.keys(r.porDia||{}).map(function(d){ return {dia:d.split("-").reverse().join("/"),total:r.porDia[d]}; });
-    var max=Math.max.apply(null,dias.map(function(d){ return d.total; }).concat([1]));
-    dias.forEach(function(d){ d.pc=Math.round(d.total*100/max); });
-    var ev=Object.keys(r.porEvento||{}).map(function(k){ return {nome:k,total:r.porEvento[k]}; })
-      .sort(function(a,b){ return b.total-a.total; });
-    alvo.innerHTML=htmlDe("t-aj-uso",{periodo:r.dias,eventos:ev,dias:dias.reverse()});
+    r=r||{}; r.dias=r.dias||30;
+    var grupos=usoGrupos(r), todos=usoDias(r), soma=todos.reduce(function(a,d){ return a+d.total; },0);
+    var maxDia=Math.max.apply(null,todos.map(function(d){ return d.total; }).concat([1]));
+    todos.forEach(function(d){ d.pc=Math.round(d.total*100/maxDia); });
+    var top=null, porEvento={};
+    grupos.forEach(function(g){ g.itens.forEach(function(it){ porEvento[it.ev]=it; if(it.total&&(!top||it.total>top.total))top=it; }); });
+    var resumo=[{n:soma,rot:"aberturas no período"},{n:Math.round(soma/r.dias),rot:"por dia, em média"},
+      {n:top?top.rot:"—",rot:"a mais aberta",sub:top?top.total+" vezes":""}];
+    function pinta(){
+      var pg=paginar("uso:dias",todos,10,"Páginas da contagem por dia");
+      alvo.innerHTML=htmlDe("t-aj-uso",{periodo:r.dias,resumo:resumo,grupos:grupos,dias:pg.itens,pag:pg.nav});
+      ligarPaginas(alvo,pinta);
+      $$("[data-usoir]",alvo).forEach(function(b){ b.onclick=function(){ usoIr(porEvento[b.dataset.usoir]); }; });
+    }
+    pinta();
   }).catch(function(e){ alvo.innerHTML=htmlDe("t-vazio",{texto:"Não consegui ler a contagem: "+mensagemDeErro(e)}); });
 }
 function hydrateAjustes(v){
@@ -77,40 +136,48 @@ function hydrateAjustes(v){
   if(!S.aj)return;
   var alvo=$("#ajBody",v), k=S.aj, mk=emPagina(alvo,rotuloAjuste(k));
   if(montaSecaoAdmin(k,alvo,mk))return;
-  if(k==="privacidade")ajustePrivacidade(alvo);
-  else if(k==="textos")ajusteTextos(alvo);
-  else if(k==="apoiadores")ajusteApoiadores(alvo);
-  else if(k==="uso")ajusteUso(alvo);
-  else if(k==="mesa")abrirMembros(null,mk);
-  else if(k==="vocab")abrirVocabulario(null,mk);
-  else if(k==="busca")ajustesBusca(alvo);
-  else if(k==="suporte")abrirSuporte(null,mk);
-  else if(k==="guias")ajusteGuias(alvo);
-  else if(k==="sobre")alvo.innerHTML=htmlDe("t-aj-sobre",{});
-  else if(k==="campanha"){
-    abrirCampanha(null,mk);
-  }
-  else if(k==="conta"){
-    abrirConta(null,mk);
-    alvo.insertAdjacentHTML("beforeend",htmlDe("t-aj-sair",{sairCampanha:!!(CID&&!GM)}));
-    $("#mSair",alvo).onclick=sair;
-    var sj=$("#mSaiCamp",alvo); if(sj)sj.onclick=function(){
-      confirmar("Você perde o acesso até receber outro convite.",{titulo:"Sair desta "+V("campanha").toLowerCase()+"?",sim:"Sair"}).then(function(sim){
-        if(!sim)return;
-        api("/api/campanhas/"+CID+"/sair",{method:"POST"})
-          .then(function(){ trocarCampanha(); })
-          .catch(function(e){ toast(mensagemDeErro(e),"erro"); }); }); };
-  }
-  else {
-    alvo.innerHTML=htmlDe("t-aj-aparencia",{temas:temaHtml(),ia:!!(GM&&CID),iaNome:MESA.iaNome||""});
-    temaWire(alvo);
-    var iN=$("#iaN",alvo), iA=$("#iaA",alvo), iP=$("#iaPrev",alvo);
-    if(iN&&iA){ iA.value=iaArt();
-      var prev=function(){ if(iP)iP.textContent="Perguntar "+iA.value+" "+((iN.value||"").trim()||"Claude"); };
-      iN.oninput=prev; iA.onchange=prev; prev();
-      $("#iaOk",alvo).onclick=function(){ MESA.iaNome=(iN.value||"").trim(); MESA.iaArt=iA.value;
-        salvarMesa(); prev(); toast("Nome salvo"); }; }
-  }
+  var secao=Object.hasOwn(AJUSTE_SECOES,k)?AJUSTE_SECOES[k]:ajusteAparencia;
+  secao(alvo,mk);
+}
+var AJUSTE_SECOES={
+  privacidade:function(alvo){ ajustePrivacidade(alvo); },
+  textos:function(alvo){ ajusteTextos(alvo); },
+  apoiadores:function(alvo){ ajusteApoiadores(alvo); },
+  uso:function(alvo){ ajusteUso(alvo); },
+  mesa:function(alvo,mk){ abrirMembros(null,mk); },
+  vocab:function(alvo,mk){ abrirVocabulario(null,mk); },
+  busca:function(alvo){ ajustesBusca(alvo); },
+  suporte:function(alvo,mk){ abrirSuporte(null,mk); },
+  guias:function(alvo){ ajusteGuias(alvo); },
+  sobre:function(alvo){ alvo.innerHTML=htmlDe("t-aj-sobre",{}); },
+  campanha:function(alvo,mk){ abrirCampanha(null,mk); },
+  conta:function(alvo,mk){ ajusteConta(alvo,mk); }
+};
+function ajusteConta(alvo,mk){
+  abrirConta(null,mk);
+  alvo.insertAdjacentHTML("beforeend",htmlDe("t-aj-sair",{sairCampanha:!!(CID&&!GM)}));
+  $("#mSair",alvo).onclick=sair;
+  var sj=$("#mSaiCamp",alvo); if(sj)sj.onclick=sairDaCampanha;
+}
+function sairDaCampanha(){
+  confirmar("Você perde o acesso até receber outro convite.",{titulo:"Sair desta "+V("campanha").toLowerCase()+"?",sim:"Sair"})
+    .then(function(sim){ if(sim)pedeSaidaDaCampanha(); });
+}
+function pedeSaidaDaCampanha(){
+  api("/api/campanhas/"+CID+"/sair",{method:"POST"})
+    .then(function(){ trocarCampanha(); })
+    .catch(function(e){ toast(mensagemDeErro(e),"erro"); });
+}
+function ajusteAparencia(alvo){
+  alvo.innerHTML=htmlDe("t-aj-aparencia",{temas:temaHtml(),ia:!!(GM&&CID),iaNome:MESA.iaNome||""});
+  temaWire(alvo);
+  var iN=$("#iaN",alvo), iA=$("#iaA",alvo), iP=$("#iaPrev",alvo);
+  if(!iN||!iA)return;
+  iA.value=iaArt();
+  var prev=function(){ if(iP)iP.textContent="Perguntar "+iA.value+" "+((iN.value||"").trim()||"Claude"); };
+  iN.oninput=prev; iA.onchange=prev; prev();
+  $("#iaOk",alvo).onclick=function(){ MESA.iaNome=(iN.value||"").trim(); MESA.iaArt=iA.value;
+    salvarMesa(); prev(); toast("Nome salvo"); };
 }
 
 function abrirMembros(back,mk){
@@ -127,30 +194,41 @@ function abrirMembros(back,mk){
       toast(ab?"Rolagens abertas para a mesa":"Rolagens só para quem rolou e o mestre"); })
      .catch(function(e){ toast(mensagemDeErro(e),"erro"); }); }; });
   function lista(){
-    api("/api/campanhas/"+CID+"/membros").then(function(ms){
-      $("#mbList",ov).innerHTML=htmlDe("t-membros-lista",{membros:ms||[]});
-      $$("[data-pap]",ov).forEach(function(b){ b.onclick=function(){
-        api("/api/campanhas/"+CID+"/membros/"+b.dataset.pap,
-            {method:"PUT",body:{papel:b.dataset.v}})
-          .then(lista).catch(function(e){toast(mensagemDeErro(e),"erro");}); }; });
-      $$("[data-rm]",ov).forEach(function(b){ b.onclick=function(){
-        confirmar("Ela perde o acesso até receber outro convite.",{titulo:"Tirar essa pessoa da "+V("campanha").toLowerCase()+"?",sim:"Tirar"}).then(function(sim){
-          if(!sim)return;
-          api("/api/campanhas/"+CID+"/membros/"+b.dataset.rm,{method:"DELETE"})
-            .then(lista).catch(function(e){toast(mensagemDeErro(e),"erro");}); }); }; });
-    }).catch(function(){ $("#mbList",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar."}); });
+    api("/api/campanhas/"+CID+"/membros").then(function(ms){ pintaMembros(ms||[]); })
+     .catch(function(){ $("#mbList",ov).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar."}); });
+  }
+  function pintaMembros(ms){
+    var pg=paginar("membros",ms,20,"Páginas de quem está na mesa");
+    $("#mbList",ov).innerHTML=htmlDe("t-membros-lista",{membros:pg.itens,pag:pg.nav});
+    ligarPaginas($("#mbList",ov),function(){ pintaMembros(ms); });
+    $$("[data-pap]",ov).forEach(function(b){ b.onclick=function(){
+      api("/api/campanhas/"+CID+"/membros/"+b.dataset.pap,
+          {method:"PUT",body:{papel:b.dataset.v}})
+        .then(lista).catch(function(e){toast(mensagemDeErro(e),"erro");}); }; });
+    $$("[data-rm]",ov).forEach(function(b){ b.onclick=function(){ tiraMembro(b.dataset.rm); }; });
+  }
+  function tiraMembro(id){
+    confirmar("Ela perde o acesso até receber outro convite.",{titulo:"Tirar essa pessoa da "+V("campanha").toLowerCase()+"?",sim:"Tirar"})
+      .then(function(sim){ if(sim)apagaMembro(id); });
+  }
+  function apagaMembro(id){
+    api("/api/campanhas/"+CID+"/membros/"+id,{method:"DELETE"})
+      .then(lista).catch(function(e){toast(mensagemDeErro(e),"erro");});
   }
   function convites(){
-    api("/api/campanhas/"+CID+"/convites").then(function(cs){
-      $("#cvList",ov).innerHTML=htmlDe("t-convites-lista",{convites:(cs||[]).map(function(c){
-        return {id:c.id,rotulo:c.rotulo,papel:c.papel,usos:c.usos,usosMax:c.usosMax,valido:c.valido,
-          url:location.origin+"/?convite="+encodeURIComponent(c.token)}; })});
-      $$("[data-cp]",ov).forEach(function(b){ b.onclick=function(){
-        try{ navigator.clipboard.writeText(b.dataset.cp).then(function(){toast("Link copiado");},function(){}); }catch(error_){ /* ignorado */ } }; });
-      $$("[data-cvdel]",ov).forEach(function(b){ b.onclick=function(){
-        api("/api/campanhas/"+CID+"/convites/"+b.dataset.cvdel,{method:"DELETE"})
-          .then(convites).catch(function(){toast("Não consegui apagar o link","erro");}); }; });
-    }).catch(function(){});
+    api("/api/campanhas/"+CID+"/convites").then(function(cs){ pintaConvites(cs||[]); }).catch(function(){});
+  }
+  function pintaConvites(cs){
+    var pg=paginar("convites",cs,10,"Páginas dos links de convite");
+    $("#cvList",ov).innerHTML=htmlDe("t-convites-lista",{pag:pg.nav,convites:pg.itens.map(function(c){
+      return {id:c.id,rotulo:c.rotulo,papel:c.papel,usos:c.usos,usosMax:c.usosMax,valido:c.valido,
+        url:location.origin+"/?convite="+encodeURIComponent(c.token)}; })});
+    ligarPaginas($("#cvList",ov),function(){ pintaConvites(cs); });
+    $$("[data-cp]",ov).forEach(function(b){ b.onclick=function(){
+      navigator.clipboard?.writeText(b.dataset.cp).then(function(){toast("Link copiado");},function(){}); }; });
+    $$("[data-cvdel]",ov).forEach(function(b){ b.onclick=function(){
+      api("/api/campanhas/"+CID+"/convites/"+b.dataset.cvdel,{method:"DELETE"})
+        .then(convites).catch(function(){toast("Não consegui apagar o link","erro");}); }; });
   }
   lista(); convites();
   $("#cvGo",ov).onclick=function(){
@@ -163,7 +241,7 @@ function abrirMembros(back,mk){
 
 function abrirCampanha(back,mk){
   if(!GM){ toast("Só o mestre"); return; }
-  var c=(CAMPANHAS.filter(function(x){return String(x.id)===String(CID);})[0])||{};
+  var c=campAtual();
   var ov=(mk||overlay)("Configurações da campanha",htmlDe("t-campanha-config",{nome:c.nome||"",sistema:c.sistema||"",
     capa:capaHtml(c),temCapa:!!c.capa,tema:MESA.tema,
     estilos:Object.keys(ESTILOS).map(function(e){ return {nome:ESTILOS[e].nome,
@@ -180,7 +258,7 @@ function abrirCampanha(back,mk){
      .then(function(){ gravado=agora;
        if(D.campanha){ D.campanha.sistema=sis; D.campanha.titulo=nome; save(); salvarMesa(); }
        estadoSalvo("salvo"); return api("/api/sessao"); })
-     .then(function(s2){ CAMPANHAS=s2.campanhas||[]; })
+     .then(function(s2){ CAMPANHAS=s2.campanhas||[]; }) // NOSONAR
      .catch(function(e){ estadoSalvo("não salvou",true); toast(mensagemDeErro(e),"erro"); }); }
   $("#caNome",ov).addEventListener("change",gravaIdentidade);
   $("#caSis",ov).addEventListener("change",gravaIdentidade);
@@ -188,14 +266,14 @@ function abrirCampanha(back,mk){
   function gravarCapa(rel){
     api("/api/campanhas/"+CID,{method:"PUT",body:{capa:rel}})
       .then(function(){ return api("/api/sessao"); })
-      .then(function(s2){ CAMPANHAS=s2.campanhas||[];
-        var c2=(CAMPANHAS.filter(function(x){return String(x.id)===String(CID);})[0])||{};
+      .then(function(s2){ CAMPANHAS=s2.campanhas||[]; // NOSONAR
+        var c2=campAtual();
         $("#caCapa",ov).innerHTML=capaHtml(c2); $("#caCapaTira",ov).hidden=!c2.capa;
         toast(rel?"Capa salva":"Capa tirada"); })
       .catch(function(e){ toast(mensagemDeErro(e),"erro"); });
   }
   $("#caCapaEsc",ov).onclick=function(){
-    var c2=(CAMPANHAS.filter(function(x){return String(x.id)===String(CID);})[0])||{};
+    var c2=campAtual();
     escolherImagem(c2.capa||"").then(function(rel){ if(rel!==null)gravarCapa(rel); }); };
   $("#caCapaTira",ov).onclick=function(){ gravarCapa(""); };
   $("#caTema",ov).onchange=function(){ MESA.tema=this.value; salvarMesa(); trocarTema(temaAtivo());
@@ -207,32 +285,35 @@ function abrirCampanha(back,mk){
       .then(function(n){ h.fim("Pacote exportado ("+mb(n)+").","ok"); })
       .catch(function(e){ h.fim("A exportação falhou: "+mensagemDeErro(e),"erro"); }); };
 
+  function importaPacote(f){
+    var fd=new FormData(); fd.append("arquivo",f);
+    fd.append("substituir",$("#caSub",ov).checked?"true":"false");
+    var h=tarefaLonga("Importando o pacote",f.name);
+    upload("/api/c/"+CID+"/pacote",fd,h.envio("Enviando "+f.name,"Pacote enviado. Preparando tudo…"))
+      .then(function(r){ r=r||{};
+        recarregaCatalogo(); recarregaIndice();
+        h.fim(resumoPacote(r)+".","ok",null,r.guia?function(){ ov.close(); entrarNaCampanha(CID); }:null); })
+      .catch(function(e){ h.fim("A importação falhou: "+mensagemDeErro(e),"erro"); });
+  }
   $("#caImp",ov).onclick=function(){
-    escolherArquivos(false,".zip").then(function(fs){
-      if(!fs.length)return;
-      var fd=new FormData(); fd.append("arquivo",fs[0]);
-      fd.append("substituir",$("#caSub",ov).checked?"true":"false");
-      var h=tarefaLonga("Importando o pacote",fs[0].name);
-      upload("/api/c/"+CID+"/pacote",fd,h.envio("Enviando "+fs[0].name,"Pacote enviado. Preparando tudo…"))
-        .then(function(r){ r=r||{};
-          recarregaCatalogo(); recarregaIndice();
-          h.fim(resumoPacote(r)+".","ok",null,r.guia?function(){ ov.close(); entrarNaCampanha(CID); }:null); })
-        .catch(function(e){ h.fim("A importação falhou: "+mensagemDeErro(e),"erro"); }); }); };
+    escolherArquivos(false,".zip").then(function(fs){ if(fs.length)importaPacote(fs[0]); }); };
 
+  function apagaCampanha(){
+    api("/api/campanhas/"+CID,{method:"DELETE"})
+      .then(function(){ ov.close(); trocarCampanha(); })
+      .catch(function(e){ toast(mensagemDeErro(e),"erro"); });
+  }
   $("#caDel",ov).onclick=function(){
     confirmar("Tudo da "+vmin("campanha")+" será apagado para sempre.",
-      {titulo:"Apagar a "+V("campanha").toLowerCase()+" inteira?",sim:"Apagar para sempre",detalhe:"Se quiser guardar uma cópia, exporte o pacote antes."}).then(function(sim){
-      if(!sim)return;
-      api("/api/campanhas/"+CID,{method:"DELETE"})
-        .then(function(){ ov.close(); trocarCampanha(); })
-        .catch(function(e){ toast(mensagemDeErro(e),"erro"); }); }); };
+      {titulo:"Apagar a "+V("campanha").toLowerCase()+" inteira?",sim:"Apagar para sempre",detalhe:"Se quiser guardar uma cópia, exporte o pacote antes."})
+      .then(function(sim){ if(sim)apagaCampanha(); }); };
 }
 
 function abrirVocabulario(back,mk){
   if(!GM){ toast("Só o mestre"); return; }
   var chaves=Object.keys(VOCAB_PADRAO);
   var ov=(mk||overlay)("Como sua mesa chama as coisas",htmlDe("t-vocabulario",{termos:chaves.map(function(k){
-      return {k:k,padrao:VOCAB_PADRAO[k],valor:(PUBD().vocab||{})[k]||""}; })}),{wide:true,back:back});
+      return {k:k,padrao:VOCAB_PADRAO[k],valor:PUBD().vocab?.[k]||""}; })}),{wide:true,back:back});
   $("#vcGo",ov).onclick=function(){
     var v={};
     $$("[data-voc]",ov).forEach(function(i){ var t=(i.value||"").trim();
@@ -278,7 +359,7 @@ function temaWire(ov){
   function repinta(){ var box=$("#temaSec",ov); if(box){ box.outerHTML=temaHtml(); temaWire(ov); } }
   $$("[data-tema]",ov).forEach(function(b){ b.onclick=function(){
     var k=b.dataset.tema;
-    if(CID){ TEMA_PREVIA=(k===temaAtivo())?null:k; trocarTema(k); }
+    if(CID){ TEMA_PREVIA=(k===temaAtivo())?null:k; trocarTema(k); } // NOSONAR
     else{ guardaTema("grim_tema",k); trocarTema(k); }
     repinta(); }; });
   var tc=$("#temaCamp",ov); if(tc)tc.onclick=function(){
@@ -290,7 +371,7 @@ function temaWire(ov){
     toast(temaMesa()?"Voltou ao tema da mesa":"Voltou ao seu tema","ok"); };
   $$("[data-segue]",ov).forEach(function(b){ b.onclick=function(){
     guardaTema("grim_segue",b.dataset.segue==="1"?"":"0");
-    if(!TEMA_PREVIA)trocarTema(temaAtivo()); repinta(); }; });
+    if(!TEMA_PREVIA){ trocarTema(temaAtivo()); } repinta(); }; });
   $$("[data-mov]",ov).forEach(function(b){ b.onclick=function(){
     var lig=b.dataset.mov==="1";
     try{ if(lig)localStorage.removeItem("grim_fx"); else localStorage.setItem("grim_fx","0"); }catch(error_){ /* ignorado */ }

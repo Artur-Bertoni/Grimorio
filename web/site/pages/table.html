@@ -15,26 +15,30 @@
         <div v-else-if="mestre" class="resacts"><span data-solta v-html="r.lapis"></span><button type="button" class="tbtn d" :data-mresd="r.i">Remover</button></div></div></details>
   </div>
   <p v-else class="empty">Nenhum resumo publicado ainda.</p>
+  <span data-solta v-html="pag"></span>
 </template>
 
 <template id="t-mesa-ev">
   <div v-if="ev.length" class="evgrid">
-    <figure v-for="(x, i) in ev" class="evcard"><button v-if="x.img" type="button" class="evimg" :data-mev="i" :aria-label="'Ver em tela cheia: ' + x.nome"><img :src="IMG(x.img, 'mini')" alt="" loading="lazy"></button><div v-else class="evno">sem imagem</div>
+    <figure v-for="x in ev" class="evcard"><button v-if="x.img" type="button" class="evimg" :data-mev="x.i" :aria-label="'Ver em tela cheia: ' + x.nome"><img :src="IMG(x.img, 'mini')" alt="" loading="lazy"></button><div v-else class="evno">sem imagem</div>
       <figcaption><b>{{ x.nome }}</b><p v-if="x.texto">{{ x.texto }}</p></figcaption></figure>
   </div>
   <p v-else class="empty">Nada encontrado ainda.</p>
+  <span data-solta v-html="pag"></span>
 </template>
 
 <template id="t-mesa-quem">
   <h2 class="sec">Pessoas</h2>
   <div v-if="npcs.length" class="qgrid"><div v-for="x in npcs" class="qcard"><img v-if="x.img" :src="IMG(x.img, 'mini')" :alt="'Retrato de ' + x.nome" loading="lazy"><div><b>{{ x.nome }}</b><p>{{ x.desc || '' }}</p></div></div></div>
   <p v-else class="empty">Ninguém conhecido ainda.</p>
+  <span data-solta v-html="pagNpcs"></span>
   <h2 class="sec mt-6">Lugares</h2>
   <div v-if="locais.length" class="cadgrid">
-    <article v-for="(x, i) in locais" class="cad mloc"><button v-if="x.img" type="button" class="ci" :data-mloc="i" :aria-label="'Ver em tela cheia: ' + x.nome"><img :src="IMG(x.img, 'mini')" alt="" loading="lazy"></button><div v-else class="ci">sem imagem</div>
+    <article v-for="x in locais" class="cad mloc"><button v-if="x.img" type="button" class="ci" :data-mloc="x.i" :aria-label="'Ver em tela cheia: ' + x.nome"><img :src="IMG(x.img, 'mini')" alt="" loading="lazy"></button><div v-else class="ci">sem imagem</div>
       <div class="cb"><b>{{ x.nome }}</b><p v-if="x.desc">{{ x.desc }}</p></div></article>
   </div>
   <p v-else class="empty">Nenhum lugar registrado ainda.</p>
+  <span data-solta v-html="pagLocais"></span>
 </template>
 
 <template id="t-mesa-regras">
@@ -66,6 +70,7 @@
   <article v-for="p in posts" class="post"><header><b>{{ p.autor }}</b><span class="muted sm">{{ p.quando }}</span><button v-if="p.meu" type="button" class="tbtn d" :data-mdel="p.id">Apagar</button></header>
     <p><span v-for="(l, k) in p.linhas" data-solta><br v-if="k">{{ l }}</span></p></article>
   <p v-if="!posts.length" class="empty">Nenhum recado ainda. Começa você.</p>
+  <span data-solta v-html="pag"></span>
 </template>
 
 <template id="t-liberar">

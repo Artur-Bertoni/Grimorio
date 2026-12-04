@@ -17,8 +17,8 @@ function sugereTema(){
   $$(".sugtema").forEach(function(x){ x.remove(); });
   var d=el("div",{"class":"sugtema"}), igual=(temaAtivo()===m);
   d.innerHTML=htmlDe("t-sugere-tema",{cartao:temaCard(m,""),nome:TEMAS[m].nome,
-    estilo:(ESTILOS[TEMAS[m].estilo]||{}).nome||"",igual:igual});
-  var pv=$(".temacard",d); if(pv){ pv.disabled=true; pv.removeAttribute("data-tema"); }
+    estilo:ESTILOS[TEMAS[m].estilo]?.nome||"",igual:igual});
+  var pv=$(".temacard",d); if(pv){ pv.disabled=true; delete pv.dataset.tema; }
   $$("[data-s]",d).forEach(function(b){ b.onclick=function(){
     if(b.dataset.s==="usar"){ try{ localStorage.setItem("grim_tema_c"+CID,m); }catch(error_){ /* ignorado */ }
       trocarTema(temaAtivo()); toast("Tema do "+V("mestre").toLowerCase()+" aplicado nesta "+V("campanha").toLowerCase()); }
@@ -50,7 +50,7 @@ function pedirTeste(rotulo){
       try{ localStorage.setItem("grim_pedf",w.formula); }catch(error_){ /* ignorado */ }
       api(cAPI("/rolagens/pedido"),{method:"POST",body:{formula:w.formula,rotulo:w.rotulo}})
         .then(function(r){ toast("Pedido enviado: "+(r.rotulo||r.formula)); puxaRolagens(false); })
-        .catch(function(e){ toast((e&&e.message)||"não deu para pedir"); });
+        .catch(function(e){ toast((e?.message)||"não deu para pedir"); });
     }
   });
 }
@@ -67,7 +67,7 @@ function avisaPedido(r){
 /* ---------- ABERTURA DE CAPITULO ---------- */
 function capituloJaVisto(s){
   var k="grim_cap_"+CID+"_"+s.id, hoje=new Date().toDateString();
-  try{ if(localStorage.getItem(k)===hoje)return true; localStorage.setItem(k,hoje); }
+  try{ if(localStorage.getItem(k)===hoje){ return true; } localStorage.setItem(k,hoje); }
   catch(error_){ console.warn(error_); }
   return false;
 }
@@ -96,14 +96,14 @@ function revelar(fila){
   var x=it.x, d=el("div",{"class":"revela"});
   d.innerHTML=htmlDe("t-revela",{dado:d20Svg(""),img:x.img?IMG(x.img):"",tipo:it.tp,nome:x.nome||x.titulo||"",
     desc:x.desc?String(x.desc).slice(0,260):""});
-  var fim=function(){ if(!d.parentNode)return; d.remove(); revelar(fila); };
+  var fim=function(){ if(!d.parentNode){ return; } d.remove(); revelar(fila); };
   d.onclick=fim; document.body.appendChild(d); som("revela");
   setTimeout(fim,5500);
 }
 
 /* ---------- INICIATIVA ---------- */
 function iniDe(s){ if(!s.ini||typeof s.ini!=="object")s.ini={lista:[],vez:"",rodada:1};
-  if(!Array.isArray(s.ini.lista))s.ini.lista=[]; if(!s.ini.rodada)s.ini.rodada=1; return s.ini; }
+  if(!Array.isArray(s.ini.lista)){ s.ini.lista=[]; } if(!s.ini.rodada){ s.ini.rodada=1; } return s.ini; }
 function iniOrdem(ini){ return ini.lista.slice().sort(function(a,b){ return (+b.v||0)-(+a.v||0); }); }
 function espelhaIni(s){
   var ini=iniDe(s), o=iniOrdem(ini);
@@ -118,7 +118,7 @@ function iniHtml(s){
   return htmlDe("t-ini",{rodada:ini.rodada,vez:ini.vez,lista:o,mapa:true});
 }
 function iniPubHtml(){
-  var p=MESA.ini; if(!p||!p.lista||!p.lista.length)return "";
+  var p=MESA.ini; if(!p?.lista?.length)return "";
   return htmlDe("t-ini-pub",{rodada:p.rodada||1,vez:p.vez,lista:p.lista});
 }
 function iniOpcoesElenco(){
@@ -145,7 +145,7 @@ function iniPuxaDoMapa(s){
     return m?api(cAPI("/mapas/"+m.id)):null;
   }).then(function(r){
     if(!r){ toast("Nenhum "+vmin("mapa")+" está sendo mostrado aos "+vmin("jogadores")+"."); return; }
-    var ja={}; ini.lista.forEach(function(x){ if(x.tokenId)ja["t"+x.tokenId]=1; if(x.elencoId)ja["e"+x.elencoId]=1; });
+    var ja={}; ini.lista.forEach(function(x){ if(x.tokenId){ ja["t"+x.tokenId]=1; } if(x.elencoId)ja["e"+x.elencoId]=1; });
     var n=0, com=0;
     (r.elementos||[]).forEach(function(e){
       if(e.tipo!=="TOKEN")return;
@@ -179,16 +179,16 @@ function iniEditarForm(s,x,toks){
   ],x?{...x,tokenId:tokenAtual}:{nome:"",v:"",oc:false,elencoId:"",tokenId:""},{
     salvar:function(w){ var alvo=x||{id:uid("i")}; alvo.elencoId=w.elencoId||""; alvo.tokenId=w.tokenId||"";
       alvo.nome=String(w.nome).trim()||nomeTok(w.tokenId)||iniNomeDoElenco(w.elencoId); alvo.v=w.v; alvo.oc=!!w.oc;
-      if(novo)ini.lista.push(alvo); if(!ini.vez)ini.vez=iniOrdem(ini)[0].id; iniMudou(s); },
+      if(novo){ ini.lista.push(alvo); } if(!ini.vez){ ini.vez=iniOrdem(ini)[0].id; } iniMudou(s); },
     remover:novo?null:function(){ comDesfazer("Saiu da iniciativa",function(){
-      ini.lista=ini.lista.filter(function(y){ return y!==x; }); if(ini.vez===x.id)ini.vez=(iniOrdem(ini)[0]||{}).id||""; iniMudou(s); }); }
+      ini.lista=ini.lista.filter(function(y){ return y!==x; }); if(ini.vez===x.id){ ini.vez=iniOrdem(ini)[0]?.id||""; } iniMudou(s); }); }
   });
 }
 function iniLigar(v,s){
   var b=$("#iniBtn",v); if(b)b.onclick=function(){ S.ini=!S.ini; render(); };
   var ini=iniDe(s);
   $$("[data-ini]",v).forEach(function(c){ c.onclick=function(){
-    iniEditar(s,ini.lista.filter(function(x){ return x.id===c.dataset.ini; })[0]); }; });
+    iniEditar(s,ini.lista.find(function(x){ return x.id===c.dataset.ini; })); }; });
   var a=$("#iniAdd",v); if(a)a.onclick=function(){ iniEditar(s,null); };
   var p=$("#iniProx",v); if(p)p.onclick=function(){ var o=iniOrdem(ini); if(!o.length)return;
     var i=o.map(function(x){return x.id;}).indexOf(ini.vez)+1;
@@ -196,9 +196,9 @@ function iniLigar(v,s){
     ini.vez=o[i].id; som("vez"); iniMudou(s); };
   var px=$("#iniPux",v); if(px)px.onclick=function(){
     var tem={}; ini.lista.forEach(function(x){ tem[x.elencoId?"e"+x.elencoId:norm(x.nome)]=1; });
-    var n=0, poe=function(q,oc){ var ch=q.id?"e"+q.id:norm(q.nome); if(!q.nome||tem[ch]||tem[norm(q.nome)])return; tem[ch]=1;
+    var n=0, poe=function(q,oc){ var ch=q.id?"e"+q.id:norm(q.nome); if(!q.nome||tem[ch]||tem[norm(q.nome)]){ return; } tem[ch]=1;
       ini.lista.push({id:uid("i"),nome:q.nome,elencoId:q.id?String(q.id):"",v:"",oc:oc}); n++; };
-    ((D.elenco&&D.elenco.personagens)||[]).forEach(function(q){ poe(q,false); });
+    ((D.elenco?.personagens)||[]).forEach(function(q){ poe(q,false); });
     (s.npcIds||[]).forEach(function(id){ var q=elDe("npcs",id); if(q)poe(q,true); });
     if(!ini.vez&&ini.lista.length)ini.vez=iniOrdem(ini)[0].id;
     toast(n?n+" entraram na ordem. NPC entra oculto.":"Todo mundo já estava na ordem"); iniMudou(s); };
@@ -206,11 +206,11 @@ function iniLigar(v,s){
   var rl=$("#iniRol",v); if(rl)rl.onclick=function(){
     var ult="1d20"; try{ ult=localStorage.getItem("grim_inif")||"1d20"; }catch(error_){ /* ignorado */ }
     formulario("Rolar iniciativa de quem está sem valor",[{k:"f",rot:"Rolagem",obrig:true,dica:"Um dado com soma opcional: 1d20, 1d10+2, 2d6."}],{f:ult},{
-      salvar:function(w){ var m=/^\s*(\d{0,2})d(\d{1,4})\s*([+-]\s*\d{1,3})?\s*$/i.exec(w.f);
+      salvar:function(w){ var m=/^(\d{0,2})d(\d{1,4})\s*([+-]\s*\d{1,3})?$/i.exec(String(w.f).trim());
         if(!m){ toast("Não entendi essa rolagem"); return; }
         try{ localStorage.setItem("grim_inif",w.f); }catch(error_){ /* ignorado */ }
         ini.lista.forEach(function(x){ if(x.v!==""&&x.v!=null)return;
-          var t=m[3]?Number.parseInt(m[3].replace(/\s/g,""),10):0; for(var k=0;k<(+m[1]||1);k++)t+=rolaDado(+m[2]); x.v=t; });
+          var t=m[3]?Number.parseInt(m[3].replaceAll(/\s/g,""),10):0; for(var k=0;k<(+m[1]||1);k++){ t+=rolaDado(+m[2]); } x.v=t; });
         ini.vez=iniOrdem(ini)[0].id; ini.rodada=1; iniMudou(s); } }); };
   var f=$("#iniFim",v); if(f)f.onclick=function(){ comDesfazer("Iniciativa encerrada",function(){
     s.ini={lista:[],vez:"",rodada:1}; S.ini=false; iniMudou(s); }); };

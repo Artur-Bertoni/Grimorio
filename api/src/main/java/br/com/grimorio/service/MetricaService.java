@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 
@@ -16,6 +17,7 @@ import br.com.grimorio.repo.MetricaRepo;
 @Service
 public class MetricaService {
     private static final Pattern EVENTO = Pattern.compile("[a-z0-9:_-]{1,60}");
+    private static final Set<String> PAGINAS_DO_SITE = Set.of("inicio", "sobre", "apoie", "guias", "guia", "privacidade", "termos", "login");
     private final MetricaRepo repo;
 
     public MetricaService(MetricaRepo repo) {
@@ -38,6 +40,12 @@ public class MetricaService {
         } catch (DataIntegrityViolationException corrida) {
             /* ignorado */
         }
+    }
+
+    public void contarVisita(String pagina) {
+        String p = pagina == null ? "" : pagina.trim().toLowerCase();
+        if (!PAGINAS_DO_SITE.contains(p)) throw new IllegalArgumentException("página inválida");
+        contar("site:" + p);
     }
 
     public Map<String, Object> resumo(int dias) {

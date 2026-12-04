@@ -22,7 +22,7 @@ function mmHash(x,y,s){
 function mmSementeNova(){ return Math.floor(Math.random()*2147483646)+1; }
 
 /* ---------- planta ---------- */
-function mmGrade(c,r,v){ var g=[]; for(var y=0;y<r;y++){ g.push(new Array(c).fill(v)); } return g; }
+function mmGrade(c,r,v){ var g=[]; for(var y=0;y<r;y++){ g.push(Array.from({length:c}).fill(v)); } return g; }
 function mmPlanta(cols,rows,chao,r){
   return {cols:cols,rows:rows,r:r,chao:chao,parede:"pedra",
     zona:mmGrade(cols,rows,-1),mat:mmGrade(cols,rows,chao),ocup:mmGrade(cols,rows,false),mob:mmGrade(cols,rows,false),

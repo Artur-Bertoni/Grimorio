@@ -80,7 +80,7 @@ function mb(n){ n=+n||0; if(n<1024)return n+" B";
   return (n/1073741824).toFixed(2)+" GB"; }
 function abrevDe(nome){
   var base=nome.replace(/\.pdf$/i,"");
-  var ab=norm(base).replace(/[^a-z0-9 ]+/g," ").trim().split(/\s+/)
+  var ab=norm(base).replaceAll(/[^a-z0-9 ]+/g," ").trim().split(/\s+/)
     .map(function(w){return /^\d+$/.test(w)?w:w[0];}).join("").toUpperCase().slice(0,8)||"DOC";
   return {ab:ab,nome:base};
 }

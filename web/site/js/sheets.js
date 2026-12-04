@@ -10,7 +10,7 @@ var FICHA_PADRAO=[{sec:"Identidade",rot:"Conceito",tipo:"texto"},{sec:"Identidad
 function fichaModelo(){ return (Array.isArray(MESA.fichaModelo)&&MESA.fichaModelo.length)?MESA.fichaModelo:FICHA_PADRAO; }
 function fichaFormula(){ return typeof MESA.fichaFormula==="string"?MESA.fichaFormula:"1d20+{v}"; }
 var FICHA_ROLAGEM=/^\d{0,2}d\d{1,4}([+-]\d{0,2}d?\d{1,4})*$/i;
-function fichaValorRola(v){ return FICHA_ROLAGEM.test(String(v??"").replace(/\s+/g,"")); }
+function fichaValorRola(v){ return FICHA_ROLAGEM.test(String(v??"").replaceAll(/\s+/g,"")); }
 function fichaDados(f){
   if(f._c){ return f._c; }
   var c={};
@@ -54,23 +54,28 @@ function fichaCartao(f){
   return {id:f.id,nome:f.nome,dono:GM&&!f.minha?f.dono:"",campos:c.campos.length,img:fichaIcone(f),inicial:fichaInicial(f.nome),
     barras:c.campos.filter(function(x){ return x.tipo==="barra"&&x.max; }).slice(0,2)};
 }
+function fichasGrupo(k,titulo,l){
+  var pg=paginar("fichas:"+k,l,24,titulo?"Páginas de "+titulo.toLowerCase():"Páginas das "+vmin("fichas"));
+  return {titulo:titulo,total:l.length,fichas:pg.itens.map(fichaCartao),pag:pg.nav};
+}
 function pintaFichas(){
   var box=$("#fxList"); if(!box){ return; }
   var q=norm(FX_BUSCA.trim()), l=FICHAS.filter(function(f){ return !q||norm(f.nome).includes(q); });
   var grupos=[];
   if(GM){
     var pj=l.filter(function(f){ return f.jogador; }), npc=l.filter(function(f){ return !f.jogador; });
-    if(pj.length){ grupos.push({titulo:Vm("personagens"),fichas:pj.map(fichaCartao)}); }
-    if(npc.length){ grupos.push({titulo:Vm("npcs"),fichas:npc.map(fichaCartao)}); }
-  } else if(l.length){ grupos.push({titulo:"",fichas:l.map(fichaCartao)}); }
+    if(pj.length){ grupos.push(fichasGrupo("pj",Vm("personagens"),pj)); }
+    if(npc.length){ grupos.push(fichasGrupo("npc",Vm("npcs"),npc)); }
+  } else if(l.length){ grupos.push(fichasGrupo("minhas","",l)); }
   box.innerHTML=htmlDe("t-fichas-lista",{grupos:grupos,vazia:!FICHAS.length,semBusca:!!FICHAS.length&&!l.length});
+  ligarPaginas(box,pintaFichas);
   $$("[data-ficha]",box).forEach(function(b){ b.onclick=function(){
     abrirFicha(FICHAS.find(function(f){ return String(f.id)===b.dataset.ficha; })); }; });
 }
 function ligarFichas(){
   carregaFichas().then(pintaFichas).catch(function(){ var b=$("#fxList"); if(b){ b.innerHTML=htmlDe("t-vazio",{texto:"Não consegui ler as fichas."}); } });
   var bu=$("#fxBusca");
-  if(bu){ bu.oninput=function(){ FX_BUSCA=bu.value; pintaFichas(); }; }
+  if(bu){ bu.oninput=function(){ FX_BUSCA=bu.value; ["pj","npc","minhas"].forEach(function(k){ paginaInicial("fichas:"+k); }); pintaFichas(); }; }
   var n=$("#fxNova");
   if(n){ n.onclick=function(){ criaFicha("Novo personagem",fichaModelo().map(function(x){ return fichaCampoLimpo(x); }),true); }; }
   var m=$("#fxModelo"); if(m){ m.onclick=editarModeloFicha; }
@@ -152,10 +157,10 @@ function fichaPasso(x,passo){
   x.val=String(v);
 }
 function fichaRola(x,nome){
-  if(fichaValorRola(x.val)){ abrirDados({formula:String(x.val).replace(/\s+/g,""),rotulo:x.rot+" · "+nome,auto:true}); return; }
+  if(fichaValorRola(x.val)){ abrirDados({formula:String(x.val).replaceAll(/\s+/g,""),rotulo:x.rot+" · "+nome,auto:true}); return; }
   var fo=fichaFormula();
   if(!fo){ return; }
-  var n=Number.parseInt(String(x.val).replace(/[^\d+-]/g,""),10)||0;
+  var n=Number.parseInt(String(x.val).replaceAll(/[^\d+-]/g,""),10)||0;
   abrirDados({formula:fo.replaceAll("{v}",(n<0?"-":"")+Math.abs(n)).replaceAll("+-","-"),rotulo:x.rot+" · "+nome,auto:true});
 }
 
@@ -451,7 +456,7 @@ function fichaCampoDoWidget(a){
   }
   if(Array.isArray(v)){ v=v.join(", "); }
   v=String(v??"").trim();
-  var rot=String(a.alternativeText||a.fieldName).replace(/[_.[\]]+/g," ").replace(/\s+/g," ").trim();
+  var rot=String(a.alternativeText||a.fieldName).replaceAll(/[_.[\]]+/g," ").replaceAll(/\s+/g," ").trim();
   return v&&rot?{rot:rot.slice(0,80),val:v,ck:!!a.checkBox}:null;
 }
 function fichaLinhasDoTexto(itens){
@@ -463,13 +468,14 @@ function fichaLinhasDoTexto(itens){
     ys[y].push(it);
   });
   return Object.keys(ys).map(Number).sort(function(a,b){ return b-a; }).map(function(y){
-    return ys[y].sort(function(a,b){ return a.transform[4]-b.transform[4]; }).map(function(it){ return it.str; }).join(" ").replace(/\s+/g," ").trim();
+    return ys[y].sort(function(a,b){ return a.transform[4]-b.transform[4]; }).map(function(it){ return it.str; }).join(" ").replaceAll(/\s+/g," ").trim();
   });
 }
+function fichaPartesDaPagina(p){
+  return Promise.all([p.getAnnotations().catch(function(){ return []; }),p.getTextContent().catch(function(){ return {items:[]}; })]);
+}
 function fichaLePagina(doc,i,acc){
-  return doc.getPage(i).then(function(p){
-    return Promise.all([p.getAnnotations().catch(function(){ return []; }),p.getTextContent().catch(function(){ return {items:[]}; })]);
-  }).then(function(r){
+  return doc.getPage(i).then(fichaPartesDaPagina).then(function(r){
     r[0].forEach(function(a){ var c=fichaCampoDoWidget(a); if(c){ acc.campos.push(c); } });
     fichaLinhasDoTexto(r[1].items).forEach(function(l){ acc.linhas.push(l); });
   });
@@ -566,7 +572,7 @@ function importarFichaTexto(lido,arq,h){
 function importarFichaPdf(arq){
   var h=tarefaLonga("Importando a "+vmin("ficha"),"Lendo "+arq.name+"…");
   void lerPdfFicha(arq).then(function(lido){
-    var semTexto=!lido.campos.length&&lido.linhas.join("").replace(/\s/g,"").length<20;
+    var semTexto=!lido.campos.length&&lido.linhas.join("").replaceAll(/\s/g,"").length<20;
     return semTexto?importarFichaImagem(lido,arq,h):importarFichaTexto(lido,arq,h);
   }).catch(function(e){ return fimFicha("Não consegui ler esse PDF"+(e?.message?": "+e.message:""),"erro"); })
     .then(function(r){ h.fim(r.msg,r.tipo,null,r.ficha?function(){ abrirFicha(r.ficha,{editar:true}); }:null); });

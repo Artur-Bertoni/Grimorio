@@ -43,7 +43,8 @@
   <p class="sm m0">Os arquivos guardados ocupam <b>{{ mb(a.usado || 0) }}</b><span v-if="a.noVolume">, e <b>{{ mb(a.noVolume) }}</b> de cópias antigas no volume já podem ser liberadas</span>.<span v-if="a.compartilhados"> Arquivos repetidos economizaram <b>{{ mb(a.economizado || 0) }}</b>.</span></p>
   <div v-if="(a.porCampanha || []).length" class="sis-tabw"><table class="sis-tab"><caption class="sr-only">Espaço por {{ vmin('campanha') }}</caption>
     <thead><tr><th scope="col">{{ Vm('campanha') }}</th><th scope="col" class="num">Arquivos</th><th scope="col" class="num">Tamanho</th><th scope="col" class="num">Compartilhados</th></tr></thead>
-    <tbody><tr v-for="c in a.porCampanha"><td data-rot="">{{ c.nome }}</td><td class="num" data-rot="Arquivos">{{ c.arquivos }}</td><td class="num" data-rot="Tamanho">{{ mb(c.bytes) }}</td><td class="num" data-rot="Compartilhados">{{ c.compartilhados }}</td></tr></tbody></table></div>
+    <tbody><tr v-for="c in campanhas"><td data-rot="">{{ c.nome }}</td><td class="num" data-rot="Arquivos">{{ c.arquivos }}</td><td class="num" data-rot="Tamanho">{{ mb(c.bytes) }}</td><td class="num" data-rot="Compartilhados">{{ c.compartilhados }}</td></tr></tbody></table></div>
+  <span data-solta v-html="pag"></span>
   <p v-if="(a.porCampanha || []).length" class="sm muted">Inclui arquivos divididos com outras {{ vmin('campanhas') }}.</p>
 </template>
 
@@ -65,6 +66,7 @@
       <td class="num" data-rot="Campanhas">{{ u.campanhas }}</td>
       <td data-rot="Acesso"><span v-if="u.admin" class="chip g">admin</span><span v-if="!u.ativo" class="chip b">desativada</span><span v-if="!u.admin && u.ativo" class="muted sm">comum</span></td>
       <td class="sis-acoes"><button type="button" class="tbtn" :data-pw="u.id">Trocar senha</button><button v-if="!u.eu" type="button" class="tbtn" :data-ad="u.id" :data-v="String(!u.admin)">{{ u.admin ? 'Tirar admin' : 'Tornar admin' }}</button><button v-if="!u.admin" type="button" class="tbtn d" :data-ur="u.id">Remover</button></td></tr></tbody></table></div>
+  <span data-solta v-html="pag"></span>
   <p v-else class="empty">{{ filtrado ? 'Nenhuma conta com esse nome.' : 'Nenhuma conta.' }}</p>
 </template>
 
@@ -85,6 +87,7 @@
       <td class="num" data-rot="Mídia">{{ c.bytes ? mb(c.bytes) : '—' }}</td>
       <td data-rot="Criada">{{ c.criada }}</td>
       <td class="sis-acoes"><button v-if="c.semMestre" type="button" class="tbtn d" :data-carm="c.id">Apagar</button></td></tr></tbody></table></div>
+  <span data-solta v-html="pag"></span>
   <p v-else class="empty">{{ filtrado ? 'Nenhuma ' + vmin('campanha') + ' com esse nome.' : 'Nenhuma ' + vmin('campanha') + ' ainda.' }}</p>
   <p v-if="orfas" class="sm muted">{{ Vm('campanha') }} sem {{ vmin('mestre') }} pode ser apagada daqui.</p>
 </template>
@@ -106,6 +109,7 @@
     <div class="sis-modtx"><b>{{ m.nome }}</b><span class="sis-sub">{{ m.sistema || 'sem sistema' }} · {{ mb(m.tamanho) }}</span><p v-if="m.descricao" class="sm muted m0">{{ m.descricao }}</p></div>
     <div class="sis-acoes"><button type="button" class="tbtn" :data-modcapa="m.id" :aria-label="'Trocar a capa de ' + m.nome">{{ m.capa ? 'Trocar capa' : 'Pôr capa' }}</button><button v-if="m.capa" type="button" class="tbtn" :data-modsemcapa="m.id" :aria-label="'Tirar a capa de ' + m.nome">Tirar capa</button><button type="button" class="tbtn ico" :data-moded="m.id" :title="'Editar ' + m.nome" :aria-label="'Editar ' + m.nome"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2.6a1.6 1.6 0 0 1 2.3 0l.1.1a1.6 1.6 0 0 1 0 2.3L5.8 12.6 2.6 13.4l.8-3.2Z"/><path d="M9.7 3.9l2.4 2.4"/></svg></button>
       <button type="button" class="tbtn d" :data-modrm="m.id">Apagar</button></div></li></ul>
+  <span data-solta v-html="pag"></span>
   <p v-else class="empty">Nenhum modelo ainda. Envie um pacote ou salve uma {{ vmin('campanha') }} sua.</p>
 </template>
 
@@ -125,6 +129,7 @@
     <tbody><tr v-for="g in guias"><td data-rot=""><b>{{ g.titulo }}</b><span class="sis-sub">/guias/{{ g.slug }} · {{ mb(g.tamanho) }}</span><span v-if="g.rascunho" class="chip b">rascunho</span></td>
       <td data-rot="Atualizado">{{ g.data }}</td>
       <td class="sis-acoes"><a class="tbtn" :href="'/guias/' + g.slug" target="_blank" rel="noopener">Abrir</a><a class="tbtn" :href="'/api/admin/guias/' + g.slug + '/arquivo'" :download="g.slug + '.md'">Baixar</a><button type="button" class="tbtn d" :data-guirm="g.slug">Apagar</button></td></tr></tbody></table></div>
+  <span data-solta v-html="pag"></span>
   <p v-else class="empty">Nenhum guia ainda.</p>
 </template>
 
@@ -143,6 +148,7 @@
     <p v-if="x.erro" class="sm perigo-tx">{{ x.erro }}</p>
     <div class="addrow"><button type="button" class="tbtn" :data-supres="x.id" :data-v="String(!x.resolvido)">{{ x.resolvido ? 'Reabrir' : 'Marcar como resolvida' }}</button></div></article>
   <p v-if="!mensagens.length" class="empty">{{ abertas ? 'Nenhuma mensagem em aberto.' : 'Nenhuma mensagem ainda.' }}</p>
+  <span data-solta v-html="pag"></span>
 </template>
 
 <!-- ---------- IA e e-mail ---------- -->

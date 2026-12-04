@@ -9,14 +9,19 @@ function escolherImagem(atual,o){
     var fechar=ov.close;
     ov.close=function(){ if(!resolvido){ resolvido=true; res(escolhido); } fechar(); };
     function pinta(figs){
-      $("#eiList",ov).innerHTML=htmlDe("t-imagens-lista",{campanha:V("campanha").toLowerCase(),atual:atual,
-        figuras:figs.map(function(x){ var rel=x.arquivo||("img/"+x.nome); return {rel:rel,url:x.url,mini:IMG(rel,"mini"),nome:x.nome}; })});
+      var pg=paginar("escolher-imagem",figs,48,"Páginas das imagens");
+      $("#eiList",ov).innerHTML=htmlDe("t-imagens-lista",{campanha:V("campanha").toLowerCase(),atual:atual,pag:pg.nav,
+        figuras:pg.itens.map(function(x){ var rel=x.arquivo||("img/"+x.nome); return {rel:rel,url:x.url,mini:IMG(rel,"mini"),nome:x.nome}; })});
+      ligarPaginas($("#eiList",ov),function(){ pinta(figs); });
       $$("[data-pick]",ov).forEach(function(b){ b.onclick=function(){
         escolhido=b.dataset.pick; ov.close();
       };});
     }
-    function carrega(){
-      api(cAPI("/midia")).then(function(c){ pinta(c?.imagens||[]); })
+    function carrega(manter){
+      api(cAPI("/midia")).then(function(c){
+        var figs=c?.imagens||[], i=figs.findIndex(function(x){ return (x.arquivo||("img/"+x.nome))===atual; });
+        if(!manter)PAGINAS["escolher-imagem"]=i>=0?Math.floor(i/48):0;
+        pinta(figs); })
         .catch(function(e){ $("#eiList",ov).innerHTML=htmlDe("t-vazio",{texto:e?.message||"não deu para listar"}); });
     }
     carrega();
@@ -24,7 +29,7 @@ function escolherImagem(atual,o){
     $("#eiUp",ov).onclick=function(){ eiEnviar(ov,subir,function(ultimo,n){
       recarregaCatalogo();
       if(n===1&&ultimo){ escolhido=ultimo; ov.close(); return; }
-      carrega(); toast(n+" imagens enviadas");
+      carrega(true); toast(n+" imagens enviadas");
     }); };
   });
 }

@@ -26,4 +26,5 @@
             :title="x.on ? 'Os jogadores veem. Clique para tirar.' : 'Os jogadores não veem. Clique para liberar.'">{{ x.on ? '✓ na mesa' : 'liberar' }}</button>
           <span class="cresce"></span><button class="edb ico" :data-eled="x.id" title="Editar" aria-label="Editar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2.6a1.6 1.6 0 0 1 2.3 0l.1.1a1.6 1.6 0 0 1 0 2.3L5.8 12.6 2.6 13.4l.8-3.2Z"/><path d="M9.7 3.9l2.4 2.4"/></svg></button></div></div></article>
   </div>
+  <span data-solta v-html="pag"></span>
 </template>

@@ -1,13 +1,13 @@
 "use strict";
 
 /* ---------- DADOS DA CAMPANHA ---------- */
+function gravaBusca(){ save(); salvarMesa(); render(); toast("Busca atualizada"); }
 function ajustesBusca(alvo){
   var c=D.campanha;
   alvo.innerHTML=htmlDe("t-ajustes-busca",{campanha:V("campanha").toLowerCase(),blocos:[
     {titulo:"Assuntos",n:c.categoriasBusca.length,id:"bsCat",texto:"Viram filtros na busca. Uma página entra no assunto quando tem uma dessas palavras no título ou no começo."},
     {titulo:"Sinônimos",n:Object.keys(c.sinonimos).length,id:"bsSin",texto:"Quem busca um termo também acha os outros. Bom para siglas e apelidos de regra."},
     {titulo:"Páginas certas",n:Object.keys(c.canonicas).length,id:"bsCan",texto:"Para um termo, a página que deve aparecer sempre em primeiro lugar."}]});
-  function grava(){ save(); salvarMesa(); render(); toast("Busca atualizada"); }
   $("#bsCat",alvo).onclick=function(){
     formulario("Assuntos da busca",[{k:"l",rot:"Assuntos",tipo:"grupo",um:"assunto",novo:function(){return {nome:"",termos:[]};},
         campos:[{k:"nome",rot:"Nome do filtro",ph:"ex.: Combate, Magia, Criaturas"},
@@ -15,14 +15,14 @@ function ajustesBusca(alvo){
       {l:c.categoriasBusca},{wide:true,salvar:function(w){
         c.categoriasBusca=(w.l||[]).filter(function(x){return String(x.nome||"").trim()&&(x.termos||[]).length;})
           .map(function(x){return {nome:String(x.nome).trim(),termos:x.termos};});
-        BUSCA.fcat="tudo"; grava(); }}); };
+        BUSCA.fcat="tudo"; gravaBusca(); }}); };
   $("#bsSin",alvo).onclick=function(){
     formulario("Sinônimos",[{k:"l",rot:"Termos",tipo:"grupo",um:"termo",novo:function(){return {termo:"",iguais:[]};},
         campos:[{k:"termo",rot:"Quando buscarem por",ph:"ex.: pv"},
           {k:"iguais",rot:"Achar também",tipo:"linhas",linhas:3,dica:"Um por linha. Ex.: pontos de vida"}]}],
       {l:Object.keys(c.sinonimos).map(function(k){return {termo:k,iguais:c.sinonimos[k]||[]};})},{wide:true,salvar:function(w){
         var o={}; (w.l||[]).forEach(function(x){ var k=norm(x.termo).trim(); if(k&&(x.iguais||[]).length)o[k]=x.iguais; });
-        c.sinonimos=o; invalidaIndice(); grava(); }}); };
+        c.sinonimos=o; invalidaIndice(); gravaBusca(); }}); };
   $("#bsCan",alvo).onclick=function(){
     formulario("Páginas certas",[{k:"l",rot:"Termos",tipo:"grupo",um:"termo",novo:function(){return {termo:"",paginas:[]};},
         campos:[{k:"termo",rot:"Quando buscarem por",ph:"ex.: agarrar"},
@@ -31,10 +31,10 @@ function ajustesBusca(alvo){
       {l:Object.keys(c.canonicas).map(function(k){ return {termo:k,paginas:(c.canonicas[k]||[]).map(function(e){
           return e[0]+" "+e[1]+(e[2]?" | "+e[2]:"");})}; })},{wide:true,salvar:function(w){
         var o={}; (w.l||[]).forEach(function(x){ var k=norm(x.termo).trim(); if(!k)return;
-          var ps=(x.paginas||[]).map(function(ln){ var m=/^\s*(\S+)\s+p?\.?\s*(\d+)\s*(?:\|\s*(.*))?$/i.exec(ln);
+          var ps=(x.paginas||[]).map(function(ln){ var m=/^(\S+)\s+(?:p\.?\s*|\.\s*)?(\d+)\s*(?:\|(.*))?$/i.exec(String(ln).trim());
             return m?[m[1].toUpperCase(),+m[2],(m[3]||"").trim()]:null; }).filter(Boolean);
           if(ps.length)o[k]=ps; });
-        c.canonicas=o; grava(); }}); };
+        c.canonicas=o; gravaBusca(); }}); };
 }
 
 function indicePlano(d){ var l=[];
@@ -45,7 +45,7 @@ function indicePlano(d){ var l=[];
 function planoParaIndice(l){ var gs=[],g=null,it=null;
   (l||[]).forEach(function(x){ var t=String(x.t||"").trim(); if(!t)return;
     var o={t:t}, p=Number.parseInt(x.p,10); if(p>0)o.p=p;
-    if(x.n===2&&it){ (it.sub=it.sub||[]).push(o); }
+    if(x.n===2&&it){ it.sub=it.sub||[]; it.sub.push(o); }
     else if(x.n>=1&&g){ it=o; g.itens.push(o); }
     else { g=o; g.itens=[]; it=null; gs.push(g); } });
   return gs; }
@@ -91,7 +91,7 @@ function confirmarLivros(arqs,cb){
       (w.l||[]).forEach(function(x){ por[x.arq]=x; });
       var usados={}, vai=[];
       arqs.forEach(function(f){ var x=por[f.name]; if(!x)return;
-        var ab=String(x.ab||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8)||abrevDe(f.name).ab;
+        var ab=String(x.ab||"").toUpperCase().replaceAll(/[^A-Z0-9]/g,"").slice(0,8)||abrevDe(f.name).ab;
         if(usados[ab]){ toast("Abreviação repetida: "+ab+". Pulei "+f.name); return; }
         usados[ab]=1; f.__ab=ab; f.__nome=String(x.nome||"").trim()||abrevDe(f.name).nome; vai.push(f); });
       cb(vai); }});
@@ -106,9 +106,9 @@ function textoTrilha(){
 }
 function confirmarFaixas(arqs,cb){
   var cats={}; arqs.forEach(function(f){ var p=(f.webkitRelativePath||f.name).split("/");
-    var c=p.length>1?p[p.length-2]:"Sem categoria"; cats[c]=(cats[c]||0)+1; });
+    var c=p.length>1?p.at(-2):"Sem categoria"; cats[c]=(cats[c]||0)+1; });
   var ov=overlay(arqs.length+(arqs.length===1?" faixa a enviar":" faixas a enviar"),htmlDe("t-confirma-faixas",{texto:textoTrilha(),
-    categorias:Object.keys(cats).sort().map(function(c){ return {nome:c,n:cats[c]}; })}));
+    categorias:Object.keys(cats).sort(comparaTexto).map(function(c){ return {nome:c,n:cats[c]}; })}));
   $("#cfNo",ov).onclick=function(){ ov.close(); };
   $("#cfOk",ov).onclick=function(){ ov.close(); cb(); };
 }
@@ -118,24 +118,29 @@ function renomearLivro(id,nome,depois){
       .then(function(){ recarregaCatalogo(); recarregaIndice(); depois(); toast("Nome salvo"); })
       .catch(function(e){ toast(mensagemDeErro(e),"erro"); }); }});
 }
+function renomeiaCategoriaNasCenas(nome,novo){
+  D.sessoes.forEach(function(s){ s.cenas.forEach(function(c){
+    for(var b of (c.blocos||[])){
+      if(b.tipo!=="trilha")continue;
+      for(var tr of (b.itens||[])){ if(tr.cat===nome)tr.cat=novo; } } }); });
+}
 function editarCategoria(nome,faixas,depois){
-  var reg=(D.trilhaCategorias||[]).filter(function(x){return x.id===nome;})[0];
+  var reg=(D.trilhaCategorias||[]).find(function(x){return x.id===nome;});
   var ops=[["","sem cor"]].concat(CORES_T);
-  if(reg&&reg.cor&&!ops.some(function(o){return o[0]===reg.cor;}))ops.push([reg.cor,"cor atual"]);
+  if(reg?.cor&&!ops.some(function(o){return o[0]===reg.cor;}))ops.push([reg.cor,"cor atual"]);
   formulario("Categoria da trilha",[{k:"nome",rot:"Nome",obrig:true},{k:"cor",rot:"Cor",tipo:"sel",ops:ops}],
     {nome:nome,cor:reg?reg.cor:""},{salvar:function(w){
       var novo=String(w.nome).trim(), p=Promise.resolve();
       D.trilhaCategorias=(D.trilhaCategorias||[]).filter(function(x){return x.id!==nome&&x.id!==novo;});
       if(w.cor)D.trilhaCategorias.push({id:novo,cor:w.cor});
       if(novo!==nome){
-        D.sessoes.forEach(function(s){ s.cenas.forEach(function(c){ (c.blocos||[]).forEach(function(b){
-          if(b.tipo==="trilha")(b.itens||[]).forEach(function(tr){ if(tr.cat===nome)tr.cat=novo; }); }); }); });
+        renomeiaCategoriaNasCenas(nome,novo);
         p=(faixas||[]).reduce(function(fila,f){ return fila.then(function(){
           return api(cAPI("/midia/"+f.id),{method:"PUT",body:{categoria:novo}}); }); },p);
       }
       save();
       p.then(function(){ recarregaCatalogo(); depois(); toast("Categoria salva"); })
-       .catch(function(e){ recarregaCatalogo(); depois(); toast("Nem todas as faixas mudaram: "+((e&&e.message)||e)); }); }});
+       .catch(function(e){ recarregaCatalogo(); depois(); toast("Nem todas as faixas mudaram: "+((e?.message)||e)); }); }});
 }
 function moverFaixa(id,nome,atual,cats,depois){
   formulario("Categoria de “"+nome+"”",[{k:"categoria",rot:"Categoria",obrig:true,

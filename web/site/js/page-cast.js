@@ -42,20 +42,20 @@ function removerElenco(tp,x){
 }
 function editarElenco(tp,x,aoCriar){
   if(tp==="personagens"&&FICHAS_CID!==CID){
-    carregaFichas().catch(function(){ /* ignorado */ }).then(function(){ if(FICHAS_CID!==CID){ FICHAS=[]; FICHAS_CID=CID; } editarElenco(tp,x,aoCriar); });
+    carregaFichas().catch(function(){ /* ignorado */ }).then(function(){ if(FICHAS_CID!==CID){ FICHAS=[]; FICHAS_CID=CID; } editarElenco(tp,x,aoCriar); }); // NOSONAR
     return;
   }
   var novo=!x, um=V(EL[tp].voc).toLowerCase();
   formulario((novo?"Novo · ":"Editar · ")+um,camposElenco(tp),x||novoElenco(tp),{
     salvar:function(w){ w.nome=String(w.nome).trim();
-      if(novo){ w.id=uid(EL[tp].pre); D.elenco[tp].push(w); if(aoCriar)aoCriar(w); }
-      else { for(var k in w)x[k]=w[k]; sincLib(tp,x); }
+      if(novo){ w.id=uid(EL[tp].pre); D.elenco[tp].push(w); paginaFinal("elenco:"+tp); if(aoCriar)aoCriar(w); }
+      else { for(var k in w){ x[k]=w[k]; } sincLib(tp,x); }
       save(); render(); },
     remover:novo?null:function(){ comDesfazer("Removido: "+x.nome,function(){ removerElenco(tp,x); }); }});
 }
 function viewElenco(){
-  var tp=EL[S.el]?S.el:"personagens", l=D.elenco[tp], um=V(EL[tp].voc).toLowerCase();
-  return htmlDe("t-elenco",{tipo:tp,um:um,
+  var tp=EL[S.el]?S.el:"personagens", pg=paginar("elenco:"+tp,D.elenco[tp],24,"Páginas de "+Vm(EL[tp].vocs).toLowerCase()), l=pg.itens, um=V(EL[tp].voc).toLowerCase();
+  return htmlDe("t-elenco",{tipo:tp,um:um,pag:pg.nav,
     cabeca:cabecaPagina(tituloApp(),"Elenco",{id:"elNovo",texto:"+ "+um}),
     abas:subnav(["personagens","npcs","locais","pistas"].map(function(k){
       return [k,Vm(EL[k].vocs)+" ("+D.elenco[k].length+")"];}),tp,"data-el"),
@@ -66,6 +66,7 @@ function hydrateElenco(v){
   var tp=EL[S.el]?S.el:"personagens";
   ligarPdfs(v);
   $$("[data-el]",v).forEach(function(b){ b.onclick=function(){ S.el=b.dataset.el; render(); }; });
+  ligarPaginas(v,render);
   var n=$("#elNovo",v); if(n)n.onclick=function(){ editarElenco(tp,null); };
   $$("[data-eled]",v).forEach(function(b){ b.onclick=function(e){ e.stopPropagation();
     var x=elDe(tp,b.dataset.eled); if(x)editarElenco(tp,x); }; });

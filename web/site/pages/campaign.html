@@ -20,7 +20,7 @@
       <button v-for="c in campanhas" type="button" :class="'ccard' + (c.arquivada ? ' arq' : '')" :data-entrar="c.id" :aria-label="'Abrir ' + c.nome + (c.mestre ? ', você mestra' : ', você joga') + (c.arquivada ? ', arquivada' : '') + (c.sessao ? '. ' + c.sessao : '')"><span data-solta v-html="c.capa"></span>
         <span class="ccb"><b>{{ c.nome }}</b><span class="ccsis">{{ c.sistema || 'sem sistema definido' }}</span><span v-if="c.sessao" class="ccses">{{ c.sessao }}</span>
           <span class="ccft"><span :class="'chip' + (c.mestre ? ' g' : '')">{{ c.mestre ? 'você mestra' : 'você joga' }}</span><span v-if="c.arquivada" class="chip">arquivada</span></span></span></button>
-    </div></span>
+    </div><span data-solta v-html="pag"></span></span>
   <span v-else data-solta><h1 class="page">Comece pela sua campanha</h1>
     <p class="lead">Crie a sua ou entre numa com o convite de quem mestra.</p></span>
   <div class="campforms">

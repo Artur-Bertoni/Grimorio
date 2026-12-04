@@ -8,46 +8,71 @@ function viewBiblioteca(){
     abas:subnav([["livros","Livros"],["trilha",Vm("trilha")],["imagens","Imagens"]],k,"data-bib"),
     texto:k==="livros"?textoLivros():(k==="trilha"?textoTrilha():"")});
 }
+function bibEnviaPdf(f,onp){ var m=abrevDe(f.name), fd=new FormData();
+  fd.append("abrev",f.__ab||m.ab); fd.append("nome",f.__nome||m.nome); fd.append("arquivo",f);
+  return upload(cAPI("/midia/pdf"),fd,onp); }
+function bibEnviaImg(f,onp){ var fd=new FormData();
+  fd.append("nome",f.name.replace(/\.[^.]+$/,"")); fd.append("arquivo",f);
+  return upload(cAPI("/midia/img"),fd,onp); }
+function bibEnviaMp3(f,onp){ var rel=f.webkitRelativePath||f.name, p=rel.split("/");
+  var fd=new FormData();
+  fd.append("categoria",p.length>1?p.at(-2):"Sem categoria");
+  fd.append("nome",f.name.replace(/\.[^.]+$/,"")); fd.append("arquivo",f);
+  return upload(cAPI("/midia/audio"),fd,onp); }
 function hydrateBiblioteca(v){
   var k=S.bib;
   $$("[data-bib]",v).forEach(function(b){ b.onclick=function(){ S.bib=b.dataset.bib; render(); }; });
   function aqui(){ return S.view==="biblioteca"&&S.bib===k&&!!$("#bbList",v); }
+  var catalogo={};
   function lista(){
-    api(cAPI("/midia")).then(function(c){ if(!aqui())return; c=c||{};
-      var alvo=$("#bbList",v), jg=V("jogadores").toLowerCase();
-      if(k==="livros")alvo.innerHTML=htmlDe("t-bib-livros",{docs:c.docs||[],jogadores:jg});
-      if(k==="trilha"){ var porCat={};
-        (c.faixas||[]).forEach(function(f){ var ct=f.cat||"Sem categoria"; (porCat[ct]=porCat[ct]||[]).push(f); });
-        alvo.innerHTML=htmlDe("t-bib-trilha",{categorias:Object.keys(porCat).sort().map(function(ct){
-          return {nome:ct,cor:catColor(ct),faixas:porCat[ct]}; })}); }
-      if(k==="imagens")alvo.innerHTML=htmlDe("t-bib-imagens",{imagens:c.imagens||[]});
-      $$("[data-pub]",alvo).forEach(function(b){ b.onclick=function(){ b.disabled=true;
-        api(cAPI("/midia/"+b.dataset.pub),{method:"PUT",body:{publico:b.dataset.v==="1"}})
-          .then(function(){ recarregaIndice(); lista(); })
-          .catch(function(e){ b.disabled=false; toast(mensagemDeErro(e),"erro"); }); }; });
-      $$("[data-reidx]",alvo).forEach(function(b){ b.onclick=function(){
-        var h=tarefaLonga("Relendo o livro","Relendo o PDF…");
-        api(cAPI("/midia/"+b.dataset.reidx+"/reindexar"),{method:"POST"}).then(function(r){ r=r||{};
-          recarregaIndice(); if(aqui())lista();
-          h.fim(r.comCapitulo?(r.comCapitulo+" de "+r.paginas+" páginas ganharam capítulo.")
-            :"Pronto. Este PDF não tem sumário, então fica sem capítulos.","ok"); })
-        .catch(function(e){ h.fim("Não consegui reler o livro: "+mensagemDeErro(e),"erro"); }); }; });
-      $$("[data-ren]",alvo).forEach(function(b){ b.onclick=function(){ renomearLivro(b.dataset.ren,b.dataset.nome,lista); }; });
-      $$("[data-cated]",alvo).forEach(function(b){ b.onclick=function(){ var ct=b.dataset.cated;
-        editarCategoria(ct,(porCat&&porCat[ct])||[],function(){ if(aqui())lista(); }); }; });
-      $$("[data-fxcat]",alvo).forEach(function(b){ b.onclick=function(){
-        moverFaixa(b.dataset.fxcat,b.dataset.nome,b.dataset.cat,Object.keys(porCat||{}).sort(),function(){ if(aqui())lista(); }); }; });
-      $$("[data-abrir]",alvo).forEach(function(b){ b.onclick=function(){ abrirPdf(b.dataset.abrir,1); }; });
-      $$("[data-toca]",alvo).forEach(function(b){ b.onclick=function(){ tocar(b.dataset.toca); }; });
-      $$("[data-ver]",alvo).forEach(function(n){ n.onclick=function(){ projetar(n.dataset.ver,n.dataset.cap); }; });
-      $$("[data-del]",alvo).forEach(function(b){ b.onclick=function(){
-        confirmar("Não dá para desfazer.",{titulo:"Apagar “"+b.dataset.nome+"”?",sim:"Apagar o arquivo"}).then(function(sim){
-          if(!sim)return;
-          b.disabled=true; b.setAttribute("aria-busy","true");
-          api(cAPI("/midia/"+b.dataset.del),{method:"DELETE"})
-            .then(function(){ toast("Arquivo apagado","ok"); recarregaCatalogo(); recarregaIndice(); lista(); })
-            .catch(function(e){ b.disabled=false; b.removeAttribute("aria-busy"); toast(mensagemDeErro(e),"erro"); }); }); }; });
-    }).catch(function(){ if(aqui())$("#bbList",v).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar."}); });
+    api(cAPI("/midia")).then(function(c){
+      if(!aqui())return;
+      catalogo=c||{}; desenha();
+    })
+      .catch(function(){ if(aqui())$("#bbList",v).innerHTML=htmlDe("t-vazio",{texto:"Não consegui listar."}); });
+  }
+  function desenha(){
+    var c=catalogo, alvo=$("#bbList",v), jg=V("jogadores").toLowerCase(), pg, porCat={};
+    if(k==="livros"){ pg=paginar("bib:livros",c.docs||[],20,"Páginas dos livros");
+      alvo.innerHTML=htmlDe("t-bib-livros",{docs:pg.itens,jogadores:jg,pag:pg.nav}); }
+    if(k==="trilha"){
+      (c.faixas||[]).forEach(function(f){ var ct=f.cat||"Sem categoria"; porCat[ct]=porCat[ct]||[]; porCat[ct].push(f); });
+      alvo.innerHTML=htmlDe("t-bib-trilha",{categorias:Object.keys(porCat).sort(comparaTexto).map(function(ct){
+        var p=paginar("bib:trilha:"+ct,porCat[ct],20,"Páginas de "+ct);
+        return {nome:ct,cor:catColor(ct),total:porCat[ct].length,faixas:p.itens,pag:p.nav}; })}); }
+    if(k==="imagens"){ pg=paginar("bib:imagens",c.imagens||[],48,"Páginas das imagens");
+      alvo.innerHTML=htmlDe("t-bib-imagens",{imagens:pg.itens,total:(c.imagens||[]).length,pag:pg.nav}); }
+    ligarPaginas(alvo,desenha);
+    $$("[data-pub]",alvo).forEach(function(b){ b.onclick=function(){ b.disabled=true;
+      api(cAPI("/midia/"+b.dataset.pub),{method:"PUT",body:{publico:b.dataset.v==="1"}})
+        .then(function(){ recarregaIndice(); lista(); })
+        .catch(function(e){ b.disabled=false; toast(mensagemDeErro(e),"erro"); }); }; });
+    $$("[data-reidx]",alvo).forEach(function(b){ b.onclick=function(){
+      var h=tarefaLonga("Relendo o livro","Relendo o PDF…");
+      api(cAPI("/midia/"+b.dataset.reidx+"/reindexar"),{method:"POST"}).then(function(r){ r=r||{};
+        recarregaIndice(); if(aqui())lista();
+        h.fim(r.comCapitulo?(r.comCapitulo+" de "+r.paginas+" páginas ganharam capítulo.")
+          :"Pronto. Este PDF não tem sumário, então fica sem capítulos.","ok"); })
+      .catch(function(e){ h.fim("Não consegui reler o livro: "+mensagemDeErro(e),"erro"); }); }; });
+    $$("[data-ren]",alvo).forEach(function(b){ b.onclick=function(){ renomearLivro(b.dataset.ren,b.dataset.nome,lista); }; });
+    $$("[data-cated]",alvo).forEach(function(b){ b.onclick=function(){ var ct=b.dataset.cated;
+      editarCategoria(ct,(porCat?.[ct])||[],function(){ if(aqui())lista(); }); }; });
+    $$("[data-fxcat]",alvo).forEach(function(b){ b.onclick=function(){
+      moverFaixa(b.dataset.fxcat,b.dataset.nome,b.dataset.cat,Object.keys(porCat||{}).sort(comparaTexto),function(){ if(aqui())lista(); }); }; });
+    $$("[data-abrir]",alvo).forEach(function(b){ b.onclick=function(){ abrirPdf(b.dataset.abrir,1); }; });
+    $$("[data-toca]",alvo).forEach(function(b){ b.onclick=function(){ tocar(b.dataset.toca); }; });
+    $$("[data-ver]",alvo).forEach(function(n){ n.onclick=function(){ projetar(n.dataset.ver,n.dataset.cap); }; });
+    $$("[data-del]",alvo).forEach(function(b){ b.onclick=function(){ apagaArquivo(b); }; });
+  }
+  function apagaArquivo(b){
+    confirmar("Não dá para desfazer.",{titulo:"Apagar “"+b.dataset.nome+"”?",sim:"Apagar o arquivo"})
+      .then(function(sim){ if(sim)apagaArquivoJa(b); });
+  }
+  function apagaArquivoJa(b){
+    b.disabled=true; b.setAttribute("aria-busy","true");
+    api(cAPI("/midia/"+b.dataset.del),{method:"DELETE"})
+      .then(function(){ toast("Arquivo apagado","ok"); recarregaCatalogo(); recarregaIndice(); lista(); })
+      .catch(function(e){ b.disabled=false; b.removeAttribute("aria-busy"); toast(mensagemDeErro(e),"erro"); });
   }
   lista();
 
@@ -71,20 +96,9 @@ function hydrateBiblioteca(v){
         .then(function(){ i++; passo(); });
     })();
   }
-  function enviaPdf(f,onp){ var m=abrevDe(f.name), fd=new FormData();
-    fd.append("abrev",f.__ab||m.ab); fd.append("nome",f.__nome||m.nome); fd.append("arquivo",f);
-    return upload(cAPI("/midia/pdf"),fd,onp); }
-  function enviaImg(f,onp){ var fd=new FormData();
-    fd.append("nome",f.name.replace(/\.[^.]+$/,"")); fd.append("arquivo",f);
-    return upload(cAPI("/midia/img"),fd,onp); }
-  function enviaMp3(f,onp){ var rel=f.webkitRelativePath||f.name, p=rel.split("/");
-    var fd=new FormData();
-    fd.append("categoria",p.length>1?p[p.length-2]:"Sem categoria");
-    fd.append("nome",f.name.replace(/\.[^.]+$/,"")); fd.append("arquivo",f);
-    return upload(cAPI("/midia/audio"),fd,onp); }
-  var TP={livros:{re:/\.pdf$/i,ac:".pdf",fn:enviaPdf},
-          trilha:{re:/\.(mp3|m4a|ogg|wav)$/i,ac:"audio/*",fn:enviaMp3},
-          imagens:{re:/\.(webp|png|jpe?g|gif|avif|svg)$/i,ac:"image/*",fn:enviaImg}}[k];
+  var TP={livros:{re:/\.pdf$/i,ac:".pdf",fn:bibEnviaPdf},
+          trilha:{re:/\.(mp3|m4a|ogg|wav)$/i,ac:"audio/*",fn:bibEnviaMp3},
+          imagens:{re:/\.(webp|png|jpe?g|gif|avif|svg)$/i,ac:"image/*",fn:bibEnviaImg}}[k];
   function manda(pasta){ escolherArquivos(pasta,pasta?null:TP.ac).then(function(fs){
     var bons=fs.filter(function(f){return TP.re.test(f.name);});
     if(k==="livros"&&bons.length)confirmarLivros(bons,function(l){ if(l.length)fila(l,TP.fn); });

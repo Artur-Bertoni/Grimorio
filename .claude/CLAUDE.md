@@ -220,6 +220,12 @@ devolve string, `render()` põe no lugar e `hydrateX(v)` liga os eventos por id 
   vão para o menu "Mais" (`#btnMais`). O jogador não tem aba "Mesa": as seções da mesa são as
   abas dele; na barra de baixo cabem 4 e o resto vai para a aba "Mais". Ícone de aba novo é um
   ramo em `components/navigation.html`.
+- **Lista que pode crescer sem limite é paginada**: `paginar(nome, lista, porPagina, rotulo)` (`js/components.js`) devolve
+  `{itens, ini, nav}`; o template põe `<span data-solta v-html="pag">` depois da lista e o JS liga com
+  `ligarPaginas(raiz, redesenha)`. Índice que aponta para a lista inteira vem de `comIndice(lista)` (o índice do
+  `v-for` conta só a página). Busca ou filtro novo chama `paginaInicial(nome)`; item criado no fim da lista,
+  `paginaFinal(nome)`. A página de cada lista fica em `PAGINAS`, que zera ao entrar em outra campanha. Não pagina o que
+  se reordena arrastando nem os painéis do mapa.
 - Imagem em lista ou miniatura usa `IMG(caminho, "mini")`: o servidor gera e guarda a versão de
   até 512px (`Miniaturas`, em `img/.mini/`) na primeira vez que alguém pede.
 
@@ -301,8 +307,11 @@ de cookies da ANPD dispensa consentimento para eles. Cookie, script ou serviço 
 muda isso e entra também no texto padrão de `TextosService`. **Privacidade e termos** são texto do administrador (`texto.*` na tabela
 `config`, Administração › Textos legais), com um padrão em `TextosService`, e abrem sem login em
 `/privacidade` e `/termos`. **Uso** (`metrica`) é contagem anônima por dia e evento, sem pessoa
-nem campanha; o front manda `tela:{nome}` a cada troca de tela, e quem quiser desliga em
-Configurações › Privacidade e acessibilidade (`grim_metricas=0`).
+nem campanha; o front manda `tela:{nome}` a cada troca de tela e as páginas públicas mandam `site:{pagina}` por
+`POST /api/publico/visita` (`js/site-count.js`: sem conta, a única rota sem CSRF, só as páginas de `PAGINAS_DO_SITE` em
+`MetricaService`, 120 por IP por hora). Quem quiser desliga em Configurações › Privacidade e acessibilidade
+(`grim_metricas=0`, que o site também respeita). Configurações › Uso mostra o catálogo de `telasDeUso()` (`js/settings.js`),
+zeradas inclusive, e cada nome leva à tela: tela ou página pública nova entra nos dois lugares.
 
 **Suporte** (`/api/suporte`, Configurações › Suporte): a mensagem é gravada na tabela `chamado`
 sempre e enviada por SMTP quando ele está configurado em Administração (`smtp.*` na tabela
@@ -391,7 +400,8 @@ tela:
   as contas; trocar a senha invalida os cookies daquela conta.
 - **Freio de tentativas** (`security/Freio`, na memória): senha errada (`FreioDeLogin`: 5 por conta+IP,
   30 por IP, 20 por conta, em 15 min, responde 429 `muitas-tentativas` com `Retry-After`), cadastro
-  (10 por IP por hora) e "esqueci a senha" (5 por conta por hora). O IP vem do `X-Forwarded-For`,
+  (10 por IP por hora), "esqueci a senha" (5 por conta por hora) e a visita das páginas públicas (120 por IP por hora; acima
+  disso a visita só não conta). O IP vem do `X-Forwarded-For`,
   que o cliente pode forjar: por isso existe a contagem só por conta. Rota pública nova que crie
   algo ou mande e-mail entra no freio.
 - **O cadastro é sempre aberto** (a opção de fechá-lo saiu em 01/12/2026); o freio por IP acima é o que segura

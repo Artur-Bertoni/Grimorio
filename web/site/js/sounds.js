@@ -27,7 +27,7 @@ function som(n){
   if(!somLigado())return;
   try{
     var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
-    var c=SOM.ctx||(SOM.ctx=new AC()); if(c.state==="suspended")c.resume();
+    var c=SOM.ctx||(SOM.ctx=new AC()); if(c.state==="suspended")c.resume().catch(function(){ /* ignorado */ });
     var t0=c.currentTime, vol=somVol()*.35;
     var tb=TIMBRE[document.documentElement.dataset.estilo]||TIMBRE.terror;
     var nota=function(fr,ini,dur,v,tipo,ate){ var o=c.createOscillator(), g=c.createGain();

@@ -15,11 +15,12 @@ async function carregaPdf(ab){ if(PDFC[ab])return PDFC[ab];
   var d=LIB.docs[ab]; if(!d)return null;
   var pdfjs=await carregaPdfjs();
   PDFC[ab]={doc:await pdfjs.getDocument({url:d.url}).promise,nome:d.nome}; return PDFC[ab]; }
-async function abrirPdf(ab,page,back){
+function abrirPdf(ab,page,back){ abrePdfJa(ab,page,back).catch(function(e){ console.warn(e); }); }
+async function abrePdfJa(ab,page,back){
   ab=String(ab||"").toUpperCase();
   await carregaCatalogo();
   if(!LIB.docs[ab]){ var o0=overlay("Abrir documento",htmlDe("t-pdf-ausente",{livro:nomeDoc(ab),mestre:GM}),{back:back});
-    var b0=$("#lc2",o0); if(b0)b0.onclick=function(){ o0.close(); abrirArquivos(); }; return; }
+    var b0=$("#lc2",o0); if(b0){ b0.onclick=function(){ o0.close(); abrirArquivos(); }; } return; }
   try{ await carregaPdfjs(); }catch(e){ console.warn(e); toast("Visor de PDF indisponível","erro"); return; }
   var ov=overlay(nomeDoc(ab),htmlDe("t-pdf",{pagina:page||1}),
     {wide:true,cls:"pdfsheet",ovcls:"pdfov",back:back});
@@ -29,8 +30,9 @@ async function abrirPdf(ab,page,back){
   if(!st.pdf)return;
   ov.querySelector(".stit").textContent=st.pdf.nome;
   $("#pTot",ov).textContent=st.pdf.doc.numPages;
-  async function draw(dir){
-    if(st.busy)return; st.busy=true;
+  function draw(dir){ desenhaPagina(dir).catch(function(){ /* ignorado */ }); }
+  async function desenhaPagina(dir){
+    if(st.busy){ return; } st.busy=true;
     st.p=Math.max(1,Math.min(st.pdf.doc.numPages,st.p));
     $("#pNum",ov).value=st.p;
     try{
@@ -50,7 +52,7 @@ async function abrirPdf(ab,page,back){
       if(dir&&velho&&fxLigado()){
         $$("canvas.sai",box).forEach(function(x){ x.remove(); });
         velho.className="sai"; cv.className="vem";
-        box.classList.add("virando"); box.setAttribute("data-dir",dir>0?"f":"b");
+        box.classList.add("virando"); box.dataset.dir=dir>0?"f":"b";
         box.style.setProperty("--dir",dir>0?1:-1);
         box.appendChild(cv);
         clearTimeout(st.vt);
@@ -60,7 +62,7 @@ async function abrirPdf(ab,page,back){
     }catch(error_){ /* ignorado */ }
     st.busy=false;
   }
-  function vai(d){ var n=Math.max(1,Math.min(st.pdf.doc.numPages,st.p+d)); if(n===st.p)return; st.p=n; som("pagina"); draw(d); }
+  function vai(d){ var n=Math.max(1,Math.min(st.pdf.doc.numPages,st.p+d)); if(n===st.p){ return; } st.p=n; som("pagina"); draw(d); }
   $("#pPrev",ov).onclick=function(){vai(-1);};
   $("#pNext",ov).onclick=function(){vai(1);};
   $("#pNum",ov).onchange=function(){ var a=st.p; st.p=+$("#pNum",ov).value; draw(st.p>a?1:st.p<a?-1:0); };
@@ -69,18 +71,18 @@ async function abrirPdf(ab,page,back){
   var pt=$("#pTxt",ov); if(pt)pt.onclick=function(){ var n2=st.p; ov.close(); abrirPagina(ab,n2,"",back); };
   $("#pOut",ov).onclick=function(){st.z=Math.max(.4,st.z/1.18);draw();};
   $("#pFs",ov).onclick=function(){
-    if(document.fullscreenElement){document.exitFullscreen();sheet.classList.remove("fs");}
-    else{ var r=sheet.requestFullscreen&&sheet.requestFullscreen();
-      sheet.classList.add("fs"); if(r&&r.catch)r.catch(function(){toast("Tela cheia não permitida aqui");});
+    if(document.fullscreenElement){document.exitFullscreen().catch(function(){ /* ignorado */ });sheet.classList.remove("fs");}
+    else{ var r=sheet.requestFullscreen?.();
+      sheet.classList.add("fs"); if(r?.catch)r.catch(function(){toast("Tela cheia não permitida aqui");});
       setTimeout(draw,220); } };
-  document.addEventListener("fullscreenchange",function(){ if(!document.fullscreenElement)sheet.classList.remove("fs"); setTimeout(draw,180); });
+  document.addEventListener("fullscreenchange",function(){ if(!document.fullscreenElement){ sheet.classList.remove("fs"); } setTimeout(draw,180); });
   var kh=function(e){ if(!document.body.contains(ov)||!teclaDaCamada(e,ov))return;
     if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();vai(1);}
     else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();vai(-1);} };
   document.addEventListener("keydown",kh);
   var acc=0;
   $("#pCanvas",ov).addEventListener("wheel",function(e){
-    if(e.ctrlKey)return; e.preventDefault(); acc+=e.deltaY;
+    if(e.ctrlKey){ return; } e.preventDefault(); acc+=e.deltaY;
     if(Math.abs(acc)>120){ vai(acc>0?1:-1); acc=0; } },{passive:false});
   var rt=null, rz=function(){ clearTimeout(rt); rt=setTimeout(draw,160); };
   window.addEventListener("resize",rz);

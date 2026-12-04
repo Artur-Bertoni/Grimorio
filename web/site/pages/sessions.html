@@ -1,7 +1,7 @@
 <template id="t-sessoes">
   <span data-solta v-html="cabeca"></span>
   <p v-if="!linhas" class="empty">Nenhuma {{ vmin('sessao') }} ainda.</p>
-  <div v-else class="sec-wrap mt-4"><div class="eps" v-html="linhas"></div></div>
+  <div v-else class="sec-wrap mt-4"><div class="eps" v-html="linhas"></div><span data-solta v-html="pag"></span></div>
 </template>
 
 <template id="t-sessao-linha">

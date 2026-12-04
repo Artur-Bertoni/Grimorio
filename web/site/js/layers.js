@@ -167,7 +167,7 @@ function confirmar(texto,o){
     var ov=overlay(o.titulo||"Confirmar",htmlDe("t-confirmar",{texto:texto,detalhe:o.detalhe||"",
       sim:o.sim||"Confirmar",nao:o.nao||"Cancelar",perigo:o.perigo!==false}),{cls:"confirma",alerta:true,foco:"[data-nao]"});
     var fecha=ov.close;
-    function sai(v){ if(feito)return; feito=true; fecha(); fim(v); }
+    function sai(v){ if(feito){ return; } feito=true; fecha(); fim(v); }
     ov.close=function(){ sai(false); };
     $("[data-sim]",ov).onclick=function(){ sai(true); };
     $("[data-nao]",ov).onclick=function(){ sai(false); };
@@ -189,7 +189,7 @@ function avisoCaixa(m,tipo,duracao){
   if(ICONE_AVISO[tipo]){ t.appendChild(el("span",{"class":"tico",text:ICONE_AVISO[tipo],"aria-hidden":"true"})); }
   t.appendChild(el("span",{"class":"ttx",text:m}));
   var vivo=true, resta=duracao, ini=Date.now(), tm=null;
-  function some(){ if(!vivo)return; vivo=false; clearTimeout(tm); t.remove(); }
+  function some(){ if(!vivo){ return; } vivo=false; clearTimeout(tm); t.remove(); }
   function conta(){ clearTimeout(tm); ini=Date.now(); tm=setTimeout(some,resta); }
   function pausa(){ clearTimeout(tm); resta=Math.max(1500,resta-(Date.now()-ini)); }
   t.addEventListener("pointerenter",pausa); t.addEventListener("pointerleave",conta);
@@ -265,10 +265,10 @@ atalho({tecla:"z",ctrl:true,quando:function(e){ return !!ULTIMA_ACAO&&!emCampoDe
 
 (function () {
   function encaixaDica(e) {
-    var ic = e.target && e.target.closest ? e.target.closest(".dicai") : null;
+    var ic = e.target?.closest ? e.target.closest(".dicai") : null;
     if (!ic) return;
     var tip = ic.nextElementSibling;
-    if (!tip || !tip.classList.contains("dicatip")) return;
+    if (!tip?.classList.contains("dicatip")) return;
     var r = ic.getBoundingClientRect(), m = 8;
     tip.style.maxWidth = Math.min(320, innerWidth - 2 * m) + "px";
     tip.style.left = "0px"; tip.style.top = "0px";

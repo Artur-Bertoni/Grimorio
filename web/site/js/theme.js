@@ -68,7 +68,7 @@ var TEMAS={
   "ok":"#3b6537","warn":"#7f5311","sobre-blood":"#ffffff","campo-borda":"#837659"}}
 };
 var TEMA_PREVIA=null;
-function largaPrevia(){ if(!TEMA_PREVIA)return false; TEMA_PREVIA=null; return true; }
+function largaPrevia(){ if(!TEMA_PREVIA){ return false; } TEMA_PREVIA=null; return true; }
 function temaPessoal(){ var p="";
   try{ p=localStorage.getItem("grim_tema")||""; }catch(error_){ /* ignorado */ }
   return TEMAS[p]?p:""; }

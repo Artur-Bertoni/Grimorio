@@ -16,9 +16,9 @@ var FL_MAX_LISTA=30;
 
 function flTermos(){ var b=D?.campanha?.fichaBusca; return b&&Array.isArray(b.grupos)?b:FL_PADRAO; }
 function flParte(s,sep){ return String(s||"").split(sep).map(function(x){ return x.trim(); }).filter(Boolean); }
-function flEsc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,String.raw`\$&`); }
+function flEsc(s){ return s.replaceAll(/[.*+?^${}()|[\]\\]/g,String.raw`\$&`); }
 function flSigla(s){ return /^[A-Z]{2,4}$/.test(s); }
-function flTitulo(s){ return s.toLowerCase().replace(/(^|\s)(\S)/g,function(m,a,b){ return a+b.toUpperCase(); }); }
+function flTitulo(s){ return s.toLowerCase().replaceAll(/(^|\s)(\S)/g,function(m,a,b){ return a+b.toUpperCase(); }); }
 
 function flPaginas(idx){
   var ab={}; (idx.docs||[]).forEach(function(d){ ab[d.id]=d.abrev||d.id; });
@@ -73,7 +73,7 @@ function flPedacos(linha){ return linha.split(/\t|\s{3,}|[,;•·|]/).map(functi
 function flListaNaFrase(ls,i,dois,ign){
   var bruto=ls[i].slice(dois+1);
   if(!ls[i].includes(".",dois)&&ls[i+1]){ bruto+=" "+ls[i+1]; }
-  bruto=bruto.replace(/\s+/g," ").split(". ")[0];
+  bruto=bruto.replaceAll(/\s+/g," ").split(". ")[0];
   return bruto.split(/[,;]/)
     .flatMap(function(x){ return x.split(/ (?:e|and|ou|or) /); })
     .map(function(x){ return flCandidato(x,ign); }).filter(Boolean);
@@ -90,7 +90,7 @@ function flListaEmBloco(ls,i,ign){
   return bloco;
 }
 function flListaDaLinha(ls,i,gs,ign){
-  var ln=norm(ls[i]).replace(/\s+/g," ").trim();
+  var ln=norm(ls[i]).replaceAll(/\s+/g," ").trim();
   var g=gs.find(function(x){ return ln.includes(x); });
   if(!g){ return null; }
   var pos=ln.indexOf(g), dois=ln.indexOf(":",pos);

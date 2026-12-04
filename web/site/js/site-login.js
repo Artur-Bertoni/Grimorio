@@ -1,9 +1,15 @@
 (function(){
   "use strict";
+
+  function pareceEmail(em){
+    var a=em.indexOf("@");
+    if(a<1||em.includes("@",a+1)||/\s/.test(em))return false;
+    return em.slice(a+2,-1).includes(".");
+  }
   function $(id){ return document.getElementById(id); }
-  function cookie(n){ var m=document.cookie.match(new RegExp("(^|; )"+n+"=([^;]*)")); return m?decodeURIComponent(m[2]):""; }
+  function cookie(n){ var m=new RegExp("(^|; )"+n+"=([^;]*)").exec(document.cookie); return m?decodeURIComponent(m[2]):""; }
   function cabecalho(json){ var h={"Content-Type":json?"application/json;charset=UTF-8":"application/x-www-form-urlencoded;charset=UTF-8"};
-    var t=cookie("XSRF-TOKEN"); if(t)h["X-XSRF-TOKEN"]=t; return h; }
+    var t=cookie("XSRF-TOKEN"); if(t){ h["X-XSRF-TOKEN"]=t; } return h; }
   var f=$("f"), b=$("b"), senhaEl=$("senha"), regras=$("regras"), aviso=$("aviso");
   var FORA="O servidor está fora do ar. Tente de novo em instantes.";
 
@@ -15,7 +21,7 @@
   }
   $("avisoX").onclick=function(){ aviso.hidden=true; };
   function erroCampo(id,msg){ var c=$(id), e=$(id+"Erro");
-    if(e)e.textContent=msg||""; if(msg){ c.setAttribute("aria-invalid","true"); c.focus(); } else c.removeAttribute("aria-invalid"); }
+    if(e){ e.textContent=msg||""; } if(msg){ c.setAttribute("aria-invalid","true"); c.focus(); } else c.removeAttribute("aria-invalid"); }
   function limpaErros(raiz){ Array.prototype.forEach.call(raiz.querySelectorAll("input"),function(c){ erroCampo(c.id,""); }); aviso.hidden=true; }
   Array.prototype.forEach.call(document.querySelectorAll("input"),function(c){
     c.addEventListener("input",function(){ if(c.getAttribute("aria-invalid"))erroCampo(c.id,""); }); });
@@ -76,7 +82,7 @@
         regras.hidden=false; regras.classList.remove("falta"); regras.getBoundingClientRect(); regras.classList.add("falta");
         avisa("A senha ainda precisa de: "+falta.join(", ")+".","Senha fraca"); erroCampo("senha","A senha ainda não atende às regras abaixo."); return; }
       var em=$("email").value.trim();
-      if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ erroCampo("email","Esse e-mail parece errado."); return; }
+      if(em&&!pareceEmail(em)){ erroCampo("email","Esse e-mail parece errado."); return; }
       if(!$("aceite").checked){ erroCampo("aceite","Para criar a conta, aceite os termos de uso e a política de privacidade."); return; }
     }
     b.disabled=true;
@@ -95,20 +101,26 @@
     entrar(login,senha,"");
   };
 
+  function gravaEmailEEntra(email){
+    return fetch("/api/ping",{credentials:"same-origin"})
+      .then(function(){ return fetch("/api/perfil",{method:"PUT",credentials:"same-origin",headers:cabecalho(true),body:JSON.stringify({email:email})}); })
+      .catch(function(){ return null; })
+      .then(function(){ location.href=destino(); });
+  }
+  function recusouLogin(r){
+    return r.json().catch(function(){return {};}).then(function(j){
+      b.disabled=false; pinta();
+      avisa(j?.erro||"login ou senha inválidos");
+      senhaEl.value=""; erroCampo("senha","Confira o login e a senha e tente de novo."); });
+  }
   function entrar(login,senha,email){
     var body=new URLSearchParams();
     body.set("login",login); body.set("senha",senha);
     fetch("/api/login",{method:"POST",credentials:"same-origin",headers:cabecalho(false),body:body.toString()})
       .then(function(r){
-        if(r.ok){
-          if(!email){ location.href=destino(); return; }
-          return fetch("/api/ping",{credentials:"same-origin"}).then(function(){
-            return fetch("/api/perfil",{method:"PUT",credentials:"same-origin",headers:cabecalho(true),body:JSON.stringify({email:email})}); })
-            .catch(function(){ return null; }).then(function(){ location.href=destino(); }); }
-        return r.json().catch(function(){return {};}).then(function(j){
-          b.disabled=false; pinta();
-          avisa(j?.erro||"login ou senha inválidos");
-          senhaEl.value=""; erroCampo("senha","Confira o login e a senha e tente de novo."); });
+        if(!r.ok)return recusouLogin(r);
+        if(!email){ location.href=destino(); return null; }
+        return gravaEmailEEntra(email);
       })
       .catch(function(){ b.disabled=false; pinta(); avisa(FORA); });
   }
@@ -128,7 +140,8 @@
       return fetch("/api/publico/senha/esqueci",{method:"POST",credentials:"same-origin",headers:cabecalho(true),body:JSON.stringify({conta:conta})}); })
       .then(function(){ avisa("Se a conta tiver e-mail, o link chega em alguns minutos (confira o spam). Ele vale por uma hora.","Pedido enviado",true); })
       .catch(function(){ avisa(FORA); })
-      .then(function(){ $("esqB").disabled=false; $("esqB").textContent="Enviar o link"; }); };
+      .then(liberaEsqueci,liberaEsqueci); };
+  function liberaEsqueci(){ $("esqB").disabled=false; $("esqB").textContent="Enviar o link"; }
 
   $("fRed").onsubmit=function(e){ e.preventDefault(); limpaErros($("fRed"));
     var s1=$("redSenha").value, s2=$("redSenha2").value;

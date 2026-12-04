@@ -27,7 +27,7 @@ public class TextosService {
 
                 Cookies: o Grimório usa só três, todos necessários para o site funcionar, e por isso não pede consentimento para eles: o de sessão (mantém você conectado enquanto usa), o de "manter conectado" (evita pedir a senha de novo por até 30 dias; é apagado quando você clica em Sair) e o de segurança contra envio forjado de formulários. Não há cookie de propaganda, de análise de terceiros nem rastreio entre sites. As preferências de aparência, som e atalhos ficam guardadas no próprio navegador e não são enviadas ao servidor.
 
-                Contagem de uso: o servidor conta, de forma anônima e somada, quantas vezes cada tela foi aberta por dia. Não se guarda quem abriu. Dá para desligar em Configurações › Privacidade e acessibilidade.
+                Contagem de uso: o servidor conta, de forma anônima e somada, quantas vezes cada tela do app e cada página do site foi aberta por dia. Não se guarda quem abriu. Dá para desligar em Configurações › Privacidade e acessibilidade.
 
                 Com quem os dados são compartilhados: com os prestadores que fazem o serviço funcionar, que só tratam os dados para isso. A hospedagem do servidor, do banco e dos arquivos é de um provedor de nuvem (hoje o Railway, com servidores nos Estados Unidos), o que é uma transferência internacional de dados. Se a administração configurar o envio de e-mail, o provedor de e-mail recebe o endereço e a mensagem de recuperação de senha. Se configurar a inteligência artificial, as perguntas feitas a ela e os trechos de livros usados como contexto vão ao provedor da IA para gerar a resposta. O que é do mestre nunca é mostrado aos jogadores, e o jogador só vê o que o mestre liberou.
 

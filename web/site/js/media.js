@@ -2,7 +2,7 @@
 
 /* ---------- BIBLIOTECA NO SERVIDOR ---------- */
 var LIB={ok:false,faixas:{},docs:{}};
-function keyF(n){return norm(n).replace(/\.mp3$/,"").replace(/[^a-z0-9]+/g," ").trim();}
+function keyF(n){return norm(n).replace(/\.mp3$/,"").replaceAll(/[^a-z0-9]+/g," ").trim();}
 function resumoPacote(r){ r=r||{};
   var l=[[r.pdfs,"livro","livros"],[r.faixas,"faixa","faixas"],[r.imagens,"imagem","imagens"],[r.indices,"índice","índices"],[r.fichas,"ficha","fichas"]]
     .filter(function(x){ return x[0]>0; }).map(function(x){ return x[0]+" "+(x[0]===1?x[1]:x[2]); });
@@ -20,4 +20,4 @@ function carregaCatalogo(){ if(CATp)return CATp;
     LIB.ok=Object.keys(LIB.faixas).length>0||Object.keys(LIB.docs).length>0;
     return LIB; }).catch(function(){ LIB.ok=false; return LIB; });
   return CATp; }
-function recarregaCatalogo(){ CATp=null; PDFC={}; return carregaCatalogo(); }
+function recarregaCatalogo(){ CATp=null; PDFC={}; return carregaCatalogo(); } // NOSONAR
