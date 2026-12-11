@@ -51,6 +51,12 @@ public class CampanhaService {
             throw new SemAcessoException("só o mestre da campanha pode fazer isso");
     }
 
+    @Transactional
+    public void marcarAcesso(Long campanhaId) {
+        Instant agora = Instant.now();
+        campanhas.marcaAcesso(campanhaId, agora, agora.minusSeconds(600));
+    }
+
     public void exigeDono(Long campanhaId, Long usuarioId) {
         Campanha c = porId(campanhaId);
         if (!Objects.equals(c.getDonoId(), usuarioId))

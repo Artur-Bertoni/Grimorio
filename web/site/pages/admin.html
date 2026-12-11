@@ -80,12 +80,13 @@
 
 <template id="t-admin-campanhas">
   <div v-if="campanhas.length" class="sis-tabw"><table class="sis-tab"><caption class="sr-only">{{ Vm('campanhas') }}</caption>
-    <thead><tr><th scope="col">{{ Vm('campanha') }}</th><th scope="col">{{ Vm('mestre') }}</th><th scope="col" class="num">{{ Vm('jogadores') }}</th><th scope="col" class="num">Mídia</th><th scope="col">Criada</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+    <thead><tr><th scope="col">{{ Vm('campanha') }}</th><th scope="col">{{ Vm('mestre') }}</th><th scope="col" class="num">{{ Vm('jogadores') }}</th><th scope="col" class="num">Mídia</th><th scope="col">Criada</th><th scope="col">Último acesso</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
     <tbody><tr v-for="c in campanhas" :class="c.semMestre ? 'orfa' : ''"><td data-rot=""><b>{{ c.nome }}</b><span class="sis-sub">{{ c.sistema || 'sem sistema' }}<span v-if="c.arquivada"> · arquivada</span></span></td>
       <td :data-rot="Vm('mestre')"><span v-if="c.semMestre" class="chip b">sem {{ vmin('mestre') }}</span><span v-else>{{ c.mestres.join(', ') }}</span></td>
       <td class="num" :data-rot="Vm('jogadores')">{{ c.jogadores }}<span v-if="c.conectados" class="sis-sub sis-on" :title="c.conectados + ' com a ' + vmin('campanha') + ' aberta agora'">{{ c.conectados }} agora</span></td>
       <td class="num" data-rot="Mídia">{{ c.bytes ? mb(c.bytes) : '—' }}</td>
       <td data-rot="Criada">{{ c.criada }}</td>
+      <td data-rot="Último acesso">{{ c.acesso }}</td>
       <td class="sis-acoes"><button v-if="c.semMestre" type="button" class="tbtn d" :data-carm="c.id">Apagar</button></td></tr></tbody></table></div>
   <span data-solta v-html="pag"></span>
   <p v-else class="empty">{{ filtrado ? 'Nenhuma ' + vmin('campanha') + ' com esse nome.' : 'Nenhuma ' + vmin('campanha') + ' ainda.' }}</p>

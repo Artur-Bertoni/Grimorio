@@ -129,9 +129,9 @@ function zera() {
     convites: [], mural: [], notas: '', seq: 100, suporte: [], cheio: false,
     guias: [{ slug: 'como-preparar-uma-sessao', titulo: 'Como preparar uma sessão', descricao: 'Do roteiro à mesa.', atualizado: '2026-12-02', rascunho: false, tamanho: 4096, enviadoEm: '2026-12-02T10:00:00Z' }],
     admCamps: [
-      { id: 1, nome: 'Campanha de teste', sistema: 'd20 genérico', mestres: ['Mestre de teste'], dono: 'Mestre de teste', jogadores: 1, arquivos: 12, bytes: 9e8, conectados: 1, criadaEm: Date.now() - 864e6, arquivada: false },
-      { id: 2, nome: 'Mesa em branco', sistema: '', mestres: ['Mestre de teste'], dono: 'Mestre de teste', jogadores: 0, arquivos: 3, bytes: 4e8, conectados: 0, criadaEm: Date.now() - 864e5, arquivada: false },
-      { id: 9, nome: 'Mesa abandonada', sistema: '', mestres: [], dono: null, jogadores: 2, arquivos: 0, bytes: 0, conectados: 0, criadaEm: Date.now() - 3e10, arquivada: false }],
+      { id: 1, nome: 'Campanha de teste', sistema: 'd20 genérico', mestres: ['Mestre de teste'], dono: 'Mestre de teste', jogadores: 1, arquivos: 12, bytes: 9e8, conectados: 1, criadaEm: Date.now() - 864e6, acessadaEm: Date.now() - 36e5, arquivada: false },
+      { id: 2, nome: 'Mesa em branco', sistema: '', mestres: ['Mestre de teste'], dono: 'Mestre de teste', jogadores: 0, arquivos: 3, bytes: 4e8, conectados: 0, criadaEm: Date.now() - 864e5, acessadaEm: Date.now() - 432e5, arquivada: false },
+      { id: 9, nome: 'Mesa abandonada', sistema: '', mestres: [], dono: null, jogadores: 2, arquivos: 0, bytes: 0, conectados: 0, criadaEm: Date.now() - 3e10, acessadaEm: null, arquivada: false }],
   };
 }
 zera();

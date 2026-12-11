@@ -13,5 +13,8 @@ public interface DocumentoRepo extends JpaRepository<Documento, Long> {
     @Query("select d.versao from Documento d where d.campanhaId = :cid and d.chave = :chave")
     Optional<Long> versaoDe(@Param("cid") Long campanhaId, @Param("chave") String chave);
     List<Documento> findByCampanhaId(Long campanhaId);
+
+    @Query("select d.campanhaId, max(d.atualizadoEm) from Documento d group by d.campanhaId")
+    List<Object[]> ultimaGravacaoPorCampanha();
     void deleteByCampanhaId(Long campanhaId);
 }

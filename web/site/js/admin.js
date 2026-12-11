@@ -159,7 +159,7 @@ function admCampanhas(alvo,mk){
     var pg=paginar("sis:campanhas",l,20,"Páginas das "+vmin("campanhas"));
     $("#sisCa",ov).innerHTML=htmlDe("t-admin-campanhas",{filtrado:!!t,pag:pg.nav,orfas:l.some(function(c){ return !(c.mestres||[]).length; }),
       campanhas:pg.itens.map(function(c){ return {id:c.id,nome:c.nome,sistema:c.sistema,mestres:c.mestres||[],semMestre:!(c.mestres||[]).length,
-        jogadores:c.jogadores||0,bytes:c.bytes||0,conectados:c.conectados||0,criada:admData(c.criadaEm),arquivada:!!c.arquivada}; })});
+        jogadores:c.jogadores||0,bytes:c.bytes||0,conectados:c.conectados||0,criada:admData(c.criadaEm),acesso:admData(c.acessadaEm),arquivada:!!c.arquivada}; })});
     $("#sisCaN",ov).textContent=t?l.length+" de "+todas.length:todas.length+" "+(todas.length===1?vmin("campanha"):vmin("campanhas"));
     ligarPaginas($("#sisCa",ov),pinta);
     $$("[data-carm]",ov).forEach(function(b){ b.onclick=function(){

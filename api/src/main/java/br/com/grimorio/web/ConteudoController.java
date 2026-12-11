@@ -33,7 +33,7 @@ public class ConteudoController {
     private final RolagemService rolagens;
     private final CampanhaEventos eventos;
 
-    public ConteudoController(CampanhaService camp, DocumentoService docs, IndiceService indice,
+    public ConteudoController(CampanhaService camp, DocumentoService docs, IndiceService indice, // NOSONAR
                               MuralRepo mural, AnotacaoRepo anotacoes, Atual atual,
                               RolagemService rolagens, CampanhaEventos eventos) {
         this.rolagens = rolagens;
@@ -87,6 +87,7 @@ public class ConteudoController {
     @GetMapping("/mesa")
     public Map<String, Object> lerMesa(@PathVariable Long cid) {
         camp.exigeMembro(cid, atual.id());
+        camp.marcarAcesso(cid);
         Documento d = docs.ler(cid, DocumentoService.MESA);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put(VERSAO, d.getVersao());

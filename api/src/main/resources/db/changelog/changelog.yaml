@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - property:
+      name: texto_longo
+      value: varchar(10000000)
+      dbms: postgresql
+  - property:
+      name: texto_longo
+      value: clob
+      dbms: h2
+  - property:
+      name: tipo_papel
+      value: varchar(10)
+      dbms: postgresql
+  - property:
+      name: tipo_papel
+      value: enum ('JOGADOR','MESTRE')
+      dbms: h2
+  - property:
+      name: tipo_midia
+      value: varchar(10)
+      dbms: postgresql
+  - property:
+      name: tipo_midia
+      value: enum ('AUDIO','IMG','PDF')
+      dbms: h2
+
+  - include:
+      file: db/changelog/sql/001-baseline.sql
+  - include:
+      file: db/changelog/sql/002-campaign-last-access.sql

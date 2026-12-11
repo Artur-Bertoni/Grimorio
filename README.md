@@ -3,7 +3,7 @@
 Painel de mesa de RPG para mestres e jogadores, para qualquer sistema: campanha, sessões, elenco,
 fichas, livros com busca, mapa, dados e mural.
 
-Java 25 · Spring Boot 4.2 · PostgreSQL (H2 no local) · front em HTML e JS puro, sem build.
+Java 25 · Spring Boot 4.2 · PostgreSQL (H2 no local) com Liquibase · front em HTML e JS puro, sem build.
 
 ## Funcionalidades
 

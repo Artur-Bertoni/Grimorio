@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import java.time.Instant;
 import java.util.List;
 
 public interface CampanhaRepo extends JpaRepository<Campanha, Long> {
@@ -19,4 +20,8 @@ public interface CampanhaRepo extends JpaRepository<Campanha, Long> {
     @Modifying
     @Query("update Campanha c set c.sessaoMesa = :v where c.id = :id")
     void gravaSessaoMesa(@Param("id") Long id, @Param("v") String v);
+
+    @Modifying
+    @Query("update Campanha c set c.acessadaEm = :agora where c.id = :id and (c.acessadaEm is null or c.acessadaEm < :antes)")
+    int marcaAcesso(@Param("id") Long id, @Param("agora") Instant agora, @Param("antes") Instant antes);
 }

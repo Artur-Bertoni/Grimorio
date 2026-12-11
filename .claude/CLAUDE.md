@@ -2,7 +2,7 @@
 
 Painel de mesa de RPG, agnóstico de sistema. O app serve várias campanhas e
 vários mestres. Spring Boot 4.2 / Java 25 no backend (`api/`), HTML + JS puro no front
-(`web/site/`, servido por Caddy), PostgreSQL em produção e H2 em arquivo no local, deploy no
+(`web/site/`, servido por Caddy), PostgreSQL em produção e H2 em arquivo no local, esquema pelo Liquibase, deploy no
 Railway em três serviços declarados em `.railway/railway.ts` (ver "Deploy").
 
 O `README.md` apresenta o projeto e como subi-lo. Este arquivo é para quem mexe no
@@ -62,7 +62,7 @@ ficam na raiz de api/ e web/ porque o Railway constrói cada serviço a partir d
 
 api/src/main/java/br/com/grimorio/
   GrimorioApplication.java
-  config/     BancoConfig, AjusteEsquema, Inicializacao, CofreConfig (bucket ou pasta), AppProps
+  config/     BancoConfig, Inicializacao, CofreConfig (bucket ou pasta), AppProps
   security/   SecurityConfig, AdminAutorizacao, MidiaAutorizacao, ContaDoPedido, FreioDeLogin, Freio
   model/      Usuario, Campanha, Membro, Convite, Documento, Anotacao,
               MuralPost, Midia, Config, Papel, Rolagem, Ficha, Chamado, Guia, Mapa*
@@ -82,6 +82,7 @@ api/src/main/java/br/com/grimorio/
               de IndexadorPdf, e as versões reduzidas de imagem são de Miniaturas.
   web/        um controller por área, todos sob /api; MidiaArquivoController serve /midia
 api/src/main/resources/application.yml
+api/src/main/resources/db/changelog/   changelog.yaml (a lista, em ordem) e sql/ (as migrações do Liquibase)
 
 web/site/     organizado por tipo de arquivo
   pages/       toda página:
@@ -463,37 +464,37 @@ quem autorizou: a privacidade padrão diz isso.
 
 ## Armadilhas que já derrubaram produção
 
-**1. `ddl-auto=update` não adiciona coluna NOT NULL em tabela que já tem linhas.**
-O Postgres recusa o `alter table`, a coluna não passa a existir, e qualquer `select`
-que a mencione quebra. Derrubou o login inteiro, sem mensagem na tela. Toda coluna
-nova que seja NOT NULL, de qualquer tipo (boolean, texto, número), precisa de DEFAULT
-explícito. Vale também para coluna nova numa entidade que o seu banco local já tem: a
-tabela existe com linhas de uma versão anterior, e o aviso só aparece no log de boot:
+**1. O esquema do banco é do Liquibase, em arquivos .sql** (11/12/2026). O Hibernate só confere
+(`ddl-auto: validate`): entidade que muda sem migração derruba o boot, e no Railway o deploy novo não entra no
+ar (o antigo continua). Até então era `ddl-auto=update`, que já derrubou o login inteiro (coluna NOT NULL sem
+DEFAULT numa tabela com linhas: o Postgres recusa o `alter table` e todo `select` que cita a coluna quebra).
 
-```java
-@Column(nullable = false, columnDefinition = "boolean not null default false")
-private boolean admin = false;
+- Cada mudança é um arquivo novo em `api/src/main/resources/db/changelog/sql/` (`NNN-nome-em-ingles.sql`,
+  começando com `--liquibase formatted sql` e um `--changeset grimorio:NNN-…` por passo), **e uma linha
+  `include` em `db/changelog/changelog.yaml`**: a ordem da lista é a ordem de execução. Changeset que já rodou
+  nunca é editado (o Liquibase guarda o checksum e o boot falha); corrigir é outro changeset.
+- **Toda migração se protege com `if not exists` / `if exists`** (decisão do dono, 11/12/2026): `create table
+  if not exists`, `create index if not exists`, `alter table … add column if not exists`, `drop … if exists`. Rodar
+  de novo num banco que já tem a mudança não pode dar erro. O Postgres não tem `add constraint if not exists`: o
+  check vai num bloco `do $$ begin if not exists (select 1 from pg_constraint where conname = …) then … end if;
+  end $$;` com `dbms:postgresql splitStatements:false` no changeset.
+- O mesmo SQL roda no Postgres e no H2 (sem `MODE`). Onde o tipo difere, use as propriedades do
+  `changelog.yaml`: `${texto_longo}` (`varchar(10000000)` no Postgres, `clob` no H2), `${tipo_papel}` e
+  `${tipo_midia}` (no H2 o Hibernate espera `enum` nativo).
+- Coluna NOT NULL nova leva DEFAULT no SQL, senão o `alter table` morre nas tabelas com linhas.
+- **Enum**: no Postgres a coluna é `varchar` com o check `{tabela}_{coluna}_check`. Valor novo no enum do Java
+  é um changeset que tira e recria o check (`dbms:postgresql`) e, nas colunas que são `enum` nativo no H2, um
+  `alter column … set data type enum (…)` com `dbms:h2`. Sem isso o valor passa pelo Java e morre no banco
+  (SQLState 23514). O H2 não tem check de propósito: no H2 2.4 a restrição ficava presa à conexão que a criou, e
+  quando o pool aposentava essa conexão todo insert da tabela morria com "Check constraint invalid" (19/11/2026).
+- `001-baseline.sql` é o esquema de 11/12/2026 escrito à mão a partir do que o Hibernate criava, com os mesmos
+  nomes de índice e de restrição (inclusive os `uk…` gerados). Em banco que já existia ele não muda nada.
+- Boot que morre no meio de uma migração pode deixar a trava presa (`DATABASECHANGELOGLOCK`), e o próximo boot
+  espera e falha. Com certeza de que nenhum outro boot está rodando: `update databasechangeloglock set locked = false`.
 
-@Column(nullable = false, length = 60, columnDefinition = "varchar(60) not null default ''")
-private String formula = "";
-```
-
-Em coluna de texto, o `length` tem de repetir o tamanho do `columnDefinition`. Sem ele o
-Hibernate supõe 255, vê a coluna menor no banco e tenta aumentá-la a cada boot com um
-`alter column ... set data type varchar(60) not null default ''`, que é SQL inválido. O
-app sobe mesmo assim, mas o log enche de erro a cada inicialização.
-
-**2. `ddl-auto=update` não atualiza CHECK constraint existente.** O Hibernate cria
-`check (tipo in ('PDF','AUDIO'))` quando a tabela nasce e nunca mais volta lá. Valor
-novo no enum passa pela validação do Java e morre no banco com SQLState 23514.
-`config/AjusteEsquema.java` resolve isso no boot: dropa e recria o check de cada
-coluna enum a partir de `Enum.values()`. **Ao adicionar uma coluna enum nova, registre
-ela lá.** Não há Flyway de propósito: migração não testada é mais arriscada que
-`ddl-auto` com estas duas regras.
-No H2 (banco local) ele só **remove** o check, sem recriar: no H2 2.4 a restrição fica presa à conexão
-que a criou, e quando o pool aposenta essa conexão (uns 30 minutos depois do boot) todo insert e update
-da tabela morre com "Check constraint invalid" / "database has been closed" até reiniciar. Aconteceu com
-`mapa_elemento` (19/11/2026). O enum do Java segura o valor; no Postgres o check continua.
+**2. O H2 local perde o que gravou se o processo for morto.** Parar a api à força (o "Stop" da IDE no Windows)
+logo depois do boot desfaz o que foi gravado desde então, migrações inclusive: elas rodam de novo no boot
+seguinte, e é por isso que precisam do `if not exists`. No Postgres não acontece.
 
 **3. `pages/app.html` (e toda página) precisa de `<!doctype html>` e `<meta charset="utf-8">`.** Sem isso
 o navegador adivinha Windows-1252, corrompe a regex de normalização de acento
@@ -792,8 +793,8 @@ isso `/api/admin` e `/midia` davam 500 e o app compilava e subia normal).
 contra H2 e contra Postgres (container de serviço), falha se o boot deixar erro de DDL no log, e o
 teste de tela roda no Chrome do runner.
 
-SQL de schema vale testar contra um Postgres de verdade, não por leitura. As duas
-armadilhas do `ddl-auto` acima foram confirmadas assim.
+Migração nova se testa contra um Postgres de verdade e contra o H2, não por leitura: num banco vazio, num banco
+com a versão anterior e num segundo boot (que não pode rodar nada nem dar erro). O CI faz os dois bancos vazios.
 
 ## Deploy
 

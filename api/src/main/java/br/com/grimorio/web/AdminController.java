@@ -4,6 +4,7 @@ import br.com.grimorio.model.Membro;
 import br.com.grimorio.model.Papel;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.repo.CampanhaRepo;
+import br.com.grimorio.repo.DocumentoRepo;
 import br.com.grimorio.repo.MembroRepo;
 import br.com.grimorio.repo.MidiaRepo;
 import br.com.grimorio.service.*;
@@ -11,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.*;
 
 @RestController
@@ -31,10 +33,13 @@ public class AdminController {
     private final MidiaRepo midias;
     private final List<CanalSse> canais;
     private final ApagaCampanhaService apagador;
+    private final DocumentoRepo documentos;
 
     public AdminController(UsuarioService usuarios, ConfigService config, IaService ia, // NOSONAR
                            CampanhaRepo campanhas, MembroRepo membros, SuporteService suporte,
-                           MidiaRepo midias, List<CanalSse> canais, ApagaCampanhaService apagador) {
+                           MidiaRepo midias, List<CanalSse> canais, ApagaCampanhaService apagador,
+                           DocumentoRepo documentos) {
+        this.documentos = documentos;
         this.midias = midias;
         this.canais = canais;
         this.apagador = apagador;
@@ -108,6 +113,9 @@ public class AdminController {
         Map<Long, long[]> arquivos = new HashMap<>();
         for (Object[] l : midias.totaisPorCampanha())
             arquivos.put((Long) l[0], new long[]{((Number) l[1]).longValue(), ((Number) l[2]).longValue()});
+        Map<Long, Instant> gravacoes = new HashMap<>();
+        for (Object[] l : documentos.ultimaGravacaoPorCampanha())
+            if (l[1] != null) gravacoes.put((Long) l[0], (Instant) l[1]);
         Map<Long, Set<Long>> agora = conectados();
         List<Map<String, Object>> out = new ArrayList<>();
         campanhas.findAllByOrderByNomeAsc().forEach(c -> {
@@ -124,10 +132,18 @@ public class AdminController {
             m.put("bytes", a[1]);
             m.put("conectados", agora.getOrDefault(c.getId(), Set.of()).size());
             m.put("criadaEm", c.getCriadoEm() == null ? null : c.getCriadoEm().toEpochMilli());
+            Instant uso = maisRecente(c.getAcessadaEm(), gravacoes.get(c.getId()));
+            m.put("acessadaEm", uso == null ? null : uso.toEpochMilli());
             m.put("arquivada", c.isArquivada());
             out.add(m);
         });
         return out;
+    }
+
+    private static Instant maisRecente(Instant a, Instant b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        return a.isAfter(b) ? a : b;
     }
 
     private Map<Long, Set<Long>> conectados() {

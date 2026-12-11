@@ -37,6 +37,9 @@ public class Campanha {
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm = Instant.now();
 
+    @Column(name = "acessada_em")
+    private Instant acessadaEm;
+
     @Column(name = "sessao_guia", length = 400)
     private String sessaoGuia;
 
@@ -67,4 +70,6 @@ public class Campanha {
     public void setArquivada(boolean arquivada) { this.arquivada = arquivada; }
     public Instant getCriadoEm() { return criadoEm; }
     public void setCriadoEm(Instant criadoEm) { this.criadoEm = criadoEm; }
+    public Instant getAcessadaEm() { return acessadaEm; }
+    public void setAcessadaEm(Instant acessadaEm) { this.acessadaEm = acessadaEm; }
 }
