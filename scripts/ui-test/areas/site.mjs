@@ -1,0 +1,186 @@
+import { B, ok, titulo, espera, pausa, foto, novoContexto } from '../harness.mjs';
+
+const REVELA = ':is(section>h2,section>.sub,.grade>li,.passos>li,.guias>li,.perguntas>details,.mais,.fim>*)';
+
+function ouveTroca() {
+  addEventListener('pagereveal', (e) => {
+    const vt = e.viewTransition;
+    globalThis.__vt = vt ? { nomes: [] } : { nomes: [], sem: true };
+    vt?.ready.then(() => {
+      globalThis.__vt.nomes = [...new Set(document.getAnimations().map((a) => a.effect?.pseudoElement).filter(Boolean))];
+    }).catch((error_) => { globalThis.__vt.erro = String(error_); });
+    vt?.finished.finally(() => { globalThis.__vt.fim = true; }).catch(() => {});
+  });
+}
+
+async function contexto(o = {}) {
+  const c = await novoContexto(o);
+  await c.ctx.addInitScript(ouveTroca);
+  if (o.fx) await c.ctx.addInitScript((v) => localStorage.setItem('grim_fx', v), o.fx);
+  return c;
+}
+
+async function grupos(pg) {
+  await pg.waitForFunction(() => globalThis.__vt && (globalThis.__vt.sem || globalThis.__vt.erro || globalThis.__vt.fim), null, { timeout: 5000 }).catch(() => {});
+  const vt = await pg.evaluate(() => globalThis.__vt);
+  return [...new Set((vt?.nomes || []).map((n) => n.slice(n.indexOf('(') + 1, -1)))].sort((a, b) => a.localeCompare(b));
+}
+
+async function inicio(pg) {
+  titulo('site: a pagina inicial se monta e revela ao rolar');
+  await pg.goto(B + '/inicio');
+  await espera(400, pg);
+  const html = await pg.evaluate(() => ({ revela: document.documentElement.classList.contains('revela'), fx: document.documentElement.dataset.fx }));
+  ok(html.revela && html.fx === 'on', 'a pagina inicial liga a revelacao', html);
+  ok(await pg.locator('.heroi h1').evaluate((h) => getComputedStyle(h).animationName) === 'monta', 'o topo da pagina se monta ao abrir');
+  ok(await pg.locator('.faixa-topo .abas a[aria-current]').innerText() === 'Início' && await pg.locator('.faixa-topo .entrar').isVisible(), 'o topo mostra a aba Inicio e o Entrar');
+  ok(await pg.locator('.marca img').evaluate((i) => i.complete && i.naturalWidth > 0), 'a logo do topo carrega');
+  const ultima = pg.locator('.perguntas>details').last();
+  ok(await ultima.evaluate((d) => !d.classList.contains('visto') && getComputedStyle(d).opacity === '0'), 'o que esta mais abaixo espera a rolagem');
+  await pausa(900, pg);
+  await foto('60-inicio-1366', pg);
+  for (let i = 0; i < 14; i++) {
+    await pg.mouse.wheel(0, 500); // NOSONAR
+    await pausa(120, pg); // NOSONAR
+  }
+  await pausa(900, pg);
+  const faltam = await pg.evaluate((sel) => [...document.querySelectorAll(sel)].filter((e) => e.offsetParent && !e.classList.contains('visto')).length, REVELA);
+  ok(faltam === 0, 'rolando ate o fim, tudo aparece', faltam);
+  ok(await ultima.evaluate((d) => getComputedStyle(d).opacity === '1'), 'e termina visivel');
+  await pg.evaluate(() => scrollTo({ top: document.querySelector('#t-faz').offsetTop - 80, behavior: 'instant' }));
+  await pausa(300, pg);
+  await foto('61-inicio-1366-grade', pg);
+}
+
+async function trocaDePagina(pg) {
+  titulo('site: o topo fica parado entre as paginas');
+  await pg.evaluate(() => scrollTo(0, 0));
+  await Promise.all([pg.waitForURL('**/sobre'), pg.locator('.faixa-topo .abas a[href="/sobre"]').click()]);
+  const g = await grupos(pg);
+  ok(g.includes('topo') && g.includes('root'), 'Inicio > Sobre troca so o conteudo, com o topo parado', g);
+  ok(g.includes('d20'), 'a logo fica no lugar', g);
+  ok(await pg.locator('.faixa-topo .abas a[aria-current]').innerText() === 'Sobre', 'a aba Sobre fica marcada');
+  await Promise.all([pg.waitForURL('**/privacidade'), pg.locator('footer a[href="/privacidade"]').click()]);
+  await grupos(pg);
+  const topo = await pg.evaluate(() => ({
+    nome: getComputedStyle(document.querySelector('.faixa-topo')).viewTransitionName,
+    adere: [...document.styleSheets].some((f) => [...f.cssRules].some((x) => x.cssText.startsWith('@view-transition'))),
+  }));
+  ok(topo.nome === 'topo' && topo.adere, 'a privacidade tem o mesmo topo e entra na troca', topo);
+  await pg.locator('#texto p').first().waitFor({ timeout: 4000 }).catch(() => {});
+  ok(/Texto padrão de privacidade/.test(await pg.locator('#texto').innerText()) && await pg.locator('#outro').innerText() === 'Termos de uso', 'o texto chega e o link leva aos termos');
+  await foto('62-privacidade-1366', pg);
+}
+
+async function cadastro(pg) {
+  await pg.locator('#alt').click();
+  ok(await pg.locator('#regras').isHidden(), 'criando a conta, as regras da senha so aparecem ao digitar');
+  await pg.locator('#login').fill('nova.conta');
+  await pg.locator('#nome').fill('Nova');
+  await pg.locator('#senha').pressSequentially('abc');
+  const cumpridas = () => pg.locator('#regras li.ok').evaluateAll((l) => l.map((x) => x.dataset.r).join(','));
+  ok(await pg.locator('#regras').isVisible() && await cumpridas() === 'letra', 'digitando, so o que ja foi cumprido fica verde', await cumpridas());
+  await pg.locator('#b').click();
+  ok(await pg.locator('#aviso').isVisible() && /um número/.test(await pg.locator('#aviso').innerText()), 'senha fraca mostra o que falta');
+  await pg.locator('#senha').pressSequentially('1!x');
+  ok(await cumpridas() === 'tam,letra,num,esp', 'cumprindo tudo, a lista fica toda verde', await cumpridas());
+  await pg.locator('#avisoX').click();
+  ok(await pg.locator('#aviso').isHidden(), 'o aviso fecha no X');
+  await pg.locator('#alt').click();
+  await pg.locator('#senha').fill('');
+}
+
+async function login(pg) {
+  titulo('site: entrar');
+  await Promise.all([pg.waitForURL('**/login'), pg.locator('.faixa-topo .entrar').click()]);
+  const g = await grupos(pg);
+  ok(g.includes('d20'), 'a logo do topo vira o selo do login', g);
+  await espera(500, pg);
+  await cadastro(pg);
+  await pg.locator('#login').fill('mestre');
+  await pg.locator('#senha').fill('errada');
+  await pg.locator('#b').click();
+  await pg.locator('#senhaErro:not(:empty)').waitFor({ timeout: 4000 }).catch(() => {});
+  const msgs = await pg.evaluate(() => [...document.querySelectorAll('.erro, #aviso')].filter((e) => e.offsetParent && e.textContent.trim()).map((e) => e.textContent.trim()));
+  ok(msgs.length === 1 && msgs[0] === 'Login ou senha inválidos.', 'senha errada mostra uma mensagem so, embaixo do campo', msgs);
+  const campo = await pg.locator('#senha').evaluate((c) => ({ invalido: c.getAttribute('aria-invalid'), treme: c.classList.contains('treme'), anim: getComputedStyle(c).animationName, vazio: !c.value, foco: document.activeElement === c }));
+  ok(campo.invalido === 'true' && campo.treme && campo.anim === 'treme' && campo.vazio && campo.foco, 'o campo da senha treme, fica vazio e com o foco', campo);
+  await pausa(600, pg);
+  await foto('63-login-senha-errada', pg);
+  ok(!(await pg.locator('#senha').evaluate((c) => c.classList.contains('treme'))), 'o tremor acaba sozinho');
+  await pg.locator('#senha').fill('certa!1');
+  await Promise.all([pg.waitForURL((u) => u.pathname === '/'), pg.locator('#b').click()]);
+  const g2 = await grupos(pg);
+  ok(g2.includes('d20') && g2.includes('topo'), 'entrando, o d20 voa do login para a marca do app', g2);
+  await pg.locator('[data-entrar]').first().waitFor({ timeout: 5000 }).catch(() => {});
+  ok(await pg.evaluate(() => !document.documentElement.classList.contains('vt-doc')), 'a troca termina e solta o topo');
+}
+
+async function appESite(pg) {
+  titulo('site: do app para o site e de volta');
+  await Promise.all([pg.waitForURL('**/sobre'), pg.locator('.abas-site a[href="/sobre"]').click()]);
+  const g = await grupos(pg);
+  ok(g.includes('topo') && g.includes('d20'), 'do app para o Sobre, o topo e a logo ficam', g);
+  ok(await pg.locator('.faixa-topo .engrenagem').isVisible(), 'com conta, o site mostra a engrenagem');
+  await Promise.all([pg.waitForURL((u) => u.pathname === '/' && u.hash === '#/campanhas'), pg.locator('.faixa-topo .abas a', { hasText: 'Campanhas' }).click()]);
+  const g2 = await grupos(pg);
+  ok(g2.includes('topo'), 'e de volta para as campanhas, tambem', g2);
+}
+
+async function semMovimento() {
+  titulo('site: movimento suave e desligado');
+  const d = await contexto({ fx: '0' });
+  await d.pg.goto(B + '/inicio');
+  await espera(400, d.pg);
+  const r = await d.pg.evaluate((sel) => ({
+    fx: document.documentElement.dataset.fx,
+    revela: document.documentElement.classList.contains('revela'),
+    escondidos: [...document.querySelectorAll(sel)].filter((e) => e.offsetParent && getComputedStyle(e).opacity !== '1').length,
+  }), REVELA);
+  ok(r.fx === 'off' && !r.revela && r.escondidos === 0, 'com o movimento desligado, tudo aparece sem rolar', r);
+  await d.ctx.close();
+  const s = await contexto({ fx: 'suave' });
+  await s.pg.goto(B + '/inicio');
+  await espera(400, s.pg);
+  const v = await s.pg.evaluate(() => ({
+    fx: document.documentElement.dataset.fx,
+    sobe: getComputedStyle(document.documentElement).getPropertyValue('--sobe').trim(),
+    d20: getComputedStyle(document.querySelector('.marca img')).viewTransitionName,
+  }));
+  ok(v.fx === 'suave' && v.sobe === '0' && v.d20 === 'none', 'no suave, so esmaece: nada sobe e a logo nao voa', v);
+  await s.ctx.close();
+}
+
+async function larguras() {
+  titulo('site: celular e tela larga');
+  const c = await contexto({ largura: 390, altura: 844 });
+  for (const p of ['/inicio', '/sobre', '/privacidade', '/login']) {
+    await c.pg.goto(B + p); // NOSONAR
+    await espera(500, c.pg); // NOSONAR
+    const lado = await c.pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); // NOSONAR
+    ok(lado <= 0, p + ' cabe em 390px', lado);
+  }
+  await c.pg.goto(B + '/inicio');
+  await pausa(1000, c.pg);
+  await foto('64-inicio-390', c.pg);
+  await c.pg.mouse.wheel(0, 900);
+  await pausa(900, c.pg);
+  await foto('65-inicio-390-grade', c.pg);
+  await c.ctx.close();
+  const l = await contexto({ largura: 1920, altura: 1080 });
+  await l.pg.goto(B + '/inicio');
+  await pausa(1000, l.pg);
+  await foto('66-inicio-1920', l.pg);
+  await l.ctx.close();
+}
+
+export default async function areaSite() {
+  const c = await contexto();
+  await inicio(c.pg);
+  await trocaDePagina(c.pg);
+  await login(c.pg);
+  await appESite(c.pg);
+  await c.ctx.close();
+  await semMovimento();
+  await larguras();
+}

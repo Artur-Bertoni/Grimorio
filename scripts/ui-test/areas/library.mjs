@@ -1,0 +1,230 @@
+import { B, ok, titulo, espera, pausa, foto, pg, ctx, vaiPara, zera, guia, mesa } from '../harness.mjs';
+
+const LIVRO = { docs: [{ id: 'lb', abrev: 'LB', nome: 'Livro Basico', paginas: 40 }], pages: [
+  { d: 'lb', p: 1, s: 'Abertura', t: 'Bem-vindo ao livro.\n\nA Agilidade decide quem age primeiro.' },
+  { d: 'lb', p: 2, s: 'Segunda página', t: 'Continua aqui.' },
+  { d: 'lb', p: 10, s: 'Personagem', t: ['Criando seu personagem', 'Os atributos são: Força, Agilidade, Intelecto, Presença e Vigor.'].join('\n') },
+  { d: 'lb', p: 11, s: 'Atributos', t: ['Atributos', 'Força', 'Agilidade', 'Intelecto', 'Presença', 'Vigor', 'Seus Pontos de Vida (PV) iniciais são 20 + Vigor.'].join('\n') },
+  { d: 'lb', p: 20, s: 'Perícias', t: ['Perícias', 'Acrobacia (Agi)', 'Atletismo (For)', 'Ciências (Int)', 'Diplomacia (Pre)', 'Furtividade (Agi)', 'Luta (For)', 'Pontaria (Agi)', '', 'Role 1d20 e some o bônus.'].join('\n') },
+  { d: 'lb', p: 21, s: 'Perícias', t: 'Acrobacia (Agi): você se equilibra. Luta (For) e Pontaria (Agi) servem no combate. Role 1d20.' },
+  { d: 'lb', p: 30, s: 'Combate', t: 'A Defesa é 10 + Agilidade. Seus PV caem com dano. Role 1d20+2.' },
+  { d: 'lb', p: 31, s: 'Combate', t: 'Quando seus PV chegam a 0 você cai. A Defesa sobe com escudo. 1d20.' },
+  { d: 'lb', p: 32, s: 'Combate', t: 'Recuperar PV. Defesa. 1d20.' }] };
+
+const fichas = async (cid = 1) => (await ctx.request.get(B + '/api/c/' + cid + '/fichas')).json();
+const fecha = async () => { await pg.keyboard.press('Escape'); await espera(400); };
+const sub = async (rotulo) => { await pg.locator('#view [data-bib]', { hasText: rotulo }).click(); await espera(600); };
+const salvar = async () => { await pg.locator('.ov [data-ok]').last().click(); await espera(500); };
+
+export default async function areaBiblioteca() {
+  await zera();
+  await pg.route('**/api/c/1/indice', (r) => r.fulfill({ json: LIVRO }));
+
+  titulo('biblioteca: livros');
+  await vaiPara('#/c/1/biblioteca');
+  await pg.reload();
+  await espera(1500);
+  ok(/Livro de regras/.test(await pg.locator('#bbList').innerText()), 'lista o livro');
+  ok(/não veem/i.test(await pg.locator('[data-pub]').innerText()), 'o livro comeca privado');
+  await pg.locator('[data-pub]').click();
+  await espera(600);
+  ok(/jogadores veem/i.test(await pg.locator('[data-pub]').innerText()) && (await pg.locator('[data-pub]').getAttribute('aria-pressed')) === 'true',
+    'da para tornar o livro publico pela tela');
+  ok(/entram na busca/i.test(await pg.locator('#view .aviso').innerText()), 'a aba explica para que servem os livros');
+  await foto('40-biblioteca-livros');
+  await pg.locator('[data-reidx]').click();
+  await espera(600);
+  ok(/80 de 120/.test(await pg.locator('.tarefasheet .tarefafim').innerText()), 'reler capitulos diz quantas paginas ganharam capitulo');
+  await pg.locator('.tarefasheet [data-ok]').click();
+  await espera(300);
+  ok(!(await pg.locator('.tarefasheet').count()), 'o Ok fecha o fim da tarefa');
+  await pg.locator('[data-ren]').click();
+  await espera(400);
+  await pg.locator('.ov [data-f="nome"]').fill('Regras da casa');
+  await salvar();
+  await espera(600);
+  ok(/Regras da casa/.test(await pg.locator('#bbList').innerText()), 'renomear o livro muda o nome na lista');
+  await pg.locator('#view details.avancado summary').click();
+  await pg.locator('#bbScan').click();
+  await espera(600);
+  ok(/Nenhum arquivo novo/.test(await pg.locator('.tarefasheet .tarefafim').innerText()), 'procurar arquivos novos responde no fim da tarefa');
+  await pg.locator('.tarefasheet [data-ok]').click();
+  await espera(300);
+
+  titulo('leitor de pdf');
+  await pg.locator('[data-abrir]').first().click();
+  await espera(1500);
+  ok((await pg.locator('#pCanvas canvas').count()) === 1, 'o leitor desenha a pagina');
+  ok((await pg.locator('#pTot').innerText()) === '3', 'o leitor sabe quantas paginas tem');
+  await pg.locator('#pNext').click();
+  await pausa(150);
+  ok((await pg.locator('#pCanvas canvas').count()) === 2 && (await pg.locator('#pCanvas').getAttribute('data-dir')) === 'f',
+    'virar a pagina mantem a velha durante a animacao e sabe a direcao');
+  await pausa(900);
+  ok((await pg.locator('#pCanvas canvas').count()) === 1 && (await pg.locator('#pNum').inputValue()) === '2', 'depois da virada sobra so a pagina nova');
+  await pg.keyboard.press('ArrowLeft');
+  await pausa(900);
+  ok((await pg.locator('#pNum').inputValue()) === '1', 'a seta volta a pagina');
+  await foto('41-leitor-pdf');
+  await pg.locator('#pTxt').click();
+  await espera(800);
+  ok(/Bem-vindo/.test(await pg.locator('.pgsheet .pgtxt').innerText()), 'o texto da pagina abre do leitor');
+  ok(/Abertura/.test(await pg.locator('.pgsheet .stit').innerText()), 'a janela do texto tem o titulo da secao');
+  await pg.locator('#pgNext').click();
+  await espera(400);
+  ok(/Continua aqui/.test(await pg.locator('.pgsheet .pgtxt').innerText()) && /Segunda/.test(await pg.locator('.pgsheet .stit').innerText()),
+    'a proxima pagina troca o texto e o titulo no lugar');
+  await pg.locator('#pgPdf').click();
+  await espera(1200);
+  ok((await pg.locator('#pNum').inputValue()) === '2' && (await pg.locator('.ov [data-back]').count()) === 1, 'o PDF abre na pagina do texto, com voltar');
+  await pg.locator('.ov [data-back]').click();
+  await espera(800);
+  ok(/Continua aqui/.test(await pg.locator('.pgsheet .pgtxt').innerText()), 'voltar reabre o texto da pagina');
+  await fecha();
+  ok(!(await pg.locator('.ov').count()), 'Esc fecha');
+
+  titulo('biblioteca: trilha');
+  await sub('Trilha');
+  ok(/Ambiente/i.test(await pg.locator('#bbList').innerText()) && /Só você ouve/.test(await pg.locator('#view .aviso').innerText()), 'a trilha aparece por categoria');
+  await pg.locator('[data-toca="Chuva"]').click();
+  await pg.locator('#nowbar').waitFor({ timeout: 5000 });
+  ok(/Chuva/.test(await pg.locator('#nbName').innerText()), 'tocar mostra a faixa no topo');
+  ok(/live/.test(await pg.locator('#btnTrilha').getAttribute('class')), 'o botao da trilha acende');
+  ok(await pg.evaluate(() => {
+    const n = document.querySelector('#brandNome');
+    return n.scrollWidth <= n.clientWidth && document.querySelector('.acts').getBoundingClientRect().right <= innerWidth;
+  }), 'com a faixa tocando, o nome do topo cabe inteiro');
+  await pg.locator('#nbLoop').click();
+  await espera(300);
+  ok((await pg.locator('#nbLoop').getAttribute('aria-pressed')) === 'false', 'repetir desliga pelo topo');
+  await pg.locator('#btnTrilha').click();
+  await espera(600);
+  ok(await pg.locator('#plSeek').evaluate((e) => getComputedStyle(e).appearance === 'none'), 'a barra da musica tem desenho proprio');
+  ok(await pg.locator('#plVol').evaluate((e) => e.style.getPropertyValue('--pct') !== ''), 'o volume enche o trilho');
+  ok((await pg.locator('.trk.on').innerText()).includes('Chuva'), 'a faixa tocando fica marcada na janela');
+  ok(/desligado/i.test(await pg.locator('#plLoop').innerText()), 'a janela sabe que repetir esta desligado');
+  await foto('42-trilha');
+  await pg.locator('#plStop').click();
+  await espera(400);
+  ok(/Nada tocando/.test(await pg.locator('#plNow').innerText()) && !(await pg.locator('#nowbar').count()), 'parar some com a faixa do topo');
+  await fecha();
+  await pg.locator('[data-cated="Ambiente"]').click();
+  await espera(400);
+  await pg.locator('.ov [data-f="nome"]').fill('Clima');
+  await salvar();
+  await espera(900);
+  ok(/Clima/i.test(await pg.locator('#bbList').innerText()), 'renomear a categoria muda as faixas dela');
+
+  titulo('biblioteca: imagens');
+  await sub('Imagens');
+  ok((await pg.locator('#bbList .eigrid img').count()) > 0, 'as imagens aparecem em grade');
+  await pg.locator('#bbList [data-ver]').first().click();
+  await espera(600);
+  ok((await pg.locator('.proj img').count()) === 1, 'a imagem abre em tela cheia');
+  await fecha();
+  await foto('43-biblioteca-imagens');
+
+  titulo('busca');
+  await pg.locator('#view h1').click();
+  await pg.keyboard.press('/');
+  await espera(600);
+  ok(await pg.locator('#bq').isVisible(), '/ abre a busca');
+  ok(await pg.evaluate(() => document.activeElement?.id) === 'bq', 'o foco vai para o campo');
+  await pg.locator('#bq').fill('marta');
+  await espera(700);
+  ok(/Dona Marta/.test(await pg.locator('#br').innerText()), 'a busca acha o NPC do elenco');
+  await pg.locator('#bq').fill('agilidade');
+  await espera(700);
+  ok(Number(await pg.locator('#bn').innerText()) > 0 && (await pg.locator('#br .rit').count()) > 1, 'a busca acha paginas dos livros');
+  ok((await pg.locator('#br mark').count()) > 0, 'o termo fica marcado nos resultados');
+  ok((await pg.locator('#bf [data-fd]').count()) === 2, 'os livros viram filtro');
+  await pg.keyboard.press('ArrowDown');
+  await espera(200);
+  ok((await pg.locator('#br .rit.sel').count()) === 1, 'as setas andam pelos resultados');
+  await foto('44-busca');
+  await pg.locator('#br .rit', { hasText: 'Abertura' }).first().click();
+  await espera(1200);
+  ok((await pg.locator('#pCanvas canvas').count()) === 1 && (await pg.locator('.ov [data-back]').count()) === 1, 'o resultado de livro abre o PDF, com voltar');
+  await pg.locator('.ov [data-back]').click();
+  await espera(800);
+  ok((await pg.locator('#bq').inputValue()) === 'agilidade', 'voltar reabre a busca com o termo');
+  ok(/Perguntar ao Claude/.test(await pg.locator('#askAI').innerText()), 'o botao da IA usa o nome padrao');
+  await pg.locator('#askAI').click();
+  await espera(800);
+  ok(/não está disponível/i.test(await pg.locator('#aiTxt').innerText()), 'sem a chave, a pergunta mostra o erro');
+  await fecha();
+  await ctx.request.post(B + '/__ia/1');
+  await pg.keyboard.press('Control+k');
+  await espera(600);
+  ok(await pg.locator('#bq').isVisible(), 'Ctrl+K abre a busca');
+  await pg.locator('#askAI').click();
+  await espera(800);
+  ok(/Resposta de teste/.test(await pg.locator('#aiTxt').innerText()), 'com a chave, a resposta aparece');
+  const pedidoIa = await (await ctx.request.get(B + '/__ultia')).json();
+  ok(pedidoIa.pergunta === 'agilidade' && pedidoIa.trechos?.length > 0, 'a pergunta leva os trechos dos livros', pedidoIa);
+  await fecha();
+  await ctx.request.post(B + '/__ia/0');
+
+  titulo('configuracoes: busca e nome da IA');
+  await vaiPara('#/c/1/configuracoes/busca');
+  await pg.locator('#bsCat').click();
+  await espera(400);
+  await pg.locator('.ov .addbtn').click();
+  await espera(200);
+  await pg.locator('.ov [data-f="l.0.nome"]').fill('Combate');
+  await pg.locator('.ov [data-f="l.0.termos"]').fill('ataque\ndano');
+  await salvar();
+  await pg.locator('#bsSin').click();
+  await espera(400);
+  await pg.locator('.ov .addbtn').click();
+  await espera(200);
+  await pg.locator('.ov [data-f="l.0.termo"]').fill('PV');
+  await pg.locator('.ov [data-f="l.0.iguais"]').fill('pontos de vida');
+  await salvar();
+  await pg.locator('#bsCan').click();
+  await espera(400);
+  await pg.locator('.ov .addbtn').click();
+  await espera(200);
+  await pg.locator('.ov [data-f="l.0.termo"]').fill('agarrar');
+  await pg.locator('.ov [data-f="l.0.paginas"]').fill('lb 78 | Manobras');
+  await salvar();
+  await espera(1500);
+  const g = await guia(1);
+  ok(g.campanha.categoriasBusca.length === 1 && g.campanha.sinonimos.pv?.[0] === 'pontos de vida'
+    && JSON.stringify(g.campanha.canonicas.agarrar) === '[["LB",78,"Manobras"]]', 'assunto, sinonimo e pagina certa gravados no guia', g.campanha);
+  ok((await mesa(1)).categoriasBusca?.length === 1, 'os assuntos vao para a mesa do jogador');
+  ok(/Assuntos \(1\)/i.test(await pg.locator('#view').innerText()), 'a secao mostra quantos assuntos ha');
+  await vaiPara('#/c/1/configuracoes/aparencia');
+  await pg.locator('#iaN').fill('Oráculo');
+  await pg.locator('#iaA').selectOption('a');
+  ok(/Perguntar a Oráculo/.test(await pg.locator('#iaPrev').innerText()), 'a previa do nome da IA acompanha');
+  await pg.locator('#iaOk').click();
+  await espera(1500);
+  ok((await mesa(1)).iaNome === 'Oráculo' && (await mesa(1)).iaArt === 'a', 'o nome da IA vai para a mesa');
+
+  titulo('ficha pelos livros');
+  await vaiPara('#/c/1/mesa/fichas');
+  await pg.locator('#fxLivros').click();
+  await pg.locator('.ov .flcampo').first().waitFor({ timeout: 5000 });
+  const lidos = await pg.locator('.ov .flcampo').allInnerTexts();
+  ok(lidos.some((x) => /Agilidade/.test(x)) && lidos.some((x) => /Acrobacia/.test(x)) && lidos.some((x) => x.includes('Pontos de vida (PV)')) && lidos.some((x) => /Defesa/.test(x)),
+    'montar pelos livros acha atributos, pericias, recursos e combate: ' + lidos.length + ' campos');
+  ok(await pg.locator('#flFormula').inputValue() === '1d20+{v}', 'e sugere a rolagem pelo dado que os livros mais usam');
+  await foto('45-ficha-livros');
+  await pg.locator('.ov .flcampo', { hasText: 'Furtividade' }).locator('input').uncheck();
+  await pg.locator('#flModelo').click();
+  await espera(1500);
+  const mod = (await mesa(1)).fichaModelo ?? [];
+  ok(mod.some((c) => c.rot === 'Agilidade' && c.sec === 'Atributos' && c.tipo === 'num') && !mod.some((c) => c.rot === 'Furtividade')
+    && mod.some((c) => /Pontos de vida/i.test(c.rot) && c.tipo === 'barra'), 'usar como modelo grava so os campos marcados, com secao e tipo');
+  await pg.locator('#flFicha').click();
+  await espera(1200);
+  await pg.locator('#fxNome').fill('Bruma');
+  await espera(1400);
+  await fecha();
+  await fecha();
+  const bruma = JSON.parse(((await fichas()).find((f) => f.nome === 'Bruma') || { json: '{"campos":[]}' }).json).campos;
+  ok(bruma.some((c) => c.rot === 'Acrobacia' && c.sec === 'Perícias'), 'criar uma ficha com isso cria a ficha com os campos achados');
+  ok((await pg.locator('.ov').count()) === 0, 'Esc fecha a edicao e depois a ficha');
+  await pg.unroute('**/api/c/1/indice');
+}

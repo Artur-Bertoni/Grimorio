@@ -1,0 +1,261 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { lojaNav, useRota } from '../app/navigation'
+import { formatarRota } from '../app/routes'
+import { Logo } from '../components/Logo'
+import { useGuia } from '../core/guide'
+import { useApp } from '../core/state'
+import { useLoja } from '../core/store'
+import { edicaoAberta } from '../edit/inline'
+import { focar, focaveis } from '../layers/focus'
+import { lojaCamadas } from '../layers/layers'
+import { som, somLigado } from '../motion/sounds'
+import { abrirGuia, guiaDaTela, guiaInicial, guiaVisto } from './guides'
+import { musicaGrava, musicaQuer } from './music'
+import { fecharTour, lojaTour, quadroMostra, type Passo, type TourAberto } from './state'
+
+/* ---------- O CARTAO ---------- */
+
+const NOTA = (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 12.5V3.2l7-1.4v9" /><circle cx="4.2" cy="12.6" r="1.9" /><circle cx="11.2" cy="10.9" r="1.9" />
+  </svg>
+)
+
+function alvoDe(p: Passo | undefined): HTMLElement | null {
+  if (!p?.a) return null
+  const e = document.querySelector<HTMLElement>(p.a)
+  if (!e) return null
+  const r = e.getBoundingClientRect()
+  return r.width || r.height ? e : null
+}
+
+function Pontos({ total, atual }: Readonly<{ total: number; atual: number }>) {
+  return (
+    <div className="tourdots" aria-hidden="true">
+      {Array.from({ length: total }, (_, k) => {
+        let c: string | undefined
+        if (k === atual) c = 'on'
+        else if (k < atual) c = 'ja'
+        return <i key={'p' + String(k)} className={c} />
+      })}
+    </div>
+  )
+}
+
+function Cartao({ t }: Readonly<{ t: TourAberto }>) {
+  const [i, setI] = useState(0)
+  const [musica, setMusica] = useState(musicaQuer)
+  const raiz = useRef<HTMLDivElement>(null)
+  const foco = useRef<HTMLDivElement>(null)
+  const card = useRef<HTMLDivElement>(null)
+  const vai = useRef<HTMLButtonElement>(null)
+  const passo = t.passos[i]
+  const ultimo = i === t.passos.length - 1
+
+  function posiciona(): void {
+    const d = raiz.current
+    const f = foco.current
+    const c = card.current
+    if (!d || !f || !c) return
+    const e = alvoDe(t.passos[i])
+    if (!e) {
+      d.classList.add('centro')
+      return
+    }
+    d.classList.remove('centro')
+    const r = e.getBoundingClientRect()
+    const W = innerWidth
+    const H = innerHeight
+    const m = 6
+    const fx = Math.max(4, r.left - m)
+    const fy = Math.max(4, r.top - m)
+    const fw = Math.min(W - fx - 4, r.width + 2 * m)
+    const fh = Math.min(H - fy - 4, r.height + 2 * m)
+    Object.assign(f.style, { left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px' })
+    const cw = c.offsetWidth
+    const ch = c.offsetHeight
+    const g = 14
+    let top = Math.max(8, H - ch - 8)
+    if (fy + fh + g + ch <= H - 8) top = fy + fh + g
+    else if (fy - g - ch >= 8) top = fy - g - ch
+    c.style.left = Math.min(Math.max(8, fx + fw / 2 - cw / 2), W - cw - 8) + 'px'
+    c.style.top = top + 'px'
+  }
+  const posicionaRef = useRef(posiciona)
+  posicionaRef.current = posiciona
+
+  useLayoutEffect(() => {
+    const d = raiz.current
+    const c = card.current
+    if (!d || !c || !passo) return
+    d.dataset.falta = '…'
+    c.classList.remove('entra')
+    c.getBoundingClientRect()
+    c.classList.add('entra')
+    try {
+      passo.ir?.()
+    } catch {
+      d.dataset.falta = ''
+    }
+    som('abre')
+    focar(vai.current)
+    let vivo = true
+    const t0 = performance.now()
+    const limite = passo.ir ? 1600 : 200
+    const procura = () => {
+      if (!vivo) return
+      const e = alvoDe(passo)
+      if (!e && passo.a && performance.now() - t0 < limite) {
+        requestAnimationFrame(procura)
+        return
+      }
+      if (e && !quadroMostra(e)) {
+        const r = e.getBoundingClientRect()
+        if (r.top < 60 || r.bottom > innerHeight - 20) e.scrollIntoView({ block: 'center' })
+      }
+      posicionaRef.current()
+      d.dataset.falta = passo.a && !e && !passo.opc ? passo.a : ''
+    }
+    const espera = globalThis.setTimeout(() => requestAnimationFrame(procura), passo.ir ? 160 : 20)
+    return () => {
+      vivo = false
+      clearTimeout(espera)
+    }
+  }, [passo])
+
+  useEffect(() => {
+    const rz = () => posicionaRef.current()
+    addEventListener('resize', rz)
+    addEventListener('scroll', rz, true)
+    return () => {
+      removeEventListener('resize', rz)
+      removeEventListener('scroll', rz, true)
+    }
+  }, [])
+
+  function anda(n: number): void {
+    if (n < 0 && i > 0) setI(i - 1)
+    else if (n > 0) {
+      if (ultimo) fecharTour()
+      else setI(i + 1)
+    }
+  }
+  const andaRef = useRef(anda)
+  andaRef.current = anda
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const c = card.current
+      if (!c) return
+      if (e.key === 'Tab') {
+        const fs = focaveis(c)
+        const p = fs.indexOf(document.activeElement as HTMLElement)
+        if (e.shiftKey && p <= 0) {
+          e.preventDefault()
+          focar(fs.at(-1))
+        } else if (!e.shiftKey && p === fs.length - 1) {
+          e.preventDefault()
+          focar(fs[0])
+        }
+        return
+      }
+      if (e.key === 'Enter' || e.key === ' ') return
+      e.stopPropagation()
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        fecharTour()
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        andaRef.current(1)
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        andaRef.current(-1)
+      }
+    }
+    document.addEventListener('keydown', k, true)
+    return () => document.removeEventListener('keydown', k, true)
+  }, [])
+
+  function trocaMusica(): void {
+    const on = !musicaQuer()
+    musicaGrava(on)
+    setMusica(on)
+  }
+
+  if (!passo) return null
+  return (
+    <div // NOSONAR
+      ref={raiz}
+      className="tour centro"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tourTit"
+      aria-describedby="tourTx"
+    >
+      <div ref={foco} className="tourfoco" />
+      <div ref={card} className={'tourcard' + (passo.logo ? ' comlogo' : '')}>
+        <div className="tourlogo"><Logo /></div>
+        <div className="tourtop">
+          <span className="tourn" aria-live="polite">{t.nome} · {i + 1} de {t.passos.length}</span>
+          <span className="tourtopd">
+            <button
+              type="button"
+              className={'ibtn ico tourmus' + (musica ? ' on' : '')}
+              data-t="musica"
+              aria-pressed={musica}
+              title="Música de fundo"
+              aria-label="Música de fundo"
+              hidden={!somLigado()}
+              onClick={trocaMusica}
+            >
+              {NOTA}
+            </button>
+            <button type="button" className="tbtn" data-t="pula" onClick={() => fecharTour()}>Pular o guia</button>
+          </span>
+        </div>
+        <h2 className="tourtit" id="tourTit">{passo.t}</h2>
+        <p id="tourTx">{passo.x}</p>
+        <Pontos total={t.passos.length} atual={i} />
+        <div className="tourft">
+          <button type="button" className="btn sec m" data-t="volta" disabled={i === 0} onClick={() => anda(-1)}>‹ Voltar</button>
+          <button ref={vai} type="button" className="btn m" data-t="vai" onClick={() => anda(1)}>{ultimo ? 'Concluir' : 'Próximo ›'}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- ABRIR SOZINHO ---------- */
+
+function useGuiasSozinhos(): void {
+  const rota = useRota()
+  const papel = useApp((e) => e.papel)
+  const cid = useApp((e) => e.cid)
+  const eu = useApp((e) => e.eu?.id ?? null)
+  const pronto = useGuia((e) => e.cid === cid && !!e.guia)
+  const chave = formatarRota(rota)
+
+  useEffect(() => {
+    if (cid === null || !papel || eu === null || (papel === 'MESTRE' && !pronto)) return
+    const t = globalThis.setTimeout(() => {
+      const st = lojaTour.get()
+      if (st.atual || Date.now() < st.pausaAte || lojaCamadas.get().lista.length || edicaoAberta()) return
+      const ini = guiaInicial(papel)
+      if (!guiaVisto(ini)) {
+        void abrirGuia(ini)
+        return
+      }
+      const id = guiaDaTela(lojaNav.get().rota, papel)
+      if (id && !guiaVisto(id)) void abrirGuia(id)
+    }, 700)
+    return () => clearTimeout(t)
+  }, [chave, papel, cid, eu, pronto])
+}
+
+export function Guias() {
+  useGuiasSozinhos()
+  const t = useLoja(lojaTour, (e) => e.atual)
+  if (!t) return null
+  return createPortal(<Cartao key={t.seq} t={t} />, document.body)
+}

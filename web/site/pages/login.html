@@ -22,8 +22,6 @@
 <link rel="apple-touch-icon" href="/images/icon-180.png">
 <link rel="manifest" href="/meta/manifest.webmanifest">
 <link rel="stylesheet" href="/vendor/fonts.css">
-<script src="/js/site-theme.js"></script>
-<script src="/js/site-count.js" defer></script>
 <style>
 :root{--bg:#0a0708;--bg2:#130d0f;--bg3:#1c1416;--line:#322328;--line2:#48313a;--fg:#ece4d9;--fg2:#b7a9a2;--fg3:#8f817d;
 --gold:#c9a227;--gold2:#e8c45a;--blood:#b3122a;--blood2:#e5455a;--blood-dim:#5e0f1c;--ok:#7ba36f;--sobre-blood:#ffffff;--sobre-gold:#140e02;--campo-borda:#736063;
@@ -72,7 +70,18 @@ border-radius:.1875rem;padding:.6875rem;font:600 1rem/1 var(--ui);letter-spacing
 .lnk:hover{color:var(--gold2)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 html[data-fx="off"] *{animation:none!important;transition:none!important}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html[data-fx="suave"] *{animation-name:esmaece!important}
+@keyframes esmaece{from{opacity:0}}
+html[data-fx="suave"] .treme{animation:none!important}
+@media (prefers-reduced-motion:reduce){html:not([data-fx="on"]) *{animation-name:esmaece!important}.regras.falta,input.treme{animation:none!important}.btn{transition:background-color .18s,box-shadow .22s}}
+@view-transition{navigation:auto}
+html[data-fx="on"] .selo{view-transition-name:d20}
+html.vt-doc .selo{animation:none}
+::view-transition-group(*){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-group(d20){animation-duration:.72s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+::view-transition-image-pair(d20){animation:d20-rola .72s cubic-bezier(.32,.72,0,1)}
+@keyframes d20-rola{from{rotate:-1turn}}
+html[data-fx="off"]::view-transition-group(*),html[data-fx="off"]::view-transition-image-pair(*),html[data-fx="off"]::view-transition-old(*),html[data-fx="off"]::view-transition-new(*){animation:none!important}
 .aviso{display:flex;gap:.625rem;align-items:flex-start;margin:0 0 1rem;padding:.75rem .875rem .75rem 1rem;background:var(--bg3);color:var(--fg);
   border:1px solid var(--blood2);border-left:4px solid var(--blood2);border-radius:var(--rc);font-size:.9375rem;line-height:1.45;animation:avisoin .35s cubic-bezier(.2,.7,.2,1)}
 .aviso.ok{border-color:var(--ok)}
@@ -93,7 +102,7 @@ html[data-fx="off"] *{animation:none!important;transition:none!important}
 .regras li.ok::before{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
 .regras.falta li:not(.ok){color:var(--blood2)}
 .regras.falta li:not(.ok)::before{border-color:var(--blood2)}
-.regras.falta{animation:treme .45s}
+.regras.falta,input.treme{animation:treme .45s}
 label.aceite{display:flex;gap:.625rem;align-items:flex-start;margin:1.125rem 0 0;font:400 .9375rem/1.45 var(--body);letter-spacing:0;text-transform:none;color:var(--fg2);cursor:pointer}
 label.aceite a{color:var(--gold)}
 label.aceite input{appearance:none;flex:0 0 auto;width:1.25rem;height:1.25rem;min-height:0;margin:.125rem 0 0;padding:0;border:1.5px solid var(--campo-borda);border-radius:.1875rem;background:var(--bg);cursor:pointer}
@@ -106,6 +115,8 @@ label.aceite input:checked{background:var(--fg2) url("data:image/svg+xml,%3Csvg 
 footer{display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;justify-content:center;font:600 .8125rem/1.4 var(--ui);color:var(--fg2)}
 footer a{color:var(--gold)}
 </style>
+<script src="/js/site-theme.js"></script>
+<script src="/js/site-count.js" defer></script>
 </head>
 <body>
 <main class="card" id="cartao">

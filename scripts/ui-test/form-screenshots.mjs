@@ -6,6 +6,8 @@ const B = process.env.BASE || 'http://127.0.0.1:8099';
 const FOTOS = process.env.FOTOS || 'form-screenshots';
 mkdirSync(FOTOS, { recursive: true });
 const L = +process.env.LARGURA || 1366, A = +process.env.ALTURA || 900;
+const GUIAS = ['inicio-m', 'inicio-j', 'm-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo',
+  'j-resumos', 'j-ev', 'j-quem', 'j-regras', 'j-fichas', 'j-notas', 'j-mural', 'j-mapa', 'j-topo'];
 
 function edgeCore(pastas) {
   const versoes = pastas.map(d => join(d, 'Microsoft', 'EdgeCore')).filter(existsSync)
@@ -24,15 +26,19 @@ if (!exe) { console.error('Nao achei Edge nem Chrome. Aponte um com NAVEGADOR=ca
 
 const nav = await chromium.launch({ executablePath: exe });
 const ctx = await nav.newContext({ viewport: { width: L, height: A } });
+await ctx.addInitScript((ids) => { for (const id of ids) localStorage.setItem('grim_tour_guia-' + id + '_1', '1'); }, GUIAS);
 const pg = await ctx.newPage();
 const erros = [];
 pg.on('pageerror', e => erros.push(e.message));
 const espera = ms => pg.waitForTimeout(ms);
-const fechaTudo = async (resta = 6) => {
-  if (!resta || !(await pg.locator('.ov, .tour').count())) return;
-  await pg.keyboard.press('Escape'); await espera(200);
+const visivel = '#view .tela:not([aria-hidden]) ';
+
+async function fechaTudo(resta = 6) {
+  if (!resta || !(await pg.locator('#layer .ov, .tour').count())) return;
+  await pg.keyboard.press('Escape');
+  await espera(250);
   await fechaTudo(resta - 1);
-};
+}
 async function foto(nome) {
   await espera(500);
   const alto = await pg.evaluate(() => { const ov = [...document.querySelectorAll('#layer .ov')].pop(); const s = ov?.querySelector('.sbodyscroll'); return s ? s.scrollHeight - s.clientHeight : 0; });
@@ -42,59 +48,60 @@ async function foto(nome) {
   await pg.setViewportSize({ width: L, height: A });
   console.log('  ' + nome);
 }
-async function janela(nome, abre, depois) {
+async function vai(hash) {
+  await pg.goto(B + '/' + hash);
+  await espera(1300);
   await fechaTudo();
-  try { await pg.evaluate(abre); } catch (e) { console.log('  !! ' + nome + ': ' + e.message.split('\n')[0]); return; }
+}
+async function janela(nome, seletor) {
+  await fechaTudo();
+  const alvo = pg.locator(seletor).first();
+  if (!(await alvo.count())) { console.log('  !! ' + nome + ': nao achei ' + seletor); return; }
+  await alvo.click();
   await espera(700);
-  if (depois) await depois();
   await foto(nome);
   await fechaTudo();
 }
 
 await ctx.request.get(B + '/api/zerar');
-await pg.goto(B + '/#/c/1/campanha', { waitUntil: 'networkidle' });
-await espera(1300);
-await fechaTudo();
+for (const [n, sub] of [['03', 'personagens'], ['04', 'npcs'], ['05', 'locais'], ['06', 'pistas']]) {
+  await vai('#/c/1/elenco/' + sub); // NOSONAR
+  await janela(n + '-elenco-' + sub, visivel + '[data-eled]'); // NOSONAR
+}
+await vai('#/c/1/sessao/s1');
+await janela('07-sessao', '#sesEd');
+await janela('09-territorio', '[data-act="terr-ed"]');
+await vai('#/c/1/mesa/fichas');
+await janela('13-modelo-ficha', '#fxModelo');
 
-await janela('03-elenco-personagem', 'editarElenco("personagens", D.elenco.personagens[0])');
-await janela('04-elenco-npc', 'editarElenco("npcs", D.elenco.npcs[0])');
-await janela('05-elenco-local', 'editarElenco("locais", D.elenco.locais[0])');
-await janela('06-elenco-pista', 'editarElenco("pistas", D.elenco.pistas[0])');
-await janela('07-sessao', 'editarSessao(D.sessoes[0])');
-await janela('09-territorio', 'editarTerr(D.sessoes[0], (D.sessoes[0].territorios||[])[0]?.id)');
-await janela('12-pedir-teste', 'pedirTeste("Percepção")');
-await janela('13-modelo-ficha', 'editarModeloFicha()');
-
-await ctx.request.post(B + '/api/c/1/mapas', { data: { nome: 'Fotos', elementos: [
+await vai('#/c/1/mapa');
+await janela('22-mapa-novo', '#mpNovo');
+const r = await ctx.request.post(B + '/api/c/1/mapas', { data: { nome: 'Fotos', elementos: [
   { tipo: 'TOKEN', dados: { nome: 'Heroína', x: 315, y: 315 } },
   { tipo: 'PAREDE', dados: { kind: 'parede', pts: [[140, 140], [560, 140]] } },
   { tipo: 'DESENHO', dados: { forma: 'retangulo', pts: [[700, 420], [980, 630]] } }] } });
-await pg.evaluate(() => { S.view = 'mapa'; render(); }); await espera(1500); await fechaTudo();
-await janela('20-mapa-token', 'mpEditaToken(MP.els.find(e => e.tipo === "TOKEN"))');
-await janela('21-mapa-editar', 'mpEditaMapa()');
-await janela('22-mapa-novo-branco', 'mpNovoMapaBranco()');
-await janela('23-mapa-token-novo', 'mpTokenAvulso()');
-await janela('24-mapa-parede', 'mpEditaParede(MP.els.find(e => e.tipo === "PAREDE") || {dados:{}})');
-await janela('25-mapa-desenho', 'mpEditaDesenho(MP.els.find(e => e.tipo === "DESENHO") || {dados:{forma:"retangulo"}})');
-await janela('26-iniciativa', 'iniEditarForm(mpSessaoIni(), null, [])');
+const mapa = await r.json().catch(() => ({}));
+await vai('#/c/1/mapa/' + (mapa.id ?? ''));
+await pg.reload();
+await espera(1500);
+await janela('21-mapa-editar', '#mpEd');
+await janela('23-mapa-token-novo', '#mpToken');
 
-async function paginaDeAjuste(s) {
-  await fechaTudo();
-  await pg.evaluate(k => { S.view = 'ajustes'; S.aj = k; render(); }, s);
-  await espera(900);
-  const alto = await pg.evaluate(() => document.documentElement.scrollHeight);
-  await pg.setViewportSize({ width: L, height: Math.min(5000, Math.max(A, alto)) });
-  await espera(300);
-  await pg.screenshot({ path: join(FOTOS, '30-config-' + s + '.png') });
-  await pg.setViewportSize({ width: L, height: A });
+await vai('#/c/1/configuracoes');
+await pg.locator('#view [data-aj]').first().waitFor({ timeout: 8000 }).catch(() => undefined);
+const secoes = await pg.locator('#view [data-aj]').evaluateAll((l) => [...new Set(l.map((b) => b.dataset.aj))]);
+for (const s of secoes) {
+  await vai('#/c/1/configuracoes/' + s); // NOSONAR
+  const alto = await pg.evaluate(() => document.documentElement.scrollHeight); // NOSONAR
+  await pg.setViewportSize({ width: L, height: Math.min(5000, Math.max(A, alto)) }); // NOSONAR
+  await espera(300); // NOSONAR
+  await pg.screenshot({ path: join(FOTOS, '30-config-' + s + '.png') }); // NOSONAR
+  await pg.setViewportSize({ width: L, height: A }); // NOSONAR
   console.log('  30-config-' + s);
 }
-await ['campanha', 'mesa', 'vocab', 'busca', 'aparencia', 'privacidade', 'guias', 'conta', 'suporte', 'admin', 'contas', 'campanhas', 'modelos', 'artigos', 'chamados', 'integracoes', 'textos', 'uso']
-  .reduce((fila, s) => fila.then(() => paginaDeAjuste(s)), Promise.resolve());
 
-await pg.evaluate(() => { S.view = 'mesa'; S.msec = 'fichas'; render(); }); await espera(1200); await fechaTudo();
-await pg.locator('#fxNova').click(); await espera(900);
-await foto('40-ficha-nova');
+await vai('#/c/1/mesa/fichas');
+await janela('40-ficha-nova', '#fxNova');
 
 if (erros.length) console.log('\nerros de pagina:\n' + erros.join('\n'));
 await nav.close();

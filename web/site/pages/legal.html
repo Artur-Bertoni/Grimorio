@@ -10,33 +10,19 @@
 <link rel="icon" href="/images/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/images/icon-180.png">
 <link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/css/site.css">
 <script src="/js/site-theme.js"></script>
 <script src="/js/site-count.js" defer></script>
-<style>
-:root{--bg:#0a0708;--bg2:#130d0f;--line2:#48313a;--fg:#ece4d9;--fg2:#b7a9a2;--fg3:#8f817d;--gold:#c9a227;--gold2:#e8c45a;--blood2:#e5455a;
---disp:"Cinzel",Georgia,serif;--body:"Spectral",Georgia,serif;--ui:"Barlow Condensed","Arial Narrow",sans-serif;color-scheme:dark}
-*{box-sizing:border-box}
-html{font-size:clamp(16px,calc(11px + .36vw),18px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.65 var(--body);padding:2rem 1rem 3rem}
-main{max-width:46rem;margin:0 auto;background:var(--bg2);border:1px solid var(--line2);border-radius:.5rem;padding:2rem clamp(1.25rem,4vw,2.5rem)}
-.topo{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;font:600 .9375rem/1.3 var(--ui)}
-.topo a,footer a{color:var(--gold)}
-.topo a:hover,footer a:hover{color:var(--gold2)}
-.eyebrow{font:600 .8125rem/1.3 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--blood2);margin:0}
-h1{font:800 clamp(1.75rem,5vw,2.4rem)/1.15 var(--disp);margin:.25rem 0 1.25rem}
-p{margin:0 0 1rem;color:var(--fg2);max-width:68ch}
-footer{max-width:46rem;margin:1.25rem auto 0;display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;justify-content:center;font:600 .8125rem/1.4 var(--ui);color:var(--fg2)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-</style>
 </head>
 <body>
-<main>
-  <div class="topo"><a href="/">‹ Voltar ao Grimório</a><a id="outro" href="/termos">Termos de uso</a></div>
+{{include "/components/site-header.html" ""}}
+<main id="conteudo" class="artigo larg">
   <p class="eyebrow">Grimório</p>
   <h1 id="tit">Privacidade</h1>
-  <div id="texto" aria-live="polite"><p>Carregando…</p></div>
+  <div class="texto" id="texto" aria-live="polite"><p>Carregando…</p></div>
+  <p class="mais"><a id="outro" href="/termos">Termos de uso</a></p>
 </main>
-<footer><a href="/privacidade">Privacidade</a><a href="/termos">Termos de uso</a></footer>
+{{include "/components/site-footer.html"}}
 <script src="/js/site-legal.js"></script>
 </body>
 </html>

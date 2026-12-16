@@ -1,0 +1,92 @@
+import { B, ok, titulo, espera, foto, pg, ctx, mesa, vaiPara, zera } from '../harness.mjs';
+
+const visivel = '#view .parte:not([aria-hidden]) ';
+const parte = async (k) => { await pg.locator('#view [data-msec=' + k + ']').click(); await espera(700); };
+
+export default async function areaMesa() {
+  await zera();
+
+  titulo('mesa do mestre: resumos no lugar');
+  await vaiPara('#/c/1/mesa');
+  ok((await pg.locator('#view .mesanav button').count()) === 7, 'sete partes da mesa');
+  ok((await pg.locator('#mLib').count()) === 1, 'o mestre tem o liberar conteudo');
+  await pg.locator('#mAddRes').click();
+  await espera(500);
+  ok(await pg.evaluate(() => document.activeElement?.dataset?.nl) === 'titulo', 'o resumo novo abre com o foco no titulo');
+  await pg.keyboard.type('Primeira noite');
+  ok(/^\d{2}\/\d{2}\/\d{4}$/.test(await pg.locator(visivel + '[data-nl=data]').inputValue()), 'a data vem preenchida com hoje');
+  await pg.locator(visivel + '[data-nl=texto]').fill('Muita coisa aconteceu.');
+  await pg.locator(visivel + '[data-nl-pronto]').click();
+  await espera(1200);
+  let m = await mesa(1);
+  ok(m.resumos?.[0]?.titulo === 'Primeira noite' && m.resumos[0].n === 1, 'o resumo chega a mesa', m.resumos);
+  await pg.locator(visivel + '.resacts .edb').click();
+  await espera(400);
+  await pg.locator(visivel + '[data-nl=data]').fill('99/99/2026');
+  await pg.keyboard.press('Escape');
+  await espera(1200);
+  m = await mesa(1);
+  ok(m.resumos?.[0]?.data === '', 'data invalida sai do resumo', m.resumos?.[0]);
+  await pg.locator(visivel + '[data-mresd]').click();
+  await espera(500);
+  ok((await pg.locator(visivel + '.resitem').count()) === 0, 'remover tira o resumo');
+  await pg.locator('.toasts button', { hasText: 'Desfazer' }).click();
+  await espera(500);
+  ok((await pg.locator(visivel + '.resitem').count()) === 1, 'desfazer devolve');
+
+  titulo('mesa do mestre: liberar e consulta rapida');
+  await pg.locator('#mLib').click();
+  await espera(500);
+  const pista = pg.locator('.ov .libit[data-lib=pistas]').first();
+  await pista.click();
+  await espera(300);
+  ok(await pista.getAttribute('aria-pressed') === 'true', 'marcar libera a pista');
+  await pg.keyboard.press('Escape');
+  await espera(400);
+  await parte('ev');
+  ok((await pg.locator(visivel + '.evcard').count()) === 1, 'a pista liberada aparece nas evidencias');
+  await parte('regras');
+  await pg.locator(visivel + '[data-nl-abre=ref]').click();
+  await espera(400);
+  ok(await pg.evaluate(() => document.activeElement?.dataset?.nl) === 'referencia.0.t', 'consulta vazia abre um grupo novo');
+  await pg.keyboard.type('Combate');
+  await pg.locator(visivel + '[data-nl="referencia.0.itens.0"]').click();
+  await pg.keyboard.type('Iniciativa');
+  await pg.keyboard.press('Enter');
+  await pg.keyboard.type('Ataque');
+  await pg.locator(visivel + '[data-nl-pronto]').click();
+  await espera(1200);
+  m = await mesa(1);
+  ok(JSON.stringify(m.referencia) === JSON.stringify([{ t: 'Combate', itens: ['Iniciativa', 'Ataque'] }]), 'a consulta e publicada na mesa', m.referencia);
+  await foto('07-mesa');
+
+  titulo('anotacoes e mural');
+  await parte('notas');
+  await pg.locator('#mNotas').fill('Desconfio do padeiro.');
+  await pg.locator('#mNotaSave').click();
+  await espera(500);
+  ok(await pg.locator('#mNotaSt').innerText() === 'salvo', 'a anotacao e salva');
+  ok((await (await ctx.request.get(B + '/api/c/1/notas')).json()).texto === 'Desconfio do padeiro.', 'e chega a conta');
+  await parte('mural');
+  await pg.locator('#mPost').fill('Alguem viu o gato?');
+  await pg.locator('#mPostGo').click();
+  await espera(800);
+  ok((await pg.locator('#mural .post').count()) === 1, 'o recado aparece no mural');
+  await pg.locator('#mural [data-mdel]').click();
+  await espera(700);
+  ok((await pg.locator('#mural .post').count()) === 0, 'apagar tira o recado');
+
+  titulo('mesa do jogador');
+  await vaiPara('#/c/3');
+  ok((await pg.evaluate(() => location.hash)).endsWith('/c/3/mesa/resumos'), 'o jogador entra nos resumos');
+  ok((await pg.locator('#view h1').first().innerText()).toLowerCase() === 'resumos', 'o titulo e a parte');
+  ok((await pg.locator('#view .resitem[open]').count()) === 1, 'o resumo mais novo vem aberto');
+  ok((await pg.locator('#view .edb, #mAddRes, #mLib').count()) === 0, 'sem controles do mestre');
+  await vaiPara('#/c/3/mesa/quem');
+  ok((await pg.locator('#view .qcard').count()) === 1 && (await pg.locator('#view .cad.mloc').count()) === 1, 'quem e quem mostra o liberado');
+  await pg.locator('#view .cad.mloc .ci').click();
+  await espera(600);
+  ok((await pg.locator('.proj').count()) === 1, 'o lugar abre em tela cheia');
+  await pg.keyboard.press('Escape');
+  await espera(400);
+}

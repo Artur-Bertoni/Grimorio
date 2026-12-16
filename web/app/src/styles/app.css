@@ -1,0 +1,99 @@
+/* ---------- CASCA ---------- */
+a.brand{color:inherit;text-decoration:none}
+.troca{position:relative;isolation:isolate}
+h1.page[tabindex="-1"]:focus:not(:focus-visible),main[tabindex="-1"]:focus:not(:focus-visible){outline:none}
+
+/* ---------- ABAS: o traco desliza de uma aba para a outra ---------- */
+.tab[aria-current="page"]::after{transform:scaleX(0)}
+.tabtraco{position:absolute;left:.75rem;right:.75rem;bottom:.1875rem;height:2px;border-radius:var(--r-xs);pointer-events:none;
+  background:linear-gradient(90deg,var(--blood2),var(--gold))}
+html[data-estilo="ficcao"] .tabtraco{background:linear-gradient(90deg,var(--gold),var(--blood2));box-shadow:0 0 .5rem var(--gold)}
+@media (max-width:900px){
+  nav.tabs .tabtraco{top:0;bottom:auto;left:25%;right:25%}
+}
+
+.subtraco{position:absolute;inset:-1px;border:1px solid var(--line2);border-radius:inherit;background:var(--bg3);pointer-events:none}
+.mesanav button .subrot{position:relative}
+.mesanav button:has(>.subtraco){background:none;border-color:transparent}
+
+/* ---------- GRAVACAO ---------- */
+.savest .svico{display:inline-grid;place-items:center;width:.875rem;height:.875rem;flex:0 0 auto}
+.savest .svico>*{grid-area:1/1}
+.savest .svico svg{width:100%;height:100%;color:var(--ok)}
+.savest .svtx{min-width:5.5em}
+@media (max-width:900px){ .savest .svtx{min-width:0} }
+
+/* ---------- ESQUELETOS ---------- */
+.esqueleto{background:linear-gradient(100deg,var(--bg2) 0 40%,var(--bg3) 50%,var(--bg2) 60%) 0 0/300% 100%;
+  animation:brilha 1.6s linear infinite;pointer-events:none}
+@keyframes brilha{from{background-position:100% 0}to{background-position:0 0}}
+.ccard.esqueleto{min-height:15rem}
+.pendgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(18rem,1fr));gap:var(--s-4);margin-top:var(--s-5)}
+.caixa.esqueleto.alto{min-height:14rem}
+.caixa.esqueleto.medio{min-height:10rem}
+.caixa.esqueleto.baixo{min-height:7rem}
+
+/* ---------- MOVIMENTO (amostra) ---------- */
+.nivel-demo{display:flex;gap:var(--s-2);margin-top:var(--s-3)}
+.nivel-demo i{display:block;width:3rem;height:2rem;border-radius:var(--rb);background:var(--bg3);border:1px solid var(--line2)}
+
+/* ---------- JANELAS ---------- */
+.ov,.ov>.sheet,.menu,.toast{animation:none}
+.ov>.sheet{transition:scale var(--dur-3) var(--ease),filter var(--dur-3) var(--ease)}
+.ov.atras>.sheet{scale:.96;filter:brightness(.8)}
+.puxador{position:relative;display:block;flex:0 0 auto;width:2.5rem;height:.25rem;margin:var(--s-2) auto 0;border-radius:var(--r-pill);
+  background:var(--line2);touch-action:none;cursor:grab}
+.puxador::after{content:"";position:absolute;inset:-.75rem -2rem}
+@media (max-width:600px){
+  .ov.folha{align-items:flex-end;padding:0;overflow:hidden}
+  .ov.folha>.sheet{margin:0;width:100%;max-width:none;max-height:calc(100dvh - var(--s-8));border-bottom:0;
+    border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .ov.folha .shead{touch-action:none}
+}
+
+/* ---------- AVISOS ---------- */
+.toast{position:relative;overflow:hidden}
+.toast .tbarra{position:absolute;left:0;right:0;bottom:0;height:2px;transform-origin:left;pointer-events:none;
+  background:color-mix(in srgb,var(--fg3) 60%,transparent);animation:conta linear forwards}
+.toast.pausa .tbarra{animation-play-state:paused}
+@keyframes conta{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* ---------- TEMA: revelacao a partir do clique ---------- */
+html.vt-revela::view-transition-old(root),html.vt-revela::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-tema::view-transition-group(root){animation-duration:var(--dur-3)}
+
+/* ---------- TROCA ENTRE O SITE E O APP ---------- */
+@view-transition{navigation:auto}
+html.vt-doc header.top{view-transition-name:topo}
+html.vt-doc[data-fx="on"] .brand .sigil{view-transition-name:d20}
+html.vt-doc::view-transition-group(*){animation-duration:var(--dur-3);animation-timing-function:var(--ease)}
+html.vt-doc::view-transition-group(d20){animation-duration:.72s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+html.vt-doc::view-transition-image-pair(d20){animation:d20-rola .72s cubic-bezier(.32,.72,0,1)}
+@keyframes d20-rola{from{rotate:-1turn}}
+.origens>.dica{margin-top:var(--s-2)}
+.proj[data-flip],.proj[data-flip] img{animation:none}
+.itemel{display:flex;gap:var(--s-4);flex-wrap:wrap}
+.itemimg{flex:0 0 auto;align-self:flex-start;width:min(100%,13.75rem);padding:0;border:1px solid var(--line2);border-radius:var(--r-xs);background:none;cursor:zoom-in;line-height:0}
+.itemel.largo .itemimg{width:min(100%,22.5rem)}
+.itemimg img{width:100%;height:auto;border-radius:var(--r-xs)}
+.itemimg:hover,.itemimg:focus-visible{border-color:var(--gold)}
+.itemtx{flex:1;min-width:min(100%,14.375rem);display:flex;flex-direction:column;gap:var(--s-3)}
+.cresce{flex:1;min-width:0}
+.empurra{margin-left:auto}
+.pc .quem{color:var(--fg2)}
+.cad .cadabre{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+.cad .cadabre::after{content:"";position:absolute;inset:0}
+.cad .cadabre:focus-visible{outline:none}
+.cad:has(.cadabre:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.cad .ct2>button{position:relative}
+.regblk.nlit{position:relative}
+@media (max-width:600px){
+  .resitem[data-nlb]>summary{flex-wrap:wrap}
+  .resitem[data-nlb]>summary b{flex:1 1 100%;order:1}
+}
+:where(a:not([class])){color:var(--gold)}
+:where(a:not([class])):hover{color:var(--gold2)}
+.fxtrilho{position:relative}
+.fxtrilho>i{position:absolute;inset:0 auto 0 0}
+.fxtrilho>.rastro{background:color-mix(in srgb,var(--gold2) 65%,transparent);transition:width var(--dur-3) var(--ease) .35s}
+.telacarrega{min-height:60vh}

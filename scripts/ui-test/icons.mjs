@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const STATIC = join(AQUI, '..', '..', 'web', 'site');
-const DEST = join(STATIC, 'images');
+const DEST = process.env.DESTINO || join(STATIC, 'images');
 const B = process.env.BASE || 'http://127.0.0.1:8099';
 mkdirSync(DEST, { recursive: true });
 
@@ -22,14 +22,20 @@ function navegador() {
 const br = await chromium.launch({ executablePath: navegador() });
 const pg = await (await br.newContext({ deviceScaleFactor: 1 })).newPage();
 await pg.goto(B + '/login');
-await pg.evaluate(() => localStorage.setItem('grim_tour_mestre_1', '1'));
+await pg.evaluate(() => localStorage.setItem('grim_tema', 'sangue'));
 await pg.goto(B + '/');
-await pg.waitForFunction(() => typeof logoSvg === 'function' && document.getElementById('templates'));
+await pg.locator('#brandHome .sigil').waitFor();
 const { svg, cores } = await pg.evaluate(() => {
-  const v = TEMAS.sangue.v;
-  return { svg: logoSvg(k => v[k] || '#888'), cores: v };
+  const css = getComputedStyle(document.documentElement);
+  const cor = (k) => css.getPropertyValue('--' + k).trim() || '#888';
+  const logo = document.querySelector('#brandHome .sigil').cloneNode(true);
+  logo.removeAttribute('class');
+  return {
+    svg: logo.outerHTML.replaceAll(/var\(--([a-z0-9-]+)\)/g, (_, k) => cor(k)),
+    cores: Object.fromEntries(['bg', 'fg', 'fg2', 'gold', 'blood', 'blood2', 'blood-dim'].map((k) => [k, cor(k)])),
+  };
 });
-writeFileSync(join(DEST, 'icon.svg'), svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+writeFileSync(join(DEST, 'icon.svg'), svg.includes('xmlns=') ? svg : svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 
 async function png(arquivo, w, h, html) {
   await pg.setViewportSize({ width: w, height: h });

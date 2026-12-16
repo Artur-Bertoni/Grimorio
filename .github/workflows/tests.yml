@@ -96,9 +96,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
-          cache-dependency-path: scripts/ui-test/package-lock.json
+          cache-dependency-path: |
+            scripts/ui-test/package-lock.json
+            web/app/package-lock.json
+      - name: Compilar o app
+        working-directory: web/app
+        run: npm ci && npm run build
       - run: npm ci
       - name: Subir o stub
         run: |

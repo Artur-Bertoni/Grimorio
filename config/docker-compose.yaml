@@ -2,18 +2,26 @@ name: grimorio
 
 services:
   web:
-    build: ../web
+    image: caddy:2-alpine
+    command: caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     ports:
-      - "8000:8080"
+      - "${WEB_PORTA:-8000}:8080"
     environment:
       PORT: "8080"
-      API_URL: host.docker.internal:8080
-      URL_PUBLICA: http://localhost:8000
+      API_URL: ${API_URL:-host.docker.internal:8080}
+      URL_PUBLICA: ${URL_PUBLICA:-http://localhost:8000}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - ../web/site:/srv:ro
       - ../web/config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../web/site/pages:/srv/pages:ro
+      - ../web/site/components:/srv/components:ro
+      - ../web/site/css:/srv/css:ro
+      - ../web/site/js:/srv/js:ro
+      - ../web/site/images:/srv/images:ro
+      - ../web/site/meta:/srv/meta:ro
+      - ../web/site/vendor:/srv/vendor:ro
+      - ../web/app/dist:/srv/app:ro
 
   postgres:
     profiles: ["postgres"]

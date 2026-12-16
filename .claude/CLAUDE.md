@@ -1,8 +1,9 @@
 # Grimório
 
 Painel de mesa de RPG, agnóstico de sistema. O app serve várias campanhas e
-vários mestres. Spring Boot 4.2 / Java 25 no backend (`api/`), HTML + JS puro no front
-(`web/site/`, servido por Caddy), PostgreSQL em produção e H2 em arquivo no local, esquema pelo Liquibase, deploy no
+vários mestres. Spring Boot 4.2 / Java 25 no backend (`api/`); no front, o app em React 19 + TypeScript + Motion,
+construído pelo Vite (`web/app/`), e as páginas públicas em HTML e JS puro (`web/site/`), tudo servido pelo Caddy.
+PostgreSQL em produção e H2 em arquivo no local, esquema pelo Liquibase, deploy no
 Railway em três serviços declarados em `.railway/railway.ts` (ver "Deploy").
 
 O `README.md` apresenta o projeto e como subi-lo. Este arquivo é para quem mexe no
@@ -15,14 +16,20 @@ quebrou em produção.
 - O nome das faixas da trilha sonora não muda (o guia e a mesa citam o caminho).
 - Mudança de comportamento (o que a tela faz, não só como fica) se pergunta ao dono antes.
 - Dourado é do botão primário; nada mais usa o dourado como fundo.
-- O `unsafe-eval` da CSP fica (o petite-vue precisa dele).
-- Pastas e arquivos têm nome em inglês; identificadores, textos e rotas continuam em português.
-  Endereços públicos (`/sobre`, `/privacidade`, `/termos`, `/guias/…`, `/apoie`), o cookie
-  `GRIMORIO_LEMBRAR` e as chaves `grim_*` do `localStorage` não mudam de nome.
+- **O app é React + Motion em TypeScript, com build pelo Vite** (12/12/2026), em `web/app/`. As páginas públicas
+  continuam sem build (modelos do Caddy, HTML e JS puro em `web/site/`). Biblioteca nova no app se combina antes.
+- **A CSP não tem `unsafe-eval`** (12/12/2026; só o petite-vue do app antigo precisava). O PixiJS entra pelo
+  `pixi.js/unsafe-eval` (o módulo que dispensa o eval) e o pdf.js 6 não usa eval. Biblioteca que precise de eval ou de
+  worker criado por `blob:` não entra.
+- **Movimento tem três níveis**: Completo, Suave e Desligado (Configurações › Movimento). Suave troca deslocamento por
+  esmaecimento curto e é o padrão de quem pediu menos movimento no sistema.
+- Pastas e arquivos têm nome em inglês, componente React inclusive (`TopBar.tsx`); identificadores, textos e rotas
+  continuam em português (`function Topo`). Endereços públicos (`/sobre`, `/privacidade`, `/termos`, `/guias/…`,
+  `/apoie`), o cookie `GRIMORIO_LEMBRAR` e as chaves `grim_*` do `localStorage` não mudam de nome.
 
 ## Interface pronta
 
-Mexeu em HTML, CSS ou JS da interface? Antes de dar por pronto: olhe em 390px, 1366px e numa tela
+Mexeu em HTML, CSS, TS ou JS da interface? Antes de dar por pronto: olhe em 390px, 1366px e numa tela
 larga; confira o estado vazio e o carregando; ande só com o teclado (foco visível, Esc, Tab preso nas
 janelas); e confira o toque (área de 40px, nada que dependa de passar o mouse). As regras estão em
 "Escalas, controles e camadas" abaixo.
@@ -33,16 +40,23 @@ janelas); e confira o toque (área de 40px, nada que dependa de passar o mouse).
 cd api
 mvn -DskipTests package     # gera api/target/grimorio.jar
 mvn spring-boot:run         # a api em http://localhost:8080 (só /api e /midia)
-cd .. && docker compose -f config/docker-compose.yaml up web   # o site em http://localhost:8000, com web/site montado (F5 basta)
+cd ../web/app && npm install && npx vite   # o app em http://localhost:5173, com /api e /midia repassados à api
 ```
 
-A api sozinha não serve tela nenhuma: quem serve o front, a página de login, `/privacidade`,
-`/termos` e a 404 é o Caddy (`web/config/Caddyfile`), que repassa `/api` e `/midia` para ela. Sem
-`DATABASE_URL` ela cai para H2 em arquivo dentro de `api/dados`. Nenhuma conta é
-criada no boot: abra o site e clique em **Criar uma conta**, e a primeira vira a
-administradora do sistema.
+O Vite serve o app com a tela atualizando a cada arquivo salvo, mais `web/site` como pasta pública e o `/login`;
+as páginas públicas que usam modelo do Caddy saem cruas nele. Para ver tudo como em produção: `npx vite build --watch`
+em `web/app` e `docker compose -f config/docker-compose.yaml up web` (http://localhost:8000), que é a imagem do Caddy
+com o `Caddyfile`, as pastas de `web/site` e o `web/app/dist` montados: F5 basta. `API_URL` aponta outra api nos dois.
+O compose não constrói imagem de propósito: com um antivírus que inspeciona o HTTPS (o Norton faz isso), o `npm`
+dentro do Docker não confia no certificado e o build para.
+
+A api sozinha não serve tela nenhuma: quem serve o app, as páginas públicas e a 404 é o Caddy
+(`web/config/Caddyfile`), que repassa `/api` e `/midia` para ela. Sem `DATABASE_URL` ela cai para H2 em
+arquivo dentro de `api/dados`. Nenhuma conta é criada no boot: abra o site e clique em **Criar uma conta**,
+e a primeira vira a administradora do sistema.
 
 Não existe suíte JUnit. O que existe (teste de API contra o jar de verdade e teste de tela) é descrito em "Como testar".
+`npm run build` em `web/app` roda o `tsc -b` antes do Vite: é ele que pega tipo errado.
 
 ## Mapa do código
 
@@ -51,10 +65,10 @@ Não existe suíte JUnit. O que existe (teste de API contra o jar de verdade e t
 .github/workflows/tests.yml   o CI
 .railway/railway.ts   os serviços do Railway (WEB, API, Postgres), o volume, o bucket e as variáveis
 api/                  serviço "API": pom.xml, Dockerfile, src/
-web/                  serviço "WEB": Dockerfile, config/Caddyfile (proxy, cabeçalhos, redirects, 404), site/
-config/docker-compose.yaml   o web (e um Postgres opcional) para rodar na máquina
+web/                  serviço "WEB": Dockerfile (constrói o app e copia o dist para o Caddy), config/Caddyfile, app/, site/
+config/docker-compose.yaml   o web (Caddy com web/site e o app construído montados) e um Postgres opcional
 scripts/api-test/     teste de API (test.mjs)
-scripts/ui-test/      teste de tela: stub, roteiro, capturas e gerador de ícones
+scripts/ui-test/      teste de tela: stub, harness, áreas, capturas e gerador de ícones
 scripts/tools/        pix.mjs (gera o Pix copia e cola; o teste de API usa o CRC dele)
 
 Na raiz ficam só README.md, LICENSE, .gitignore e .editorconfig. Dockerfile, .dockerignore e pom.xml
@@ -84,93 +98,94 @@ api/src/main/java/br/com/grimorio/
 api/src/main/resources/application.yml
 api/src/main/resources/db/changelog/   changelog.yaml (a lista, em ordem) e sql/ (as migrações do Liquibase)
 
-web/site/     organizado por tipo de arquivo
-  pages/       toda página:
-               app.html, a casca do app (marcação fixa e a lista ordenada de css/ e js/);
-               as telas do app (campaign, sessions, session, cast, library, table, map, settings, admin);
-               as públicas (home, about, legal, login, guides, guide, 404), montadas pelo Caddy
-  components/  templates dos componentes do app (windows, form, search, sheets, moments, brand,
-               state…) e os pedaços do site público (site-header, site-footer, site-guide-list)
-  css/         folhas do app, na ordem da cascata: tokens.css (escalas) primeiro, controls.css
-               (botão, aba, campo, chip, aviso) antes de skin.css, e de skin.css em diante o tema;
-               site.css é a folha das páginas públicas
-  js/          o JS do app (core, components, layers, inline-edit, theme, tour, music, scene,
-               page-*, settings, routes, render…; start.js dá a partida) e o das páginas públicas
-               (site-*.js: a CSP não aceita script inline)
-  images/      toda imagem: favicon e ícones (icon-*, gerados por scripts/ui-test/icons.mjs),
-               preview.png (a prévia do link), logo-* e pix-qr.png
+web/app/      o app: index.html, vite.config.ts, package.json e src/
+  src/main.tsx     a partida: o CSS na ordem da cascata, o nível de movimento, os eventos da página, o tema,
+                   a navegação e o render
+  src/app/         a casca: App (que tela para cada rota), TopBar, routes (endereço ↔ rota), navigation
+                   (histórico, Voltar, rolagem), stage (a entrada direcional das telas), lazy (telas sob
+                   demanda), page-events (conexão, fundo parado, detalhes que abrem, erro sem dono), SaveStatus
+  src/screens/     uma tela por arquivo: CampaignList, CampaignHome, Sessions, Session, Cast, Library, BookIndex,
+                   Table, SheetList, Map; settings/ é Configurações (uma seção por arquivo) e settings/system/
+                   o grupo Sistema, só para quem administra
+  src/components/  peças de tela: page (Cabeca, Campo), pagination, sortable, subnav, floating-panel, masonry,
+                   hint (o ⓘ), icons, Logo, guide-button e as do jogo (scene, session-board, session-panel,
+                   initiative, map-panel)
+  src/layers/      o que abre por cima: layers.ts (a pilha de janelas, menus e avisos), LayerHost (quem desenha),
+                   confirm, task (tarefa longa), focus e as janelas grandes (sheet, search, pdf-reader,
+                   soundtrack, dice, moments, viewer, release, map-templates…)
+  src/forms/       form.tsx (o formulário genérico), image-picker e as janelas de cada área (*-forms.tsx)
+  src/edit/        inline.tsx, a edição no lugar
+  src/core/        estado e regras sem tela: store (a loja), state (sessão, campanha, mesa), guide (o guia), api,
+                   transfer (envio e download), live (SSE), media (IMG), vocab, search, dice, sheets, map-state,
+                   map-geometry, map-templates, pages (paginação), shortcuts, undo, paths…
+  src/map/         o motor do mapa em PixiJS (renderer, input, fog, paint, weather, effects, colors), num pedaço próprio
+  src/theme/       themes.ts (TEMAS e ESTILOS), apply.ts (aplicar e trocar o tema), preference.ts
+  src/motion/      level.ts (os três níveis), tokens.ts (durações, curvas, molas), sounds, vibration, Counter
+  src/tour/        os guias: guides.ts (os passos), state.ts, Tour.tsx (o cartão), music.ts
+  src/styles/      o CSS do app
+
+web/site/     as páginas públicas, sem build
+  pages/       home, about, legal (privacidade e termos), login, guides, guide e 404
+  components/  site-header, site-footer e site-guide-list, os pedaços das páginas
+  css/site.css a folha das páginas públicas
+  js/          site-*.js (a CSP não aceita script inline). site-theme.js também roda no app: veste o tema, resolve
+               o nível de movimento e cuida da troca entre documentos
+  images/      toda imagem: favicon e ícones (icon-*, gerados por scripts/ui-test/icons.mjs a partir do
+               Logo.tsx), preview.png (a prévia do link), logo-* e pix-qr.png
   meta/        manifest.webmanifest, robots.txt e sitemap.xml (os dois últimos são templates do Caddy)
-  vendor/      pdf.js (módulos .mjs), petite-vue e as fontes, para não depender de CDN
+  vendor/      as fontes (fonts.css e os .woff2), que o app também usa
 ```
 
-Os endereços públicos não são os caminhos dos arquivos: o Caddy reescreve `/` (o app com o cookie de
-lembrar, `pages/home.html` sem ele), `/inicio`, `/sobre`, `/privacidade`, `/termos`, `/login`, `/guias/`,
-`/guias/{nome}`, `/favicon.ico`, `/robots.txt`, `/sitemap.xml` e `/manifest.webmanifest` para os
-arquivos. `/login.html` e o antigo `/pages/login.html` redirecionam para `/login`, e o antigo `/icons/…`
-para `/images/…`. `components/site-*` dá 404 pelo endereço. Os templates do Caddy
-(`templates`) valem só nas páginas públicas que a lista `@modelos` cita: as telas do app usam `{{ }}` do
-petite-vue. O stub do teste de tela serve os arquivos crus e só conhece `/` e `/login`.
+Os endereços públicos não são os caminhos dos arquivos: o Caddy reescreve `/` (com o cookie de lembrar, o app em
+`/app/index.html`; sem ele, `pages/home.html`), `/inicio`, `/sobre`, `/privacidade`, `/termos`, `/login`, `/guias/`,
+`/guias/{nome}`, `/favicon.ico`, `/robots.txt`, `/sitemap.xml` e `/manifest.webmanifest` para os arquivos. `/app/` e o
+antigo `/pages/app.html` redirecionam para `/`; `/login.html` e o antigo `/pages/login.html`, para `/login`; o antigo
+`/icons/…`, para `/images/…`. `components/site-*` dá 404 pelo endereço. Os templates do Caddy (`templates`) valem só
+nas páginas que a lista `@modelos` cita (o login, a privacidade e os termos inclusive).
 
-Os nomes curtos abaixo (`js/core.js`, `css/tokens.css`, `pages/…`) são relativos a `web/site/`.
+Os nomes curtos abaixo (`core/guide.ts`, `styles/tokens.css`) são relativos a `web/app/src/`; os das páginas públicas
+(`pages/…`, `js/site-…`), a `web/site/`.
 
-O front é JS de navegador sem build: `var`, `function`, sem módulos. Não introduza
-bundler, framework nem TypeScript sem combinar: a imagem do web é o Caddy com os arquivos
-copiados, sem passo de build de front.
-Três regras seguram a divisão em arquivos:
+### O app: lojas, telas e pedaços
 
-- **A ordem das tags em `pages/app.html` é a ordem de execução.** Todo arquivo é script
-  clássico (a única exceção é o pdf.js, que só existe como módulo ES e só desce quando alguém abre
-  um PDF: peça com `await carregaPdfjs()`, em `js/pdf.js`, que devolve o módulo com o worker
-  apontado; não volte a importá-lo no `pages/app.html`) com `"use strict"` no topo, e os nomes de topo de todos eles dividem o mesmo
-  escopo global. Código que *roda ao carregar* só pode usar o que arquivos anteriores
-  declararam; dentro de funções, qualquer nome serve. `start.js` é o último e dá a partida.
-- **Nome de topo novo não pode repetir nome do navegador** (`name`, `status`, `open`,
-  `print`…): virou global, e colidir quebra em silêncio.
-- **A ordem dos `<link>` de CSS é a cascata.** `skin.css`, `styles.css`, `immersion.css`
-  e `moments.css` vêm depois das folhas de layout de propósito, e `motion.css`
-  (quem pediu menos movimento) é sempre a última.
-
-### Templates: o HTML mora em arquivo .html, não no JS
-
-Nenhum JS monta marcação em string. A marcação fica em `<template id="t-…">` dentro de
-`pages/*.html` e `components/*.html`; o JS só junta os dados e liga os eventos.
-`components.js` lê todos esses arquivos uma vez antes da partida (lista `TEMPLATES`:
-**arquivo novo de template entra nela**) e `htmlDe("t-x", dados)` devolve o HTML pronto,
-preenchido pelo petite-vue (`vendor/petite-vue.js`, 6 KB, sem build). É só motor de
-template: ninguém usa reatividade nem `@click`. O fluxo de sempre continua: `viewX()`
-devolve string, `render()` põe no lugar e `hydrateX(v)` liga os eventos por id e `data-*`.
-
-- `{{ }}` escapa sozinho. `v-html` só para encaixar **outro template já preenchido** (a
-  logo, o corpo de uma janela), nunca texto vindo de pessoa.
-- `<span data-solta v-html="…">` encaixa sem deixar o `<span>`: `htmlDe` tira o envoltório.
-  Também serve com `v-if`/`v-for` para repetir ou condicionar texto solto sem elemento.
-- **`v-attr:nome` para `value`, `checked`, `selected`, `placeholder`, `title` opcional.**
-  O `:nome` do petite-vue escreve na *propriedade* quando ela existe: propriedade não vai
-  para o `innerHTML` (o campo chegaria vazio) e `null` vira o texto `"null"`. `v-attr`
-  grava o atributo; `null`/`false` tiram. Conteúdo de `<textarea>` vai como `{{ }}`.
-- Dentro de `<svg>`, nada de `<template v-for>`: o parser cria um elemento SVG chamado
-  template. Ponha o `v-for` no próprio elemento.
-- O template enxerga as funções globais (`V`, `Vm`, `vmin`, `IMG`, `mb`, `catColor`…).
-  `vmin(k)` é o rótulo do vocabulário em minúscula. Conta, comparação de identidade com
-  objeto do guia e regra de negócio ficam no JS: o petite-vue embrulha os dados em proxy.
-- Recuo com quebra de linha some do HTML final (`limpaAncoras`); espaço na mesma linha
-  (`</b> <span>`) fica. Entre botões inline, quebre a linha para não criar vão.
-- Para criar só a casca de um elemento (toast, janela), use `el()`.
+- **Estado global mora em lojas pequenas** (`criaLoja` em `core/store.ts`), lidas no componente por
+  `useLoja(loja, seletor)` ou pelo gancho de cada uma (`useApp`, `useGuia`, `useNav`, `useCamadas`, `useEdicao`…) e
+  fora dele por `loja.get()`. Nada de contexto do React para estado global.
+- **A loja troca o objeto, nunca o muta.** `mudaGuia(g => …)` devolve um guia novo (`core/paths.ts` tem `grava`,
+  `mudaEm`, `moverNaLista`, `uid`); devolver o mesmo objeto quer dizer "não mudou".
+- **Telas descem sob demanda** (`preguicosa` em `app/lazy.ts`) e o build separa react e motion (`codeSplitting` em
+  `vite.config.ts`): nenhum pedaço passa de 500 kB. Biblioteca grande só desce quando alguém abre o que a usa: o
+  pdf.js por `carregaPdfjs()` (`core/pdf.ts`, que aponta o worker), o renderer do mapa no pedaço dele.
+- **Troca de tela anima a saída**: a tela velha desmonta depois que a nova montou. Efeito que mexe em algo global
+  (conexão, gancho de teste) não pode só desfazer no fim: conta quem usa (`usaConexao` em `core/map-state.ts`) ou
+  confere que o global ainda é o seu. Pelo mesmo motivo `IMG()` usa a última campanha quando `cid` já é nulo.
+- **O primeiro quadro já traz o topo**: o script do app sai com `blocking="render"` (plugin `primeiroQuadroComOApp` no
+  `vite.config.ts`, porque o Vite tira o atributo) e `main.tsx` monta com `flushSync`. É isso que deixa o topo e o d20
+  passarem do site para o app na troca entre documentos (ver "Tema, estilo e movimento").
+- **Texto de pessoa nunca vira HTML**: o JSX escapa sozinho e o app não usa `dangerouslySetInnerHTML`. O destaque do
+  termo achado na busca sai de `partesMarcadas()` em pedaços, não em HTML.
+- **A ordem dos `import` de CSS em `main.tsx` é a cascata**: `tokens.css` primeiro, as folhas de layout, `controls.css`
+  antes de `skin.css`, de `skin.css` em diante o tema (`styles.css`, `immersion.css`, `moments.css`), `app.css` (o que
+  só o app novo tem) e `motion.css` (os níveis de movimento) sempre por último.
+- **Escuta global da página** (conexão caiu e voltou, `html.quieto` depois de 20 s parado, `abriu` no `<details>`
+  aberto, aviso de erro sem dono) mora em `app/page-events.ts`. O CSS conta com essas classes: o app antigo as ligava
+  e elas quase ficaram para trás na troca.
 
 ### Escalas, controles e camadas
 
 - **Valor solto não entra em regra nova.** Letra é `--fs-1`…`--fs-7` (12px é o piso), espaço é
   `--s-1`…`--s-8` (base de 4px), canto é `--r-xs`/`--rb`/`--rc`/`--r-pill`, sombra é `--e1`
   (cartão) / `--e2` (menu, painel, aviso) / `--e3` (janela), camada é `--z-*` e tempo é
-  `--dur-1/2/3` com `--ease`. Tudo em `css/tokens.css` (as sombras em `skin.css`, porque dependem
-  de `--sh`). Efeito longo de momento ou de tema fica fora da escala de propósito. Ponto de quebra
-  só 360, 600, 900 e 1280, sempre `max-width` (o JS usa `innerWidth<=900`); a escala está comentada
-  em `tokens.css`. Entrelinha é `--lh-*`, espaçamento de letra `--tr-*` e peso `--fw-*`.
-- **Botão, aba, campo, chip e aviso moram só em `controls.css`.** Quatro variantes (`.btn`,
+  `--dur-1/2/3` com `--ease`. Tudo em `styles/tokens.css` (as sombras em `skin.css`, porque dependem
+  de `--sh`); no TS, o tempo vem de `DUR`, `CURVA` e `MOLA` (`motion/tokens.ts`). Efeito longo de momento ou de tema
+  fica fora da escala de propósito. Ponto de quebra só 360, 600, 900 e 1280, sempre `max-width` (no TS, `CELULAR` e
+  `ESTREITA` de `core/viewport.ts`, com `useMedia`); a escala está comentada em `tokens.css`. Entrelinha é `--lh-*`,
+  espaçamento de letra `--tr-*` e peso `--fw-*`.
+- **Botão, aba, campo, chip e aviso moram só em `styles/controls.css`.** Quatro variantes (`.btn`,
   `.btn.sec`, `.btn.dang`, `.btn.fant`) em três alturas (40, 32, 24px); o pequeno ganha área de
   toque invisível. Não crie outra classe de botão: use uma variante e um tamanho (`.btn.m`).
 - **Campo tem uma altura só (32px, letra de 14px)** em janela, Configurações e ficha. **Liga/desliga é
-  interruptor** (`<label class="sw"><input type="checkbox" role="switch">`); caixa de marcar fica para
+  interruptor** (`<label className="sw"><input type="checkbox" role="switch">`); caixa de marcar fica para
   escolher vários itens de uma lista. Os dois têm o desenho do site (nunca o do navegador) e, ligados,
   clareiam em `--fg2`, sem dourado. Página de Configurações com várias partes tem um primário no máximo:
   o "salvar" de cada parte é `.btn.sec.m`.
@@ -181,53 +196,56 @@ devolve string, `render()` põe no lugar e `hydrateX(v)` liga os eventos por id 
 - **Cor escolhida pelo mestre nunca é cor de texto** (território, categoria de trilha): passa como
   `--cor` para a borda e para um ponto; o texto fica em `--fg`.
 - **Camada fixa no celular respeita `--barra-h`**: nada fixo ocupa a área da barra de abas (o
-  teste confere).
+  teste confere). A altura do topo é `--hh`, que o `Topo` mede sozinho.
 - **Caixa alta só em rótulo curto**: eyebrow, chip, rótulo de campo. Botão, aba, aviso e título
-  de seção em caixa normal, e o texto do botão começa com maiúscula no próprio HTML.
+  de seção em caixa normal, e o texto do botão começa com maiúscula no próprio JSX.
 - **Contraste é testado.** O teste de tela calcula 4,5:1 de `fg/fg2/fg3/gold` sobre `bg…bg4`,
   3:1 de `--campo-borda` e o texto sobre `--blood` e `--gold` nos 11 temas, e falha com `rgba(`
   ou hex fora de definição de token. Tema novo precisa de `sobre-blood` e `campo-borda`.
-- **Tudo que abre por cima passa por `js/layers.js`.** `overlay()` já é um diálogo (role,
-  aria-modal, foco preso, fundo `inert`, foco devolvido a quem abriu). Menu solto é
-  `menuSolto(ancora, html, escolheu)`; o que não tem volta usa `confirmar(texto, {titulo, sim})`,
-  que devolve Promise (nunca `confirm()`/`prompt()` do navegador); o resto usa `comDesfazer`.
-  **Ação demorada** (enviar PDF, faixa ou imagem pela Biblioteca, reescanear, reler capítulos, importar ou exportar
-  pacote, criar campanha de modelo ou pacote, enviar modelos, importar ficha de PDF) passa por
-  `tarefaLonga(titulo, texto)` (`js/upload.js`): janela com a barra (`<progress>`), sem X, Esc nem Voltar, e o
-  navegador pergunta antes de fechar a aba até terminar. `h.passo(texto, fração)` (fração `null` é barra sem
-  medida), `h.envio(texto)` é o `onProg` do `upload()` e passa a "processando" ao chegar a 100%, e
-  `h.fim(msg, tipo, erros, depois)` mostra o resultado com Ok (`depois` roda ao fechar). Download grande usa
-  `baixarComProgresso(url, nome, h)`; o zip do pacote não tem tamanho, então o servidor manda `X-Tamanho-Estimado`.
-  Aviso é `toast(msg, "ok"|"erro"|"aviso")` (sem tipo, ele adivinha pelo começo da frase) e fica
-  numa pilha que pausa com o mouse. Atalho de teclado é `atalho({tecla, ctrl, quando, faz})`:
-  ele já respeita campo de texto, janela aberta, tour e a preferência `grim_atalhos`. Tecla de
-  navegação dentro de janela confere `teclaDaCamada(e, ov)`.
-- **Cada tela tem endereço** (`js/routes.js`, hash: `#/c/{id}/elenco/npcs`). `render()` grava o
-  endereço, o Voltar do navegador fecha a janela de cima ou volta uma tela, e o F5 reabre onde a
-  pessoa estava. Sem endereço (quem acaba de entrar no site) a partida é sempre a lista de campanhas
-  (`#/campanhas`), nunca a última mesa aberta; a exceção é o link de convite, que entra direto na
-  campanha que convidou. Tela nova entra em `NOME_TELA`, `TELA_DO_NOME`, `SUB_DA_TELA`/`APLICA_SUB` e
-  `TITULO_DA_TELA`. `render()` também devolve o foco ao mesmo controle no redesenho
-  (`seletorEstavel`: id ou `data-*`) e leva o foco ao `h1` na troca de tela.
+- **Tudo que abre por cima passa por `layers/layers.ts`**, e `LayerHost.tsx` desenha. `janela(titulo, corpo, o)` já é
+  um diálogo (role, aria-modal, foco preso, fundo `inert`, foco devolvido a quem abriu); com `o.origem` ela nasce do
+  elemento que a abriu e volta para ele, e no celular é uma folha de baixo que fecha arrastando. Menu solto é
+  `menu(ancora, titulo, itens, escolheu)`; o que não tem volta usa `confirmar(texto, {titulo, sim})`, que devolve
+  Promise (nunca `confirm()`/`prompt()` do navegador); o resto usa `comDesfazer(msg, fn)` (`core/undo.ts`).
+  **Ação demorada** (enviar PDF, faixa ou imagem pela Biblioteca, procurar arquivos novos, reler capítulos, importar ou
+  exportar pacote, criar campanha de modelo ou pacote, enviar modelos, importar ficha de PDF) passa por
+  `tarefaLonga(titulo, texto)` (`layers/task.tsx`): janela com a barra (`<progress>`), sem X, Esc nem Voltar, e o
+  navegador pergunta antes de fechar a aba até terminar. `t.passo(texto, fração)` (fração `null` é barra sem medida),
+  `t.envio(texto)` devolve o progresso do `upload()` (`core/transfer.ts`) e passa a "processando" ao chegar a 100%, e
+  `t.fim(msg, tipo, erros, depois)` mostra o resultado com Ok (`depois` roda ao fechar). Download grande usa
+  `baixarComProgresso(url, nome, t)`; o zip do pacote não tem tamanho, então o servidor manda `X-Tamanho-Estimado`.
+  Aviso é `aviso(msg, "ok"|"erro"|"aviso")` (sem tipo, ele adivinha pelo começo da frase; `avisoAcao(msg, rótulo, faz)`
+  leva um botão) e fica numa pilha que pausa com o mouse. Atalho de teclado é `atalho({tecla, ctrl, quando, faz})`, ou
+  `useAtalho(...)` dentro de componente (`core/shortcuts.ts`): ele já respeita campo de texto, janela aberta, guia e a
+  preferência `grim_atalhos`. Tecla de navegação dentro de janela confere `teclaDaCamada(e, id)`.
+- **Cada tela tem endereço** (`app/routes.ts`, hash: `#/c/{id}/elenco/npcs`). `navega(rota)` grava o endereço; o
+  Voltar do navegador fecha o guia ou a janela de cima antes de voltar uma tela (`aoVoltar` em `app/navigation.ts`), e
+  o F5 reabre onde a pessoa estava. Sem endereço (quem acaba de entrar no site) a partida é sempre a lista de campanhas
+  (`#/campanhas`), nunca a última mesa aberta; a exceção é o link de convite, que entra direto na campanha que convidou.
+  Tela nova entra em `View` e `NOME_TELA` (`routes.ts`), em `abasDaCampanha` se tiver aba, na escolha de tela do
+  `App.tsx` (com `preguicosa`), em `tituloDaTela` e em `telasDeUso()`. Na troca de tela o foco vai ao `h1`.
 - **No celular, a sessão tem barra de jogo** (`.sessbarra`: Painel, Iniciativa, Liberar e ⋯) acima
-  das abas, e o painel abre como gaveta. Rolando para baixo as duas barras descem para fora da tela e
-  voltam ao rolar para cima, perto do topo e do fim, com o painel aberto ou com o foco numa delas
-  (`barrasAoRolar`, classe `barras-fora` no `body`); cada botão aciona o controle de verdade (`#iniBtn`,
-  `#libBtn`), que continua existindo. Configurações até 900px é uma lista de seções, cada
-  uma numa tela com voltar (`S.aj` vazio é a lista). Na tela larga a grade da Campanha se acomoda
-  por `arranjaGrade()` enquanto o navegador não tiver `masonry`. Painel solto (quadro, rolagens)
-  tem o botão "Posição e tamanho" (`menuPainel`) como alternativa ao arraste.
+  das abas, e o painel abre como gaveta com véu. Rolando para baixo as duas barras descem para fora da tela e
+  voltam ao rolar para cima, perto do topo e do fim, com o painel aberto ou com o foco numa delas (classe
+  `barras-fora` no `body`, em `screens/Session.tsx`); cada botão aciona o controle de verdade (`#iniBtn`, `#libBtn`),
+  que continua existindo. Configurações até 900px é uma lista de seções, cada uma numa tela com voltar (o endereço
+  sem seção é a lista). Na tela larga a grade da Campanha se acomoda por `useArranjo(ref)` (`components/masonry.ts`)
+  enquanto o navegador não tiver `masonry`. Painel solto (quadro, rolagens) é `PainelSolto`
+  (`components/floating-panel.tsx`), com o botão "Posição e tamanho" como alternativa ao arraste.
 - **Abaixo de 900px as abas viram a barra de baixo** e Trilha, Dados, Rolagens e Configurações
   vão para o menu "Mais" (`#btnMais`). O jogador não tem aba "Mesa": as seções da mesa são as
   abas dele; na barra de baixo cabem 4 e o resto vai para a aba "Mais". Ícone de aba novo é um
-  ramo em `components/navigation.html`.
-- **Lista que pode crescer sem limite é paginada**: `paginar(nome, lista, porPagina, rotulo)` (`js/components.js`) devolve
-  `{itens, ini, nav}`; o template põe `<span data-solta v-html="pag">` depois da lista e o JS liga com
-  `ligarPaginas(raiz, redesenha)`. Índice que aponta para a lista inteira vem de `comIndice(lista)` (o índice do
-  `v-for` conta só a página). Busca ou filtro novo chama `paginaInicial(nome)`; item criado no fim da lista,
-  `paginaFinal(nome)`. A página de cada lista fica em `PAGINAS`, que zera ao entrar em outra campanha. Não pagina o que
-  se reordena arrastando nem os painéis do mapa.
-- Imagem em lista ou miniatura usa `IMG(caminho, "mini")`: o servidor gera e guarda a versão de
+  ramo de `IconeAba` em `components/icons.tsx`.
+- **Com uma faixa tocando (`#nowbar`) o topo cede espaço numa ordem** (`styles/base.css`): primeiro o nome da faixa
+  (reticências; a faixa encolhe antes de tudo), depois o rótulo de Trilha e o `/` da busca; até 1280px também o Repetir
+  (que fica na janela da trilha) e a palavra "Grimório", que some inteira e nunca corta no meio (fica o d20). Peça nova
+  no topo se confere com a trilha tocando, de 900 a 1440px.
+- **Lista que pode crescer sem limite é paginada**: `usePaginacao(nome, lista, porPagina, rotulo)`
+  (`components/pagination.tsx`) devolve `{itens, ini, pagina, nav}`, e o `nav` vai depois da lista. Índice que aponta
+  para a lista inteira vem de `comIndice(lista)` (o índice do `map` conta só a página). Busca ou filtro novo chama
+  `paginaInicial(nome)`; item criado no fim da lista, `paginaFinal(nome)` (`core/pages.ts`). A página de cada lista
+  zera ao entrar em outra campanha. Não pagina o que se reordena arrastando nem os painéis do mapa.
+- Imagem em lista ou miniatura usa `IMG(caminho, "mini")` (`core/media.ts`): o servidor gera e guarda a versão de
   até 512px (`Miniaturas`, em `img/.mini/`) na primeira vez que alguém pede.
 
 ## Modelo de dados
@@ -244,14 +262,22 @@ com versão otimista.
   elenco:{personagens:[], npcs:[], locais:[], pistas:[]}, sessoes:[…]}`. Cada sessão
   guarda `cenas`, `territorios` e os **ids** do elenco que usa (`npcIds`, `localIds`,
   `pistaIds`). A rota exige MESTRE. Só existe esse formato (`FORMATO_GUIA` em
-  `core.js`): guia gravado num formato anterior abre a tela de erro e **não é regravado**,
+  `core/guide.ts`): guia gravado num formato anterior abre a tela de erro e **não é regravado**,
   para nunca sobrescrever conteúdo que o código atual não entende.
 - **mesa** (`chave = "mesa"`): o recorte que o jogador vê. Resumos, evidências
   liberadas, quem é quem, locais, vocabulário, referência, tema, nome da IA.
 
-O front guarda o guia na variável `D` e a mesa em `MESA`. Mexeu em `D`, chame
-`save()`; mexeu em `MESA`, chame `salvarMesa()`. Os dois fazem debounce e PUT com
-versão; em 409 relêem a versão e repetem uma vez.
+O app guarda o guia em `lojaGuia` (`core/guide.ts`) e a mesa inteira em `lojaApp.mesaBruta` (`core/state.ts`). O guia
+muda por `mudaGuia(fn)` ou `mudaCampanha(fn)`; a mesa, por `salvarMesa(mudancas)` (só o mestre). Os dois gravam depois de
+uma pausa (700 e 500 ms) com PUT e versão; em 409 pegam a versão nova e repetem uma vez. Carregar normaliza o guia
+(`carregaGuia`): o que faltar ganha o padrão, e uma campanha em branco abre numa tela de primeiros passos.
+
+**O guia que não salvou fica no aparelho**: cada mudança grava uma cópia em `grim_gm_{cid}` (`{copia:1, base, em, guia}`,
+com `base` = a versão do servidor de que ela partiu), e a gravação que dá certo a apaga. Ao abrir a campanha, cópia
+diferente do servidor abre "Mudanças não salvas" (`layers/unsaved-guide.tsx`): Recuperar grava a cópia, Descartar a
+apaga, Esc deixa para depois; se a versão do servidor não é mais a `base`, a janela avisa que recuperar troca a versão
+de agora. Cada envio leva o guia de quando foi pedido (sair da campanha logo depois de mudar ainda grava), e `carregaGuia`
+espera a fila de envios antes de ler. A cópia do app antigo (o guia cru, sem `copia`) é apagada ao abrir o app.
 
 **O cartão da lista de campanhas mostra a sessão da vez** sem abrir os documentos: cada gravação do guia
 ou da mesa (`DocumentoService.gravar`) resume a última sessão encerrada, ou a próxima, em
@@ -260,9 +286,8 @@ pede. Coluna nula é campanha de antes delas: a lista calcula uma vez e guarda.
 
 A mesa também carrega o que o jogador precisa para as partes de jogo: `tema` (o tema
 sugerido pelo mestre), `ini` (o espelho público da iniciativa, com NPC oculto virando
-"???") e `fichaModelo`/`fichaFormula` (os campos e a rolagem das fichas). `aplicaMesa()`
-monta `MESA` campo a campo: **chave nova na mesa precisa entrar lá**, senão some na
-primeira leitura.
+"???") e `fichaModelo`/`fichaFormula` (os campos e a rolagem das fichas). A mesa é lida e regravada inteira
+(`mesaBruta`), então chave nova não some; `derivaMesa()` só tira dela o que a casca usa (tema, título, vocabulário).
 
 **Arquivos originais moram no cofre, nunca no banco nem no volume** (28/11/2026). O cofre
 (`service/media/Cofre`) é o bucket S3 do Railway em produção (`CofreS3`, ligado quando as quatro variáveis
@@ -282,9 +307,9 @@ original direto no disco.
   cortar mapa), até `CACHE_ARQUIVOS_MB` (1024). Quem precisa do arquivo inteiro pede `volume.local(m)`.
 - **Original de antes do bucket** continua em `/data/midia/c{id}/{pdf,audio,img}` até a Administração
   liberar: tudo lê de lá enquanto o cofre não tem (`legado`). O boot copia para o cofre, em segundo
-  plano, o que ainda não foi (`migrarParaCofre`, só copia). **Liberar o volume** (Administração ›
-  Visão geral) apaga do volume o que o cofre já tem com o mesmo tamanho. O reescanear segue o mesmo
-  caminho: arquivo posto direto no volume (`railway volume files upload`) é catalogado e copiado.
+  plano, o que ainda não foi (`migrarParaCofre`, só copia). **Liberar o volume** (Configurações › Sistema ›
+  Visão geral) apaga do volume o que o cofre já tem com o mesmo tamanho. O "Procurar arquivos novos" da Biblioteca
+  segue o mesmo caminho: arquivo posto direto no volume (`railway volume files upload`) é catalogado e copiado.
 - `/midia/c{id}/…` é servido por `MidiaArquivoController`, depois de `MidiaAutorizacao`: trecho por
   trecho do cofre (Range, que o pdf.js e o `<audio>` usam), ETag = hash, `private`.
 - PDF repetido não é reprocessado: `IndexadorPdf.copiarIndiceDoGemeo()` copia o índice de busca da cópia
@@ -296,7 +321,7 @@ original direto no disco.
 
 Antes de gravar, o servidor confere o espaço livre no disco onde o envio passa (o cache). Sem
 espaço responde **507** com `codigo: "armazenamento-cheio"`, e a tela mostra `avisoArmazenamento()`
-com o caminho para o suporte.
+(`layers/storage-full.tsx`) com o caminho para o suporte.
 
 **Conta**: o e-mail é opcional e só serve para redefinir a senha (`/api/publico/senha/esqueci` e
 `/redefinir`, token de uma hora guardado só como hash; sem SMTP a tela manda pedir à
@@ -306,16 +331,16 @@ conta (`usuario.tours`). **Aceite**: o cadastro exige marcar "li e aceito os ter
 **Não há banner de cookies de propósito**: os três cookies (sessão, `GRIMORIO_LEMBRAR`, `XSRF-TOKEN`) são necessários e o guia
 de cookies da ANPD dispensa consentimento para eles. Cookie, script ou serviço de terceiros novo (análise, anúncio, pagamento)
 muda isso e entra também no texto padrão de `TextosService`. **Privacidade e termos** são texto do administrador (`texto.*` na tabela
-`config`, Administração › Textos legais), com um padrão em `TextosService`, e abrem sem login em
-`/privacidade` e `/termos`. **Uso** (`metrica`) é contagem anônima por dia e evento, sem pessoa
-nem campanha; o front manda `tela:{nome}` a cada troca de tela e as páginas públicas mandam `site:{pagina}` por
+`config`, Configurações › Sistema › Textos legais), com um padrão em `TextosService`, e abrem sem login em
+`/privacidade` e `/termos`, com o topo e o rodapé do site. **Uso** (`metrica`) é contagem anônima por dia e evento, sem pessoa
+nem campanha; o app manda `tela:{nome}` a cada troca de tela (`app/navigation.ts`) e as páginas públicas mandam `site:{pagina}` por
 `POST /api/publico/visita` (`js/site-count.js`: sem conta, a única rota sem CSRF, só as páginas de `PAGINAS_DO_SITE` em
 `MetricaService`, 120 por IP por hora). Quem quiser desliga em Configurações › Privacidade e acessibilidade
-(`grim_metricas=0`, que o site também respeita). Configurações › Uso mostra o catálogo de `telasDeUso()` (`js/settings.js`),
-zeradas inclusive, e cada nome leva à tela: tela ou página pública nova entra nos dois lugares.
+(`grim_metricas=0`, que o site também respeita). Configurações › Uso mostra o catálogo de `telasDeUso()`
+(`screens/settings/system/Usage.tsx`), zeradas inclusive, e cada nome leva à tela: tela ou página pública nova entra nos dois lugares.
 
 **Suporte** (`/api/suporte`, Configurações › Suporte): a mensagem é gravada na tabela `chamado`
-sempre e enviada por SMTP quando ele está configurado em Administração (`smtp.*` na tabela
+sempre e enviada por SMTP quando ele está configurado em Configurações › Sistema (`smtp.*` na tabela
 `config`; a senha nunca volta para o navegador). O destino padrão é `grimorio.suporte-email`.
 A biblioteca de e-mail entra direto (`jakarta.mail` + `angus-mail`), sem o starter, com
 versão fixa no `pom.xml`.
@@ -324,8 +349,11 @@ versão fixa no `pom.xml`.
 TOKEN/DESENHO/PAREDE/FOG, `mapa_historico`) mais `mapa_explorado` (memória da névoa por jogador). A aba abre para todos (a trava WIP saiu em
 01/12/2026). O pacote leva os mapas (`MapaPacote`: entram desligados e
 sem dono nem ficha); modelos de campanha nunca os levam. Imagem de mapa não sai pela mídia para o jogador, só em
-pedaços cortados pela névoa (`MapaTiles`).
-**Moldes de mapa** (`js/map-templates.js`): "Novo mapa" abre uma galeria de geradores (masmorra, taverna, nave…). Cada
+pedaços cortados pela névoa (`MapaTiles`). Na tela, o mapa é desenhado pelo PixiJS (`map/`): luz e sombra das paredes,
+névoa que se dissolve ao revelar, o clima que o mestre escolhe (`clima` nas regras do mapa: chuva, tempestade, neve,
+neblina, cinzas) e os efeitos do tema; nada disso revela o que a névoa esconde. O mestre pode levar a visão de todos
+até um ponto (`POST /mapas/{id}/leva`, aviso pelo SSE).
+**Moldes de mapa** (`core/map-templates.ts`, galeria em `layers/map-templates.tsx`): "Novo mapa" abre uma galeria de geradores (masmorra, taverna, nave…). Cada
 um monta uma planta em casas com semente (a prévia, o "Gerar outro" e o mapa criado saem iguais); as paredes saem das
 divisas entre zonas. O chão é pintado no navegador e enviado como imagem (o repositório não carrega arte); paredes,
 portas, móveis que barram, marcações e tokens vão em `elementos` no `POST /mapas`, gravados na mesma transação do mapa.
@@ -333,9 +361,9 @@ O desenho tem a forma `livre` (traço à mão, até 100 pontos, sem encaixe); `t
 
 **Ficha e token**: a ficha guarda o ícone em `img` e as **variações de token** em `tokens` (`[{id, nome, img}]`, a primeira
 é a padrão; ficha antiga com uma imagem só em `token` vale como uma variação). O token ligado guarda a cópia delas em
-`dados.vars` e a escolhida em `dados.variante` (`MapaFichas.vesteToken`, no pôr, no ligar, no token que nasce de ficha pelo
+`dados.vars` e a escolhida em `dados.variante` (no pôr, no ligar, no token que nasce de ficha pelo
 mapa e a cada gravação da ficha via `MapaVida.imagemDaFicha`). No mapa, com só esse token selecionado, uma faixa em cima dele
-troca a variação com um clique (`mpPosicionaVariantes`); o servidor aceita só `variante`, do mestre ou do dono, e tira a
+troca a variação com um clique (`Variantes`, em `screens/Map.tsx`); o servidor aceita só `variante`, do mestre ou do dono, e tira a
 imagem da cópia, nunca do pedido (`MapaRegras.variante`). O dono do token recebe o `fichaId` dele (para abrir a ficha pelo
 mapa); quem não é dono, não. Ficha sem imagem nenhuma não apaga a do token. **Dono da ficha**: o mestre entrega a ficha a
 alguém da mesa (`PUT /fichas/{id}/dono`), que passa a vê-la e editá-la, e os tokens ligados vão junto (`MapaVida.donoDaFicha`);
@@ -348,8 +376,8 @@ névoa esconde) e só liga token que controla. Ligar faz o dono da ficha control
 imagem do token da ficha e, sem ela, a de um token ligado (`tokenImg` em `GET /fichas`). O jogador envia o ícone por `POST /fichas/{id}/imagem`, que
 dá nome próprio ao arquivo: pela Biblioteca, um nome repetido trocaria a imagem de outra pessoa.
 
-**Ficha pelos livros** (`js/sheets-from-books.js`, só o mestre): lê o índice de busca que o mestre já recebe e monta um
-esboço de ficha sem IA, guiado pelos termos da campanha (`D.campanha.fichaBusca`, editáveis; sem eles vale `FL_PADRAO`).
+**Ficha pelos livros** (`core/sheets-from-books.ts`, janela em `layers/sheets-from-books.tsx`, só o mestre): lê o índice de busca que o mestre já recebe e monta um
+esboço de ficha sem IA, guiado pelos termos da campanha (`campanha.fichaBusca` no guia, editáveis; sem eles vale `FL_PADRAO`).
 
 ## Separação mestre/jogador
 
@@ -366,19 +394,19 @@ tela:
   `4d6dl1`), sorteia e decide quem vê. A de jogador segue `campanha.rolagensAbertas`; a do
   mestre, o que ele marcou na hora. Rolagem fechada de outra pessoa não sai do servidor para
   o jogador. Rolagem não vai para o mural, de propósito: ela tem o painel próprio
-  (`painelRolagens()`). Pedido de teste do mestre é uma linha da mesma tabela com
+  (`layers/dice.tsx`). Pedido de teste do mestre é uma linha da mesma tabela com
   `pedido = true`.
 - **Aviso em tempo real da campanha** (`/api/c/{cid}/eventos`, `CampanhaEventos`): SSE que só diz
   "a mesa mudou" (com a versão) e "saiu rolagem", nunca o conteúdo; a tela lê pelas rotas de sempre.
   Rolagem fechada de outra pessoa não gera aviso para o jogador. Com o fluxo aberto, a pergunta de 6 em
-  6 s vira reserva de 1 por minuto (`avisosAoVivo()`, em `core.js`); sem ele, volta ao ritmo
+  6 s vira reserva de 1 por minuto (`avisosAoVivo()`, em `core/live.ts`); sem ele, volta ao ritmo
   normal. Mapa e campanha dividem `CanalSse`: papel conferido no banco a cada envio e uma fila de
   envio por pessoa (thread virtual), para uma conexão travada não segurar as outras. Mudança nova que
   o jogador precisa ver na hora publica ali, depois do commit.
-- **CSP com `script-src self unsafe-eval`**: nenhum `<script>` inline nem `onclick=` em HTML
-  (ligue o evento no JS). O `unsafe-eval` existe só pelo `new Function` do petite-vue. Ela sai em
-  dois lugares que precisam andar juntos: o `web/config/Caddyfile` (páginas e estáticos) e o
-  `SecurityConfig` (respostas da api).
+- **CSP com `script-src 'self'`, sem `unsafe-eval`**: nenhum `<script>` inline nem `onclick=` em HTML (as páginas
+  públicas ligam o evento no `js/site-*.js`). Ela sai em dois lugares que precisam andar juntos: o
+  `web/config/Caddyfile` (páginas e estáticos) e o `SecurityConfig` (respostas da api). O stub do teste de tela lê a
+  mesma CSP do `Caddyfile`, e o teste falha com qualquer violação.
 - **A api não tem domínio público.** No Railway ela só responde pela rede privada
   (`grimorio.railway.internal:8080`), atrás do Caddy. O front é público (é só marcação e JS): todo
   dado sai da api, que confere sessão e papel em cada pedido.
@@ -416,7 +444,7 @@ tela:
 Ao mexer em qualquer rota nova que devolva conteúdo, pergunte primeiro: um jogador
 pode pedir isso? Se não, exija MESTRE no controller.
 
-**Guias públicos**: não moram no repositório. A administração envia os `.md` em Administração › Guias do site
+**Guias públicos**: não moram no repositório. A administração envia os `.md` em Configurações › Sistema › Guias do site
 (`AdminGuiasController`, `GuiaService`), e eles ficam na tabela `guia` (o texto inteiro, mais título, descrição, data e
 rascunho lidos do cabeçalho). O nome do arquivo é o endereço (`/guias/{nome}`), só minúsculas sem acento, números e
 hífen; mesmo nome troca o guia. O cabeçalho tem `titulo`, `descricao` (o texto embaixo do título no Google, até uns 155
@@ -435,7 +463,7 @@ Caddy não escapa sozinho) e, no JSON-LD, por `toJson`. A página inicial não d
 guias dela é preenchida no navegador (`js/site-home.js`) e a parte fica escondida sem guias.
 
 **Busca (Google)**: o que o buscador vê é só `/` sem cookie, que o Caddy responde com `pages/home.html` (rewrite, sem
-redirect, com `Vary: Cookie`), mais `/sobre`, `/privacidade`, `/termos` e os **guias** (`/guias/`, ver "Guias públicos" acima). Login, casca e 404 continuam `noindex`. Quem já usou o app
+redirect, com `Vary: Cookie`), mais `/sobre`, `/privacidade`, `/termos` e os **guias** (`/guias/`, ver "Guias públicos" acima). Login, app e 404 continuam `noindex`. Quem já usou o app
 neste aparelho (`grim_pele` no `localStorage`) e chega de fora pula da página inicial para o login (`js/site-home.js`;
 vindo de um link do próprio site, fica), e `/?convite=`
 sem cookie vai direto ao login com o token.
@@ -445,11 +473,13 @@ aparece a engrenagem (`/#/configuracoes`); sem ele, Campanhas leva ao login e ap
 (decisão do dono, 02/12/2026), e a lista de campanhas fica na aba Campanhas. **O topo é um só** (decisão do dono, 03/12/2026):
 nas páginas públicas, na lista de campanhas e dentro de uma campanha ele tem a mesma faixa, largura (90rem), altura, marca
 (sempre "Grimório"; o nome da campanha fica no sobretítulo de cada página), abas à direita com o traço embaixo da atual e
-botões sem borda, com a engrenagem por último e só ícone. Só as abas mudam: fora de uma campanha, `#abasSite` em
-`pages/app.html` (com `body.fora`, em `base.css`) mostra as quatro do site, e Campanhas troca de tela sem recarregar. O site
-não carrega os tokens do app: `css/site.css` repete os valores de `base.css`, `skin.css` e `controls.css`, então
-mudança no topo vai nos dois, e aba nova do site entra em `components/site-header.html` e em `#abasSite`. Texto da página inicial e dos guias é promessa pública: funcionalidade que sair do app sai
-deles também.
+botões sem borda, com a engrenagem por último e só ícone. Só as abas mudam: fora de uma campanha, `AbasDoSite` em
+`app/TopBar.tsx` (com `body.fora`, em `styles/base.css`) mostra as quatro do site, e Campanhas troca de tela sem recarregar.
+Entre as páginas e o app o topo fica parado (ver "Troca entre documentos"). O site não carrega os tokens do app:
+`css/site.css` repete os valores de `base.css`, `skin.css` e `controls.css`, então mudança no topo vai nos dois, e aba nova
+do site entra em `components/site-header.html` e em `AbasDoSite`. A página inicial se monta ao abrir (`.heroi`) e revela as
+seções ao rolar (`html.revela` e `.visto`, em `js/site-home.js`). Texto da página inicial e dos guias é promessa pública:
+funcionalidade que sair do app sai deles também.
 
 **Apoio** (a parte `#apoie` de `/sobre`, `pages/about.html`; o antigo `/apoie`, que está no link da campanha do Apoia.se,
 redireciona para ela): link no rodapé das páginas públicas e do app, em Configurações › Sobre o Grimório
@@ -458,7 +488,7 @@ terceira encerrada (`aviso-apoio`, guardado como os guias). Doação voluntária
 que não libera nada no app (os termos dizem isso). O Pix copia e cola e o QR (`images/pix-qr.png`) são os do app do banco
 (`scripts/tools/pix.mjs` gera um código equivalente se a chave mudar; o teste de API confere o CRC); o QR aparece quando o arquivo existe, e o cartão do apoio mensal quando `$apoiase`, no topo da página, tiver o
 endereço. Só links: widget ou script de plataforma de pagamento muda a CSP e a política de privacidade.
-A parte "Quem apoia" (`#apoiadores`) vem escondida e `js/site-about.js` a preenche com a lista de Administração › Apoiadores
+A parte "Quem apoia" (`#apoiadores`) vem escondida e `js/site-about.js` a preenche com a lista de Configurações › Sistema › Apoiadores
 (um nome por linha, gravada como os textos legais: `texto.apoiadores`, lida em `/api/publico/texto/apoiadores`). Só entra
 quem autorizou: a privacidade padrão diz isso.
 
@@ -496,36 +526,40 @@ DEFAULT numa tabela com linhas: o Postgres recusa o `alter table` e todo `select
 logo depois do boot desfaz o que foi gravado desde então, migrações inclusive: elas rodam de novo no boot
 seguinte, e é por isso que precisam do `if not exists`. No Postgres não acontece.
 
-**3. `pages/app.html` (e toda página) precisa de `<!doctype html>` e `<meta charset="utf-8">`.** Sem isso
-o navegador adivinha Windows-1252, corrompe a regex de normalização de acento
-(`[̀-ͯ]` em `norm()`) e o SyntaxError mata o script inteiro: tela branca
-depois do login. Os `.js`, `.mjs`, `.css` e o `.webmanifest` dependem do `Content-Type` com
-`charset=utf-8` que o `web/config/Caddyfile` grava (matchers `@js`, `@css`, `@manifesto`): arquivo de
-front de texto com outra extensão precisa entrar lá.
+**3. Toda página (o `web/app/index.html` inclusive) precisa de `<!doctype html>` e `<meta charset="utf-8">`.** Sem
+isso o navegador adivinha Windows-1252 e corrompe o JS que tem regex com acento (`norm()`, em `core/text.ts`): tela
+branca depois do login. Os `.js`, `.mjs`, `.css` e o `.webmanifest` dependem do `Content-Type` com `charset=utf-8` que
+o `web/config/Caddyfile` grava (matchers `@js`, `@css`, `@manifesto`): o worker do pdf.js sai do build como `.mjs`, e
+arquivo de front de texto com outra extensão precisa entrar lá.
 
 **4. Caminho de imagem sempre passa por `IMG()`.** O guia guarda caminho relativo
-(`img/foo.webp`), nunca URL. `IMG()` prefixa com `MIDIABASE` (`/midia/c{cid}/`).
+(`img/foo.webp`), nunca URL. `IMG()` (`core/media.ts`) prefixa com `/midia/c{cid}/`.
 Um `src` cru resolve na raiz do site e dá 404 silencioso. Foi exatamente isso que
 quebrou a foto de hover dos personagens.
 
 **5. Id ou classe que começa com "ad" some para quem usa bloqueador de anúncio.** O Opera (que vem
 com bloqueador ligado), o uBlock e as listas como a EasyList escondem `#adMod`, `.admod` e parecidos. A
 lista de modelos da Administração sumiu inteira em produção (01/12/2026), sem erro no console e passando
-em todos os testes. A Administração usa o prefixo `sis` (`#sisMod`, `.sis-tab`); nome novo no DOM não
+em todos os testes. O grupo Sistema usa o prefixo `sis` (`.sis-tab`); nome novo no DOM não
 começa com "ad" (nem `banner`, `sponsor`, `promo`).
 
 **6. Maven Central pode estar bloqueado em ambiente de agente.** Se `mvn` não resolver
 dependência, é egress, não o `pom.xml`.
 
+**7. SVG com atributo repetido não abre.** O `images/icon.svg` saiu com `xmlns` duas vezes e a logo do topo do site
+apareceu quebrada em produção (corrigido em 15/12/2026; o `icons.mjs` não repete mais). Imagem nova de logo: abra o
+arquivo sozinho no navegador antes.
+
 ## Convenções
 
 - **Identificadores, textos e comentários em português**, sem acento em identificador Java; pastas e
-  arquivos em inglês (classe Java leva o nome dela, então o arquivo segue o identificador). Comentário só
-  de organização (`/* ---------- SEÇÃO ---------- */`) e `// NOSONAR`; nada de comentário explicando código.
+  arquivos em inglês (classe Java leva o nome dela, então o arquivo segue o identificador; componente React tem o
+  arquivo em inglês e o nome em português). Comentário só de organização (`/* ---------- SEÇÃO ---------- */`) e
+  `// NOSONAR`; nada de comentário explicando código.
 - **Nada de texto fixo de nenhum sistema de RPG.** O app é
   universal. Rótulo que o mestre possa querer trocar passa por `V("chave")` /
-  `Vm("chave")`, o vocabulário configurável. Estrutura de campanha é toda opcional:
-  `normalizaCampanha()` preenche o que faltar, e uma campanha em branco abre numa tela
+  `Vm("chave")` / `vmin("chave")` (`useVocab()`, ou `vocabAgora()` fora de componente), o vocabulário configurável.
+  Estrutura de campanha é toda opcional: o guia é normalizado ao carregar, e uma campanha em branco abre numa tela
   de primeiros passos em vez de quebrar.
 - **Tudo que aparece na tela é editável pela tela, e nada é tabela fixa no código.**
   Assuntos da busca, sinônimos, páginas certas, índice dos livros, abreviação de livro
@@ -537,7 +571,7 @@ dependência, é egress, não o `pom.xml`.
   outra conta sem enviar arquivo de novo.
 - **Modelos de campanha são pacotes guardados no servidor** (`ModeloService`, em
   `{volume}/modelos`, fora de `/midia`: o zip nunca é servido, só a lista e a capa). Quem cadastra é
-  a administração (Administração › Modelos de campanha: enviar pacotes, vários de uma vez, ou salvar
+  a administração (Configurações › Sistema › Modelos de campanha: enviar pacotes, vários de uma vez, ou salvar
   uma campanha que ela mestra; pôr ou tirar a capa do cartão); qualquer conta escolhe um em "Como
   começar" ao criar campanha. A capa é só do cartão (`{id}.capa`): não entra no pacote, então a
   campanha criada não ganha imagem. Aplicar é a importação
@@ -546,26 +580,26 @@ dependência, é egress, não o `pom.xml`.
 - **Cores só por token CSS** (`var(--bg)`, `var(--gold)`, …). Hex fixo quebra os temas
   claros. Já aconteceu no gradiente do header. Precisa de transparência ou de um tom
   intermediário? `color-mix(in srgb, var(--blood) 20%, transparent)`, nunca `rgba()` com
-  número.
+  número. O que não é CSS (o mapa no PixiJS) lê as cores do tema pelos tokens (`map/colors.ts`).
 
 ## Tema, estilo e movimento
 
-Um **tema** (`TEMAS`) é só a paleta. Cada tema aponta para um **estilo** (`ESTILOS`:
+Um **tema** (`TEMAS`, em `theme/themes.ts`) é só a paleta. Cada tema aponta para um **estilo** (`ESTILOS`:
 fantasia, terror, mistério, investigação, ficção científica), e é o estilo que decide a
-letra dos títulos, o arredondamento, o ornamento e o fundo. `aplicarTema()` grava os
-tokens e põe `data-estilo` e `data-esquema` no `<html>`.
+letra dos títulos, o arredondamento, o ornamento e o fundo. `aplicarTema()` (`theme/apply.ts`) grava os
+tokens e põe `data-tema`, `data-estilo` e `data-esquema` no `<html>`.
 
-Tudo isso mora em `css/skin.css` e nas folhas seguintes (`styles.css`, `immersion.css`,
+Tudo isso mora em `styles/skin.css` e nas folhas seguintes (`styles.css`, `immersion.css`,
 `moments.css`), que vêm depois das de layout de propósito: veste o que as folhas de cima desenharam. Regra nova de forma,
 sombra, transição ou animação vai para lá; diferença entre estilos vai em
 `html[data-estilo="…"]`, com os tokens `--rc` (canto de bloco), `--rb` (canto de
 botão), `--gli` (glifo do ornamento, usado como máscara) e `--faixa` (a faixa do topo
 dos blocos). `--rc` e `--rb` podem ter quatro valores: só servem em `border-radius`
 inteiro. Tema novo é uma entrada em `TEMAS`; estilo novo é uma entrada em `ESTILOS`, um
-bloco em `styles.css` e, se a fonte for nova, os `.woff2` em `vendor/fonts` com a regra em
-`vendor/fonts.css`.
+bloco em `styles.css` e, se a fonte for nova, os `.woff2` em `web/site/vendor/fonts` com a regra em
+`web/site/vendor/fonts.css` (o app e o site usam as mesmas).
 
-Além do estilo, **cada tema tem um efeito próprio** (`css/immersion.css`, por
+Além do estilo, **cada tema tem um efeito próprio** (`styles/immersion.css`, por
 `html[data-tema="…"]`): o que acontece no bloco quando o mouse passa (sangue escorre,
 vinha cresce, LED corre na borda), o desenho da barra da música (tokens `--sk-*`) e, por
 estilo, a virada de página do PDF e o jeito de o dado rolar. Três convenções seguram isso:
@@ -574,61 +608,68 @@ estilo, a virada de página do PDF e o jeito de o dado rolar. Três convenções
   `.ccard`, `.cad`, `.pc`, `.seccols>.sec-wrap`, `.caixa` e `.sbody>.blk`. Não use
   esses pseudo-elementos para outra coisa.
 - **Efeito que depende do mouse** (a lanterna do Noir) é ligado por `segue:true` no tema;
-  o JS só grava `--mx`/`--my` no bloco e o CSS faz o resto.
-
+  `theme/apply.ts` só grava `--mx`/`--my` no bloco sob o mouse (no movimento Completo) e o CSS faz o resto.
 - **Nada que o efeito desenha pode vazar para cima de um bloco que mora em coluna**
   (`.seccols`, `.sbody`). O Chrome pinta errado o que sobe acima do topo de uma coluna que
   não é a primeira: o carimbo do Dossiê aparecia cortado e sem máscara só nesses blocos.
   Nos cartões (que são grade) pode vazar.
 
-Movimento tem três regras que já evitaram defeito:
+Movimento:
 
-- **A entrada da página só toca quando a tela muda.** `render()` põe a classe `entra`
-  no `<main>` quando a chave da tela é outra e tira no redesenho da mesma tela. Sem isso
-  cada "adicionar" faria a página inteira surgir de novo.
-- **Janela que fecha sai do DOM na hora.** O `Voltar` e os testes contam com isso. Quem
-  desaparece devagar é uma cópia inerte (`fantasma()`, classe `ovg`, dentro de
-  `#fantasmas`), sem id e sem clique.
-- **Tudo desliga.** `prefers-reduced-motion` e Configurações › Aparência › Movimento
-  (`grim_fx`, `html[data-fx="off"]`) zeram animação e transição. Animação nova não pode
-  terminar num estado escondido, senão quem desligou fica sem ver o elemento.
+- **Três níveis** (`motion/level.ts`): `grim_fx` vale `1` (Completo), `suave` ou `0` (Desligado); sem valor, segue o
+  sistema (quem pediu menos movimento fica no Suave). O nível vai para `data-fx` no `<html>` (`on`, `suave`, `off`), e
+  `js/site-theme.js` faz a mesma conta nas páginas públicas. No TS, `useNivel()`/`nivelAgora()`, e `transicao`, `mola`,
+  `desloca` e `duracao` (`motion/tokens.ts`) já devolvem o certo para cada nível.
+- **A tela entra pela direção da navegação** (`Troca` em `app/stage.tsx`, com a direção de `comparaRotas`): aba à
+  direita entra pela direita, Voltar inverte, abrir um item vem "de dentro", grades em onda. Só toca quando muda a
+  chave da tela (`chaveDaTela`): redesenhar a mesma tela não refaz a entrada, nem rola para o topo. Sub-aba troca só o
+  conteúdo. Voltar e Avançar devolvem a rolagem (`app/navigation.ts`); tela nova abre no topo.
+- **Janela nasce de quem a abriu** (`origem`) e volta para ele; sem origem, do centro. Fechando, ela sai da pilha na
+  hora (`lojaCamadas`) e o que fica na tela durante a saída é `inert`: o Voltar e os testes contam com isso.
+- **Tudo desliga.** `prefers-reduced-motion` e Configurações › Movimento zeram ou suavizam animação e transição
+  (`styles/motion.css`). Animação nova não pode terminar num estado escondido, senão quem desligou fica sem ver o
+  elemento.
+- **Troca entre documentos** (site, login e app): `@view-transition` em `css/site.css`, no `login.html`, na `404.html`
+  e em `styles/app.css`. O topo (`topo`) fica parado e o d20 (`d20`) voa da logo de uma página para a da outra, só no
+  Completo. O app só dá nome aos elementos com `html.vt-doc`, que `js/site-theme.js` põe no `pageswap`/`pagereveal`, para
+  não atrapalhar a revelação circular do tema (que é transição do próprio documento). Página pública nova precisa do
+  opt-in: o Chrome deixa um erro no console de quem chega a uma página sem ele vindo de uma com.
 
-Som (`som("dado")`) é sintetizado com WebAudio, sem arquivo, e nasce ligado (`grim_som=0` desliga). Efeito de
-momento (cartão de capítulo, carta de revelação, crítico na tela toda, pedido de teste) é
-um elemento solto no `<body>` que se remove sozinho e, quando cobre a tela, tem
-`pointer-events:none` ou fecha no clique: nunca pode travar a mesa.
+Som (`som("dado")`, `motion/sounds.ts`) é sintetizado com WebAudio, sem arquivo, e nasce ligado (`grim_som=0` desliga);
+a vibração (`vibra`, `motion/vibration.ts`) segue o nível de movimento. Efeito de momento (`layers/moments.tsx`: cartão
+de capítulo, carta de revelação, crítico na tela toda, pedido de teste) é um elemento solto que se remove sozinho e,
+quando cobre a tela, tem `pointer-events:none` ou fecha no clique: nunca pode travar a mesa. Crítico e falha vão em
+tela cheia para todos, e o tremor só para quem rolou.
 
-O tema ativo se resolve em `temaAtivo()`. Fora de uma campanha é sempre o tema da pessoa
+O tema ativo se resolve em `temaAtivo()` (`theme/apply.ts`). Fora de uma campanha é sempre o tema da pessoa
 (`grim_tema`). Dentro: o tema que ela definiu para aquela campanha (`grim_tema_c{id}`, botão
 "Definir como meu tema para esta campanha", etiqueta "escolhido"); senão o sugerido pelo mestre
-(`MESA.tema`), se ela segue o tema das mesas (`grim_segue`, ligado de saída); senão o dela. Entrar
-numa campanha veste o tema dela e sair volta o da pessoa (`trocarCampanha`). Na Aparência, dentro
-de uma campanha, clicar num tema é só prévia (`TEMA_PREVIA`), que some ao sair dos ajustes; fora,
-o clique define o tema da pessoa. A sugestão do mestre só pergunta (`sugereTema`) a quem escolheu
-usar sempre o próprio tema.
+(`tema` na mesa), se ela segue o tema das mesas (`grim_segue`, ligado de saída); senão o dela. Entrar
+numa campanha veste o tema dela e sair volta o da pessoa, com um esmaecimento. Na Aparência, dentro
+de uma campanha, clicar num tema é só prévia (`mostraPrevia`, `theme/preference.ts`), que some ao sair dos ajustes;
+fora, o clique define o tema da pessoa, revelado num círculo a partir do clique (`trocarTema` com `origem`). A sugestão
+do mestre só pergunta (`sugereTema`, em `layers/moments.tsx`) a quem escolheu usar sempre o próprio tema.
 
-**Guias** (`js/tour.js`, `abrirGuia(id)`, `passosGuia(id)`): dois níveis. O **guia inicial** de
-cada papel (`inicio-m`, `inicio-j`) é curto, uma parada por aba; a penúltima mostra Configurações ›
-Guias e ele abre sozinho na primeira entrada com aquele papel. Cada aba tem um **guia detalhado**
-(`GUIAS_MESTRE`, `GUIAS_JOGADOR`, mais a "Barra do topo"), que abre sozinho na primeira visita à
-aba depois do inicial (`guiaNaTela()`, chamado pelo `render()` na troca de tela), pelo botão ? ao
-lado do título (`botaoGuia()`, passado como `guia` a cada template de cabeçalho) e pela lista de
-Configurações › Guias. Visto fica na conta como `guia-{id}` (o servidor só aceita esse formato, `passos-{campanha}` e
+**Guias** (`tour/`): dois níveis. O **guia inicial** de cada papel (`inicio-m`, `inicio-j`) é curto, uma parada por
+aba; a penúltima mostra Configurações › Guias e ele abre sozinho na primeira entrada com aquele papel. Cada aba tem um
+**guia detalhado** (`GUIAS_MESTRE`, `GUIAS_JOGADOR`, mais a "Barra do topo"), que abre sozinho na primeira visita à
+aba depois do inicial (`useGuiasSozinhos()`, em `Tour.tsx`), pelo botão ? ao lado do título (`BotaoGuia`, no `Cabeca`
+de `components/page.tsx` e nos cabeçalhos da Campanha, da sessão e do mapa) e pela lista de Configurações › Guias.
+Visto fica na conta como `guia-{id}` (o servidor só aceita esse formato, `passos-{campanha}` e
 `aviso-apoio`, em `UsuarioService.marcarTour`) e no navegador (`grim_tour_guia-{id}_{usuario}`). Fechar devolve a
-pessoa à tela de onde o guia saiu. Cada passo é `{a: seletor, ir: troca de tela, t, x}`; `opc:1`
-marca alvo que pode não existir (lista vazia), e o texto tem de valer sem o destaque. Funcionalidade
-nova que aparece na tela ganha um passo no guia da aba dela, e o teste anda por todos os guias e
-falha se algum seletor sem `opc` não achar o elemento. Atalho de teclado novo precisa respeitar
-`TOUR` aberto. Enquanto um guia está aberto toca uma dança medieval sintetizada (`js/music.js`,
-WebAudio, sem arquivo), que segue o som ligado (`grim_som`) e se cala no botão ♪ do cartão ou em
-Configurações › Guias (`grim_guia_musica=0`).
+pessoa à tela de onde o guia saiu, e o Voltar do navegador fecha o guia. Os passos estão em `passosGuia()`
+(`tour/guides.ts`): `{a: seletor, ir: troca de tela, t, x}`; `opc` marca alvo que pode não existir (lista vazia), e o
+texto tem de valer sem o destaque. Funcionalidade nova que aparece na tela ganha um passo no guia da aba dela, e o
+teste anda por todos os guias e falha se algum seletor sem `opc` não achar o elemento. Atalho de teclado novo precisa
+respeitar o guia aberto. Enquanto um guia está aberto toca uma dança medieval sintetizada (`tour/music.ts`, WebAudio,
+sem arquivo), que segue o som ligado (`grim_som`) e se cala no botão ♪ do cartão ou em Configurações › Guias
+(`grim_guia_musica=0`).
 
-**Logo**: `logoSvg(c)` é a única fonte do d20. O mesmo desenho sai na marca do topo, no
-login, na tela de carregamento e no favicon, que `aplicarTema()` refaz com as cores do tema.
-A marca estática do HTML e o favicon padrão foram gerados por essa função: mudou o
-desenho, gere de novo.
+**Logo**: `Logo.tsx` (`components/`) é a única fonte do d20: a marca do topo, a tela de carregamento e o favicon, que
+`aplicarTema()` refaz com as cores do tema (`logoTexto`). As imagens de `images/` (favicon, ícones, `icon.svg` e a
+prévia do link) saem dele por `node scripts/ui-test/icons.mjs`: mudou o desenho, gere de novo.
 
-A tela de login não conhece os temas: ela lê `grim_pele` do `localStorage`, que o app
+A tela de login não conhece os temas: ela lê `grim_pele` do `localStorage` (`js/site-theme.js`), que o app
 grava em `aplicarTema()` só fora de uma campanha, então o login veste o tema da pessoa, nunca o
 clima da última mesa aberta.
 
@@ -639,127 +680,128 @@ página inteira, tecla `E` nem `contentEditable`: cada bloco tem o **próprio l�
 e só um bloco fica aberto por vez em toda a tela. Aberto, o bloco **não muda de desenho**: o texto vira um campo
 (`.nl`, em `controls.css`) no mesmo lugar, com a mesma letra, só com um fundo leve e um traço embaixo. Grava
 sozinho enquanto a pessoa digita; Pronto, o lápis de novo ou Esc fecham, limpam o item que ficou vazio e
-redesenham. O motor é `js/inline-edit.js`:
+redesenham. O motor é `edit/inline.tsx`:
 
-- A chave do bloco aberto é `NL.k` (`blk:{cena}:{i}`, `scn:{cena}`, `sec:{i}`, `cp`, `idx`, `rb:{caixa}`,
-  `ref`, `res:{i}`). `NL_ALVOS[prefixo](partes)` devolve o alvo `{obj, grava, abre, limpa, vazio, tira, remove,
-  fecha, mudou, tecla}`; o caminho de cada campo (`data-nl="itens.2.t"`) vale dentro de `obj`. Quem tem cópia de
-  trabalho (o índice dos livros, em linhas) a prepara em `NL_DADOS`.
-- O template recebe `ed`, a chave, o lápis (`nlLapis(k, rótulo)`) e o rodapé (`nlFim(adds, remover)`) prontos,
-  e põe `data-nlb="chave"` na raiz quando está aberto. Os mesmos elementos, com `v-if="ed"` trocando o texto pelo
-  campo: nada de cartão de editor. Item de lista de texto leva `data-nl-li` (Enter abre o seguinte, Backspace
-  no começo junta); `data-nl-add`, `data-nl-del` (com `data-nl-desfaz` usa `comDesfazer`), `data-nl-img`,
-  `data-nl-alt`, `data-nl-re` (o campo muda o desenho) e `data-nl-foco` estão descritos no topo do arquivo.
+- A chave do bloco aberto está em `lojaEdicao` (`blk:{cena}:{i}`, `scn:{cena}`, `sec:{i}`, `cp`, `idx`, `rb:{caixa}`,
+  `ref`, `res:{i}`; na ficha, `chaveFx(id, "topo" | "tok" | "s:" + seção)`). `abreEdicao(k, {novo})` abre e
+  `fechaEdicao()` fecha; trocar de tela fecha (`App.tsx`), e o guia da aba não abre sozinho com um bloco aberto.
+- O bloco chama `useBloco(k, raiz, {abre, limpa, vazio, tira, fecha})`, que diz se ele está aberto e leva o foco ao
+  campo `data-nl-foco` (ou ao primeiro `data-nl`). São os mesmos elementos, com o aberto trocando o texto pelo campo
+  (`TextoNl`, `LinhaNl`, com o caminho do valor em `nl`): nada de cartão de editor. O lápis é `<Lapis k rotulo>` e o
+  rodapé, `<FimEdicao adds tira>`.
+- Item de lista de texto usa `teclaDeLista` (Enter abre o seguinte, Backspace no começo junta com o anterior), e
+  `pedeFoco(k, caminho, posição)` leva o cursor ao campo depois do redesenho.
 - O que se cria já entra aberto (`novo:true`): bloco de cena, cena, seção, resumo, índice. Ficando vazio, o
-  Pronto o tira. Trocar de tela fecha o bloco (`render()` chama `nlFecha`), e o guia da aba não abre sozinho
-  com um bloco aberto.
+  Pronto o tira.
 - Vale para os blocos de cena e o cabeçalho da cena, o nome e a apresentação da Campanha, as seções, o índice dos
-  livros, as caixas do painel da sessão, a **Consulta rápida** (na aba Mesa, que saiu de Configurações) e os
-  resumos da Mesa. **A ficha** (`abrirFicha`) tem o motor dela (`fx.ed`: "topo", "tok" ou "s:" + seção), com a
-  mesma regra de desenho: rótulo, valor e nome viram `.nl` onde estão, e a alça e o menu do campo (tipo, remover)
-  aparecem ao passar o mouse. Fora do modo, a ficha é de jogo (número rola, barra tem + e −).
+  livros, as caixas do painel da sessão, a **Consulta rápida** (na aba Mesa) e os resumos da Mesa. **A ficha**
+  (`abrirFicha`, `layers/sheet.tsx`) usa o mesmo motor, com a mesma regra de desenho: rótulo, valor e nome viram `.nl`
+  onde estão, e a alça e o menu do campo (tipo, remover) aparecem ao passar o mouse. Fora do modo, a ficha é de jogo
+  (número rola, barra tem + e −).
 
 **O resto passa por formulário**: o que tem muitos campos que não aparecem na tela (Elenco, sessão, território,
-as janelas do mapa, Configurações). Cada item tem um botão **editar** que abre `formulario()`:
+as janelas do mapa, Configurações). Cada item tem um botão **editar** que abre `formulario()` (`forms/form.tsx`):
 
-```js
-formulario("Editar · npc", [
-  {k:"nome", rot:"Nome", obrig:true},
-  {k:"img",  rot:"Retrato", tipo:"img"},
-  {k:"desc", rot:"O que a mesa pode saber", tipo:"area", dica:"…"}
-], objeto, {
-  salvar:  function(copia){ /* grava, save(), render() */ },
-  remover: function(){ comDesfazer("Removido", function(){ /* tira da lista */ }); }
-});
+```ts
+formulario('Editar · npc', [
+  { k: 'nome', rot: 'Nome', obrig: true },
+  { k: 'img', rot: 'Retrato', tipo: 'img' },
+  { k: 'desc', rot: 'O que a mesa pode saber', tipo: 'area', dica: '…' },
+], npc, {
+  salvar: (copia) => mudaGuia((g) => /* troca o npc pela cópia */ g),
+  remover: () => comDesfazer('Removido', () => mudaGuia((g) => /* tira da lista */ g)),
+  origem: botao,
+})
 ```
 
 - Tipos de campo: texto (padrão), `area`, `linhas` (textarea, um item por linha, vira
-  array), `num`, `sel` (`ops:[[valor,rótulo]]`), `check` (é um **interruptor**, `role="switch"`),
-  `faixa`, `img`, `imgs`, `grupo` (linhas repetíveis com `campos` próprios e `novo()`) e `secao`
-  (só um título entre os campos: `{tipo:"secao", rot}`).
+  array), `num`, `sel` (`ops: [[valor, rótulo]]`), `check` (é um **interruptor**, `role="switch"`),
+  `faixa`, `senha`, `img`, `imgs`, `grupo` (linhas repetíveis com `campos` próprios e `novo()`) e `secao`
+  (só um título entre os campos: `{tipo: 'secao', rot}`). Validação própria vai em `valida(valor, tudo)`.
 - **Os campos ficam numa grade de 12 colunas e cada um ocupa o que o valor precisa** (`larg`: `p` um
   quarto, `m` metade, `mg` três quartos, `g` a linha toda). Sem `larg` vale o tamanho do tipo
   (`LARGURA_DO_TIPO`: número curto, escolha e texto curto pela metade, texto longo, lista e grupo na
   linha toda). No celular, curto vira metade e o resto a linha toda. A janela do formulário tem 40rem
-  (54rem com `wide`), nunca a folha larga da ficha. A antiga opção `linha` e o `compacto` não existem mais.
+  (54rem com `larga`), nunca a folha larga da ficha.
 - Formulário longo se divide em `secao` e manda o que se usa pouco para **Avançado** (`av:true`), que
   abre fechado; se o erro de validação cai lá dentro, ele abre sozinho.
-- **A dica vira um ⓘ ao lado do rótulo** (abre ao passar o mouse ou com o foco; o input continua
-  descrito por ela via `aria-describedby`). Escreva a dica curta; não existe mais a linha
-  "* campo obrigatório" (o asterisco no rótulo basta). `o.acao = {rot, faz}` põe um botão ao lado do
-  Cancelar que abre outra janela por cima, sem fechar o formulário.
+- **A dica vira um ⓘ ao lado do rótulo** (`Dica`, em `components/hint.tsx`: abre ao passar o mouse ou com o foco; o
+  input continua descrito por ela via `aria-describedby`). Escreva a dica curta; o asterisco no rótulo basta para o
+  obrigatório. `acao: {rot, faz}` põe um botão ao lado do Cancelar que abre outra janela por cima, sem fechar o
+  formulário; `naPagina` monta o mesmo formulário dentro de uma página de Configurações.
 - O formulário trabalha numa **cópia**. O original só muda dentro de `salvar(copia)`.
   Fechar com mudança pendente pede confirmação.
 - **Remoção não pergunta "tem certeza?": faz e oferece desfazer** (`comDesfazer`), que
-  guarda o guia e a mesa inteiros por 7 segundos. A exceção é arquivo no servidor
+  guarda o guia e a mesa inteiros por 7 segundos (Ctrl+Z também desfaz). A exceção é arquivo no servidor
   (Biblioteca) e apagar a campanha: aí não tem volta, então a confirmação é de verdade.
-- Um campo é o template `t-campo` (`components/form.html`); tipo novo de campo
-  é um ramo `v-else-if` lá, e o grupo monta as linhas por dentro chamando `campoHtml`.
-- **Reordenar é sempre arrastar, nunca setinha de subir/descer** (`js/sort.js`). A lista
-  ganha `data-ordena="nome"`, cada item `data-item="índice"`, o cabeçalho `data-alca` e a alça
-  `<button type="button" class="alca">` com o SVG das três barrinhas (no toque só ela arrasta;
-  com foco, as setas do teclado movem). Tudo que se arrasta na tela mostra as três barrinhas:
-  onde a alça não é de reordenar (cartão e território do quadro, painéis flutuantes) ela é só
-  enfeite, `<span class="alca enfeite" aria-hidden="true">`. O botão de editar é sempre só o
-  lápis (`class="edb ico"`, ou `ico` junto da classe do botão), com o nome em `title` e
-  `aria-label`. Quem grava é `ORDENA[nome](lista, de, para)`, normalmente
-  `moverNaLista(...)` + `save()` + `render()`; lista dentro de janela com estado próprio liga o
-  seu com `ligarOrdem(raiz, fn)`, como o formulário.
-- `escolherImagem(atual)` é o único seletor de imagem: devolve o caminho relativo,
-  `""` para tirar, ou `null` se fechou sem escolher.
-
-`render()` **não rola a tela para o topo quando redesenha a mesma tela**. Era isso que
-fazia cada "adicionar" jogar a pessoa para o começo da página. Cena aberta
-(`S.aberta`) e caixa aberta do painel (`S.rbox`) também sobrevivem ao redesenho.
+- **Reordenar é sempre arrastar, nunca setinha de subir/descer** (`useOrdena`, em `components/sortable.tsx`): a lista
+  recebe `ref={ord.lista}`, o cabeçalho de cada item `{...ord.cabeca(i)}` e a alça
+  `<button {...ord.alca(i)}>{ALCA}</button>` com as três barrinhas (no toque só ela arrasta; com foco, as setas do
+  teclado movem; o clique abre o menu de posição). Tudo que se arrasta na tela mostra as três barrinhas: onde a alça
+  não é de reordenar (cartão e território do quadro, painéis flutuantes) ela é só enfeite,
+  `<span className="alca enfeite" aria-hidden="true">`. O botão de editar é sempre só o lápis (`className="edb ico"`),
+  com o nome em `title` e `aria-label`. Quem grava é o `move(de, para)` passado ao `useOrdena`, normalmente
+  `moverNaLista(...)` dentro de `mudaGuia`.
+- `escolherImagem(atual, {origem})` (`forms/image-picker.tsx`) é o único seletor de imagem: devolve o caminho
+  relativo, `""` para tirar, ou `null` se fechou sem escolher.
 
 As abas do mestre são Campanha (`home`), Sessões (`sessoes` é a lista, `sessao` é uma
-aberta), Elenco, Biblioteca e Mesa; a engrenagem abre `ajustes`. Quem renderiza uma
-aba nova: escreva o template em `pages/`, devolva `htmlDe(...)` numa `viewX()`, ligue
-os eventos numa `hydrateX(v)` e registre as duas no `render()` e em `renderTabs()`.
-
-As seções de Configurações (a engrenagem; no código, `S.view="ajustes"` e `viewAjustes`) reaproveitam as funções `abrirMembros`, `abrirCampanha`,
-`abrirVocabulario`, `abrirAdmin` e `abrirConta`: o segundo
-parâmetro (`mk`) troca o overlay por `emPagina(alvo)`, que monta o mesmo HTML dentro
-da página.
+aberta), Elenco, Biblioteca, Mesa e Mapa; a engrenagem abre Configurações (`ajustes`). Cena aberta e caixa aberta do
+painel da sessão sobrevivem ao redesenho. Cada seção de Configurações é um arquivo em `screens/settings/`, e
+Configurações > Sistema (`settings/system/`) só aparece para quem administra; as tabelas de lá levam `data-rot` em cada
+célula, porque no celular viram cartão e o rótulo sai dali.
 
 ## Como testar
 
-`scripts/ui-test/` tem o que existe: um stub em Node que responde os endpoints e
-um roteiro de Playwright por cima, exercitando a tela de verdade num navegador. Só
-precisa de Node; usa o Edge ou o Chrome que já estiver na máquina.
+`scripts/ui-test/` tem o que existe: um stub em Node que responde os endpoints e serve o app construído
+(`web/app/dist`) e as páginas públicas, e um roteiro de Playwright por cima, exercitando a tela de verdade num
+navegador. Só precisa de Node; usa o Edge ou o Chrome que já estiver na máquina.
 
 ```bash
+cd web/app && npm run build                # o stub serve o dist: construa antes
 cd scripts/ui-test && npm install          # uma vez
-node stub.mjs &
-node test.mjs                              # FOTOS=pasta grava capturas das telas
+node stub.mjs &                            # http://127.0.0.1:8099 (--porta N para outra; BASE=… no roteiro)
+node test.mjs                              # AREAS=map,site roda só essas; FOTOS=pasta grava capturas
 FOTOS=pasta node theme-screenshots.mjs     # as telas principais em um tema de cada estilo
 FOTOS=pasta node form-screenshots.mjs      # cada janela de edição e seção de Configurações (LARGURA=390 para o celular)
-node icons.mjs                             # refaz favicon, ícones e a prévia do convite a partir de logoSvg()
+node icons.mjs                             # refaz favicon, ícones e a prévia do convite pelo Logo.tsx (DESTINO=pasta)
 ```
 
-Além das telas, o roteiro confere: barra de baixo e menu "Mais" no celular, todas as abas
-visíveis e nenhuma rolagem lateral em 600/768/1024/1180/1440px, janela como diálogo (foco preso,
-fundo inerte, foco devolvido), endereço por tela (Voltar e F5), contraste dos 11 temas e cor só
-por token nas folhas.
+O roteiro é dividido em áreas (`areas/*.mjs`, na ordem de `AREAS` em `test.mjs`): `quality` (contraste dos 11 temas
+e cor só por token), `campaigns`, `campaignHome`, `cast`, `table`, `sheets`, `library`, `session`, `map`,
+`settings`, `system`, `guides`, `site` (páginas públicas, login e a troca entre documentos) e `shell` (endereço por
+tela, Voltar e F5, rolagem, eventos da página, larguras de 600 a 1440px, celular, 320px e tela larga). `harness.mjs`
+tem o navegador e as ajudas (`ok`, `titulo`, `espera`, `pausa`, `vaiPara`, `aba`, `zera`, `foto`, `arrastar`,
+`novoContexto`).
 
-O stub gera as imagens na hora e lê a campanha de teste de `test-campaign.json`, no
-formato do guia de verdade, então roda em qualquer máquina sem conteúdo por perto. O
-roteiro também grava um guia em formato antigo e confere que ele abre com aviso e não é
-regravado. Mexeu no front, rode
-isso antes de dar por pronto: `node --check` pega sintaxe, não pega `função is not
-defined`, seletor que mudou de nome, nem imagem que não carrega. Mexeu em layout,
-rode com `FOTOS=` e olhe as capturas: teste nenhum avalia se ficou bom de usar.
+- O stub lê a campanha de `test-campaign.json`, no formato do guia de verdade, e gera as imagens na hora, então roda em
+  qualquer máquina sem conteúdo por perto. Ele monta as páginas públicas com o pouco dos modelos do Caddy que elas
+  usam (`templates.mjs`), manda a mesma CSP do `Caddyfile`, e `/api/login` aceita só a senha `certa!1`. O roteiro
+  também grava um guia em formato antigo e confere que ele abre com aviso e não é regravado.
+- Erro de console ou de página reprova a seção, com a URL e a seção onde aconteceu. A instrumentação transforma
+  violação da CSP em erro de console (o `eval` barrado dentro de um `try` passaria calado). O erro esperado (o 400 do
+  guia com nome errado, o 401 da senha errada) se filtra em `ouve()`, pela URL.
+- `novoContexto()` marca todos os guias como vistos; só a área `guides` abre os seus (`{ guias: true }`).
+- `zera()` só zera o stub: a página continua com o guia na memória. Área que precisa de dados limpos espera a página
+  assentar, zera e recarrega (`limpo()` em `areas/session.mjs`): sem a espera, um salvamento pendente cai depois do
+  zerar e regrava o guia velho.
+- O mapa expõe `globalThis.__mapa` só com `grim_teste=1` no `localStorage`. O stub dá 1400×980 a todo mapa com imagem
+  enviada e devolve a mesma figura para ela.
+- A troca entre documentos se confere lendo os grupos da View Transition no `pagereveal` (um script de início) e
+  esperando o `finished` antes de seguir (`areas/site.mjs`): navegar no meio de uma troca a aborta.
+
+Mexeu no front, rode isso antes de dar por pronto: `tsc` pega tipo, não pega seletor que mudou de nome nem imagem que
+não carrega. Mexeu em layout, rode com `FOTOS=` e olhe as capturas: teste nenhum avalia se ficou bom de usar.
 
 Cuidado ao conferir texto com `innerText`: ele devolve o texto já com o
 `text-transform` do CSS aplicado, então rótulo em caixa alta só casa com regex `/i`.
 
 **`espera(ms)` não dorme: sai quando a página assenta**, com `ms` de teto. Uma instrumentação injetada na página conta
-pedido (fetch, XHR), timer curto (até 1,5 s: o debounce do `save()`), `toBlob`, `FileReader`, `new Image()`, quadro
-pedido e animação finita. Laço de redesenho (o halo da vez e a fumaça, a cada 66 ms) e pendência de mais de 8 s não
-seguram. Isso tirou o roteiro de ~11 para ~6 minutos. Três regras para quem escreve passo novo:
+pedido (fetch, XHR), timer curto (até 1,5 s: a pausa antes de gravar), `toBlob`, `FileReader`, `new Image()`, quadro
+pedido e animação finita. Laço de redesenho e pendência de mais de 8 s não seguram. Três regras para quem escreve passo novo:
 - O que vem **de fora da página** (aviso do SSE depois de um `/__…` no stub) ou depende do **tempo passar** (o cartão
   que some sozinho, contar redesenhos) não é "assentar": espere o elemento (`locator.waitFor`, `waitForFunction`) ou
-  use `pausa(ms)`, que dorme sempre.
+  use `pausa(ms)`, que dorme sempre. `espera(300)` não segura a gravação de 700 ms do guia.
 - Ação cuja falha é engolida com `.catch()` leva `{ timeout }` curto: sem ele, elemento ausente custa os 30 s padrão
   do Playwright.
 - `ESPERA=fixa` volta a dormir o tempo inteiro (para saber se algo ficou instável por causa da espera) e
@@ -767,8 +809,9 @@ seguram. Isso tirou o roteiro de ~11 para ~6 minutos. Três regras para quem esc
 
 **Teste de API (`scripts/api-test/test.mjs`)**: bate no jar de verdade, sem stub: cadastro e senha, login e
 CSRF, guia com versão, separação mestre/jogador (guia, mídia, PDF, índice, ficha, admin, rolagem fechada),
-upload, PDF no PDFBox, pacote (exportar e importar) e suporte. Precisa de um servidor **sem contas** e
-de um `java` do JDK 25 (o do PATH pode ser mais velho que o do Maven):
+upload, PDF no PDFBox, pacote (exportar e importar), suporte e o que o Caddy serve (o app e o worker do pdf.js achados
+pelo `index.html`, charset, cache, a CSP, redirects, as páginas montadas pelos modelos). Precisa de um servidor
+**sem contas** e de um `java` do JDK 25 (o do PATH pode ser mais velho que o do Maven):
 
 O roteiro passa pelo Caddy, como em produção: as páginas, a CSP, o charset, os redirects e a 404
 são dele. Contra o jar sozinho essas conferências falham.
@@ -783,15 +826,18 @@ BASE=http://127.0.0.1:8124 node scripts/api-test/test.mjs
 # contra Postgres: DATABASE_URL=postgresql://postgres:pg@localhost:55432/grim (docker compose -f config/docker-compose.yaml --profile postgres up -d postgres)
 ```
 
+Onde o `docker build` não passa (o antivírus que inspeciona HTTPS barra o `npm` dentro do Docker), o compose faz o papel do
+`WEB` com o app construído no host: `npm run build` em `web/app`, depois `API_URL=host.docker.internal:8123
+WEB_PORTA=8124 URL_PUBLICA=http://localhost:8124 docker compose -f config/docker-compose.yaml -p grimteste up -d web`.
 No Git Bash do Windows, `export MSYS_NO_PATHCONV=1` antes de `docker run` com caminho de Linux.
 
-Mexeu em controller, segurança, entidade ou dependência: rode isto além do teste de tela. Foi ele que pegou
-o `AuthorizationManager` quebrado na migração para o Spring Security 7 (`check` virou `authorize`; sem
+Mexeu em controller, segurança, entidade, dependência ou no `Caddyfile`: rode isto além do teste de tela. Foi ele que
+pegou o `AuthorizationManager` quebrado na migração para o Spring Security 7 (`check` virou `authorize`; sem
 isso `/api/admin` e `/midia` davam 500 e o app compilava e subia normal).
 
 **CI** (`.github/workflows/tests.yml`): a cada push na `main` o teste de API roda pela imagem do web
 contra H2 e contra Postgres (container de serviço), falha se o boot deixar erro de DDL no log, e o
-teste de tela roda no Chrome do runner.
+teste de tela roda no Chrome do runner, depois de construir o app.
 
 Migração nova se testa contra um Postgres de verdade e contra o H2, não por leitura: num banco vazio, num banco
 com a versão anterior e num segundo boot (que não pode rodar nada nem dar erro). O CI faz os dois bancos vazios.
@@ -801,7 +847,8 @@ com a versão anterior e num segundo boot (que não pode rodar nada nem dar erro
 Três serviços no Railway, declarados em `.railway/railway.ts` e aplicados pela CLI
 (`railway config plan`, depois `apply`; o README tem o passo a passo e o contorno do Windows):
 
-- **`WEB`** (`web/`): Caddy com `web/site`. Dono do domínio `rpggrimorio.com.br` (Registro.br, DNS no
+- **`WEB`** (`web/`): Caddy com `web/site` e o app em `/srv/app` (o `Dockerfile` constrói o app num estágio com Node e
+  copia só o `dist`). Dono do domínio `rpggrimorio.com.br` (Registro.br, DNS no
   Cloudflare com a nuvem cinza, "DNS only") e do antigo `grimorio-rpg.up.railway.app`, que continua ligado e o Caddy
   manda para o novo com 301 (menos `/api`, `/midia` e `/saude`). Os dois ficam no painel do Railway, não na IaC; trocar
   de domínio é mudar `DOMINIO` em `railway.ts` (vira `URL_PUBLICA`) e o host antigo no `web/config/Caddyfile`. Repassa `/api/*` e `/midia/*` para
@@ -817,9 +864,10 @@ Cada serviço tem `watchPatterns` na própria pasta: `git push` na `main` só re
 Mexer na tela não reinicia a JVM. Volume e banco não são tocados por deploy. Antes do `apply`,
 leia o `plan`: mudança no volume, no `volumeMounts` ou no nome de serviço aparece como destrutiva.
 
-Estático (JS, CSS, templates, fontes, pdf.js) sai do Caddy com `Cache-Control: no-cache`, `ETag` e
-`Last-Modified`: o navegador guarda e pergunta se mudou (304). Não troque por `max-age` enquanto os
-arquivos não levarem hash no nome: quem abriu antes de um deploy ficaria com o JS velho. A mídia sai
+O build do app (`/app/assets/*`) leva hash no nome e sai com `Cache-Control` de um ano, `immutable`: deploy novo troca
+os nomes, e o `index.html` que os cita é `no-cache`. O resto do estático (as páginas públicas, `site-*.js`, CSS, fontes,
+imagens) sai com `no-cache`, `ETag` e `Last-Modified`: o navegador guarda e pergunta se mudou (304). Não troque por
+`max-age` o que não leva hash no nome: quem abriu antes de um deploy ficaria com o arquivo velho. A mídia sai
 da api `private` com `Last-Modified`: imagem (`MiniaturaController`) com `max-age` de 5 minutos e PDF/áudio com 1 dia, porque um arquivo pode ser trocado no mesmo caminho e, com prazo longo, o navegador mostrava o velho.
 
 O Caddy confia no `X-Forwarded-*` de quem chega (`trusted_proxies`, só o proxy do Railway alcança o
@@ -840,5 +888,5 @@ assume dezenas de gigas de heap e nunca devolve memória.
 
 Upload pelo app morre em arquivo que leve mais de 5 minutos subindo, limite do proxy
 do Railway. Para livro grande: `railway volume -s "API" files upload "livro.pdf"
-/midia/c1/pdf/LB.pdf` e depois **Reescanear o volume** em Biblioteca › Livros › Avançado: o
-reescanear cataloga e copia para o bucket, e o **Liberar o volume** tira a cópia do disco depois.
+/midia/c1/pdf/LB.pdf` e depois **Procurar arquivos novos** em Biblioteca › Livros › Avançado: ele
+cataloga e copia para o bucket, e o **Liberar o volume** tira a cópia do disco depois.

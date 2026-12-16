@@ -52,8 +52,9 @@
 			path / /index.html
 			header_regexp Cookie (^|;\s*)GRIMORIO_LEMBRAR=
 		}
-		rewrite @app /pages/app.html
-		redir /pages/app.html / 302
+		rewrite @app /app/index.html
+		@appDireto path /pages/app.html /app /app/ /app/index.html
+		redir @appDireto / 302
 		@raiz path / /index.html
 		header @raiz Vary Cookie
 
@@ -83,14 +84,17 @@
 		@interno path /components/site-*
 		error @interno 404
 
-		@modelos path /pages/home.html /pages/about.html /pages/login.html /pages/guides.html /pages/guide.html /meta/robots.txt /meta/sitemap.xml
+		@modelos path /pages/home.html /pages/about.html /pages/legal.html /pages/login.html /pages/guides.html /pages/guide.html /meta/robots.txt /meta/sitemap.xml
 		templates @modelos {
 			mime text/html text/plain text/xml application/xml
 		}
-		@publicas path /inicio /sobre /guias /guias/*
+		@publicas path /inicio /sobre /privacidade /termos /guias /guias/*
 		header @publicas Vary Cookie
 
-		header Cache-Control "no-cache"
+		@comHash path /app/assets/*
+		header @comHash Cache-Control "public, max-age=31536000, immutable"
+		@semHash not path /app/assets/*
+		header @semHash Cache-Control "no-cache"
 
 		@js path *.js *.mjs
 		header @js Content-Type "text/javascript; charset=utf-8"
@@ -100,7 +104,7 @@
 		header @manifesto Content-Type "application/manifest+json; charset=utf-8"
 
 		header {
-			Content-Security-Policy "script-src 'self' 'unsafe-eval'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+			Content-Security-Policy "script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
 			Referrer-Policy same-origin
 			Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 			X-Content-Type-Options nosniff

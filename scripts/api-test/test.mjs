@@ -107,6 +107,20 @@ async function textoCampanhaJson(buf) {
   return "";
 }
 
+async function achaNoApp(pessoa, entrada, padrao) {
+  const vistos = new Set(), fila = [entrada];
+  while (fila.length) {
+    const url = fila.shift();
+    if (!url || vistos.has(url)) continue;
+    vistos.add(url);
+    const texto = (await pessoa.get(url)).bruto.toString();
+    const achou = padrao.exec(texto);
+    if (achou) return achou[0];
+    for (const m of texto.matchAll(/["'`](?:\.\/|\/app\/assets\/)([\w.-]+\.js)["'`]/g)) fila.push("/app/assets/" + m[1]);
+  }
+  return null;
+}
+
 function forma(campo, buf, nome, tipo, extras = {}) {
   const f = new FormData();
   for (const [k, v] of Object.entries(extras)) f.append(k, v);
@@ -206,15 +220,26 @@ console.log("\n=== cadastro e login ===");
   r = await mestre.get("/api/sessao");
   ok(r.s === 200 && r.d?.admin === true, "sessao mostra admin", r.d);
   r = await mestre.get("/");
-  ok(r.s === 200 && /<!doctype html>/i.test(r.bruto.toString()) && /utf-8/i.test(r.tipo), "logado, index.html abre com doctype e utf-8", r.tipo);
+  const casca = r.bruto.toString();
+  ok(r.s === 200 && /<!doctype html>/i.test(casca) && /utf-8/i.test(r.tipo), "logado, / abre o app com doctype e utf-8", r.tipo);
+  ok(/<script type="module" blocking="render"/.test(casca), "o script do app segura o primeiro quadro, para o topo chegar junto");
+  const jsApp = (casca.match(/src="(\/app\/assets\/[^"]+\.js)"/) || [])[1];
+  const cssApp = (casca.match(/href="(\/app\/assets\/[^"]+\.css)"/) || [])[1];
+  r = await mestre.get(jsApp);
+  ok(r.s === 200 && /javascript/.test(r.tipo) && /utf-8/i.test(r.tipo), "js do app sai com charset utf-8", jsApp + " " + r.tipo);
+  ok(/immutable/.test(r.h.get("cache-control") || ""), "arquivo do build (hash no nome) fica guardado de vez", r.h.get("cache-control"));
+  r = await mestre.get(cssApp);
+  ok(r.s === 200 && /utf-8/i.test(r.tipo), "css do app sai com charset utf-8", cssApp + " " + r.tipo);
+  const worker = await achaNoApp(mestre, jsApp, /\/app\/assets\/pdf\.worker[\w.-]*\.mjs/);
+  r = await mestre.get(worker || "/app/assets/sem-worker.mjs");
+  ok(r.s === 200 && /javascript/.test(r.tipo) && /utf-8/i.test(r.tipo), "worker do pdf.js (.mjs) sai com tipo de JavaScript", worker + " " + r.tipo);
+  r = await mestre.get("/js/site-theme.js");
+  ok(r.s === 200 && /utf-8/i.test(r.tipo) && /no-cache/.test(r.h.get("cache-control") || ""),
+     "script das paginas publicas sai com utf-8 e pergunta se mudou", r.tipo + " " + r.h.get("cache-control"));
+  r = await mestre.get("/css/site.css");
+  ok(r.s === 200 && /utf-8/i.test(r.tipo), "css das paginas publicas sai com charset utf-8", r.tipo);
   r = await mestre.get("/js/core.js");
-  ok(r.s === 200 && /utf-8/i.test(r.tipo), "js sai com charset utf-8", r.tipo);
-  r = await mestre.get("/vendor/pdf.min.mjs");
-  ok(r.s === 200 && /javascript/.test(r.tipo), "pdf.js (modulo .mjs) sai com tipo de JavaScript", r.tipo);
-  r = await mestre.get("/vendor/pdf.worker.min.mjs");
-  ok(r.s === 200 && /javascript/.test(r.tipo), "worker do pdf.js sai com tipo de JavaScript", r.tipo);
-  r = await mestre.get("/css/skin.css");
-  ok(r.s === 200 && /utf-8/i.test(r.tipo), "css sai com charset utf-8", r.tipo);
+  ok(r.s === 404, "o app antigo nao e mais servido", r.s);
 }
 
 let cid, tokenConvite;
@@ -736,6 +761,14 @@ console.log("\n=== mapa: organizacao (camadas, desenho, grupo, trava, vida e mar
   ok(r.s === 403, "jogador nao mexe na vida de token que nao e dele", r.s);
   r = await jogador.post(`${M}/${mid}/ping`, { x: 100, y: 100 });
   ok(r.s === 204, "jogador aponta um ponto do mapa", r.s);
+  r = await jogador.post(`${M}/${mid}/leva`, { x: 100, y: 100, z: 1 });
+  ok(r.s === 403, "so o mestre leva a visao de todos", r.s);
+  r = await mestre.post(`${M}/${mid}/leva`, { x: 100, y: 100, z: 1.5 });
+  ok(r.s === 204, "o mestre leva a visao de todos ate um ponto", r.s);
+  r = await mestre.put(`${M}/${mid}`, { regras: { clima: "neve" } });
+  ok(r.s === 200 && r.d.regras.clima === "neve" && r.d.regras.quem === "dono", "o clima fica no mapa sem mexer no resto das regras", r.d.regras);
+  r = await mestre.put(`${M}/${mid}`, { regras: { clima: "furacao" } });
+  ok(r.s === 200 && r.d.regras.clima === "nenhum", "clima fora da lista vira nenhum", r.d.regras);
   const ordemDe = async id => (await mestre.get(`${M}/${mid}`)).d.elementos.findIndex(e => e.id === id);
   await mestre.put(`${M}/${mid}/elementos`, { itens: [{ id: tH, ordem: "frente" }] });
   const total = (await mestre.get(`${M}/${mid}`)).d.elementos.length;
@@ -1371,6 +1404,7 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   ok(r.s === 200 && /cookie/i.test(r.d?.texto || "") && r.d?.padrao === true, "privacidade abre sem conta, com o texto padrao", r.d?.titulo);
   r = await anonimo.get("/privacidade");
   ok(r.s === 200 && /text\/html/.test(r.tipo), "/privacidade e uma pagina publica", r.s);
+  ok(/class="faixa-topo"/.test(r.bruto.toString()) && !/\{\{/.test(r.bruto.toString()), "/privacidade sai montada, com o topo do site", r.s);
   r = await anonimo.get("/termos");
   ok(r.s === 200 && /text\/html/.test(r.tipo), "/termos e uma pagina publica", r.s);
   r = await jogador.put("/api/admin/textos/termos", { texto: "invadido" });

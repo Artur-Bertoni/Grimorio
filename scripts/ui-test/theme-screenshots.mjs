@@ -35,12 +35,12 @@ async function fotografaTema(t) {
   await pg.goto(B + '/#/c/1/campanha');
   await pg.waitForTimeout(1500);
   await foto(t + '-1-campanha');
-  await pg.locator('#tabs .tab', { hasText: 'Elenco' }).first().click();
+  await pg.locator('nav.tabs .tab', { hasText: 'Elenco' }).first().click();
   await pg.waitForTimeout(900);
   await foto(t + '-2-elenco');
   const ed = pg.locator('.pc .edb, .cad').first();
   if (await ed.count()) { await ed.click(); await pg.waitForTimeout(700); await foto(t + '-3-janela'); await pg.keyboard.press('Escape'); }
-  await pg.evaluate(() => trocarCampanha());
+  await pg.goto(B + '/#/campanhas');
   await pg.waitForTimeout(900);
   await foto(t + '-4-home');
   await pg.goto(B + '/login');

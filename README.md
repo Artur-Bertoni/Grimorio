@@ -3,7 +3,8 @@
 Painel de mesa de RPG para mestres e jogadores, para qualquer sistema: campanha, sessões, elenco,
 fichas, livros com busca, mapa, dados e mural.
 
-Java 25 · Spring Boot 4.2 · PostgreSQL (H2 no local) com Liquibase · front em HTML e JS puro, sem build.
+Java 25 · Spring Boot 4.2 · PostgreSQL (H2 no local) com Liquibase · app em React, TypeScript e Motion (Vite),
+mapa em PixiJS · páginas públicas em HTML e JS puro, montadas pelo Caddy.
 
 ## Funcionalidades
 
@@ -25,21 +26,33 @@ Java 25 · Spring Boot 4.2 · PostgreSQL (H2 no local) com Liquibase · front em
 **Para todos**
 - Dados com fórmulas (`2d6+3`, `2d20kh1`, `4d6dl1`), abertos ou só para o mestre.
 - Mudanças na mesa, rolagens e mapa em tempo real.
-- 11 temas em 5 estilos, com opção de desligar animações.
+- 11 temas em 5 estilos, com movimento completo, suave ou desligado.
 - Guias por aba, atalhos de teclado e layout para celular.
 - Recuperação de senha por e-mail, suporte pela tela e painel de administração.
 
-O repositório não traz livros, arte, modelos de campanha nem guias: tudo isso se envia pela
-Administração e fica guardado no próprio app.
+O repositório não traz livros, arte, modelos de campanha nem guias: livros e arte entram pela Biblioteca de
+cada campanha, e modelos e guias por Configurações › Sistema. Tudo fica guardado no próprio app.
 
 ## Rodar na máquina
 
 ```bash
-cd api && mvn spring-boot:run      # a api, em http://localhost:8080
-docker compose -f config/docker-compose.yaml up web              # o site, em http://localhost:8000 (na raiz do repositório)
+cd api && mvn spring-boot:run                    # a api, em http://localhost:8080
+cd web/app && npm install && npx vite            # o app, em http://localhost:5173
 ```
 
-Sem `DATABASE_URL` a api usa H2 em `api/dados`. Mudanças em HTML, JS e CSS valem no F5.
+Sem `DATABASE_URL` a api usa H2 em `api/dados`.
+
+- **O app** (`web/app`) se desenvolve no Vite: a tela muda sozinha a cada arquivo salvo, e `/api` e `/midia` vão
+  para a api (outro endereço com `API_URL=http://…`). `npm run build` confere os tipos e gera `web/app/dist`.
+- **O site inteiro** (as páginas públicas, o login e o app construído, pelo mesmo Caddy de produção) sobe pelo compose,
+  em http://localhost:8000, depois de construir o app:
+
+  ```bash
+  cd web/app && npx vite build --watch             # refaz web/app/dist a cada arquivo salvo
+  docker compose -f config/docker-compose.yaml up web
+  ```
+
+  Mudanças em `web/site` e no app valem no F5.
 
 - Postgres local: `docker compose -f config/docker-compose.yaml --profile postgres up -d postgres` e
   `DATABASE_URL=postgresql://postgres:pg@localhost:55432/grim`.
@@ -62,7 +75,7 @@ Três serviços no Railway, declarados em [`.railway/railway.ts`](.railway/railw
 
 | Serviço | Pasta | O que é | Domínio público |
 |---|---|---|---|
-| `WEB` | [`web/`](web/) | O site, servido por Caddy, que repassa `/api` e `/midia` para a api | `rpggrimorio.com.br` |
+| `WEB` | [`web/`](web/) | O site (as páginas públicas e o app já construído), servido por Caddy, que repassa `/api` e `/midia` para a api | `rpggrimorio.com.br` |
 | `API` | [`api/`](api/) | A api Spring Boot, com volume em `/data` para índice de busca, miniaturas e cache | não |
 | `Postgres` | — | O banco | não |
 | `midia` (bucket) | — | Os arquivos enviados: PDFs, trilha, imagens e modelos | não |
@@ -71,7 +84,7 @@ Três serviços no Railway, declarados em [`.railway/railway.ts`](.railway/railw
 navegador ──https──▶ WEB (Caddy) ──┬── /api, /midia ──▶ API (Spring) ──▶ Postgres
                                    │                     ├── bucket midia
                                    │                     └── volume /data
-                                   └── o resto: arquivos de web/site
+                                   └── o resto: web/site e o app (/app)
 ```
 
 Todo push na `main` publica em produção, e cada serviço só é refeito quando a pasta dele muda.
@@ -110,7 +123,7 @@ O domínio e os valores de `DATABASE_URL`, `DB_HOST` e `DB_PORT` ficam no painel
 ### Livros muito grandes
 
 Envios que passam de 5 minutos são cortados. Para um livro grande, envie direto ao volume e use
-**Reescanear o volume** em Biblioteca › Livros › Avançado:
+**Procurar arquivos novos** em Biblioteca › Livros › Avançado:
 
 ```bash
 railway volume --service "API" files upload "Livro.pdf" /midia/c1/pdf/LB.pdf
@@ -142,7 +155,7 @@ Do `WEB`:
 | `API_URL` | onde está a api (`grimorio.railway.internal:8080` no Railway, `host.docker.internal:8080` no compose) |
 | `URL_PUBLICA` | domínio público do site |
 
-E-mail, chave da IA e textos legais se configuram na Administração.
+E-mail, chave da IA e textos legais se configuram em Configurações › Sistema.
 
 ## Modelo de dados
 
@@ -159,7 +172,7 @@ Rolagem      dados rolados e pedidos de teste
 Ficha        ficha de personagem
 Mapa         mapa, elementos e histórico
 Chamado      mensagens de suporte
-Guia         artigos de /guias, enviados pela Administração
+Guia         artigos de /guias, enviados por Configurações › Sistema
 Config       ajustes do servidor
 ```
 
@@ -195,18 +208,28 @@ docker run -d --name grim-web -p 8124:8080 -e API_URL=host.docker.internal:8123 
 BASE=http://127.0.0.1:8124 node scripts/api-test/test.mjs
 ```
 
-No Git Bash do Windows, rode `export MSYS_NO_PATHCONV=1` antes do `docker run`.
+No Git Bash do Windows, rode `export MSYS_NO_PATHCONV=1` antes do `docker run`. Se a imagem não construir na
+máquina (um antivírus que inspeciona HTTPS barra o `npm` dentro do Docker), o compose faz o papel do `WEB` com o
+app construído no host:
+
+```bash
+cd web/app && npm run build && cd ../..
+API_URL=host.docker.internal:8123 WEB_PORTA=8124 URL_PUBLICA=http://localhost:8124 \
+  docker compose -f config/docker-compose.yaml -p grimteste up -d web
+BASE=http://127.0.0.1:8124 node scripts/api-test/test.mjs
+```
 
 ### Tela (`scripts/ui-test/`)
 
-Um servidor de mentira responde a api e um navegador de verdade anda pelas telas. Só precisa de Node
-e do Edge ou do Chrome da máquina (ou `NAVEGADOR=caminho/do/executavel`).
+Um servidor de mentira responde a api e serve o app construído e as páginas públicas, e um navegador de
+verdade anda pelas telas. Só precisa de Node e do Edge ou do Chrome da máquina (ou `NAVEGADOR=caminho/do/executavel`).
 
 ```bash
+cd web/app && npm install && npm run build && cd ../..   # o stub serve web/app/dist
 cd scripts/ui-test
 npm install                 # uma vez
 node stub.mjs &             # http://127.0.0.1:8099
-node test.mjs
+node test.mjs               # AREAS=map,site roda só essas partes
 ```
 
 | script | o que faz |
@@ -215,11 +238,12 @@ node test.mjs
 | `test.mjs` | o roteiro completo; com `FOTOS=pasta`, grava uma captura de cada tela |
 | `theme-screenshots.mjs` | as telas principais em um tema de cada estilo (`FOTOS=pasta`) |
 | `form-screenshots.mjs` | cada janela de edição e seção de Configurações (`LARGURA=390` para o celular) |
-| `icons.mjs` | refaz favicon, ícones e a prévia do convite |
+| `icons.mjs` | refaz favicon, ícones e a prévia do convite a partir da logo do app (`DESTINO=pasta` grava em outro lugar) |
 
-O roteiro passa por todas as telas do mestre e do jogador, pelos guias, pelo layout de 600 a 1440px
-e no celular, pelas janelas, pelo Voltar e pelo F5, e confere o contraste dos 11 temas. O stub lê a
-campanha de `test-campaign.json` e gera as imagens na hora.
+O roteiro passa por todas as telas do mestre e do jogador, pelo mapa, pelos guias, pelas páginas públicas
+e pela troca entre elas e o app, pelo layout de 600 a 1440px e no celular, pelas janelas, pelo Voltar e pelo
+F5, e confere o contraste dos 11 temas. O stub lê a campanha de `test-campaign.json` e gera as imagens
+na hora.
 
 Depois de mexer em layout, rode com `FOTOS=` e olhe as capturas.
 
@@ -230,13 +254,14 @@ Depois de mexer em layout, rode com `FOTOS=` e olhe as capturas.
 .github/workflows/        o CI
 .railway/railway.ts       serviços, volume e variáveis do Railway
 api/                      a api: pom.xml, Dockerfile, src/
-web/                      o site: Dockerfile, config/Caddyfile, site/
-  site/pages/             todas as páginas: o app (app.html e as telas) e as públicas
-  site/components/        pedaços de página
-  site/css/, site/js/     estilos e scripts
+web/                      o site: Dockerfile, config/Caddyfile, app/ e site/
+  app/                    o app (React, TypeScript, Vite), servido em /app depois do build
+  site/pages/             as páginas públicas (início, sobre, guias, login, privacidade e termos, 404)
+  site/components/        pedaços das páginas públicas (topo, rodapé, lista de guias)
+  site/css/, site/js/     estilos e scripts das páginas públicas
   site/images/            todas as imagens: ícones, logo, prévia do link
   site/meta/              manifest, robots.txt e sitemap.xml
-  site/vendor/            bibliotecas e fontes de terceiros
+  site/vendor/            as fontes
 config/                   docker-compose.yaml (o site e um Postgres opcional na máquina)
 scripts/api-test/         teste de API
 scripts/ui-test/          teste de tela
@@ -251,6 +276,6 @@ Código disponível sob a [PolyForm Noncommercial 1.0.0](LICENSE): pode ser lido
 e usado para fins não comerciais, como a sua mesa de jogo. Para uso comercial, incluindo oferecer o
 app como serviço, entre em contato: artur_b_santos@hotmail.com.
 
-As bibliotecas e fontes em `web/site/vendor/` (pdf.js, petite-vue, Almendra, Barlow Condensed,
-Cinzel, Cormorant Garamond, Oxanium, Special Elite e Spectral) seguem as licenças de cada uma,
-incluídas ao lado dos arquivos.
+As fontes em `web/site/vendor/` (Almendra, Barlow Condensed, Cinzel, Cormorant Garamond, Oxanium,
+Special Elite e Spectral) seguem as licenças de cada uma, incluídas ao lado dos arquivos. As bibliotecas
+do app (React, Motion, PixiJS e pdf.js) entram pelo npm, cada uma com a sua licença.

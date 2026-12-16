@@ -1,0 +1,53 @@
+import { alternaLib, EL, jaLib, type TipoElenco } from '../core/cast'
+import { useGuia, type ItemElenco, type SessaoGuia } from '../core/guide'
+import { useApp, useVocab } from '../core/state'
+import { janela } from './layers'
+
+const TIPOS: TipoElenco[] = ['pistas', 'npcs', 'locais']
+
+function idsDaSessao(s: SessaoGuia | null, tp: TipoElenco): string[] {
+  const k = EL[tp].ids
+  const v = s && k ? s[k] : null
+  return Array.isArray(v) ? (v as string[]) : []
+}
+
+function Item({ tp, x, daSessao }: Readonly<{ tp: TipoElenco; x: ItemElenco; daSessao: boolean }>) {
+  const { vmin } = useVocab()
+  const on = useApp((e) => jaLib(tp, x, e.mesaBruta))
+  return (
+    <button type="button" className={'libit' + (on ? ' on' : '')} data-lib={tp} data-id={x.id} aria-pressed={on} onClick={() => alternaLib(tp, x)}>
+      <span className="libck" aria-hidden="true">{on ? '✓' : ''}</span>
+      <span className="cresce">{x.nome}</span>
+      {daSessao && <span className="mini">nesta {vmin('sessao')}</span>}
+    </button>
+  )
+}
+
+function Corpo({ sessaoId }: Readonly<{ sessaoId: string | null }>) {
+  const { Vm, vmin } = useVocab()
+  const elenco = useGuia((e) => e.guia?.elenco)
+  const sessao = useGuia((e) => (sessaoId ? (e.guia?.sessoes.find((s) => s.id === sessaoId) ?? null) : null))
+  const grupos = TIPOS.filter((tp) => (elenco?.[tp].length ?? 0) > 0)
+  return (
+    <>
+      <p className="lead">Marque o que os {vmin('jogadores')} podem ver.</p>
+      {grupos.map((tp) => {
+        const ids = idsDaSessao(sessao, tp)
+        const lista = [...(elenco?.[tp] ?? [])].sort((a, b) => Number(ids.includes(b.id)) - Number(ids.includes(a.id)))
+        return (
+          <div key={tp} className="fld mt-4">
+            <h3 className="flb">{Vm(EL[tp].vocs)}</h3>
+            <div className="libgrid">
+              {lista.map((x) => <Item key={x.id} tp={tp} x={x} daSessao={ids.includes(x.id)} />)}
+            </div>
+          </div>
+        )
+      })}
+      {!grupos.length && <p className="empty">Nada no Elenco para liberar ainda.</p>}
+    </>
+  )
+}
+
+export function abrirLiberar(o: { sessaoId?: string | null; origem?: Element | null; titulo: string }): void {
+  janela(o.titulo, () => <Corpo sessaoId={o.sessaoId ?? null} />, { larga: true, origem: o.origem })
+}

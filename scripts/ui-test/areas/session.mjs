@@ -1,0 +1,367 @@
+import { ok, titulo, espera, pausa, foto, pg, vaiPara, zera, guia, mesa, arrastar, aba } from '../harness.mjs';
+
+const salvar = async () => { await pg.locator('.ov [data-ok]').last().click(); await espera(500); };
+const limpo = async (hash) => { await espera(2500); await zera(); await vaiPara(hash); await pg.reload(); await espera(1500); };
+const focoEm = (nl, dentro) => pg.evaluate(([n, d]) => document.activeElement?.dataset?.nl === n && (!d || !!document.activeElement.closest(d)), [nl, dentro]);
+
+async function cenaEBlocos() {
+  titulo('sessao: criar, cena e blocos');
+  await limpo('#/c/1/sessoes');
+  ok((await pg.locator('[data-ses]').count()) === 2, 'duas sessoes na lista');
+  await pg.locator('#sesNova').click();
+  await espera(300);
+  await pg.locator('.ov [data-f="titulo"]').fill('O porão');
+  await salvar();
+  await espera(600);
+  ok(await pg.locator('#cvwrap').isVisible(), 'abriu o quadro da sessao nova');
+  ok(await pg.evaluate(() => document.body.classList.contains('board') && document.getElementById('view').classList.contains('board')), 'o quadro ocupa a tela inteira');
+  await pg.locator('.capitulo').waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
+  await pg.locator('.terr [data-act="scn-add"]').first().click();
+  await espera(500);
+  ok(await pg.locator('.cenasheet').isVisible(), 'cena nova abre para receber conteudo');
+  ok(await focoEm('titulo', '.cenasheet'), 'a cena nova ja abre com o cursor no titulo, sem formulario');
+  await pg.keyboard.type('Descendo a escada');
+  await pg.locator('.cenasheet .cmhd [data-nl-pronto]').click();
+  await espera(350);
+  ok(/Descendo a escada/.test(await pg.locator('.cenasheet .stit').innerText()), 'o titulo da cena foi para o cabecalho da janela');
+  await pg.locator('.cenasheet select.selmini').selectOption('leitura');
+  await pg.locator('.cenasheet [data-act="blk-add"]').click();
+  await espera(350);
+  ok(await focoEm('texto'), 'o bloco novo entra aberto, com o cursor no texto');
+  await pg.keyboard.type('Está escuro.');
+  await pg.keyboard.press('Shift+Enter');
+  await pg.keyboard.type('Cheira a ferro.');
+  await pg.keyboard.press('Escape');
+  await espera(350);
+  ok(/Está escuro\./.test(await pg.locator('.cenasheet').innerText()) && (await pg.locator('.cenasheet').count()) === 1, 'bloco de leitura aparece na cena, e o Esc fechou so a edicao');
+  await pg.locator('.cenasheet select.selmini').selectOption('testes');
+  await pg.locator('.cenasheet [data-act="blk-add"]').click();
+  await espera(350);
+  const blkT = '.cenasheet [data-nlb^="blk:"]';
+  await pg.locator(blkT + ' [data-nl="itens.0.p"]').fill('Furtividade');
+  await pg.locator(blkT + ' [data-nl="itens.0.t"]').fill('Descer sem ranger');
+  await pg.locator(blkT + ' [data-nl-add="itens.0.f"]').click();
+  await espera(250);
+  await pg.keyboard.type('12 · ninguém ouve');
+  await pg.locator(blkT + ' [data-nl-add="itens"]').click();
+  await espera(250);
+  ok(await focoEm('itens.1.p'), 'o teste novo ganha o cursor');
+  await pg.keyboard.type('Percepção');
+  await pg.locator(blkT + ' [data-nl-pronto]').click();
+  await espera(900);
+  ok(/Furtividade/i.test(await pg.locator('.cenasheet').innerText()), 'bloco com itens repetidos (testes) gravou');
+  const blTeste = (await guia(1)).sessoes.flatMap((x) => x.cenas).flatMap((c) => c.blocos).find((b) => b.tipo === 'testes' && b.itens[0]?.p === 'Furtividade');
+  ok(blTeste?.itens.length === 2 && blTeste.itens[0].f[0] === '12 · ninguém ouve', 'os dois testes e o resultado foram para o guia');
+  const tiposBloco = () => pg.locator('.cenasheet .sbody > .blk .flb').allInnerTexts();
+  const blocosAntes = await tiposBloco();
+  await arrastar(pg.locator('.cenasheet .sbody > .blk').nth(1).locator('.blkhd'), pg.locator('.cenasheet .sbody > .blk').first(), 'antes');
+  const blocosDepois = await tiposBloco();
+  ok(blocosDepois[0] === blocosAntes[1] && blocosDepois[1] === blocosAntes[0], 'blocos da cena trocam de lugar arrastando: ' + blocosDepois.join(' | '));
+  await arrastar(pg.locator('.cenasheet .sbody > .blk').first().locator('.blkhd'), pg.locator('.cenasheet .sbody > .blk').nth(1), 'depois');
+  ok((await tiposBloco())[0] === blocosAntes[0], 'e voltam arrastando para baixo');
+  await foto('50-cena');
+  await pg.locator('.cenasheet .x').click();
+  await espera(300);
+  ok(!(await pg.locator('.cenasheet').count()), 'o X fecha a janela da cena');
+  await foto('51-quadro');
+  const cartao = pg.locator('.cv .card').first();
+  await cartao.hover();
+  await espera(500);
+  ok(await cartao.evaluate((c) => { const s = getComputedStyle(c, '::before'); return s.opacity === '1' && s.height === '19px'; }), 'cartao da cena no quadro recebe o efeito do tema, na escala dele');
+  await pg.mouse.move(5, 5);
+}
+
+async function painelDoQuadro() {
+  titulo('quadro: painel solto, zoom e arraste');
+  if (!(await pg.locator('#railFloat').isVisible())) { await pg.click('#railBtn'); await espera(200); }
+  const caixa = () => pg.locator('#railFloat').boundingBox();
+  const p0 = await caixa();
+  const gp = await pg.locator('#rfGrip').boundingBox();
+  await pg.mouse.move(gp.x + 8, gp.y + 8);
+  await pg.mouse.down(); await pg.mouse.move(gp.x + 108, gp.y - 292, { steps: 6 }); await pg.mouse.up();
+  await espera(150);
+  const p1 = await caixa();
+  ok(Math.abs(p1.width - p0.width - 100) < 4 && Math.abs(p1.height - p0.height + 300) < 4, 'painel mudou de tamanho');
+  const hd = await pg.locator('#rfHd').boundingBox();
+  await pg.mouse.move(hd.x + 20, hd.y + hd.height / 2);
+  await pg.mouse.down(); await pg.mouse.move(hd.x + 320, hd.y + hd.height / 2 + 80, { steps: 6 }); await pg.mouse.up();
+  await espera(150);
+  const p2 = await caixa();
+  ok(Math.abs(p2.x - p1.x - 300) < 4 && Math.abs(p2.y - p1.y - 80) < 4, 'painel mudou de lugar');
+  await pg.locator('[data-vm="roteiro"]').click(); await espera(300);
+  await pg.locator('[data-vm="canvas"]').click(); await espera(300);
+  const p3 = await caixa();
+  ok(Math.abs(p3.x - p2.x) < 2 && Math.abs(p3.width - p2.width) < 2, 'posicao e tamanho sobrevivem ao redesenho');
+  await pg.locator('#rfHd').dblclick(); await espera(400);
+  const p4 = await caixa();
+  ok(Math.abs(p4.x - p0.x) < 2 && Math.abs(p4.width - p0.width) < 2, 'clique duplo devolve ao lugar');
+  await pg.click('#railBtn'); await espera(300);
+  ok(!(await pg.locator('#railFloat').isVisible()) && (await pg.locator('#railBtn').getAttribute('aria-pressed')) === 'false', 'o botao Painel esconde o painel');
+  await pg.click('#railBtn'); await espera(300);
+
+  const escala = () => pg.locator('#cv').evaluate((c) => new DOMMatrix(getComputedStyle(c).transform).a);
+  const z0 = await escala();
+  const w = await pg.locator('#cvwrap').boundingBox();
+  await pg.mouse.move(w.x + w.width * 0.7, w.y + w.height / 2);
+  await pg.mouse.wheel(0, -100);
+  await pausa(500);
+  ok((await escala()) > z0 * 1.05, 'a roda do mouse aproxima o quadro');
+  await pg.locator('[data-z="0"]').click();
+  await pausa(700);
+  ok(Math.abs((await escala()) - z0) < 0.02, 'enquadrar volta ao zoom de tudo');
+}
+
+async function arrasteDeCena() {
+  titulo('quadro: levar uma cena para outro territorio');
+  await vaiPara('#/c/1/sessao/s1');
+  await pg.locator('.capitulo').waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
+  const origem = pg.locator('.cv .card[data-scn="c2"]');
+  const destino = pg.locator('.terr[data-terr="t1"] .card').first();
+  const a = await origem.boundingBox();
+  const b = await destino.boundingBox();
+  await pg.mouse.move(a.x + a.width / 2, a.y + 12);
+  await pg.mouse.down();
+  await pg.mouse.move(a.x + a.width / 2 + 10, a.y + 24, { steps: 3 });
+  await pg.mouse.move(b.x + b.width / 2, b.y + 6, { steps: 10 });
+  ok((await pg.locator('.terr[data-terr="t1"] .dropline').count()) === 1, 'a linha mostra onde a cena vai cair');
+  await pg.mouse.up();
+  await espera(900);
+  const s1 = (await guia(1)).sessoes.find((s) => s.id === 's1');
+  ok(s1.cenas.map((c) => c.id).join() === 'c2,c1' && s1.cenas[0].territorio === 't1', 'a cena mudou de territorio e de ordem');
+  ok(!(await pg.locator('.cenasheet').count()), 'soltar o arraste nao abre a cena');
+  await pg.locator('.cv .card[data-scn="c1"]').click();
+  await espera(500);
+  const tit = () => pg.locator('.cenasheet .stit').innerText();
+  ok(/Chegada/.test(await tit()) && (await pg.locator('#cmNext').isDisabled()), 'o clique abre a cena, e ela e a ultima');
+  await pg.locator('#cmPrev').click();
+  await espera(300);
+  ok(/A pensão/.test(await tit()), 'a seta da janela vai para a cena anterior');
+  await pg.keyboard.press('ArrowRight');
+  await espera(300);
+  ok(/Chegada/.test(await tit()) && (await pg.locator('.cenasheet').count()) === 1, 'a seta do teclado troca de cena na mesma janela');
+  await pg.locator('.cenasheet [data-act="ck"]').click();
+  await espera(300);
+  ok((await pg.locator('.cv .card[data-scn="c1"]').getAttribute('class')).includes('done'), 'marcar como feita na janela risca o cartao');
+  await pg.locator('.cenasheet [data-act="ck"]').click();
+  await pg.keyboard.press('Escape');
+  await espera(300);
+}
+
+async function roteiro() {
+  titulo('roteiro: cena aberta, blocos e cabecalho no lugar');
+  await limpo('#/c/1/sessao/s1/roteiro');
+  await pg.locator('.capitulo').waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
+  ok((await pg.locator('details.scn').count()) === 2 && !(await pg.locator('#cvwrap').count()), 'o roteiro lista as cenas, sem o quadro');
+  await pg.locator('details.scn summary').first().click();
+  await espera(300);
+  ok((await pg.locator('details.scn[open]').count()) === 1, 'clicar no cabecalho abre a cena');
+  const cena = await pg.locator('details.scn[open]').innerText();
+  ok(/A chuva não para/.test(cena) && /Percepção/i.test(cena) && /vê o papel/.test(cena), 'leitura e testes da cena');
+  ok(/OBRIGAT/i.test(cena), 'item obrigatorio marcado');
+  await pg.locator('details.scn summary').nth(1).click();
+  await espera(300);
+  ok((await pg.locator('details.scn[open]').count()) === 1 && (await pg.locator('#scn-c2').evaluate((d) => d.open)), 'abrir outra cena fecha a primeira');
+  await pg.locator('details.scn[open] [data-nl-abre^="blk:"]').first().click();
+  await espera(300);
+  await pg.locator('details.scn[open] [data-nlb^="blk:"] [data-nl="rotulo"]').fill('Leia devagar');
+  await pg.locator('details.scn[open] [data-nlb^="blk:"] [data-nl-pronto]').click();
+  await espera(300);
+  ok((await pg.locator('details.scn[open]').count()) === 1, 'cena segue aberta');
+  ok(/LEIA DEVAGAR/i.test(await pg.locator('details.scn[open]').innerText()), 'titulo do bloco mudou');
+  await pg.locator('details.scn[open] [data-nl-abre^="scn:"]').first().click();
+  await espera(300);
+  ok(await focoEm('titulo', 'summary'), 'o lapis da cena poe o cursor no titulo, dentro do proprio cabecalho');
+  await pg.keyboard.press('End');
+  await pg.keyboard.type(' (revista)');
+  await pg.keyboard.press('Space');
+  await pg.keyboard.press('Backspace');
+  ok((await pg.locator('details.scn[open]').count()) === 1, 'digitar espaco no titulo nao fecha a cena');
+  const alt = () => pg.locator('details.scn[data-nlb^="scn:"] [data-nl-alt="forcado"]');
+  const altAntes = await alt().getAttribute('aria-pressed');
+  await alt().click(); await espera(250);
+  ok((await alt().getAttribute('aria-pressed')) !== altAntes, '"obrigatoria" liga e desliga no lugar');
+  await alt().click(); await espera(250);
+  await pg.locator('details.scn[data-nlb^="scn:"] [data-nl-pronto]').click();
+  await espera(400);
+  ok(/\(revista\)/.test(await pg.locator('details.scn[open] summary').innerText()) && (await pg.locator('details.scn[open]').count()) === 1, 'o titulo mudou e a cena segue aberta');
+  const ordem = () => pg.locator('details.scn .st').allInnerTexts();
+  const antes = await ordem();
+  await arrastar(pg.locator('details.scn').nth(1).locator('summary'), pg.locator('details.scn').first(), 'antes');
+  ok((await ordem())[0] === antes[1], 'cenas trocam de lugar arrastando no roteiro');
+  await pg.locator('#view .addcena').click();
+  await espera(400);
+  ok(await focoEm('titulo', 'details.scn'), 'a cena nova do roteiro ja abre com o cursor no titulo');
+  await pg.keyboard.press('Escape');
+  await espera(400);
+  ok((await pg.locator('details.scn').count()) === 2, 'a cena nova vazia some ao fechar');
+  await foto('52-roteiro');
+}
+
+async function painelDaSessao() {
+  titulo('painel da sessao: elenco, notas e obrigatorios');
+  await pg.locator('aside.rail details[data-rb="npcs"] summary').click();
+  await espera(250);
+  ok((await pg.locator('aside.rail details[data-rb="npcs"] .npcrow').count()) === 1, 'o NPC da sessao aparece no painel');
+  await pg.locator('aside.rail details[data-rb="npcs"] .libdot').click();
+  await espera(600);
+  ok((await mesa(1)).npcs?.some((x) => x.nome === 'Dona Marta'), 'o ponto do painel libera o NPC para a mesa');
+  await pg.locator('aside.rail details[data-rb="npcs"] .libdot').click();
+  await espera(600);
+  await pg.locator('aside.rail details[data-rb="npcs"] .npcrow').click();
+  await espera(400);
+  await pg.locator('.ov #itTira').click();
+  await espera(400);
+  ok((await pg.locator('aside.rail details[data-rb="npcs"] .npcrow').count()) === 0, 'tirar desta sessao pelo item');
+  await pg.locator('aside.rail [data-act="el-add"][data-tp="npcs"]').click();
+  await espera(300);
+  ok((await pg.locator('.ov [data-add]').count()) === 1, 'oferece o NPC do elenco');
+  await pg.locator('.ov [data-add]').first().click();
+  await espera(300);
+  ok(!(await pg.locator('.ov [data-add]').count()), 'quem entrou sai da lista da janela');
+  await pg.locator('.ov .x').last().click();
+  await espera(300);
+  ok((await pg.locator('aside.rail details[data-rb="npcs"] .npcrow').count()) === 1, 'NPC entrou na sessao');
+  ok(await pg.locator('aside.rail details[data-rb="npcs"]').evaluate((d) => d.open), 'a caixa do painel continua aberta');
+
+  await pg.locator('aside.rail details[data-rb="notas"] summary').click();
+  await espera(250);
+  ok(!(await pg.locator('aside.rail details[data-rb="npcs"]').evaluate((d) => d.open)), 'abrir uma caixa fecha a outra');
+  await pg.locator('aside.rail [data-nl-abre="rb:notas"]').click();
+  await espera(250);
+  ok(await focoEm('plantado'), 'o lapis da caixa poe o cursor nas notas');
+  await pg.keyboard.type('Plantei a chave.');
+  await pg.locator('aside.rail [data-nlb="rb:notas"] [data-nl-pronto]').click();
+  await espera(400);
+  ok(/Plantei a chave/.test(await pg.locator('aside.rail details[data-rb="notas"]').innerText()), 'as notas aparecem na caixa');
+
+  await pg.locator('aside.rail details[data-rb="fixos"] summary').click();
+  await pg.locator('aside.rail [data-nl-abre="rb:fixos"]').click();
+  await espera(250);
+  ok(await focoEm('eventosFixos.lista.0'), 'o lapis dos eventos fixos poe o cursor no primeiro');
+  await pg.keyboard.press('End');
+  await pg.keyboard.press('Enter');
+  await pg.keyboard.type('A ponte cai');
+  await pg.locator('aside.rail [data-nlb="rb:fixos"] [data-nl-pronto]').click();
+  await espera(900);
+  const s1 = (await guia(1)).sessoes.find((s) => s.id === 's1');
+  ok(s1.eventosFixos.lista.join('|') === 'Meia-noite: o sino toca|A ponte cai' && /Plantei a chave\.$/.test(s1.plantado), 'eventos fixos e notas foram para o guia');
+
+  await pg.locator('aside.rail details[data-rb="obrig"] summary').click();
+  await espera(250);
+  await pg.locator('aside.rail details[data-rb="obrig"] [data-act="go"]').first().click();
+  await espera(600);
+  ok(await pg.locator('#scn-c1').evaluate((d) => d.open), 'o atalho de "Não pode faltar" abre a cena no roteiro');
+}
+
+async function encerrar() {
+  titulo('encerrar sessao: cena pendente passa adiante e o resumo e oferecido');
+  await pg.locator('#scn-c1 [data-act="ck"]').click();
+  await espera(300);
+  await pg.click('#encBtn');
+  await espera(350);
+  ok(/Passam adiante 1 de 2/i.test(await pg.locator('.ov').innerText()), 'avisa que uma cena passa adiante');
+  await pg.click('#encOk');
+  await espera(800);
+  ok(await pg.locator('#encRes').isVisible(), 'oferece escrever o resumo');
+  ok(/Você está agora na Sessão 2/i.test(await pg.locator('.ov').innerText()), 'diz para qual sessao a mesa foi');
+  await pg.click('#encRes');
+  await espera(900);
+  const rEnc = '[data-nlb^="res:"]';
+  ok((await pg.locator(rEnc + ' [data-nl="n"]').inputValue()) === '1' && (await pg.locator(rEnc + ' [data-nl="titulo"]').inputValue()) === 'Começo',
+    'resumo ja vem com numero e titulo, aberto no lugar na aba Mesa');
+  ok(await focoEm('texto'), 'o cursor ja esta no texto do resumo');
+  await pg.keyboard.type('Chegaram na pensão debaixo de chuva.');
+  await pg.locator(rEnc + ' [data-nl-pronto]').click();
+  await espera(1100);
+  const g = await guia(1);
+  ok(g.sessoes[0].status === 'encerrada' && g.sessoes[0].cenas.length === 1, 'sessao 1 encerrada, ficou so a cena feita');
+  ok(g.sessoes[1].cenas.length === 1 && g.sessoes[1].cenas[0].id === 'c2', 'a cena pendente foi para a sessao 2');
+  ok(g.sessoes[1].npcIds.length === 1 && g.sessoes[1].territorios.some((t) => t.nome === 'CIDADE'), 'elenco e territorio foram junto');
+  ok((await mesa(1)).resumos.length === 1, 'resumo publicado para a mesa');
+}
+
+async function capituloEIniciativa() {
+  titulo('abertura de capitulo e iniciativa');
+  await limpo('#/c/1/sessoes');
+  await pg.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('grim_cap_')).forEach((k) => localStorage.removeItem(k)));
+  await pg.locator('[data-ses]').first().click();
+  await pausa(250);
+  ok((await pg.locator('.capitulo').count()) === 1, 'abrir uma sessao mostra o cartao de capitulo');
+  await pausa(1300);
+  await pg.locator('#sesVolta').click(); await espera(300);
+  await pg.locator('[data-ses]').first().click(); await pausa(250);
+  ok((await pg.locator('.capitulo').count()) === 0, 'reabrir a mesma sessao no mesmo dia nao cobre a tela de novo');
+  await pausa(1200);
+  ok((await pg.locator('.capitulo').count()) === 0, 'o cartao some sozinho');
+  await pg.locator('#iniBtn').click();
+  await espera(300);
+  ok(/Ninguém na ordem/.test(await pg.locator('#iniBar').innerText()), 'a barra abre vazia');
+  await pg.locator('#iniPux').click();
+  await espera(500);
+  const nIni = await pg.locator('.inichip').count();
+  ok(nIni === 4, 'puxa os personagens e o NPC da sessao: ' + nIni);
+  ok((await pg.locator('.inichip', { hasText: 'Dona Marta' }).locator('i').innerText()).toLowerCase() === 'oculto', 'o NPC entra oculto');
+  await pg.locator('#iniRol').click();
+  await espera(300);
+  await pg.locator('.ov [data-f="f"]').fill('1d20+1');
+  await salvar();
+  await espera(600);
+  ok((await pg.locator('.inichip b').allInnerTexts()).every((x) => /^\d+$/.test(x.trim())), 'rola a iniciativa de quem estava sem valor');
+  const vez1 = await pg.locator('.inichip.vez span').first().innerText();
+  await pg.locator('#iniProx').click();
+  await espera(1000);
+  ok((await pg.locator('.inichip.vez span').first().innerText()) !== vez1, 'proximo passa a vez');
+  const mIni = (await mesa(1)).ini;
+  ok(!!mIni && mIni.lista.length === nIni && mIni.vez === 1, 'a ordem vai para a mesa dos jogadores');
+  ok(mIni.lista.some((x) => x.nome === '???'), 'NPC entra na ordem com o nome escondido dos jogadores');
+  for (let i = 0; i <= nIni && !/turno 2/i.test(await pg.locator('#iniBar .inirod').innerText()); i++) { await pg.locator('#iniProx').click(); await espera(400); } // NOSONAR
+  ok(/turno 2/i.test(await pg.locator('#iniBar .inirod').innerText()) && (await pg.locator('.toast', { hasText: /Turno 2 começou/ }).count()) >= 1, 'a ordem dar a volta comeca o turno 2 e avisa na tela');
+  await pg.locator('.inichip').first().click();
+  await espera(400);
+  await pg.locator('.ov [data-f="nome"]').fill('Primeira');
+  await salvar();
+  ok(/Primeira/.test(await pg.locator('#iniBar').innerText()), 'editar alguem da ordem pelo chip');
+  await foto('53-iniciativa');
+  await aba('Mesa');
+  ok((await pg.locator('#mIni .inichip').count()) === nIni, 'a mesa mostra a ordem de iniciativa');
+  await pg.goBack();
+  await espera(800);
+  await pg.locator('#iniFim').click();
+  await espera(600);
+  ok(!(await pg.locator('#iniBar').count()) && (await mesa(1)).ini === null, 'encerrar a iniciativa tira a barra e a ordem da mesa');
+}
+
+async function celular() {
+  titulo('sessao no celular: roteiro, barra de jogo e gaveta');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await limpo('#/c/1/sessao/s1');
+  await pg.locator('.capitulo').waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
+  ok((await pg.locator('details.scn').count()) === 2 && !(await pg.locator('#cvwrap').count()), 'no celular a sessao abre no roteiro');
+  ok(await pg.locator('.sessbarra').isVisible(), 'a barra de jogo aparece');
+  await pg.locator('[data-sb="painel"]').click();
+  await espera(500);
+  ok(await pg.evaluate(() => document.body.classList.contains('painel-aberto')) && (await pg.locator('[data-sb="painel"]').getAttribute('aria-expanded')) === 'true', 'o Painel abre a gaveta');
+  await foto('54-sessao-gaveta-390');
+  const gav = await pg.locator('aside.rail').boundingBox();
+  await pg.mouse.click(195, gav.y + gav.height + 30);
+  await espera(500);
+  ok(!(await pg.evaluate(() => document.body.classList.contains('painel-aberto'))), 'tocar fora fecha a gaveta');
+  await pg.locator('[data-sb="mais"]').click();
+  await espera(300);
+  await pg.getByRole('menuitem', { name: /Ver no Quadro/i }).click();
+  await espera(800);
+  ok(await pg.locator('#cvwrap').isVisible(), 'o menu Mais leva ao quadro');
+  await pg.setViewportSize({ width: 1366, height: 900 });
+  await espera(400);
+}
+
+export default async function areaSessao() {
+  await cenaEBlocos();
+  await painelDoQuadro();
+  await arrasteDeCena();
+  await roteiro();
+  await painelDaSessao();
+  await encerrar();
+  await capituloEIniciativa();
+  await celular();
+}

@@ -107,11 +107,16 @@
       .catch(function(){ return null; })
       .then(function(){ location.href=destino(); });
   }
+  function frase(t){ t=t.charAt(0).toUpperCase()+t.slice(1); return /[.!?]$/.test(t)?t:t+"."; }
+  function treme(c){ c.classList.remove("treme"); c.getBoundingClientRect(); c.classList.add("treme"); }
+  senhaEl.addEventListener("animationend",function(){ senhaEl.classList.remove("treme"); });
   function recusouLogin(r){
     return r.json().catch(function(){return {};}).then(function(j){
       b.disabled=false; pinta();
-      avisa(j?.erro||"login ou senha inválidos");
-      senhaEl.value=""; erroCampo("senha","Confira o login e a senha e tente de novo."); });
+      senhaEl.value="";
+      if(document.activeElement===senhaEl)senhaEl.blur();
+      erroCampo("senha",frase(j?.erro||"login ou senha inválidos"));
+      treme(senhaEl); });
   }
   function entrar(login,senha,email){
     var body=new URLSearchParams();

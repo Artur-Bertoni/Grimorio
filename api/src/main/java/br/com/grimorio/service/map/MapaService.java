@@ -499,6 +499,23 @@ public class MapaService {
         });
     }
 
+    public void leva(long cid, long uid, long mid, double x, double y, double z) {
+        if (!ehMestre(cid, uid)) throw new CampanhaService.SemAcessoException("só o mestre leva a visão de todos");
+        Mapa m = base().visivelPara(cid, mid, true);
+        if (!m.isAtivo()) return;
+        double w = Math.max(1, m.getLargura());
+        double h = Math.max(1, m.getAltura());
+        avisos().publicar(cid, (p, u) -> {
+            if (p == Papel.MESTRE) return null;
+            Map<String, Object> ev = MapaAvisos.evento("leva", null);
+            ev.put("mapa", mid);
+            ev.put("x", Math.round(Math.clamp(x, 0, w) * 10) / 10.0);
+            ev.put("y", Math.round(Math.clamp(y, 0, h) * 10) / 10.0);
+            ev.put("z", Math.round(Math.clamp(z, 0.05, 8) * 1000) / 1000.0);
+            return ev;
+        });
+    }
+
     // ---------- regras internas ----------
 
     private boolean ehMestre(long cid, long uid) {
@@ -622,6 +639,10 @@ public class MapaService {
         JsonNode antes = base().ler(m.getRegras());
         in.putIfAbsent(K_ENCAIXE, antes.path(K_ENCAIXE).asBoolean(true));
         in.putIfAbsent("fog", antes.path("fog").asString(MapaNevoa.NENHUM));
+        for (String k : List.of(MapaRegras.K_QUEM, MapaRegras.K_LIMITE, MapaRegras.K_CLIMA)) {
+            JsonNode v = antes.get(k);
+            if (v != null && v.isString()) in.putIfAbsent(k, v.asString());
+        }
         for (String k : List.of(MapaRegras.K_FOG_MEMORIA, MapaRegras.K_FOG_VER, MapaRegras.K_VISAO_PADRAO)) {
             JsonNode v = antes.get(k);
             if (v != null && !in.containsKey(k)) in.put(k, v.isBoolean() ? v.asBoolean() : v.asDouble());

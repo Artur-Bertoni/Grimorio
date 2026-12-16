@@ -1,0 +1,60 @@
+import { mensagemDeErro } from '../core/api'
+import { aviso } from '../layers/layers'
+
+/* ---------- CONEXAO ---------- */
+
+function ligaConexao(): void {
+  addEventListener('online', () => {
+    document.body.classList.remove('offline')
+    aviso('Conexão de volta.', 'ok')
+  })
+  addEventListener('offline', () => {
+    document.body.classList.add('offline')
+    aviso('Sem internet. O que você mudar será salvo quando ela voltar.', 'aviso')
+  })
+}
+
+/* ---------- FUNDO PARADO ---------- */
+
+let aquieta: ReturnType<typeof setTimeout> | undefined
+
+function acordaFundo(): void {
+  document.documentElement.classList.remove('quieto')
+  clearTimeout(aquieta)
+  aquieta = setTimeout(() => document.documentElement.classList.add('quieto'), 20000)
+}
+
+function ligaFundo(): void {
+  for (const ev of ['pointermove', 'keydown', 'scroll', 'touchstart']) addEventListener(ev, acordaFundo, { passive: true, capture: true })
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) document.documentElement.classList.add('quieto')
+    else acordaFundo()
+  })
+  acordaFundo()
+}
+
+/* ---------- DETALHES QUE ABREM ---------- */
+
+function ligaDetalhes(): void {
+  document.addEventListener('click', (e) => {
+    const s = e.target instanceof Element ? e.target.closest('summary') : null
+    s?.parentElement?.classList.add('abriu')
+  }, true)
+}
+
+/* ---------- ERROS SEM DONO ---------- */
+
+function ligaErros(): void {
+  addEventListener('error', (e) => {
+    if (!e.message || e.message.startsWith('ResizeObserver loop')) return
+    aviso('Algo falhou nesta tela. Se continuar, recarregue a página.', 'erro')
+  })
+  addEventListener('unhandledrejection', (e) => aviso(mensagemDeErro(e.reason), 'erro'))
+}
+
+export function ligaEventosDaPagina(): void {
+  ligaConexao()
+  ligaFundo()
+  ligaDetalhes()
+  ligaErros()
+}

@@ -38,6 +38,12 @@ public class MapaController {
 
     public static class CorpoDesfazer { public Long seq; }
 
+    public static class CorpoLeva {
+        public double x;
+        public double y;
+        public double z = 1;
+    }
+
     @GetMapping
     public List<Map<String, Object>> listar(@PathVariable long cid) {
         return mapas.listar(cid, atual.id());
@@ -115,6 +121,12 @@ public class MapaController {
     @PostMapping("/{mid}/ping")
     public ResponseEntity<Void> ping(@PathVariable long cid, @PathVariable long mid, @RequestBody CorpoPing c) {
         mapas.ping(cid, atual.id(), mid, c.x, c.y);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{mid}/leva")
+    public ResponseEntity<Void> leva(@PathVariable long cid, @PathVariable long mid, @RequestBody CorpoLeva c) {
+        mapas.leva(cid, atual.id(), mid, c.x, c.y, c.z);
         return ResponseEntity.noContent().build();
     }
 

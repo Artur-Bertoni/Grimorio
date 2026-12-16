@@ -24,6 +24,10 @@ final class MapaRegras {
     static final String K_FOG_MEMORIA = "fogMemoria";
     static final String K_FOG_VER = "fogVer";
     static final String K_VISAO_PADRAO = "visaoPadrao";
+    static final String K_CLIMA = "clima";
+    static final String K_QUEM = "quem";
+    static final String K_LIMITE = "limite";
+    static final Set<String> CLIMAS = Set.of(NENHUM, "chuva", "tempestade", "neve", "neblina", "cinzas");
     static final double VISAO_PADRAO = 6;
     private static final String K_ENCAIXE = "encaixe";
     private static final String K_ELENCO = "elencoId";
@@ -88,14 +92,15 @@ final class MapaRegras {
 
     static Map<String, Object> regras(Map<String, Object> in) {
         Map<String, Object> r = new LinkedHashMap<>();
-        r.put("quem", escolha(in, "quem", QUEM_MOVE, "dono"));
-        r.put("limite", escolha(in, "limite", LIMITES, AVISO));
+        r.put(K_QUEM, escolha(in, K_QUEM, QUEM_MOVE, "dono"));
+        r.put(K_LIMITE, escolha(in, K_LIMITE, LIMITES, AVISO));
         r.put(K_ENCAIXE, in == null || !in.containsKey(K_ENCAIXE) || bool(in, K_ENCAIXE));
         r.put("trancadas", trancadas(in));
         r.put("fog", escolha(in, "fog", FOGS, NENHUM));
         r.put(K_FOG_MEMORIA, in != null && bool(in, K_FOG_MEMORIA));
         r.put(K_FOG_VER, Math.round(num(in, K_FOG_VER, 0, 0, 1000000)));
         r.put(K_VISAO_PADRAO, Math.round(num(in, K_VISAO_PADRAO, VISAO_PADRAO, 1, 100) * 10) / 10.0);
+        r.put(K_CLIMA, escolha(in, K_CLIMA, CLIMAS, NENHUM));
         return r;
     }
 

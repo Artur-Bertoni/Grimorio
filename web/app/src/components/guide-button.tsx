@@ -1,0 +1,23 @@
+import { useIsPresent } from 'motion/react'
+import { useRef } from 'react'
+import { useRota } from '../app/navigation'
+import { useApp, useVocab } from '../core/state'
+import { abrirGuia, guiaDaTela, guiaInfo } from '../tour/guides'
+
+export function BotaoGuia() {
+  const rota = useRota()
+  const papel = useApp((e) => e.papel)
+  const v = useVocab()
+  const presente = useIsPresent()
+  const atual = guiaDaTela(rota, papel)
+  const guardado = useRef(atual)
+  if (presente) guardado.current = atual
+  const id = guardado.current
+  if (!id) return null
+  const g = guiaInfo(id, v)
+  return (
+    <button type="button" className="ibtn ico guiab" data-guia={id} title={'Guia: ' + g.nome} aria-label={'Abrir o guia: ' + g.nome} onClick={() => { void abrirGuia(id) }}>
+      ?
+    </button>
+  )
+}

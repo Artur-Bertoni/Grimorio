@@ -4,9 +4,11 @@ import zlib from 'node:zlib';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, join, normalize, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lerCookies, montaModelo } from './templates.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = normalize(join(AQUI, '..', '..', 'web', 'site'));
+const APP = normalize(join(AQUI, '..', '..', 'web', 'app', 'dist'));
 const iPorta = process.argv.indexOf('--porta');
 const PORTA = iPorta > 0 ? Number(process.argv[iPorta + 1]) : 8099;
 
@@ -63,6 +65,14 @@ function pdfDeTeste(n, linhas) {
   return Buffer.from(s, 'latin1');
 }
 const PDF3 = pdfDeTeste(3);
+function silencio(seg) {
+  const n = 8000 * seg, b = Buffer.alloc(44 + n, 128);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVE', 8); b.write('fmt ', 12);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24);
+  b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
+  return b;
+}
+const SOM = silencio(2);
 const PDF_FICHA = pdfDeTeste(1, ['Nome: Lia', 'Conceito: Batedora', 'Forca: 3', 'Vida: 7/10']);
 const PDF_IMAGEM = pdfDeTeste(1, []);
 const MASCARA = 'data:image/png;base64,' + png(255, 255, 255).toString('base64');
@@ -105,6 +115,7 @@ function mapasIniciais() {
 }
 function zera() {
   ROLAGENS = {}; FICHAS = {}; mapasIniciais();
+  for (let i = CAMPS.length - 1; i >= 0; i--) if (CAMPS[i].criada) CAMPS.splice(i, 1);
   for (const c of CAMPS) { c.capa = ''; c.rolagensAbertas = true; }
   const mesaVazia = () => ({ json: JSON.stringify({ resumos: [], ev: [], npcs: [], locais: [], at: 0 }), versao: 1 });
   ST = {
@@ -127,6 +138,7 @@ function zera() {
     membros: [{ usuarioId: 1, nome: 'Mestre de teste', login: 'mestre', papel: 'MESTRE', dono: true },
               { usuarioId: 2, nome: 'Jogadora', login: 'jogadora', papel: 'JOGADOR', dono: false }],
     convites: [], mural: [], notas: '', seq: 100, suporte: [], cheio: false,
+    textos: { apoiadores: 'Fulana de Tal' },
     guias: [{ slug: 'como-preparar-uma-sessao', titulo: 'Como preparar uma sessão', descricao: 'Do roteiro à mesa.', atualizado: '2026-12-02', rascunho: false, tamanho: 4096, enviadoEm: '2026-12-02T10:00:00Z' }],
     admCamps: [
       { id: 1, nome: 'Campanha de teste', sistema: 'd20 genérico', mestres: ['Mestre de teste'], dono: 'Mestre de teste', jogadores: 1, arquivos: 12, bytes: 9e8, conectados: 1, criadaEm: Date.now() - 864e6, acessadaEm: Date.now() - 36e5, arquivada: false },
@@ -140,13 +152,16 @@ zera();
 
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2',
-  '.json': 'application/json; charset=utf-8', '.map': 'application/json' };
+  '.json': 'application/json; charset=utf-8', '.map': 'application/json', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+const CSP = readFileSync(join(AQUI, '..', '..', 'web', 'config', 'Caddyfile'), 'utf8').match(/Content-Security-Policy "([^"]+)"/)[1];
 const NAO_ACHEI = 'não encontrado', TRANCADO = 'Está trancado: destranque para mexer.', NAO_E_SEU = 'este token não é seu para mover';
 
 function envia(res, code, corpo, ct = 'application/json; charset=utf-8') {
   if (corpo !== null && typeof corpo === 'object' && !Buffer.isBuffer(corpo)) corpo = JSON.stringify(corpo);
   const b = Buffer.isBuffer(corpo) ? corpo : Buffer.from(corpo ?? '');
-  res.writeHead(code, { 'Content-Type': ct, 'Content-Length': b.length, 'Set-Cookie': 'XSRF-TOKEN=t0; Path=/' });
+  const cab = { 'Content-Type': ct, 'Content-Length': b.length, 'Set-Cookie': 'XSRF-TOKEN=t0; Path=/' };
+  if (ct.startsWith('text/html')) cab['Content-Security-Policy'] = CSP;
+  res.writeHead(code, cab);
   res.end(b);
 }
 const sem = res => { res.writeHead(204, { 'Set-Cookie': 'XSRF-TOKEN=t0; Path=/' }); res.end(); return true; };
@@ -620,6 +635,7 @@ const ACOES_MAPA = {
   '': mapaSemAcao,
   rota: c => c.M === 'POST' && mapaRota(c),
   ping: c => c.M === 'POST' && mapaPing(c),
+  leva: c => c.M === 'POST' && c.mestre && sem(c.res),
   historico: c => c.M === 'GET' && mapaHistorico(c),
   desfazer: c => c.M === 'POST' && mapaDesfazer(c),
   ativo: c => c.mestre && mapaAtivo(c),
@@ -634,7 +650,7 @@ function mapaTile(tl, res) {
 function rotaMapa(M, p, b, req, res) {
   const tl = p.match(/^\/api\/c\/(\d+)\/mapas\/(\d+)\/tile\/(\d+)\/(\d+)$/);
   if (tl) return mapaTile(tl, res);
-  const m = p.match(/^\/api\/c\/(\d+)\/mapas(?:\/(\w+))?(?:\/(elementos|ativo|desfazer|historico|ping|rota))?(?:\/(\d+))?$/);
+  const m = p.match(/^\/api\/c\/(\d+)\/mapas(?:\/(\w+))?(?:\/(elementos|ativo|desfazer|historico|ping|rota|leva))?(?:\/(\d+))?$/);
   if (!m) return false;
   const cid = m[1], c = { M, b, req, res, cid, lista: listaDe(MAPAS, cid), mestre: mestreEm(cid), alvo: m[2], acao: m[3] || '', elId: m[4] };
   if (c.alvo === 'eventos') return mapaEventos(c);
@@ -694,6 +710,22 @@ function paredesDeTeste(c) {
   mp.regras.fog = 'visao'; mp.seq++;
   ok(c.res);
 }
+function entraNoStub(c) {
+  const f = new URLSearchParams(c.bruto.toString('utf8'));
+  if (f.get('senha') !== 'certa!1') return nega(c.res, 401, 'login ou senha inválidos');
+  c.res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Set-Cookie': ['XSRF-TOKEN=t0; Path=/', 'GRIMORIO_LEMBRAR=teste; Path=/'] });
+  c.res.end('{}');
+}
+function textoPublico(c) {
+  const k = c.m[1], t = ST.textos[k] || '';
+  if (t || k === 'apoiadores') return envia(c.res, 200, { chave: k, texto: t, padrao: false });
+  envia(c.res, 200, { chave: k, texto: 'Texto padrão de ' + k + '.', padrao: true });
+}
+function levaDeTeste(c) {
+  const mp = (MAPAS[c.m[1]] || []).find(x => x.ativo);
+  if (mp) sseEnvia(c.m[1], { tipo: 'leva', mapa: mp.id, x: 140, y: 140, z: 2 });
+  envia(c.res, 200, { ok: !!mp });
+}
 function deslDeTeste(c) {
   const mp = (MAPAS[c.m[1]] || []).find(x => x.ativo), e = mp.els.find(x => x.id === 301);
   e.dados.desl = 3; e.dados.usado = 0; mp.regras.limite = c.m[2]; mp.hist = []; mp.seq++;
@@ -745,8 +777,19 @@ function mudaPerfil(c) {
   const b = c.b;
   if (b.senhaNova && b.senhaAtual !== ST.senha) return envia(c.res, 403, { erro: 'a senha atual nao confere' });
   if (b.nome) ST.perfil.nome = b.nome;
+  if (b.email != null) ST.perfil.email = b.email;
   if (b.senhaNova) ST.senha = b.senhaNova;
+  if (b.tourVisto) ST.perfil.toursVistos = [...new Set([...(ST.perfil.toursVistos || []), b.tourVisto])];
   envia(c.res, 200, { ...ST.perfil, senhaTrocada: !!b.senhaNova });
+}
+function criaCampanha(c) {
+  const nome = String(c.b.nome || '').trim();
+  if (!nome) return envia(c.res, 400, { erro: 'dê um nome à campanha' });
+  const id = 100 + (++ST.seq);
+  CAMPS.push({ id, nome, sistema: c.b.sistema || '', papel: 'MESTRE', arquivada: false, criada: true });
+  ST.guia[id] = { json: '{}', versao: 0 };
+  ST.mesa[id] = { json: JSON.stringify({ resumos: [], ev: [], npcs: [], locais: [], at: 0 }), versao: 1 };
+  envia(c.res, 200, { id, nome });
 }
 function mudaCampanha(c) {
   const camp = CAMPS.find(x => x.id === Number(c.m[1])), b = c.b;
@@ -847,20 +890,26 @@ const ROTAS = {
     ['/api/admin/usuarios', c => envia(c.res, 200, USUARIOS)],
     ['/api/admin/campanhas', c => envia(c.res, 200, ST.admCamps)],
     [/^\/midia\/c\d+\/pdf\/.+\.pdf$/, c => envia(c.res, 200, PDF3, 'application/pdf')],
+    [/^\/midia\/c\d+\/audio\/.+$/, c => envia(c.res, 200, SOM, 'audio/wav')],
+    ['/__ultia', c => envia(c.res, 200, ST.ultIa || {})],
     ['/__ficha.pdf', c => envia(c.res, 200, PDF_FICHA, 'application/pdf')],
     ['/__ficha-imagem.pdf', c => envia(c.res, 200, PDF_IMAGEM, 'application/pdf')],
     ['/__ultimport', c => envia(c.res, 200, ST.ultImport || {})],
     ['/__suporte', c => envia(c.res, 200, ST.suporte)],
+    [/^\/api\/publico\/texto\/(privacidade|termos|apoiadores)$/, textoPublico],
+    ['/__textos', c => envia(c.res, 200, ST.textos)],
     [/^\/midia\/c\d+\/img\/(.+)$/, imagemDaMidia],
   ],
   TESTE: [
     [/^\/__mapa-move-outro\/(\d+)$/, c => envia(c.res, 200, { x: moveDeOutro(c.m[1]) })],
     [/^\/__mapa-paredes\/(\d+)$/, paredesDeTeste],
+    [/^\/__mapa-leva\/(\d+)$/, levaDeTeste],
     [/^\/__mapa-desl\/(\d+)\/(aviso|bloqueio)$/, deslDeTeste],
     [/^\/__sse\/(\d)$/, c => { SEM_SSE = c.m[1] === '0'; ok(c.res); }],
   ],
   PUT: [
     ['/api/admin/config', c => { ST.ultConfig = c.b; ok(c.res); }],
+    [/^\/api\/admin\/textos\/(privacidade|termos|apoiadores)$/, c => { ST.textos[c.m[1]] = c.b.texto || ''; ok(c.res); }],
     [/^\/api\/admin\/suporte\/(\d+)$/, c => {
       const x = ST.suporte[Number(c.m[1]) - 1];
       if (!x) return envia(c.res, 404, {});
@@ -876,8 +925,17 @@ const ROTAS = {
     [/^\/api\/campanhas\/(\d+)$/, mudaCampanha],
   ],
   POST: [
+    ['/api/login', entraNoStub],
+    ['/api/admin/suporte/teste', c => envia(c.res, 200, { para: 'suporte@exemplo.com' })],
+    ['/api/campanhas', criaCampanha],
     [/^\/api\/c\/\d+\/midia\/(img|pdf|audio)$/, enviaMidia],
     [/^\/api\/c\/\d+\/midia\/\d+\/reindexar$/, c => envia(c.res, 200, { paginas: 120, comCapitulo: 80 })],
+    [/^\/api\/c\/\d+\/midia\/reescanear$/, c => envia(c.res, 200, { pdfs: 0, audios: 0, imagens: 0 })],
+    [/^\/api\/c\/\d+\/ia$/, c => {
+      ST.ultIa = c.b;
+      if (!ST.perfil.iaConfigurada) return envia(c.res, 503, { erro: 'a IA não está disponível agora' });
+      envia(c.res, 200, { texto: 'Resposta de teste.\n\nSegundo parágrafo.' });
+    }],
     [/^\/api\/convites\/[^/]+$/, c => envia(c.res, 200, CAMPS.find(x => x.id === 2))],
     [/^\/api\/c\/(\d+)\/modelo\/([a-z0-9]+)$/, c => {
       ST.ultModelo = { cid: Number(c.m[1]), id: c.m[2] };
@@ -918,6 +976,8 @@ const ROTAS = {
     [/^\/api\/admin\/campanhas\/(\d+)$/, apagaCampanhaAdmin],
     [/^\/api\/c\/(\d+)\/fichas\/(\d+)$/, c => { FICHAS[c.m[1]] = (FICHAS[c.m[1]] || []).filter(x => x.id !== Number(c.m[2])); sem(c.res); }],
     [/^\/api\/c\/\d+\/midia\/(\d+)$/, apagaMidia],
+    [/^\/api\/campanhas\/\d+\/convites\/(\d+)$/, c => { ST.convites = ST.convites.filter(x => x.id !== Number(c.m[1])); sem(c.res); }],
+    [/^\/api\/c\/\d+\/mural\/(\d+)$/, c => { ST.mural = ST.mural.filter(x => x.id !== Number(c.m[1])); sem(c.res); }],
   ],
 };
 function casa(lista, c) {
@@ -927,14 +987,21 @@ function casa(lista, c) {
   }
   return false;
 }
+const PUBLICAS = { '/inicio': 'pages/home.html', '/sobre': 'pages/about.html', '/privacidade': 'pages/legal.html', '/termos': 'pages/legal.html', '/login': 'pages/login.html' };
 function arquivoDoSite(c) {
   const { p, res } = c;
   if (p.startsWith('/api/')) return envia(res, 200, {});
+  if (PUBLICAS[p]) {
+    const ctx = { raiz: RAIZ, cookies: lerCookies(c.req.headers.cookie), env: { URL_PUBLICA: 'http://127.0.0.1:' + PORTA }, args: [], vars: {} };
+    return envia(res, 200, montaModelo(PUBLICAS[p], ctx), 'text/html; charset=utf-8');
+  }
   let rel = decodeURIComponent(p).replace(/^\/+/, '');
-  if (p === '/' || p === '') rel = 'pages/app.html';
-  else if (p === '/login') rel = 'pages/login.html';
-  const f = join(RAIZ, rel);
-  if (f.startsWith(RAIZ) && existsSync(f) && statSync(f).isFile()) return envia(res, 200, readFileSync(f), TIPOS[extname(f)] || 'application/octet-stream');
+  let base = RAIZ;
+  if (p === '/' || p === '') { base = APP; rel = 'index.html'; }
+  else if (p.startsWith('/app/')) { base = APP; rel = rel.slice(4); }
+  else if (p === '/favicon.ico') rel = 'images/favicon.ico';
+  const f = join(base, rel);
+  if (f.startsWith(base) && existsSync(f) && statSync(f).isFile()) return envia(res, 200, readFileSync(f), TIPOS[extname(f)] || 'application/octet-stream');
   envia(res, 404, 'nao achei', 'text/plain');
 }
 function barraCsrf(p, res) {
@@ -971,5 +1038,6 @@ http.createServer((req, res) => {
   atende(req, res).catch(e => envia(res, 500, { erro: String(e?.message || e) }));
 }).listen(PORTA, '127.0.0.1', () => {
   if (!existsSync(RAIZ)) { console.error('nao achei o site em ' + RAIZ); process.exit(1); }
+  if (!existsSync(join(APP, 'index.html'))) { console.error('nao achei o app compilado em ' + APP + ' (rode npm run build em web/app)'); process.exit(1); }
   console.log(`stub em http://127.0.0.1:${PORTA}  (static de ${RAIZ})`);
 });

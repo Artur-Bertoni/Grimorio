@@ -9,3 +9,5 @@ dados/
 Thumbs.db
 .env
 node_modules/
+web/app/dist/
+*.tsbuildinfo
