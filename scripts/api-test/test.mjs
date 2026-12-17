@@ -321,6 +321,18 @@ console.log("\n=== rolagens ===");
   ok(r.s === 200, "jogador responde ao pedido", r.d);
 }
 
+console.log("\n=== momentos ===");
+{
+  let r = await mestre.post(`/api/c/${cid}/momentos`, { tipo: "combate", texto: "Emboscada" });
+  ok(r.s === 200 && r.d?.ok === true, "mestre dispara um momento", r.d);
+  r = await mestre.post(`/api/c/${cid}/momentos`, { tipo: "lixo" });
+  ok(r.s === 400, "momento desconhecido e recusado", r.s);
+  r = await mestre.post(`/api/c/${cid}/momentos`, { tipo: "mensagem", texto: "oi", para: 999999 });
+  ok(r.s === 400, "mensagem para quem nao esta na campanha e recusada", r.s);
+  r = await jogador.post(`/api/c/${cid}/momentos`, { tipo: "combate" });
+  ok(r.s === 403, "jogador nao dispara momento", r.s);
+}
+
 console.log("\n=== fichas ===");
 {
   let r = await jogador.post(`/api/c/${cid}/fichas`, { nome: "Heroi", json: JSON.stringify({ campos: { forca: 3 } }) });

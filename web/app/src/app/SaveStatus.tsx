@@ -1,3 +1,4 @@
+import { emite } from '../immersion/bus'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect } from 'react'
 import { lojaSalvo } from '../core/saving'
@@ -14,6 +15,7 @@ export function SalvoStatus() {
 
   useEffect(() => {
     if (estado !== 'salvo') return
+    emite('salvou')
     const t = setTimeout(() => { if (lojaSalvo.get().n === n) lojaSalvo.set({ estado: 'vazio' }) }, 2600)
     return () => clearTimeout(t)
   }, [estado, n])

@@ -1,8 +1,9 @@
-import { AnimatePresence, motion, useDragControls, useMotionValue, usePresence, type PanInfo } from 'motion/react'
+import { AnimatePresence, motion, useDragControls, useMotionValue, usePresence, type PanInfo, type TargetAndTransition } from 'motion/react'
 import {
   useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as EventoTecla, type PointerEvent as EventoPonteiro,
 } from 'react'
 import { D20 } from '../components/icons'
+import { entraAviso, entraJanela, saiAviso, saiJanela, temAvisoDoTema } from '../immersion'
 import { CELULAR, useMedia } from '../core/viewport'
 import { nivelAgora, useNivel } from '../motion/level'
 import { som } from '../motion/sounds'
@@ -22,9 +23,16 @@ function volta(c: CamadaJanela): void {
   if (!lojaCamadas.get().lista.some((x) => x.id === c.id)) c.o.voltar?.()
 }
 
+const DOCUMENTO = /pdfsheet|fichasheet|cenasheet|cheiosheet|pgsheet/
+
+function ehDocumento(c: CamadaJanela): boolean {
+  return DOCUMENTO.test(c.o.classe ?? '')
+}
+
 function entradaDaJanela(caixa: HTMLElement, c: CamadaJanela, folha: boolean): void {
   const nivel = nivelAgora()
   if (nivel === 'desligado') return
+  if (!folha && entraJanela(caixa, c.origem ?? null, ehDocumento(c))) return
   if (nivel === 'suave') {
     caixa.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(DUR.curta), fill: 'backwards' })
     return
@@ -60,6 +68,8 @@ function saidaDaJanela(caixa: HTMLElement, c: CamadaJanela, folha: boolean, y: n
   if (nivel === 'desligado') return Promise.resolve()
   const opcoes: KeyframeAnimationOptions = { duration: ms(nivel === 'suave' ? DUR.curta : DUR.media), easing: CURVA_CSS(CURVA.sai), fill: 'forwards' }
   if (nivel === 'suave') return caixa.animate([{ opacity: 1 }, { opacity: 0 }], opcoes).finished
+  const tematica = folha ? null : saiJanela(caixa, c.o.origem?.isConnected ? c.o.origem.getBoundingClientRect() : null, ehDocumento(c))
+  if (tematica) return tematica
   if (folha) return caixa.animate([{ transform: `translateY(${y}px)` }, { transform: 'translateY(100%)' }], opcoes).finished
   const alvo = c.o.origem?.isConnected ? c.o.origem.getBoundingClientRect() : null
   if (alvo && alvo.width > 0) {
@@ -360,6 +370,24 @@ const ICONE_AVISO: Partial<Record<Aviso['tipo'], string>> = { ok: '✓', erro: '
 
 function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
   const nivel = useNivel()
+  const el = useRef<HTMLDivElement>(null)
+  const [tematico] = useState(temAvisoDoTema)
+  const [presente, solta] = usePresence()
+
+  useLayoutEffect(() => {
+    if (tematico && el.current) entraAviso(el.current)
+  }, [tematico])
+
+  useLayoutEffect(() => {
+    if (presente) return
+    const p = tematico && el.current ? saiAviso(el.current) : null
+    if (!p) { solta?.(); return }
+    let feito = false
+    const fim = () => { if (!feito) { feito = true; solta?.() } }
+    p.then(fim, fim)
+    const t = setTimeout(fim, 700)
+    return () => clearTimeout(t)
+  }, [presente, solta, tematico])
   const [pausado, setPausado] = useState(false)
   const resta = useRef(a.duracao)
   const inicio = useRef(0)
@@ -380,14 +408,17 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
   const pausa = () => setPausado(true)
   const segue = () => setPausado(false)
   const completo = nivel === 'completo'
+  let saida: TargetAndTransition | undefined
+  if (!tematico) saida = desligado ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: encolhe }
 
   return (
     <motion.div
-      layout={completo ? 'position' : false}
+      ref={el}
+      layout={completo && !tematico ? 'position' : false}
       className={'toast' + (a.tipo ? ' ' + a.tipo : '') + (a.acao ? ' act' : '') + (a.rol ? ' rol' : '') + (pausado ? ' pausa' : '')}
-      initial={desligado ? false : { opacity: 0, y: sobe }}
+      initial={desligado || tematico ? false : { opacity: 0, y: sobe }}
       animate={{ opacity: 1, y: 0 }}
-      exit={desligado ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: encolhe }}
+      exit={saida}
       transition={{ duration: completo ? DUR.tela : DUR.curta, ease: CURVA.entra }}
       onPointerEnter={pausa}
       onPointerLeave={segue}

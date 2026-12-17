@@ -10,6 +10,7 @@ import './styles/skin.css'
 import './styles/styles.css'
 import './styles/immersion.css'
 import './styles/moments.css'
+import './styles/world.css'
 import './styles/app.css'
 import './styles/motion.css'
 import { flushSync } from 'react-dom'
@@ -22,12 +23,16 @@ import { aoFaltarEspaco } from './core/api'
 import { atalho } from './core/shortcuts'
 import { emCampoDeTexto } from './layers/focus'
 import { aviso, tiraAviso, ultimaAcao } from './layers/layers'
+import { iniciaTrilhaDoMundo } from './core/player'
 import { avisoArmazenamento } from './layers/storage-full'
+import { iniciaImersao, ligaAmbiente } from './immersion'
 import { iniciaNivel } from './motion/level'
 import { rotaDeEntrada } from './screens/CampaignList'
 import { aplicarTema, temaAtivo } from './theme/apply'
 
 iniciaNivel()
+iniciaImersao()
+iniciaTrilhaDoMundo()
 ligaEventosDaPagina()
 aoFaltarEspaco(avisoArmazenamento)
 atalho({
@@ -48,6 +53,7 @@ const raiz = document.getElementById('raiz')
 if (raiz) {
   const r = createRoot(raiz)
   flushSync(() => r.render(<App />))
+  ligaAmbiente()
 }
 
 async function partida(): Promise<void> {

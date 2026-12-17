@@ -1,0 +1,164 @@
+/* =============== TEMA ABISMO =============== */
+
+/* ---------- FOCO E BRILHO VIVO ---------- */
+html[data-tema="abismo"] :focus-visible{outline:2px solid var(--blood2);outline-offset:2px;
+  box-shadow:0 0 0 .25rem color-mix(in srgb,var(--blood2) 26%,transparent),0 0 1rem color-mix(in srgb,var(--blood2) 35%,transparent)}
+html[data-tema="abismo"] :is(.btn,.ibtn,.tbtn,.edb,.addbtn,.tab){transition:background-color var(--mo-micro) var(--mo-entra),color var(--mo-micro),
+  border-color var(--mo-micro),box-shadow var(--mo-micro) var(--mo-entra),text-shadow var(--mo-micro),transform var(--mo-micro) var(--mo-entra),opacity var(--mo-micro)}
+html[data-tema="abismo"] .tabtraco{box-shadow:0 0 .6rem color-mix(in srgb,var(--blood2) 70%,transparent)}
+html[data-tema="abismo"] header.top{box-shadow:0 1px 0 color-mix(in srgb,var(--blood2) 18%,transparent),0 .75rem 1.5rem -1rem color-mix(in srgb,var(--blood2) 30%,transparent)}
+html[data-tema="abismo"] #nowbar .nbdot{box-shadow:0 0 .5rem var(--blood2)}
+@media (hover:hover){
+  html[data-tema="abismo"] :is(.btn.sec,.btn.fant,.ibtn,.tbtn,.edb,.addbtn):not(:disabled):hover{border-color:color-mix(in srgb,var(--blood2) 70%,var(--line2));
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--blood2) 45%,transparent),0 0 .9rem -.15rem color-mix(in srgb,var(--blood2) 55%,transparent)}
+  html[data-tema="abismo"] .btn:not(.sec,.dang,.fant):not(:disabled):hover{box-shadow:0 0 1.1rem -.2rem color-mix(in srgb,var(--gold) 55%,transparent)}
+  html[data-tema="abismo"] nav.tabs .tab:hover{text-shadow:0 0 .8em color-mix(in srgb,var(--blood2) 70%,transparent)}
+  html[data-tema="abismo"] :is(.caixa,.seccols>.sec-wrap,.sbody>.blk,.qcard,.post,.ep):hover{
+    box-shadow:var(--e1),0 0 0 1px color-mix(in srgb,var(--blood2) 32%,transparent),0 0 1.5rem -.5rem color-mix(in srgb,var(--blood2) 45%,transparent)}
+  html[data-tema="abismo"] :is(.ccard,.cad,.pc,.evcard):hover{box-shadow:var(--e2),0 0 0 1px color-mix(in srgb,var(--blood2) 40%,transparent),
+    0 0 2rem -.375rem color-mix(in srgb,var(--blood2) 55%,transparent),inset 0 -2.5rem 2.5rem -2.5rem color-mix(in srgb,var(--blood2) 30%,transparent)}
+  html[data-tema="abismo"] main a:not(.btn):hover{text-shadow:0 0 .7em color-mix(in srgb,var(--blood2) 65%,transparent)}
+}
+
+/* ---------- JANELAS E AVISOS ---------- */
+html[data-tema="abismo"] .ov>.sheet{box-shadow:var(--e3),0 0 0 1px color-mix(in srgb,var(--blood2) 16%,transparent),0 0 3rem -1rem color-mix(in srgb,var(--blood2) 30%,transparent)}
+html[data-tema="abismo"] .shead{box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--blood2) 22%,transparent)}
+html[data-tema="abismo"] .toasts>.toast{border-color:color-mix(in srgb,var(--blood2) 40%,var(--line2));
+  box-shadow:var(--e2),0 0 1.25rem -.4rem color-mix(in srgb,var(--blood2) 50%,transparent)}
+html[data-tema="abismo"] #veuTela{position:fixed;inset:0;z-index:var(--z-frente);pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 120% 90% at 50% 20%,color-mix(in srgb,var(--bg) 35%,transparent),color-mix(in srgb,var(--bg) 92%,transparent) 80%)}
+html[data-tema="abismo"] .rv-emerge{text-shadow:0 0 1.2em color-mix(in srgb,var(--blood2) 70%,transparent)}
+
+/* ---------- CLIMA ---------- */
+html[data-tema="abismo"][data-clima="combate"] .atmo::after{background:radial-gradient(ellipse at center,transparent 35%,color-mix(in srgb,var(--blood-dim) 75%,transparent) 115%)}
+html[data-tema="abismo"][data-clima="descanso"] .atmo::after{background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--ok) 16%,transparent),transparent 70%)}
+
+/* ---------- FAIXA DE EVENTO ---------- */
+html[data-tema="abismo"] .evfaixa:not(.breve,.mensagem,.capitulo,.solene){background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 86%,transparent) 16% 84%,transparent),
+  radial-gradient(ellipse 60% 100% at 50% 50%,color-mix(in srgb,var(--blood-dim) 40%,transparent),transparent 70%)}
+html[data-tema="abismo"] .evfaixa .evtit{text-shadow:0 0 1.5rem color-mix(in srgb,var(--blood2) 60%,transparent),0 0 .2rem color-mix(in srgb,var(--blood2) 40%,transparent)}
+html[data-tema="abismo"] .evfaixa:not(.capitulo) .evorn{position:relative;height:1px;background:linear-gradient(90deg,transparent,var(--blood2),transparent)}
+html[data-tema="abismo"] .evfaixa:not(.capitulo) .evorn::after{content:"";position:absolute;left:0;top:50%;width:.5rem;height:.5rem;margin:-.25rem 0 0 -.25rem;border-radius:50%;
+  background:var(--fg);box-shadow:0 0 .75rem var(--blood2),0 0 .25rem var(--blood2);animation:abqvarre 1.6s var(--mo-entra) both}
+@keyframes abqvarre{from{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}to{transform:translateX(min(20rem,60vw));opacity:0}}
+html[data-tema="abismo"] .evfaixa[data-evento="dado:critico"] .evtit{color:var(--fg);text-shadow:0 0 2.5rem var(--blood2),0 0 .5rem color-mix(in srgb,var(--blood2) 70%,transparent)}
+html[data-tema="abismo"] .evfaixa[data-evento="dado:falha"]:not(.breve){animation-name:abqpressao}
+@keyframes abqpressao{0%{opacity:0;transform:scale(1.06)}14%{opacity:1;transform:scale(.97)}24%{transform:none}85%{opacity:1}100%{opacity:0;transform:scale(.98)}}
+html[data-tema="abismo"] .evfaixa[data-evento="dado:falha"] .evtit{color:var(--fg2);text-shadow:0 .25rem 1.5rem var(--bg)}
+html[data-tema="abismo"] .evfaixa:is(.solene,[data-evento="queda"]) .evtit{text-shadow:none}
+html[data-tema="abismo"] .evfaixa:is([data-evento="descanso"],[data-evento="cura"]) .evtit{text-shadow:0 0 1.5rem color-mix(in srgb,var(--ok) 55%,transparent)}
+html[data-tema="abismo"] .evfaixa.mensagem{border-color:color-mix(in srgb,var(--blood2) 45%,var(--line2));box-shadow:var(--e2),0 0 1.5rem -.5rem color-mix(in srgb,var(--blood2) 55%,transparent)}
+html[data-tema="abismo"] .evfaixa.mensagem .evsub{color:var(--blood2)}
+html[data-tema="abismo"] .evfaixa.capitulo{background:linear-gradient(color-mix(in srgb,var(--bg2) 90%,transparent),color-mix(in srgb,var(--bg) 97%,transparent));
+  animation:abqcap 1.6s var(--mo-entra) both}
+@keyframes abqcap{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
+html[data-tema="abismo"] .evfaixa.capitulo .evorn{background:linear-gradient(90deg,transparent,var(--blood2),transparent)}
+html[data-tema="abismo"] .evfaixa.capitulo .evcorpo{position:relative}
+html[data-tema="abismo"] .evfaixa.capitulo .evcorpo::before{content:"";position:absolute;left:50%;top:50%;width:12rem;height:12rem;margin:-6rem 0 0 -6rem;border-radius:50%;
+  border:1px solid var(--blood2);pointer-events:none;animation:abqeco 1.4s var(--mo-entra) both}
+@keyframes abqeco{from{transform:scale(.2);opacity:.9}to{transform:scale(2.4);opacity:0}}
+
+/* ---------- CINEMATICAS ---------- */
+html[data-tema="abismo"] .evcena .abq-cena{position:absolute;inset:0;pointer-events:none}
+html[data-tema="abismo"] .evcena .abq-agua{position:absolute;inset:0;background:radial-gradient(ellipse 120% 80% at 50% 0%,color-mix(in srgb,var(--blood-dim) 70%,var(--bg)),var(--bg) 70%)}
+html[data-tema="abismo"] .evcena .abq-trevas{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--bg) 55%,transparent) 0 20%,var(--bg) 75%)}
+html[data-tema="abismo"] .evcena .abq-sonar{position:absolute;left:50%;top:50%;width:min(70vmin,34rem);aspect-ratio:1;translate:-50% -50%}
+html[data-tema="abismo"] .evcena .abq-sonar>i{position:absolute;inset:0;border-radius:50%;border:1px solid var(--blood2);opacity:0;
+  box-shadow:0 0 1.5rem -.25rem color-mix(in srgb,var(--blood2) 60%,transparent),inset 0 0 1.5rem -.5rem color-mix(in srgb,var(--blood2) 50%,transparent)}
+html[data-tema="abismo"] .evcena .abq-titulo{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--s-3);padding:var(--s-4);text-align:center}
+html[data-tema="abismo"] .evcena .abq-titulo.baixo{place-content:end center;padding-bottom:18vh}
+html[data-tema="abismo"] .evcena .abq-sub{font-family:var(--ui);font-size:var(--fs-3);letter-spacing:.5em;text-transform:uppercase;color:var(--blood2);padding-left:.5em}
+html[data-tema="abismo"] .evcena .abq-tit{font-family:var(--disp);font-size:clamp(2rem,6vw,4.5rem);font-weight:var(--fw-titulo);line-height:1.05;letter-spacing:.06em;color:var(--fg);
+  text-shadow:0 0 2.5rem color-mix(in srgb,var(--blood2) 60%,transparent)}
+html[data-tema="abismo"] .evcena .abq-olho{position:absolute;left:50%;top:42%;width:min(60vw,26rem);translate:-50% -50%;overflow:visible}
+html[data-tema="abismo"] .evcena .abq-olho :is(.abq-palpebra,.abq-pupila){transform-box:fill-box;transform-origin:center}
+html[data-tema="abismo"] .evcena .abq-esclera{fill:color-mix(in srgb,var(--blood-dim) 60%,var(--bg))}
+html[data-tema="abismo"] .evcena .abq-iris{fill:var(--blood2)}
+html[data-tema="abismo"] .evcena .abq-pupila{fill:var(--bg)}
+html[data-tema="abismo"] .evcena .abq-borda{fill:none;stroke:var(--blood2);stroke-width:1.5}
+
+/* ---------- CARREGANDO: SONAR ---------- */
+html[data-tema="abismo"] .carrega-tema .ctfig{position:relative;width:5rem;height:5rem;border:1px solid color-mix(in srgb,var(--blood2) 35%,transparent);border-radius:50%;animation:none;
+  background:radial-gradient(circle,var(--blood2) 0 .25rem,color-mix(in srgb,var(--blood2) 35%,transparent) .3rem,transparent .6rem),
+    radial-gradient(circle,transparent 0 32%,color-mix(in srgb,var(--blood2) 18%,transparent) 33% 34%,transparent 35% 65%,color-mix(in srgb,var(--blood2) 18%,transparent) 66% 67%,transparent 68%)}
+html[data-tema="abismo"] .carrega-tema .ctfig::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,color-mix(in srgb,var(--blood2) 45%,transparent),transparent 25%);animation:abqvarredura 2.8s linear infinite}
+html[data-tema="abismo"] .carrega-tema .ctfig>i{position:absolute;inset:0;border-radius:50%;border:1px solid var(--blood2);opacity:0;animation:abqpulso 2.4s var(--mo-entra) infinite}
+html[data-tema="abismo"] .carrega-tema .ctfig>i:nth-child(2){animation-delay:.8s}
+html[data-tema="abismo"] .carrega-tema .ctfig>i:nth-child(3){animation-delay:1.6s}
+@keyframes abqvarredura{to{transform:rotate(1turn)}}
+@keyframes abqpulso{from{transform:scale(.15);opacity:.9}to{transform:scale(1.35);opacity:0}}
+
+/* ---------- VAZIO: OLHOS NO ESCURO ---------- */
+html[data-tema="abismo"] .empty:has(>.vzfig)::before{display:none}
+html[data-tema="abismo"] .empty .vzfig{display:flex;justify-content:center;gap:1.1rem;height:1.25rem;margin:0 auto var(--s-3);
+  filter:drop-shadow(0 0 .35rem color-mix(in srgb,var(--blood2) 60%,transparent))}
+html[data-tema="abismo"] .empty .vzfig>i{display:block;width:2.25rem;height:1.25rem;transform-origin:50% 50%;
+  background:radial-gradient(ellipse .14rem .45rem at 50% 50%,var(--bg) 0 90%,transparent 100%),
+    radial-gradient(circle at 50% 50%,var(--blood2) 0 .42rem,color-mix(in srgb,var(--blood2) 40%,var(--bg)) .5rem,var(--bg2) .62rem);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 20'%3E%3Cpath d='M1 10Q18-6 35 10Q18 26 1 10Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  animation:abqabre 1.4s .3s var(--mo-entra) backwards,abqpisca 6.5s 2s ease-in-out infinite}
+html[data-tema="abismo"] .empty .vzfig>i:nth-child(2){animation-delay:.45s,2.15s}
+html.imx-sem-flashes[data-tema="abismo"] .empty .vzfig>i{animation:abqabre 1.4s .3s var(--mo-entra) backwards}
+@keyframes abqabre{from{transform:scaleY(.04);opacity:0}40%{opacity:1;transform:scaleY(.08)}to{transform:none;opacity:1}}
+@keyframes abqpisca{0%,93%,100%{transform:none}96%{transform:scaleY(.06)}}
+
+/* ---------- FICHA ---------- */
+html[data-tema="abismo"] .fxtrilho{background:linear-gradient(var(--bg),var(--bg3));
+  box-shadow:inset 0 0 0 1px var(--line2),inset 0 .15rem .3rem color-mix(in srgb,var(--bg) 80%,transparent)}
+html[data-tema="abismo"] .fxtrilho>.valor{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--fg) 45%,transparent) 0 .09rem,transparent .14rem) 0 50%/.8rem 100% repeat-x,
+  linear-gradient(90deg,var(--blood-dim),var(--blood) 45%,var(--blood2))}
+html[data-tema="abismo"] .fxtrilho.dano{animation:abqcompressao .5s var(--mo-enfase)}
+html[data-tema="abismo"] .fxtrilho.dano>.valor{animation:abqescurece .5s var(--mo-sai)}
+html[data-tema="abismo"] .fxtrilho.cura>.valor{animation:abqacende .9s var(--mo-entra)}
+@keyframes abqcompressao{25%{transform:scaleY(.55)}60%{transform:scaleY(1.1)}}
+@keyframes abqescurece{30%{filter:brightness(.45) saturate(.6)}}
+@keyframes abqacende{from{filter:brightness(1.9) saturate(1.3)}}
+html[data-tema="abismo"] .fxcond .cond[aria-pressed="true"]{border-color:var(--blood2);box-shadow:0 0 .75rem -.2rem color-mix(in srgb,var(--blood2) 60%,transparent)}
+html[data-tema="abismo"] .fxcond .cond[aria-pressed="true"] .condico{background:radial-gradient(circle,var(--fg) 0 20%,var(--blood2) 45%);box-shadow:0 0 .45rem var(--blood2)}
+html[data-tema="abismo"] .fxinv .inv{border-left:2px solid var(--blood-dim);transition:rotate var(--mo-micro) var(--mo-entra),scale var(--mo-micro) var(--mo-entra),box-shadow var(--mo-micro),border-color var(--mo-micro)}
+html[data-tema="abismo"] .fxinv .inv:hover{border-left-color:var(--blood2)}
+html[data-tema="abismo"] .fxinv .inv.arrastando{border-left-color:var(--blood2);
+  box-shadow:var(--e2),0 .6rem 1.2rem -.6rem color-mix(in srgb,var(--bg) 90%,transparent),0 0 1rem -.3rem color-mix(in srgb,var(--blood2) 45%,transparent)}
+html[data-tema="abismo"]:is([data-int="epico"],[data-int="equilibrado"]) .fxinv .inv.arrastando{rotate:-.6deg;scale:1.01}
+
+/* ---------- GRAVOU: BIP DE SONAR ---------- */
+html[data-tema="abismo"] .savest.salvo .svico{position:relative}
+html[data-tema="abismo"] .savest.salvo .svico svg{filter:drop-shadow(0 0 .2rem var(--blood2))}
+html[data-tema="abismo"] .savest.salvo .svico::after{content:"";position:absolute;inset:-.25rem;border-radius:50%;border:1px solid var(--blood2);opacity:0;pointer-events:none;
+  animation:abqbip 1.1s var(--mo-entra)}
+@keyframes abqbip{from{transform:scale(.3);opacity:.9}to{transform:scale(2);opacity:0}}
+
+/* ---------- NIVEIS SEM MOVIMENTO ---------- */
+html[data-tema="abismo"]:is([data-int="minimo"],[data-int="desligado"]) .evfaixa .evorn::after{animation:none;display:none}
+html[data-tema="abismo"]:is([data-int="minimo"],[data-int="desligado"]) .evfaixa.capitulo .evcorpo::before{animation:none;display:none}
+html[data-tema="abismo"]:is([data-int="minimo"],[data-int="desligado"]) .carrega-tema .ctfig::before{animation:none}
+html[data-tema="abismo"]:is([data-int="minimo"],[data-int="desligado"]) .carrega-tema .ctfig>i{animation:none;opacity:.35;transform:scale(.6)}
+html[data-tema="abismo"]:is([data-int="minimo"],[data-int="desligado"]) .empty .vzfig>i{animation:none}
+html[data-tema="abismo"]:is([data-int="minimo"],[data-int="desligado"]) .fxtrilho.dano{animation:none}
+html[data-tema="abismo"]:is([data-int="minimo"],[data-int="desligado"]) .savest.salvo .svico::after{animation:none}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="abismo"] .evfaixa:not(.capitulo) .evorn::after{animation:none;display:none}
+  html[data-tema="abismo"] .evfaixa[data-evento="dado:falha"]:not(.breve){animation-name:none}
+  html[data-tema="abismo"] .evfaixa.capitulo{animation:none}
+  html[data-tema="abismo"] .evfaixa.capitulo .evcorpo::before{animation:none;display:none}
+  html[data-tema="abismo"] .carrega-tema .ctfig::before{animation:none}
+  html[data-tema="abismo"] .carrega-tema .ctfig>i{animation:none;opacity:.35;transform:scale(.6)}
+  html[data-tema="abismo"] .empty .vzfig>i{animation:none}
+  html.imx-sem-flashes[data-tema="abismo"] .empty .vzfig>i{animation:none}
+  html[data-tema="abismo"] .empty .vzfig>i:nth-child(2){animation:none}
+  html[data-tema="abismo"] .fxtrilho.dano{animation:none}
+  html[data-tema="abismo"] .fxtrilho.dano>.valor{animation:none}
+  html[data-tema="abismo"] .fxtrilho.cura>.valor{animation:none}
+  html[data-tema="abismo"] .savest.salvo .svico::after{animation:none}
+}
+
+/* ---------- ponta da tarefa: bolha ---------- */
+html[data-tema="abismo"] .tarefaponta::before{content:"";width:.55rem;height:.55rem;border-radius:50%;transform:translate(-50%,-50%);
+  border:1px solid color-mix(in srgb,var(--fg2) 80%,transparent);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--fg) 60%,transparent) 0 18%,transparent 24%)}
+html[data-tema="abismo"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:abbolha 2.2s ease-out infinite}
+@keyframes abbolha{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(-30%,-320%) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="abismo"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
+}

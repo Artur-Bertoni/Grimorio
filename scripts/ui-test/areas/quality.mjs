@@ -32,14 +32,15 @@ export default async function areaQualidade() {
   ok(Object.keys(T).length === 11, 'onze temas');
   ok(ruins.length === 0, 'texto 4,5:1 e borda de campo 3:1 nos ' + Object.keys(T).length + ' temas' + (ruins.length ? ': ' + ruins.join(', ') : ''));
 
-  const pastas = [join(RAIZ, 'web', 'app', 'src', 'styles'), join(RAIZ, 'web', 'site', 'css')];
+  const pastaTemas = join(RAIZ, 'web', 'app', 'src', 'immersion', 'themes');
+  const pastas = [join(RAIZ, 'web', 'app', 'src', 'styles'), join(RAIZ, 'web', 'site', 'css'), ...readdirSync(pastaTemas).map((t) => join(pastaTemas, t))];
   const soltas = [];
   for (const pasta of pastas) {
-    const folhas = readdirSync(pasta).filter((x) => x.endsWith('.css') && (pasta.endsWith('styles') || x === 'site.css'));
+    const folhas = readdirSync(pasta).filter((x) => x.endsWith('.css') && (pasta.endsWith('styles') || x === 'site.css' || x === 'theme.css'));
     for (const f of folhas) {
       readFileSync(join(pasta, f), 'utf8').split('\n').forEach((l, i) => {
-        const semDef = l.replaceAll(/--[a-z0-9-]+\s*:[^;]+;?/gi, '').replaceAll(/mask[^;]*/g, '').replaceAll(/url\([^)]*\)/g, ''); // NOSONAR
-        if (/rgba?\(|#[0-9a-f]{3,8}\b/i.test(semDef)) soltas.push(f + ':' + (i + 1));
+        const semDef = l.replaceAll(/--[a-z0-9-]+\s*:[^;]+;?/gi, '').replaceAll(/mask[^;]*/g, '').replaceAll(/url\("[^"]*"\)/g, '').replaceAll(/url\('[^']*'\)/g, '').replaceAll(/url\([^)]*\)/g, ''); // NOSONAR
+        if (/rgba?\(|hsla?\(|#[0-9a-f]{3,8}\b/i.test(semDef)) soltas.push(pasta.split(/[\\/]/).pop() + '/' + f + ':' + (i + 1));
       });
     }
   }

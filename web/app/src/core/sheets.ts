@@ -17,7 +17,7 @@ export type FichaResumo = {
   [k: string]: unknown
 }
 
-export type TipoCampoFicha = 'texto' | 'num' | 'barra' | 'area' | 'check'
+export type TipoCampoFicha = 'texto' | 'num' | 'barra' | 'area' | 'check' | 'cond' | 'inv'
 
 export type CampoFicha = { sec: string; rot: string; tipo: TipoCampoFicha; val: string; max: string }
 
@@ -38,7 +38,7 @@ type Estado = { cid: number | null; carregado: boolean; lista: FichaResumo[] }
 
 export const FICHA_TIPOS: [TipoCampoFicha, string][] = [
   ['texto', 'Texto curto'], ['num', 'Número ou dados (clicar rola)'], ['barra', 'Barra (atual / máximo)'],
-  ['area', 'Texto longo'], ['check', 'Caixa de marcar'],
+  ['area', 'Texto longo'], ['check', 'Caixa de marcar'], ['cond', 'Condições (marcadores)'], ['inv', 'Inventário (um item por linha)'],
 ]
 
 export const FICHA_PADRAO: CampoModelo[] = [
@@ -77,7 +77,7 @@ export function campoLimpo(x: Partial<CampoFicha> | null | undefined): CampoFich
     rot: String(x?.rot ?? '').trim().slice(0, 80),
     tipo: FICHA_TIPOS.some(([k]) => k === t) ? t : 'texto',
     val: String(x?.val ?? '').slice(0, 4000),
-    max: String(x?.max ?? '').slice(0, 12),
+    max: String(x?.max ?? '').slice(0, t === 'cond' ? 1000 : 12),
   }
 }
 
@@ -269,4 +269,24 @@ export async function trocaDono(cid: number, id: number, usuario: number): Promi
 
 export function lembraImagemDoToken(id: number, img: string): void {
   if (fichaDaLista(id)?.tokenImg !== img) trocaNaLista(id, { tokenImg: img })
+}
+
+/* ---------- CONDICOES E INVENTARIO ---------- */
+
+export function linhas(v: string): string[] {
+  return v.split('\n').map((x) => x.trim()).filter(Boolean)
+}
+
+export function alternaCondicao(x: CampoFicha, nome: string): string {
+  const ativas = linhas(x.val)
+  return (ativas.includes(nome) ? ativas.filter((a) => a !== nome) : [...ativas, nome]).join('\n')
+}
+
+export type ItemInventario = { nome: string; qtd: string }
+
+export function itensDoInventario(v: string): ItemInventario[] {
+  return linhas(v).map((l) => {
+    const m = /^(.*?)\s*[x×]\s*(\d+)$/i.exec(l)
+    return m ? { nome: m[1] ?? l, qtd: m[2] ?? '' } : { nome: l, qtd: '' }
+  })
 }

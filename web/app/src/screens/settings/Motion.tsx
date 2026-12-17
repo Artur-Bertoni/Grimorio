@@ -1,15 +1,21 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { montar } from '../../app/stage'
 import { gravarLocal, lerLocal } from '../../core/store'
-import { escolherNivel, nivelEscolhido, useNivel, type Nivel } from '../../motion/level'
+import { emite } from '../../immersion/bus'
+import { mudaPref, ROTULOS, usePrefs, type Chave } from '../../immersion/prefs'
+import type { Intensidade } from '../../immersion/types'
+import { escolherIntensidade, intensidadeEscolhida, useIntensidade } from '../../motion/level'
 import { som, somLigado } from '../../motion/sounds'
 import { vibra, VIBRA } from '../../motion/vibration'
 
-const NIVEIS: { id: Nivel; rotulo: string; texto: string }[] = [
-  { id: 'completo', rotulo: 'Completo', texto: 'Telas e blocos entram pelos lados e se montam.' },
-  { id: 'suave', rotulo: 'Suave', texto: 'Só esmaece, sem deslocar nada.' },
+export const INTENSIDADES: { id: Intensidade; rotulo: string; texto: string }[] = [
+  { id: 'epico', rotulo: 'Épico', texto: 'O mundo inteiro se mexe: ambiente denso, cenas completas e tremor.' },
+  { id: 'equilibrado', rotulo: 'Equilibrado', texto: 'Ambiente vivo, transições do tema e cenas curtas.' },
+  { id: 'minimo', rotulo: 'Mínimo', texto: 'Só esmaece, rápido e limpo. Sem ambiente.' },
   { id: 'desligado', rotulo: 'Desligado', texto: 'Nada se move.' },
 ]
+
+const CHAVES: Chave[] = ['particulas', 'cursor', 'tremor', 'flashes', 'cinemas', 'dados']
 
 function volumeGuardado(): number {
   const v = Number.parseFloat(lerLocal('grim_somvol'))
@@ -17,15 +23,16 @@ function volumeGuardado(): number {
 }
 
 export function Movimento() {
-  const nivel = useNivel()
-  const [escolhido, setEscolhido] = useState(nivelEscolhido)
+  const atual = useIntensidade()
+  const prefs = usePrefs()
+  const [escolhido, setEscolhido] = useState(intensidadeEscolhida)
   const [somOn, setSomOn] = useState(somLigado)
   const [volume, setVolume] = useState(volumeGuardado)
   const demo = useRef<HTMLDivElement>(null)
 
-  function escolhe(n: Nivel | null): void {
-    escolherNivel(n)
-    setEscolhido(nivelEscolhido())
+  function escolhe(i: Intensidade | null): void {
+    escolherIntensidade(i)
+    setEscolhido(intensidadeEscolhida())
     const alvo = demo.current
     if (alvo) requestAnimationFrame(() => montar(alvo, { tipo: 'lado', sinal: 1 }))
     vibra(VIBRA.toque)
@@ -37,20 +44,18 @@ export function Movimento() {
     if (on) som('max')
   }
 
-  const atual = NIVEIS.find((x) => x.id === nivel)
+  const texto = INTENSIDADES.find((x) => x.id === atual)?.texto
 
   return (
     <>
       <div className="fld" data-monta>
-        <span className="flb">Movimento</span>
+        <span className="flb">Intensidade</span>
         <div className="fchips m0">
-          {NIVEIS.map((x) => (
-            <button key={x.id} type="button" className="fchip" data-nivel={x.id} aria-pressed={nivel === x.id} onClick={() => escolhe(x.id)}>{x.rotulo}</button>
+          {INTENSIDADES.map((x) => (
+            <button key={x.id} type="button" className="fchip" data-nivel={x.id} aria-pressed={atual === x.id} onClick={() => escolhe(x.id)}>{x.rotulo}</button>
           ))}
         </div>
-        <p className="sm muted">
-          {atual?.texto} {escolhido === null}
-        </p>
+        <p className="sm muted">{texto}</p>
         <div className="nivel-demo" ref={demo} aria-hidden="true">
           <i data-monta /><i data-monta /><i data-monta />
         </div>
@@ -61,7 +66,23 @@ export function Movimento() {
         )}
       </div>
       <div className="fld mt-4" data-monta>
-        <span className="flb">Sons</span>
+        <span className="flb">Efeitos</span>
+        <div className="imxlista">
+          {CHAVES.map((k) => (
+            <label key={k} className="imxlinha">
+              <span>{ROTULOS[k]}</span>
+              <span className="sw">
+                <input type="checkbox" role="switch" data-imx={k} checked={prefs[k]} onChange={(e) => mudaPref(k, e.target.checked)} />
+              </span>
+            </label>
+          ))}
+        </div>
+        <div className="addrow mt-2">
+          <button type="button" className="btn sec m" data-prova="critico" onClick={() => emite('dado:critico', { valor: 20, dado: 'd20', minha: true })}>Ver um crítico</button>
+        </div>
+      </div>
+      <div className="fld mt-4" data-monta>
+        <span className="flb">Sons do mundo</span>
         <div className="fchips m0">
           <button type="button" className="fchip" aria-pressed={!somOn} onClick={() => ligaSom(false)}>Desligados</button>
           <button type="button" className="fchip" aria-pressed={somOn} onClick={() => ligaSom(true)}>Ligados</button>
@@ -80,7 +101,7 @@ export function Movimento() {
             onKeyUp={() => som('cai')}
           />
         </div>
-        <p className="sm muted">Dados, páginas, janelas e revelações. Vale para este aparelho.</p>
+        <p className="sm muted">Cada tema tem os seus. A trilha sonora tem volume próprio. Vale para este aparelho.</p>
       </div>
     </>
   )

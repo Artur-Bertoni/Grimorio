@@ -1,3 +1,4 @@
+import { menuMomentos } from '../immersion/moments'
 import { useEffect, useRef, type PointerEvent as EventoPonteiro } from 'react'
 import { navega } from '../app/navigation'
 import { BotaoGuia } from '../components/guide-button'
@@ -63,6 +64,7 @@ function Acoes({ s }: Readonly<{ s: SessaoGuia }>) {
         {LAPIS}
       </button>
       <button type="button" className={'ibtn' + (ini ? ' on' : '')} id="iniBtn" aria-pressed={ini} onClick={alternaIni}>Iniciativa</button>
+      <button type="button" className="ibtn" id="momBtn" aria-haspopup="menu" aria-expanded="false" onClick={(e) => menuMomentos(e.currentTarget, s)}>Momentos</button>
       <button type="button" className="btn m" id="libBtn" onClick={(e) => liberar(s, e.currentTarget)}>Liberar para a {vmin('mesa')}</button>
       <button type="button" className="tbtn d encerra" id="encBtn" onClick={(e) => encerrarSessao(s.id, e.currentTarget)}>Encerrar {vmin('sessao')}</button>
     </>
@@ -238,10 +240,12 @@ function BarraDeJogo({ s, troca }: Readonly<{ s: SessaoGuia; troca: (m: Modo) =>
     menu(b, 'Mais ações da sessão', [
       { valor: 'ed', rotulo: 'Editar a ' + vmin('sessao') },
       { valor: 'quadro', rotulo: 'Ver no ' + vmin('quadro') },
+      { valor: 'momentos', rotulo: 'Momentos' },
       { valor: 'enc', rotulo: 'Encerrar a ' + vmin('sessao'), perigo: true },
     ], (v) => {
       if (v === 'ed') editarSessao(s, b)
       else if (v === 'quadro') troca('canvas')
+      else if (v === 'momentos') menuMomentos(b, s)
       else encerrarSessao(s.id, b)
     })
   }

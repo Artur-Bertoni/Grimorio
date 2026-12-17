@@ -170,3 +170,7 @@ html.revela :is(section>h2,section>.sub,.grade>li,.passos>li,.guias>li,.pergunta
   transition:opacity .6s var(--ease) var(--atraso,0s),translate .6s var(--ease) var(--atraso,0s)}
 html.revela :is(section>h2,section>.sub,.grade>li,.passos>li,.guias>li,.perguntas>details,.mais,.fim>*):not(.visto){opacity:0;translate:0 var(--sobe)}
 @media print{html.revela :is(section>h2,section>.sub,.grade>li,.passos>li,.guias>li,.perguntas>details,.mais,.fim>*){opacity:1!important;translate:none!important}}
+
+/* ---------- ambiente do tema ---------- */
+.ambsite{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html:is([data-int="minimo"],[data-int="desligado"]) .ambsite{display:none}

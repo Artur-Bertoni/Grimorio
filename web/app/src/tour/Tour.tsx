@@ -4,11 +4,12 @@ import { lojaNav, useRota } from '../app/navigation'
 import { formatarRota } from '../app/routes'
 import { Logo } from '../components/Logo'
 import { useGuia } from '../core/guide'
-import { useApp } from '../core/state'
+import { lojaApp, useApp } from '../core/state'
 import { useLoja } from '../core/store'
 import { edicaoAberta } from '../edit/inline'
 import { focar, focaveis } from '../layers/focus'
 import { lojaCamadas } from '../layers/layers'
+import { abrePrologo, prologoVisto } from '../layers/prologue'
 import { som, somLigado } from '../motion/sounds'
 import { abrirGuia, guiaDaTela, guiaInicial, guiaVisto } from './guides'
 import { musicaGrava, musicaQuer } from './music'
@@ -242,6 +243,10 @@ function useGuiasSozinhos(): void {
       const st = lojaTour.get()
       if (st.atual || Date.now() < st.pausaAte || lojaCamadas.get().lista.length || edicaoAberta()) return
       const ini = guiaInicial(papel)
+      if (!prologoVisto()) {
+        void abrePrologo().then(() => { if (!guiaVisto(ini) && lojaApp.get().cid === cid) void abrirGuia(ini) })
+        return
+      }
       if (!guiaVisto(ini)) {
         void abrirGuia(ini)
         return
@@ -253,8 +258,23 @@ function useGuiasSozinhos(): void {
   }, [chave, papel, cid, eu, pronto])
 }
 
+function usePrologoNaLista(): void {
+  const rota = useRota()
+  const eu = useApp((e) => e.eu?.id ?? null)
+  const fase = useApp((e) => e.fase)
+  useEffect(() => {
+    if (rota.tela !== 'campanhas' || eu === null || fase !== 'pronto') return
+    const t = globalThis.setTimeout(() => {
+      if (prologoVisto() || lojaTour.get().atual || lojaCamadas.get().lista.length) return
+      void abrePrologo()
+    }, 900)
+    return () => clearTimeout(t)
+  }, [rota.tela, eu, fase])
+}
+
 export function Guias() {
   useGuiasSozinhos()
+  usePrologoNaLista()
   const t = useLoja(lojaTour, (e) => e.atual)
   if (!t) return null
   return createPortal(<Cartao key={t.seq} t={t} />, document.body)

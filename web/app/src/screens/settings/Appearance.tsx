@@ -1,7 +1,9 @@
-import type { CSSProperties, MouseEvent } from 'react'
+import { useState, type CSSProperties, type MouseEvent } from 'react'
 import { useApp, useVocab } from '../../core/state'
 import { aviso } from '../../layers/layers'
 import { NomeDaIa } from './AiName'
+import { preCarrega } from '../../immersion/registry'
+import { MiniMundo } from '../../immersion/preview'
 import { origemDoClique, segueMesa, temaAtivo, temaDaCampanha, temaPessoal, trocarTema } from '../../theme/apply'
 import { gravaPreferencia, mostraPrevia, useTema } from '../../theme/preference'
 import { CORPO, ESTILOS, TEMAS } from '../../theme/themes'
@@ -13,6 +15,7 @@ export function CartaoTema({ k, ativo, etiquetas, escolhe, estatico }: Readonly<
   escolhe?: (k: string, e: MouseEvent<HTMLButtonElement>) => void
   estatico?: boolean
 }>) {
+  const [vivo, setVivo] = useState(false)
   const t = TEMAS[k]
   if (!t) return null
   const e = ESTILOS[t.estilo] ?? ESTILOS.terror
@@ -39,7 +42,19 @@ export function CartaoTema({ k, ativo, etiquetas, escolhe, estatico }: Readonly<
   )
   if (estatico) return <span className="temacard" style={cores}>{miolo}</span>
   return (
-    <button type="button" className="temacard" data-tema={k} aria-pressed={ativo} style={cores} onClick={(ev) => escolhe?.(k, ev)}>
+    <button
+      type="button"
+      className="temacard"
+      data-tema={k}
+      aria-pressed={ativo}
+      style={cores}
+      onClick={(ev) => escolhe?.(k, ev)}
+      onPointerEnter={(ev) => { if (ev.pointerType === 'mouse') { preCarrega(k); setVivo(true) } }}
+      onPointerLeave={() => setVivo(false)}
+      onFocus={() => { preCarrega(k); setVivo(true) }}
+      onBlur={() => setVivo(false)}
+    >
+      <MiniMundo tema={k} vivo={vivo} />
       {miolo}
     </button>
   )
@@ -66,13 +81,6 @@ export function Aparencia({ cid }: Readonly<{ cid: number | null }>) {
     }
   }
 
-  function defineDaCampanha(): void {
-    if (cid === null) return
-    gravaPreferencia('grim_tema_c' + cid, ativo)
-    mostraPrevia(null)
-    aviso('“' + (TEMAS[ativo]?.nome ?? ativo) + '” é o seu tema nesta ' + vmin('campanha'), 'ok')
-  }
-
   function limpa(): void {
     if (cid === null) return
     gravaPreferencia('grim_tema_c' + cid, '')
@@ -84,7 +92,7 @@ export function Aparencia({ cid }: Readonly<{ cid: number | null }>) {
     <>
       <div className="fld">
         <span className="flb">Tema</span>
-        <p className="sm muted m0 mb-2">{dentro ? 'Clique num tema para ver como fica.' : 'Vale fora das ' + vmin('campanhas') + '.'}</p>
+        <p className="sm muted m0 mb-2">{dentro ? 'Clique num tema para experimentar pelas telas. Defina ou cancele na barra embaixo.' : 'Vale fora das ' + vmin('campanhas') + '.'}</p>
         <div className="temas">
           {Object.entries(ESTILOS).map(([id, e]) => {
             const ks = Object.keys(TEMAS).filter((k) => TEMAS[k]?.estilo === id)
@@ -107,12 +115,9 @@ export function Aparencia({ cid }: Readonly<{ cid: number | null }>) {
             )
           })}
         </div>
-        {dentro && (
+        {dentro && escolhido && (
           <div className="addrow mt-4">
-            <button type="button" className="btn sec" id="temaCamp" onClick={defineDaCampanha}>Definir como meu tema para esta {vmin('campanha')}</button>
-            {(escolhido || previa) && (
-              <button type="button" className="btn fant" id="temaLimpa" onClick={limpa}>{temaMesa ? 'Voltar ao tema da mesa' : 'Voltar ao meu tema'}</button>
-            )}
+            <button type="button" className="btn fant" id="temaLimpa" onClick={limpa}>{temaMesa ? 'Voltar ao tema da mesa' : 'Voltar ao meu tema'}</button>
           </div>
         )}
         <p className="sm muted">Vale só para você, neste aparelho.</p>

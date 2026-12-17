@@ -3,6 +3,7 @@ import { B, ok, titulo, espera, foto, pg, ctx, vaiPara, zera } from '../harness.
 const fichas = async (cid = 1) => (await ctx.request.get(B + '/api/c/' + cid + '/fichas')).json();
 const rolagens = async (cid = 1) => (await ctx.request.get(B + '/api/c/' + cid + '/rolagens')).json();
 const ficha = '.ov .fichasheet';
+const mostrou = (sel, v) => pg.waitForFunction(([s, v]) => document.querySelector(s)?.textContent === v, [sel, String(v)], { timeout: 9000 }).then(() => true, () => false);
 const fecha = async () => { await pg.keyboard.press('Escape'); await espera(400); };
 
 async function mesaDoJogador(mudanca) {
@@ -77,7 +78,7 @@ export default async function areaFichas() {
   await espera(1800);
   let r = await rolagens();
   ok(/Aria/.test(r[0]?.rotulo || '') && r[0]?.formula === '1d20+0', 'clicar num numero rola com o nome da ficha', r[0]);
-  ok(await pg.locator('.ov .dadosheet #ddN').innerText() === String(r[0].valor), 'a janela dos dados mostra o resultado');
+  ok(await mostrou('.ov .dadosheet #ddN', r[0]?.valor), 'a janela dos dados mostra o resultado');
   await fecha();
 
   titulo('ficha: variacoes e tokens');
@@ -166,13 +167,14 @@ export default async function areaFichas() {
   await pg.locator('.ov [data-dado="20"]').click();
   await espera(1800);
   r = await rolagens();
-  ok(r[0]?.formula === '1d20' && (await pg.locator('#ddN').innerText()) === String(r[0].valor), 'o d20 rola pelo servidor e mostra o valor');
+  ok(r[0]?.formula === '1d20' && (await mostrou('#ddN', r[0].valor)), 'o d20 rola pelo servidor e mostra o valor');
   ok((await pg.locator('#ddFeed .ddit').count()) >= 1, 'a rolagem entra na lista');
   await pg.locator('[data-vis="0"]').click();
   await pg.locator('#ddF').fill('2d6+3');
   await pg.locator('#ddGo').click();
   await espera(1800);
   r = await rolagens();
+  await mostrou('#ddN', r[0]?.valor);
   ok(r[0]?.formula === '2d6+3' && r[0].publica === false && /fechada/.test(await pg.locator('#ddLeg').innerText()), 'so eu vejo rola fechada', r[0]);
   ok(/=/.test(await pg.locator('#ddDet').innerText()), 'mostra os dados que sairam');
   await pg.locator('[data-vis="1"]').click();

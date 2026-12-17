@@ -1,0 +1,210 @@
+/* =============== TEMA VEU =============== */
+
+/* ---------- tokens ---------- */
+html[data-tema="veu"]{
+  --veu-iris:linear-gradient(105deg,transparent 30%,color-mix(in srgb,var(--blood2) 11%,transparent) 42%,color-mix(in srgb,var(--fg) 7%,transparent) 50%,
+    color-mix(in srgb,var(--ok) 9%,transparent) 58%,transparent 70%);
+  --veu-fio:linear-gradient(90deg,var(--blood2),var(--fg2) 35%,var(--ok) 65%,var(--blood2));
+  --veu-seda:linear-gradient(180deg,color-mix(in srgb,var(--fg) 6%,transparent),transparent 30%,color-mix(in srgb,var(--bg) 40%,transparent)),
+    repeating-linear-gradient(90deg,var(--blood-dim) 0,color-mix(in srgb,var(--blood-dim) 55%,var(--bg)) 1.5rem,color-mix(in srgb,var(--blood) 40%,var(--blood-dim)) 2.6rem,var(--blood-dim) 3.5rem);
+  --veu-verso:repeating-linear-gradient(45deg,transparent 0 .4rem,color-mix(in srgb,var(--blood2) 12%,transparent) .4rem calc(.4rem + 1px)),
+    repeating-linear-gradient(-45deg,transparent 0 .4rem,color-mix(in srgb,var(--blood2) 12%,transparent) .4rem calc(.4rem + 1px)),
+    linear-gradient(160deg,var(--bg4),var(--bg3));
+  --veu-sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='50' cy='50' r='34'/%3E%3Cpath d='M26 50Q50 28 74 50Q50 72 26 50Z'/%3E%3Cpath d='M50 6v8M50 86v8M6 50h8M86 50h8'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='5'/%3E%3C/svg%3E");
+  --veu-estrela:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0Q10 10 20 10Q10 10 10 20Q10 10 0 10Q10 10 10 0Z'/%3E%3C/svg%3E")}
+
+/* ---------- cortina da tela ---------- */
+html[data-tema="veu"] #veuTela{position:fixed;inset:0;z-index:var(--z-frente);pointer-events:none;opacity:0;background:var(--veu-seda)}
+
+/* ---------- materia: seda que cintila ---------- */
+html[data-tema="veu"] :is(.ccard,.cad,.pc,.evcard,.qcard,.post){background-image:var(--veu-iris);background-size:300% 100%;background-position:100% 0;background-repeat:no-repeat}
+html[data-tema="veu"] :is(.seccols>.sec-wrap,.caixa,.sbody>.blk){background-image:var(--faixa),var(--veu-iris);background-size:100% 3px,300% 100%;
+  background-position:top,100% 0;background-repeat:no-repeat}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.seccols>.sec-wrap,.caixa,.sbody>.blk){
+  transition:transform var(--dur-3) var(--ease),rotate var(--dur-3) var(--ease),border-color var(--mo-micro) var(--mo-entra),
+    box-shadow var(--mo-micro) var(--mo-entra),background-position calc(var(--mo-painel) * 1.6) var(--mo-entra)}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) :is(.ccard,.cad,.pc,.evcard,.qcard,.post):hover{background-position:0 0}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) :is(.seccols>.sec-wrap,.caixa,.sbody>.blk):hover{background-position:top,0 0}
+html[data-tema="veu"] :is(.ccard,.cad,.pc,.evcard):hover{border-color:color-mix(in srgb,var(--blood2) 70%,var(--fg));
+  box-shadow:var(--e2),0 0 0 1px color-mix(in srgb,var(--blood2) 35%,transparent),0 0 1.75rem -.5rem color-mix(in srgb,var(--blood2) 50%,transparent)}
+html[data-tema="veu"] .ep:hover{background-image:linear-gradient(90deg,color-mix(in srgb,var(--blood) 14%,transparent),transparent 60%)}
+html[data-tema="veu"] .ep.done{background-image:linear-gradient(90deg,color-mix(in srgb,var(--bg) 30%,transparent),transparent)}
+
+/* ---------- botoes, abas, links e foco ---------- */
+html[data-tema="veu"] .btn:not(.sec):not(.fant):not(.dang){background-image:linear-gradient(105deg,transparent 35%,color-mix(in srgb,var(--fg) 28%,transparent) 50%,transparent 65%);
+  background-size:250% 100%;background-position:100% 0;background-repeat:no-repeat}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .btn:not(.sec):not(.fant):not(.dang){
+  transition:background-color var(--mo-micro),color var(--mo-micro),border-color var(--mo-micro),box-shadow var(--mo-micro),
+    transform var(--mo-micro) var(--mo-entra),background-position calc(var(--mo-painel) * 1.4) var(--mo-entra)}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .btn:not(.sec):not(.fant):not(.dang):hover{background-position:0 0}
+html[data-tema="veu"] :is(.btn.sec,.ibtn,.tbtn):hover{border-color:color-mix(in srgb,var(--blood2) 60%,var(--line2));
+  box-shadow:0 0 .75rem -.25rem color-mix(in srgb,var(--blood2) 55%,transparent)}
+html[data-tema="veu"] .tabtraco{background:var(--veu-fio);box-shadow:0 0 .5rem color-mix(in srgb,var(--blood2) 60%,transparent)}
+html[data-tema="veu"] a:not([class]){text-decoration-color:color-mix(in srgb,var(--blood2) 70%,transparent);transition:text-decoration-color var(--mo-micro) var(--mo-entra),color var(--mo-micro)}
+html[data-tema="veu"] a:not([class]):hover{text-decoration-color:var(--ok)}
+html[data-tema="veu"] :focus-visible{outline-color:var(--blood2);outline-offset:3px}
+
+/* ---------- janela: carta de taro ---------- */
+html[data-tema="veu"] .ov{background-image:radial-gradient(ellipse at center,transparent 30%,color-mix(in srgb,var(--blood-dim) 50%,transparent) 100%)}
+html[data-tema="veu"] .ov>.sheet{box-shadow:var(--e3),0 0 0 1px color-mix(in srgb,var(--blood2) 28%,transparent),
+  0 0 3rem -1rem color-mix(in srgb,var(--blood) 55%,transparent)}
+
+/* ---------- aviso: carta tirada ---------- */
+html[data-tema="veu"] .toasts>.toast{position:relative;border-radius:var(--r);border-color:color-mix(in srgb,var(--blood2) 35%,var(--line2));
+  background-image:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--blood) 16%,transparent),transparent 60%);
+  box-shadow:var(--e2),inset 0 0 0 3px var(--bg4),inset 0 0 0 4px color-mix(in srgb,var(--blood2) 30%,transparent)}
+html[data-tema="veu"] .toasts>.toast::after{content:"";position:absolute;top:-.375rem;left:50%;width:.75rem;height:.75rem;translate:-50% 0;
+  background:var(--blood2);mask:var(--veu-estrela) center/contain no-repeat;pointer-events:none}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .toasts>.toast{animation:none}
+
+/* ---------- faixa de evento ---------- */
+html[data-tema="veu"] .evfaixa:not(.mensagem):not(.breve):not(.capitulo){background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 84%,transparent) 16% 84%,transparent),
+  radial-gradient(60% 100% at 50% 50%,color-mix(in srgb,var(--blood) 22%,transparent),transparent 70%)}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa:not(.capitulo){animation-name:veuFaixa}
+@keyframes veuFaixa{0%{opacity:0;filter:blur(8px);transform:translateY(.5rem)}14%{opacity:1;filter:blur(0);transform:none}
+  82%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(6px);transform:translateY(-.5rem)}}
+html[data-tema="veu"] .evfaixa .evtit{text-shadow:0 0 1.5rem color-mix(in srgb,var(--blood2) 60%,transparent)}
+html[data-tema="veu"] .evfaixa .evorn{position:relative;width:min(22rem,64vw);height:1px;background:var(--veu-fio)}
+html[data-tema="veu"] .evfaixa .evorn::before{content:"";position:absolute;left:50%;top:50%;width:1rem;height:1rem;translate:-50% -50%;
+  background:var(--fg);mask:var(--veu-estrela) center/contain no-repeat}
+html[data-tema="veu"] .evfaixa[data-evento="dado:critico"] .evorn{background:linear-gradient(90deg,transparent,var(--gold2),var(--ok),var(--blood2),transparent)}
+html[data-tema="veu"] .evfaixa[data-evento="dado:falha"] .evtit{color:var(--fg2);text-shadow:0 0 1.5rem color-mix(in srgb,var(--blood) 80%,transparent)}
+html[data-tema="veu"] .evfaixa[data-evento="combate:inicio"]:not(.breve){background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 86%,transparent) 16% 84%,transparent),
+  radial-gradient(60% 100% at 50% 50%,color-mix(in srgb,var(--blood) 40%,transparent),transparent 70%)}
+html[data-tema="veu"] .evfaixa.solene .evtit{text-shadow:none}
+html[data-tema="veu"] .evfaixa.solene .evorn{background:linear-gradient(90deg,transparent,var(--fg3),transparent)}
+html[data-tema="veu"] .evfaixa.solene .evorn::before{background:var(--fg3)}
+html[data-tema="veu"] .evfaixa.mensagem{border-radius:var(--r);border-color:color-mix(in srgb,var(--blood2) 40%,var(--line2));
+  background-image:radial-gradient(120% 100% at 100% 0,color-mix(in srgb,var(--blood) 18%,transparent),transparent 60%);
+  box-shadow:var(--e2),inset 0 0 0 4px var(--bg2),inset 0 0 0 5px color-mix(in srgb,var(--blood2) 30%,transparent)}
+html[data-tema="veu"] .evfaixa.mensagem .evtit{text-shadow:none}
+html[data-tema="veu"] .rv-nevoa{text-shadow:0 0 1.2em color-mix(in srgb,var(--blood2) 70%,transparent)}
+
+/* ---------- capitulo: o veu se abre ---------- */
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa.capitulo::before,
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa.capitulo::after{content:"";position:absolute;top:0;bottom:0;width:51%;
+  background:var(--veu-seda);pointer-events:none;animation:veuPanoE var(--evms,1.6s) var(--mo-entra) both}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa.capitulo::before{left:0}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa.capitulo::after{right:0;animation-name:veuPanoD}
+@keyframes veuPanoE{0%{opacity:0;transform:none}12%,35%{opacity:.94;transform:none}100%{opacity:0;transform:translateX(-102%)}}
+@keyframes veuPanoD{0%{opacity:0;transform:none}12%,35%{opacity:.94;transform:none}100%{opacity:0;transform:translateX(102%)}}
+html[data-tema="veu"] .evfaixa.capitulo .evcorpo{position:relative;z-index:1;padding:var(--s-6);
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 75%,transparent),transparent)}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa.capitulo .evcorpo{animation:veuCapitulo var(--evms,1.6s) var(--mo-entra) both}
+@keyframes veuCapitulo{0%{opacity:0;filter:blur(10px)}25%{opacity:1;filter:blur(0)}80%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(4px)}}
+
+/* ---------- clima ---------- */
+html[data-tema="veu"][data-clima="combate"] .atmo::after{background:radial-gradient(ellipse at center,transparent 35%,color-mix(in srgb,var(--blood) 60%,transparent) 120%)}
+html[data-tema="veu"][data-clima="descanso"] .atmo::after{background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--ok) 12%,transparent),
+  color-mix(in srgb,var(--blood2) 6%,transparent) 45%,transparent 75%)}
+
+/* ---------- carregando: bola de cristal ---------- */
+html[data-tema="veu"] .carrega-tema[data-materia="seda"] .ctfig{position:relative;width:4.5rem;height:4.5rem;border:1px solid color-mix(in srgb,var(--blood2) 55%,transparent);
+  border-radius:50%;overflow:hidden;animation:none;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--blood) 45%,var(--bg3)),var(--bg) 78%);
+  box-shadow:0 0 1.5rem -.25rem color-mix(in srgb,var(--blood2) 55%,transparent)}
+html[data-tema="veu"] .carrega-tema[data-materia="seda"] .ctfig::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--fg) 50%,transparent) 0 4%,transparent 14%),
+    radial-gradient(circle at 50% 50%,transparent 60%,color-mix(in srgb,var(--bg) 60%,transparent))}
+html[data-tema="veu"] .carrega-tema[data-materia="seda"] .ctfig>i{position:absolute;inset:-25%;border-radius:50%;
+  background:radial-gradient(30% 22% at 35% 40%,color-mix(in srgb,var(--blood2) 55%,transparent),transparent 70%),
+    radial-gradient(26% 20% at 65% 62%,color-mix(in srgb,var(--ok) 28%,transparent),transparent 70%)}
+html[data-tema="veu"] .carrega-tema[data-materia="seda"] .ctfig>i:nth-child(2){opacity:.7;background:radial-gradient(34% 18% at 60% 35%,color-mix(in srgb,var(--fg) 22%,transparent),transparent 70%)}
+html[data-tema="veu"] .carrega-tema[data-materia="seda"] .ctfig>i:nth-child(3){opacity:.6;background:radial-gradient(40% 25% at 40% 70%,color-mix(in srgb,var(--blood) 60%,transparent),transparent 70%)}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="seda"] .ctfig>i{animation:veuBola 7s linear infinite}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="seda"] .ctfig>i:nth-child(2){animation-duration:11s;animation-direction:reverse}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="seda"] .ctfig>i:nth-child(3){animation-duration:15s}
+@keyframes veuBola{to{transform:rotate(1turn)}}
+
+/* ---------- vazio: cartas viradas ---------- */
+html[data-tema="veu"] .empty[data-materia="seda"] .vzfig{display:block;position:relative;width:5rem;height:5.75rem;margin:0 auto var(--s-3)}
+html[data-tema="veu"] .empty[data-materia="seda"] .vzfig>i{position:absolute;top:.25rem;width:3.25rem;height:5rem;border-radius:.5rem;
+  border:1px solid color-mix(in srgb,var(--blood2) 45%,transparent);background:var(--veu-verso);
+  box-shadow:var(--e1),inset 0 0 0 3px var(--bg3),inset 0 0 0 4px color-mix(in srgb,var(--blood2) 25%,transparent)}
+html[data-tema="veu"] .empty[data-materia="seda"] .vzfig>i:first-child{left:.25rem;rotate:-10deg;opacity:.65}
+html[data-tema="veu"] .empty[data-materia="seda"] .vzfig>i:last-child{right:.25rem;top:0;rotate:7deg}
+html[data-tema="veu"] .empty[data-materia="seda"] .vzfig>i:last-child::before{content:"";position:absolute;inset:28% 18%;background:var(--blood2);opacity:.75;
+  mask:var(--veu-sig) center/contain no-repeat}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .empty[data-materia="seda"] .vzfig>i:last-child{animation:veuFlutua 6s ease-in-out infinite alternate}
+@keyframes veuFlutua{to{transform:translateY(-.25rem)}}
+
+/* ---------- ficha ---------- */
+html[data-tema="veu"] .fxtrilho{background:linear-gradient(180deg,color-mix(in srgb,var(--fg) 5%,transparent),transparent 60%),var(--bg4);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blood2) 30%,var(--line2))}
+html[data-tema="veu"] .fxtrilho>.valor{background:linear-gradient(180deg,color-mix(in srgb,var(--fg) 22%,transparent),transparent 55%),
+  linear-gradient(90deg,var(--blood),var(--blood2) 70%,color-mix(in srgb,var(--blood2) 60%,var(--ok)))}
+html[data-tema="veu"] .fxtrilho>.rastro{background:color-mix(in srgb,var(--fg2) 40%,transparent)}
+html[data-tema="veu"] .fxtrilho.dano{animation:veuOnda var(--mo-base) var(--mo-enfase)}
+html[data-tema="veu"].imx-sem-tremor .fxtrilho.dano{animation:veuEsmaece var(--mo-base)}
+html[data-tema="veu"] .fxtrilho.cura .valor{animation:veuCura .8s var(--mo-entra)}
+@keyframes veuOnda{30%{transform:scaleY(.6) skewX(-8deg)}65%{transform:scaleY(1.15) skewX(4deg)}}
+@keyframes veuEsmaece{30%{opacity:.6}}
+@keyframes veuCura{from{filter:hue-rotate(-70deg) brightness(1.5)}}
+html[data-tema="veu"] .fxcond .cond[aria-pressed="true"]{border-color:var(--blood2);background-image:var(--veu-iris);background-size:300% 100%;background-position:50% 0;
+  box-shadow:0 0 .75rem -.25rem color-mix(in srgb,var(--blood2) 60%,transparent)}
+html[data-tema="veu"] .fxcond .cond .condico{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+html[data-tema="veu"] .fxcond .cond[aria-pressed="true"] .condico{background:radial-gradient(circle at 40% 35%,var(--fg),var(--blood2) 60%)}
+html[data-tema="veu"] .fxinv .inv{border-left:2px solid color-mix(in srgb,var(--blood2) 45%,transparent);
+  background-image:linear-gradient(90deg,color-mix(in srgb,var(--blood) 10%,transparent),transparent 40%);transition:border-color var(--mo-micro) var(--mo-entra)}
+html[data-tema="veu"] .fxinv .inv:hover{border-left-color:var(--blood2)}
+html[data-tema="veu"] .fxinv .inv.arrastando{rotate:-1.2deg;scale:1.02;border-color:color-mix(in srgb,var(--blood2) 60%,var(--line2));
+  box-shadow:var(--e2),0 .75rem 1.5rem -.75rem color-mix(in srgb,var(--blood) 70%,transparent)}
+
+/* ---------- gravou: o selo ---------- */
+html[data-tema="veu"] .savest.salvo .svico{border-radius:50%;box-shadow:0 0 0 1px color-mix(in srgb,var(--blood2) 55%,transparent),0 0 .625rem color-mix(in srgb,var(--blood2) 45%,transparent)}
+html[data-tema="veu"] .savest.salvo .svico svg{color:var(--blood2)}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .savest.salvo .svico{animation:veuSelo var(--mo-painel) var(--mo-enfase)}
+@keyframes veuSelo{from{transform:scale(1.8) rotate(-30deg);opacity:0;filter:blur(3px)}}
+
+/* ---------- cinematicas ---------- */
+html[data-tema="veu"] .evcena.veu-cena{display:grid;place-items:center;perspective:1600px}
+html[data-tema="veu"] .veu-cena>*{pointer-events:none}
+html[data-tema="veu"] .veu-fundo{position:absolute;inset:0;opacity:0;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--blood-dim) 70%,transparent),color-mix(in srgb,var(--bg) 92%,transparent) 75%)}
+html[data-tema="veu"] .veu-mesa{position:relative;width:min(13rem,56vw);aspect-ratio:7/12;perspective:1600px}
+html[data-tema="veu"] .veu-giro{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(180deg)}
+html[data-tema="veu"] :is(.veu-face,.veu-verso){position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);
+  border-radius:var(--r);border:1px solid color-mix(in srgb,var(--blood2) 60%,transparent);backface-visibility:hidden;
+  box-shadow:var(--e3),0 0 3rem -.5rem color-mix(in srgb,var(--blood2) 50%,transparent),inset 0 0 0 .4rem var(--bg3),inset 0 0 0 calc(.4rem + 1px) color-mix(in srgb,var(--blood2) 35%,transparent)}
+html[data-tema="veu"] .veu-verso{background:var(--veu-verso);transform:rotateY(180deg)}
+html[data-tema="veu"] .veu-face{background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--blood) 35%,transparent),transparent 65%),linear-gradient(170deg,var(--bg3),var(--bg2))}
+html[data-tema="veu"] .veu-sig{width:46%;aspect-ratio:1}
+html[data-tema="veu"] .veu-verso .veu-sig{width:62%;opacity:.55}
+html[data-tema="veu"] .veu-valor{font-family:var(--disp);font-size:clamp(2.5rem,9vw,3.5rem);line-height:1;color:var(--fg);
+  text-shadow:0 0 1.25rem color-mix(in srgb,var(--blood2) 70%,transparent)}
+html[data-tema="veu"] .veu-rot{font-family:var(--disp);font-size:var(--fs-5);color:var(--fg);text-align:center;padding-inline:var(--s-3)}
+html[data-tema="veu"] .veu-nota{font-family:var(--ui);font-size:var(--fs-1);letter-spacing:.3em;text-transform:uppercase;color:var(--blood2)}
+html[data-tema="veu"] .veu-pano{position:absolute;top:0;bottom:0;width:51%;background:var(--veu-seda)}
+html[data-tema="veu"] .veu-pano.esq{left:0}
+html[data-tema="veu"] .veu-pano.dir{right:0}
+html[data-tema="veu"] .veu-capitulo{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:var(--s-7);text-align:center;
+  max-width:min(48rem,92vw);background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 80%,transparent),transparent)}
+html[data-tema="veu"] .veu-num{font-family:var(--ui);font-size:var(--fs-3);letter-spacing:.4em;padding-left:.4em;text-transform:uppercase;color:var(--fg2)}
+html[data-tema="veu"] .veu-tit{font-family:var(--disp);font-size:clamp(2.25rem,7vw,4.5rem);line-height:1.05;color:var(--fg);
+  text-shadow:0 0 2rem color-mix(in srgb,var(--blood2) 60%,transparent)}
+html[data-tema="veu"] .veu-orn{display:block;width:min(22rem,64vw);height:1px;background:var(--veu-fio)}
+
+/* ---------- movimento reduzido ---------- */
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="veu"] #veuTela{display:none}
+  html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.seccols>.sec-wrap,.caixa,.sbody>.blk){transition:none}
+  html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .btn:not(.sec):not(.fant):not(.dang){transition:none}
+  html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa:not(.capitulo){animation-name:none}
+  html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa.capitulo::before,
+  html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa.capitulo::after{animation:none;display:none}
+  html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa.capitulo .evcorpo{animation:none}
+  html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="seda"] .ctfig>i{animation:none}
+  html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .empty[data-materia="seda"] .vzfig>i:last-child{animation:none}
+  html[data-tema="veu"] .fxtrilho.dano{animation:none}
+  html[data-tema="veu"].imx-sem-tremor .fxtrilho.dano{animation:none}
+  html[data-tema="veu"] .fxtrilho.cura .valor{animation:none}
+  html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .savest.salvo .svico{animation:none}
+}
+
+/* ---------- ponta da tarefa: luz que flutua ---------- */
+html[data-tema="veu"] .tarefaponta::before{content:"";width:.7rem;height:.7rem;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,var(--fg) 0 20%,color-mix(in srgb,var(--fg2) 60%,transparent) 45%,transparent 72%);box-shadow:0 0 .6rem color-mix(in srgb,var(--fg2) 60%,transparent)}
+html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:vuluz 2.4s ease-in-out infinite alternate}
+@keyframes vuluz{from{transform:translate(-50%,-50%) scale(.85);opacity:.7}to{transform:translate(-50%,-80%) scale(1.15);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
+}

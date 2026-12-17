@@ -1,3 +1,4 @@
+import { Vazio } from '../components/empty'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { navega } from '../app/navigation'
 import { secoesDoJogador, type Direcao } from '../app/routes'
@@ -223,7 +224,7 @@ function Resumos({ mestre }: Readonly<{ mestre: boolean }>) {
         <div className="reslist">
           {pg.itens.map((o) => <ItemResumo key={o.ix} r={o.r} ix={o.ix} aberto={abertoAgora === o.ix} mestre={mestre} abre={setAberto} fecha={fecha} />)}
         </div>
-      ) : <p className="empty" data-monta>Nenhum resumo publicado ainda.</p>}
+      ) : <Vazio chave="resumos" monta>Nenhum resumo publicado ainda.</Vazio>}
       {pg.nav}
     </>
   )
@@ -240,7 +241,7 @@ function Evidencias() {
   const bruta = useApp((e) => e.mesaBruta)
   const ev = useMemo(() => listaDa<Retrato>(bruta, 'ev'), [bruta])
   const pg = usePaginacao('mesa:ev', ev, 24, 'Páginas de ' + vmin('evidencias'))
-  if (!ev.length) return <p className="empty" data-monta>Nada encontrado ainda.</p>
+  if (!ev.length) return <Vazio chave="evidencias" monta>Nada encontrado ainda.</Vazio>
   return (
     <>
       <div className="evgrid">
@@ -278,7 +279,7 @@ function QuemEQuem() {
             </div>
           ))}
         </div>
-      ) : <p className="empty">Ninguém conhecido ainda.</p>}
+      ) : <Vazio chave="quem">Ninguém conhecido ainda.</Vazio>}
       {pn.nav}
       <h2 className="sec mt-6" data-monta>Lugares</h2>
       {locais.length ? (
@@ -294,7 +295,7 @@ function QuemEQuem() {
             </article>
           ))}
         </div>
-      ) : <p className="empty">Nenhum lugar registrado ainda.</p>}
+      ) : <Vazio chave="locais">Nenhum lugar registrado ainda.</Vazio>}
       {pl.nav}
     </>
   )
@@ -549,7 +550,7 @@ function Mural({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>) {
   let lista: ReactNode
   if (falhou && !posts) lista = <p className="empty">Não consegui ler o mural.</p>
   else if (!posts) lista = <p className="empty">Carregando…</p>
-  else if (!posts.length) lista = <p className="empty">Nenhum recado ainda. Começa você.</p>
+  else if (!posts.length) lista = <Vazio chave="mural">Nenhum recado ainda. Começa você.</Vazio>
   else {
     lista = (
       <>

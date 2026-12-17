@@ -1,3 +1,4 @@
+import { Vazio } from '../components/empty'
 import { ComGuia, EsqueletoLista, useGuiaDaTela } from '../components/guide-gate'
 import { Cabeca } from '../components/page'
 import { usePaginacao } from '../components/pagination'
@@ -26,7 +27,7 @@ function Lista() {
       </Cabeca>
       {guia.sessoes.length === 0 ? (
         <div className="vazio-tela" data-monta>
-          <p className="empty">Nenhuma {vmin('sessao')} ainda.</p>
+          <Vazio chave="sessoes">Nenhuma {vmin('sessao')} ainda.</Vazio>
           <p className="sm muted">Cada {vmin('sessao')} guarda as {vmin('cenas')} num quadro, com texto para ler, pistas e testes.</p>
         </div>
       ) : (

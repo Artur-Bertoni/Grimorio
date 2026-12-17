@@ -48,6 +48,7 @@ final class MapaRegras {
     static final List<String> CAMADAS = List.of("cenario", "objetos", "personagens", "npcs", "decoracao");
     private static final String LIVRE = "livre";
     static final Set<String> FORMAS = Set.of("linha", "circulo", "retangulo", POLIGONO, MARCA, LIVRE);
+    static final Set<String> EFEITOS = Set.of("", "fogo", "gelo", "raio", "acido", "trevas", "luz", "veneno");
     static final Set<String> CORES = Set.of("ouro", "sangue", "neutro", "ok", AVISO);
     static final Set<String> FOGS = Set.of(NENHUM, "manual", K_VISAO);
     static final Set<String> PAREDES = Set.of(PAREDE, "janela", "porta");
@@ -219,6 +220,7 @@ final class MapaRegras {
         if (novo || x.containsKey("esp")) d.put("esp", Math.round(num(x, "esp", 3, 1, 12)));
         if (novo || x.containsKey(K_PREENCH)) d.put(K_PREENCH, Math.round(num(x, K_PREENCH, 0, 0, 0.8) * 100) / 100.0);
         if (novo || x.containsKey(K_ROTULO)) d.put(K_ROTULO, corta(texto(x, K_ROTULO, "").trim(), 80));
+        if (novo || x.containsKey("efeito")) d.put("efeito", escolha(x, "efeito", EFEITOS, ""));
         return d;
     }
 

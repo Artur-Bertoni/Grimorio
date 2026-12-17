@@ -1,3 +1,4 @@
+import { Vazio } from '../components/empty'
 import { navega } from '../app/navigation'
 import { Troca } from '../app/stage'
 import { ComGuia, EsqueletoLista, useGuiaDaTela } from '../components/guide-gate'
@@ -113,7 +114,7 @@ function Parte({ tp, lista }: Readonly<{ tp: TipoElenco; lista: ItemElenco[] }>)
   const { V, vmin } = useVocab()
   const pg = usePaginacao('elenco:' + tp, lista, POR_PAGINA, 'Páginas de ' + vmin(EL[tp].vocs))
   if (!lista.length) {
-    return <p className="empty" data-monta>Nada aqui ainda. Use “+ {V(EL[tp].voc).toLowerCase()}” para criar o primeiro.</p>
+    return <Vazio chave="elenco" monta>Nada aqui ainda. Use “+ {V(EL[tp].voc).toLowerCase()}” para criar o primeiro.</Vazio>
   }
   return (
     <>

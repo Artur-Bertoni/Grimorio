@@ -9,6 +9,9 @@ import {
 import { nivelAgora } from '../motion/level'
 import { paleta, corDoDesenho, type Cor, type Paleta } from './colors'
 import { EfeitoTema } from './effects'
+import { EfeitosDoTema } from './theme-fx'
+import { numeroDoToken } from '../immersion/colors'
+import { manifestoAgora } from '../immersion/registry'
 import { Nevoa } from './fog'
 import { area, cadeado, caminho, circuloPts, desenho, formaDeNevoa, grade as pintaGrade, medida, olhoFechado, parede, rotulo, tracejado, type OpcoesTexto, type Pincel } from './paint'
 import { Clima } from './weather'
@@ -120,6 +123,7 @@ export class MotorMapa {
   private readonly setasTextos = new Container()
   private readonly clima = new Clima()
   private readonly efeito = new EfeitoTema()
+  private readonly fxTema = new EfeitosDoTema()
   private readonly toks = new Map<number, VisToken>()
   private readonly imgs = new Map<string, Img>()
   private readonly tilesVis = new Map<string, Tile>()
@@ -145,10 +149,10 @@ export class MotorMapa {
       c.addChild(g, toks, textos)
       this.camadas.set(id, { c, g, toks, textos })
     }
-    this.mundo.addChild(this.fundo, this.imagem, this.tiles, this.nevoa.luz, this.vinheta, this.linhasGrade, this.borda)
+    this.mundo.addChild(this.fundo, this.imagem, this.tiles, this.nevoa.luz, this.vinheta, this.linhasGrade, this.borda, this.fxTema.sombras)
     this.padrao = this.camada('personagens')
     for (const c of this.camadas.values()) this.mundo.addChild(c.c)
-    this.mundo.addChild(this.nevoa.raiz, this.topo, this.topoTextos, this.pingsG, this.pingsTextos)
+    this.mundo.addChild(this.fxTema.raiz, this.nevoa.raiz, this.topo, this.topoTextos, this.pingsG, this.pingsTextos)
     this.tela.addChild(this.efeito.raiz, this.clima.raiz, this.setas, this.setasTextos)
     this.solta.push(aoDesenhar(() => { this.sujo = true; this.pede() }), aoLevar((c) => this.levaPara(c)))
     this.obs = new ResizeObserver(() => this.mede())
@@ -605,9 +609,13 @@ export class MotorMapa {
     t.c.visible = true
     t.c.position.set(x, y)
     t.c.alpha = e.visivel === false ? 0.5 : 1
+    const erguido = !!MP.arrastando?.includes(e.id)
+    if (erguido) this.fxTema.sombra(x, y, R, true, z)
+    t.c.scale.set(erguido ? 1.08 : this.fxTema.escala(e.id))
+    this.fxTema.vida(e.id, num(d.vida, 0), num(d.vidaMax, 0), x, y, R, p.titulo, p)
     t.halo.visible = !!e.daVez
     if (e.daVez) {
-      t.halo.tint = p.ouro.n
+      t.halo.tint = numeroDoToken(manifestoAgora().mapa.aura.cor)
       t.halo.width = 2 * (R + 16 / z)
       t.halo.height = 2 * (R + 16 / z)
     }
@@ -767,18 +775,20 @@ export class MotorMapa {
     if (!MP.pings.length && !this.tinhaPings) return false
     this.tinhaPings = MP.pings.length > 0
     const anima = nivelAgora() === 'completo'
+    const estilo = manifestoAgora().mapa.ping
+    const corPing = numeroDoToken(estilo.cor)
     const k = this.pincel(g, z, p, this.pingsTextos)
     MP.pings.forEach((x, i) => {
       const idade = agora - x.t
       const f = idade / PING_MS
       const alfa = 1 - f * f
-      for (let onda = 0; onda < (anima ? 3 : 1); onda++) {
+      for (let onda = 0; onda < (anima ? estilo.aneis : 1); onda++) {
         const t = anima ? ((idade - onda * 260) % 1100) / 1100 : 0.6
         if (t < 0) continue
         const r = (14 + t * 46) / z
-        g.circle(x.x, x.y, r).stroke({ width: 3 / z, color: p.ouro.n, alpha: alfa * (anima ? 1 - t : 1) })
+        g.circle(x.x, x.y, r).stroke({ width: 3 / z, color: corPing, alpha: alfa * (anima ? 1 - t : 1) })
       }
-      g.circle(x.x, x.y, 5 / z).fill({ color: p.ouro.n, alpha: alfa })
+      g.circle(x.x, x.y, 5 / z).fill({ color: corPing, alpha: alfa })
       if (x.quem) rotulo(k, 'p' + i + ':' + x.t, x.quem, x.x, x.y + 64 / z, { topo: true })
       this.seta(x, v, p, alfa, i)
     })
@@ -830,6 +840,7 @@ export class MotorMapa {
     const tela: Caixa = { x0: -v.x / z, y0: -v.y / z, x1: (this.w - v.x) / z, y1: (this.h - v.y) / z }
     for (const t of this.textos.values()) t.usado = false
     for (const t of this.toks.values()) t.usado = false
+    this.fxTema.limpaSombras()
     this.chao(m, tela, z, p)
     this.linhasGrade.clear()
     pintaGrade(this.pincel(this.linhasGrade, z, p, this.topoTextos), grade(), tela, m.largura, m.altura)
@@ -914,9 +925,18 @@ export class MotorMapa {
       this.mundo.scale.set(v.z)
       const dissolve = this.nevoa.atualiza(m, p, nivel)
       const pings = this.pings(v.z, p, v)
+      this.fxTema.arrastando(MP.arrastando, (id) => {
+        const e = MP.els.find((x) => x.id === id)
+        if (!e) return null
+        const [px, py] = posNaTela(e)
+        return [px, py, raio(e)]
+      })
+      const areas = this.fxTema.areas(MP.els, grade().tam ?? 70, v.z, dt)
+      const fx = this.fxTema.anima(dt, v.z) || areas
+      if (this.fxTema.esmagando()) this.sujo = true
       this.limpaTextos()
       this.posicionaVariantes(v)
-      vivo = mexeu || desliza || dissolve || pings || !!this.zoomAlvo || !!this.vistaAlvo || !!this.inerciaV
+      vivo = mexeu || desliza || dissolve || pings || fx || !!this.zoomAlvo || !!this.vistaAlvo || !!this.inerciaV
     }
     this.clima.redimensiona(this.w, this.h, p)
     this.clima.troca(m ? clima() : 'nenhum', p, nivel)
@@ -935,7 +955,7 @@ export class MotorMapa {
     const pulsa = nivel !== 'desligado'
     for (const tk of this.toks.values()) {
       if (!tk.halo.visible) continue
-      const k = pulsa ? (Math.sin(t / 420) + 1) / 2 : 0.5
+      const k = pulsa ? (Math.sin((t / 1000) * ((2 * Math.PI) / Math.max(0.4, manifestoAgora().mapa.aura.pulso))) + 1) / 2 : 0.5
       tk.halo.alpha = 0.35 + 0.25 * k
       vivo = vivo || pulsa
     }
@@ -960,6 +980,7 @@ export class MotorMapa {
       this.nevoa.destroi()
       this.clima.destroi()
       this.efeito.destroi()
+      this.fxTema.destroi()
       this.app.destroy({ removeView: false }, { children: true })
     }
   }

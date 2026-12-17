@@ -1,3 +1,4 @@
+import { Vazio } from '../components/empty'
 import { useEffect, useState } from 'react'
 import { usePaginacao } from '../components/pagination'
 import { api, mensagemDeErro } from '../core/api'
@@ -34,7 +35,7 @@ type PropsEscolha = { atual: string; subir: Subir; escolhe: (rel: string) => voi
 function Grade({ figs, atual, escolhe }: Readonly<{ figs: ImagemCatalogo[]; atual: string; escolhe: (rel: string) => void }>) {
   const { vmin } = useVocab()
   const pg = usePaginacao(PAGINAS, figs, POR_PAGINA, 'Páginas das imagens')
-  if (!figs.length) return <p className="empty">Nenhuma imagem nesta {vmin('campanha')} ainda.</p>
+  if (!figs.length) return <Vazio chave="imagens-escolha">Nenhuma imagem nesta {vmin('campanha')} ainda.</Vazio>
   return (
     <>
       <div className="eigrid">

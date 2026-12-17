@@ -61,6 +61,7 @@ export type DadosElemento = {
   esp?: number
   preench?: number
   rotulo?: string
+  efeito?: string
   kind?: string
   aberta?: boolean
   revela?: boolean

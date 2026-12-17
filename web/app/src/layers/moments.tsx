@@ -1,3 +1,6 @@
+import { emite } from '../immersion/bus'
+import { manifestoAgora } from '../immersion/registry'
+import { revelaTexto } from '../immersion/text-reveal'
 import { useEffect, useRef } from 'react'
 import { D20 } from '../components/icons'
 import type { Rolagem } from '../core/dice'
@@ -17,10 +20,9 @@ import { aviso } from './layers'
 
 type Critico = { id: number; tipo: 'max' | 'min' }
 type Revelacao = { id: number; tp: string; nome: string; img: string; desc: string }
-type Capitulo = { id: number; numero: string; titulo: string }
-type Estado = { critico: Critico | null; pedido: Rolagem | null; revela: Revelacao[]; sugere: string; capitulo: Capitulo | null }
+type Estado = { critico: Critico | null; pedido: Rolagem | null; revela: Revelacao[]; sugere: string }
 
-const lojaMomentos = criaLoja<Estado>({ critico: null, pedido: null, revela: [], sugere: '', capitulo: null })
+const lojaMomentos = criaLoja<Estado>({ critico: null, pedido: null, revela: [], sugere: '' })
 
 let seq = 0
 let avisouTurno = 0
@@ -41,9 +43,10 @@ export function telaCritica(extremo: number, minha: boolean): void {
 }
 
 export function efeitoDaRolagem(r: Rolagem): void {
-  if (r.extremo > 0) som('max')
-  else if (r.extremo < 0) som('min')
-  else som('cai')
+  const d = { valor: r.valor, dado: r.formula, quem: r.autor, minha: true }
+  if (r.extremo > 0) emite('dado:critico', d)
+  else if (r.extremo < 0) emite('dado:falha', d)
+  else emite('dado:rolou', d)
   if (r.extremo) telaCritica(r.extremo, true)
   else vibra(VIBRA.dado)
 }
@@ -88,20 +91,8 @@ export function abreCapitulo(cid: number, s: { id: string; numero?: unknown; tit
   const hoje = new Date().toDateString()
   if (lerLocal(k) === hoje) return
   gravarLocal(k, hoje)
-  const id = ++seq
   const numero = typeof s.numero === 'number' || typeof s.numero === 'string' ? String(s.numero) : ''
-  lojaMomentos.set({ capitulo: { id, numero, titulo: s.titulo } })
-  som('capitulo')
-  setTimeout(() => { if (lojaMomentos.get().capitulo?.id === id) lojaMomentos.set({ capitulo: null }) }, 1200)
-}
-
-function CartaoCapitulo({ c }: Readonly<{ c: Capitulo }>) {
-  const { Vm } = vocabAgora()
-  return (
-    <div className="capitulo" aria-hidden="true">
-      <div><span>{Vm('sessao')} {c.numero}</span><b>{c.titulo}</b><i /></div>
-    </div>
-  )
+  emite('sessao:inicio', { numero: vocabAgora().Vm('sessao') + ' ' + numero, titulo: s.titulo, minha: true })
 }
 
 /* ---------- TURNO ---------- */
@@ -112,7 +103,7 @@ export function avisaTurno(rodada: number): void {
   avisouTurno = agora
   const { Vm, vmin } = vocabAgora()
   aviso(rodada > 0 ? Vm('turno') + ' ' + rodada + ' começou' : 'Novo ' + vmin('turno') + ' começou', 'ok')
-  som('vez')
+  emite('turno', { valor: rodada })
 }
 
 /* ---------- REVELACAO PARA OS JOGADORES ---------- */
@@ -148,8 +139,10 @@ function proximaCarta(): void {
 
 function CartaRevelacao({ x }: Readonly<{ x: Revelacao }>) {
   const { vmin } = vocabAgora()
+  const nome = useRef<HTMLElement>(null)
   useEffect(() => {
-    som('revela')
+    emite('revela', { titulo: x.nome, texto: x.tp })
+    if (nome.current) void revelaTexto(nome.current, manifestoAgora().revela, 900)
     const t = setTimeout(proximaCarta, 5500)
     const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') proximaCarta() }
     document.addEventListener('keydown', tecla)
@@ -169,7 +162,7 @@ function CartaRevelacao({ x }: Readonly<{ x: Revelacao }>) {
         <div className="rvfrente">
           {x.img ? <img src={IMG(x.img)} alt="" /> : <div className="rvsem"><D20 /></div>}
           <span>{x.tp} · agora na {vmin('mesa')}</span>
-          <b>{x.nome}</b>
+          <b ref={nome}>{x.nome}</b>
           {x.desc && <p>{x.desc}</p>}
         </div>
       </div>
@@ -267,13 +260,13 @@ function useObservaMesa(): void {
   }, [cid, mesa])
 
   useEffect(() => {
-    lojaMomentos.set({ pedido: null, revela: [], sugere: '', capitulo: null })
+    lojaMomentos.set({ pedido: null, revela: [], sugere: '' })
   }, [cid])
 }
 
 export function Momentos() {
   useObservaMesa()
-  const { critico, pedido, revela, sugere, capitulo } = useLoja(lojaMomentos, (e) => e)
+  const { critico, pedido, revela, sugere } = useLoja(lojaMomentos, (e) => e)
   const carta = revela[0]
   return (
     <>
@@ -281,7 +274,6 @@ export function Momentos() {
       {pedido && <CartaoPedido key={pedido.id} r={pedido} />}
       {carta && <CartaRevelacao key={carta.id} x={carta} />}
       {sugere && <SugereTema key={sugere} tema={sugere} />}
-      {capitulo && <CartaoCapitulo key={capitulo.id} c={capitulo} />}
     </>
   )
 }

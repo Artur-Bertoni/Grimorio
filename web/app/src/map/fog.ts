@@ -1,3 +1,5 @@
+import { numeroDoToken } from '../immersion/colors'
+import { manifestoAgora } from '../immersion/registry'
 import { Container, Sprite, Texture, TilingSprite } from 'pixi.js'
 import { pt, num, poligonosDoTraco, ptsRetangulo, type Elemento, type Mapa, type Pt } from '../core/map-geometry'
 import { fogModo, gm, lado, memoriaLigada, MP, visaoAgora } from '../core/map-state'
@@ -383,7 +385,13 @@ export class Nevoa {
     this.spriteVelho.tint = p.fundo.n
     const opaco = !gm() || MP.comoJogador
     this.sprite.alpha = opaco ? 1 : 0.5
-    for (const t of this.camadasFumaca) t.tint = p.texto2.n
+    const est = manifestoAgora().mapa.nevoa
+    this.camadasFumaca.forEach((t, i) => {
+      t.tint = est.tinta ? numeroDoToken(est.tinta) : p.texto2.n
+      t.alpha = (i ? 0.09 : 0.13) * est.alfa
+      const esc = i ? 1.7 : 1
+      t.tileScale.set(esc, est.forma === 'persiana' ? esc * 0.12 : esc)
+    })
     const sig = this.assinatura(m)
     if (sig === this.sig) return this.dissolvendo()
     const primeira = !this.sig
@@ -402,7 +410,7 @@ export class Nevoa {
       vv.globalCompositeOperation = 'source-over'
       this.texVelha.source.update()
       this.dissolveT0 = performance.now()
-      this.dissolveDur = nivel === 'suave' ? 260 : 520
+      this.dissolveDur = (nivel === 'suave' ? 260 : 520) * Math.max(0.3, manifestoAgora().mapa.nevoa.borda)
     }
     this.sig = this.assinatura(m)
     this.tex.source.update()
@@ -428,11 +436,15 @@ export class Nevoa {
     const viva = this.ligada && nivel !== 'desligado' && !document.hidden
     this.fumaca.visible = viva
     if (!viva) return false
-    const fator = nivel === 'suave' ? 0.4 : 1
+    const est = manifestoAgora().mapa.nevoa
+    const fator = (nivel === 'suave' ? 0.4 : 1) * est.velocidade
     const vel = [[14, 4], [-9, 6]] as const
+    const salto = est.forma === 'estatica' && nivel !== 'suave' ? Math.floor(t / 350) : -1
     this.camadasFumaca.forEach((c, i) => {
       const [vx, vy] = vel[i] ?? vel[0]
-      c.tilePosition.set((t / 1000) * vx * fator, (t / 1000) * vy * fator)
+      if (salto >= 0) c.tilePosition.set(((salto * 7919 + i * 131) % 977), ((salto * 104729 + i * 37) % 613))
+      else if (est.forma === 'persiana') c.tilePosition.set((t / 1000) * vx * fator * 2, 0)
+      else c.tilePosition.set((t / 1000) * vx * fator, (t / 1000) * vy * fator)
     })
     return true
   }

@@ -174,6 +174,26 @@ async function larguras() {
   await l.ctx.close();
 }
 
+async function cursores() {
+  titulo('site: o cursor do tema e igual nas paginas e no app');
+  const c = await contexto({ fx: 'epico' });
+  await c.ctx.addInitScript(() => localStorage.setItem('grim_tema', 'dossie'));
+  const le = () => c.pg.evaluate(() => ({ liga: document.documentElement.hasAttribute('data-cursor'), corpo: getComputedStyle(document.body).cursor, aba: getComputedStyle(document.querySelector('nav a, .abas a, button') ?? document.body).cursor }));
+  const vistos = {};
+  for (const [nome, url] of [['app', '/#/campanhas'], ['inicio', '/inicio'], ['sobre', '/sobre'], ['privacidade', '/privacidade']]) {
+    await c.pg.goto(B + url);
+    await c.pg.waitForFunction(() => document.documentElement.hasAttribute('data-cursor'), null, { timeout: 5000 }).catch(() => {});
+    vistos[nome] = await le();
+  }
+  ok(Object.values(vistos).every((v) => v.liga && /^url\(/.test(v.corpo)), 'o cursor do tema aparece nas campanhas, no inicio, no sobre e na privacidade', vistos);
+  ok(new Set(Object.values(vistos).map((v) => v.corpo)).size === 1, 'e e o mesmo cursor em todas', vistos);
+  await c.ctx.addInitScript(() => localStorage.setItem('grim_imersao', JSON.stringify({ cursor: false })));
+  await c.pg.goto(B + '/sobre');
+  await espera(800, c.pg);
+  ok(!(await le()).liga, 'desligar o cursor do tema vale tambem nas paginas do site');
+  await c.ctx.close();
+}
+
 export default async function areaSite() {
   const c = await contexto();
   await inicio(c.pg);
@@ -183,4 +203,5 @@ export default async function areaSite() {
   await c.ctx.close();
   await semMovimento();
   await larguras();
+  await cursores();
 }

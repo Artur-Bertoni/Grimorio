@@ -7,9 +7,10 @@ import {
   type PedidoRolagem, type Rolagem,
 } from '../core/dice'
 import { avisosAoVivo, useAoVivo } from '../core/live'
-import { useApp, useVocab, vocabAgora } from '../core/state'
+import { lojaApp, useApp, useVocab, vocabAgora } from '../core/state'
 import { criaLoja, gravarLocal, lerLocal, useLoja } from '../core/store'
 import { formulario } from '../forms/form'
+import { preCarregaDado3D, rolaEm3D, temDado3D } from '../immersion/dice3d'
 import { nivelAgora } from '../motion/level'
 import { som } from '../motion/sounds'
 import { aviso, avisoRolagem, janela } from './layers'
@@ -33,6 +34,10 @@ export function useRolagensAbertas(): { janela: boolean; painel: boolean } {
 
 /* ---------- ROLAR ---------- */
 
+function atrasDoEscudo(r: Rolagem): boolean {
+  return lojaApp.get().papel === 'MESTRE' && !r.publica
+}
+
 export function abrirDados(o: OpcoesDados = {}): void {
   if (rolaNaJanela) {
     if (o.formula || o.lados) rolaNaJanela(o)
@@ -48,7 +53,9 @@ export async function rolarDireto(c: PedidoRolagem): Promise<void> {
   }
   som('dado')
   try {
-    efeitoDaRolagem(await rolar(c))
+    const r = await rolar(c)
+    await rolaEm3D(r, { escudo: atrasDoEscudo(r) })
+    efeitoDaRolagem(r)
   } catch (e) {
     aviso(mensagemDeErro(e), 'erro')
   }
@@ -148,19 +155,25 @@ function JanelaDados({ o }: Readonly<{ o: OpcoesDados }>) {
     som('dado')
     const nivel = nivelAgora()
     let res: Rolagem | null = null
-    let girou = nivel === 'desligado'
+    const em3D = temDado3D()
+    let girou = nivel === 'desligado' || em3D
     let voltas = 0
     const total = nivel === 'suave' ? 4 : 9
+    const mostra = (x: Rolagem) => {
+      setNum(String(x.valor))
+      setFace(extremoDe(x) || 'caiu')
+      setLeg(legenda(x))
+      setDet(x.detalhe && x.detalhe !== '[' + x.valor + ']' ? x.detalhe + ' = ' + x.valor : '')
+      trava.current = false
+      setOcupado(false)
+      efeitoDaRolagem(x)
+    }
     const fim = () => {
       if (!res || !girou) return
       clearInterval(relogio.current)
-      setNum(String(res.valor))
-      setFace(extremoDe(res) || 'caiu')
-      setLeg(legenda(res))
-      setDet(res.detalhe && res.detalhe !== '[' + res.valor + ']' ? res.detalhe + ' = ' + res.valor : '')
-      trava.current = false
-      setOcupado(false)
-      efeitoDaRolagem(res)
+      const r = res
+      if (em3D) void rolaEm3D(r, { escudo: atrasDoEscudo(r) }).then(() => mostra(r))
+      else mostra(r)
     }
     if (!girou) {
       relogio.current = setInterval(() => {
@@ -187,6 +200,7 @@ function JanelaDados({ o }: Readonly<{ o: OpcoesDados }>) {
 
   useEffect(() => {
     rolaNaJanela = (c) => { void rolaRef.current(c) }
+    preCarregaDado3D()
     lojaRolagens.set({ janela: true })
     if (o.auto && (o.formula || o.lados)) void rolaRef.current(o)
     return () => {

@@ -21,8 +21,11 @@ quebrou em produção.
 - **A CSP não tem `unsafe-eval`** (12/12/2026; só o petite-vue do app antigo precisava). O PixiJS entra pelo
   `pixi.js/unsafe-eval` (o módulo que dispensa o eval) e o pdf.js 6 não usa eval. Biblioteca que precise de eval ou de
   worker criado por `blob:` não entra.
-- **Movimento tem três níveis**: Completo, Suave e Desligado (Configurações › Movimento). Suave troca deslocamento por
-  esmaecimento curto e é o padrão de quem pediu menos movimento no sistema.
+- **Imersão tem quatro níveis** (16/12/2026): Épico, Equilibrado (o antigo Completo, padrão), Mínimo (o antigo Suave,
+  padrão de quem pediu menos movimento no sistema) e Desligado (Configurações › Imersão). Mínimo troca deslocamento por
+  esmaecimento curto. Escolha explícita da pessoa vale mais que o pedido do sistema.
+- **Cada tema é um mundo** (16/12/2026): ambiente vivo, movimento, transições, reações aos eventos do jogo, sons e
+  palavras próprios, em `web/app/src/immersion/` (ver "Imersão"). Dados em 3D com Three.js + cannon-es, sob demanda.
 - Pastas e arquivos têm nome em inglês, componente React inclusive (`TopBar.tsx`); identificadores, textos e rotas
   continuam em português (`function Topo`). Endereços públicos (`/sobre`, `/privacidade`, `/termos`, `/guias/…`,
   `/apoie`), o cookie `GRIMORIO_LEMBRAR` e as chaves `grim_*` do `localStorage` não mudam de nome.
@@ -120,7 +123,9 @@ web/app/      o app: index.html, vite.config.ts, package.json e src/
                    map-geometry, map-templates, pages (paginação), shortcuts, undo, paths…
   src/map/         o motor do mapa em PixiJS (renderer, input, fog, paint, weather, effects, colors), num pedaço próprio
   src/theme/       themes.ts (TEMAS e ESTILOS), apply.ts (aplicar e trocar o tema), preference.ts
-  src/motion/      level.ts (os três níveis), tokens.ts (durações, curvas, molas), sounds, vibration, Counter
+  src/immersion/   a imersão: o manifesto de cada tema (themes/{pasta}/), o motor do ambiente, os eventos do jogo e as
+                   reações, os Momentos do mestre, as preferências, os dados em 3D (dice3d/) e o ambiente do site (site.ts)
+  src/motion/      level.ts (os quatro níveis), tokens.ts (durações, curvas, molas), sounds, vibration, Counter
   src/tour/        os guias: guides.ts (os passos), state.ts, Tour.tsx (o cartão), music.ts
   src/styles/      o CSS do app
 
@@ -200,8 +205,9 @@ Os nomes curtos abaixo (`core/guide.ts`, `styles/tokens.css`) são relativos a `
 - **Caixa alta só em rótulo curto**: eyebrow, chip, rótulo de campo. Botão, aba, aviso e título
   de seção em caixa normal, e o texto do botão começa com maiúscula no próprio JSX.
 - **Contraste é testado.** O teste de tela calcula 4,5:1 de `fg/fg2/fg3/gold` sobre `bg…bg4`,
-  3:1 de `--campo-borda` e o texto sobre `--blood` e `--gold` nos 11 temas, e falha com `rgba(`
-  ou hex fora de definição de token. Tema novo precisa de `sobre-blood` e `campo-borda`.
+  3:1 de `--campo-borda` e o texto sobre `--blood` e `--gold` nos 11 temas, e falha com `rgba(`, `hsl(`
+  ou hex fora de definição de token, também no `theme.css` de cada tema (hex só dentro de `url("data:…")`). Tema novo
+  precisa de `sobre-blood` e `campo-borda`.
 - **Tudo que abre por cima passa por `layers/layers.ts`**, e `LayerHost.tsx` desenha. `janela(titulo, corpo, o)` já é
   um diálogo (role, aria-modal, foco preso, fundo `inert`, foco devolvido a quem abriu); com `o.origem` ela nasce do
   elemento que a abriu e volta para ele, e no celular é uma folha de baixo que fecha arrastando. Menu solto é
@@ -403,6 +409,9 @@ tela:
   normal. Mapa e campanha dividem `CanalSse`: papel conferido no banco a cada envio e uma fila de
   envio por pessoa (thread virtual), para uma conexão travada não segurar as outras. Mudança nova que
   o jogador precisa ver na hora publica ali, depois do commit.
+- **Momentos** (`POST /api/c/{cid}/momentos`, `MomentoController`): só o MESTRE dispara (início de sessão, combate, fim
+  do combate, descanso, nível, queda, mensagem); nada é gravado, sai só o evento `momento` pelo SSE da campanha. Com
+  `para` (o id de alguém da mesa) a mensagem vai só para essa pessoa.
 - **CSP com `script-src 'self'`, sem `unsafe-eval`**: nenhum `<script>` inline nem `onclick=` em HTML (as páginas
   públicas ligam o evento no `js/site-*.js`). Ela sai em dois lugares que precisam andar juntos: o
   `web/config/Caddyfile` (páginas e estáticos) e o `SecurityConfig` (respostas da api). O stub do teste de tela lê a
@@ -608,7 +617,7 @@ estilo, a virada de página do PDF e o jeito de o dado rolar. Três convenções
   `.ccard`, `.cad`, `.pc`, `.seccols>.sec-wrap`, `.caixa` e `.sbody>.blk`. Não use
   esses pseudo-elementos para outra coisa.
 - **Efeito que depende do mouse** (a lanterna do Noir) é ligado por `segue:true` no tema;
-  `theme/apply.ts` só grava `--mx`/`--my` no bloco sob o mouse (no movimento Completo) e o CSS faz o resto.
+  `theme/apply.ts` só grava `--mx`/`--my` no bloco sob o mouse (no Épico e no Equilibrado) e o CSS faz o resto.
 - **Nada que o efeito desenha pode vazar para cima de um bloco que mora em coluna**
   (`.seccols`, `.sbody`). O Chrome pinta errado o que sobe acima do topo de uma coluna que
   não é a primeira: o carimbo do Dossiê aparecia cortado e sem máscara só nesses blocos.
@@ -616,22 +625,23 @@ estilo, a virada de página do PDF e o jeito de o dado rolar. Três convenções
 
 Movimento:
 
-- **Três níveis** (`motion/level.ts`): `grim_fx` vale `1` (Completo), `suave` ou `0` (Desligado); sem valor, segue o
-  sistema (quem pediu menos movimento fica no Suave). O nível vai para `data-fx` no `<html>` (`on`, `suave`, `off`), e
-  `js/site-theme.js` faz a mesma conta nas páginas públicas. No TS, `useNivel()`/`nivelAgora()`, e `transicao`, `mola`,
-  `desloca` e `duracao` (`motion/tokens.ts`) já devolvem o certo para cada nível.
+- **Quatro níveis** (`motion/level.ts`): `grim_fx` vale `epico`, `1` (Equilibrado), `suave` (Mínimo) ou `0`
+  (Desligado); sem valor, segue o sistema (quem pediu menos movimento fica no Mínimo). O nível vai para `data-int` no
+  `<html>` (`epico`, `equilibrado`, `minimo`, `desligado`) e, para o CSS de antes, `data-fx` (`on`, `suave`, `off`; o
+  Épico também é `on`). `js/site-theme.js` faz a mesma conta nas páginas públicas. No TS, `useNivel()`/`nivelAgora()` e
+  `intensidadeAgora()`, e `transicao`, `mola`, `desloca` e `duracao` (`motion/tokens.ts`) já devolvem o certo.
 - **A tela entra pela direção da navegação** (`Troca` em `app/stage.tsx`, com a direção de `comparaRotas`): aba à
   direita entra pela direita, Voltar inverte, abrir um item vem "de dentro", grades em onda. Só toca quando muda a
   chave da tela (`chaveDaTela`): redesenhar a mesma tela não refaz a entrada, nem rola para o topo. Sub-aba troca só o
   conteúdo. Voltar e Avançar devolvem a rolagem (`app/navigation.ts`); tela nova abre no topo.
 - **Janela nasce de quem a abriu** (`origem`) e volta para ele; sem origem, do centro. Fechando, ela sai da pilha na
   hora (`lojaCamadas`) e o que fica na tela durante a saída é `inert`: o Voltar e os testes contam com isso.
-- **Tudo desliga.** `prefers-reduced-motion` e Configurações › Movimento zeram ou suavizam animação e transição
+- **Tudo desliga.** `prefers-reduced-motion` e Configurações › Imersão zeram ou suavizam animação e transição
   (`styles/motion.css`). Animação nova não pode terminar num estado escondido, senão quem desligou fica sem ver o
   elemento.
 - **Troca entre documentos** (site, login e app): `@view-transition` em `css/site.css`, no `login.html`, na `404.html`
   e em `styles/app.css`. O topo (`topo`) fica parado e o d20 (`d20`) voa da logo de uma página para a da outra, só no
-  Completo. O app só dá nome aos elementos com `html.vt-doc`, que `js/site-theme.js` põe no `pageswap`/`pagereveal`, para
+  Épico e no Equilibrado. O app só dá nome aos elementos com `html.vt-doc`, que `js/site-theme.js` põe no `pageswap`/`pagereveal`, para
   não atrapalhar a revelação circular do tema (que é transição do próprio documento). Página pública nova precisa do
   opt-in: o Chrome deixa um erro no console de quem chega a uma página sem ele vindo de uma com.
 
@@ -641,12 +651,54 @@ de capítulo, carta de revelação, crítico na tela toda, pedido de teste) é u
 quando cobre a tela, tem `pointer-events:none` ou fecha no clique: nunca pode travar a mesa. Crítico e falha vão em
 tela cheia para todos, e o tremor só para quem rolou.
 
+### Imersão
+
+Cada tema tem um **manifesto** em `immersion/themes/{pasta}/` (`index.ts`, `ambient.ts`, `sounds.ts`, `cinema.ts`,
+`transitions.ts`, `theme.css`), carregado sob demanda num pedaço próprio (`immersion/registry.ts`), com o
+`MANIFESTO_PADRAO` (`immersion/default.ts`) cobrindo o que faltar. O contrato, os limites e a lista de conferência
+estão em `docs/immersion/CONTRACT.md`; o mapa e o passo a passo de tema ou efeito novo, em `docs/immersion/README.md`.
+
+- **Ambiente**: Canvas 2D próprio (`immersion/engine.ts`, três telas: `#ambFundo`, `#ambFrente`, `#ambEfeitos`), sem
+  `filter` nem `shadowBlur`, sem alocar por quadro. Um monitor de quadros baixa o nível sozinho (aviso com Desfazer)
+  quando a máquina não aguenta (em navegador automatizado, com `navigator.webdriver`, ele não age). As páginas públicas têm o mesmo ambiente por `/app/ambiente.js`, uma segunda entrada do
+  Vite (`immersion/site.ts`) com nome fixo, sem hash: o Caddy a serve com `no-cache`.
+- **Eventos do jogo**: `emite('dano' | 'cura' | 'dado:critico' | …, dados)` (`immersion/bus.ts`); `immersion/reactions.ts`
+  decide clarão, tremor, faixa e cinema pelo manifesto e pelo nível. Cinema só no Épico; clarão no máximo 3 por segundo.
+  O que todos da mesa devem ver vem do mestre pelos Momentos (botão Momentos na sessão, `immersion/moments.ts`).
+- **Preferências finas** (`grim_imersao`, `immersion/prefs.ts`): partículas, cursor, tremor, clarões, cinemas e dados
+  em 3D, cada uma desligável sem mudar o nível.
+- **Cursor do tema**: o de cada tema (seta e ponteiro) mora em `themes/{pasta}/cursor.ts`, e `immersion/cursor.ts` (a lista `CURSORES`,
+  `cursorPermitido` e `vesteCursor`, que traz a própria regra de CSS) é o mesmo código no app (pelo manifesto) e nas
+  páginas públicas, no login e na 404 (por `/app/ambiente.js`). Tema novo entra em `CURSORES` (o tipo exige os onze).
+- **Dados em 3D** (`immersion/dice3d/`): o servidor sorteia como sempre; a cena simula a física antes e troca os
+  números das faces para que a de cima mostre o valor do servidor. Só no Épico e no Equilibrado, com WebGL2; a janela
+  dos dados mostra o resultado quando eles assentam. Three e cannon-es ficam nos pedaços `tres`, `tres-nucleo` e
+  `fisica` (`codeSplitting` em `vite.config.ts`), que só descem na primeira rolagem.
+- **Prólogo** (`layers/prologue.tsx`, "Escolha seu mundo"): abre uma vez antes do guia inicial, com a prévia viva de
+  cada tema (`immersion/preview.tsx`); visto fica como `guia-inicio-prologo`.
+- **Trilha do mundo** (`immersion/soundscape.ts` e `themes/{pasta}/soundscape.ts`): um som de fundo sintetizado por
+  tema, sem arquivo, que é a primeira faixa da janela da trilha ("Do mundo") para todos, jogador inclusive (Mais ações ›
+  Trilha sonora). Dentro de uma campanha ela começa sozinha depois do primeiro clique ou tecla, com o som ligado; muda
+  com o tema (esmaecendo); uma faixa de verdade a substitui e, quando ela para ou acaba, a do mundo volta. Pausar ou parar
+  grava `grim_trilha_base=0` (o teste de tela começa assim; `novoContexto({mundo:true})` deixa tocar). Quem toca é
+  `core/player.ts` (`base` na `lojaPlayer`, `tocarMundo`, `iniciaTrilhaDoMundo` em `main.tsx`).
+- **Ponta da barra de tarefa**: `tarefaLonga` passa o andamento como `--pc` em `.tarefatrilho`, e cada `theme.css`
+  desenha a `.tarefaponta` (folha, pena, vela, gota, bolha, luz, lua, lanterna, alfinete, faísca, cursor).
+- **Quadro de pistas do Dossiê** (`themes/dossier/board.ts`): só enfeite. Fios vermelhos entre blocos da tela, escolhidos
+  ao acaso e fixos por elemento, desenhados na camada da frente (por cima dos blocos), com o alfinete na borda de cima
+  de cada bloco ligado. A prévia da Aparência não tem.
+- **Bestiário de Efeitos** (Configurações › Sistema): dispara cada evento, janela, aviso e uma tarefa longa de mostra no
+  tema e nível escolhidos.
+- Ficha: os tipos de campo **Condições** (alternar emite `buff`/`debuff`) e **Inventário** (lista que se arrasta).
+
 O tema ativo se resolve em `temaAtivo()` (`theme/apply.ts`). Fora de uma campanha é sempre o tema da pessoa
 (`grim_tema`). Dentro: o tema que ela definiu para aquela campanha (`grim_tema_c{id}`, botão
 "Definir como meu tema para esta campanha", etiqueta "escolhido"); senão o sugerido pelo mestre
 (`tema` na mesa), se ela segue o tema das mesas (`grim_segue`, ligado de saída); senão o dela. Entrar
 numa campanha veste o tema dela e sair volta o da pessoa, com um esmaecimento. Na Aparência, dentro
-de uma campanha, clicar num tema é só prévia (`mostraPrevia`, `theme/preference.ts`), que some ao sair dos ajustes;
+de uma campanha, clicar num tema é só prévia (`mostraPrevia`, `theme/preference.ts`): ela vale em todas as telas da campanha, com a barra
+`PreviaDoTema` (`components/theme-preview.tsx`) fixa embaixo, que define o tema para a campanha ou cancela e volta ao de
+antes; sair da campanha também a desfaz;
 fora, o clique define o tema da pessoa, revelado num círculo a partir do clique (`trocarTema` com `origem`). A sugestão
 do mestre só pergunta (`sugereTema`, em `layers/moments.tsx`) a quem escolheu usar sempre o próprio tema.
 
@@ -765,7 +817,12 @@ node test.mjs                              # AREAS=map,site roda só essas; FOTO
 FOTOS=pasta node theme-screenshots.mjs     # as telas principais em um tema de cada estilo
 FOTOS=pasta node form-screenshots.mjs      # cada janela de edição e seção de Configurações (LARGURA=390 para o celular)
 node icons.mjs                             # refaz favicon, ícones e a prévia do convite pelo Logo.tsx (DESTINO=pasta)
+FOTOS=pasta node bestiary.mjs              # o Bestiário por tema, nível e evento (TEMAS=, INT=, EVENTOS=)
+node perf.mjs                              # LCP, quadros por segundo (parado, rolando, mouse, mapa) e INP (TEMA=, FX=)
 ```
+
+O Edge sem janela às vezes segura o primeiro quadro por cerca de 1 s, até numa página só de texto: uma medida isolada
+de LCP do `perf.mjs` não compara versões; repita e olhe as melhores.
 
 O roteiro é dividido em áreas (`areas/*.mjs`, na ordem de `AREAS` em `test.mjs`): `quality` (contraste dos 11 temas
 e cor só por token), `campaigns`, `campaignHome`, `cast`, `table`, `sheets`, `library`, `session`, `map`,

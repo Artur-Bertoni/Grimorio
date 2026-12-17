@@ -9,7 +9,6 @@ import { campanhaAtual, useApp, useVocab } from '../../core/state'
 import { ESTREITA, useMedia } from '../../core/viewport'
 import { useNivel } from '../../motion/level'
 import { mola } from '../../motion/tokens'
-import { mostraPrevia } from '../../theme/preference'
 import { Sobre } from './About'
 import { Conta } from './Account'
 import { Aparencia } from './Appearance'
@@ -22,6 +21,7 @@ import { OpcoesDaBusca } from './SearchOptions'
 import { Suporte } from './SupportSection'
 import { Vocabulario } from './Vocabulary'
 import { Contas } from './system/Accounts'
+import { Bestiario } from './system/Bestiary'
 import { CampanhasDoSistema } from './system/Campaigns'
 import { Integracoes } from './system/Integrations'
 import { TextosLegais } from './system/LegalTexts'
@@ -53,7 +53,7 @@ function secoes(ctx: Contexto, { Vm }: Vocab): Secao[] {
   }
   l.push(
     { id: 'aparencia', rotulo: 'Aparência', grupo: 'voce', corpo: (c) => <Aparencia cid={c.cid} /> },
-    { id: 'movimento', rotulo: 'Movimento e sons', grupo: 'voce', corpo: () => <Movimento /> },
+    { id: 'movimento', rotulo: 'Imersão', grupo: 'voce', corpo: () => <Movimento /> },
     { id: 'privacidade', rotulo: 'Privacidade e acessibilidade', grupo: 'voce', corpo: () => <Privacidade /> },
   )
   if (cid !== null) l.push({ id: 'guias', rotulo: 'Guias', grupo: 'voce', corpo: () => <GuiasDaConta /> })
@@ -78,6 +78,7 @@ function secoesDoSistema(Vm: Vocab['Vm']): Secao[] {
     { id: 'textos', rotulo: 'Textos legais', grupo: 'sistema', corpo: () => <TextosLegais /> },
     { id: 'apoiadores', rotulo: 'Apoiadores', grupo: 'sistema', corpo: () => <Apoiadores /> },
     { id: 'uso', rotulo: 'Uso', grupo: 'sistema', corpo: (c) => <Uso cid={c.cid} mestre={c.mestre} /> },
+    { id: 'bestiario', rotulo: 'Bestiário de efeitos', grupo: 'sistema', corpo: () => <Bestiario /> },
   ]
 }
 
@@ -172,8 +173,6 @@ export function Configuracoes({ rota }: Readonly<{ rota: Rota }>) {
   const [troca, setTroca] = useState({ atual, dir: PARADA })
 
   if (troca.atual !== atual) setTroca({ atual, dir: direcaoEntre(ids, troca.atual, atual, emLista) })
-
-  useEffect(() => () => mostraPrevia(null), [])
 
   function vai(id: string): void {
     if (id === atual) return

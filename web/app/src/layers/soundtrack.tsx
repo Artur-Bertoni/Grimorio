@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { abrirArquivos, carregaCatalogo, categoriasDaTrilha, corDaCategoria, SEM_CATEGORIA, useBiblioteca, type FaixaCatalogo } from '../core/library'
 import { IconeParar, IconeTocar } from '../components/icons'
-import { alternaLoop, alternaPausa, audioAtual, mudaVolume, parar, tocar, usePlayer, vaiPara } from '../core/player'
+import { alternaLoop, alternaPausa, audioAtual, mudaVolume, nomeDoMundo, parar, tocar, tocarMundo, usePlayer, vaiPara } from '../core/player'
 import { useGuia } from '../core/guide'
 import { useApp, useVocab } from '../core/state'
 import { janela } from './layers'
@@ -77,7 +77,7 @@ function Trilha({ fechar }: Readonly<{ fechar: () => void }>) {
   const carregado = useBiblioteca((e) => e.carregado)
   const faixas = useBiblioteca((e) => e.listaFaixas)
   useGuia((e) => e.guia?.trilhaCategorias)
-  const { nome, tocando, vol, loop } = usePlayer((e) => e)
+  const { nome, tocando, vol, loop, base } = usePlayer((e) => e)
 
   useEffect(() => {
     if (cid !== null) carregaCatalogo(cid).catch(() => undefined)
@@ -88,7 +88,7 @@ function Trilha({ fechar }: Readonly<{ fechar: () => void }>) {
 
   return (
     <>
-      {carregado && !tem && (
+      {carregado && !tem && mestre && (
         <div className="libbox">
           <p>Nenhuma faixa enviada ainda.</p>
           {mestre
@@ -96,14 +96,14 @@ function Trilha({ fechar }: Readonly<{ fechar: () => void }>) {
             : <p className="sm muted">O {vmin('mestre')} ainda não enviou a trilha.</p>}
         </div>
       )}
-      <div className={'nowbox' + (tem || !carregado ? '' : ' mt-3')}>
+      <div className={'nowbox' + (tem || !carregado || !mestre ? '' : ' mt-3')}>
         <div className="nowtitle" id="plNow">{nome || 'Nada tocando'}</div>
         <div className="ctrls">
           <button type="button" className="pbtn main" id="plPlay" aria-label={tocando ? 'Pausar' : 'Tocar'} title={tocando ? 'Pausar' : 'Tocar'} onClick={alternaPausa}>
             <IconeTocar tocando={tocando} />
           </button>
           <button type="button" className="pbtn" id="plStop" aria-label="Parar" title="Parar" onClick={parar}><IconeParar /></button>
-          <Posicao tocando={tocando} />
+          {base ? <span className="muted sm" id="plSemFim">Sem fim · muda com o tema</span> : <Posicao tocando={tocando} />}
         </div>
         <div className="ctrls">
           <div className="volrow">
@@ -119,34 +119,48 @@ function Trilha({ fechar }: Readonly<{ fechar: () => void }>) {
               onChange={(e) => mudaVolume(Number(e.target.value) / 100)}
             />
           </div>
-          <button type="button" className="chip btn" id="plLoop" aria-pressed={loop} onClick={alternaLoop}>Repetir {loop ? 'ligado' : 'desligado'}</button>
+          {!base && <button type="button" className="chip btn" id="plLoop" aria-pressed={loop} onClick={alternaLoop}>Repetir {loop ? 'ligado' : 'desligado'}</button>}
           <span className="muted sm">Troca suave de 1,8 s</span>
         </div>
       </div>
-      {tem && (
-        <div className="catgrid mt-4">
-          {cats.map((c) => (
-            <div key={c.nome} className="catblk" style={{ '--cor': c.cor } as CSSProperties}>
-              <b><i aria-hidden="true" />{c.nome} <span className="muted">({c.faixas.length})</span></b>
-              <div className="tracks">
-                {c.faixas.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    className={'trk' + (f.nome === nome ? ' on' : '')}
-                    data-trk={f.nome}
-                    aria-pressed={f.nome === nome}
-                    onClick={() => { tocar(f.nome).catch(() => undefined) }}
-                  >
-                    <span className="eq" aria-hidden="true"><i /><i /><i /></span>
-                    <span>{f.nome}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+      <div className="catgrid mt-4">
+        <div className="catblk mundo">
+          <b><i aria-hidden="true" />Do mundo</b>
+          <div className="tracks">
+            <button
+              type="button"
+              className={'trk' + (base ? ' on' : '')}
+              data-trk="mundo"
+              aria-pressed={base}
+              onClick={() => { tocarMundo().catch(() => undefined) }}
+            >
+              <span className="eq" aria-hidden="true"><i /><i /><i /></span>
+              <span>{nomeDoMundo()}</span>
+            </button>
+          </div>
+          <p className="muted sm">Toca por padrão e muda com o tema.</p>
         </div>
-      )}
+        {cats.map((c) => (
+          <div key={c.nome} className="catblk" style={{ '--cor': c.cor } as CSSProperties}>
+            <b><i aria-hidden="true" />{c.nome} <span className="muted">({c.faixas.length})</span></b>
+            <div className="tracks">
+              {c.faixas.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={'trk' + (f.nome === nome ? ' on' : '')}
+                  data-trk={f.nome}
+                  aria-pressed={f.nome === nome}
+                  onClick={() => { tocar(f.nome).catch(() => undefined) }}
+                >
+                  <span className="eq" aria-hidden="true"><i /><i /><i /></span>
+                  <span>{f.nome}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
     </>
   )
 }

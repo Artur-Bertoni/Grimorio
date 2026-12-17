@@ -1,6 +1,8 @@
 import { flushSync } from 'react-dom'
 import { gravarLocal, lerLocal } from '../core/store'
 import { logoTexto } from '../components/Logo'
+import { contextoTransicao } from '../immersion'
+import { ativaTema, temaCarregado } from '../immersion/registry'
 import { nivelAgora } from '../motion/level'
 import { CORPO, ESTILOS, TEMAS } from './themes'
 
@@ -47,11 +49,12 @@ export function aplicarTema(id: string, foraDeCampanha: boolean): void {
   atualizaFavicon(pele)
   r.style.setProperty('color-scheme', tema.esquema)
   r.dataset.tema = TEMAS[id] ? id : PADRAO
+  ativaTema(r.dataset.tema)
   r.dataset.estilo = tema.estilo
   r.dataset.esquema = tema.esquema
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', tema.esquema)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', pele.bg2 ?? '')
-  if (foraDeCampanha) gravarLocal('grim_pele', JSON.stringify({ v: pele, estilo: tema.estilo, esquema: tema.esquema }))
+  if (foraDeCampanha) gravarLocal('grim_pele', JSON.stringify({ v: pele, estilo: tema.estilo, esquema: tema.esquema, tema: r.dataset.tema }))
 }
 
 export function temaSegue(): boolean {
@@ -74,14 +77,31 @@ export function trocarTema(id: string, foraDeCampanha: boolean, o: Troca = {}): 
   if (revela && o.origem) {
     const { x, y } = o.origem
     const raio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+    const de = r.dataset.tema ?? ''
     vt.ready.then(() => {
+      const ms = travessia(de, id)
       r.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raio}px at ${x}px ${y}px)`] },
-        { duration: 620, easing: 'cubic-bezier(.32,.72,0,1)', pseudoElement: '::view-transition-new(root)' },
+        { duration: ms, easing: 'cubic-bezier(.32,.72,0,1)', pseudoElement: '::view-transition-new(root)' },
       )
     }).catch(() => undefined)
   }
   vt.finished.catch(() => undefined).finally(() => r.classList.remove('vt-revela', 'vt-tema'))
+}
+
+function travessia(de: string, para: string): number {
+  const velho = temaCarregado(de)?.transicoes.travessia
+  const novo = temaCarregado(para)?.transicoes.travessia
+  const ms = Math.max(620, Math.min(1200, novo?.ms ?? 620))
+  const c = contextoTransicao()
+  const r = document.documentElement
+  try {
+    if (velho?.sai) r.animate(velho.sai(c), { duration: ms, easing: 'ease-in', fill: 'forwards', pseudoElement: '::view-transition-old(root)' })
+    if (novo?.entra) r.animate(novo.entra(c), { duration: ms, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' })
+  } catch {
+    return 620
+  }
+  return ms
 }
 
 export function origemDoClique(e: { clientX: number; clientY: number; currentTarget: EventTarget | null }): Origem {

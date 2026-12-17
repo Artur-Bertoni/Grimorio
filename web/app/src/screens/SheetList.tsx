@@ -1,3 +1,4 @@
+import { Vazio } from '../components/empty'
 import { useEffect, useState, type MouseEvent } from 'react'
 import { IconeBusca } from '../components/icons'
 import { usePaginacao } from '../components/pagination'
@@ -126,7 +127,7 @@ export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: bo
 
   let corpo
   if (!carregado) corpo = <p className="empty">Carregando…</p>
-  else if (!lista.length) corpo = <p className="empty">Nenhuma {vmin('ficha')} ainda. Crie uma ou importe um PDF.</p>
+  else if (!lista.length) corpo = <Vazio chave="fichas">Nenhuma {vmin('ficha')} ainda. Crie uma ou importe um PDF.</Vazio>
   else if (!achadas.length) corpo = <p className="empty">Nenhuma {vmin('ficha')} com esse nome.</p>
   else corpo = grupos.map((g) => <Grupo key={g.k} k={g.k} titulo={g.titulo} lista={g.lista} mestre={mestre} />)
 

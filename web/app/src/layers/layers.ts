@@ -1,3 +1,4 @@
+import { emite } from '../immersion/bus'
 import type { ReactNode } from 'react'
 import { criaLoja, useLoja } from '../core/store'
 
@@ -151,7 +152,10 @@ export function aviso(msg: string, tipo?: Aviso['tipo']): void {
   const m = String(msg ?? '')
   const t = tipo ?? tipoDoAviso(m)
   poeAviso({ id: ++proximo, msg: m, tipo: t, duracao: duracaoAviso(m) })
-  if (t === 'erro') anunciar(m, true)
+  if (t === 'erro') {
+    anunciar(m, true)
+    emite('erro', { texto: m })
+  }
 }
 
 export function avisoAcao(msg: string, rotulo: string, faz: () => void): void {

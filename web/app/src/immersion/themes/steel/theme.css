@@ -1,0 +1,215 @@
+/* =============== TEMA ACO (cinza) =============== */
+
+/* ---------- materia comum ---------- */
+html[data-tema="cinza"]{--aco-escovado:repeating-linear-gradient(180deg,color-mix(in srgb,var(--fg) 4%,transparent) 0 1px,transparent 1px 3px);
+  --aco-varredura:repeating-linear-gradient(180deg,color-mix(in srgb,var(--fg) 4%,transparent) 0 1px,transparent 1px 3px);
+  --aco-holo:color-mix(in srgb,var(--blood) 16%,var(--bg3));
+  --aco-holo-borda:color-mix(in srgb,var(--blood2) 50%,transparent);
+  --aco-brilho-holo:0 0 1.25rem -.25rem color-mix(in srgb,var(--blood2) 45%,transparent)}
+
+/* ---------- portas blindadas (cortina da tela) ---------- */
+html[data-tema="cinza"] #veuTela{position:fixed;inset:var(--hh,3.5rem) 0 0;z-index:calc(var(--z-fixo) - 1);pointer-events:none;opacity:0;
+  background-image:
+    linear-gradient(90deg,transparent calc(100% - 4px),color-mix(in srgb,var(--blood2) 70%,transparent) calc(100% - 4px) calc(100% - 2px),var(--bg) calc(100% - 2px)),
+    var(--aco-escovado),
+    linear-gradient(180deg,var(--bg3),var(--bg4) 49.6%,var(--line2) 49.6% 50.4%,var(--bg4) 50.4%,var(--bg3)),
+    linear-gradient(90deg,var(--bg) 0 2px,color-mix(in srgb,var(--blood2) 70%,transparent) 2px 4px,transparent 4px),
+    var(--aco-escovado),
+    linear-gradient(180deg,var(--bg3),var(--bg4) 49.6%,var(--line2) 49.6% 50.4%,var(--bg4) 50.4%,var(--bg3));
+  background-size:50% 100%;background-repeat:no-repeat;
+  background-position:0% 0,0% 0,0% 0,100% 0,100% 0,100% 0}
+html[data-tema="cinza"]:is([data-int="minimo"],[data-int="desligado"]) #veuTela{display:none}
+
+/* ---------- janelas: painel de aco ---------- */
+html[data-tema="cinza"] .ov>.sheet{background-image:var(--chapa),var(--lustro);
+  box-shadow:var(--e3),inset 0 1px 0 color-mix(in srgb,var(--fg) 14%,transparent),0 0 0 1px color-mix(in srgb,var(--line2) 80%,transparent)}
+html[data-tema="cinza"] .shead{box-shadow:inset 0 -1px 0 var(--line2),inset 0 -2px 0 color-mix(in srgb,var(--fg) 5%,transparent)}
+html[data-tema="cinza"] .sheet:is(.pdfsheet,.fichasheet,.cenasheet,.pgsheet){background-image:none}
+
+/* ---------- hover: linha de varredura ---------- */
+html[data-tema="cinza"] :is(.btn,.ibtn,.tbtn,.tab){
+  background-image:linear-gradient(180deg,transparent 0 46%,color-mix(in srgb,currentColor 22%,transparent) 50%,transparent 54% 100%);
+  background-size:100% 250%;background-repeat:no-repeat;background-position:0 0%;
+  transition:background-color var(--dur-2),color var(--dur-2),border-color var(--dur-2),box-shadow var(--dur-2),
+    transform var(--dur-1) var(--ease),opacity var(--dur-2),background-position var(--mo-micro) var(--mo-entra)}
+html[data-tema="cinza"] :is(.btn,.ibtn,.tbtn,.tab):hover{background-position:0 100%}
+html[data-tema="cinza"]:is([data-int="minimo"],[data-int="desligado"]) :is(.btn,.ibtn,.tbtn,.tab){background-image:none}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="cinza"] :is(.btn,.ibtn,.tbtn,.tab){background-image:none}
+}
+
+/* ---------- foco: cantos de mira ---------- */
+html[data-tema="cinza"] :focus-visible{outline:2px solid var(--blood2);outline-offset:3px}
+html[data-tema="cinza"] .btn:not(.chip){position:relative}
+html[data-tema="cinza"] .btn:not(.chip,[aria-busy="true"]):focus-visible{outline-color:transparent}
+html[data-tema="cinza"] .btn:not(.chip,[aria-busy="true"]):focus-visible::after{content:"";position:absolute;inset:-6px;pointer-events:none;
+  --aco-c:var(--blood2);
+  background:
+    linear-gradient(var(--aco-c),var(--aco-c)) left top/.625rem 2px,linear-gradient(var(--aco-c),var(--aco-c)) left top/2px .625rem,
+    linear-gradient(var(--aco-c),var(--aco-c)) right top/.625rem 2px,linear-gradient(var(--aco-c),var(--aco-c)) right top/2px .625rem,
+    linear-gradient(var(--aco-c),var(--aco-c)) left bottom/.625rem 2px,linear-gradient(var(--aco-c),var(--aco-c)) left bottom/2px .625rem,
+    linear-gradient(var(--aco-c),var(--aco-c)) right bottom/.625rem 2px,linear-gradient(var(--aco-c),var(--aco-c)) right bottom/2px .625rem;
+  background-repeat:no-repeat;animation:acomira var(--mo-micro) var(--mo-enfase) both}
+@keyframes acomira{from{transform:scale(1.25);opacity:0}70%{transform:scale(.97);opacity:1}to{transform:none;opacity:1}}
+html[data-tema="cinza"]:is([data-int="minimo"],[data-int="desligado"]) .btn:not(.chip,[aria-busy="true"]):focus-visible::after{animation:none}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="cinza"] .btn:not(.chip,[aria-busy="true"]):focus-visible::after{animation:none}
+}
+html[data-tema="cinza"] :where(a:not([class])):hover{text-decoration-color:var(--blood2)}
+
+/* ---------- avisos: transmissao holografica ---------- */
+html[data-tema="cinza"] .toasts>.toast{background-color:var(--aco-holo);background-image:var(--aco-varredura);
+  border-top:1px solid var(--aco-holo-borda);border-right:1px solid var(--aco-holo-borda);border-bottom:1px solid var(--aco-holo-borda);
+  box-shadow:var(--e2),var(--aco-brilho-holo)}
+
+/* ---------- faixa de evento ---------- */
+html[data-tema="cinza"] .evfaixa{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 88%,transparent) 14% 86%,transparent),var(--aco-escovado);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--blood2) 35%,transparent),inset 0 -1px 0 color-mix(in srgb,var(--blood2) 35%,transparent);
+  animation-name:acofaixa}
+@keyframes acofaixa{0%{opacity:0;clip-path:inset(50% 0 50% 0)}5%{opacity:1}12%{clip-path:inset(0 0 0 0)}88%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(50% 0 50% 0)}}
+html[data-tema="cinza"] .evfaixa .evsub{color:var(--blood2);letter-spacing:.5em}
+html[data-tema="cinza"] .evfaixa .evtit{text-shadow:0 0 1rem color-mix(in srgb,var(--blood2) 45%,transparent);font-variant-numeric:tabular-nums}
+html[data-tema="cinza"] .evfaixa .evorn{height:.375rem;width:min(18rem,56vw);
+  background:repeating-linear-gradient(90deg,var(--blood2) 0 .75rem,transparent .75rem 1rem);
+  -webkit-mask-image:linear-gradient(90deg,transparent,black 15% 85%,transparent);mask-image:linear-gradient(90deg,transparent,black 15% 85%,transparent)}
+html[data-tema="cinza"] .evfaixa[data-evento="dado:falha"] .evorn{background:repeating-linear-gradient(-45deg,var(--warn) 0 .375rem,transparent .375rem .75rem)}
+html[data-tema="cinza"] .evfaixa[data-evento="dado:falha"] .evsub{color:var(--warn)}
+html[data-tema="cinza"] .evfaixa[data-evento="combate:inicio"] .evtit{text-shadow:0 0 1.25rem color-mix(in srgb,var(--blood) 70%,transparent)}
+html[data-tema="cinza"] .evfaixa[data-evento="descanso"] .evorn{background:repeating-linear-gradient(90deg,var(--ok) 0 .75rem,transparent .75rem 1rem)}
+html[data-tema="cinza"] .evfaixa.breve{background:var(--aco-holo);border-color:var(--aco-holo-borda);box-shadow:var(--e2),var(--aco-brilho-holo)}
+html[data-tema="cinza"] .evfaixa.solene{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 94%,transparent) 12% 88%,transparent);box-shadow:none}
+html[data-tema="cinza"] .evfaixa.solene .evtit{text-shadow:none}
+html[data-tema="cinza"] .evfaixa.solene .evorn{height:1px;background:var(--fg3);transform-origin:left center;animation:acolinha 1.4s var(--mo-entra) both}
+@keyframes acolinha{from{transform:scaleX(0)}}
+html[data-tema="cinza"] .evfaixa.mensagem{background:var(--aco-holo) var(--aco-varredura);border-color:var(--aco-holo-borda);box-shadow:var(--e2),var(--aco-brilho-holo)}
+html[data-tema="cinza"] .evfaixa.mensagem .evsub{color:var(--blood2)}
+html[data-tema="cinza"] .evfaixa.capitulo .evcorpo{padding:var(--s-6) var(--s-7);min-width:min(32rem,90vw);
+  background-color:var(--bg2);background-image:var(--aco-escovado),linear-gradient(180deg,var(--bg3),var(--bg2));
+  border:1px solid var(--line2);border-radius:var(--rc);box-shadow:var(--e3),inset 0 1px 0 color-mix(in srgb,var(--fg) 14%,transparent),var(--aco-brilho-holo);
+  animation:acocapitulo var(--evms,1.6s) var(--mo-entra) both}
+@keyframes acocapitulo{0%{opacity:0;clip-path:inset(0 49.5% 0 49.5%)}8%{opacity:1;clip-path:inset(0 49.5% 0 49.5%)}30%{clip-path:inset(0 0 0 0)}86%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 0)}}
+html[data-tema="cinza"][data-int="minimo"] .evfaixa{animation-name:evfaixa}
+html[data-tema="cinza"][data-int="minimo"] :is(.evfaixa.capitulo .evcorpo,.evfaixa.solene .evorn){animation:none}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="cinza"] .evfaixa{animation-name:none}
+  html[data-tema="cinza"] .evfaixa.solene .evorn{animation:none}
+  html[data-tema="cinza"] .evfaixa.capitulo .evcorpo{animation:none}
+}
+
+/* ---------- revelacao decodificada ---------- */
+html[data-tema="cinza"] .rv-decodifica .rvsorte{color:var(--blood2)}
+html[data-tema="cinza"] .rv-decodifica{font-variant-numeric:tabular-nums}
+
+/* ---------- cinematicas ---------- */
+html[data-tema="cinza"] .acocena{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+html[data-tema="cinza"] .acocena>*{grid-area:1/1}
+html[data-tema="cinza"] .acocorpo{display:flex;flex-direction:column;align-items:center;gap:var(--s-2);padding:var(--s-4) var(--s-6);
+  background:color-mix(in srgb,var(--bg) 86%,transparent);border-top:1px solid var(--aco-holo-borda);border-bottom:1px solid var(--aco-holo-borda);z-index:2}
+html[data-tema="cinza"] .acotit{font-family:var(--disp);font-size:clamp(2rem,6vw,4rem);font-weight:var(--fw-titulo);letter-spacing:.08em;color:var(--fg);
+  text-shadow:0 0 1rem color-mix(in srgb,var(--blood2) 50%,transparent)}
+html[data-tema="cinza"] .acosub{font-family:var(--ui);font-size:var(--fs-5);letter-spacing:.3em;color:var(--blood2);font-variant-numeric:tabular-nums}
+html[data-tema="cinza"] .acomira{background:radial-gradient(circle at center,color-mix(in srgb,var(--bg) 55%,transparent),transparent 65%)}
+html[data-tema="cinza"] .acoanel{width:min(22rem,70vw);aspect-ratio:1;border-radius:50%;border:2px solid color-mix(in srgb,var(--blood2) 70%,transparent);
+  -webkit-mask-image:conic-gradient(black 0 20%,transparent 20% 25%,black 25% 45%,transparent 45% 50%,black 50% 70%,transparent 70% 75%,black 75% 95%,transparent 95%);
+  mask-image:conic-gradient(black 0 20%,transparent 20% 25%,black 25% 45%,transparent 45% 50%,black 50% 70%,transparent 70% 75%,black 75% 95%,transparent 95%)}
+html[data-tema="cinza"] .acoanel2{width:min(15rem,50vw);border:1px dashed color-mix(in srgb,var(--fg2) 55%,transparent);-webkit-mask-image:none;mask-image:none}
+html[data-tema="cinza"] .acocanto{width:2.5rem;height:2.5rem;border:3px solid var(--blood2);z-index:3}
+html[data-tema="cinza"] .acocanto.no{border-width:3px 0 0 3px;margin:0 min(17rem,58vw) min(13rem,40vh) 0}
+html[data-tema="cinza"] .acocanto.ne{border-width:3px 3px 0 0;margin:0 0 min(13rem,40vh) min(17rem,58vw)}
+html[data-tema="cinza"] .acocanto.so{border-width:0 0 3px 3px;margin:min(13rem,40vh) min(17rem,58vw) 0 0}
+html[data-tema="cinza"] .acocanto.se{border-width:0 3px 3px 0;margin:min(13rem,40vh) 0 0 min(17rem,58vw)}
+html[data-tema="cinza"] .acoporta{position:absolute;top:0;bottom:0;width:50%;z-index:1;
+  background-image:var(--aco-escovado),linear-gradient(180deg,var(--bg3),var(--bg4) 49.6%,var(--line2) 49.6% 50.4%,var(--bg4) 50.4%,var(--bg3));
+  box-shadow:var(--e3)}
+html[data-tema="cinza"] .acoporta.e{left:0;border-right:3px solid color-mix(in srgb,var(--blood2) 70%,transparent)}
+html[data-tema="cinza"] .acoporta.d{right:0;border-left:3px solid color-mix(in srgb,var(--blood2) 70%,transparent)}
+html[data-tema="cinza"] .acogiro{position:absolute;inset:-50%;z-index:2;
+  background:conic-gradient(from 0deg,transparent 0 80%,color-mix(in srgb,var(--blood) 22%,transparent) 92%,transparent 100%)}
+html.imx-sem-flashes[data-tema="cinza"] .acogiro{display:none}
+
+/* ---------- carregando: barra segmentada ---------- */
+html[data-tema="cinza"] .carrega-tema[data-materia="aco"] .ctfig{position:relative;width:min(14rem,60vw);height:.875rem;padding:2px;border-radius:var(--r-xs);
+  border:1px solid var(--line2);background:var(--bg2);animation:none;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 8%,transparent)}
+html[data-tema="cinza"] .carrega-tema[data-materia="aco"] .ctfig>i{display:block;position:absolute}
+html[data-tema="cinza"] .carrega-tema[data-materia="aco"] .ctfig>i:nth-child(1){inset:2px;
+  background:repeating-linear-gradient(90deg,var(--blood2) 0 calc(8.333% - 2px),transparent calc(8.333% - 2px) 8.333%);
+  clip-path:inset(0 50% 0 0);animation:acocarga 2.4s steps(12,end) infinite}
+html[data-tema="cinza"] .carrega-tema[data-materia="aco"] .ctfig>i:nth-child(2){inset:0;overflow:hidden;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fg) 20%,transparent),transparent) 0 0/30% 100% no-repeat;
+  animation:acovarre 2.4s linear infinite}
+html[data-tema="cinza"] .carrega-tema[data-materia="aco"] .ctfig>i:nth-child(3){top:50%;right:-1.25rem;width:.5rem;height:.5rem;margin-top:-.25rem;border-radius:1px;
+  background:var(--ok);box-shadow:0 0 .375rem var(--ok);animation:acoled 1.2s steps(1,end) infinite}
+@keyframes acocarga{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes acovarre{from{background-position:-50% 0}to{background-position:150% 0}}
+@keyframes acoled{50%{opacity:.25}}
+html.imx-sem-flashes[data-tema="cinza"] .carrega-tema[data-materia="aco"] .ctfig>i:nth-child(3){animation:none}
+html[data-tema="cinza"]:is([data-int="minimo"],[data-int="desligado"]) .carrega-tema[data-materia="aco"] .ctfig>i{animation:none}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="cinza"] .carrega-tema[data-materia="aco"] .ctfig>i:nth-child(1){animation:none}
+  html[data-tema="cinza"] .carrega-tema[data-materia="aco"] .ctfig>i:nth-child(2){animation:none}
+  html[data-tema="cinza"] .carrega-tema[data-materia="aco"] .ctfig>i:nth-child(3){animation:none}
+}
+
+/* ---------- lista vazia: compartimento lacrado ---------- */
+html[data-tema="cinza"] .empty[data-materia="aco"] .vzfig{display:block;position:relative;width:4.5rem;height:3.25rem;margin:0 auto var(--s-3);
+  border:2px solid var(--line2);border-radius:var(--r-xs);
+  background:
+    radial-gradient(circle,var(--gold) 0 2px,transparent 2.5px) left .3rem top .3rem/.4rem .4rem no-repeat,
+    radial-gradient(circle,var(--gold) 0 2px,transparent 2.5px) right .3rem top .3rem/.4rem .4rem no-repeat,
+    radial-gradient(circle,var(--gold) 0 2px,transparent 2.5px) left .3rem bottom .3rem/.4rem .4rem no-repeat,
+    radial-gradient(circle,var(--gold) 0 2px,transparent 2.5px) right .3rem bottom .3rem/.4rem .4rem no-repeat,
+    linear-gradient(90deg,transparent calc(50% - 1px),var(--line2) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),
+    var(--aco-escovado),linear-gradient(180deg,var(--bg4),var(--bg3));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 12%,transparent)}
+html[data-tema="cinza"] .empty[data-materia="aco"] .vzfig>i{display:block;position:absolute}
+html[data-tema="cinza"] .empty[data-materia="aco"] .vzfig>i:nth-child(1){top:.35rem;left:50%;width:.375rem;height:.375rem;margin-left:-.1875rem;border-radius:1px;background:var(--fg3)}
+html[data-tema="cinza"] .empty[data-materia="aco"] .vzfig>i:nth-child(2){top:50%;left:calc(50% - 1.1rem);width:2.2rem;height:.25rem;margin-top:-.125rem;border-radius:1px;
+  background:var(--line2);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 15%,transparent)}
+
+/* ---------- ficha: barras, condicoes e inventario ---------- */
+html[data-tema="cinza"] .fxtrilho{height:.75rem;border-radius:1px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line2),inset 0 2px 3px color-mix(in srgb,var(--bg) 60%,transparent)}
+html[data-tema="cinza"] .fxtrilho>.valor{background-image:repeating-linear-gradient(90deg,transparent 0 .75rem,color-mix(in srgb,var(--bg) 70%,transparent) .75rem .875rem),
+  linear-gradient(90deg,var(--blood),var(--blood2))}
+html[data-tema="cinza"] .fxtrilho>.rastro{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--warn) 70%,transparent) 0 .75rem,transparent .75rem .875rem)}
+html[data-tema="cinza"] .fxtrilho.dano>.valor{animation:acodano .36s var(--mo-enfase)}
+@keyframes acodano{30%{filter:brightness(1.6) saturate(.4)}}
+html[data-tema="cinza"] .fxtrilho.cura::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ok) 55%,transparent),transparent) 0 0/30% 100% no-repeat;
+  animation:acocura .7s var(--mo-entra) both}
+@keyframes acocura{from{background-position:-50% 0}to{background-position:150% 0}}
+html.imx-sem-flashes[data-tema="cinza"] .fxtrilho.dano>.valor{animation:none}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="cinza"] .fxtrilho.dano>.valor{animation:none}
+  html[data-tema="cinza"] .fxtrilho.cura::after{animation:none}
+}
+html[data-tema="cinza"] .fxcond .cond{border-radius:var(--r-xs);font-family:var(--ui);letter-spacing:var(--tr-fino)}
+html[data-tema="cinza"] .fxcond .cond .condico{border-radius:1px}
+html[data-tema="cinza"] .fxcond .cond[aria-pressed="true"]{border-color:var(--blood2);background-color:var(--aco-holo);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blood2) 35%,transparent),0 0 .75rem -.25rem color-mix(in srgb,var(--blood2) 60%,transparent)}
+html[data-tema="cinza"] .fxcond .cond[aria-pressed="true"] .condico{box-shadow:0 0 .375rem var(--blood2)}
+html[data-tema="cinza"] .fxinv .inv{border-radius:var(--r-xs);border-left:3px solid var(--line2);background-image:var(--chapa),var(--lustro);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 10%,transparent),0 1px 0 color-mix(in srgb,var(--bg) 80%,transparent)}
+html[data-tema="cinza"] .fxinv .inv .invqtd{font-family:var(--ui);color:var(--fg2)}
+html[data-tema="cinza"] .fxinv .inv.arrastando{border-color:var(--blood2);box-shadow:var(--e3),0 0 0 1px color-mix(in srgb,var(--blood2) 50%,transparent)}
+
+/* ---------- gravou: trava confirmada ---------- */
+html[data-tema="cinza"] .savest.salvo .svico{border-radius:1px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ok) 60%,transparent);animation:acotrava .32s var(--mo-enfase) both}
+html[data-tema="cinza"] .savest.salvo .svtx{color:var(--ok);letter-spacing:var(--tr-fino)}
+@keyframes acotrava{from{transform:scale(1.5);opacity:0}65%{transform:scale(.92);opacity:1}to{transform:none;opacity:1}}
+html[data-tema="cinza"]:is([data-int="minimo"],[data-int="desligado"]) .savest.salvo .svico{animation:none}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="cinza"] .savest.salvo .svico{animation:none}
+}
+
+/* ---------- trilha tocando ---------- */
+html[data-tema="cinza"] #nowbar .nbdot{border-radius:1px}
+
+/* ---------- ponta da tarefa: faisca ---------- */
+html[data-tema="cinza"] .tarefaponta::before{content:"";width:.35rem;height:.35rem;border-radius:50%;transform:translate(-50%,-50%);background:var(--fg);
+  box-shadow:0 0 .4rem .1rem color-mix(in srgb,var(--blood2) 80%,transparent)}
+html[data-tema="cinza"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:acfaisca .5s steps(2,jump-none) infinite}
+@keyframes acfaisca{from{opacity:1}to{opacity:.6}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="cinza"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
+}
+html.imx-sem-flashes[data-tema="cinza"] .tarefaponta::before{animation:none}

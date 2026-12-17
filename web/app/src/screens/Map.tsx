@@ -1,3 +1,4 @@
+import { Vazio } from '../components/empty'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { navega } from '../app/navigation'
 import { BotaoGuia } from '../components/guide-button'
@@ -130,12 +131,19 @@ function menuMais(ancora: HTMLElement): void {
   })
 }
 
+const NOME_EFEITO: Record<string, string> = { '': 'Nenhum', fogo: 'Fogo', gelo: 'Gelo', raio: 'Raio', acido: 'Ácido', trevas: 'Trevas', luz: 'Luz', veneno: 'Veneno' }
+
 function menuArea(ancora: HTMLElement): void {
   menu(ancora, 'Medir uma área', [
     { valor: 'a-cone', rotulo: 'Cone', dica: 'A largura no fim é igual ao comprimento' },
     { valor: 'a-circulo', rotulo: 'Círculo', dica: 'Do centro até onde você arrastar' },
     { valor: 'a-linha', rotulo: 'Linha', dica: 'Uma casa de largura' },
+    { valor: 'efeito', rotulo: 'Efeito da área', dica: NOME_EFEITO[MP.areaEfeito] ?? 'Nenhum' },
   ], (v) => {
+    if (v === 'efeito') {
+      menu(ancora, 'Efeito da área', Object.entries(NOME_EFEITO).map(([valor, rotulo]) => ({ valor, rotulo, dica: valor === MP.areaEfeito ? 'agora' : undefined })), (ef) => { MP.areaEfeito = ef }, { alinha: 'esquerda' })
+      return
+    }
     abreFly(false)
     ferramenta(v as Ferramenta)
   }, { alinha: 'esquerda' })
@@ -499,12 +507,12 @@ function Corpo({ novoMapa }: Readonly<{ novoMapa: (origem: Element) => void }>) 
   if (!MP.mapa && gm()) {
     return (
       <div className="mpvazio" data-monta>
-        <p className="empty">Nenhum {vmin('mapa')} ainda. Comece por um molde pronto, uma grade em branco ou uma imagem.</p>
+        <Vazio chave="mapas">Nenhum {vmin('mapa')} ainda. Comece por um molde pronto, uma grade em branco ou uma imagem.</Vazio>
         <button type="button" className="btn" id="mpNovo" onClick={(e) => novoMapa(e.currentTarget)}>Criar o primeiro {vmin('mapa')}</button>
       </div>
     )
   }
-  if (!MP.mapa) return <div className="mpvazio" data-monta><p className="empty">O {vmin('mestre')} ainda não mostrou nenhum {vmin('mapa')}.</p></div>
+  if (!MP.mapa) return <div className="mpvazio" data-monta><Vazio chave="mapa-jogador">O {vmin('mestre')} ainda não mostrou nenhum {vmin('mapa')}.</Vazio></div>
   return <Quadro novoMapa={novoMapa} />
 }
 

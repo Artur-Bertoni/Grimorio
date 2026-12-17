@@ -158,7 +158,7 @@ function ouve(p) {
 
 export const GUIAS_MESTRE = ['m-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo'];
 export const GUIAS_JOGADOR = ['j-resumos', 'j-ev', 'j-quem', 'j-regras', 'j-fichas', 'j-notas', 'j-mural', 'j-mapa', 'j-topo'];
-const GUIAS = ['inicio-m', 'inicio-j', ...GUIAS_MESTRE, ...GUIAS_JOGADOR];
+const GUIAS = ['inicio-m', 'inicio-j', 'inicio-prologo', ...GUIAS_MESTRE, ...GUIAS_JOGADOR];
 
 export async function novoContexto(o = {}) {
   const c = await nav.newContext({
@@ -167,6 +167,8 @@ export async function novoContexto(o = {}) {
   });
   await c.addInitScript(instrumenta);
   if (!o.guias) await c.addInitScript((ids) => { for (const id of ids) localStorage.setItem('grim_tour_guia-' + id + '_1', '1'); }, GUIAS);
+  else if (!o.prologo) await c.addInitScript(() => { for (const u of [1, 2, 3, 4, 5]) localStorage.setItem('grim_tour_guia-inicio-prologo_' + u, '1'); });
+  if (!o.mundo) await c.addInitScript(() => { if (localStorage.getItem('grim_trilha_base') === null) localStorage.setItem('grim_trilha_base', '0'); });
   const p = await c.newPage();
   ouve(p);
   return { ctx: c, pg: p };

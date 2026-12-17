@@ -165,7 +165,27 @@ async function celular() {
   await espera(600, pg);
 }
 
+async function prologo() {
+  titulo('guias: o prologo escolhe o mundo');
+  const c = await novoContexto({ guias: true, prologo: true });
+  const p = c.pg;
+  await p.goto(B + '/#/campanhas', { waitUntil: 'networkidle' });
+  await p.locator('.prologo').waitFor({ timeout: 6000 }).catch(() => {});
+  ok(await p.locator('.prologo').isVisible(), 'o primeiro acesso abre o prologo na lista de campanhas');
+  ok((await p.locator('.prologo .temacard').count()) === 11, 'o prologo mostra os onze mundos');
+  await p.locator('.prologo .temacard[data-tema="luar"]').click();
+  await p.waitForFunction(() => document.documentElement.dataset.tema === 'luar', null, { timeout: 4000 }).catch(() => {});
+  ok(await p.evaluate(() => document.documentElement.dataset.tema) === 'luar', 'escolher um mundo veste o tema na hora');
+  await foto('79-prologo', p);
+  await p.locator('[data-prologo="entra"]').click();
+  await espera(800, p);
+  const r = await p.evaluate(() => ({ tema: localStorage.getItem('grim_tema'), visto: Object.keys(localStorage).some((k) => k.startsWith('grim_tour_guia-inicio-prologo_')) }));
+  ok(r.tema === 'luar' && r.visto && !(await p.locator('.prologo').count()), 'entrar grava o mundo, fecha e marca o prologo como visto', r);
+  await c.ctx.close();
+}
+
 export default async function areaGuias() {
+  await prologo();
   await zera();
   const c = await novoContexto({ guias: true });
   pg = c.pg;

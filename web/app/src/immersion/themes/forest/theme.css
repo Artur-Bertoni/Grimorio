@@ -1,0 +1,205 @@
+/* =============== TEMA FLORESTA =============== */
+
+/* ---------- materiais ---------- */
+html[data-tema="floresta"]{
+  --fl-casca:repeating-linear-gradient(93deg,transparent 0 .55rem,color-mix(in srgb,var(--fg) 3%,transparent) .55rem .6rem,transparent .6rem 1.3rem,color-mix(in srgb,var(--bg) 22%,transparent) 1.3rem 1.38rem);
+  --fl-musgo:linear-gradient(to top,color-mix(in srgb,var(--blood) 13%,transparent),transparent 1.25rem);
+  --fl-brilho:0 0 1.1rem -.3rem color-mix(in srgb,var(--blood2) 60%,transparent);
+  --fl-folhas:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(2 12) rotate(-30) scale(2.4)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(28 4) rotate(20) scale(2.2)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(44 26) rotate(-60) scale(2.6)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(4 32) rotate(40) scale(2.5)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(24 34) rotate(-15) scale(2.8)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(42 42) rotate(30) scale(2.3)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(8 60) rotate(-45) scale(2.6)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(32 56) rotate(10) scale(2.4)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(50 62) rotate(-70) scale(2)'/%3E%3C/g%3E%3C/svg%3E");
+  --fl-vinha:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 24'%3E%3Cpath d='M0 12C40 4 80 20 120 12S200 4 240 12 300 20 320 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(38 8) rotate(-35)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(80 15) rotate(30)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(118 11) rotate(-40)'/%3E%3Ccircle cx='160' cy='12' r='3.4'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(190 10) rotate(-150)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(232 12) rotate(150)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(276 16) rotate(-145)'/%3E%3C/svg%3E");
+  --fl-galho:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M0 12C40 6 90 16 140 12M140 12l7-6M140 12l8 3M180 15l-7-6M180 15l-7 4M180 15C222 10 270 18 320 12'/%3E%3C/g%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(60 12) rotate(70)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(250 14) rotate(100)'/%3E%3C/svg%3E");
+  --fl-espinho:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'%3E%3Cpath d='M0 12H32' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M9 12l4-9 3 9zM21 12l3 8 4-8z'/%3E%3C/svg%3E");
+  --fl-broto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16'%3E%3Cpath d='M16 16C14 9 8 4 1 5 3 12 10 15 16 16Z'/%3E%3Cpath d='M16 16C18 9 24 4 31 5 29 12 22 15 16 16Z'/%3E%3C/svg%3E");
+  --fl-toco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 48'%3E%3Cpath d='M18 44 21 20C22 15 50 15 51 20L54 44C60 45 66 46 70 48H2C6 46 12 45 18 44Z'/%3E%3C/svg%3E");
+  --fl-aneis:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 48'%3E%3Cg fill='none' stroke='black' stroke-width='1.4'%3E%3Cellipse cx='36' cy='20' rx='14' ry='3.6'/%3E%3Cellipse cx='36' cy='20' rx='8' ry='2'/%3E%3Cpath d='M27 26v14M44 24v16M35 30v12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------- casca e musgo nos blocos ---------- */
+html[data-tema="floresta"] :is(.ccard,.cad,.pc,.evcard,.qcard,.post){background-image:var(--fl-musgo),var(--fl-casca);
+  background-repeat:no-repeat,repeat;background-position:bottom,0 0;background-size:100% 100%,auto}
+html[data-tema="floresta"] :is(.seccols>.sec-wrap,.caixa,.sbody>.blk){background-image:var(--faixa),var(--fl-musgo),var(--fl-casca);
+  background-size:100% 3px,100% 100%,auto;background-repeat:no-repeat,no-repeat,repeat;background-position:top,bottom,0 0}
+html[data-tema="floresta"] :is(.caixa,.sbody>.blk){border-top-color:var(--blood2)}
+html[data-tema="floresta"] :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.seccols>.sec-wrap,.caixa,.sbody>.blk){
+  transition:box-shadow var(--mo-micro) var(--mo-entra),border-color var(--mo-micro) var(--mo-entra),transform var(--dur-3) var(--ease),rotate var(--dur-3) var(--ease)}
+@media (hover:hover){
+  html[data-tema="floresta"] :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.seccols>.sec-wrap,.caixa,.sbody>.blk):hover{
+    border-color:color-mix(in srgb,var(--blood2) 55%,var(--line2));box-shadow:var(--e1),var(--fl-brilho)}
+}
+
+/* ---------- vinha que cresce no foco ---------- */
+html[data-tema="floresta"] :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.cv .card,.evcard,.qcard,.post,.resitem):is(:focus-visible,:has(:focus-visible)){
+  border-color:color-mix(in srgb,var(--blood2) 65%,var(--line2));box-shadow:var(--e1),var(--fl-brilho)}
+html[data-tema="floresta"] :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.evcard,.resitem):is(:focus-visible,:has(:focus-visible))::before{opacity:1;mask-size:11rem 11rem,11rem 11rem}
+html[data-tema="floresta"] .cv .card:is(:focus-visible,:has(:focus-visible))::before{opacity:1;mask-size:70px 70px,70px 70px}
+html[data-tema="floresta"] :is(.qcard,.post):is(:focus-visible,:has(:focus-visible))::before{opacity:1;mask-size:4.5rem 4.5rem,4.5rem 4.5rem}
+@media (hover:hover){
+  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.cv .card,.evcard,.qcard,.post,.resitem):hover::before{
+    animation:flbrisa 1.8s 1.2s ease-in-out 2}
+}
+@keyframes flbrisa{
+  0%,100%{mask-position:left bottom,right top}
+  50%{mask-position:calc(0% + 1.5px) calc(100% - 1px),calc(100% - 1.5px) calc(0% + 1px)}
+}
+
+/* ---------- topo, abas e trilha ---------- */
+html[data-tema="floresta"] header.top::after{background:linear-gradient(90deg,transparent,var(--blood) 12%,var(--blood2) 50%,var(--blood) 88%,transparent)}
+html[data-tema="floresta"] .tabtraco{height:3px;background:linear-gradient(90deg,var(--blood),var(--blood2) 50%,var(--ok));
+  box-shadow:0 0 .5rem color-mix(in srgb,var(--blood2) 55%,transparent)}
+html[data-tema="floresta"] nav.tabs .tab{transition:color var(--mo-micro) var(--mo-entra)}
+html[data-tema="floresta"] #nowbar .nbdot{background:var(--blood2);box-shadow:0 0 .4rem var(--blood2)}
+
+/* ---------- botoes ---------- */
+html[data-tema="floresta"] :is(.btn.sec,.ibtn,.tbtn,.edb){transition:border-color var(--mo-micro) var(--mo-entra),box-shadow var(--mo-micro) var(--mo-entra),color var(--mo-micro) var(--mo-entra),background-color var(--mo-micro) var(--mo-entra)}
+html[data-tema="floresta"] :is(.btn.sec,.ibtn):hover{border-color:var(--blood2);box-shadow:var(--e1),var(--fl-brilho)}
+html[data-tema="floresta"] :is(.tbtn,.edb):hover{border-color:color-mix(in srgb,var(--blood2) 60%,var(--line2))}
+html[data-tema="floresta"] :is(.ibtn.on,.ibtn[aria-pressed="true"]){border-color:var(--blood2);box-shadow:inset 0 -.125rem 0 color-mix(in srgb,var(--blood2) 70%,transparent)}
+html[data-tema="floresta"] :focus-visible{outline-color:var(--blood2)}
+
+/* ---------- links ---------- */
+html[data-tema="floresta"] :is(main,.sheet) a:not([class]){text-decoration:none;
+  background:linear-gradient(90deg,var(--blood2) 50%,color-mix(in srgb,var(--fg2) 45%,transparent) 50%) 100% 100%/200% 1px no-repeat;
+  transition:background-position var(--mo-micro) var(--mo-entra),color var(--mo-micro) var(--mo-entra)}
+html[data-tema="floresta"] :is(main,.sheet) a:not([class]):is(:hover,:focus-visible){background-position:0 100%;color:var(--fg)}
+
+/* ---------- janelas e avisos ---------- */
+html[data-tema="floresta"] .ov>.sheet{border-color:color-mix(in srgb,var(--blood) 45%,var(--line2))}
+html[data-tema="floresta"] .ov>.sheet .shead{background-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--blood2) 50%,transparent),transparent);
+  background-size:100% 1px;background-position:bottom;background-repeat:no-repeat}
+html[data-tema="floresta"] .toasts>.toast{background-image:var(--fl-casca)}
+html[data-tema="floresta"] .toast.erro{border-left-color:var(--warn)}
+html[data-tema="floresta"] .toast.erro .tico{background:var(--warn);color:var(--bg)}
+
+/* ---------- clima ---------- */
+html[data-tema="floresta"][data-clima="combate"] .atmo::after{background:radial-gradient(ellipse at center,transparent 40%,color-mix(in srgb,var(--warn) 30%,transparent) 125%)}
+html[data-tema="floresta"][data-clima="descanso"] .atmo::after{background:radial-gradient(ellipse at 50% 105%,color-mix(in srgb,var(--warn) 16%,transparent),color-mix(in srgb,var(--gold) 8%,transparent) 40%,transparent 72%)}
+
+/* ---------- cortina de folhagem ---------- */
+html[data-tema="floresta"] #veuTela{position:fixed;inset:0;z-index:var(--z-frente);pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--blood-dim) 70%,var(--bg)) 0 45%,var(--bg) 95%);
+  mask:var(--fl-folhas) 0 0/7rem 7rem,radial-gradient(ellipse at center,transparent 0 40%,var(--fg) 78%);mask-composite:add}
+
+/* ---------- faixa de evento ---------- */
+html[data-tema="floresta"] .evfaixa:not(.breve):not(.mensagem):not(.capitulo){position:relative;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 88%,transparent) 16% 84%,transparent),var(--fl-casca)}
+html[data-tema="floresta"] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::before,
+html[data-tema="floresta"] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::after{content:"";position:absolute;left:0;right:0;height:1.5rem;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--blood) 85%,var(--bg)) 18% 82%,transparent);
+  mask:var(--fl-folhas) 0 0/3.5rem 3.5rem repeat-x}
+html[data-tema="floresta"] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::before{top:-.75rem}
+html[data-tema="floresta"] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::after{bottom:-.75rem;mask-position:1.75rem 100%}
+html[data-tema="floresta"] .evfaixa .evtit{text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent),0 0 .7em color-mix(in srgb,var(--blood2) 45%,transparent)}
+html[data-tema="floresta"] .evfaixa .evsub{color:var(--ok)}
+html[data-tema="floresta"] :is(.evfaixa .evorn,.evfaixa.capitulo .evorn){width:min(22rem,64vw);height:1.5rem;
+  background:linear-gradient(90deg,var(--blood),var(--blood2) 35%,var(--ok) 50%,var(--blood2) 65%,var(--blood));
+  mask:var(--fl-vinha) center/100% 100% no-repeat}
+html[data-tema="floresta"] .evfaixa[data-evento="dado:critico"] .evtit{color:var(--gold2);text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent),0 0 .8em color-mix(in srgb,var(--gold2) 50%,transparent)}
+html[data-tema="floresta"] .evfaixa[data-evento="dado:critico"] .evorn{background:linear-gradient(90deg,var(--blood2),var(--gold2) 50%,var(--blood2))}
+html[data-tema="floresta"] .evfaixa[data-evento="dado:falha"] .evtit{color:var(--fg2);text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent)}
+html[data-tema="floresta"] .evfaixa[data-evento="dado:falha"] .evorn{background:linear-gradient(90deg,var(--line2),var(--warn) 50%,var(--line2));mask-image:var(--fl-galho)}
+html[data-tema="floresta"] .evfaixa[data-evento="combate:inicio"] .evsub{color:var(--warn)}
+html[data-tema="floresta"] .evfaixa[data-evento="combate:inicio"] .evorn{background:linear-gradient(90deg,transparent,var(--warn) 20% 80%,transparent);mask:var(--fl-espinho) 0 50%/2rem 1.5rem repeat-x}
+html[data-tema="floresta"] .evfaixa[data-evento="nivel"] .evtit{color:var(--gold2)}
+html[data-tema="floresta"] .evfaixa[data-evento="descanso"] .evorn{background:linear-gradient(90deg,var(--blood),var(--warn) 50%,var(--blood))}
+html[data-tema="floresta"] .evfaixa.solene .evtit{color:var(--fg2);text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent)}
+html[data-tema="floresta"] .evfaixa.solene .evorn{background:linear-gradient(90deg,transparent,var(--fg3) 30% 70%,transparent)}
+html[data-tema="floresta"] .evfaixa.solene::before,html[data-tema="floresta"] .evfaixa.solene::after{opacity:.5}
+html[data-tema="floresta"] .evfaixa.mensagem{background-image:var(--fl-musgo),var(--fl-casca);border-left:3px solid var(--blood2)}
+html[data-tema="floresta"] .evfaixa.mensagem .evsub{color:var(--blood2)}
+html[data-tema="floresta"] .evfaixa.mensagem .evtit{text-shadow:none}
+html[data-tema="floresta"] .evfaixa.capitulo .evtit{text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent),0 0 1.4em color-mix(in srgb,var(--blood2) 55%,transparent)}
+html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa:not(.breve):not(.mensagem) .evorn{animation:flvinha .9s .2s var(--mo-entra) backwards}
+@keyframes flvinha{from{clip-path:inset(0 50% 0 50%);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
+
+/* ---------- letras entalhadas ---------- */
+html[data-tema="floresta"] .rv-entalhe .rvch{text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent),0 0 .5em color-mix(in srgb,var(--blood2) 50%,transparent)}
+
+/* ---------- cinematicas ---------- */
+html[data-tema="floresta"] .flcena{display:grid;place-items:center}
+html[data-tema="floresta"] .flcena .flcopa{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--blood-dim) 75%,var(--bg)),var(--bg) 78%)}
+html[data-tema="floresta"] .flcena .flfeixe{position:absolute;top:-10vh;left:50%;width:22vmin;height:125vh;margin-left:-11vmin;pointer-events:none;transform-origin:50% 0;
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--gold2) 50%,transparent),color-mix(in srgb,var(--gold2) 14%,transparent) 60%,transparent);
+  mask:linear-gradient(90deg,transparent,var(--fg) 30% 70%,transparent);mix-blend-mode:screen}
+html[data-tema="floresta"] .flcena .flsombra{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--bg) 78%,transparent),color-mix(in srgb,var(--bg) 96%,transparent) 80%)}
+html[data-tema="floresta"] .flcena .fltexto{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:var(--s-4);text-align:center;pointer-events:none}
+html[data-tema="floresta"] .flcena .flsub{font-family:var(--ui);font-size:var(--fs-3);letter-spacing:.4em;text-transform:uppercase;color:var(--ok);padding-left:.4em}
+html[data-tema="floresta"] .flcena .fltit{font-family:var(--disp);font-size:clamp(2.2rem,7vw,4.5rem);font-weight:var(--fw-titulo);letter-spacing:.06em;line-height:1.05;color:var(--gold2);
+  text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent),0 0 1em color-mix(in srgb,var(--gold2) 45%,transparent)}
+html[data-tema="floresta"] .flcena .solene .fltit{color:var(--fg2);font-weight:var(--fw-texto);letter-spacing:.12em;text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent)}
+html[data-tema="floresta"] .flcena .solene .flsub{color:var(--fg3);letter-spacing:.12em;text-transform:none;font-family:var(--body);font-size:var(--fs-4)}
+html[data-tema="floresta"] .flcena .flramo{display:block;width:min(22rem,60vw);height:1.5rem;background:linear-gradient(90deg,transparent,var(--fg3) 25% 75%,transparent);
+  mask:var(--fl-galho) center/100% 100% no-repeat;transform-origin:50% 50%}
+html.imx-sem-flashes[data-tema="floresta"] .flcena .flfeixe{display:none}
+
+/* ---------- carregando: a semente brota ---------- */
+html[data-tema="floresta"] .carrega-tema[data-materia="casca"] .ctfig{position:relative;width:4rem;height:4rem;border:0;border-radius:0;animation:none}
+html[data-tema="floresta"] .carrega-tema[data-materia="casca"] .ctfig>i{position:absolute;display:block;left:50%}
+html[data-tema="floresta"] .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(1){bottom:0;width:3rem;height:.9rem;margin-left:-1.5rem;border-radius:50% 50% 0 0/100% 100% 0 0;
+  background:linear-gradient(var(--line2),color-mix(in srgb,var(--line2) 30%,transparent))}
+html[data-tema="floresta"] .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(2){bottom:.7rem;width:2px;height:2rem;margin-left:-1px;border-radius:var(--r-xs);
+  background:linear-gradient(to top,var(--blood),var(--blood2));transform-origin:50% 100%}
+html[data-tema="floresta"] .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(3){bottom:2.5rem;width:2rem;height:1rem;margin-left:-1rem;background:var(--blood2);
+  mask:var(--fl-broto) center/100% 100% no-repeat;transform-origin:50% 100%;filter:drop-shadow(0 0 .3rem color-mix(in srgb,var(--blood2) 60%,transparent))}
+html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(2){animation:flcaule 2.8s var(--mo-entra) infinite}
+html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(3){animation:flbroto 2.8s var(--mo-enfase) infinite}
+@keyframes flcaule{0%{transform:scaleY(0);opacity:0}8%{opacity:1}40%,86%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+@keyframes flbroto{0%,34%{transform:scale(0) rotate(-20deg);opacity:0}58%,86%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+
+/* ---------- lista vazia: o toco com broto ---------- */
+html[data-tema="floresta"] .empty[data-materia="casca"] .vzfig{display:block;position:relative;width:4.5rem;height:3.5rem;margin:0 auto var(--s-2)}
+html[data-tema="floresta"] .empty[data-materia="casca"] .vzfig>i{position:absolute;display:block}
+html[data-tema="floresta"] .empty[data-materia="casca"] .vzfig>i:nth-child(1){inset:auto 0 0 0;height:3rem;
+  background:linear-gradient(var(--line2),var(--bg4));mask:var(--fl-toco) center/100% 100% no-repeat,var(--fl-aneis) center/100% 100% no-repeat;mask-composite:exclude}
+html[data-tema="floresta"] .empty[data-materia="casca"] .vzfig>i:nth-child(2){left:50%;top:0;width:1.5rem;height:.75rem;margin-left:-.25rem;background:var(--blood2);
+  mask:var(--fl-broto) center/100% 100% no-repeat;opacity:.85}
+
+/* ---------- ficha ---------- */
+html[data-tema="floresta"] .fxtrilho{background:var(--bg4) var(--fl-casca);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blood) 45%,var(--line2))}
+html[data-tema="floresta"] .fxtrilho>.valor{background:repeating-linear-gradient(90deg,transparent 0 1.1rem,color-mix(in srgb,var(--blood-dim) 70%,transparent) 1.1rem 1.2rem),
+  linear-gradient(90deg,var(--blood),var(--blood2))}
+html[data-tema="floresta"] .fxtrilho.dano .valor{animation:flmurcha .55s var(--mo-sai)}
+html[data-tema="floresta"] .fxtrilho.cura .valor{animation:flbrota .7s var(--mo-entra)}
+@keyframes flmurcha{30%{filter:saturate(.25) brightness(.75)}}
+@keyframes flbrota{from{filter:brightness(1.6) saturate(1.4)}}
+html[data-tema="floresta"] .fxcond .cond{transition:background-color var(--mo-micro) var(--mo-entra),color var(--mo-micro) var(--mo-entra),border-color var(--mo-micro) var(--mo-entra)}
+html[data-tema="floresta"] .fxcond .cond[aria-pressed="true"]{border-color:var(--blood2);background:linear-gradient(color-mix(in srgb,var(--blood) 22%,var(--bg3)),var(--bg4))}
+html[data-tema="floresta"] .fxcond .cond .condico{border-radius:0 100% 0 100%;rotate:-45deg}
+html[data-tema="floresta"] .fxcond .cond[aria-pressed="true"] .condico{background:var(--ok);animation:none}
+html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .fxcond .cond[aria-pressed="true"] .condico{animation:flsopro 2.6s ease-in-out infinite}
+@keyframes flsopro{50%{transform:rotate(14deg) scale(1.12)}}
+html[data-tema="floresta"] .fxinv>.inv{background:var(--bg3) var(--fl-casca);border-left:3px solid var(--blood-dim);
+  transition:border-color var(--mo-micro) var(--mo-entra),box-shadow var(--mo-base) var(--mo-enfase),rotate var(--mo-base) var(--mo-enfase),scale var(--mo-base) var(--mo-enfase)}
+html[data-tema="floresta"] .fxinv>.inv:hover{border-left-color:var(--blood2)}
+html[data-tema="floresta"] .fxinv>.inv.arrastando{rotate:-1.2deg;scale:1.02;border-color:var(--blood2);box-shadow:var(--e3)}
+
+/* ---------- gravou: o selo de folha ---------- */
+html[data-tema="floresta"] .savest.salvo .svtx{color:var(--ok)}
+html[data-tema="floresta"] .savest.salvo .svico svg{color:var(--fg)}
+html[data-tema="floresta"] .savest.salvo .svico::before{content:"";grid-area:1/1;width:1.125rem;height:1.125rem;border-radius:0 100% 0 100%;rotate:-45deg;
+  background:color-mix(in srgb,var(--blood) 75%,transparent)}
+html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .savest.salvo .svico::before{animation:flselo .45s var(--mo-enfase) backwards}
+@keyframes flselo{from{transform:scale(0) rotate(-80deg);opacity:0}}
+
+/* ---------- movimento reduzido ---------- */
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.cv .card,.evcard,.qcard,.post,.resitem):hover::before{animation:none}
+  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa:not(.breve):not(.mensagem) .evorn{animation:none}
+  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(2){animation:none}
+  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(3){animation:none}
+  html[data-tema="floresta"] .fxtrilho.dano .valor{animation:none}
+  html[data-tema="floresta"] .fxtrilho.cura .valor{animation:none}
+  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .fxcond .cond[aria-pressed="true"] .condico{animation:none}
+  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .savest.salvo .svico::before{animation:none}
+  html[data-tema="floresta"] .fxinv>.inv.arrastando{rotate:none;scale:none}
+}
+
+/* ---------- ponta da tarefa: folha ---------- */
+html[data-tema="floresta"] .tarefaponta::before{content:"";width:.9rem;height:.9rem;transform:translate(-30%,-85%) rotate(-20deg);transform-origin:20% 90%;background:var(--blood2);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14C2 6 8 2 14 2c0 6-4 12-12 12z'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:flfolha 2.4s ease-in-out infinite alternate}
+@keyframes flfolha{from{transform:translate(-30%,-85%) rotate(-30deg)}to{transform:translate(-30%,-85%) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
+}

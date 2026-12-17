@@ -68,7 +68,7 @@ html[data-tema="neon"] :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk
   background:conic-gradient(from var(--ang),color-mix(in srgb,var(--gold) 30%,transparent) 0 8%,var(--gold2) 14%,
     color-mix(in srgb,var(--gold) 30%,transparent) 22% 50%,var(--blood2) 62%,color-mix(in srgb,var(--gold) 30%,transparent) 72%);
   mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
-html[data-tema="neon"] :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.cv .card,.evcard,.qcard,.post,.resitem):hover::before{animation:liga var(--dur-3) linear,gira 2.8s linear infinite}
+html[data-tema="neon"] :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.cv .card,.evcard,.qcard,.post,.resitem):hover::before{animation:liga 1.2s linear,gira 2.8s linear infinite}
 html[data-tema="neon"] :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.cv .card,.evcard,.qcard,.post,.resitem):hover{border-color:transparent;
   box-shadow:0 0 1.5rem -.25rem color-mix(in srgb,var(--gold) 55%,transparent),0 0 3rem -.75rem color-mix(in srgb,var(--blood2) 60%,transparent)}
 @keyframes liga{0%{opacity:0}12%{opacity:1}24%{opacity:.2}36%{opacity:1}52%{opacity:.45}64%,100%{opacity:1}}
@@ -352,3 +352,4 @@ html[data-estilo="ficcao"] .pdfcanvas>canvas.vem{animation:pgvarre var(--dur-3) 
 @keyframes pgvarre{0%{clip-path:inset(0 0 100% 0);transform:translateX(-6px);filter:hue-rotate(90deg) brightness(1.7)}
   30%{transform:translateX(5px)}55%{transform:translateX(-2px);filter:hue-rotate(40deg) brightness(1.3)}
   100%{clip-path:inset(0);transform:none;filter:none}}
+html.imx-sem-flashes[data-tema="neon"] :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.cv .card,.evcard,.qcard,.post,.resitem):hover::before{animation:gira 2.8s linear infinite}

@@ -1,3 +1,6 @@
+import { Carregando } from '../components/loading'
+import { PalcoDeEventos } from '../immersion/EventStage'
+import { PreviaDoTema } from '../components/theme-preview'
 import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Cabeca } from '../components/page'
 import { ligaAoVivo } from '../core/live'
@@ -267,7 +270,7 @@ export function App() {
         <Topo />
         <main id="view" tabIndex={-1}>
           <Troca chave={palco.chave} dir={palco.dir}>
-            <Guarda><Suspense fallback={<div className="telacarrega" aria-busy="true" />}>{conteudo()}</Suspense></Guarda>
+            <Guarda><Suspense fallback={<Carregando />}>{conteudo()}</Suspense></Guarda>
           </Troca>
         </main>
         <Rodape />
@@ -275,6 +278,8 @@ export function App() {
       </div>
       <Camadas />
       <Momentos />
+      <PreviaDoTema />
+      <PalcoDeEventos />
       <Guias />
       <div className="sr-only" id="anuncio" role="status" aria-live="polite" />
       <div className="sr-only" id="alerta" role="alert" />

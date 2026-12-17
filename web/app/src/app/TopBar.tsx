@@ -1,3 +1,5 @@
+import { menuImersao, ROTULO_INTENSIDADE } from '../immersion/moments'
+import { intensidadeAgora, useNivel } from '../motion/level'
 import { motion } from 'motion/react'
 import { useLayoutEffect, useMemo, useRef, type MouseEvent } from 'react'
 import { Logo } from '../components/Logo'
@@ -8,7 +10,6 @@ import { useApp, useVocab } from '../core/state'
 import { ESTREITA, useMedia } from '../core/viewport'
 import { abrirDados, alternaPainelRolagens, useRolagensAbertas } from '../layers/dice'
 import { menu } from '../layers/layers'
-import { useNivel } from '../motion/level'
 import { mola } from '../motion/tokens'
 import { navega, useRota } from './navigation'
 import { abaDaRota, abasDaCampanha, type Aba, type Rota } from './routes'
@@ -104,7 +105,7 @@ function abreTrilha(origem?: Element | null): void {
 }
 
 function Tocando() {
-  const { nome, tocando, loop } = usePlayer((e) => e)
+  const { nome, tocando, loop, base } = usePlayer((e) => e)
   if (!nome) return null
   return (
     <fieldset className="nowbar" id="nowbar" aria-label="Trilha tocando">
@@ -114,7 +115,7 @@ function Tocando() {
         <IconeTocar tocando={tocando} />
       </button>
       <button type="button" className="nbb" id="nbStop" title="Parar" aria-label="Parar" onClick={parar}><IconeParar /></button>
-      <button
+      {!base && <button
         type="button"
         className={'nbb' + (loop ? '' : ' off')}
         id="nbLoop"
@@ -124,7 +125,7 @@ function Tocando() {
         onClick={alternaRepetir}
       >
         <IconeRepetir />
-      </button>
+      </button>}
     </fieldset>
   )
 }
@@ -156,15 +157,17 @@ export function Topo() {
 
   function abreMaisAcoes(e: MouseEvent<HTMLButtonElement>): void {
     const itens = [
-      ...(mestre ? [{ valor: 'trilha', rotulo: 'Trilha sonora', dica: tocando ? 'tocando' : undefined }] : []),
+      { valor: 'trilha', rotulo: 'Trilha sonora', dica: tocando ? 'tocando' : undefined },
       { valor: 'dados', rotulo: 'Rolar dados' },
       { valor: 'rolagens', rotulo: 'Painel de rolagens', dica: painel ? 'aberto' : undefined },
+      { valor: 'imersao', rotulo: 'Imersão', dica: ROTULO_INTENSIDADE[intensidadeAgora()] },
       { valor: 'ajustes', rotulo: 'Configurações' },
     ]
     menu(e.currentTarget, 'Mais ações', itens, (v) => {
       if (v === 'trilha') abreTrilha()
       else if (v === 'dados') abrirDados()
       else if (v === 'rolagens') alternaPainelRolagens()
+      else if (v === 'imersao') menuImersao(e.currentTarget)
       else navega(rotaDosAjustes(rota))
     })
   }

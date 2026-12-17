@@ -39,12 +39,25 @@ export default async function areaConfiguracoes() {
   ok(await temaDa() === 'pergaminho', 'ao sair da campanha volta o seu tema');
   await entra();
   await aparencia();
-  ok(await pg.locator('#temaCamp').isVisible() && (await pg.locator('#temaLimpa').count()) === 0, 'dentro da campanha aparece o definir, e o voltar ainda nao');
+  ok(!(await pg.locator('.previatema').count()) && (await pg.locator('#temaLimpa').count()) === 0, 'dentro da campanha sem previa nao ha barra nem voltar');
   await pg.locator('[data-tema="noir"]').click();
   await espera(800);
-  ok(await temaDa() === 'noir' && await guardado('grim_tema_c3') === null && await pg.locator('#temaLimpa').isVisible(), 'dentro da campanha o clique so mostra a previa, sem gravar');
+  ok(await temaDa() === 'noir' && await guardado('grim_tema_c3') === null, 'dentro da campanha o clique so mostra a previa, sem gravar');
+  ok(/Noir/.test(await pg.locator('.previatema').innerText().catch(() => '')) && await pg.locator('#temaCamp').isVisible() && await pg.locator('#temaCancela').isVisible(),
+    'a previa abre a barra embaixo com definir e cancelar');
+  await foto('27-previa-do-tema');
+  await pg.locator('nav.tabs a, nav.tabs button').first().click();
+  await espera(900);
+  ok(await temaDa() === 'noir' && await pg.locator('.previatema').isVisible(), 'a previa continua ao trocar de aba');
+  await pg.locator('#temaCancela').click();
+  await espera(800);
+  ok(await temaDa() === 'luar' && !(await pg.locator('.previatema').count()) && await guardado('grim_tema_c3') === null, 'cancelar volta ao tema de antes');
+  await aparencia();
+  await pg.locator('[data-tema="noir"]').click();
+  await espera(800);
   await pg.locator('#temaCamp').click();
   await espera(600);
+  ok(!(await pg.locator('.previatema').count()), 'depois de definir a barra some');
   ok(await guardado('grim_tema_c3') === 'noir' && (await pg.locator('.temacard[data-tema="noir"] .tesc').count()) === 1, 'definir grava a escolha e marca o cartao');
   await listaDeCampanhas();
   ok(await temaDa() === 'pergaminho', 'fora da campanha continua o seu tema');
@@ -68,7 +81,7 @@ export default async function areaConfiguracoes() {
   await espera(600);
   await listaDeCampanhas();
   await entra();
-  ok(await temaDa() === 'luar', 'previa nao gravada some ao sair da aparencia');
+  ok(await temaDa() === 'luar', 'previa nao gravada some ao sair da campanha');
   await aparencia();
   await pg.locator('[data-segue="0"]').click();
   await espera(800);
@@ -79,20 +92,25 @@ export default async function areaConfiguracoes() {
   await foto('04-aparencia');
   await pg.evaluate(() => localStorage.removeItem('grim_tema'));
 
-  titulo('movimento: tres niveis');
+  titulo('imersao: quatro niveis');
   await pg.locator('[data-aj="movimento"]').click();
   await espera(600);
   ok(/configuracoes\/movimento/.test(await pg.evaluate(() => location.hash)), 'a secao tem endereco proprio');
   const nivel = async (n, fx, chave) => {
     await pg.locator('[data-nivel="' + n + '"]').click();
     await espera(400);
-    const r = await pg.evaluate(() => ({ fx: document.documentElement.dataset.fx, k: localStorage.getItem('grim_fx') }));
-    ok(r.fx === fx && r.k === chave, n + ': html[data-fx=' + fx + '] e grim_fx=' + chave, r);
+    const r = await pg.evaluate(() => ({ fx: document.documentElement.dataset.fx, int: document.documentElement.dataset.int, k: localStorage.getItem('grim_fx') }));
+    ok(r.fx === fx && r.int === n && r.k === chave, n + ': html[data-fx=' + fx + '][data-int=' + n + '] e grim_fx=' + chave, r);
   };
   await nivel('desligado', 'off', '0');
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.esqueleto, .temacard, .btn')).transitionDuration.split(',').every((d) => Number.parseFloat(d) < 0.001)), 'desligado zera as transicoes');
-  await nivel('suave', 'suave', 'suave');
-  await nivel('completo', 'on', '1');
+  await nivel('minimo', 'suave', 'suave');
+  await nivel('epico', 'on', 'epico');
+  await nivel('equilibrado', 'on', '1');
+  await pg.locator('[data-imx="dados"]').click();
+  await espera(200);
+  ok(await pg.evaluate(() => JSON.parse(localStorage.getItem('grim_imersao') || '{}').dados === false), 'o interruptor de dados em 3D grava a preferencia');
+  await pg.locator('[data-imx="dados"]').click();
   await pg.evaluate(() => localStorage.removeItem('grim_fx'));
   await secoesDaCampanha();
   await secoesDaPessoa();

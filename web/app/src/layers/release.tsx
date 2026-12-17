@@ -1,3 +1,4 @@
+import { Vazio } from '../components/empty'
 import { alternaLib, EL, jaLib, type TipoElenco } from '../core/cast'
 import { useGuia, type ItemElenco, type SessaoGuia } from '../core/guide'
 import { useApp, useVocab } from '../core/state'
@@ -43,7 +44,7 @@ function Corpo({ sessaoId }: Readonly<{ sessaoId: string | null }>) {
           </div>
         )
       })}
-      {!grupos.length && <p className="empty">Nada no Elenco para liberar ainda.</p>}
+      {!grupos.length && <Vazio chave="liberar">Nada no Elenco para liberar ainda.</Vazio>}
     </>
   )
 }

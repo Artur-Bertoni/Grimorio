@@ -1,3 +1,4 @@
+import { Vazio } from '../components/empty'
 import { useEffect, type CSSProperties, type MouseEvent } from 'react'
 import { navega } from '../app/navigation'
 import { Troca } from '../app/stage'
@@ -194,7 +195,7 @@ function reescanear(cid: number): void {
 function Livros({ cid, docs }: Readonly<{ cid: number; docs: DocCatalogo[] }>) {
   const { Vm } = useVocab()
   const pg = usePaginacao('bib:livros', docs, 20, 'Páginas dos livros')
-  if (!docs.length) return <p className="empty">Nenhum livro ainda.</p>
+  if (!docs.length) return <Vazio chave="livros">Nenhum livro ainda.</Vazio>
   return (
     <>
       <div className="alist">
@@ -269,7 +270,7 @@ function Trilha({ cid, faixas }: Readonly<{ cid: number; faixas: FaixaCatalogo[]
     grupos.set(c, [...(grupos.get(c) ?? []), f])
   }
   const nomes = [...grupos.keys()].sort((a, b) => a.localeCompare(b))
-  if (!nomes.length) return <p className="empty">Nenhuma faixa ainda.</p>
+  if (!nomes.length) return <Vazio chave="faixas">Nenhuma faixa ainda.</Vazio>
   return <>{nomes.map((c) => <Categoria key={c} cid={cid} nome={c} faixas={grupos.get(c) ?? []} todas={nomes} />)}</>
 }
 
@@ -277,7 +278,7 @@ function Trilha({ cid, faixas }: Readonly<{ cid: number; faixas: FaixaCatalogo[]
 
 function Imagens({ cid, imagens }: Readonly<{ cid: number; imagens: ImagemCatalogo[] }>) {
   const pg = usePaginacao('bib:imagens', imagens, 48, 'Páginas das imagens')
-  if (!imagens.length) return <p className="empty">Nenhuma imagem ainda.</p>
+  if (!imagens.length) return <Vazio chave="imagens">Nenhuma imagem ainda.</Vazio>
   const ver = (x: ImagemCatalogo, e: MouseEvent<HTMLElement>) => projetar(arquivoDaImagem(x), x.nome, { origem: e.currentTarget })
   return (
     <>

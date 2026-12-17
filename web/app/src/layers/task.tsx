@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { criaLoja, useLoja, type Loja } from '../core/store'
 import { som } from '../motion/sounds'
 import { focar } from './focus'
@@ -42,9 +42,12 @@ function CorpoTarefa({ loja, titulo, fechar }: Readonly<{ loja: Loja<Estado>; ti
     <div className="tarefa">
       <div data-andando>
         <p className="tarefatx" aria-live="polite">{texto}</p>
-        {pct === null
-          ? <progress className="tarefabar" max={100} aria-label={titulo} data-bar tabIndex={-1} />
-          : <progress className="tarefabar" max={100} value={pct} aria-label={titulo} data-bar tabIndex={-1} />}
+        <div className="tarefatrilho" data-indef={pct === null ? '' : undefined} style={{ '--pc': pct ?? 0 } as CSSProperties}>
+          {pct === null
+            ? <progress className="tarefabar" max={100} aria-label={titulo} data-bar tabIndex={-1} />
+            : <progress className="tarefabar" max={100} value={pct} aria-label={titulo} data-bar tabIndex={-1} />}
+          <span className="tarefaponta" aria-hidden="true" />
+        </div>
         <p className="sm muted tarefapct">{pct === null ? '' : pct + '%'}</p>
         <p className="sm muted m0">Espere terminar antes de sair desta tela ou fechar a página.</p>
       </div>
@@ -70,7 +73,8 @@ export function tarefaLonga(titulo: string, texto = 'Começando…'): Tarefa {
         else h.passo(t, fracao)
       }
     },
-    fim(msg, tipo = 'ok', erros, depois) {
+    fim(msg, tipoPedido, erros, depois) {
+      const tipo = tipoPedido ?? 'ok'
       if (acabou) return
       acabou = true
       ativas -= 1

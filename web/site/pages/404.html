@@ -22,17 +22,34 @@ p{color:var(--fg2);margin:0 0 1.5rem}
 a.btn{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.25rem;border:1px solid var(--gold);border-radius:.5rem;color:var(--gold);
   font:600 1rem/1 var(--ui);text-decoration:none}
 a.btn:hover{background:var(--gold);color:var(--sobre-gold)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ambsite{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html:is([data-int="minimo"],[data-int="desligado"]) .ambsite{display:none}
+.dado{position:relative;display:grid;place-items:center;width:7rem;height:7rem;margin:0 auto 1rem}
+.dado img{width:100%;height:100%}
+.dado b{position:absolute;font:800 1.7rem/1 var(--disp);color:var(--fg);text-shadow:0 0 .4rem var(--bg)}
+.dado.rola img{animation:rola .9s cubic-bezier(.2,.7,.2,1)}
+@keyframes rola{0%{transform:rotate(0) scale(.9)}60%{transform:rotate(600deg) scale(1.08)}100%{transform:rotate(720deg) scale(1)}}
+button.btn{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.25rem;border:0;border-radius:.5rem;background:var(--gold);color:var(--sobre-gold);
+  font:600 1rem/1 var(--ui);cursor:pointer}
+.volta{display:block;margin-top:1rem;color:var(--fg2);font:1rem/1.4 var(--ui)}
+@media (prefers-reduced-motion:reduce){.dado.rola img{animation:none}}
+html[data-fx="off"] .dado.rola img{animation:none}
 @view-transition{navigation:auto}
 </style>
 <script src="/js/site-theme.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-404.js" defer></script>
 </head>
 <body>
 <main>
-  <p class="num" aria-hidden="true">404</p>
-  <h1>Esta página não existe</h1>
-  <p>O link pode estar errado ou ter mudado.</p>
-  <a class="btn" href="/">Voltar às campanhas</a>
+  <div class="dado" id="dado" aria-hidden="true"><img src="/images/icon.svg" alt=""><b id="dadoN">404</b></div>
+  <h1>Você se perdeu na masmorra</h1>
+  <p>Esta página não existe. Role o dado para achar o caminho de volta.</p>
+  <button type="button" class="btn" id="rolaVolta">Rolar para voltar</button>
+  <p class="sr" id="dadoDito" role="status" aria-live="polite"></p>
+  <a class="volta" href="/">Ou volte pelo caminho de sempre</a>
 </main>
 </body>
 </html>

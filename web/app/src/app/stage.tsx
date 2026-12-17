@@ -1,5 +1,7 @@
 import { AnimatePresence, usePresence, usePresenceData } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { entraTela, saiTela } from '../immersion'
+import { movimentoAgora } from '../immersion/registry'
 import { nivelAgora, type Nivel } from '../motion/level'
 import { CURVA, DIST, DUR, PASSO, PASSOS_MAX } from '../motion/tokens'
 import type { Direcao } from './routes'
@@ -38,30 +40,33 @@ function visivelNaJanela(b: HTMLElement): boolean {
 
 export const ESPERA_SAIDA = DUR.curta * 0.6
 
-export function montar(raiz: HTMLElement, dir: Direcao, nivel: Nivel = nivelAgora(), espera = 0): void {
+export function montar(raiz: HTMLElement, dir: Direcao, nivel: Nivel = nivelAgora(), espera = 0, inteira = false): void {
   if (nivel === 'desligado') return
   const atraso = espera * 1000
   if (nivel === 'suave') {
     raiz.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DUR.curta * 1000, delay: atraso, easing: 'ease-out', fill: 'backwards' })
     return
   }
+  const tematica = inteira && entraTela(raiz, dir, atraso)
+  const mov = movimentoAgora()
   const blocos = [...raiz.querySelectorAll<HTMLElement>('[data-monta]')].filter(visivelNaJanela)
   if (!blocos.length) {
+    if (tematica) return
     raiz.animate(
       [{ opacity: 0, transform: transformacao(deslocamento(dir, DIST.longa)) }, { opacity: 1, transform: 'none' }],
       { duration: DUR.tela * 1000, delay: atraso, easing: CURVA_CSS(CURVA.entra), fill: 'backwards' },
     )
     return
   }
-  raiz.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DUR.media * 1000, delay: atraso, easing: 'ease-out', fill: 'backwards' })
+  if (!tematica) raiz.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DUR.media * 1000, delay: atraso, easing: 'ease-out', fill: 'backwards' })
   const d = deslocamento(dir, DIST.longa)
   emOrdem(blocos, dir).forEach((b, i) => {
     b.animate(
       [{ opacity: 0, transform: transformacao(d) }, { opacity: 1, transform: 'none' }],
       {
-        duration: DUR.tela * 1000,
+        duration: mov.base * 1000,
         delay: atraso + Math.min(i, PASSOS_MAX) * PASSO * 1000,
-        easing: CURVA_CSS(CURVA.entra),
+        easing: CURVA_CSS(mov.entra),
         fill: 'backwards',
       },
     )
@@ -91,11 +96,13 @@ function destinoDaSaida(dir: Direcao): { x: number; y: number; s: number } {
   return deslocamento(dir, -DIST.media)
 }
 
-function sair(el: HTMLElement, dir: Direcao, nivel: Nivel): Promise<unknown> {
+function sair(el: HTMLElement, dir: Direcao, nivel: Nivel, inteira: boolean): Promise<unknown> {
   if (nivel === 'desligado') return Promise.resolve()
   if (nivel === 'suave') {
     return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR.curta * 1000, easing: 'ease-in', fill: 'forwards' }).finished
   }
+  const tematica = inteira ? saiTela(el, dir) : null
+  if (tematica) return tematica
   const fim = destinoDaSaida(dir)
   return el.animate(
     [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: transformacao(fim) }],
@@ -115,8 +122,8 @@ function Tela({ dir, modo, pula, espera, className, children }: Readonly<PropsTe
     const el = ref.current
     if (!el || entrou.current) return
     entrou.current = true
-    if (!pula) queueMicrotask(() => montar(el, dir, nivelAgora(), espera))
-  }, [dir, pula, espera])
+    if (!pula) queueMicrotask(() => montar(el, dir, nivelAgora(), espera, modo === 'tela'))
+  }, [dir, pula, espera, modo])
 
   useLayoutEffect(() => {
     if (presente) return
@@ -125,7 +132,7 @@ function Tela({ dir, modo, pula, espera, className, children }: Readonly<PropsTe
     congela(el, modo)
     let feito = false
     const fim = () => { if (!feito) { feito = true; solta?.() } }
-    sair(el, dirNaSaida ?? dir, nivelAgora()).then(fim, fim)
+    sair(el, dirNaSaida ?? dir, nivelAgora(), modo === 'tela').then(fim, fim)
     const limite = setTimeout(fim, 600)
     return () => clearTimeout(limite)
   }, [presente, solta, modo, dir, dirNaSaida])

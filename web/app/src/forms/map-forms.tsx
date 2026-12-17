@@ -1,3 +1,4 @@
+import { Vazio } from '../components/empty'
 import { useCallback, useEffect, useState } from 'react'
 import { api, mensagemDeErro } from '../core/api'
 import { lojaGuia } from '../core/guide'
@@ -535,7 +536,7 @@ function Historico({ mid }: Readonly<{ mid: number }>) {
   useEffect(carrega, [carrega])
   if (erro) return <p className="empty">{erro}</p>
   if (!linhas) return <p className="muted sm" aria-busy="true">Carregando…</p>
-  if (!linhas.length) return <p className="empty">Nada aconteceu neste {vmin('mapa')} ainda.</p>
+  if (!linhas.length) return <Vazio chave="historico">Nada aconteceu neste {vmin('mapa')} ainda.</Vazio>
   return (
     <ol className="mplista mphist">
       {linhas.map((h) => {

@@ -209,8 +209,8 @@ export function fixaArea(): void {
   const f = a && formaDaArea(a, grade())
   if (!f || !gm()) return
   MP.area = null
-  if (f.k === 'c') criaDesenho('circulo', [[f.x, f.y], [f.x + f.r, f.y]])
-  else criaDesenho('poligono', f.pts)
+  if (f.k === 'c') criaDesenho('circulo', [[f.x, f.y], [f.x + f.r, f.y]], '', MP.areaEfeito)
+  else criaDesenho('poligono', f.pts, '', MP.areaEfeito)
   desenha()
   mudou()
 }

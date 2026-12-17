@@ -227,6 +227,21 @@ async function telas() {
   await pg.setViewportSize({ width: Number(process.env.LARGURA) || 1366, height: Number(process.env.ALTURA) || 900 });
 }
 
+async function bestiario() {
+  titulo('sistema: bestiario');
+  await vaiPara('#/configuracoes/bestiario');
+  await espera(800);
+  ok((await pg.locator('[data-bst-ev]').count()) > 10, 'o bestiario lista os eventos');
+  await pg.locator('[data-bst="tarefa"]').click();
+  await pg.waitForFunction(() => Number(document.querySelector('.tarefatrilho')?.style.getPropertyValue('--pc')) >= 30, null, { timeout: 5000 }).catch(() => {});
+  ok(Number(await pg.locator('.tarefatrilho').evaluate((e) => e.style.getPropertyValue('--pc')).catch(() => 0)) >= 30, 'a barra da tarefa passa o andamento ao tema');
+  await foto('88-tarefa-ponta');
+  await pg.locator('.tarefasheet [data-ok]').waitFor({ timeout: 8000 }).catch(() => {});
+  await pg.locator('.tarefasheet [data-ok]').click().catch(() => {});
+  await espera(400);
+  ok(!(await pg.locator('.tarefasheet').count()), 'a tarefa de mostra termina e fecha');
+}
+
 export default async function areaSistema() {
   await menuEApoiadores();
   await visaoGeral();
@@ -236,4 +251,5 @@ export default async function areaSistema() {
   await uso();
   await integracoesETextos();
   await telas();
+  await bestiario();
 }

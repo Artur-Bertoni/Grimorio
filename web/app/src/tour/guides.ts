@@ -288,6 +288,7 @@ function guiaTopo(c: Ctx, mestre: boolean): Passo[] {
       { ir, a: '#btnTrilha', t: Vm('trilha'), x: 'Toca a trilha sonora da ' + vmin('sessao') + '.' },
     )
   }
+  L.push({ ir, a: '#nowbar', opc: true, t: 'Trilha do mundo', x: 'Cada tema tem um som de fundo próprio, que toca sozinho. Pause ou retome no topo ou na trilha sonora.' })
   L.push(
     { ir, a: '#btnDados', t: 'Dados', x: 'Clique num dado ou escreva a rolagem, como 2d6+3.' + (mestre ? ' Pedir teste manda um pedido aos ' + vmin('jogadores') + '.' : '') },
     { ir, a: '#btnRol', t: 'Rolagens da ' + vmin('mesa'), x: mestre ? 'As rolagens de todos e os pedidos de teste.' : 'As rolagens e os pedidos de teste.' },

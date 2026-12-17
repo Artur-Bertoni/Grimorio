@@ -74,6 +74,7 @@ export const MP = {
   pincelCur: null as Xy | null,
   ferramenta: 'mover' as Ferramenta,
   areaTipo: 'a-cone' as Ferramenta,
+  areaEfeito: '' as string,
   reguaModo: 'reta' as 'reta' | 'trajeto',
   paredeKind: 'parede',
   fogForma: 'retangulo',
@@ -786,11 +787,11 @@ export async function criaElemento(corpo: Record<string, unknown>, msg?: string)
   return r
 }
 
-export function criaDesenho(forma: string, pts: Pt[], rotulo = ''): void {
+export function criaDesenho(forma: string, pts: Pt[], rotulo = '', efeito = ''): void {
   const e = MP.estilo
   quieto(criaElemento({
     tipo: 'DESENHO', visivel: e.vis,
-    dados: { forma, pts: arredPts(pts), cor: e.cor, esp: e.esp, preench: e.preench, rotulo },
+    dados: { forma, pts: arredPts(pts), cor: e.cor, esp: e.esp, preench: efeito ? Math.max(e.preench, 0.25) : e.preench, rotulo, efeito },
   }, 'Não consegui pôr o desenho'))
 }
 

@@ -83,7 +83,7 @@ export default async function areaCasca() {
     const b = document.querySelector('nav.tabs').getBoundingClientRect();
     return [...document.querySelectorAll('body *')].filter((e) => {
       const s = getComputedStyle(e);
-      if (s.position !== 'fixed' || e.closest('nav.tabs') || e.matches('.atmo,.atmo *,.toasts,.toasts *')) return false;
+      if (s.position !== 'fixed' || e.closest('nav.tabs') || e.matches('.atmo,.atmo *,.toasts,.toasts *,.amb,.palco,.palco *')) return false;
       const r = e.getBoundingClientRect();
       return r.width && r.height && s.visibility !== 'hidden' && r.bottom > b.top + 1 && r.top < b.bottom && +s.zIndex > 55;
     }).map((e) => e.className || e.tagName);

@@ -1,0 +1,172 @@
+/* =============== TEMA NOIR =============== */
+
+/* ---------- MATERIA ---------- */
+html[data-tema="noir"]{
+  --nr-grao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .58 0 0 0 0 .55 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --nr-madeira:repeating-linear-gradient(0deg,transparent 0 .4375rem,color-mix(in srgb,var(--fg) 2.5%,transparent) .4375rem .5rem,transparent .5rem 1.3125rem),
+    repeating-linear-gradient(0deg,transparent 0 1.75rem,color-mix(in srgb,var(--bg) 35%,transparent) 1.75rem 1.875rem);
+  --nr-pino:radial-gradient(circle at 35% 35%,var(--blood2),var(--blood) 70%)}
+
+/* ---------- topo de madeira ---------- */
+html[data-tema="noir"] header.top{background-image:var(--nr-madeira),linear-gradient(var(--bg2),color-mix(in srgb,var(--bg2) 55%,var(--bg)))}
+html[data-tema="noir"] nav.tabs .tab:hover{text-shadow:0 0 .75em color-mix(in srgb,var(--gold) 45%,transparent)}
+html[data-tema="noir"] .nowbar .nbdot{box-shadow:0 0 .5rem var(--blood2),0 0 1rem color-mix(in srgb,var(--blood2) 45%,transparent)}
+
+/* ---------- foco ---------- */
+html[data-tema="noir"] :focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+
+/* ---------- botoes e links: o facho da luminaria ---------- */
+html[data-tema="noir"] :is(.btn,.ibtn,.edb,.tbtn,.addbtn,.backb,.tab){
+  transition:background-color var(--mo-micro) var(--mo-entra),color var(--mo-micro) var(--mo-entra),border-color var(--mo-micro) var(--mo-entra),
+    box-shadow var(--mo-micro) var(--mo-entra),text-shadow var(--mo-micro) var(--mo-entra),transform var(--dur-1) var(--ease),opacity var(--dur-2)}
+html[data-tema="noir"] .btn:not(.sec,.dang,.fant):hover{box-shadow:0 0 1.5rem -.25rem color-mix(in srgb,var(--gold) 50%,transparent)}
+html[data-tema="noir"] :is(.btn.sec,.btn.fant,.ibtn,.tbtn,.addbtn):hover{box-shadow:0 .375rem 1.25rem -.625rem color-mix(in srgb,var(--gold) 55%,transparent);
+  text-shadow:0 0 .6em color-mix(in srgb,var(--gold) 30%,transparent)}
+html[data-tema="noir"] :is(.sbody,.caixa,.sec-wrap,.post) a:not([class]){text-decoration-color:color-mix(in srgb,var(--blood2) 55%,transparent);
+  text-underline-offset:.2em;transition:text-decoration-color var(--mo-micro) var(--mo-entra),color var(--mo-micro) var(--mo-entra)}
+html[data-tema="noir"] :is(.sbody,.caixa,.sec-wrap,.post) a:not([class]):hover{text-decoration-color:var(--blood2);color:var(--fg)}
+html[data-tema="noir"] .ep:hover{background-image:radial-gradient(18rem 160% at 0% 50%,color-mix(in srgb,var(--gold) 9%,transparent),transparent 70%)}
+
+/* ---------- janela: a foto sobre a mesa ---------- */
+html[data-tema="noir"] .ov{background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 94%,transparent) 75%)}
+html[data-tema="noir"] .ov>.sheet{box-shadow:var(--e3),0 0 0 1px var(--line2),0 1.5rem 3rem -1.5rem color-mix(in srgb,var(--gold) 16%,transparent)}
+html[data-tema="noir"] .ov>.sheet .shead{background-image:linear-gradient(180deg,color-mix(in srgb,var(--gold) 5%,transparent),transparent)}
+
+/* ---------- aviso: o bilhete datilografado ---------- */
+html[data-tema="noir"] .toast{border-left:3px solid var(--line2);
+  background-image:repeating-linear-gradient(0deg,transparent 0 1.25rem,color-mix(in srgb,var(--fg) 3%,transparent) 1.25rem calc(1.25rem + 1px))}
+html[data-tema="noir"] .toast.ok{border-left-color:var(--ok)}
+html[data-tema="noir"] .toast.erro{border-left-color:var(--blood2)}
+html[data-tema="noir"] .toast.aviso{border-left-color:var(--warn)}
+
+/* ---------- cortina da tela: o grao do corte ---------- */
+html[data-tema="noir"] #veuTela{position:fixed;inset:0;z-index:calc(var(--z-frente) + 1);pointer-events:none;opacity:0;
+  background:var(--nr-grao) 0 0/180px 180px,color-mix(in srgb,var(--bg) 30%,transparent)}
+html[data-tema="noir"].imx-sem-flashes #veuTela{display:none}
+
+/* ---------- gravou: o carimbo ---------- */
+html[data-tema="noir"] .savest.salvo .svtx{padding:0 var(--s-1);border:1.5px solid var(--blood2);border-radius:var(--r-xs);color:var(--fg);
+  font-family:var(--disp);letter-spacing:.08em;text-transform:uppercase;text-align:center;rotate:-3deg;animation:nr-carimbo var(--mo-micro) var(--mo-enfase) both}
+html[data-tema="noir"] .savest.salvo .svico svg{color:var(--blood2)}
+@keyframes nr-carimbo{from{opacity:0;scale:1.5}}
+
+/* ---------- carregando: a bobina ---------- */
+html[data-tema="noir"] .carrega-tema[data-materia="filme"] .ctfig{position:relative;width:4.5rem;height:4.5rem;border:3px solid var(--fg3);border-radius:50%;
+  background:radial-gradient(circle,var(--fg3) 0 .3rem,var(--bg) .3rem .45rem,var(--bg3) .45rem);animation:ctgira 2.4s linear infinite}
+html[data-tema="noir"] .carrega-tema[data-materia="filme"] .ctfig>i{position:absolute;left:50%;top:50%;width:1.125rem;height:1.125rem;margin:-.5625rem 0 0 -.5625rem;
+  border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2)}
+html[data-tema="noir"] .carrega-tema[data-materia="filme"] .ctfig>i:nth-child(1){transform:translateY(-1.25rem)}
+html[data-tema="noir"] .carrega-tema[data-materia="filme"] .ctfig>i:nth-child(2){transform:rotate(120deg) translateY(-1.25rem)}
+html[data-tema="noir"] .carrega-tema[data-materia="filme"] .ctfig>i:nth-child(3){transform:rotate(240deg) translateY(-1.25rem)}
+html[data-tema="noir"] .carrega-tema[data-materia="filme"] .ctdica{font-family:var(--disp)}
+
+/* ---------- lista vazia: a foto que falta ---------- */
+html[data-tema="noir"] .empty[data-materia="filme"] .vzfig{display:block;position:relative;width:4rem;height:4.75rem;margin:0 auto var(--s-3);
+  padding:.375rem .375rem 1.125rem;background:var(--bg4);border:1px solid var(--line2);rotate:-4deg;box-shadow:var(--e1)}
+html[data-tema="noir"] .empty[data-materia="filme"] .vzfig>i:first-child{display:block;width:100%;height:100%;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+html[data-tema="noir"] .empty[data-materia="filme"] .vzfig>i:last-child{position:absolute;top:-.3125rem;left:50%;width:.625rem;height:.625rem;margin-left:-.3125rem;
+  border-radius:50%;background:var(--nr-pino);box-shadow:var(--e1)}
+html[data-tema="noir"] .empty[data-materia="filme"] .vzfig::after{content:"?";position:absolute;inset:.375rem .375rem 1.125rem;display:grid;place-items:center;
+  font-family:var(--disp);font-size:var(--fs-5);color:var(--fg3)}
+html[data-tema="noir"] .empty[data-materia="filme"] .vzfrase{font-family:var(--disp)}
+
+/* ---------- ficha: rolo de filme, etiquetas e saco de provas ---------- */
+html[data-tema="noir"] .fxtrilho{border-radius:1px;background:repeating-linear-gradient(90deg,var(--bg4) 0 .75rem,var(--bg3) .75rem .8125rem)}
+html[data-tema="noir"] .fxtrilho>.valor{background-image:repeating-linear-gradient(90deg,transparent 0 .75rem,color-mix(in srgb,var(--bg) 40%,transparent) .75rem .8125rem),
+  linear-gradient(90deg,var(--blood),var(--blood2))}
+html[data-tema="noir"] .fxtrilho.dano{box-shadow:inset 0 0 0 1px var(--blood2)}
+html[data-tema="noir"] .fxtrilho.cura>.valor{background-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold2) 60%,transparent),transparent),
+  repeating-linear-gradient(90deg,transparent 0 .75rem,color-mix(in srgb,var(--bg) 40%,transparent) .75rem .8125rem),linear-gradient(90deg,var(--blood),var(--blood2));
+  background-size:40% 100%,auto,auto;background-repeat:no-repeat,repeat,repeat;animation:nr-luz .7s var(--mo-entra) both}
+@keyframes nr-luz{from{background-position:-60% 0,0 0,0 0}to{background-position:160% 0,0 0,0 0}}
+html[data-tema="noir"] .fxcond .cond[aria-pressed="true"]{border-style:dashed;border-color:var(--blood2);font-family:var(--disp);letter-spacing:.04em}
+html[data-tema="noir"] .fxcond .cond .condico{background:var(--line2);box-shadow:inset 0 0 0 1px var(--bg)}
+html[data-tema="noir"] .fxcond .cond[aria-pressed="true"] .condico{background:var(--nr-pino)}
+html[data-tema="noir"] .fxinv .inv{border-left:3px solid var(--line2);border-radius:1px;
+  background-image:linear-gradient(90deg,color-mix(in srgb,var(--fg) 3%,transparent),transparent 40%);
+  transition:rotate var(--mo-micro) var(--mo-enfase),scale var(--mo-micro) var(--mo-enfase),box-shadow var(--mo-micro) var(--mo-entra),border-color var(--mo-micro)}
+html[data-tema="noir"] .fxinv .inv.arrastando{rotate:-1.2deg;scale:1.02;box-shadow:var(--e3);border-left-color:var(--blood2)}
+
+/* ---------- letras datilografadas ---------- */
+html[data-tema="noir"] .rv-maquina .rvch{text-shadow:0 0 1px color-mix(in srgb,currentColor 45%,transparent)}
+html[data-tema="noir"] :is(.evtit,.nrc-tit).rv-andando::after{content:"";display:inline-block;width:.5em;height:.08em;margin-left:.06em;background:currentColor;
+  animation:nr-cursor 1s steps(1) infinite}
+@keyframes nr-cursor{50%{opacity:0}}
+html[data-tema="noir"].imx-sem-flashes :is(.evtit,.nrc-tit).rv-andando::after{animation:none}
+
+/* ---------- faixa de evento: a tira de filme ---------- */
+html[data-tema="noir"] .evfaixa{position:relative;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 92%,transparent) 14% 86%,transparent);
+  animation-name:nr-faixa;animation-timing-function:linear}
+html[data-tema="noir"] .evfaixa:not(.breve,.mensagem,.capitulo)::before,
+html[data-tema="noir"] .evfaixa:not(.breve,.mensagem,.capitulo)::after{content:"";position:absolute;left:0;right:0;height:.5rem;pointer-events:none;
+  background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--fg) 16%,transparent) 0 .5rem,transparent .5rem 1.125rem);
+  mask-image:linear-gradient(90deg,transparent,var(--fg) 18% 82%,transparent)}
+html[data-tema="noir"] .evfaixa:not(.breve,.mensagem,.capitulo)::before{top:.375rem}
+html[data-tema="noir"] .evfaixa:not(.breve,.mensagem,.capitulo)::after{bottom:.375rem}
+@keyframes nr-faixa{0%{opacity:0;filter:brightness(.6)}4%{opacity:1}20%{filter:none}86%{opacity:1}100%{opacity:0}}
+html[data-tema="noir"] .evfaixa .evtit{letter-spacing:.05em}
+html[data-tema="noir"] .evfaixa .evsub{color:var(--fg2)}
+html[data-tema="noir"] .evfaixa .evorn{height:3px;width:min(16rem,50vw);background:var(--blood2);border-radius:var(--r-xs);transform-origin:left;
+  animation:nr-risca .5s .25s var(--mo-enfase) both}
+@keyframes nr-risca{from{transform:scaleX(0)}}
+html[data-tema="noir"] .evfaixa[data-evento="dado:critico"] .evtit{color:var(--gold2)}
+html[data-tema="noir"] .evfaixa[data-evento="dado:falha"] .evorn{height:.5rem;background:repeating-linear-gradient(135deg,var(--blood2) 0 2px,transparent 2px .5rem)}
+html[data-tema="noir"] .evfaixa[data-evento="combate:inicio"] .evtit{color:var(--blood2)}
+html[data-tema="noir"] .evfaixa.solene{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 96%,transparent) 10% 90%,transparent)}
+html[data-tema="noir"] .evfaixa.solene .evorn{background:var(--line2)}
+html[data-tema="noir"] .evfaixa.breve{border-left:3px solid var(--blood2);border-radius:1px}
+html[data-tema="noir"] .evfaixa.mensagem{border-radius:1px;rotate:-.6deg;box-shadow:inset 3px 0 0 var(--blood2),var(--e2);
+  background-image:repeating-linear-gradient(0deg,transparent 0 1.45rem,color-mix(in srgb,var(--fg) 6%,transparent) 1.45rem calc(1.45rem + 1px))}
+html[data-tema="noir"] .evfaixa.mensagem .evtit{font-family:var(--disp)}
+html[data-tema="noir"] .evfaixa.capitulo{animation:nr-cap var(--evms,1.6s) linear both}
+html[data-tema="noir"] .evfaixa.capitulo::before,html[data-tema="noir"] .evfaixa.capitulo::after{content:"";position:fixed;left:0;right:0;height:12vh;
+  background:var(--bg);pointer-events:none;animation:nr-tarja var(--mo-painel,.5s) var(--mo-entra) both}
+html[data-tema="noir"] .evfaixa.capitulo::before{top:0;transform-origin:top}
+html[data-tema="noir"] .evfaixa.capitulo::after{bottom:0;transform-origin:bottom}
+@keyframes nr-cap{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes nr-tarja{from{transform:scaleY(0)}}
+
+/* ---------- cinematicas: contagem do filme e fora de cena ---------- */
+html[data-tema="noir"] .evcena.nrcena{display:grid;place-items:center}
+html[data-tema="noir"] .nrcena .nrc-fundo{position:absolute;inset:0;background:var(--nr-grao) 0 0/180px 180px,color-mix(in srgb,var(--bg) 94%,transparent)}
+html[data-tema="noir"] .nrcena .nrc-lider{position:relative;grid-area:1/1;display:grid;place-items:center;width:min(60vmin,22rem);aspect-ratio:1;border-radius:50%;
+  border:2px solid var(--fg3);box-shadow:0 0 0 .75rem color-mix(in srgb,var(--fg) 6%,transparent),inset 0 0 0 1.5rem color-mix(in srgb,var(--fg) 4%,transparent)}
+html[data-tema="noir"] .nrcena .nrc-cruz{position:absolute;inset:0;opacity:.6;
+  background:linear-gradient(var(--fg3),var(--fg3)) center/1px 100% no-repeat,linear-gradient(var(--fg3),var(--fg3)) center/100% 1px no-repeat}
+html[data-tema="noir"] .nrcena .nrc-ponteiro{position:absolute;inset:0;border-radius:50%;background:conic-gradient(color-mix(in srgb,var(--fg) 14%,transparent) 0 25%,transparent 25%)}
+html[data-tema="noir"] .nrcena .nrc-num{position:relative;font-family:var(--disp);font-size:clamp(4rem,18vmin,9rem);line-height:1;color:var(--fg)}
+html[data-tema="noir"] .nrcena .nrc-bloco{position:relative;grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);
+  max-width:min(40rem,90vw);padding:var(--s-4);text-align:center}
+html[data-tema="noir"] .nrcena .nrc-sub{font-family:var(--ui);font-size:var(--fs-3);letter-spacing:.4em;padding-left:.4em;text-transform:uppercase;color:var(--fg2)}
+html[data-tema="noir"] .nrcena .nrc-tit{font-family:var(--disp);font-size:clamp(2rem,6vw,4rem);font-weight:var(--fw-titulo);line-height:1.05;letter-spacing:.04em;color:var(--fg)}
+html[data-tema="noir"] .nrcena .nrc-epi{font-family:var(--body);font-size:var(--fs-4);font-style:italic;color:var(--fg2)}
+html[data-tema="noir"] .nrcena .nrc-iris{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 95%,transparent)}
+html[data-tema="noir"] .nrc-queda .nrc-tit{font-weight:var(--fw-texto);color:var(--fg2);letter-spacing:.12em}
+
+/* ---------- niveis mais leves ---------- */
+html[data-tema="noir"]:is([data-int="minimo"],[data-int="desligado"]) .carrega-tema[data-materia="filme"] .ctfig,
+html[data-tema="noir"]:is([data-int="minimo"],[data-int="desligado"]) .fxcond .cond[aria-pressed="true"] .condico,
+html[data-tema="noir"]:is([data-int="minimo"],[data-int="desligado"]) :is(.evtit,.nrc-tit).rv-andando::after{animation:none}
+html[data-tema="noir"]:is([data-int="minimo"],[data-int="desligado"]) .fxinv .inv.arrastando{rotate:none;scale:none}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="noir"] .savest.salvo .svtx{animation:none}
+  html[data-tema="noir"] .carrega-tema[data-materia="filme"] .ctfig{animation:none}
+  html[data-tema="noir"] .fxtrilho.cura>.valor{animation:none}
+  html[data-tema="noir"] :is(.evtit,.nrc-tit).rv-andando::after{animation:none}
+  html[data-tema="noir"] .evfaixa{animation-name:none}
+  html[data-tema="noir"] .evfaixa .evorn{animation:none}
+  html[data-tema="noir"] .evfaixa.capitulo{animation:none}
+  html[data-tema="noir"] .evfaixa.capitulo::before,html[data-tema="noir"] .evfaixa.capitulo::after{animation:none}
+  html[data-tema="noir"] .fxinv .inv.arrastando{rotate:none;scale:none}
+  html[data-tema="noir"] .fxcond .cond[aria-pressed="true"] .condico{animation:none}
+}
+
+/* ---------- ponta da tarefa: foco de lanterna ---------- */
+html[data-tema="noir"] .tarefaponta::before{content:"";width:3rem;height:1.4rem;border-radius:50%;transform:translate(-25%,-50%);
+  background:radial-gradient(ellipse at 30% 50%,color-mix(in srgb,var(--fg) 40%,transparent),transparent 70%)}
+html[data-tema="noir"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:nrfoco 4s ease-in-out infinite}
+@keyframes nrfoco{0%,100%{opacity:.85}50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="noir"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
+}

@@ -1,3 +1,4 @@
+import { recebeMomento } from '../immersion/moments'
 import { lojaApp, puxaMesa, versaoDaMesa } from './state'
 import { criaLoja, useLoja } from './store'
 
@@ -50,7 +51,7 @@ function liga(cid: number): void {
     if (fonte !== es) return
     voltas = 0
     if (!lojaAoVivo.get().ok) lojaAoVivo.set({ ok: true })
-    let d: { tipo?: string; versao?: number } | null = null
+    let d: { tipo?: string; versao?: number; momento?: string; texto?: string; quem?: string; privado?: boolean } | null = null
     try {
       d = JSON.parse((ev as MessageEvent<string>).data)
     } catch {
@@ -59,6 +60,7 @@ function liga(cid: number): void {
     if (!d) return
     if (d.tipo === 'ola' || (d.tipo === 'mesa' && d.versao !== versaoDaMesa())) atualizaMesa()
     if (d.tipo === 'ola' || d.tipo === 'rolagem') avisaRolagem()
+    if (d.tipo === 'momento') recebeMomento(d)
   })
   es.onerror = () => {
     if (fonte !== es) return

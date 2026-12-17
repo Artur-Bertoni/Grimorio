@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent as EventoTecla, type MouseEvent, type ReactNode } from 'react'
+import { Vazio } from '../components/empty'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as EventoTecla, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { ALCA, useOrdena } from '../components/sortable'
 import { api, mensagemDeErro } from '../core/api'
 import { IMG } from '../core/media'
 import { moverNaLista } from '../core/paths'
 import {
-  apagaFicha, carregaFichas, conteudoDe, FICHA_TIPOS, fichaDaLista, formulaDaMesa, gravaPendente, iconeDe, lembraImagemDoToken, moveCampo,
+  alternaCondicao, apagaFicha, carregaFichas, conteudoDe, FICHA_TIPOS, itensDoInventario, linhas, fichaDaLista, formulaDaMesa, gravaPendente, iconeDe, lembraImagemDoToken, moveCampo,
   moveSecao, mudaFicha, nomeDaSecao, passoDaBarra, rolagemDoCampo, secoesDe, trocaDono, useFichas, variantesDe,
   type CampoFicha, type ConteudoFicha, type FichaResumo, type ItemDaSecao, type SecaoFicha, type TipoCampoFicha, type Variante,
 } from '../core/sheets'
@@ -15,6 +16,7 @@ import {
   abreEdicao, edicaoAberta, encerraSemLimpar, fechaEdicao, ICONE_TIRAR, Lapis, LinhaNl, pedeFoco, teclaDoBloco, TextoNl, useBloco,
 } from '../edit/inline'
 import { escolherImagem } from '../forms/image-picker'
+import { emite } from '../immersion/bus'
 import { Contador } from '../motion/Counter'
 import { escolheDaLista } from './chooser'
 import { confirmar } from './confirm'
@@ -470,7 +472,29 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
 
 /* ---------- CAMPOS EM JOGO ---------- */
 
+function useReacaoDaBarra(val: string, max: string): RefObject<HTMLDivElement | null> {
+  const trilho = useRef<HTMLDivElement>(null)
+  const antes = useRef(Number.parseFloat(val))
+  useEffect(() => {
+    const agora = Number.parseFloat(val)
+    const de = antes.current
+    antes.current = agora
+    const el = trilho.current
+    if (!el || !Number.isFinite(agora) || !Number.isFinite(de) || agora === de) return
+    const classe = agora < de ? 'dano' : 'cura'
+    el.classList.remove('dano', 'cura')
+    void el.offsetWidth
+    el.classList.add(classe)
+    globalThis.setTimeout(() => el.classList.remove(classe), 1500)
+    const r = el.getBoundingClientRect()
+    const m = Number.parseFloat(max)
+    emite(classe, { quanto: Math.abs(agora - de), fracao: m > 0 ? Math.min(1, Math.abs(agora - de) / m) : undefined, x: r.left + r.width * (m > 0 ? Math.min(1, agora / m) : 0.5), y: r.top + r.height / 2, minha: true })
+  }, [val, max])
+  return trilho
+}
+
 function Barra({ o, nome, x }: Readonly<{ o: ItemDaSecao; nome: string; x: Ctx }>) {
+  const trilho = useReacaoDaBarra(o.x.val, o.x.max)
   const [rastro, setRastro] = useState(o.pc)
   useEffect(() => {
     if (o.pc >= rastro) {
@@ -491,7 +515,7 @@ function Barra({ o, nome, x }: Readonly<{ o: ItemDaSecao; nome: string; x: Ctx }
   return (
     <div className="fxbar">
       <span>{o.x.rot}</span>
-      <div className="fxtrilho">
+      <div className="fxtrilho" ref={trilho} style={{ '--pc': o.pc } as CSSProperties} onAnimationEnd={(e) => { if (e.target === e.currentTarget && !e.pseudoElement) e.currentTarget.classList.remove('dano', 'cura') }}>
         <i className="rastro" style={{ width: Math.max(rastro, o.pc) + '%' }} />
         <i className="valor" style={{ width: o.pc + '%' }} />
       </div>
@@ -526,7 +550,58 @@ function CampoEmJogo({ o, x }: Readonly<{ o: ItemDaSecao; x: Ctx }>) {
     )
   }
   if (t.tipo === 'area') return <div className="fxarea"><span>{t.rot}</span><p>{t.val}</p></div>
+  if (t.tipo === 'cond') return <Condicoes o={o} x={x} />
+  if (t.tipo === 'inv') return <Inventario o={o} x={x} />
   return <div className="fxtxt"><span>{t.rot}</span><b>{t.val}</b></div>
+}
+
+function Condicoes({ o, x }: Readonly<{ o: ItemDaSecao; x: Ctx }>) {
+  const ops = linhas(o.x.max)
+  const ativas = new Set(linhas(o.x.val))
+  function alterna(nome: string, e: MouseEvent<HTMLButtonElement>): void {
+    const liga = !ativas.has(nome)
+    mudaCampo(x, o.i, { val: alternaCondicao(o.x, nome) })
+    const r = e.currentTarget.getBoundingClientRect()
+    emite(liga ? 'debuff' : 'buff', { texto: nome, x: r.left + r.width / 2, y: r.top + r.height / 2, minha: true })
+  }
+  return (
+    <div className="fxcondw">
+      <span>{o.x.rot}</span>
+      <div className="fxcond" role="group" aria-label={o.x.rot || 'Condições'}>
+        {ops.length ? ops.map((c) => (
+          <button key={c} type="button" className="cond" data-cond={c} aria-pressed={ativas.has(c)} onClick={(e) => alterna(c, e)}>
+            <i className="condico" aria-hidden="true" />{c}
+          </button>
+        )) : <span className="muted sm">Nenhuma condição. Edite a seção para criar.</span>}
+      </div>
+    </div>
+  )
+}
+
+function Inventario({ o, x }: Readonly<{ o: ItemDaSecao; x: Ctx }>) {
+  const itens = itensDoInventario(o.x.val)
+  const bruto = linhas(o.x.val)
+  const ord = useOrdena<HTMLUListElement>({
+    n: itens.length,
+    rotulo: (i: number) => itens[i]?.nome ?? '',
+    move: (de: number, para: number) => mudaCampo(x, o.i, { val: moverNaLista(bruto, de, para).join('\n') }),
+  })
+  return (
+    <div className="fxinvw">
+      <span>{o.x.rot}</span>
+      {itens.length ? (
+        <ul className="fxinv" ref={ord.lista}>
+          {itens.map((it, i) => (
+            <li key={it.nome + i} className={'inv' + (ord.arrastando === i ? ' arrastando' : '')} data-item={i} {...ord.cabeca(i)}>
+              <button {...ord.alca(i)}>{ALCA}</button>
+              <span className="invnome">{it.nome}</span>
+              {it.qtd && <span className="invqtd">×{it.qtd}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : <span className="muted sm">Vazio.</span>}
+    </div>
+  )
 }
 
 function NumeroEmJogo({ o, x, formula }: Readonly<{ o: ItemDaSecao; x: Ctx; formula: string }>) {
@@ -597,7 +672,7 @@ function CampoEmEdicao(p: Readonly<PropsEd>) {
     corpo = (
       <div className="fxbar">
         <span><Rotulo o={o} x={x} /></span>
-        <div className="fxtrilho"><i className="valor" style={{ width: o.pc + '%' }} /></div>
+        <div className="fxtrilho" style={{ '--pc': o.pc } as CSSProperties}><i className="valor" style={{ width: o.pc + '%' }} /></div>
         <b className="fxedv">
           <LinhaNl nl={'c.' + o.i + '.val'} valor={t.val} curto numerico rotulo={'Valor atual de ' + nome} muda={valor} />
           {' / '}
@@ -610,6 +685,17 @@ function CampoEmEdicao(p: Readonly<PropsEd>) {
       <div className="fxck">
         <input type="checkbox" data-fc={o.i} checked={marcado(t)} aria-label={'Marcado: ' + nome} onChange={(e) => valor(e.target.checked ? '1' : '')} />
         <Rotulo o={o} x={x} />
+      </div>
+    )
+  } else if (t.tipo === 'cond' || t.tipo === 'inv') {
+    corpo = (
+      <div className="fxarea">
+        <span><Rotulo o={o} x={x} /></span>
+        <p>
+          {t.tipo === 'cond'
+            ? <TextoNl nl={'c.' + o.i + '.max'} valor={t.max} rotulo={'Condições possíveis de ' + nome + ', uma por linha'} muda={(v) => mudaCampo(x, o.i, { max: v.slice(0, 1000) })} />
+            : <TextoNl nl={'c.' + o.i + '.val'} valor={t.val} rotulo={'Itens de ' + nome + ', um por linha'} muda={valor} />}
+        </p>
       </div>
     )
   } else if (t.tipo === 'area') {
@@ -771,7 +857,7 @@ function Secoes({ x, formula }: Readonly<{ x: Ctx; formula: string }>) {
     rotulo: (i) => secoes[i]?.nome ?? '',
     move: (de, para) => x.muda({ ...x.c, campos: moveSecao(x.c, de, para) }),
   })
-  if (!secoes.length) return <p className="empty">Ficha vazia. Use “+ Seção” para começar.</p>
+  if (!secoes.length) return <Vazio chave="ficha">Ficha vazia. Use “+ Seção” para começar.</Vazio>
   return (
     <div className="fxsecs" ref={ord.lista}>
       {ord.ordem().map((i) => {

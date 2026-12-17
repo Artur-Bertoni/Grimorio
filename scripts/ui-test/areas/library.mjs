@@ -1,4 +1,4 @@
-import { B, ok, titulo, espera, pausa, foto, pg, ctx, vaiPara, zera, guia, mesa } from '../harness.mjs';
+import { B, ok, titulo, espera, pausa, foto, pg, ctx, vaiPara, zera, guia, mesa, novoContexto } from '../harness.mjs';
 
 const LIVRO = { docs: [{ id: 'lb', abrev: 'LB', nome: 'Livro Basico', paginas: 40 }], pages: [
   { d: 'lb', p: 1, s: 'Abertura', t: 'Bem-vindo ao livro.\n\nA Agilidade decide quem age primeiro.' },
@@ -15,6 +15,22 @@ const fichas = async (cid = 1) => (await ctx.request.get(B + '/api/c/' + cid + '
 const fecha = async () => { await pg.keyboard.press('Escape'); await espera(400); };
 const sub = async (rotulo) => { await pg.locator('#view [data-bib]', { hasText: rotulo }).click(); await espera(600); };
 const salvar = async () => { await pg.locator('.ov [data-ok]').last().click(); await espera(500); };
+
+async function mundoSozinho() {
+  titulo('biblioteca: a trilha do mundo toca sozinha');
+  const c = await novoContexto({ mundo: true });
+  const p = c.pg;
+  await p.goto(B + '/#/c/1', { waitUntil: 'networkidle' });
+  await espera(800, p);
+  ok(!(await p.locator('#nowbar').count()), 'antes do primeiro clique nada toca');
+  await p.locator('h1').first().click();
+  await p.locator('#nowbar').waitFor({ timeout: 5000 }).catch(() => {});
+  ok(/Trilha do mundo/.test(await p.locator('#nbName').innerText().catch(() => '')), 'depois do primeiro clique a trilha do mundo toca');
+  await p.goto(B + '/#/campanhas');
+  await espera(600, p);
+  ok(!(await p.locator('#nowbar').count()), 'fora da campanha ela para');
+  await c.ctx.close();
+}
 
 export default async function areaBiblioteca() {
   await zera();
@@ -107,6 +123,26 @@ export default async function areaBiblioteca() {
   await pg.locator('#plStop').click();
   await espera(400);
   ok(/Nada tocando/.test(await pg.locator('#plNow').innerText()) && !(await pg.locator('#nowbar').count()), 'parar some com a faixa do topo');
+  ok(/Trilha do mundo/.test(await pg.locator('[data-trk="mundo"]').innerText()), 'a trilha do mundo aparece na janela');
+  await pg.locator('[data-trk="mundo"]').click();
+  await pg.locator('#nowbar').waitFor({ timeout: 5000 });
+  ok(/Trilha do mundo/.test(await pg.locator('#nbName').innerText()) && !(await pg.locator('#nbLoop').count()), 'a trilha do mundo toca no topo, sem o repetir');
+  ok((await pg.locator('#plSemFim').count()) === 1, 'a trilha do mundo nao tem posicao, nao acaba');
+  const temaAntes = await pg.evaluate(() => document.documentElement.dataset.tema);
+  await pg.evaluate(() => { document.documentElement.dataset.tema = 'neon'; });
+  await pausa(200);
+  ok(/Neon/.test(await pg.locator('#nbName').innerText()), 'a trilha do mundo segue o tema');
+  await pg.evaluate((t) => { document.documentElement.dataset.tema = t; }, temaAntes);
+  await pg.locator('#plPlay').click();
+  await espera(300);
+  ok((await pg.locator('#nbPlay').getAttribute('aria-label')) === 'Retomar' && (await pg.evaluate(() => localStorage.getItem('grim_trilha_base'))) === '0',
+    'pausar a trilha do mundo fica guardado');
+  await pg.locator('#plPlay').click();
+  await espera(300);
+  ok((await pg.locator('#nbPlay').getAttribute('aria-label')) === 'Pausar', 'e retomar volta a tocar');
+  await pg.locator('#plStop').click();
+  await espera(400);
+  ok(!(await pg.locator('#nowbar').count()), 'parar tira a trilha do mundo do topo');
   await fecha();
   await pg.locator('[data-cated="Ambiente"]').click();
   await espera(400);
@@ -227,4 +263,5 @@ export default async function areaBiblioteca() {
   ok(bruma.some((c) => c.rot === 'Acrobacia' && c.sec === 'Perícias'), 'criar uma ficha com isso cria a ficha com os campos achados');
   ok((await pg.locator('.ov').count()) === 0, 'Esc fecha a edicao e depois a ficha');
   await pg.unroute('**/api/c/1/indice');
+  await mundoSozinho();
 }
