@@ -54,13 +54,15 @@ export function camposElenco(tp: TipoElenco, v: Vocab, fichas: FichaResumo[]): C
   ]
 }
 
-export async function editarElenco(tp: TipoElenco, x: ItemElenco | null, o: { origem?: Element | null; aoCriar?: (x: ItemElenco) => void } = {}): Promise<void> {
+type OpcoesElenco = { origem?: Element | null; aoCriar?: (x: ItemElenco) => void; inicial?: Partial<ItemElenco> }
+
+export async function editarElenco(tp: TipoElenco, x: ItemElenco | null, o: OpcoesElenco = {}): Promise<void> {
   const cid = lojaApp.get().cid
   const fichas = tp === 'personagens' && cid !== null ? await carregaFichas(cid) : []
   const v = vocabAgora()
   const novo = !x
   const um = v.vmin(EL[tp].voc)
-  const base: ItemElenco = x ?? { id: '', ...novoElenco(tp) } as ItemElenco
+  const base: ItemElenco = x ?? { id: '', ...novoElenco(tp), ...o.inicial } as ItemElenco
   formulario((novo ? 'Novo · ' : 'Editar · ') + um, camposElenco(tp, v, fichas), base, {
     origem: o.origem,
     salvar: (w) => {

@@ -7,6 +7,7 @@ function paginaDoSite(){
   if(c==="/"||c==="/inicio")return "inicio";
   if(c==="/sobre")return location.hash==="#apoie"?"apoie":"sobre";
   if(c==="/guias")return "guias";
+  if(c==="/novidades")return "novidades";
   if(c.startsWith("/guias/"))return "guia";
   if(c==="/privacidade"||c==="/termos"||c==="/login")return c.slice(1);
   return "";

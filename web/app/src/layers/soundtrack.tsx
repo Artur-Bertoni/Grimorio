@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { abrirArquivos, carregaCatalogo, categoriasDaTrilha, corDaCategoria, SEM_CATEGORIA, useBiblioteca, type FaixaCatalogo } from '../core/library'
 import { IconeParar, IconeTocar } from '../components/icons'
-import { alternaLoop, alternaPausa, audioAtual, mudaVolume, nomeDoMundo, parar, tocar, tocarMundo, usePlayer, vaiPara } from '../core/player'
+import { alternaLoop, alternaParaMesa, alternaPausa, audioAtual, mudaVolume, nomeDoMundo, parar, tocar, tocarMundo, usePlayer, vaiPara } from '../core/player'
 import { useGuia } from '../core/guide'
 import { useApp, useVocab } from '../core/state'
 import { janela } from './layers'
@@ -77,7 +77,7 @@ function Trilha({ fechar }: Readonly<{ fechar: () => void }>) {
   const carregado = useBiblioteca((e) => e.carregado)
   const faixas = useBiblioteca((e) => e.listaFaixas)
   useGuia((e) => e.guia?.trilhaCategorias)
-  const { nome, tocando, vol, loop, base } = usePlayer((e) => e)
+  const { nome, tocando, vol, loop, base, daMesa, paraMesa } = usePlayer((e) => e)
 
   useEffect(() => {
     if (cid !== null) carregaCatalogo(cid).catch(() => undefined)
@@ -119,9 +119,19 @@ function Trilha({ fechar }: Readonly<{ fechar: () => void }>) {
               onChange={(e) => mudaVolume(Number(e.target.value) / 100)}
             />
           </div>
-          {!base && <button type="button" className="chip btn" id="plLoop" aria-pressed={loop} onClick={alternaLoop}>Repetir {loop ? 'ligado' : 'desligado'}</button>}
+          {!base && !daMesa && <button type="button" className="chip btn" id="plLoop" aria-pressed={loop} onClick={alternaLoop}>Repetir {loop ? 'ligado' : 'desligado'}</button>}
           <span className="muted sm">Troca suave de 1,8 s</span>
         </div>
+        {mestre && (
+          <div className="ctrls">
+            <label className="sw">
+              <input type="checkbox" role="switch" id="plMesa" checked={paraMesa} onChange={alternaParaMesa} />
+              <span>Tocar para a {vmin('mesa')}</span>
+            </label>
+            <span className="muted sm">{paraMesa ? 'Todos ouvem o que você tocar.' : 'Só você ouve.'}</span>
+          </div>
+        )}
+        {daMesa && <p className="muted sm" id="plDaMesa">Quem escolhe a faixa é o {vmin('mestre')}. O volume é só seu.</p>}
       </div>
       <div className="catgrid mt-4">
         <div className="catblk mundo">

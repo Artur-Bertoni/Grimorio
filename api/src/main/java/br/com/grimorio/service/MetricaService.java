@@ -17,7 +17,7 @@ import br.com.grimorio.repo.MetricaRepo;
 @Service
 public class MetricaService {
     private static final Pattern EVENTO = Pattern.compile("[a-z0-9:_-]{1,60}");
-    private static final Set<String> PAGINAS_DO_SITE = Set.of("inicio", "sobre", "apoie", "guias", "guia", "privacidade", "termos", "login");
+    private static final Set<String> PAGINAS_DO_SITE = Set.of("inicio", "sobre", "apoie", "guias", "guia", "novidades", "privacidade", "termos", "login");
     private final MetricaRepo repo;
 
     public MetricaService(MetricaRepo repo) {

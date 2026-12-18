@@ -34,9 +34,18 @@ export default async function areaMesa() {
   await espera(500);
   ok((await pg.locator(visivel + '.resitem').count()) === 1, 'desfazer devolve');
 
+  titulo('mesa do mestre: evidencias vazias apontam o elenco');
+  await parte('ev');
+  ok((await pg.locator(visivel + '#mEvCriar').count()) === 1, 'sem evidencia liberada, a mesa mostra onde criar');
+  await pg.locator(visivel + '#mEvCriar').click();
+  await espera(800);
+  ok(/#\/c\/1\/elenco\/pistas/.test(pg.url()), 'o botao leva as evidencias do elenco', pg.url());
+  await vaiPara('#/c/1/mesa');
+
   titulo('mesa do mestre: liberar e consulta rapida');
   await pg.locator('#mLib').click();
   await espera(500);
+  ok((await pg.locator('.ov #libCriar').count()) === 1, 'o liberar tem o atalho para criar no elenco');
   const pista = pg.locator('.ov .libit[data-lib=pistas]').first();
   await pista.click();
   await espera(300);

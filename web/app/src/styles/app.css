@@ -109,3 +109,15 @@ html.vt-doc::view-transition-image-pair(d20){animation:d20-rola .72s cubic-bezie
 @media (max-width:900px){body:has(main .sessbarra) .previatema{bottom:calc(var(--barra-h,0px) + 4.5rem + var(--s-3))}}
 @media (max-width:600px){.previatema{width:calc(100vw - 2rem);flex-direction:column;align-items:stretch;gap:var(--s-3)}.previabtns>.btn{flex:1}}
 @media (prefers-reduced-motion:reduce){.previatema{animation:none}}
+
+/* ---------- AVISO DE NOVIDADES ---------- */
+.novaviso{position:fixed;z-index:var(--z-toast);top:calc(var(--hh) + var(--s-3));right:var(--s-4);width:min(22rem,calc(100vw - 2 * var(--s-3)));
+  display:flex;align-items:flex-start;gap:var(--s-1);padding:var(--s-1);background:var(--bg3);color:var(--fg);
+  border:1px solid var(--borda-bloco);border-left:3px solid var(--gold);border-radius:var(--rb);box-shadow:var(--e2)}
+.novaviso a{flex:1;min-width:0;display:flex;align-items:flex-start;gap:var(--s-3);padding:var(--s-2);color:inherit;text-decoration:none;border-radius:var(--r-xs)}
+.novaviso a:hover{background:var(--bg4)}
+.novaviso .nvic{flex:0 0 auto;width:2rem;height:2rem;display:grid;place-items:center;border-radius:50%;color:var(--gold);border:1px solid currentColor}
+.novaviso .nvtx{display:flex;flex-direction:column;gap:var(--s-1);min-width:0;font-size:var(--fs-3);line-height:var(--lh-ui)}
+.novaviso .nvtx b{font-family:var(--ui);font-weight:var(--fw-titulo)}
+.novaviso .nvtx small{font-size:var(--fs-2);color:var(--gold)}
+@media (max-width:600px){.novaviso{right:var(--s-3);top:calc(var(--hh) + var(--s-2))}}

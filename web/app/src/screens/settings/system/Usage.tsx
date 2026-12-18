@@ -38,7 +38,7 @@ export function telasDeUso(): GrupoUso[] {
       titulo: 'Site', itens: [
         item('site:inicio', 'Início', { url: '/inicio' }), item('site:sobre', 'Sobre', { url: '/sobre' }),
         item('site:apoie', 'Apoie', { url: '/sobre#apoie' }), item('site:guias', 'Guias', { url: '/guias/' }),
-        item('site:guia', 'Um guia aberto', { url: '/guias/' }), item('site:privacidade', 'Privacidade', { url: '/privacidade' }),
+        item('site:guia', 'Um guia aberto', { url: '/guias/' }), item('site:novidades', 'Novidades', { url: '/novidades' }), item('site:privacidade', 'Privacidade', { url: '/privacidade' }),
         item('site:termos', 'Termos', { url: '/termos' }), item('site:login', 'Entrar', { url: '/login' }),
       ],
     },

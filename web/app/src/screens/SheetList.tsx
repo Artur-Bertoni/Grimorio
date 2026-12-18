@@ -135,7 +135,8 @@ export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: bo
     <>
       <p className="lead" data-monta>
         {mestre
-          ? 'Você vê as ' + vmin('fichas') + ' de todo mundo. Cada ' + vmin('jogador') + ' vê só as dele.'
+          ? 'Você vê as ' + vmin('fichas') + ' de todo mundo. Cada ' + vmin('jogador') + ' vê só as dele. Abra uma ' + vmin('ficha')
+            + ' para entregá-la a alguém da ' + vmin('mesa') + ' e pôr o ' + vmin('token') + ' no ' + vmin('mapa') + '.'
           : 'Só você e o ' + vmin('mestre') + ' veem as suas ' + vmin('fichas') + '.'}
       </p>
       <div className="addrow" data-monta>

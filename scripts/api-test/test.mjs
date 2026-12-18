@@ -146,10 +146,21 @@ console.log("\n=== publico e CSRF ===");
      "robots.txt libera a pagina inicial e aponta o sitemap", r.bruto.toString());
   r = await anonimo.get("/sitemap.xml");
   ok(r.s === 200 && /<loc>https?:\/\/[^</]+\/<\/loc>/.test(r.bruto.toString()), "sitemap.xml com enderecos absolutos", r.bruto.toString().slice(0, 200));
+  ok(/<loc>https?:\/\/[^<]+\/novidades<\/loc>/.test(r.bruto.toString()), "o sitemap lista as novidades");
+  r = await anonimo.get("/novidades");
+  {
+    const html = r.bruto.toString();
+    const abertos = [...html.matchAll(/<details class="novidade" name="novidades"( open)?>/g)].map((m) => !!m[1]);
+    const datas = [...html.matchAll(/<time datetime="(\d{4})-(\d\d)-(\d\d)">(\d\d)\/(\d\d)\/(\d{4})<\/time>/g)];
+    ok(r.s === 200 && abertos.length >= 2 && abertos[0] && abertos.filter(Boolean).length === 1, "/novidades lista as atualizacoes, so a mais recente aberta", abertos);
+    ok(datas.length === abertos.length && datas.every((d) => d[1] === d[6] && d[2] === d[5] && d[3] === d[4]), "cada atualizacao mostra a data", datas.map((d) => d[0]));
+    ok(datas.map((d) => d[1] + d[2] + d[3]).every((v, i, l) => !i || l[i - 1] >= v), "da mais recente para a mais antiga", datas.map((d) => d[1] + d[2] + d[3]));
+    ok(/<li>/.test(html) && !/\{\{/.test(html), "o Markdown vira HTML e nada do modelo sobra");
+  }
   r = await anonimo.get("/guias/");
   ok(r.s === 200 && /<h1>/.test(r.bruto.toString()), "/guias/ abre mesmo sem nenhum guia", r.s);
   const proibidos = [["/guias/nao-existe", "guia inexistente"], ["/pages/guide.html", "o modelo pedido direto"],
-                     ["/components/site-header.html", "pedaco de pagina"]];
+                     ["/components/site-header.html", "pedaco de pagina"], ["/updates/001-immersion.md", "arquivo de novidade"]];
   r = await anonimo.get("/apoie");
   ok(r.s === 301 && r.h.get("location") === "/sobre#apoie", "/apoie (o link da campanha do Apoia.se) leva a parte do apoio em /sobre", r.h.get("location"));
   r = await anonimo.get("/login;GRIMORIO=ABC123");
@@ -1147,6 +1158,29 @@ console.log("\n=== pacote: exportar e importar ===");
   const som = Buffer.concat([Buffer.from("ID3"), Buffer.alloc(2048, 7)]);
   let r = await mestre.req("POST", `/api/c/${cid}/midia/audio`, undefined, { form: forma("arquivo", som, "chuva.mp3", "audio/mpeg", { categoria: "Clima", nome: "Chuva fina" }) });
   ok(r.s === 200, "mestre sobe uma faixa", r.d);
+  const faixa = (await mestre.get(`/api/c/${cid}/midia`)).d?.faixas?.find(f => f.nome === "Chuva fina");
+  const caminhoFaixa = `/midia/c${cid}/audio/clima/chuva-fina.mp3`;
+  r = await jogador.get(caminhoFaixa);
+  ok(r.s !== 200, "sem faixa tocando para a mesa, o jogador nao recebe o audio", r.s);
+  r = await jogador.put(`/api/c/${cid}/trilha`, { id: faixa?.id, tocando: true, pos: 0, repete: true });
+  ok(r.s === 403, "jogador nao escolhe a faixa da mesa", r.s);
+  r = await mestre.put(`/api/c/${cid}/trilha`, { id: 99999999, tocando: true, pos: 0, repete: true });
+  ok(r.s === 400, "faixa de fora da campanha e recusada", r.s);
+  r = await mestre.put(`/api/c/${cid}/trilha`, { id: faixa?.id, tocando: true, pos: 3, repete: true });
+  ok(r.s === 200, "mestre toca a faixa para a mesa", r.d);
+  r = await jogador.get(`/api/c/${cid}/trilha`);
+  ok(r.s === 200 && r.d?.nome === "Chuva fina" && r.d?.tocando === true && r.d?.pos >= 3 && r.d?.url === caminhoFaixa,
+    "o jogador le qual faixa toca e em que ponto", r.d);
+  r = await jogador.get(caminhoFaixa);
+  ok(r.s === 200 && r.bruto.equals(som), "o jogador recebe o audio da faixa que toca para a mesa", r.s);
+  r = await jogador.get(`/midia/c${cid}/audio/outra.mp3`);
+  ok(r.s !== 200, "e so dela", r.s);
+  r = await mestre.put(`/api/c/${cid}/trilha`, { id: null });
+  ok(r.s === 200, "mestre para a faixa da mesa", r.d);
+  r = await jogador.get(`/api/c/${cid}/trilha`);
+  ok(r.s === 200 && r.d?.tocando === false && !r.d?.url, "parada, a mesa nao tem faixa", r.d);
+  r = await jogador.get(caminhoFaixa);
+  ok(r.s !== 200, "parada, o jogador volta a nao receber o audio", r.s);
   const fich = (await mestre.get(`/api/c/${cid}/fichas`)).d;
   const mapaPac = (await mestre.post(`/api/c/${cid}/mapas`, { nome: "Do pacote", largura: 1400, altura: 1000 })).d.id;
   await mestre.post(`/api/c/${cid}/mapas/${mapaPac}/elementos`, { dados: { nome: "Heroi no mapa", fichaId: fich[0].id, desl: 9 } });
@@ -1467,6 +1501,13 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   await jogador.put("/api/perfil", { tourVisto: "qualquer-coisa" });
   r = await jogador.get("/api/sessao");
   ok((r.d?.toursVistos || []).includes("guia-j-fichas") && !(r.d?.toursVistos || []).includes("qualquer-coisa"), "guia visto fica na conta, e nome desconhecido nao entra", r.d?.toursVistos);
+  await jogador.put("/api/perfil", { tourVisto: "novidades-001-immersion" });
+  await jogador.put("/api/perfil", { tourVisto: "novidades-002-table-soundtrack" });
+  r = await jogador.get("/api/sessao");
+  {
+    const n = (r.d?.toursVistos || []).filter((t) => t.startsWith("novidades-"));
+    ok(n.length === 1 && n[0] === "novidades-002-table-soundtrack" && r.d.toursVistos.includes("guia-j-fichas"), "a conta guarda so a ultima novidade vista", r.d?.toursVistos);
+  }
   await anonimo.ping();
   r = await anonimo.post("/api/publico/senha/esqueci", { conta: "jogador" });
   ok(r.s === 200 && r.d?.porEmail === false, "esqueci a senha responde igual e diz que nao ha e-mail configurado", r.d);

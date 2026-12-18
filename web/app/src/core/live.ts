@@ -1,4 +1,5 @@
 import { recebeMomento } from '../immersion/moments'
+import { ouveAMesa } from './player'
 import { lojaApp, puxaMesa, versaoDaMesa } from './state'
 import { criaLoja, useLoja } from './store'
 
@@ -61,6 +62,7 @@ function liga(cid: number): void {
     if (d.tipo === 'ola' || (d.tipo === 'mesa' && d.versao !== versaoDaMesa())) atualizaMesa()
     if (d.tipo === 'ola' || d.tipo === 'rolagem') avisaRolagem()
     if (d.tipo === 'momento') recebeMomento(d)
+    if (d.tipo === 'ola' || d.tipo === 'trilha') ouveAMesa()
   })
   es.onerror = () => {
     if (fonte !== es) return
@@ -83,6 +85,7 @@ export function ligaAoVivo(cid: number): () => void {
     if (avisosAoVivo() && tique % 10) return
     atualizaMesa()
     avisaRolagem()
+    ouveAMesa()
   }, 6000)
   return () => {
     clearInterval(relogio)

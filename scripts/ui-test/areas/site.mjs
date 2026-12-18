@@ -1,4 +1,4 @@
-import { B, ok, titulo, espera, pausa, foto, novoContexto } from '../harness.mjs';
+import { B, ok, titulo, espera, pausa, foto, novoContexto, zera } from '../harness.mjs';
 
 const REVELA = ':is(section>h2,section>.sub,.grade>li,.passos>li,.guias>li,.perguntas>details,.mais,.fim>*)';
 
@@ -151,10 +151,61 @@ async function semMovimento() {
   await s.ctx.close();
 }
 
+async function paginaDeNovidades(pg) {
+  titulo('site: novidades');
+  await pg.goto(B + '/novidades');
+  await espera(400, pg);
+  const lista = () => pg.locator('details.novidade').evaluateAll((ds) => ds.map((d) => ({
+    aberto: d.open, nome: d.name, titulo: d.querySelector('.nvtitulo')?.textContent, data: d.querySelector('time')?.textContent, itens: d.querySelectorAll('li').length,
+  })));
+  const itens = await lista();
+  ok(await pg.locator('.faixa-topo .abas a[aria-current]').innerText() === 'Novidades', 'a aba Novidades fica marcada');
+  ok(itens.length >= 2 && itens[0].aberto && itens.filter((i) => i.aberto).length === 1, 'a mais recente vem aberta, e so ela', itens);
+  ok(itens.every((i) => i.nome === 'novidades' && i.titulo && /^\d\d\/\d\d\/\d{4}$/.test(i.data) && i.itens > 0), 'cada uma tem titulo, data e a lista do que mudou', itens);
+  await foto('67-novidades', pg);
+  await pg.locator('details.novidade summary').nth(1).click();
+  await espera(200, pg);
+  const abertos = (await lista()).map((i) => i.aberto);
+  ok(abertos[1] && abertos.filter(Boolean).length === 1, 'abrir outra fecha a que estava aberta', abertos);
+  const md = await pg.request.get(B + '/updates/001-immersion.md');
+  ok(md.status() === 404, 'o arquivo da atualizacao nao sai pelo endereco', md.status());
+}
+
+async function avisoDeNovidades() {
+  titulo('app: aviso de novidades');
+  await zera();
+  const c = await contexto({ novidades: true });
+  const { pg } = c;
+  await pg.goto(B + '/#/campanhas');
+  await espera(500, pg);
+  await pausa(2000, pg);
+  ok(!(await pg.locator('.novaviso').isVisible()), 'conta nova nao recebe o aviso');
+  await pg.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('grim_tour_novidades-')) localStorage.removeItem(k); });
+  await zera();
+  await pg.evaluate(() => fetch('/api/perfil', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tourVisto: 'guia-inicio-m' }) }));
+  await pg.reload();
+  const aviso = pg.locator('.novaviso');
+  await aviso.waitFor({ timeout: 6000 }).catch(() => {});
+  ok(await aviso.isVisible(), 'quem ja usava ve o aviso de novidades');
+  const caixa = await aviso.boundingBox();
+  const topo = await pg.locator('header').first().boundingBox();
+  ok(caixa && caixa.x + caixa.width > 1366 - 48 && caixa.y >= topo.y + topo.height - 1 && caixa.y < 200, 'no canto de cima, a direita, abaixo do topo', { caixa, topo });
+  await pausa(600, pg);
+  await foto('68-aviso-novidades', pg);
+  await Promise.all([pg.waitForURL('**/novidades'), aviso.locator('a[href="/novidades"]').click()]);
+  ok(await pg.locator('details.novidade[open]').count() === 1, 'clicar leva as novidades');
+  await pg.goto(B + '/#/campanhas');
+  await espera(500, pg);
+  await pausa(2000, pg);
+  ok(!(await pg.locator('.novaviso').isVisible()), 'na volta, o aviso nao aparece de novo');
+  await c.ctx.close();
+  await zera();
+}
+
 async function larguras() {
   titulo('site: celular e tela larga');
   const c = await contexto({ largura: 390, altura: 844 });
-  for (const p of ['/inicio', '/sobre', '/privacidade', '/login']) {
+  for (const p of ['/inicio', '/sobre', '/novidades', '/privacidade', '/login']) {
     await c.pg.goto(B + p); // NOSONAR
     await espera(500, c.pg); // NOSONAR
     const lado = await c.pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); // NOSONAR
@@ -178,14 +229,14 @@ async function cursores() {
   titulo('site: o cursor do tema e igual nas paginas e no app');
   const c = await contexto({ fx: 'epico' });
   await c.ctx.addInitScript(() => localStorage.setItem('grim_tema', 'dossie'));
-  const le = () => c.pg.evaluate(() => ({ liga: document.documentElement.hasAttribute('data-cursor'), corpo: getComputedStyle(document.body).cursor, aba: getComputedStyle(document.querySelector('nav a, .abas a, button') ?? document.body).cursor }));
+  const le = () => c.pg.evaluate(() => ({ liga: 'cursor' in document.documentElement.dataset, corpo: getComputedStyle(document.body).cursor, aba: getComputedStyle(document.querySelector('nav a, .abas a, button') ?? document.body).cursor }));
   const vistos = {};
   for (const [nome, url] of [['app', '/#/campanhas'], ['inicio', '/inicio'], ['sobre', '/sobre'], ['privacidade', '/privacidade']]) {
-    await c.pg.goto(B + url);
-    await c.pg.waitForFunction(() => document.documentElement.hasAttribute('data-cursor'), null, { timeout: 5000 }).catch(() => {});
-    vistos[nome] = await le();
+    await c.pg.goto(B + url); // NOSONAR
+    await c.pg.waitForFunction(() => 'cursor' in document.documentElement.dataset, null, { timeout: 5000 }).catch(() => {}); // NOSONAR
+    vistos[nome] = await le(); // NOSONAR
   }
-  ok(Object.values(vistos).every((v) => v.liga && /^url\(/.test(v.corpo)), 'o cursor do tema aparece nas campanhas, no inicio, no sobre e na privacidade', vistos);
+  ok(Object.values(vistos).every((v) => v.liga && v.corpo.startsWith('url(')), 'o cursor do tema aparece nas campanhas, no inicio, no sobre e na privacidade', vistos);
   ok(new Set(Object.values(vistos).map((v) => v.corpo)).size === 1, 'e e o mesmo cursor em todas', vistos);
   await c.ctx.addInitScript(() => localStorage.setItem('grim_imersao', JSON.stringify({ cursor: false })));
   await c.pg.goto(B + '/sobre');
@@ -200,7 +251,9 @@ export default async function areaSite() {
   await trocaDePagina(c.pg);
   await login(c.pg);
   await appESite(c.pg);
+  await paginaDeNovidades(c.pg);
   await c.ctx.close();
+  await avisoDeNovidades();
   await semMovimento();
   await larguras();
   await cursores();

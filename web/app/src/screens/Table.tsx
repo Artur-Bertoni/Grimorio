@@ -236,11 +236,26 @@ function chaveDe(x: Retrato, i: number): string {
   return x.id ?? x.nome + ':' + i
 }
 
-function Evidencias() {
+function Evidencias({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>) {
   const { vmin } = useVocab()
   const bruta = useApp((e) => e.mesaBruta)
   const ev = useMemo(() => listaDa<Retrato>(bruta, 'ev'), [bruta])
   const pg = usePaginacao('mesa:ev', ev, 24, 'Páginas de ' + vmin('evidencias'))
+  if (!ev.length && mestre) {
+    return (
+      <Vazio
+        chave="evidencias"
+        monta
+        acao={
+          <button type="button" className="btn sec m" id="mEvCriar" onClick={() => navega({ tela: 'campanha', cid, view: 'elenco', sub: 'pistas', extra: '' })}>
+            Criar no Elenco
+          </button>
+        }
+      >
+        Nenhuma {vmin('evidencia')} liberada. Crie no Elenco e libere quando a {vmin('mesa')} encontrar.
+      </Vazio>
+    )
+  }
   if (!ev.length) return <Vazio chave="evidencias" monta>Nada encontrado ainda.</Vazio>
   return (
     <>
@@ -594,7 +609,7 @@ function Mural({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>) {
 /* ---------- SECOES ---------- */
 
 function Secao({ k, cid, mestre }: Readonly<{ k: string; cid: number; mestre: boolean }>) {
-  if (k === 'ev') return <Evidencias />
+  if (k === 'ev') return <Evidencias cid={cid} mestre={mestre} />
   if (k === 'quem') return <QuemEQuem />
   if (k === 'regras') return mestre ? <ConsultaDoMestre /> : <ConsultaDaMesa />
   if (k === 'fichas') return <FichasDaMesa cid={cid} mestre={mestre} />

@@ -20,6 +20,7 @@ services:
       - ../web/site/js:/srv/js:ro
       - ../web/site/images:/srv/images:ro
       - ../web/site/meta:/srv/meta:ro
+      - ../web/site/updates:/srv/updates:ro
       - ../web/site/vendor:/srv/vendor:ro
       - ../web/app/dist:/srv/app:ro
 

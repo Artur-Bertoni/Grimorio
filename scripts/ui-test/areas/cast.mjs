@@ -27,9 +27,13 @@ export default async function areaElenco() {
 
   titulo('elenco: sub-abas com endereco');
   await vaiPara('#/c/1/elenco');
-  ok((await pg.locator('#view .mesanav button').count()) === 4, 'quatro partes do elenco');
+  ok((await pg.locator('#view .mesanav button').count()) === 5, 'cinco partes do elenco, as fichas inclusive');
   ok((await pg.locator('#view .pc').count()) > 0, 'personagens em cartoes');
   ok((await pg.locator('#view .mesanav [aria-current=page] .subtraco').count()) === 1, 'o traco marca a parte atual');
+  await pg.locator('#view [data-el=fichas]').click();
+  await espera(700);
+  ok((await pg.evaluate(() => location.hash)).endsWith('/elenco/fichas') && (await pg.locator(visivel + '#fxNova').count()) === 1
+    && (await pg.locator('#elNovo').count()) === 0, 'as fichas abrem no elenco, com o criar delas');
   await pg.locator('#view [data-el=npcs]').click();
   await espera(700);
   ok((await pg.evaluate(() => location.hash)).endsWith('/elenco/npcs'), 'a parte tem endereco');
@@ -73,5 +77,5 @@ export default async function areaElenco() {
   await foto('06-elenco');
   await pg.goBack();
   await espera(700);
-  ok((await pg.evaluate(() => location.hash)).endsWith('/elenco'), 'Voltar volta a parte anterior');
+  ok((await pg.evaluate(() => location.hash)).endsWith('/elenco/fichas'), 'Voltar volta a parte anterior');
 }

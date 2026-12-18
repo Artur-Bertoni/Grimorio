@@ -66,6 +66,7 @@
 		rewrite /privacidade /pages/legal.html
 		rewrite /termos /pages/legal.html
 		rewrite /sobre /pages/about.html
+		rewrite /novidades /pages/news.html
 		redir /apoie /sobre#apoie 301
 		rewrite /inicio /pages/home.html
 
@@ -81,14 +82,14 @@
 		redir @iconeAntigo /images/icon-{re.icone.1} 301
 		@imagemAntiga path_regexp imagem ^/icons/(icon\.svg|preview\.png)$
 		redir @imagemAntiga /images/{re.imagem.1} 301
-		@interno path /components/site-*
+		@interno path /components/site-* /updates/*
 		error @interno 404
 
-		@modelos path /pages/home.html /pages/about.html /pages/legal.html /pages/login.html /pages/guides.html /pages/guide.html /meta/robots.txt /meta/sitemap.xml
+		@modelos path /pages/home.html /pages/about.html /pages/legal.html /pages/login.html /pages/guides.html /pages/guide.html /pages/news.html /meta/robots.txt /meta/sitemap.xml
 		templates @modelos {
 			mime text/html text/plain text/xml application/xml
 		}
-		@publicas path /inicio /sobre /privacidade /termos /guias /guias/*
+		@publicas path /inicio /sobre /novidades /privacidade /termos /guias /guias/*
 		header @publicas Vary Cookie
 
 		@comHash path /app/assets/*

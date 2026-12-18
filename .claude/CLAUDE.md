@@ -15,6 +15,8 @@ quebrou em produção.
 - Os efeitos de cada tema ficam, inclusive nos blocos de leitura. Otimizar só o que não muda o desenho.
 - O nome das faixas da trilha sonora não muda (o guia e a mesa citam o caminho).
 - Mudança de comportamento (o que a tela faz, não só como fica) se pergunta ao dono antes.
+- **Todo update ganha uma nota nas Novidades** (18/12/2026): um arquivo novo em `web/site/updates/`, criado ao terminar
+  o trabalho, antes do commit, curto, em linguagem de quem usa e dizendo onde cada coisa está (ver "Novidades").
 - Dourado é do botão primário; nada mais usa o dourado como fundo.
 - **O app é React + Motion em TypeScript, com build pelo Vite** (12/12/2026), em `web/app/`. As páginas públicas
   continuam sem build (modelos do Caddy, HTML e JS puro em `web/site/`). Biblioteca nova no app se combina antes.
@@ -86,7 +88,8 @@ api/src/main/java/br/com/grimorio/
   repo/       um repositório Spring Data por entidade
   service/    CampanhaService, DocumentoService (e UltimaSessao), IndiceService, PacoteService,
               ModeloService, UsuarioService, ConfigService, IaService, RolagemService,
-              SuporteService, TextosService, GuiaService, MetricaService, CanalSse e CampanhaEventos
+              SuporteService, TextosService, GuiaService, MetricaService, CanalSse, CampanhaEventos e
+              TrilhaDaMesa (a faixa que o mestre toca para a mesa, na memória)
   service/map/    o mapa. MapaService é a porta e onde se confere quem pede (mestre ou jogador);
               o resto mora ao lado: MapaBase (a trava de cada mapa, permissões, JSON de saída),
               MapaAvisos (o que sai pelo SSE e para quem), MapaEventos, MapaMovimento, MapaDesfazer,
@@ -130,22 +133,23 @@ web/app/      o app: index.html, vite.config.ts, package.json e src/
   src/styles/      o CSS do app
 
 web/site/     as páginas públicas, sem build
-  pages/       home, about, legal (privacidade e termos), login, guides, guide e 404
+  pages/       home, about, legal (privacidade e termos), login, guides, guide, news (as novidades) e 404
   components/  site-header, site-footer e site-guide-list, os pedaços das páginas
   css/site.css a folha das páginas públicas
   js/          site-*.js (a CSP não aceita script inline). site-theme.js também roda no app: veste o tema, resolve
                o nível de movimento e cuida da troca entre documentos
   images/      toda imagem: favicon e ícones (icon-*, gerados por scripts/ui-test/icons.mjs a partir do
                Logo.tsx), preview.png (a prévia do link), logo-* e pix-qr.png
+  updates/     as novidades, um .md por atualização (ver "Novidades")
   meta/        manifest.webmanifest, robots.txt e sitemap.xml (os dois últimos são templates do Caddy)
   vendor/      as fontes (fonts.css e os .woff2), que o app também usa
 ```
 
 Os endereços públicos não são os caminhos dos arquivos: o Caddy reescreve `/` (com o cookie de lembrar, o app em
-`/app/index.html`; sem ele, `pages/home.html`), `/inicio`, `/sobre`, `/privacidade`, `/termos`, `/login`, `/guias/`,
+`/app/index.html`; sem ele, `pages/home.html`), `/inicio`, `/sobre`, `/novidades`, `/privacidade`, `/termos`, `/login`, `/guias/`,
 `/guias/{nome}`, `/favicon.ico`, `/robots.txt`, `/sitemap.xml` e `/manifest.webmanifest` para os arquivos. `/app/` e o
 antigo `/pages/app.html` redirecionam para `/`; `/login.html` e o antigo `/pages/login.html`, para `/login`; o antigo
-`/icons/…`, para `/images/…`. `components/site-*` dá 404 pelo endereço. Os templates do Caddy (`templates`) valem só
+`/icons/…`, para `/images/…`. `components/site-*` e `updates/*` dão 404 pelo endereço. Os templates do Caddy (`templates`) valem só
 nas páginas que a lista `@modelos` cita (o login, a privacidade e os termos inclusive).
 
 Os nomes curtos abaixo (`core/guide.ts`, `styles/tokens.css`) são relativos a `web/app/src/`; os das páginas públicas
@@ -392,8 +396,13 @@ tela:
 
 - `/api/c/{cid}/guia` exige MESTRE naquela campanha.
 - `MidiaAutorizacao` casa `/midia/c{id}/{pdf|audio|img}/…` contra o papel: mestre
-  sempre; `img` para qualquer membro; `audio` nunca para jogador; `pdf` só se
-  `Midia.publico`.
+  sempre; `img` para qualquer membro; `audio` para o jogador só a faixa que o mestre está tocando para a mesa
+  (`TrilhaDaMesa.permite`, mais a anterior por 30 s, para o esmaecimento da troca); `pdf` só se `Midia.publico`.
+- **Trilha para a mesa** (`/api/c/{cid}/trilha`, `TrilhaController` e `TrilhaDaMesa`, decisão do dono, 18/12/2026): o
+  mestre manda por PUT a faixa (o `id` da `midia`, nunca o caminho), se toca, a posição e o repetir; o servidor guarda na
+  memória (um deploy esquece, e o jogador para de ouvir) e avisa `trilha` pelo SSE da campanha. O jogador lê por GET, já
+  com a posição de agora, e toca junto (`ouveAMesa`, em `core/player.ts`); o volume e o pausar dele são só dele. Na
+  janela da trilha, "Tocar para a mesa" (`grim_trilha_mesa`, ligado de saída) desliga isso para o mestre.
 - O índice de busca é marcado por `publico` arquivo a arquivo. O jogador recebe só a
   parte pública.
 - Rolagem de dado (`/api/c/{cid}/rolagens`): o servidor lê a fórmula (`2d6+3`, `2d20kh1`,
@@ -403,7 +412,7 @@ tela:
   (`layers/dice.tsx`). Pedido de teste do mestre é uma linha da mesma tabela com
   `pedido = true`.
 - **Aviso em tempo real da campanha** (`/api/c/{cid}/eventos`, `CampanhaEventos`): SSE que só diz
-  "a mesa mudou" (com a versão) e "saiu rolagem", nunca o conteúdo; a tela lê pelas rotas de sempre.
+  "a mesa mudou" (com a versão), "saiu rolagem" e "a trilha mudou", nunca o conteúdo; a tela lê pelas rotas de sempre.
   Rolagem fechada de outra pessoa não gera aviso para o jogador. Com o fluxo aberto, a pergunta de 6 em
   6 s vira reserva de 1 por minuto (`avisosAoVivo()`, em `core/live.ts`); sem ele, volta ao ritmo
   normal. Mapa e campanha dividem `CanalSse`: papel conferido no banco a cada envio e uma fila de
@@ -476,19 +485,35 @@ redirect, com `Vary: Cookie`), mais `/sobre`, `/privacidade`, `/termos` e os **g
 neste aparelho (`grim_pele` no `localStorage`) e chega de fora pula da página inicial para o login (`js/site-home.js`;
 vindo de um link do próprio site, fica), e `/?convite=`
 sem cookie vai direto ao login com o token.
-**O site tem quatro abas** no topo das páginas públicas (`components/site-header.html`): Início, Campanhas, Guias e Sobre. O Caddy lê o
+**O site tem cinco abas** no topo das páginas públicas (`components/site-header.html`): Início, Campanhas, Guias, Novidades e Sobre. O Caddy lê o
 cookie de lembrar no modelo (`.Cookie`): com ele, Início é `/inicio` (o `/` dessa pessoa é o app), Campanhas abre o app e
 aparece a engrenagem (`/#/configuracoes`); sem ele, Campanhas leva ao login e aparece o Entrar. A logo do app leva a `/inicio`
 (decisão do dono, 02/12/2026), e a lista de campanhas fica na aba Campanhas. **O topo é um só** (decisão do dono, 03/12/2026):
 nas páginas públicas, na lista de campanhas e dentro de uma campanha ele tem a mesma faixa, largura (90rem), altura, marca
 (sempre "Grimório"; o nome da campanha fica no sobretítulo de cada página), abas à direita com o traço embaixo da atual e
 botões sem borda, com a engrenagem por último e só ícone. Só as abas mudam: fora de uma campanha, `AbasDoSite` em
-`app/TopBar.tsx` (com `body.fora`, em `styles/base.css`) mostra as quatro do site, e Campanhas troca de tela sem recarregar.
+`app/TopBar.tsx` (com `body.fora`, em `styles/base.css`) mostra as cinco do site, e Campanhas troca de tela sem recarregar.
 Entre as páginas e o app o topo fica parado (ver "Troca entre documentos"). O site não carrega os tokens do app:
 `css/site.css` repete os valores de `base.css`, `skin.css` e `controls.css`, então mudança no topo vai nos dois, e aba nova
 do site entra em `components/site-header.html` e em `AbasDoSite`. A página inicial se monta ao abrir (`.heroi`) e revela as
 seções ao rolar (`html.revela` e `.visto`, em `js/site-home.js`). Texto da página inicial e dos guias é promessa pública:
 funcionalidade que sair do app sai deles também.
+
+**Novidades** (`/novidades`, `pages/news.html`; pedido do dono, 18/12/2026): **todo update ganha uma nota nova**, criada
+ao terminar o trabalho e antes do commit, como um changeset do Liquibase: um arquivo `web/site/updates/NNN-nome-em-ingles.md`
+(o número seguinte), com `titulo` e `data` (`AAAA-MM-DD`) no cabeçalho e o corpo numa lista curta, em linguagem de quem usa
+(sem falar de servidor, código ou teste). Enquanto o update não foi commitado, o que vier depois entra na mesma nota. Cada
+item diz onde a coisa está: aba, página, janela e botão pelo nome que a tela mostra, em itálico (`*Elenco › Fichas*`,
+`*Criar evidência*`), com link quando o lugar tem endereço fixo (`[*Configurações › Imersão*](/#/configuracoes/movimento)`,
+`[*Novidades*](/novidades)`; aba dentro de uma campanha não tem). O Caddy lê a pasta
+(`listFiles`, `readFile`, `splitFrontMatter`, `markdown`) e monta a página da mais nova para a mais antiga, cada uma num
+`<details name="novidades">` (só uma aberta, a mais nova já aberta). O YAML do cabeçalho lê a data como data: o modelo
+aceita os dois jeitos (`kindIs`). O app sabe qual é a última pelo módulo `virtual:novidades` (plugin `novidades` em
+`vite.config.ts`; o `web/Dockerfile` copia a pasta para o build) e, na primeira entrada depois dela, mostra o aviso no canto
+de cima (`AvisoDeNovidades`, `layers/news-notice.tsx`), que leva a `/novidades`. Visto fica na conta como
+`novidades-{arquivo}` (só a última; `UsuarioService.marcarTour` troca a anterior) e no navegador; conta sem nenhum guia visto é
+nova e não recebe o aviso. O teste de tela começa com a última marcada (`novoContexto({novidades:true})` deixa aparecer).
+Aba no topo do site (e fora de uma campanha no app), link no rodapé e em Configurações › Sobre o Grimório.
 
 **Apoio** (a parte `#apoie` de `/sobre`, `pages/about.html`; o antigo `/apoie`, que está no link da campanha do Apoia.se,
 redireciona para ela): link no rodapé das páginas públicas e do app, em Configurações › Sobre o Grimório
@@ -679,7 +704,8 @@ estão em `docs/immersion/CONTRACT.md`; o mapa e o passo a passo de tema ou efei
 - **Trilha do mundo** (`immersion/soundscape.ts` e `themes/{pasta}/soundscape.ts`): um som de fundo sintetizado por
   tema, sem arquivo, que é a primeira faixa da janela da trilha ("Do mundo") para todos, jogador inclusive (Mais ações ›
   Trilha sonora). Dentro de uma campanha ela começa sozinha depois do primeiro clique ou tecla, com o som ligado; muda
-  com o tema (esmaecendo); uma faixa de verdade a substitui e, quando ela para ou acaba, a do mundo volta. Pausar ou parar
+  com o tema (esmaecendo); uma faixa de verdade (a do mestre, para o jogador também) a substitui e, quando ela para ou
+  acaba, a do mundo volta. Pausar ou parar
   grava `grim_trilha_base=0` (o teste de tela começa assim; `novoContexto({mundo:true})` deixa tocar). Quem toca é
   `core/player.ts` (`base` na `lojaPlayer`, `tocarMundo`, `iniciaTrilhaDoMundo` em `main.tsx`).
 - **Ponta da barra de tarefa**: `tarefaLonga` passa o andamento como `--pc` em `.tarefatrilho`, e cada `theme.css`
@@ -798,7 +824,8 @@ formulario('Editar · npc', [
   relativo, `""` para tirar, ou `null` se fechou sem escolher.
 
 As abas do mestre são Campanha (`home`), Sessões (`sessoes` é a lista, `sessao` é uma
-aberta), Elenco, Biblioteca, Mesa e Mapa; a engrenagem abre Configurações (`ajustes`). Cena aberta e caixa aberta do
+aberta), Elenco, Biblioteca, Mesa e Mapa; as fichas aparecem em dois lugares para o mestre, Mesa › Fichas e Elenco ›
+Fichas (`FichasDaMesa`, de `screens/SheetList.tsx`), porque é no Elenco que ele procura; a engrenagem abre Configurações (`ajustes`). Cena aberta e caixa aberta do
 painel da sessão sobrevivem ao redesenho. Cada seção de Configurações é um arquivo em `screens/settings/`, e
 Configurações > Sistema (`settings/system/`) só aparece para quem administra; as tabelas de lá levam `data-rot` em cada
 célula, porque no celular viram cartão e o rótulo sai dali.

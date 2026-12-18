@@ -1,11 +1,12 @@
 import { Vazio } from '../components/empty'
+import { useEffect } from 'react'
 import { navega } from '../app/navigation'
 import { Troca } from '../app/stage'
 import { ComGuia, EsqueletoLista, useGuiaDaTela } from '../components/guide-gate'
 import { Cabeca } from '../components/page'
 import { usePaginacao } from '../components/pagination'
 import { SubNav, useDirecaoSub } from '../components/subnav'
-import { EL, ehTipoElenco, TIPOS_ELENCO, type TipoElenco } from '../core/cast'
+import { EL, ehTipoElenco, type TipoElenco } from '../core/cast'
 import type { ItemElenco } from '../core/guide'
 import { IMG } from '../core/media'
 import { abrirRef, refLivro } from '../core/refs'
@@ -14,6 +15,8 @@ import { LAPIS } from '../edit/inline'
 import { editarElenco } from '../forms/cast-forms'
 import { abrirFichaPorId } from '../layers/sheet'
 import { abrirFichasP, abrirItem, ChipLiberar } from '../layers/viewer'
+import { carregaFichas, useFichas } from '../core/sheets'
+import { FichasDaMesa } from './SheetList'
 
 const POR_PAGINA = 24
 
@@ -128,35 +131,46 @@ function Parte({ tp, lista }: Readonly<{ tp: TipoElenco; lista: ItemElenco[] }>)
   )
 }
 
+const FICHAS = 'fichas'
+const PARTES_DO_ELENCO: readonly string[] = ['personagens', FICHAS, 'npcs', 'locais', 'pistas']
+
 function Elenco({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
   const guia = useGuiaDaTela()
   const { V, Vm, vmin } = useVocab()
   const nome = useApp((e) => e.campanhas.find((c) => c.id === cid)?.nome ?? '')
-  const tp: TipoElenco = ehTipoElenco(sub) ? sub : 'personagens'
-  const dir = useDirecaoSub(TIPOS_ELENCO, tp)
-  const um = V(EL[tp].voc).toLowerCase()
-  const itens = TIPOS_ELENCO.map((k) => ({ id: k, rotulo: Vm(EL[k].vocs) + ' (' + guia.elenco[k].length + ')' }))
+  const nFichas = useFichas((e) => (e.cid === cid && e.carregado ? e.lista.length : null))
+  const parte = sub === FICHAS || ehTipoElenco(sub) ? sub : 'personagens'
+  const tp: TipoElenco | null = ehTipoElenco(parte) ? parte : null
+  const dir = useDirecaoSub(PARTES_DO_ELENCO, parte)
+  const itens = PARTES_DO_ELENCO.map((k) => {
+    if (!ehTipoElenco(k)) return { id: k, rotulo: Vm('fichas') + (nFichas === null ? '' : ' (' + nFichas + ')') }
+    return { id: k, rotulo: Vm(EL[k].vocs) + ' (' + guia.elenco[k].length + ')' }
+  })
+
+  useEffect(() => { carregaFichas(cid).catch(() => undefined) }, [cid])
 
   return (
     <>
       <Cabeca eyebrow={nome} titulo="Elenco">
-        <button type="button" className="btn" id="elNovo" onClick={(e) => { editarElenco(tp, null, { origem: e.currentTarget }).catch(() => undefined) }}>
-          + {um}
-        </button>
+        {tp && (
+          <button type="button" className="btn" id="elNovo" onClick={(e) => { editarElenco(tp, null, { origem: e.currentTarget }).catch(() => undefined) }}>
+            + {V(EL[tp].voc).toLowerCase()}
+          </button>
+        )}
       </Cabeca>
       <p className="lead mt-2 mb-3" data-monta>Cadastre uma vez e use em qualquer {vmin('sessao')}.</p>
       <div data-monta>
         <SubNav
           rotulo="Partes do elenco"
           itens={itens}
-          atual={tp}
+          atual={parte}
           traco="traco-el"
           dado="el"
           vai={(k) => navega({ tela: 'campanha', cid, view: 'elenco', sub: k, extra: '' }, { manterRolagem: true })}
         />
       </div>
-      <Troca chave={tp} dir={dir} modo="parte">
-        <Parte tp={tp} lista={guia.elenco[tp]} />
+      <Troca chave={parte} dir={dir} modo="parte">
+        {tp ? <Parte tp={tp} lista={guia.elenco[tp]} /> : <FichasDaMesa cid={cid} mestre />}
       </Troca>
     </>
   )

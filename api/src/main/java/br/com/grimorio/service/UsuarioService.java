@@ -17,6 +17,7 @@ public class UsuarioService implements UserDetailsService {
     private static final Pattern TEM_LETRA = Pattern.compile("\\p{L}");
     private static final Pattern TEM_NUMERO = Pattern.compile("\\d");
     private static final Pattern TEM_ESPECIAL = Pattern.compile("[^\\p{L}\\d\\s]");
+    private static final String NOVIDADES = "novidades-";
 
     private final UsuarioRepo repo;
     private final PasswordEncoder enc;
@@ -171,9 +172,10 @@ public class UsuarioService implements UserDetailsService {
 
     @Transactional
     public void marcarTour(Long id, String tour) {
-        if (tour == null || !tour.matches("guia-(?:inicio|m|j)-[a-z]{1,12}|passos-\\d{1,12}|aviso-apoio")) return;
+        if (tour == null || !tour.matches("guia-(?:inicio|m|j)-[a-z]{1,12}|passos-\\d{1,12}|aviso-apoio|novidades-\\d{3,4}-[a-z0-9-]{1,40}")) return;
         Usuario u = buscar(id);
         java.util.Set<String> vistos = new java.util.TreeSet<>(toursVistos(u));
+        if (tour.startsWith(NOVIDADES)) vistos.removeIf(v -> v.startsWith(NOVIDADES) && !v.equals(tour));
         String junto = String.join(",", vistos);
         if (vistos.add(tour) && junto.length() + tour.length() < 990) { u.setTours(String.join(",", vistos)); repo.save(u); }
     }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Novidades · Grimório</title>
+<meta name="description" content="O que mudou no Grimório: as últimas atualizações do painel de mesa de RPG, da mais recente para a mais antiga.">
+<link rel="canonical" href="{{env "URL_PUBLICA"}}/novidades">
+<meta name="theme-color" content="#130d0f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Grimório">
+<meta property="og:url" content="{{env "URL_PUBLICA"}}/novidades">
+<meta property="og:title" content="Novidades do Grimório">
+<meta property="og:description" content="As últimas atualizações, da mais recente para a mais antiga.">
+<meta property="og:image" content="{{env "URL_PUBLICA"}}/images/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site-theme.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-count.js" defer></script>
+</head>
+<body>
+{{include "/components/site-header.html" "novidades"}}
+<main id="conteudo">
+  <div class="heroi curto larg">
+    <p class="eyebrow">Novidades</p>
+    <h1>O que mudou no Grimório</h1>
+    <p class="lead">As últimas atualizações, da mais recente para a mais antiga.</p>
+  </div>
+  <section class="larg" aria-label="Atualizações">
+    <div class="novidades">
+    {{- range $i, $arq := reverse (listFiles "/updates")}}
+    {{- $n := readFile (print "/updates/" $arq) | splitFrontMatter}}{{$m := $n.Meta}}{{$d := $m.data}}{{if not (kindIs "string" $d)}}{{$d = date "2006-01-02" $d}}{{end}}
+      <details class="novidade" name="novidades"{{if eq $i 0}} open{{end}}>
+        <summary><span class="nvtitulo">{{html $m.titulo}}</span>{{if eq $i 0}}<span class="nvnova">Mais recente</span>{{end}}<time datetime="{{html $d}}">{{toDate "2006-01-02" $d | date "02/01/2006"}}</time></summary>
+        <div class="texto">
+{{markdown $n.Body}}
+        </div>
+      </details>
+    {{- end}}
+    </div>
+  </section>
+</main>
+{{include "/components/site-footer.html"}}
+</body>
+</html>

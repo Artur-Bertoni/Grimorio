@@ -91,6 +91,7 @@ function AbasDoSite() {
         Campanhas
       </a>
       <a href="/guias/">Guias</a>
+      <a href="/novidades">Novidades</a>
       <a href="/sobre">Sobre</a>
     </nav>
   )

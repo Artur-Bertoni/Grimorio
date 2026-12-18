@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../core/api'
 import { lojaGuia, mudaCampanha, type CampanhaGuia, type ItemCartao, type SecaoCampanha, type SessaoGuia } from '../core/guide'
 import { comDesfazer } from '../core/undo'
@@ -24,6 +24,7 @@ import { CURVA, DUR } from '../motion/tokens'
 import { IndiceDosLivros } from './BookIndex'
 import { ComGuia, useGuiaDaTela } from '../components/guide-gate'
 import { estadoSessao } from '../core/sessions'
+import { carregaFichas, useFichas } from '../core/sheets'
 
 const TIPOS_SEC: [string, string][] = [['texto', 'Texto corrido'], ['lista', 'Lista de itens'], ['cartoes', 'Cartões (título e explicação)']]
 
@@ -154,11 +155,16 @@ function chavePassos(cid: number, eu: number | undefined): string {
   return 'grim_passos_' + cid + '_' + (eu ?? '0')
 }
 
-function PrimeirosPassos({ c, cid, nPersonagens, nSessoes }: Readonly<{ c: CampanhaGuia; cid: number; nPersonagens: number; nSessoes: number }>) {
-  const { V } = useVocab()
+function PrimeirosPassos({ c, cid, nPistas, nSessoes }: Readonly<{ c: CampanhaGuia; cid: number; nPistas: number; nSessoes: number }>) {
+  const { V, vmin } = useVocab()
   const eu = useApp((e) => e.eu)
   const bibliotecaOk = useBiblioteca((e) => e.ok)
+  const nFichas = useFichas((e) => (e.cid === cid && e.carregado ? e.lista.length : 0))
   const [dispensou, setDispensou] = useState(() => tourVisto('passos-' + cid) || lerLocal(chavePassos(cid, eu?.id)) === '1')
+
+  useEffect(() => {
+    if (!dispensou) carregaFichas(cid).catch(() => undefined)
+  }, [cid, dispensou])
 
   const passos: Passo[] = [
     {
@@ -167,16 +173,24 @@ function PrimeirosPassos({ c, cid, nPersonagens, nSessoes }: Readonly<{ c: Campa
       faz: () => abreEdicao('cp'),
     },
     {
-      ok: nPersonagens > 0, t: 'Cadastre os ' + V('personagens').toLowerCase(),
-      d: 'Retrato, quem joga e as fichas para mostrar na tela.', b: 'Abrir o elenco', faz: () => vaiPara(cid, 'elenco', 'personagens'),
+      ok: bibliotecaOk, t: 'Suba livros, trilha e imagens',
+      d: 'Os PDFs entram na busca, e você decide quais os ' + vmin('jogadores') + ' veem.', b: 'Abrir a biblioteca',
+      faz: () => vaiPara(cid, 'biblioteca'),
+    },
+    {
+      ok: nPistas > 0, t: 'Monte as ' + vmin('evidencias'),
+      d: 'Imagens e textos que a ' + vmin('mesa') + ' vai descobrir. Ficam no Elenco e só aparecem quando você libera.', b: 'Criar',
+      faz: () => vaiPara(cid, 'elenco', 'pistas'),
+    },
+    {
+      ok: nFichas > 0, t: 'Crie as ' + vmin('fichas'),
+      d: 'Uma para cada ' + vmin('personagem') + '. Abra a ' + vmin('ficha') + ' para entregá-la a quem joga e pôr o '
+        + vmin('token') + ' no ' + vmin('mapa') + '.',
+      b: 'Criar', faz: () => vaiPara(cid, 'elenco', 'fichas'),
     },
     {
       ok: nSessoes > 0, t: 'Crie a primeira ' + V('sessao').toLowerCase(),
-      d: 'Cenas num quadro, com texto para ler, pistas, testes e trilha.', b: 'Criar', faz: () => vaiPara(cid, 'sessoes'),
-    },
-    {
-      ok: bibliotecaOk, t: 'Suba livros, trilha e imagens',
-      d: 'Os PDFs entram na busca, e você decide quais os jogadores veem.', b: 'Abrir a biblioteca', faz: () => vaiPara(cid, 'biblioteca'),
+      d: 'Cenas num quadro, com texto para ler, ' + vmin('evidencias') + ', testes e trilha.', b: 'Criar', faz: () => vaiPara(cid, 'sessoes'),
     },
     {
       ok: null, t: 'Convide a mesa', d: 'Um link por pessoa. Quem não tem conta cria na hora.', b: 'Convidar',
@@ -373,7 +387,7 @@ function Secao({ s, i, origem, ordem, cabeca, alca }: Readonly<PropsSecao>) {
 
 /* ---------- GRADE ---------- */
 
-function Secoes({ c, cid, nPersonagens, nSessoes }: Readonly<{ c: CampanhaGuia; cid: number; nPersonagens: number; nSessoes: number }>) {
+function Secoes({ c, cid, nPistas, nSessoes }: Readonly<{ c: CampanhaGuia; cid: number; nPistas: number; nSessoes: number }>) {
   const secoes = c.secoes
   const ord = useOrdena<HTMLDivElement>({
     n: secoes.length,
@@ -386,7 +400,7 @@ function Secoes({ c, cid, nPersonagens, nSessoes }: Readonly<{ c: CampanhaGuia; 
 
   return (
     <div className="seccols" ref={ord.lista}>
-      <PrimeirosPassos c={c} cid={cid} nPersonagens={nPersonagens} nSessoes={nSessoes} />
+      <PrimeirosPassos c={c} cid={cid} nPistas={nPistas} nSessoes={nSessoes} />
       {ordem.map((i) => {
         const s = secoes[i]
         if (!s) return null
@@ -434,12 +448,12 @@ function Pronta({ cid }: Readonly<{ cid: number }>) {
   const guia = useGuiaDaTela()
   const c = guia.campanha
   const sessoes = guia.sessoes
-  const nPersonagens = guia.elenco.personagens.length
+  const nPistas = guia.elenco.pistas.length
   return (
     <>
       <Cabecalho c={c} cid={cid} />
       <Proxima sessoes={sessoes} cid={cid} />
-      <Secoes c={c} cid={cid} nPersonagens={nPersonagens} nSessoes={sessoes.length} />
+      <Secoes c={c} cid={cid} nPistas={nPistas} nSessoes={sessoes.length} />
       <div className="addrow mt-7" data-monta>
         <button type="button" className="addbtn" id="secAdd" aria-haspopup="menu" aria-expanded="false" onClick={(e) => escolheSecao(e.currentTarget, c.indiceAS.length > 0)}>+ seção</button>
       </div>

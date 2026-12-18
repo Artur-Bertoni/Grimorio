@@ -1,0 +1,12 @@
+---
+titulo: A música toca para a mesa toda
+data: 2026-12-18
+---
+
+- A trilha que o mestre toca agora toca para todos os jogadores, no mesmo ponto. O volume e o pausar são de cada um.
+- Para ouvir sozinho, o mestre desliga *Tocar para a mesa* na janela *Trilha sonora* (botão *Trilha*, no topo).
+- Em *Biblioteca › Imagens*, cada imagem tem o botão *Criar evidência*.
+- As fichas também ficam em *Elenco › Fichas*.
+- Em *Mesa › Evidências* e na janela *Liberar para a mesa*, um botão leva a *Elenco › Evidências*, onde elas são criadas.
+- O quadro *Primeiros passos*, na aba *Campanha*, segue a ordem do jogo: arquivos, evidências, fichas, sessão e convite.
+- Esta página, na aba [*Novidades*](/novidades) do topo, com um aviso quando houver coisa nova.

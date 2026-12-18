@@ -9,6 +9,7 @@ import { ESTREITA, useMedia } from '../core/viewport'
 import { Rolagens } from '../layers/dice'
 import { Camadas } from '../layers/LayerHost'
 import { Momentos } from '../layers/moments'
+import { AvisoDeNovidades } from '../layers/news-notice'
 import { aviso } from '../layers/layers'
 import { focar } from '../layers/focus'
 import { fechaEdicao } from '../edit/inline'
@@ -156,6 +157,7 @@ function Rodape() {
       <nav className="rdlinks" aria-label="Rodapé">
         <a href="/guias/" target="_blank" rel="noopener">Guias</a>
         <a href="/sobre" target="_blank" rel="noopener">Sobre</a>
+        <a href="/novidades" target="_blank" rel="noopener">Novidades</a>
         <a href="/sobre#apoie" target="_blank" rel="noopener">Apoie o Grimório</a>
         <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a>
         <a href="/termos" target="_blank" rel="noopener">Termos de uso</a>
@@ -277,6 +279,7 @@ export function App() {
         <Rolagens />
       </div>
       <Camadas />
+      <AvisoDeNovidades />
       <Momentos />
       <PreviaDoTema />
       <PalcoDeEventos />

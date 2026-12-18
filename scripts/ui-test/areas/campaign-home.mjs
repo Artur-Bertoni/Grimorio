@@ -163,7 +163,13 @@ export default async function areaCampanhaInicio() {
   titulo('campanha em branco');
   await vaiPara('#/c/2/campanha');
   ok(/Primeiros passos/i.test(await pg.locator('#view').innerText()), 'mostra os primeiros passos');
-  ok((await pg.locator('.passo').count()) === 5 && (await pg.locator('.passo.ok').count()) <= 1, 'cinco passos; so o da biblioteca pode vir feito');
+  ok((await pg.locator('.passo').count()) === 6 && (await pg.locator('.passo.ok').count()) <= 1, 'seis passos; so o da biblioteca pode vir feito');
+  const ordem = (await pg.locator('.passo b').allInnerTexts()).join(' | ');
+  ok(/Suba livros.*evidências.*fichas.*sessão.*Convide/is.test(ordem), 'os passos seguem a ordem do jogo', ordem);
+  await pg.locator('.passo', { hasText: /fichas/i }).getByRole('button').click();
+  await espera(800);
+  ok(/#\/c\/2\/elenco\/fichas/.test(pg.url()) && (await pg.locator('#fxNova').count()) === 1, 'o passo das fichas abre as fichas no elenco');
+  await vaiPara('#/c/2/campanha');
   await foto('03-em-branco');
   await pg.getByRole('button', { name: 'Escrever' }).click();
   await espera(300);

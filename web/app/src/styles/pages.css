@@ -84,6 +84,7 @@ body.fora #btnBusca,body.fora #btnTrilha,body.fora .savest,body.jogador .savest{
 .catdot{width:.5rem;height:.5rem;border-radius:50%;flex:0 0 auto;background:var(--cor,var(--fg3))}
 .avancado>summary{cursor:pointer}
 .eigrid>.pkit{display:inline-flex;flex-direction:column;align-items:flex-start}
+.eigrid .pkacoes{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-1)}
 .ajbody{max-width:112ch}
 
 @media (max-width:600px){

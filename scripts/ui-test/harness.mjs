@@ -7,6 +7,7 @@ export const AQUI = dirname(fileURLToPath(import.meta.url));
 export const RAIZ = join(AQUI, '..', '..');
 export const B = process.env.BASE || 'http://127.0.0.1:8099';
 export const FOTOS = process.env.FOTOS || '';
+export const NOVIDADE = readdirSync(join(RAIZ, 'web', 'site', 'updates')).filter((a) => a.endsWith('.md')).sort((a, b) => a.localeCompare(b)).at(-1)?.slice(0, -3) ?? '';
 if (FOTOS) mkdirSync(FOTOS, { recursive: true });
 
 function acharNavegador() {
@@ -168,6 +169,7 @@ export async function novoContexto(o = {}) {
   await c.addInitScript(instrumenta);
   if (!o.guias) await c.addInitScript((ids) => { for (const id of ids) localStorage.setItem('grim_tour_guia-' + id + '_1', '1'); }, GUIAS);
   else if (!o.prologo) await c.addInitScript(() => { for (const u of [1, 2, 3, 4, 5]) localStorage.setItem('grim_tour_guia-inicio-prologo_' + u, '1'); });
+  if (!o.novidades) await c.addInitScript((id) => { for (const u of [1, 2, 3, 4, 5]) localStorage.setItem('grim_tour_novidades-' + id + '_' + u, '1'); }, NOVIDADE);
   if (!o.mundo) await c.addInitScript(() => { if (localStorage.getItem('grim_trilha_base') === null) localStorage.setItem('grim_trilha_base', '0'); });
   const p = await c.newPage();
   ouve(p);

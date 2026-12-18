@@ -32,6 +32,111 @@ async function mundoSozinho() {
   await c.ctx.close();
 }
 
+async function evidenciaDaImagem() {
+  titulo('biblioteca: criar evidencia a partir da imagem');
+  const nPistas = (await guia(1)).elenco.pistas.length;
+  const arqImg = await pg.locator('#bbList [data-ver]').first().getAttribute('data-ver');
+  await pg.locator('#bbList [data-ev]').first().click();
+  await espera(500);
+  ok((await pg.locator('.ov [data-f="nome"]').inputValue()) !== '', 'criar evidencia abre o formulario com o nome da imagem');
+  await salvar();
+  await espera(1400);
+  const pistas = (await guia(1)).elenco.pistas;
+  ok(pistas.length === nPistas + 1 && pistas.at(-1).img === arqImg, 'a evidencia entra no elenco com a imagem', pistas.at(-1));
+  await pg.locator('.toast.act [data-acao]', { hasText: 'Ver no Elenco' }).click();
+  await espera(800);
+  ok(/#\/c\/1\/elenco\/pistas/.test(pg.url()), 'o aviso leva as evidencias do elenco', pg.url());
+  await vaiPara('#/c/1/biblioteca/imagens');
+}
+
+async function trilhaDoMestre() {
+  titulo('biblioteca: trilha');
+  await sub('Trilha');
+  ok(/Ambiente/i.test(await pg.locator('#bbList').innerText()) && /ouve junto/.test(await pg.locator('#view .aviso').innerText()), 'a trilha aparece por categoria');
+  await pg.locator('[data-toca="Chuva"]').click();
+  await pg.locator('#nowbar').waitFor({ timeout: 5000 });
+  ok(/Chuva/.test(await pg.locator('#nbName').innerText()), 'tocar mostra a faixa no topo');
+  await pausa(400);
+  const daMesa = await (await ctx.request.get(B + '/__ulttrilha')).json();
+  ok(daMesa.id > 0 && daMesa.tocando === true, 'tocar avisa a mesa qual faixa esta tocando', daMesa);
+  ok(/live/.test(await pg.locator('#btnTrilha').getAttribute('class')), 'o botao da trilha acende');
+  ok(await pg.evaluate(() => {
+    const n = document.querySelector('#brandNome');
+    return n.scrollWidth <= n.clientWidth && document.querySelector('.acts').getBoundingClientRect().right <= innerWidth;
+  }), 'com a faixa tocando, o nome do topo cabe inteiro');
+  await pg.locator('#nbLoop').click();
+  await espera(300);
+  ok((await pg.locator('#nbLoop').getAttribute('aria-pressed')) === 'false', 'repetir desliga pelo topo');
+  await pg.locator('#btnTrilha').click();
+  await espera(600);
+  ok(await pg.locator('#plSeek').evaluate((e) => getComputedStyle(e).appearance === 'none'), 'a barra da musica tem desenho proprio');
+  ok(await pg.locator('#plVol').evaluate((e) => e.style.getPropertyValue('--pct') !== ''), 'o volume enche o trilho');
+  ok((await pg.locator('.trk.on').innerText()).includes('Chuva'), 'a faixa tocando fica marcada na janela');
+  ok(/desligado/i.test(await pg.locator('#plLoop').innerText()), 'a janela sabe que repetir esta desligado');
+  ok(await pg.locator('#plMesa').isChecked(), 'tocar para a mesa vem ligado');
+  await foto('42-trilha');
+  await pg.locator('#plLoop').click();
+  await pg.locator('.ov [data-trk="Chuva"]').click();
+  await pausa(400);
+  await pg.locator('#plMesa').click();
+  await pausa(400);
+  ok((await (await ctx.request.get(B + '/__ulttrilha')).json()).id == null && /Só você ouve/.test(await pg.locator('.ov').innerText()),
+    'desligar tocar para a mesa para a faixa para os jogadores');
+  await pg.locator('#plMesa').click();
+  await pausa(400);
+  ok((await (await ctx.request.get(B + '/__ulttrilha')).json()).id > 0, 'religar manda a faixa de novo');
+  await pg.locator('#plStop').click();
+  await espera(400);
+  ok(/Nada tocando/.test(await pg.locator('#plNow').innerText()) && !(await pg.locator('#nowbar').count()), 'parar some com a faixa do topo');
+  await pausa(300);
+  ok((await (await ctx.request.get(B + '/__ulttrilha')).json()).id == null, 'parar para a faixa para a mesa tambem');
+  ok(/Trilha do mundo/.test(await pg.locator('[data-trk="mundo"]').innerText()), 'a trilha do mundo aparece na janela');
+  await pg.locator('[data-trk="mundo"]').click();
+  await pg.locator('#nowbar').waitFor({ timeout: 5000 });
+  ok(/Trilha do mundo/.test(await pg.locator('#nbName').innerText()) && !(await pg.locator('#nbLoop').count()), 'a trilha do mundo toca no topo, sem o repetir');
+  ok((await pg.locator('#plSemFim').count()) === 1, 'a trilha do mundo nao tem posicao, nao acaba');
+  const temaAntes = await pg.evaluate(() => document.documentElement.dataset.tema);
+  await pg.evaluate(() => { document.documentElement.dataset.tema = 'neon'; });
+  await pausa(200);
+  ok(/Neon/.test(await pg.locator('#nbName').innerText()), 'a trilha do mundo segue o tema');
+  await pg.evaluate((t) => { document.documentElement.dataset.tema = t; }, temaAntes);
+  await pg.locator('#plPlay').click();
+  await espera(300);
+  ok((await pg.locator('#nbPlay').getAttribute('aria-label')) === 'Retomar' && (await pg.evaluate(() => localStorage.getItem('grim_trilha_base'))) === '0',
+    'pausar a trilha do mundo fica guardado');
+  await pg.locator('#plPlay').click();
+  await espera(300);
+  ok((await pg.locator('#nbPlay').getAttribute('aria-label')) === 'Pausar', 'e retomar volta a tocar');
+  await pg.locator('#plStop').click();
+  await espera(400);
+  ok(!(await pg.locator('#nowbar').count()), 'parar tira a trilha do mundo do topo');
+  await fecha();
+  await pg.locator('[data-cated="Ambiente"]').click();
+  await espera(400);
+  await pg.locator('.ov [data-f="nome"]').fill('Clima');
+  await salvar();
+  await espera(900);
+  ok(/Clima/i.test(await pg.locator('#bbList').innerText()), 'renomear a categoria muda as faixas dela');
+}
+
+async function trilhaDoJogador() {
+  titulo('trilha: o jogador ouve o que o mestre toca');
+  const c = await novoContexto();
+  const p = c.pg;
+  await c.ctx.request.post(B + '/__trilha/3/para');
+  await p.goto(B + '/#/c/3/mesa/resumos', { waitUntil: 'networkidle' });
+  await espera(1000, p);
+  await p.locator('h1').first().click();
+  ok(!(await p.locator('#nowbar').count()), 'sem faixa da mesa, nada toca');
+  await c.ctx.request.post(B + '/__trilha/3/toca');
+  await p.locator('#nowbar').waitFor({ timeout: 5000 }).catch(() => {});
+  ok(/Chuva/.test(await p.locator('#nbName').innerText().catch(() => '')), 'a faixa do mestre aparece no topo do jogador');
+  await c.ctx.request.post(B + '/__trilha/3/para');
+  await p.locator('#nowbar').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+  ok(!(await p.locator('#nowbar').count()), 'quando o mestre para, a faixa sai do jogador');
+  await c.ctx.close();
+}
+
 export default async function areaBiblioteca() {
   await zera();
   await pg.route('**/api/c/1/indice', (r) => r.fulfill({ json: LIVRO }));
@@ -99,57 +204,7 @@ export default async function areaBiblioteca() {
   await fecha();
   ok(!(await pg.locator('.ov').count()), 'Esc fecha');
 
-  titulo('biblioteca: trilha');
-  await sub('Trilha');
-  ok(/Ambiente/i.test(await pg.locator('#bbList').innerText()) && /Só você ouve/.test(await pg.locator('#view .aviso').innerText()), 'a trilha aparece por categoria');
-  await pg.locator('[data-toca="Chuva"]').click();
-  await pg.locator('#nowbar').waitFor({ timeout: 5000 });
-  ok(/Chuva/.test(await pg.locator('#nbName').innerText()), 'tocar mostra a faixa no topo');
-  ok(/live/.test(await pg.locator('#btnTrilha').getAttribute('class')), 'o botao da trilha acende');
-  ok(await pg.evaluate(() => {
-    const n = document.querySelector('#brandNome');
-    return n.scrollWidth <= n.clientWidth && document.querySelector('.acts').getBoundingClientRect().right <= innerWidth;
-  }), 'com a faixa tocando, o nome do topo cabe inteiro');
-  await pg.locator('#nbLoop').click();
-  await espera(300);
-  ok((await pg.locator('#nbLoop').getAttribute('aria-pressed')) === 'false', 'repetir desliga pelo topo');
-  await pg.locator('#btnTrilha').click();
-  await espera(600);
-  ok(await pg.locator('#plSeek').evaluate((e) => getComputedStyle(e).appearance === 'none'), 'a barra da musica tem desenho proprio');
-  ok(await pg.locator('#plVol').evaluate((e) => e.style.getPropertyValue('--pct') !== ''), 'o volume enche o trilho');
-  ok((await pg.locator('.trk.on').innerText()).includes('Chuva'), 'a faixa tocando fica marcada na janela');
-  ok(/desligado/i.test(await pg.locator('#plLoop').innerText()), 'a janela sabe que repetir esta desligado');
-  await foto('42-trilha');
-  await pg.locator('#plStop').click();
-  await espera(400);
-  ok(/Nada tocando/.test(await pg.locator('#plNow').innerText()) && !(await pg.locator('#nowbar').count()), 'parar some com a faixa do topo');
-  ok(/Trilha do mundo/.test(await pg.locator('[data-trk="mundo"]').innerText()), 'a trilha do mundo aparece na janela');
-  await pg.locator('[data-trk="mundo"]').click();
-  await pg.locator('#nowbar').waitFor({ timeout: 5000 });
-  ok(/Trilha do mundo/.test(await pg.locator('#nbName').innerText()) && !(await pg.locator('#nbLoop').count()), 'a trilha do mundo toca no topo, sem o repetir');
-  ok((await pg.locator('#plSemFim').count()) === 1, 'a trilha do mundo nao tem posicao, nao acaba');
-  const temaAntes = await pg.evaluate(() => document.documentElement.dataset.tema);
-  await pg.evaluate(() => { document.documentElement.dataset.tema = 'neon'; });
-  await pausa(200);
-  ok(/Neon/.test(await pg.locator('#nbName').innerText()), 'a trilha do mundo segue o tema');
-  await pg.evaluate((t) => { document.documentElement.dataset.tema = t; }, temaAntes);
-  await pg.locator('#plPlay').click();
-  await espera(300);
-  ok((await pg.locator('#nbPlay').getAttribute('aria-label')) === 'Retomar' && (await pg.evaluate(() => localStorage.getItem('grim_trilha_base'))) === '0',
-    'pausar a trilha do mundo fica guardado');
-  await pg.locator('#plPlay').click();
-  await espera(300);
-  ok((await pg.locator('#nbPlay').getAttribute('aria-label')) === 'Pausar', 'e retomar volta a tocar');
-  await pg.locator('#plStop').click();
-  await espera(400);
-  ok(!(await pg.locator('#nowbar').count()), 'parar tira a trilha do mundo do topo');
-  await fecha();
-  await pg.locator('[data-cated="Ambiente"]').click();
-  await espera(400);
-  await pg.locator('.ov [data-f="nome"]').fill('Clima');
-  await salvar();
-  await espera(900);
-  ok(/Clima/i.test(await pg.locator('#bbList').innerText()), 'renomear a categoria muda as faixas dela');
+  await trilhaDoMestre();
 
   titulo('biblioteca: imagens');
   await sub('Imagens');
@@ -159,6 +214,7 @@ export default async function areaBiblioteca() {
   ok((await pg.locator('.proj img').count()) === 1, 'a imagem abre em tela cheia');
   await fecha();
   await foto('43-biblioteca-imagens');
+  await evidenciaDaImagem();
 
   titulo('busca');
   await pg.locator('#view h1').click();
@@ -264,4 +320,5 @@ export default async function areaBiblioteca() {
   ok((await pg.locator('.ov').count()) === 0, 'Esc fecha a edicao e depois a ficha');
   await pg.unroute('**/api/c/1/indice');
   await mundoSozinho();
+  await trilhaDoJogador();
 }

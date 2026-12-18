@@ -97,7 +97,7 @@ if (process.env.SEMENTE) {
     return s / 2147483648;
   };
 }
-let ST = {}, ROLAGENS = {}, FICHAS = {};
+let ST = {}, ROLAGENS = {}, FICHAS = {}, TRILHA = {};
 let MAPAS = {}, TURNOS = {}, MAPA_SEQ = 500, SEM_SSE = false;
 const SSE = {}, AVISOS_SSE = {};
 const listaDe = (obj, k) => { obj[k] ??= []; return obj[k]; };
@@ -114,7 +114,7 @@ function mapasIniciais() {
   };
 }
 function zera() {
-  ROLAGENS = {}; FICHAS = {}; mapasIniciais();
+  ROLAGENS = {}; FICHAS = {}; TRILHA = {}; mapasIniciais();
   for (let i = CAMPS.length - 1; i >= 0; i--) if (CAMPS[i].criada) CAMPS.splice(i, 1);
   for (const c of CAMPS) { c.capa = ''; c.rolagensAbertas = true; }
   const mesaVazia = () => ({ json: JSON.stringify({ resumos: [], ev: [], npcs: [], locais: [], at: 0 }), versao: 1 });
@@ -702,6 +702,20 @@ function avisosAoVivo(c) {
   c.req.on('close', () => AVISOS_SSE[cid].delete(c.res));
   c.res.write('event: campanha\ndata: ' + JSON.stringify({ tipo: 'ola' }) + '\n\n');
 }
+function trilhaDe(cid) {
+  const t = TRILHA[cid];
+  if (!t) return { tocando: false };
+  const f = ST.faixas.find(x => x.id === t.id);
+  if (!f) return { tocando: false };
+  const pos = t.tocando ? t.pos + (Date.now() - t.em) / 1000 : t.pos;
+  return { id: f.id, nome: f.nome, url: `/midia/c${cid}/audio/${f.chave}.mp3`, tocando: t.tocando, pos, repete: t.repete };
+}
+function trocaTrilha(cid, b) {
+  ST.ultTrilha = b;
+  if (b.id == null) delete TRILHA[cid];
+  else TRILHA[cid] = { id: Number(b.id), tocando: !!b.tocando, pos: Number(b.pos) || 0, repete: !!b.repete, em: Date.now() };
+  avisa(cid, { tipo: 'trilha' });
+}
 function paredesDeTeste(c) {
   const mp = (MAPAS[c.m[1]] || []).find(x => x.ativo), t = mp.els.find(x => x.id === 301), g = mp.els.find(x => x.id === 302);
   t.dados.desl = 0; mp.regras.limite = 'aviso'; g.dados.x = t.dados.x + 210; g.dados.y = t.dados.y;
@@ -873,6 +887,8 @@ const ROTAS = {
       envia(c.res, 200, (ROLAGENS[c.m[1]] || []).filter(r => r.id > desde));
     }],
     [/^\/api\/c\/(\d+)\/eventos$/, avisosAoVivo],
+    [/^\/api\/c\/(\d+)\/trilha$/, c => envia(c.res, 200, trilhaDe(c.m[1]))],
+    ['/__ulttrilha', c => envia(c.res, 200, ST.ultTrilha || {})],
     [/^\/api\/c\/(\d+)\/fichas$/, c => envia(c.res, 200, (FICHAS[c.m[1]] || []).map(f => ({ ...f, tokenImg: tokensDaFicha(c.m[1], f.id).find(t => t.img)?.img || '' })))],
     ['/api/zerar', c => { zera(); ok(c.res); }],
     [/^\/api\/c\/(\d+)\/(guia|mesa)$/, c => envia(c.res, 200, ST[c.m[2]][c.m[1]] || ST[c.m[2]][2])],
@@ -906,6 +922,11 @@ const ROTAS = {
     [/^\/__mapa-leva\/(\d+)$/, levaDeTeste],
     [/^\/__mapa-desl\/(\d+)\/(aviso|bloqueio)$/, deslDeTeste],
     [/^\/__sse\/(\d)$/, c => { SEM_SSE = c.m[1] === '0'; ok(c.res); }],
+    [/^\/__trilha\/(\d+)\/(toca|pausa|para)$/, c => {
+      const f = ST.faixas[0];
+      trocaTrilha(c.m[1], c.m[2] === 'para' || !f ? { id: null } : { id: f.id, tocando: c.m[2] === 'toca', pos: 0, repete: true });
+      ok(c.res);
+    }],
   ],
   PUT: [
     ['/api/admin/config', c => { ST.ultConfig = c.b; ok(c.res); }],
@@ -917,6 +938,11 @@ const ROTAS = {
       ok(c.res);
     }],
     [/^\/api\/c\/(\d+)\/fichas\/(\d+)\/dono$/, donoDaFicha],
+    [/^\/api\/c\/(\d+)\/trilha$/, c => {
+      if (!mestreEm(c.m[1])) return envia(c.res, 403, { codigo: 'proibido' });
+      trocaTrilha(c.m[1], c.b || {});
+      ok(c.res);
+    }],
     [/^\/api\/c\/(\d+)\/fichas\/(\d+)$/, gravaFicha],
     [/^\/api\/c\/(\d+)\/(guia|mesa)$/, gravaDocumento],
     [/^\/api\/c\/\d+\/midia\/(\d+)$/, mudaMidia],
@@ -987,7 +1013,7 @@ function casa(lista, c) {
   }
   return false;
 }
-const PUBLICAS = { '/inicio': 'pages/home.html', '/sobre': 'pages/about.html', '/privacidade': 'pages/legal.html', '/termos': 'pages/legal.html', '/login': 'pages/login.html' };
+const PUBLICAS = { '/inicio': 'pages/home.html', '/sobre': 'pages/about.html', '/novidades': 'pages/news.html', '/privacidade': 'pages/legal.html', '/termos': 'pages/legal.html', '/login': 'pages/login.html' };
 function arquivoDoSite(c) {
   const { p, res } = c;
   if (p.startsWith('/api/')) return envia(res, 200, {});
@@ -995,6 +1021,7 @@ function arquivoDoSite(c) {
     const ctx = { raiz: RAIZ, cookies: lerCookies(c.req.headers.cookie), env: { URL_PUBLICA: 'http://127.0.0.1:' + PORTA }, args: [], vars: {} };
     return envia(res, 200, montaModelo(PUBLICAS[p], ctx), 'text/html; charset=utf-8');
   }
+  if (/^\/(components\/site-|updates\/)/.test(p)) return envia(res, 404, 'nao achei', 'text/plain');
   let rel = decodeURIComponent(p).replace(/^\/+/, '');
   let base = RAIZ;
   if (p === '/' || p === '') { base = APP; rel = 'index.html'; }

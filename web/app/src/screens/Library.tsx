@@ -18,10 +18,11 @@ import {
 import { IMG } from '../core/media'
 import { tocar } from '../core/player'
 import { recarregaIndice } from '../core/search'
-import { useApp, useVocab } from '../core/state'
+import { useApp, useVocab, vocabAgora } from '../core/state'
 import { escolherArquivos, mb, upload, type Progresso } from '../core/transfer'
+import { editarElenco } from '../forms/cast-forms'
 import { confirmar } from '../layers/confirm'
-import { aviso } from '../layers/layers'
+import { aviso, avisoAcao } from '../layers/layers'
 import { tarefaLonga } from '../layers/task'
 import { projetar } from '../layers/viewer'
 
@@ -276,7 +277,20 @@ function Trilha({ cid, faixas }: Readonly<{ cid: number; faixas: FaixaCatalogo[]
 
 /* ---------- IMAGENS ---------- */
 
+function criarEvidencia(cid: number, x: ImagemCatalogo, origem: Element): void {
+  const v = vocabAgora()
+  const inicial = { nome: x.nome.replace(/\.[a-z0-9]{2,5}$/i, ''), img: arquivoDaImagem(x) }
+  editarElenco('pistas', null, {
+    origem,
+    inicial,
+    aoCriar: (item) => avisoAcao(v.V('evidencia') + ' criada: ' + item.nome, 'Ver no Elenco', () => {
+      navega({ tela: 'campanha', cid, view: 'elenco', sub: 'pistas', extra: '' })
+    }),
+  }).catch(() => undefined)
+}
+
 function Imagens({ cid, imagens }: Readonly<{ cid: number; imagens: ImagemCatalogo[] }>) {
+  const { V } = useVocab()
   const pg = usePaginacao('bib:imagens', imagens, 48, 'Páginas das imagens')
   if (!imagens.length) return <Vazio chave="imagens">Nenhuma imagem ainda.</Vazio>
   const ver = (x: ImagemCatalogo, e: MouseEvent<HTMLElement>) => projetar(arquivoDaImagem(x), x.nome, { origem: e.currentTarget })
@@ -290,7 +304,10 @@ function Imagens({ cid, imagens }: Readonly<{ cid: number; imagens: ImagemCatalo
               <img src={IMG(arquivoDaImagem(x), 'mini')} alt="" loading="lazy" />
             </button>
             <span className="cap">{x.nome}</span>
-            <button type="button" className="tbtn d mt-1" data-del={x.id} onClick={(e) => apagar(cid, x.id, x.nome, e.currentTarget)}>Remover</button>
+            <span className="pkacoes mt-1">
+              <button type="button" className="tbtn" data-ev={x.id} onClick={(e) => criarEvidencia(cid, x, e.currentTarget)}>Criar {V('evidencia').toLowerCase()}</button>
+              <button type="button" className="tbtn d" data-del={x.id} onClick={(e) => apagar(cid, x.id, x.nome, e.currentTarget)}>Remover</button>
+            </span>
           </span>
         ))}
       </div>

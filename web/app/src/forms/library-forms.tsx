@@ -25,7 +25,7 @@ export function TextoTrilha() {
   return (
     <>
       <p>Música e ambiência para tocar durante a {vmin('sessao')}. Enviando uma pasta, cada subpasta vira uma categoria.</p>
-      <p>Só você ouve.</p>
+      <p>O que você toca, a {vmin('mesa')} ouve junto. Para tocar só para você, desligue “Tocar para a {vmin('mesa')}” na janela da trilha.</p>
     </>
   )
 }

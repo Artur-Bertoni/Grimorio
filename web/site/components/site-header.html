@@ -10,6 +10,7 @@
     <a href="{{$inicio}}"{{if eq $aba "inicio"}} aria-current="page"{{end}}>Início</a>
     <a href="{{if $logado}}/#/campanhas{{else}}/login{{end}}">Campanhas</a>
     <a href="/guias/"{{if eq $aba "guias"}} aria-current="page"{{end}}>Guias</a>
+    <a href="/novidades"{{if eq $aba "novidades"}} aria-current="page"{{end}}>Novidades</a>
     <a href="/sobre"{{if eq $aba "sobre"}} aria-current="page"{{end}}>Sobre</a>
   </nav>
   {{- if $logado}}

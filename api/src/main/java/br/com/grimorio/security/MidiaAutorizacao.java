@@ -8,6 +8,7 @@ import br.com.grimorio.repo.MapaRepo;
 import br.com.grimorio.repo.MembroRepo;
 import br.com.grimorio.repo.MidiaRepo;
 import br.com.grimorio.repo.UsuarioRepo;
+import br.com.grimorio.service.TrilhaDaMesa;
 import org.springframework.web.util.UriUtils;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
@@ -30,12 +31,15 @@ public class MidiaAutorizacao implements AuthorizationManager<RequestAuthorizati
     private final MembroRepo membros;
     private final MidiaRepo midias;
     private final MapaRepo mapas;
+    private final TrilhaDaMesa trilha;
 
-    public MidiaAutorizacao(UsuarioRepo usuarios, MembroRepo membros, MidiaRepo midias, MapaRepo mapas) {
+    public MidiaAutorizacao(UsuarioRepo usuarios, MembroRepo membros, MidiaRepo midias, MapaRepo mapas,
+                            TrilhaDaMesa trilha) {
         this.usuarios = usuarios;
         this.membros = membros;
         this.midias = midias;
         this.mapas = mapas;
+        this.trilha = trilha;
     }
 
     @Override
@@ -60,8 +64,12 @@ public class MidiaAutorizacao implements AuthorizationManager<RequestAuthorizati
         if (papel == Papel.MESTRE) return SIM;
 
         if ("img".equals(tipo)) return imagemDeMapa(campanhaId, resto) ? NAO : SIM;
-        if ("audio".equals(tipo)) return NAO;
+        if ("audio".equals(tipo))
+            return trilha.permite(campanhaId, "audio/" + UriUtils.decode(resto, StandardCharsets.UTF_8)) ? SIM : NAO;
+        return pdfPublico(campanhaId, resto);
+    }
 
+    private AuthorizationDecision pdfPublico(long campanhaId, String resto) {
         String abrev = resto;
         int barra = abrev.lastIndexOf('/');
         if (barra >= 0) abrev = abrev.substring(barra + 1);

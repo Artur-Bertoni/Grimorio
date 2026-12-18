@@ -27,7 +27,7 @@ export function guiaInfo(id: string, v: Voc = vocabAgora()): InfoGuia {
     'inicio-j': ['Guia inicial do ' + vmin('jogador'), 'Uma passada rápida pelo que os ' + j + ' têm.'],
     'm-campanha': [Vm('campanha'), 'Apresentação, próxima ' + vmin('sessao') + ', seções e o índice dos livros.'],
     'm-sessoes': [Vm('sessoes'), 'A lista, o ' + vmin('quadro') + ', o painel, a iniciativa, liberar e encerrar.'],
-    'm-elenco': ['Elenco', 'Personagens, NPCs, locais e ' + vmin('evidencias') + ', e o que liberar.'],
+    'm-elenco': ['Elenco', 'Personagens, ' + vmin('fichas') + ', NPCs, locais e ' + vmin('evidencias') + ', e o que liberar.'],
     'm-biblioteca': ['Biblioteca', 'Livros em PDF, trilha sonora e imagens.'],
     'm-mesa': [Vm('mesa'), 'O que os ' + j + ' veem, resumos, fichas, mural e o resto.'],
     'm-mapa': [Vm('mapa'), vmin('tokens') + ', régua, desenhos, paredes, névoa e iniciativa.'],
@@ -104,7 +104,7 @@ function inicioMestre(c: Ctx): Passo[] {
     { a: '.brand', t: 'Suas ' + vmin('campanhas'), x: 'A logo leva à página inicial do Grimório. De lá, a aba Campanhas mostra todas as suas ' + vmin('campanhas') + '.' },
     { a: '.tabs [data-aba="home"]', ir: vai(c, 'home'), t: Vm('campanha'), x: 'A página da ' + vmin('campanha') + ': apresentação, a próxima ' + vmin('sessao') + ' e as seções que você escreve.' },
     { a: '.tabs [data-aba="sessoes"]', ir: vai(c, 'sessoes'), t: Vm('sessoes'), x: 'Onde cada ' + vmin('sessao') + ' é preparada e conduzida: ' + vmin('cenas') + ' num ' + vmin('quadro') + ', iniciativa e o que liberar para a ' + vmin('mesa') + '.' },
-    { a: '.tabs [data-aba="elenco"]', ir: vai(c, 'elenco'), t: 'Elenco', x: 'Personagens, NPCs, locais e ' + vmin('evidencias') + ', cadastrados uma vez e usados em qualquer ' + vmin('sessao') + '.' },
+    { a: '.tabs [data-aba="elenco"]', ir: vai(c, 'elenco'), t: 'Elenco', x: 'Personagens, ' + vmin('fichas') + ', NPCs, locais e ' + vmin('evidencias') + ', cadastrados uma vez e usados em qualquer ' + vmin('sessao') + '.' },
     { a: '.tabs [data-aba="biblioteca"]', ir: vai(c, 'biblioteca'), t: 'Biblioteca', x: 'Livros em PDF, trilha sonora e imagens.' },
     { a: '.tabs [data-aba="mesa"]', ir: vai(c, 'mesa', 'resumos'), t: Vm('mesa'), x: 'Exatamente o que os ' + vmin('jogadores') + ' veem. Daqui você publica resumos e libera conteúdo.' },
     { a: '.tabs [data-aba="mapa"]', t: Vm('mapa'), x: 'Um ' + vmin('mapa') + ' interativo, ao vivo para a ' + vmin('mesa') + ': ' + vmin('tokens') + ', régua, paredes e névoa.' },
@@ -199,9 +199,11 @@ function guiaElenco(c: Ctx): Passo[] {
   const j = c.vmin('jogadores')
   return [
     { ir: ir('personagens'), t: 'Elenco', x: 'Cadastre uma vez e use em qualquer ' + c.vmin('sessao') + '.' },
-    { a: '#view .mesanav', ir: ir('personagens'), t: 'As quatro listas', x: 'Troque de lista por aqui.' },
+    { a: '#view .mesanav', ir: ir('personagens'), t: 'As listas', x: 'Troque de lista por aqui.' },
     { a: '#elNovo', ir: ir('personagens'), t: 'Criar', x: 'Cria um item na lista aberta.' },
     { a: '.grid.pcs .pc', opc: true, ir: ir('personagens'), t: 'Personagens', x: 'Retrato, conceito, quem joga e notas.' },
+    { a: '#fxNova', ir: ir('fichas'), t: c.Vm('fichas'), x: 'As ' + c.vmin('fichas') + ' de jogo. Abra uma para entregá-la a quem joga e pôr o ' + c.vmin('token') + ' no ' + c.vmin('mapa') + '.' },
+    { a: '#elNovo', ir: ir('pistas'), t: c.Vm('evidencias'), x: 'O que a ' + c.vmin('mesa') + ' vai descobrir. Crie aqui ou a partir de uma imagem da Biblioteca.' },
     { a: '.cadgrid .cad', opc: true, ir: ir('npcs'), t: 'NPCs, locais e ' + c.vmin('evidencias'), x: 'Clique no cartão para ver de perto. O lápis edita.' },
     { a: '.cadgrid [data-ellib]', opc: true, ir: ir('npcs'), t: 'Liberar', x: 'Mostra o item aos ' + j + '. Outro clique esconde.' },
     { ir: ir('npcs'), t: 'O que a ' + c.vmin('mesa') + ' sabe', x: 'No NPC, "O que a mesa pode saber" vai para os ' + j + ' quando você libera; "Só para você" fica só com você.' },
@@ -221,6 +223,7 @@ function guiaBiblioteca(c: Ctx): Passo[] {
     { a: '[data-bib="trilha"]', ir: ir('trilha'), t: c.Vm('trilha'), x: 'Músicas e ambientes, organizados em categorias.' },
     { a: '#bbList', ir: ir('trilha'), t: 'Faixas e categorias', x: 'Toque, mude de categoria ou remova cada faixa.' },
     { a: '[data-bib="imagens"]', ir: ir('imagens'), t: 'Imagens', x: 'Os ' + j + ' só veem as que você liberar.' },
+    { a: '#bbList [data-ev]', opc: true, ir: ir('imagens'), t: 'Criar ' + c.vmin('evidencia'), x: 'Transforma a imagem numa ' + c.vmin('evidencia') + ' do Elenco, pronta para liberar.' },
     { ir: ir('imagens'), t: 'Remover daqui não tem volta', x: 'Arquivo removido não volta, por isso o Grimório pergunta antes.' },
   ]
 }
@@ -233,10 +236,10 @@ function guiaMesaMestre(c: Ctx): Passo[] {
     { a: '.gmstrip', ir: ir('resumos'), t: 'Visão do ' + c.vmin('mestre'), x: 'Liberar conteúdo escolhe o que aparece para eles.' },
     { a: '#view .mesanav', ir: ir('resumos'), t: 'As seções', x: 'Para os ' + j + ', cada seção é uma aba.' },
     { a: '#mAddRes', ir: ir('resumos'), t: 'Resumos', x: 'Conte aos ' + j + ' o que aconteceu em cada ' + c.vmin('sessao') + '.' },
-    { a: '#view [data-msec="ev"]', ir: ir('ev'), t: c.Vm('evidencias'), x: 'As ' + c.vmin('evidencias') + ' que você liberou.' },
+    { a: '#view [data-msec="ev"]', ir: ir('ev'), t: c.Vm('evidencias'), x: 'As ' + c.vmin('evidencias') + ' que você liberou. Elas são criadas no Elenco.' },
     { a: '#view [data-msec="quem"]', ir: ir('quem'), t: 'Quem é quem', x: 'NPCs e locais liberados.' },
     { a: '#view [data-msec="regras"]', ir: ir('regras'), t: c.Vm('referencia'), x: 'O resumo das regras, para consulta rápida.' },
-    { a: '#fxModelo', ir: ir('fichas'), t: c.Vm('fichas') + ' e modelo', x: 'Você vê e edita as ' + c.vmin('fichas') + ' de todos. O modelo define os campos das novas.' },
+    { a: '#fxModelo', ir: ir('fichas'), t: c.Vm('fichas') + ' e modelo', x: 'Você vê e edita as ' + c.vmin('fichas') + ' de todos, aqui ou no Elenco. O modelo define os campos das novas.' },
     { a: '#fxPdf', ir: ir('fichas'), t: 'Importar de PDF', x: 'Traz uma ficha pronta de um PDF. Funciona melhor com ficha preenchível.' },
     { a: '#fxList', ir: ir('fichas'), t: 'A ficha aberta', x: 'Clique num número para rolar. O lápis de cada parte edita, e dali você põe o personagem num ' + c.vmin('mapa') + '.' },
     { a: '#mNotas', ir: ir('notas'), t: 'Minhas anotações', x: 'Um caderno só seu.' },
@@ -285,10 +288,11 @@ function guiaTopo(c: Ctx, mestre: boolean): Passo[] {
   if (mestre) {
     L.push(
       { ir, a: '#btnBusca', t: 'Perguntar à IA', x: 'Quando disponível, a IA responde com base nos seus livros e cita a página.' },
-      { ir, a: '#btnTrilha', t: Vm('trilha'), x: 'Toca a trilha sonora da ' + vmin('sessao') + '.' },
+      { ir, a: '#btnTrilha', t: Vm('trilha'), x: 'Toca a trilha sonora da ' + vmin('sessao') + ' para a ' + vmin('mesa') + ' toda. Para tocar só para você, desligue "Tocar para a ' + vmin('mesa') + '" na janela.' },
     )
   }
   L.push({ ir, a: '#nowbar', opc: true, t: 'Trilha do mundo', x: 'Cada tema tem um som de fundo próprio, que toca sozinho. Pause ou retome no topo ou na trilha sonora.' })
+  if (!mestre) L.push({ ir, t: 'A trilha do ' + vmin('mestre'), x: 'Quando o ' + vmin('mestre') + ' toca uma faixa, você ouve junto. O volume é só seu.' })
   L.push(
     { ir, a: '#btnDados', t: 'Dados', x: 'Clique num dado ou escreva a rolagem, como 2d6+3.' + (mestre ? ' Pedir teste manda um pedido aos ' + vmin('jogadores') + '.' : '') },
     { ir, a: '#btnRol', t: 'Rolagens da ' + vmin('mesa'), x: mestre ? 'As rolagens de todos e os pedidos de teste.' : 'As rolagens e os pedidos de teste.' },

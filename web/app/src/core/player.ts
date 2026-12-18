@@ -5,19 +5,35 @@ import { somLigado } from '../motion/sounds'
 import { TEMAS } from '../theme/themes'
 import { carregaCatalogo, faixaPorNome, lojaBiblioteca } from './library'
 import { lojaApp } from './state'
+import { api } from './api'
 import { criaLoja, gravarLocal, lerLocal, useLoja } from './store'
 
 /* ---------- ESTADO ---------- */
 
-type Estado = { nome: string; pedido: string; tocando: boolean; vol: number; loop: boolean; base: boolean }
+type Estado = {
+  nome: string
+  pedido: string
+  tocando: boolean
+  vol: number
+  loop: boolean
+  base: boolean
+  daMesa: boolean
+  paraMesa: boolean
+}
 
-export const lojaPlayer = criaLoja<Estado>({ nome: '', pedido: '', tocando: false, vol: 0.8, loop: true, base: false })
+const CHAVE_PARA_MESA = 'grim_trilha_mesa'
+
+export const lojaPlayer = criaLoja<Estado>({
+  nome: '', pedido: '', tocando: false, vol: 0.8, loop: true, base: false, daMesa: false,
+  paraMesa: lerLocal(CHAVE_PARA_MESA) !== '0',
+})
 
 export function usePlayer<S>(seletor: (e: Estado) => S): S {
   return useLoja(lojaPlayer, seletor)
 }
 
 let atual: HTMLAudioElement | null = null
+let faixaAtual: { id: number; cid: number } | null = null
 
 export function audioAtual(): HTMLAudioElement | null {
   return atual
@@ -49,6 +65,32 @@ function solta(a: HTMLAudioElement, ms: number): void {
 
 function sincroniza(): void {
   lojaPlayer.set({ tocando: !!atual && !atual.paused })
+  anuncia()
+}
+
+function novoAudio(url: string, loop: boolean): HTMLAudioElement {
+  const a = new Audio(url)
+  a.loop = loop
+  a.volume = 0
+  a.addEventListener('ended', () => {
+    if (atual !== a) return
+    atual = null
+    lojaPlayer.set({ nome: '', pedido: '', tocando: false, daMesa: false })
+    anuncia()
+    voltaAoMundo()
+  })
+  a.addEventListener('play', () => { if (atual === a) sincroniza() })
+  a.addEventListener('pause', () => { if (atual === a) sincroniza() })
+  a.addEventListener('seeked', () => { if (atual === a) anuncia() })
+  return a
+}
+
+function assume(a: HTMLAudioElement): void {
+  const antigo = atual
+  if (antigo) solta(antigo, FADE_TROCA)
+  if (lojaPlayer.get().base) paraPaisagem(FADE_TROCA)
+  rampa(a, 0, lojaPlayer.get().vol, FADE_TROCA)
+  atual = a
 }
 
 /* ---------- TOCAR ---------- */
@@ -65,30 +107,17 @@ export async function tocar(nome: string): Promise<void> {
     }
     return
   }
-  const { loop, vol } = lojaPlayer.get()
-  const a = new Audio(f.url)
-  a.loop = loop
-  a.volume = 0
-  a.addEventListener('ended', () => {
-    if (atual !== a) return
-    atual = null
-    lojaPlayer.set({ nome: '', pedido: '', tocando: false })
-    voltaAoMundo()
-  })
-  a.addEventListener('play', () => { if (atual === a) sincroniza() })
-  a.addEventListener('pause', () => { if (atual === a) sincroniza() })
+  const a = novoAudio(f.url, lojaPlayer.get().loop)
   try {
     await a.play()
   } catch {
     aviso('Não consegui tocar essa faixa', 'erro')
     return
   }
-  const antigo = atual
-  if (antigo) solta(antigo, FADE_TROCA)
-  if (lojaPlayer.get().base) paraPaisagem(FADE_TROCA)
-  rampa(a, 0, vol, FADE_TROCA)
-  atual = a
-  lojaPlayer.set({ nome: f.nome, pedido: nome, tocando: true, base: false })
+  assume(a)
+  faixaAtual = cid === null ? null : { id: f.id, cid }
+  lojaPlayer.set({ nome: f.nome, pedido: nome, tocando: true, base: false, daMesa: false })
+  anuncia()
 }
 
 export function parar(): void {
@@ -100,9 +129,11 @@ export function parar(): void {
   }
   if (!atual) return
   const a = atual
+  if (lojaPlayer.get().daMesa) mesaCalada = urlDaMesa
   atual = null
   solta(a, FADE_PARA)
-  lojaPlayer.set({ nome: '', pedido: '', tocando: false })
+  lojaPlayer.set({ nome: '', pedido: '', tocando: false, daMesa: false })
+  anuncia()
   voltaAoMundo()
 }
 
@@ -113,6 +144,16 @@ export function alternaPausa(): void {
     return
   }
   if (!atual) return
+  if (lojaPlayer.get().daMesa) {
+    if (atual.paused) {
+      mesaCalada = ''
+      ouveAMesa()
+    } else {
+      mesaCalada = urlDaMesa
+      atual.pause()
+    }
+    return
+  }
   if (atual.paused) atual.play().catch(() => undefined)
   else atual.pause()
 }
@@ -128,11 +169,139 @@ export function alternaLoop(): boolean {
   const loop = !lojaPlayer.get().loop
   if (atual) atual.loop = loop
   lojaPlayer.set({ loop })
+  anuncia()
   return loop
 }
 
 export function vaiPara(fracao: number): void {
   if (atual && Number.isFinite(atual.duration)) atual.currentTime = fracao * atual.duration
+}
+
+/* ---------- PARA A MESA ---------- */
+
+let anuncio = 0
+
+function souMestre(): boolean {
+  return lojaApp.get().papel === 'MESTRE'
+}
+
+function anuncia(): void {
+  if (!souMestre() || lojaPlayer.get().daMesa) return
+  globalThis.clearTimeout(anuncio)
+  anuncio = globalThis.setTimeout(enviaAnuncio, 150)
+}
+
+function enviaAnuncio(): void {
+  const f = faixaAtual
+  if (!f || !souMestre() || !lojaPlayer.get().paraMesa) return
+  const a = atual
+  const p = lojaPlayer.get()
+  const vale = !!a && !p.base && !p.daMesa
+  const corpo = vale && a ? { id: f.id, tocando: !a.paused, pos: a.currentTime, repete: a.loop } : { id: null }
+  if (!vale) faixaAtual = null
+  api('/api/c/' + f.cid + '/trilha', { method: 'PUT', body: corpo }).catch(() => undefined)
+}
+
+export function alternaParaMesa(): boolean {
+  const paraMesa = !lojaPlayer.get().paraMesa
+  gravarLocal(CHAVE_PARA_MESA, paraMesa ? '1' : '0')
+  lojaPlayer.set({ paraMesa })
+  const cid = lojaApp.get().cid
+  if (!paraMesa && cid !== null) api('/api/c/' + cid + '/trilha', { method: 'PUT', body: { id: null } }).catch(() => undefined)
+  if (paraMesa && atual && !lojaPlayer.get().base && cid !== null) {
+    const f = faixaPorNome(lojaPlayer.get().pedido)
+    if (f) faixaAtual = { id: f.id, cid }
+  }
+  anuncia()
+  return paraMesa
+}
+
+/* ---------- OUVIR A MESA ---------- */
+
+type DaMesa = { nome?: string; url?: string; tocando?: boolean; pos?: number; repete?: boolean }
+
+let urlDaMesa = ''
+let mesaCalada = ''
+let pedidoDaMesa = 0
+let carregando: HTMLAudioElement | null = null
+let ultimo: { e: DaMesa; em: number } = { e: {}, em: 0 }
+
+function posicaoNaFaixa(duracao: number): number | null {
+  const { e, em } = ultimo
+  const pos = (e.pos ?? 0) + (e.tocando ? (performance.now() - em) / 1000 : 0)
+  if (!Number.isFinite(duracao) || duracao <= 0 || pos < duracao) return pos
+  return e.repete ? pos % duracao : null
+}
+
+function largaDaMesa(): void {
+  urlDaMesa = ''
+  carregando = null
+  if (!lojaPlayer.get().daMesa) return
+  const a = atual
+  atual = null
+  if (a) solta(a, FADE_PARA)
+  lojaPlayer.set({ nome: '', pedido: '', tocando: false, daMesa: false })
+  voltaAoMundo()
+}
+
+function acerta(a: HTMLAudioElement): void {
+  const { e } = ultimo
+  a.loop = !!e.repete
+  const alvo = posicaoNaFaixa(a.duration)
+  if (alvo === null) {
+    largaDaMesa()
+    return
+  }
+  if (Math.abs(a.currentTime - alvo) > 1.5) a.currentTime = alvo
+  if (!e.tocando || mesaCalada === urlDaMesa) {
+    if (!a.paused) a.pause()
+    return
+  }
+  if (a.paused) a.play().catch(() => quandoPuder(ouveAMesa))
+}
+
+function comecaDaMesa(url: string): void {
+  const a = novoAudio(url, !!ultimo.e.repete)
+  urlDaMesa = url
+  carregando = a
+  a.addEventListener('loadedmetadata', () => {
+    if (carregando !== a || urlDaMesa !== url) return
+    carregando = null
+    const alvo = posicaoNaFaixa(a.duration)
+    if (alvo === null) return
+    a.currentTime = alvo
+    assume(a)
+    lojaPlayer.set({ nome: ultimo.e.nome ?? '', pedido: '', tocando: false, base: false, daMesa: true })
+    if (ultimo.e.tocando && somLigado()) a.play().catch(() => quandoPuder(ouveAMesa))
+  }, { once: true })
+  a.load()
+}
+
+function aplicaDaMesa(e: DaMesa): void {
+  if (lojaApp.get().papel !== 'JOGADOR') return
+  ultimo = { e, em: performance.now() }
+  if (!e.url) {
+    largaDaMesa()
+    return
+  }
+  if (carregando && urlDaMesa === e.url) return
+  const a = atual
+  if (a && lojaPlayer.get().daMesa && urlDaMesa === e.url) {
+    acerta(a)
+    return
+  }
+  if (mesaCalada && mesaCalada !== e.url) mesaCalada = ''
+  if (mesaCalada === e.url || !e.tocando) return
+  comecaDaMesa(e.url)
+}
+
+export function ouveAMesa(): void {
+  const { cid, papel } = lojaApp.get()
+  if (cid === null || papel !== 'JOGADOR') return
+  const n = ++pedidoDaMesa
+  api<DaMesa>('/api/c/' + cid + '/trilha')
+    .then((e) => { if (n === pedidoDaMesa && lojaApp.get().cid === cid) aplicaDaMesa(e ?? {}) })
+    .catch(() => undefined)
 }
 
 export function alternaRepetir(): void {
@@ -180,10 +349,12 @@ export async function tocarMundo(): Promise<void> {
   gravarLocal(CHAVE_MUNDO, '1')
   if (atual) {
     const a = atual
+    if (lojaPlayer.get().daMesa) mesaCalada = urlDaMesa
     atual = null
     solta(a, FADE_TROCA)
   }
-  lojaPlayer.set({ nome: nomeDoMundo(tema), pedido: '', tocando: true, base: true })
+  lojaPlayer.set({ nome: nomeDoMundo(tema), pedido: '', tocando: true, base: true, daMesa: false })
+  anuncia()
   const ok = await tocaPaisagem(tema, lojaPlayer.get().vol)
   if (!ok && lojaPlayer.get().base) lojaPlayer.set({ tocando: false })
 }
@@ -258,6 +429,8 @@ export function iniciaTrilhaDoMundo(): void {
     const agora = lojaApp.get().cid
     if (agora === cid) return
     cid = agora
+    mesaCalada = ''
+    largaDaMesa()
     seguraNaCampanha()
   })
   new MutationObserver(seguirOTema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] })

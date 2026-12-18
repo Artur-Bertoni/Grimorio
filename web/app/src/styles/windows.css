@@ -48,6 +48,7 @@
 .rsn{display:block;font-size:var(--fs-3);color:var(--fg2);margin-top:var(--s-1);line-height:var(--lh-ui)}
 mark,.rsn mark{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold2);padding:0 2px;border-radius:var(--r-xs)}
 .empty{padding:var(--s-6) var(--s-2);text-align:center;color:var(--fg3);font-size:var(--fs-3)}
+.empty .vzacao{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2);margin-top:var(--s-3)}
 
 .plmain{display:grid;grid-template-columns:1fr;gap:var(--s-3)}
 .nowbox{background:var(--bg3);border:1px solid var(--line2);border-radius:var(--r);padding:var(--s-3) var(--s-3);display:flex;flex-direction:column;gap:var(--s-2)}
