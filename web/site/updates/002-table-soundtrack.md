@@ -22,5 +22,5 @@ topicos: Trilha, Elenco, Biblioteca
 
 - [alterado] O quadro *Primeiros passos*, na aba *Campanha*, segue a ordem do jogo: arquivos, evidências, fichas, sessão e convite.
 - [adicionado] Esta página, na aba [*Novidades*](/novidades) do topo, com tópicos para filtrar, uma etiqueta em cada item dizendo se algo foi adicionado, alterado ou removido, e um aviso quando houver coisa nova.
-- [alterado] As abas do site (*Início*, *Guias*, [*Novidades*](/novidades), [*Sobre*](/sobre)) e o *Entrar* abrem sem recarregar a página, e o cursor do tema não volta mais ao comum ao trocar de página ou de tema.
+- [alterado] As abas do site ([*Início*](/inicio), [*Guias*](/guias), [*Novidades*](/novidades), [*Sobre*](/sobre)) e o *Entrar* abrem sem recarregar a página, e o cursor do tema não volta mais ao comum ao trocar de página ou de tema.
 - [adicionado] O rodapé ganhou o link *Suporte*, que abre [*Configurações › Suporte*](/#/configuracoes/suporte), e em [*Sobre*](/sobre), na parte *Contato e textos legais*, o caminho para o suporte virou link.
