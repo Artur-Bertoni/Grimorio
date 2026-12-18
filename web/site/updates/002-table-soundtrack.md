@@ -1,6 +1,7 @@
 ---
 titulo: A música toca para a mesa toda
 data: 2026-12-18
+topicos: Trilha, Elenco, Biblioteca
 ---
 
 - A trilha que o mestre toca agora toca para todos os jogadores, no mesmo ponto. O volume e o pausar são de cada um.

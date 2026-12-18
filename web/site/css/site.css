@@ -77,7 +77,19 @@ details p{margin:.625rem 0 0;color:var(--fg2)}
   rotate:45deg;transition:rotate .2s}
 .novidade[open] summary::after{rotate:225deg;top:.75rem}
 .nvtitulo{font:700 1.125rem/1.35 var(--disp)}
-.nvnova{font:600 .75rem/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid currentColor;border-radius:999px;padding:.25rem .5rem}
+.nvtopicos{display:flex;flex-wrap:wrap;gap:.375rem}
+.nvtopico{font:600 .75rem/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--fg2);border:1px solid var(--line2);border-radius:999px;padding:.3125rem .5rem}
+.nvfiltro{max-width:46rem;margin:0 auto 1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;font:600 .9375rem/1.3 var(--ui);color:var(--fg2)}
+.nvfiltro[hidden]{display:none}
+.nvsel{position:relative;display:inline-flex}
+.nvsel::after{content:"";position:absolute;right:.875rem;top:50%;width:.4375rem;height:.4375rem;margin-top:-.3125rem;border:solid var(--fg3);
+  border-width:0 2px 2px 0;rotate:45deg;pointer-events:none}
+.nvsel select{appearance:none;min-height:2.5rem;padding:0 2.5rem 0 .875rem;background:var(--bg2);color:var(--fg);border:1px solid var(--line2);
+  border-radius:.1875rem;font:600 .9375rem/1 var(--ui);cursor:pointer}
+.nvsel select:hover{border-color:var(--fg3)}
+.nvsel select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.nvsel option{background:var(--bg2);color:var(--fg)}
+.nvconta{color:var(--fg3);font-size:.875rem}
 .novidade time{flex-basis:100%;font:600 .875rem/1.4 var(--ui);color:var(--fg3)}
 .novidade .texto{margin-top:.75rem;font-size:1rem}
 .novidade .texto ul{margin:0;padding-left:1.25rem}

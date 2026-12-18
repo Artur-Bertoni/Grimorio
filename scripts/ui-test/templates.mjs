@@ -189,6 +189,7 @@ const FUNCOES = {
   splitList: (sep, s) => String(s).split(sep),
   reverse: (l) => [...l].reverse(),
   hasSuffix: (suf, s) => String(s).endsWith(suf),
+  trim: (s) => String(s ?? '').trim(),
   kindIs: (tipo, v) => (tipo === 'string' ? typeof v === 'string' : typeof v === tipo),
   html: (s) => escapa(s),
   markdown: (s) => markdown(s),

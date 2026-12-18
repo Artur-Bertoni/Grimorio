@@ -501,11 +501,14 @@ funcionalidade que sair do app sai deles também.
 
 **Novidades** (`/novidades`, `pages/news.html`; pedido do dono, 18/12/2026): **todo update ganha uma nota nova**, criada
 ao terminar o trabalho e antes do commit, como um changeset do Liquibase: um arquivo `web/site/updates/NNN-nome-em-ingles.md`
-(o número seguinte), com `titulo` e `data` (`AAAA-MM-DD`) no cabeçalho e o corpo numa lista curta, em linguagem de quem usa
+(o número seguinte), com `titulo`, `data` (`AAAA-MM-DD`) e `topicos` no cabeçalho e o corpo numa lista curta, em linguagem de quem usa
 (sem falar de servidor, código ou teste). Enquanto o update não foi commitado, o que vier depois entra na mesma nota. Cada
 item diz onde a coisa está: aba, página, janela e botão pelo nome que a tela mostra, em itálico (`*Elenco › Fichas*`,
 `*Criar evidência*`), com link quando o lugar tem endereço fixo (`[*Configurações › Imersão*](/#/configuracoes/movimento)`,
-`[*Novidades*](/novidades)`; aba dentro de uma campanha não tem). O Caddy lê a pasta
+`[*Novidades*](/novidades)`; aba dentro de uma campanha não tem). **`topicos` são três**, separados por vírgula, as áreas
+mais mexidas no update, com nome curto e repetindo o de notas anteriores quando é a mesma área (`Trilha`, `Elenco`,
+`Biblioteca`, `Temas`, `Dados`, `Sessão`…): viram as etiquetas de cada nota e as opções do filtro *Tópico* da página
+(`js/site-news.js`, que monta a lista das etiquetas e esconde as notas de outros tópicos). O Caddy lê a pasta
 (`listFiles`, `readFile`, `splitFrontMatter`, `markdown`) e monta a página da mais nova para a mais antiga, cada uma num
 `<details name="novidades">` (só uma aberta, a mais nova já aberta). O YAML do cabeçalho lê a data como data: o modelo
 aceita os dois jeitos (`kindIs`). O app sabe qual é a última pelo módulo `virtual:novidades` (plugin `novidades` em

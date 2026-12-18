@@ -1,6 +1,7 @@
 ---
 titulo: Cada tema virou um mundo
 data: 2026-12-17
+topicos: Temas, Dados, Sessão
 ---
 
 - Cada tema tem agora ambiente vivo, sons e uma música de fundo própria. A música é a faixa *Do mundo*, a primeira da janela *Trilha sonora*.

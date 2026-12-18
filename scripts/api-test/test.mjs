@@ -150,9 +150,11 @@ console.log("\n=== publico e CSRF ===");
   r = await anonimo.get("/novidades");
   {
     const html = r.bruto.toString();
-    const abertos = [...html.matchAll(/<details class="novidade" name="novidades"( open)?>/g)].map((m) => !!m[1]);
+    const abertos = [...html.matchAll(/<details class="novidade" name="novidades"(?: data-topicos="[^"]*")?( open)?>/g)].map((m) => !!m[1]);
+    const topicos = [...html.matchAll(/<span class="nvtopicos">(.*?)<\/span><time/g)].map((m) => (m[1].match(/class="nvtopico"/g) || []).length);
     const datas = [...html.matchAll(/<time datetime="(\d{4})-(\d\d)-(\d\d)">(\d\d)\/(\d\d)\/(\d{4})<\/time>/g)];
     ok(r.s === 200 && abertos.length >= 2 && abertos[0] && abertos.filter(Boolean).length === 1, "/novidades lista as atualizacoes, so a mais recente aberta", abertos);
+    ok(topicos.length === abertos.length && topicos.every((n) => n === 3), "cada atualizacao traz tres topicos", topicos);
     ok(datas.length === abertos.length && datas.every((d) => d[1] === d[6] && d[2] === d[5] && d[3] === d[4]), "cada atualizacao mostra a data", datas.map((d) => d[0]));
     ok(datas.map((d) => d[1] + d[2] + d[3]).every((v, i, l) => !i || l[i - 1] >= v), "da mais recente para a mais antiga", datas.map((d) => d[1] + d[2] + d[3]));
     ok(/<li>/.test(html) && !/\{\{/.test(html), "o Markdown vira HTML e nada do modelo sobra");

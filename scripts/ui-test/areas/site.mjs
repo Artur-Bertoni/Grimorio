@@ -157,11 +157,28 @@ async function paginaDeNovidades(pg) {
   await espera(400, pg);
   const lista = () => pg.locator('details.novidade').evaluateAll((ds) => ds.map((d) => ({
     aberto: d.open, nome: d.name, titulo: d.querySelector('.nvtitulo')?.textContent, data: d.querySelector('time')?.textContent, itens: d.querySelectorAll('li').length,
+    topicos: [...d.querySelectorAll('.nvtopico')].map((t) => t.textContent), escondido: d.hidden,
   })));
   const itens = await lista();
   ok(await pg.locator('.faixa-topo .abas a[aria-current]').innerText() === 'Novidades', 'a aba Novidades fica marcada');
   ok(itens.length >= 2 && itens[0].aberto && itens.filter((i) => i.aberto).length === 1, 'a mais recente vem aberta, e so ela', itens);
   ok(itens.every((i) => i.nome === 'novidades' && i.titulo && /^\d\d\/\d\d\/\d{4}$/.test(i.data) && i.itens > 0), 'cada uma tem titulo, data e a lista do que mudou', itens);
+  ok(itens.every((i) => i.topicos.length === 3), 'cada uma traz tres topicos', itens.map((i) => i.topicos));
+  const filtro = pg.locator('#nvTopico');
+  const opcoes = await filtro.locator('option').allTextContents();
+  ok(await filtro.isVisible() && opcoes[0] === 'Todos os tópicos' && opcoes.length === new Set(itens.flatMap((i) => i.topicos)).size + 1, 'o filtro lista cada topico uma vez', opcoes);
+  const daSegunda = itens[1].topicos.find((t) => !itens[0].topicos.includes(t));
+  await filtro.selectOption(daSegunda);
+  await espera(200, pg);
+  const filtradas = await lista();
+  ok(filtradas[0].escondido && !filtradas[1].escondido && filtradas[1].aberto, 'filtrar mostra so as do topico, com a primeira aberta', filtradas.map((i) => ({ e: i.escondido, a: i.aberto })));
+  ok((await pg.locator('#nvConta').innerText()).startsWith('1 atualiza'), 'e diz quantas sobraram');
+  await foto('67b-novidades-filtro', pg);
+  await filtro.selectOption('');
+  await espera(200, pg);
+  ok((await lista()).every((i) => !i.escondido), 'Todos os topicos mostra tudo de novo');
+  await pg.locator('details.novidade summary').first().click();
+  await espera(200, pg);
   await foto('67-novidades', pg);
   await pg.locator('details.novidade summary').nth(1).click();
   await espera(200, pg);
