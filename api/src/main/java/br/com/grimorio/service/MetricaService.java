@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
@@ -59,17 +58,13 @@ public class MetricaService {
     public Map<String, Object> resumo(int dias) {
         int d = Math.max(1, Math.min(dias, 365));
         LocalDate inicio = LocalDate.now(FUSO).minusDays(d - 1L);
-        Optional<LocalDate> primeiro = repo.findFirstByEventoOrderByDiaAsc(PESSOAS).map(Metrica::getDia);
-        LocalDate desde = primeiro.filter(inicio::isBefore).orElse(inicio);
-        boolean porPessoa = primeiro.isPresent();
+        LocalDate desde = repo.findFirstByEventoOrderByDiaAsc(PESSOAS).map(Metrica::getDia)
+                .filter(inicio::isBefore).orElse(inicio);
         Map<String, Long> porEvento = new TreeMap<>();
         Map<String, Long> porDia = new TreeMap<>();
         for (Metrica m : repo.findByDiaGreaterThanEqualOrderByDiaAsc(desde)) {
             if (PESSOAS.equals(m.getEvento())) porDia.merge(m.getDia().toString(), m.getTotal(), Long::sum);
-            else {
-                porEvento.merge(m.getEvento(), m.getTotal(), Long::sum);
-                if (!porPessoa) porDia.merge(m.getDia().toString(), m.getTotal(), Long::sum);
-            }
+            else porEvento.merge(m.getEvento(), m.getTotal(), Long::sum);
         }
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("dias", d);

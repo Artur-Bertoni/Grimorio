@@ -344,12 +344,15 @@ de cookies da ANPD dispensa consentimento para eles. Cookie, script ou serviço 
 muda isso e entra também no texto padrão de `TextosService`. **Privacidade e termos** são texto do administrador (`texto.*` na tabela
 `config`, Configurações › Sistema › Textos legais), com um padrão em `TextosService`, e abrem sem login em
 `/privacidade` e `/termos`, com o topo e o rodapé do site. **Uso** (`metrica`) é contagem anônima por dia e evento, sem pessoa
-nem campanha. **Conta aparelhos, não aberturas** (18/12/2026; antes cada troca de aba somava e o dia chegava a centenas): cada
-aparelho manda cada tela uma vez por dia (`contaUso`, em `core/usage.ts`, e `js/site-count.js`, que dividem o registro
-`grim_uso` = `{d, e}`), e a primeira do dia vai com `novo: true`, que soma também o evento `pessoas`: é ele o número de
-"Pessoas por dia". O dia é o de Brasília (`MetricaService.FUSO`), dos dois lados. A conta de administração não conta
-(`atual.admin()` e `adminSeLogado()` em `SessaoController`), nem navegador automatizado ou robô. O resumo ignora os dias
-anteriores ao primeiro `pessoas` (eram aberturas). O app manda `tela:{nome}` (`app/navigation.ts`) e as páginas
+nem campanha. **Conta cada entrada numa tela feita pela pessoa** (decisão do dono, 18/12/2026: o objetivo é saber as telas
+mais e menos usadas). Conta o clique e o Voltar/Avançar, inclusive voltar a uma tela já vista no dia (Mesa, Sessões, Mesa
+são duas na Mesa); não contam a mesma tela duas vezes seguidas, as trocas automáticas (`navega` com `substitui`, que o guia
+e os redirecionamentos usam), nem a abertura do documento que não é de verdade (`aberturaDeVerdade()` em `core/usage.ts` e
+em `js/site-count.js`: F5, aba restaurada ou em segundo plano). A primeira contagem do dia em cada aparelho vai com
+`novo: true` (o registro `grim_uso` = `{d}`, dividido entre o app e o site), que soma também o evento `pessoas`: é ele o
+número de "Pessoas por dia". O dia é o de Brasília (`MetricaService.FUSO`), dos dois lados. A conta de administração não
+conta (`atual.admin()` e `adminSeLogado()` em `SessaoController`), nem navegador automatizado ou robô. As linhas de antes
+(cada carregamento contava, F5 e administração inclusive) saíram na migração `003-usage-count-reset.sql`, a pedido do dono. O app manda `tela:{nome}` (`app/navigation.ts`) e as páginas
 públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a única rota sem CSRF, só as páginas de
 `PAGINAS_DO_SITE` em `MetricaService`, 120 por IP por hora). Quem quiser desliga em Configurações › Privacidade e acessibilidade
 (`grim_metricas=0`, que o site também respeita). Configurações › Uso mostra o catálogo de `telasDeUso()`

@@ -1,5 +1,5 @@
 import { criaLoja, useLoja } from '../core/store'
-import { contaUso } from '../core/usage'
+import { aberturaDeVerdade, contaUso } from '../core/usage'
 import { fechaTopo } from '../layers/layers'
 import { fecharTour, tourAberto } from '../tour/state'
 import { formatarRota, lerRota, nomeDaTela, type Rota } from './routes'
@@ -58,8 +58,13 @@ export function useNav(): Estado {
   return useLoja(lojaNav, (e) => e)
 }
 
-function contaTela(r: Rota): void {
-  contaUso('tela:' + nomeDaTela(r))
+let ultimaTela = ''
+
+function contaTela(r: Rota, deVerdade: boolean): void {
+  const nome = nomeDaTela(r)
+  if (nome === ultimaTela) return
+  ultimaTela = nome
+  if (deVerdade) contaUso('tela:' + nome)
 }
 
 type Opcoes = { substitui?: boolean; manterRolagem?: boolean }
@@ -72,7 +77,7 @@ export function navega(rota: Rota, o: Opcoes = {}): void {
   else history.pushState({ k: novaChave() }, '', href)
   const e = lojaNav.get()
   lojaNav.set({ rota, alvoY: o.manterRolagem || o.substitui ? null : 0, n: e.n + 1 })
-  contaTela(rota)
+  contaTela(rota, !o.substitui)
 }
 
 function aoVoltar(): void {
@@ -89,7 +94,7 @@ function aoVoltar(): void {
   const rota = lerRota(location.hash) ?? INICIAL
   if (formatarRota(rota) === atual) return
   lojaNav.set({ rota, alvoY: rolagemGuardada(), n: lojaNav.get().n + 1 })
-  contaTela(rota)
+  contaTela(rota, true)
 }
 
 export function iniciaNavegacao(partida: Rota | null): void {
@@ -97,7 +102,7 @@ export function iniciaNavegacao(partida: Rota | null): void {
   const rota = partida ?? lerRota(location.hash) ?? INICIAL
   history.replaceState({ k: chaveAtual() }, '', formatarRota(rota))
   lojaNav.set({ rota, alvoY: rolagemGuardada(), n: 1 })
-  contaTela(rota)
+  contaTela(rota, aberturaDeVerdade())
   addEventListener('popstate', aoVoltar)
   addEventListener('pagehide', guardaRolagem)
 }

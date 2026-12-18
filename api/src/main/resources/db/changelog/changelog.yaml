@@ -28,3 +28,5 @@ databaseChangeLog:
       file: db/changelog/sql/001-baseline.sql
   - include:
       file: db/changelog/sql/002-campaign-last-access.sql
+  - include:
+      file: db/changelog/sql/003-usage-count-reset.sql

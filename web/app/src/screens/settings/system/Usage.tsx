@@ -102,6 +102,19 @@ function grupos(r: Metricas, c: Ctx): GrupoUso[] {
   return gs
 }
 
+function resumoDoPeriodo(gs: GrupoUso[], todos: Dia[]): { n: string; rot: string; sub: string; nome: boolean }[] {
+  const itens = gs.flatMap((g) => g.itens)
+  const top = itens.reduce<ItemUso | null>((m, it) => (it.total && (!m || it.total > m.total) ? it : m), null)
+  const aberturas = itens.reduce((a, it) => a + it.total, 0)
+  const pessoas = todos.reduce((a, d) => a + d.total, 0)
+  const vezes = top?.total === 1 ? ' vez' : ' vezes'
+  return [
+    { n: String(aberturas), rot: 'telas abertas no período', sub: '', nome: false },
+    { n: String(Math.round(pessoas / Math.max(1, todos.length))), rot: 'pessoas por dia, em média', sub: '', nome: false },
+    { n: top ? top.rot : '—', rot: 'a mais aberta', sub: top ? top.total + vezes : '', nome: !!top },
+  ]
+}
+
 function NomeDaTela({ it, c }: Readonly<{ it: ItemUso; c: Ctx }>) {
   if (it.url) return <a className="usoir" href={it.url} target="_blank" rel="noopener" title={'Abrir ' + it.rot + ' numa aba nova'}>{it.rot}</a>
   if (it.ir) return <button type="button" className="usoir" data-usoir={it.ev} title={'Ir para ' + it.rot} onClick={() => vaiPara(it, c)}>{it.rot}</button>
@@ -126,21 +139,14 @@ export function Uso({ cid, mestre }: Readonly<Ctx>) {
 
   const c: Ctx = { cid, mestre }
   const gs = grupos(r, c)
-  const soma = todos.reduce((a, d) => a + d.total, 0)
   const desde = todos.length < periodo && r.desde ? r.desde.slice(8, 10) + '/' + r.desde.slice(5, 7) : ''
-  let top: ItemUso | null = null
-  for (const g of gs) for (const it of g.itens) if (it.total && (!top || it.total > top.total)) top = it
-  const resumo = [
-    { n: String(soma), rot: 'visitas no período', sub: '', nome: false },
-    { n: String(Math.round(soma / Math.max(1, todos.length))), rot: 'pessoas por dia, em média', sub: '', nome: false },
-    { n: top ? top.rot : '—', rot: 'a mais aberta', sub: top ? top.total + (top.total === 1 ? ' visita' : ' visitas') : '', nome: !!top },
-  ]
+  const resumo = resumoDoPeriodo(gs, todos)
 
   return (
     <>
       <p className="lead" data-monta>
-        Contagem anônima dos últimos {periodo} dias: cada aparelho conta uma vez por dia em cada tela, e quem administra fica de fora.
-        {desde && <> Contando assim desde {desde}.</>} Clique num nome para abrir a tela.
+        Contagem anônima dos últimos {periodo} dias: conta cada vez que alguém entra numa tela. Recarregar a página não conta, e quem administra fica de fora.
+        {desde && <> Contando desde {desde}.</>} Clique num nome para abrir a tela.
       </p>
       <ul className="sis-kpis" aria-label="Resumo do período" data-monta>
         {resumo.map((x) => (

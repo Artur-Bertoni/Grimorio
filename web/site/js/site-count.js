@@ -11,33 +11,31 @@ function paginaDoSite(){
   if(c==="/privacidade"||c==="/termos"||c==="/login")return c.slice(1);
   return "";
 }
+var SITE_ULTIMA=null;
 function diaDoUso(){
   return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo"}).format(new Date());
 }
-function registroDoUso(dia){
-  try{
-    var r=JSON.parse(localStorage.getItem("grim_uso")||"{}");
-    if(r&&r.d===dia&&Array.isArray(r.e))return {d:dia,e:r.e};
-  }catch(error_){ /* ignorado */ }
-  return {d:dia,e:[]};
+function aberturaDeVerdade(){
+  var nav=performance.getEntriesByType("navigation")[0];
+  return document.visibilityState==="visible"&&(!nav||nav.type==="navigate");
 }
-function marcarUso(evento){
+function primeiraDoDia(){
   try{
-    if(localStorage.getItem("grim_metricas")==="0")return null;
-    var r=registroDoUso(diaDoUso());
-    if(r.e.includes(evento))return null;
-    localStorage.setItem("grim_uso",JSON.stringify({d:r.d,e:r.e.concat(evento)}));
-    return {novo:r.e.length===0};
+    var dia=diaDoUso(),r=JSON.parse(localStorage.getItem("grim_uso")||"{}");
+    if(r?.d===dia)return false;
+    localStorage.setItem("grim_uso",JSON.stringify({d:dia}));
   }catch(error_){ /* ignorado */ }
-  return null;
+  return true;
 }
 function contarVisita(){
-  var p=paginaDoSite();
-  if(!p||navigator.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(navigator.userAgent))return;
-  var m=marcarUso("site:"+p);
-  if(!m)return;
+  var p=paginaDoSite(),primeira=SITE_ULTIMA===null;
+  if(p===SITE_ULTIMA)return;
+  SITE_ULTIMA=p;
+  if(!p||(primeira&&!aberturaDeVerdade()))return;
+  if(navigator.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(navigator.userAgent))return;
+  try{ if(localStorage.getItem("grim_metricas")==="0")return; }catch(error_){ /* ignorado */ }
   fetch("/api/publico/visita",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({pagina:p,novo:m.novo}),credentials:"same-origin",keepalive:true}).catch(function(){ /* ignorado */ });
+    body:JSON.stringify({pagina:p,novo:primeiraDoDia()}),credentials:"same-origin",keepalive:true}).catch(function(){ /* ignorado */ });
 }
 contarVisita();
 window.addEventListener("hashchange",contarVisita);
