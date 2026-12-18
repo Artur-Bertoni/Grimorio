@@ -216,6 +216,7 @@ async function secoesDaPessoa() {
 
   titulo('configuracoes do jogador e no celular');
   await vaiPara('#/c/3/configuracoes/conta');
+  await pg.locator('#view [data-aj=campanha]').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
   ok((await pg.locator('#view [data-aj=campanha]').count()) === 0, 'o jogador nao ve as secoes da campanha');
   ok((await pg.locator('#mSaiCamp').count()) === 1, 'o jogador pode sair da campanha');
   await pg.setViewportSize({ width: 390, height: 860 });

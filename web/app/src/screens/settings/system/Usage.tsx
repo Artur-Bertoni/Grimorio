@@ -4,8 +4,9 @@ import { TELAS_DO_JOGADOR, type View } from '../../../app/routes'
 import { usePaginacao } from '../../../components/pagination'
 import { api, mensagemDeErro } from '../../../core/api'
 import { useVocab, vocabAgora } from '../../../core/state'
+import { diaDoUso } from '../../../core/usage'
 
-type Metricas = { dias?: number; porDia?: Record<string, number>; porEvento?: Record<string, number> }
+type Metricas = { dias?: number; desde?: string; hoje?: string; porDia?: Record<string, number>; porEvento?: Record<string, number> }
 type Destino = View | 'campanhas'
 type ItemUso = { ev: string; rot: string; view?: Destino; url?: string; total: number; pc: number; ir: boolean }
 type GrupoUso = { titulo: string; campanha?: boolean; itens: ItemUso[]; aviso?: string }
@@ -57,11 +58,12 @@ function vaiPara(it: ItemUso, c: Ctx): void {
 }
 
 function dias(r: Metricas, n: number): Dia[] {
-  const hoje = new Date()
+  const [a = 0, m = 1, dd = 1] = (r.hoje || diaDoUso()).split('-').map(Number)
   const l: Dia[] = []
   for (let i = 0; i < n; i++) {
-    const d = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), hoje.getUTCDate() - i))
+    const d = new Date(Date.UTC(a, m - 1, dd - i))
     const k = d.toISOString().slice(0, 10)
+    if (r.desde && k < r.desde) break
     let rot = d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })
     if (i === 0) rot = 'Hoje'
     else if (i === 1) rot = 'Ontem'
@@ -125,17 +127,21 @@ export function Uso({ cid, mestre }: Readonly<Ctx>) {
   const c: Ctx = { cid, mestre }
   const gs = grupos(r, c)
   const soma = todos.reduce((a, d) => a + d.total, 0)
+  const desde = todos.length < periodo && r.desde ? r.desde.slice(8, 10) + '/' + r.desde.slice(5, 7) : ''
   let top: ItemUso | null = null
   for (const g of gs) for (const it of g.itens) if (it.total && (!top || it.total > top.total)) top = it
   const resumo = [
-    { n: String(soma), rot: 'aberturas no período', sub: '', nome: false },
-    { n: String(Math.round(soma / periodo)), rot: 'por dia, em média', sub: '', nome: false },
-    { n: top ? top.rot : '—', rot: 'a mais aberta', sub: top ? top.total + ' vezes' : '', nome: !!top },
+    { n: String(soma), rot: 'visitas no período', sub: '', nome: false },
+    { n: String(Math.round(soma / Math.max(1, todos.length))), rot: 'pessoas por dia, em média', sub: '', nome: false },
+    { n: top ? top.rot : '—', rot: 'a mais aberta', sub: top ? top.total + (top.total === 1 ? ' visita' : ' visitas') : '', nome: !!top },
   ]
 
   return (
     <>
-      <p className="lead" data-monta>Contagem anônima dos últimos {periodo} dias. Clique num nome para abrir a tela.</p>
+      <p className="lead" data-monta>
+        Contagem anônima dos últimos {periodo} dias: cada aparelho conta uma vez por dia em cada tela, e quem administra fica de fora.
+        {desde && <> Contando assim desde {desde}.</>} Clique num nome para abrir a tela.
+      </p>
       <ul className="sis-kpis" aria-label="Resumo do período" data-monta>
         {resumo.map((x) => (
           <li key={x.rot} className="sis-kpi"><span className={x.nome ? 'sis-kn nome' : 'sis-kn'}>{x.n}</span><span className="sis-kr">{x.rot}</span>{x.sub && <span className="sis-ks">{x.sub}</span>}</li>
@@ -161,7 +167,7 @@ export function Uso({ cid, mestre }: Readonly<Ctx>) {
           ))}
         </section>
         <section aria-labelledby="usoT2">
-          <h3 className="flb" id="usoT2">Por dia</h3>
+          <h3 className="flb" id="usoT2">Pessoas por dia</h3>
           <ul className="usolista">
             {pg.itens.map((d) => (
               <li key={d.dia} className={d.total ? '' : 'zero'}>

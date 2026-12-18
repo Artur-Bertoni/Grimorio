@@ -737,8 +737,12 @@ function textoPublico(c) {
 }
 function levaDeTeste(c) {
   const mp = (MAPAS[c.m[1]] || []).find(x => x.ativo);
-  if (mp) sseEnvia(c.m[1], { tipo: 'leva', mapa: mp.id, x: 140, y: 140, z: 2 });
-  envia(c.res, 200, { ok: !!mp });
+  const manda = (resta) => {
+    if (mp && !SSE[c.m[1]]?.size && resta > 0) return setTimeout(() => manda(resta - 1), 100);
+    if (mp) sseEnvia(c.m[1], { tipo: 'leva', mapa: mp.id, x: 140, y: 140, z: 2 });
+    envia(c.res, 200, { ok: !!mp });
+  };
+  manda(50);
 }
 function deslDeTeste(c) {
   const mp = (MAPAS[c.m[1]] || []).find(x => x.ativo), e = mp.els.find(x => x.id === 301);

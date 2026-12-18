@@ -344,9 +344,14 @@ de cookies da ANPD dispensa consentimento para eles. Cookie, script ou serviço 
 muda isso e entra também no texto padrão de `TextosService`. **Privacidade e termos** são texto do administrador (`texto.*` na tabela
 `config`, Configurações › Sistema › Textos legais), com um padrão em `TextosService`, e abrem sem login em
 `/privacidade` e `/termos`, com o topo e o rodapé do site. **Uso** (`metrica`) é contagem anônima por dia e evento, sem pessoa
-nem campanha; o app manda `tela:{nome}` a cada troca de tela (`app/navigation.ts`) e as páginas públicas mandam `site:{pagina}` por
-`POST /api/publico/visita` (`js/site-count.js`: sem conta, a única rota sem CSRF, só as páginas de `PAGINAS_DO_SITE` em
-`MetricaService`, 120 por IP por hora). Quem quiser desliga em Configurações › Privacidade e acessibilidade
+nem campanha. **Conta aparelhos, não aberturas** (18/12/2026; antes cada troca de aba somava e o dia chegava a centenas): cada
+aparelho manda cada tela uma vez por dia (`contaUso`, em `core/usage.ts`, e `js/site-count.js`, que dividem o registro
+`grim_uso` = `{d, e}`), e a primeira do dia vai com `novo: true`, que soma também o evento `pessoas`: é ele o número de
+"Pessoas por dia". O dia é o de Brasília (`MetricaService.FUSO`), dos dois lados. A conta de administração não conta
+(`atual.admin()` e `adminSeLogado()` em `SessaoController`), nem navegador automatizado ou robô. O resumo ignora os dias
+anteriores ao primeiro `pessoas` (eram aberturas). O app manda `tela:{nome}` (`app/navigation.ts`) e as páginas
+públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a única rota sem CSRF, só as páginas de
+`PAGINAS_DO_SITE` em `MetricaService`, 120 por IP por hora). Quem quiser desliga em Configurações › Privacidade e acessibilidade
 (`grim_metricas=0`, que o site também respeita). Configurações › Uso mostra o catálogo de `telasDeUso()`
 (`screens/settings/system/Usage.tsx`), zeradas inclusive, e cada nome leva à tela: tela ou página pública nova entra nos dois lugares.
 
@@ -595,6 +600,13 @@ dependência, é egress, não o `pom.xml`.
 **7. SVG com atributo repetido não abre.** O `images/icon.svg` saiu com `xmlns` duas vezes e a logo do topo do site
 apareceu quebrada em produção (corrigido em 15/12/2026; o `icons.mjs` não repete mais). Imagem nova de logo: abra o
 arquivo sozinho no navegador antes.
+
+**8. O pdf.js 6 usa JavaScript mais novo que o de muitos navegadores** (`Map.prototype.getOrInsertComputed`,
+`Promise.try`, `URL.parse`, `Math.sumPrecise`…). No Edge daqui tudo abria; no Chrome do CI (e em quem tem navegador menos
+novo) o livro mostrava "Falha ao abrir o PDF.", e o teste de tela falhou de 16 a 18/12/2026 sem ninguém ver o motivo.
+`carregaPdfjs()` carrega antes `core/pdf-compat.ts` (complementos que só entram quando falta o recurso) e o worker vem do
+build `legacy` do pdf.js (arquivo à parte, sem o limite de 500 kB; o legacy inteiro na página passava dele). Atualizou o
+pdf.js: procure recurso novo em `node_modules/pdfjs-dist/build/pdf.mjs` e rode o leitor num Chromium mais velho (ver "Como testar").
 
 ## Convenções
 
@@ -906,6 +918,14 @@ tem o navegador e as ajudas (`ok`, `titulo`, `espera`, `pausa`, `vaiPara`, `aba`
   embrulha o `startViewTransition` para a troca no lugar das páginas públicas) e esperando o `finished` antes de seguir
   (`areas/site.mjs`): navegar no meio de uma troca a aborta. Que a página não recarregou se confere por uma marca em
   `globalThis` que sobrevive ao clique. O stub não serve `/guias/` (os guias vêm da api).
+
+**Falhou no CI e passa aqui?** Comece pelo log: `gh run view {id} --log-failed` (o teste de tela marca a falha com
+`XX`, o de API com `FALHOU`), olhando também os runs anteriores, porque falha de tempo aparece em um e some no outro. O CI
+roda no Linux com o Chrome do runner, mais lento que o Edge local. Para testar a correção num ambiente parecido: `docker run --rm --ipc=host -v "C:/Projetos/Grimorio:/repo" -w /repo/scripts/ui-test
+mcr.microsoft.com/playwright:v1.55.0-noble bash -c 'CH=$(ls -d /ms-playwright/chromium-*/chrome-linux/chrome | head -1);
+(node stub.mjs &); sleep 3; NAVEGADOR=$CH node test.mjs'` (no Git Bash, `MSYS_NO_PATHCONV=1` antes), com o app já construído.
+Conferência que depende de animação ou de tela que desce sob demanda espera o elemento (`locator.first().waitFor`), nunca
+uma `pausa` curta.
 
 Mexeu no front, rode isso antes de dar por pronto: `tsc` pega tipo, não pega seletor que mudou de nome nem imagem que
 não carrega. Mexeu em layout, rode com `FOTOS=` e olhe as capturas: teste nenhum avalia se ficou bom de usar.

@@ -1479,19 +1479,25 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   r = await jogador.get("/api/nao-existe");
   ok(r.s === 404 && r.d?.erro, "na API o 404 continua em JSON", r.s);
 
-  r = await jogador.post("/api/metrica", { evento: "tela:mesa" });
+  r = await jogador.post("/api/metrica", { evento: "tela:mesa", novo: true });
   ok(r.s === 204, "contagem de uso aceita evento", r.s);
+  r = await jogador.post("/api/metrica", { evento: "pessoas" });
+  ok(r.s === 400, "contagem recusa o evento das pessoas por dia", r.s);
+  r = await mestre.post("/api/metrica", { evento: "tela:mapa", novo: true });
+  ok(r.s === 204, "a contagem responde para a administracao", r.s);
   r = await jogador.post("/api/metrica", { evento: "Nome de Alguém <b>" });
   ok(r.s === 400, "contagem recusa texto livre", r.s);
   r = await anonimo.post("/api/metrica", { evento: "tela:mesa" });
   ok(r.s === 401 || r.s === 403, "contagem exige conta", r.s);
-  const visita = await fetch(B + "/api/publico/visita", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pagina: "apoie" }) });
+  const visita = await fetch(B + "/api/publico/visita", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pagina: "apoie", novo: true }) });
   ok(visita.status === 204, "pagina publica conta a visita sem conta e sem token", visita.status);
   const visitaRuim = await fetch(B + "/api/publico/visita", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pagina: "qualquer-coisa" }) });
   ok(visitaRuim.status === 400, "visita so aceita as paginas do site", visitaRuim.status);
   r = await mestre.get("/api/admin/metricas?dias=7");
   ok(r.s === 200 && r.d?.porEvento?.["tela:mesa"] >= 1, "admin ve a contagem somada", r.d);
   ok(r.d?.porEvento?.["site:apoie"] === 1 && !r.d?.porEvento?.["site:qualquer-coisa"], "a visita do site entra na contagem", r.d?.porEvento);
+  ok(!r.d?.porEvento?.["tela:mapa"] && !r.d?.porEvento?.pessoas, "a administracao fica fora da contagem", r.d?.porEvento);
+  ok(Object.values(r.d?.porDia ?? {}).reduce((a, n) => a + n, 0) === 2, "por dia conta pessoas, nao aberturas", r.d?.porDia);
   r = await jogador.get("/api/admin/metricas");
   ok(r.s === 403, "jogador nao ve a contagem", r.s);
 

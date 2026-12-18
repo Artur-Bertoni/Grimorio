@@ -15,7 +15,7 @@ async function cenaEBlocos() {
   await espera(600);
   ok(await pg.locator('#cvwrap').isVisible(), 'abriu o quadro da sessao nova');
   ok(await pg.evaluate(() => document.body.classList.contains('board') && document.getElementById('view').classList.contains('board')), 'o quadro ocupa a tela inteira');
-  await pg.locator('.capitulo').waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
+  await pg.locator('.capitulo').first().waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
   await pg.locator('.terr [data-act="scn-add"]').first().click();
   await espera(500);
   ok(await pg.locator('.cenasheet').isVisible(), 'cena nova abre para receber conteudo');
@@ -61,7 +61,7 @@ async function cenaEBlocos() {
   ok((await tiposBloco())[0] === blocosAntes[0], 'e voltam arrastando para baixo');
   await foto('50-cena');
   await pg.locator('.cenasheet .x').click();
-  await espera(300);
+  await pg.locator('.cenasheet').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
   ok(!(await pg.locator('.cenasheet').count()), 'o X fecha a janela da cena');
   await foto('51-quadro');
   const cartao = pg.locator('.cv .card').first();
@@ -114,7 +114,7 @@ async function painelDoQuadro() {
 async function arrasteDeCena() {
   titulo('quadro: levar uma cena para outro territorio');
   await vaiPara('#/c/1/sessao/s1');
-  await pg.locator('.capitulo').waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
+  await pg.locator('.capitulo').first().waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
   const origem = pg.locator('.cv .card[data-scn="c2"]');
   const destino = pg.locator('.terr[data-terr="t1"] .card').first();
   const a = await origem.boundingBox();
@@ -150,7 +150,7 @@ async function arrasteDeCena() {
 async function roteiro() {
   titulo('roteiro: cena aberta, blocos e cabecalho no lugar');
   await limpo('#/c/1/sessao/s1/roteiro');
-  await pg.locator('.capitulo').waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
+  await pg.locator('.capitulo').first().waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
   ok((await pg.locator('details.scn').count()) === 2 && !(await pg.locator('#cvwrap').count()), 'o roteiro lista as cenas, sem o quadro');
   await pg.locator('details.scn summary').first().click();
   await espera(300);
@@ -285,7 +285,7 @@ async function capituloEIniciativa() {
   await limpo('#/c/1/sessoes');
   await pg.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('grim_cap_')).forEach((k) => localStorage.removeItem(k)));
   await pg.locator('[data-ses]').first().click();
-  await pausa(250);
+  await pg.locator('.capitulo').first().waitFor({ timeout: 3000 }).catch(() => undefined);
   ok((await pg.locator('.capitulo').count()) === 1, 'abrir uma sessao mostra o cartao de capitulo');
   await pausa(1300);
   await pg.locator('#sesVolta').click(); await espera(300);
@@ -335,7 +335,7 @@ async function celular() {
   titulo('sessao no celular: roteiro, barra de jogo e gaveta');
   await pg.setViewportSize({ width: 390, height: 844 });
   await limpo('#/c/1/sessao/s1');
-  await pg.locator('.capitulo').waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
+  await pg.locator('.capitulo').first().waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
   ok((await pg.locator('details.scn').count()) === 2 && !(await pg.locator('#cvwrap').count()), 'no celular a sessao abre no roteiro');
   ok(await pg.locator('.sessbarra').isVisible(), 'a barra de jogo aparece');
   await pg.locator('[data-sb="painel"]').click();

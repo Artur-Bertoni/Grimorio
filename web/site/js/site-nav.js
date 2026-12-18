@@ -102,7 +102,6 @@
     h.focus({preventScroll:true});
   }
   function conta(){
-    globalThis.SITE_CONTADAS={};
     if(typeof globalThis.contarVisita==="function")globalThis.contarVisita();
   }
   function quieto(){ /* ignorado */ }

@@ -10,5 +10,6 @@ import br.com.grimorio.model.Metrica;
 
 public interface MetricaRepo extends JpaRepository<Metrica, Long> {
     Optional<Metrica> findByDiaAndEvento(LocalDate dia, String evento);
+    Optional<Metrica> findFirstByEventoOrderByDiaAsc(String evento);
     List<Metrica> findByDiaGreaterThanEqualOrderByDiaAsc(LocalDate desde);
 }

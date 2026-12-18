@@ -1,5 +1,5 @@
-import { api } from '../core/api'
-import { criaLoja, lerLocal, useLoja } from '../core/store'
+import { criaLoja, useLoja } from '../core/store'
+import { contaUso } from '../core/usage'
 import { fechaTopo } from '../layers/layers'
 import { fecharTour, tourAberto } from '../tour/state'
 import { formatarRota, lerRota, nomeDaTela, type Rota } from './routes'
@@ -58,14 +58,8 @@ export function useNav(): Estado {
   return useLoja(lojaNav, (e) => e)
 }
 
-let ultimaTela = ''
-
 function contaTela(r: Rota): void {
-  const nome = nomeDaTela(r)
-  if (nome === ultimaTela) return
-  ultimaTela = nome
-  if (lerLocal('grim_metricas') === '0') return
-  api('/api/metrica', { method: 'POST', body: { evento: 'tela:' + nome } }).catch(() => undefined)
+  contaUso('tela:' + nomeDaTela(r))
 }
 
 type Opcoes = { substitui?: boolean; manterRolagem?: boolean }

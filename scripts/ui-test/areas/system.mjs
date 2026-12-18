@@ -238,7 +238,7 @@ async function bestiario() {
   await foto('88-tarefa-ponta');
   await pg.locator('.tarefasheet [data-ok]').waitFor({ timeout: 8000 }).catch(() => {});
   await pg.locator('.tarefasheet [data-ok]').click().catch(() => {});
-  await espera(400);
+  await pg.locator('.tarefasheet').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
   ok(!(await pg.locator('.tarefasheet').count()), 'a tarefa de mostra termina e fecha');
 }
 

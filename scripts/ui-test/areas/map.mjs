@@ -281,6 +281,7 @@ async function barraEEnquadre(mid) {
   ok(await pg.locator('.ov .cenasheet').isVisible() && pg.url().includes('/mapa/'), 'o atalho abre a janela da cena por cima do mapa');
   await pg.locator('.ov .cenasheet [data-act="scn-mapa"]').first().click();
   await espera(800);
+  await pg.locator('.ov .cenasheet').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
   ok((await pg.locator('.ov .cenasheet').count()) === 0 && new RegExp('#/c/1/mapa/' + mid + '$').test(pg.url()), 'o botao do mapa na cena fecha a janela e fica no mapa ligado');
   await vaiPara('#/c/1/sessao/' + g.sessoes[si].id + '/roteiro');
   await pg.locator('[data-act="scn-mapa"]').first().waitFor({ timeout: 4000 }).catch(() => undefined);

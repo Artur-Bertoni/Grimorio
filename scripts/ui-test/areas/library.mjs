@@ -157,7 +157,7 @@ export default async function areaBiblioteca() {
   await espera(600);
   ok(/80 de 120/.test(await pg.locator('.tarefasheet .tarefafim').innerText()), 'reler capitulos diz quantas paginas ganharam capitulo');
   await pg.locator('.tarefasheet [data-ok]').click();
-  await espera(300);
+  await pg.locator('.tarefasheet').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
   ok(!(await pg.locator('.tarefasheet').count()), 'o Ok fecha o fim da tarefa');
   await pg.locator('[data-ren]').click();
   await espera(400);

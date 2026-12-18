@@ -46,22 +46,24 @@ public class SessaoController {
 
     public static class Uso {
         public String evento;
+        public boolean novo;
     }
 
     public static class Visita {
         public String pagina;
+        public boolean novo;
     }
 
     @PostMapping("/metrica")
     public ResponseEntity<Void> metrica(@RequestBody Uso u) {
-        metricas.contar(u.evento);
+        if (!atual.admin()) metricas.contar(u.evento, u.novo);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/publico/visita")
     public ResponseEntity<Void> visita(@RequestBody Visita v, HttpServletRequest req) {
-        if (!freio.excedeu("visita:" + req.getRemoteAddr(), VISITAS_POR_HORA, Duration.ofHours(1)))
-            metricas.contarVisita(v.pagina);
+        if (!atual.adminSeLogado() && !freio.excedeu("visita:" + req.getRemoteAddr(), VISITAS_POR_HORA, Duration.ofHours(1)))
+            metricas.contarVisita(v.pagina, v.novo);
         return ResponseEntity.noContent().build();
     }
 

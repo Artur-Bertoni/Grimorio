@@ -5,7 +5,8 @@ export type ModuloPdf = typeof Pdfjs
 let carga: Promise<ModuloPdf> | null = null
 
 export function carregaPdfjs(): Promise<ModuloPdf> {
-  carga ??= Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')])
+  carga ??= import('./pdf-compat')
+    .then(() => Promise.all([import('pdfjs-dist'), import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url')]))
     .then(([m, w]) => {
       m.GlobalWorkerOptions.workerSrc = w.default
       return m

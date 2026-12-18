@@ -17,6 +17,7 @@ topicos: Trilha, Elenco, Biblioteca
 ### Biblioteca
 
 - [adicionado] Em *Biblioteca › Imagens*, cada imagem tem o botão *Criar evidência*.
+- [alterado] Os livros de *Biblioteca › Livros* voltam a abrir nos navegadores em que mostravam *Falha ao abrir o PDF*.
 
 ### Outras mudanças
 
