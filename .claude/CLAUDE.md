@@ -680,8 +680,8 @@ Movimento:
 - **Entre as páginas públicas não há troca de documento** (pedido do dono, 18/12/2026): `js/site-nav.js` (nas páginas
   com o topo e no login) pega o clique num link para outra página pública, busca o HTML, troca o `<head>` (o que mudou,
   esperando a folha nova carregar) e o `<body>` (o `.ambsite` fica), grava o endereço e roda de novo os scripts da
-  página, tudo dentro de um `document.startViewTransition` (o mesmo topo parado e o d20 voando). O motivo é o cursor:
-  num documento novo o navegador mostra o cursor comum até o mouse mexer, e nada na página muda isso. Fixos, que não
+  página, tudo dentro de um `document.startViewTransition` (o mesmo topo parado e o d20 voando). Sem documento
+  novo não há o instante em que o navegador mostra o cursor comum, e a troca fica mais rápida. Fixos, que não
   rodam de novo: `site-theme.js`, `site-count.js` (ele conta a visita a cada troca), `site-nav.js` e `/app/ambiente.js`.
   Por isso **script de página pública roda mais de uma vez no mesmo documento**: nada de `DOMContentLoaded` sem conferir
   `document.readyState`, nada de `let`/`const` no topo do arquivo (use uma função ou `var`) e nada de escuta em
@@ -718,6 +718,10 @@ estão em `docs/immersion/CONTRACT.md`; o mapa e o passo a passo de tema ou efei
   Esse código só chega depois do primeiro quadro: para o cursor não piscar o do navegador a cada troca de página,
   `vesteCursor` guarda a regra e o cursor de cada tema em `grim_cursor`, e `js/site-theme.js` (que roda antes de tudo, no
   app também) veste o do tema de `grim_pele` na hora, com as mesmas condições (`grim_imersao.cursor` e o nível).
+  **O cursor mora no `html`, nunca só no `body`**: durante uma View Transition (troca de página, de tema, revelação
+  circular) o navegador só usa o `cursor` do `html` e não o recalcula até o mouse mexer, então com a regra no `body` o
+  cursor comum aparecia em toda troca e ficava até o mouse andar. Durante a transição (`:active-view-transition`) vale a
+  mão do tema, porque quem acabou de clicar está sobre um link.
 - **Dados em 3D** (`immersion/dice3d/`): o servidor sorteia como sempre; a cena simula a física antes e troca os
   números das faces para que a de cima mostre o valor do servidor. Só no Épico e no Equilibrado, com WebGL2; a janela
   dos dados mostra o resultado quando eles assentam. Three e cannon-es ficam nos pedaços `tres`, `tres-nucleo` e

@@ -288,6 +288,15 @@ async function cursores() {
   }
   ok(Object.values(vistos).every((v) => v.liga && v.corpo.startsWith('url(')), 'o cursor do tema aparece nas campanhas, no inicio, no sobre e na privacidade', vistos);
   ok(new Set(Object.values(vistos).map((v) => v.corpo)).size === 1, 'e e o mesmo cursor em todas', vistos);
+  const naTroca = await c.pg.evaluate(async () => {
+    const r = document.documentElement;
+    const antes = getComputedStyle(r).cursor;
+    let durante = '';
+    const vt = document.startViewTransition(() => new Promise((ok) => setTimeout(() => { durante = getComputedStyle(r).cursor; ok(); }, 200)));
+    await vt.finished.catch(() => {});
+    return { antes, durante, ponteiro: r.style.getPropertyValue('--cursor-ponteiro') };
+  });
+  ok(naTroca.antes.startsWith('url(') && naTroca.durante.startsWith('url(') && naTroca.durante !== naTroca.antes, 'o cursor mora na raiz da pagina e, durante a transicao, vira a mao do tema', naTroca);
   await c.pg.route('**/app/ambiente.js', (r) => r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: '' }));
   await c.pg.goto(B + '/inicio', { waitUntil: 'commit' });
   await c.pg.waitForFunction(() => document.body, null, { timeout: 5000 });
@@ -299,6 +308,7 @@ async function cursores() {
   await c.pg.evaluate(() => { globalThis.__mesmo = true; });
   for (const [aba, onde] of [['/novidades', '.faixa-topo .abas'], ['/privacidade', 'footer'], ['/sobre', '.faixa-topo .abas']]) {
     await Promise.all([c.pg.waitForURL('**' + aba), c.pg.locator(onde + ' a[href="' + aba + '"]').click()]); // NOSONAR
+    await c.pg.waitForFunction(() => !document.documentElement.matches(':active-view-transition'), null, { timeout: 5000 }).catch(() => {}); // NOSONAR
     const v = await c.pg.evaluate(() => ({ mesmo: globalThis.__mesmo === true, corpo: getComputedStyle(document.body).cursor })); // NOSONAR
     ok(v.mesmo && v.corpo === vistos.sobre.corpo, 'trocando para ' + aba + ', a pagina nao recarrega e o cursor fica', v);
   }

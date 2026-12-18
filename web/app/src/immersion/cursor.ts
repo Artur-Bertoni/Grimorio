@@ -23,7 +23,8 @@ export function cursorPermitido(pref: boolean, i: Intensidade): boolean {
 /* ---------- A REGRA ---------- */
 
 const REGRA = `@media (pointer:fine){
-  html[data-cursor] body{cursor:var(--cursor)}
+  html[data-cursor]{cursor:var(--cursor)}
+  html[data-cursor]:active-view-transition{cursor:var(--cursor-ponteiro)}
   html[data-cursor] :is(a,button,[role=button],[role=switch],[role=tab],summary,label,select,[data-entrar]){cursor:var(--cursor-ponteiro)}
   html[data-cursor] :is(input,textarea,[contenteditable="true"],.nl){cursor:text}
   html[data-cursor] :is(.mapwrap,.mapwrap *,#mpCanvas){cursor:revert-layer}
