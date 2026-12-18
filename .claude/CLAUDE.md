@@ -15,8 +15,9 @@ quebrou em produção.
 - Os efeitos de cada tema ficam, inclusive nos blocos de leitura. Otimizar só o que não muda o desenho.
 - O nome das faixas da trilha sonora não muda (o guia e a mesa citam o caminho).
 - Mudança de comportamento (o que a tela faz, não só como fica) se pergunta ao dono antes.
-- **Todo update ganha uma nota nas Novidades** (18/12/2026): um arquivo novo em `web/site/updates/`, criado ao terminar
-  o trabalho, antes do commit, curto, em linguagem de quem usa e dizendo onde cada coisa está (ver "Novidades").
+- **Uma nota nas Novidades por dia, no máximo** (18/12/2026): quando o dono avisa que vai commitar, cria a nota do dia em
+  `web/site/updates/` ou, se ela já existe, só a atualiza; curta, em linguagem de quem usa e dizendo onde cada coisa está
+  (ver "Novidades").
 - Dourado é do botão primário; nada mais usa o dourado como fundo.
 - **O app é React + Motion em TypeScript, com build pelo Vite** (12/12/2026), em `web/app/`. As páginas públicas
   continuam sem build (modelos do Caddy, HTML e JS puro em `web/site/`). Biblioteca nova no app se combina antes.
@@ -499,17 +500,21 @@ do site entra em `components/site-header.html` e em `AbasDoSite`. A página inic
 seções ao rolar (`html.revela` e `.visto`, em `js/site-home.js`). Texto da página inicial e dos guias é promessa pública:
 funcionalidade que sair do app sai deles também.
 
-**Novidades** (`/novidades`, `pages/news.html`; pedido do dono, 18/12/2026): **todo update ganha uma nota nova**, criada
-ao terminar o trabalho e antes do commit, como um changeset do Liquibase: um arquivo `web/site/updates/NNN-nome-em-ingles.md`
-(o número seguinte), com `titulo`, `data` (`AAAA-MM-DD`) e `topicos` no cabeçalho e o corpo numa lista curta, em linguagem de quem usa
-(sem falar de servidor, código ou teste). Enquanto o update não foi commitado, o que vier depois entra na mesma nota. Cada
+**Novidades** (`/novidades`, `pages/news.html`; pedido do dono, 18/12/2026): **no máximo uma nota por dia**, escrita
+quando o dono avisa que vai commitar. Sem nota com a data de hoje, cria um arquivo como um changeset do Liquibase,
+`web/site/updates/NNN-nome-em-ingles.md` (o número seguinte); com ela, mesmo que já tenha ido num commit anterior do dia, só
+a atualiza, ajustando título, itens e tópicos para o dia inteiro. O cabeçalho tem `titulo`, `data` (`AAAA-MM-DD`) e
+`topicos`, e o corpo é uma lista curta, em linguagem de quem usa (sem falar de servidor, código ou teste). Cada
 item diz onde a coisa está: aba, página, janela e botão pelo nome que a tela mostra, em itálico (`*Elenco › Fichas*`,
 `*Criar evidência*`), com link quando o lugar tem endereço fixo (`[*Configurações › Imersão*](/#/configuracoes/movimento)`,
 `[*Novidades*](/novidades)`; aba dentro de uma campanha não tem). **`topicos` são três**, separados por vírgula, as áreas
 mais mexidas no update, com nome curto e repetindo o de notas anteriores quando é a mesma área (`Trilha`, `Elenco`,
 `Biblioteca`, `Temas`, `Dados`, `Sessão`…): viram as etiquetas de cada nota e as opções do filtro *Tópico* da página
-(`js/site-news.js`, que monta a lista das etiquetas e esconde as notas de outros tópicos). O Caddy lê a pasta
-(`listFiles`, `readFile`, `splitFrontMatter`, `markdown`) e monta a página da mais nova para a mais antiga, cada uma num
+(`js/site-news.js`, que monta a lista das etiquetas, esconde as notas de outros tópicos e destaca a seção do escolhido).
+**O corpo é dividido por tópico**: uma seção `### {tópico}` para cada um, com o nome exato e na ordem de `topicos`, e os
+itens dela embaixo; o que não cabe em nenhum vai numa última `### Outras mudanças`. O Caddy lê a pasta
+(`listFiles`, `readFile`, `splitFrontMatter`, `markdown`, que dá `id` aos títulos: o modelo os tira, senão *Outras mudanças*
+repetiria o mesmo `id` em cada nota) e monta a página da mais nova para a mais antiga, cada uma num
 `<details name="novidades">` (só uma aberta, a mais nova já aberta). O YAML do cabeçalho lê a data como data: o modelo
 aceita os dois jeitos (`kindIs`). O app sabe qual é a última pelo módulo `virtual:novidades` (plugin `novidades` em
 `vite.config.ts`; o `web/Dockerfile` copia a pasta para o build) e, na primeira entrada depois dela, mostra o aviso no canto
@@ -698,6 +703,9 @@ estão em `docs/immersion/CONTRACT.md`; o mapa e o passo a passo de tema ou efei
 - **Cursor do tema**: o de cada tema (seta e ponteiro) mora em `themes/{pasta}/cursor.ts`, e `immersion/cursor.ts` (a lista `CURSORES`,
   `cursorPermitido` e `vesteCursor`, que traz a própria regra de CSS) é o mesmo código no app (pelo manifesto) e nas
   páginas públicas, no login e na 404 (por `/app/ambiente.js`). Tema novo entra em `CURSORES` (o tipo exige os onze).
+  Esse código só chega depois do primeiro quadro: para o cursor não piscar o do navegador a cada troca de página,
+  `vesteCursor` guarda a regra e o cursor de cada tema em `grim_cursor`, e `js/site-theme.js` (que roda antes de tudo, no
+  app também) veste o do tema de `grim_pele` na hora, com as mesmas condições (`grim_imersao.cursor` e o nível).
 - **Dados em 3D** (`immersion/dice3d/`): o servidor sorteia como sempre; a cena simula a física antes e troca os
   números das faces para que a de cima mostre o valor do servidor. Só no Épico e no Equilibrado, com WebGL2; a janela
   dos dados mostra o resultado quando eles assentam. Three e cannon-es ficam nos pedaços `tres`, `tres-nucleo` e

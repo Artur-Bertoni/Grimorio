@@ -38,13 +38,33 @@ function poeRegra(): void {
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, folha]
 }
 
+/* ---------- A COPIA PARA A PROXIMA PAGINA ---------- */
+
+const GUARDADO = 'grim_cursor'
+
+type Guardado = { regra?: string; cursores?: Record<string, { base: string; ponteiro: string }> }
+
+function guarda(tema: string | undefined, base: string, ponteiro: string): void {
+  if (!tema) return
+  try {
+    const g = JSON.parse(localStorage.getItem(GUARDADO) || '{}') as Guardado
+    const atual = g.cursores?.[tema]
+    if (g.regra === REGRA && atual?.base === base && atual.ponteiro === ponteiro) return
+    localStorage.setItem(GUARDADO, JSON.stringify({ regra: REGRA, cursores: { ...g.cursores, [tema]: { base, ponteiro } } }))
+  } catch {
+    /* ignorado */
+  }
+}
+
 export function vesteCursor(c: CursorTema | undefined, liga: boolean): void {
   const r = document.documentElement
   const ok = !!c && liga
   if (ok) poeRegra()
   r.toggleAttribute('data-cursor', ok)
   if (ok && c) {
+    const ponteiro = c.ponteiro ?? c.base
     r.style.setProperty('--cursor', c.base)
-    r.style.setProperty('--cursor-ponteiro', c.ponteiro ?? c.base)
+    r.style.setProperty('--cursor-ponteiro', ponteiro)
+    guarda(r.dataset.tema, c.base, ponteiro)
   }
 }

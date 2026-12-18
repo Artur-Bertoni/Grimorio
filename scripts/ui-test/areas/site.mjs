@@ -158,12 +158,14 @@ async function paginaDeNovidades(pg) {
   const lista = () => pg.locator('details.novidade').evaluateAll((ds) => ds.map((d) => ({
     aberto: d.open, nome: d.name, titulo: d.querySelector('.nvtitulo')?.textContent, data: d.querySelector('time')?.textContent, itens: d.querySelectorAll('li').length,
     topicos: [...d.querySelectorAll('.nvtopico')].map((t) => t.textContent), escondido: d.hidden,
+    secoes: [...d.querySelectorAll('.texto h3')].map((h) => h.textContent.trim()), foco: [...d.querySelectorAll('.texto h3.nvfoco')].map((h) => h.textContent.trim()),
   })));
   const itens = await lista();
   ok(await pg.locator('.faixa-topo .abas a[aria-current]').innerText() === 'Novidades', 'a aba Novidades fica marcada');
   ok(itens.length >= 2 && itens[0].aberto && itens.filter((i) => i.aberto).length === 1, 'a mais recente vem aberta, e so ela', itens);
   ok(itens.every((i) => i.nome === 'novidades' && i.titulo && /^\d\d\/\d\d\/\d{4}$/.test(i.data) && i.itens > 0), 'cada uma tem titulo, data e a lista do que mudou', itens);
   ok(itens.every((i) => i.topicos.length === 3), 'cada uma traz tres topicos', itens.map((i) => i.topicos));
+  ok(itens.every((i) => i.topicos.every((t, n) => i.secoes[n] === t)), 'cada topico abre uma secao da nota, na mesma ordem', itens.map((i) => i.secoes));
   const filtro = pg.locator('#nvTopico');
   const opcoes = await filtro.locator('option').allTextContents();
   ok(await filtro.isVisible() && opcoes[0] === 'Todos os tópicos' && opcoes.length === new Set(itens.flatMap((i) => i.topicos)).size + 1, 'o filtro lista cada topico uma vez', opcoes);
@@ -173,6 +175,7 @@ async function paginaDeNovidades(pg) {
   const filtradas = await lista();
   ok(filtradas[0].escondido && !filtradas[1].escondido && filtradas[1].aberto, 'filtrar mostra so as do topico, com a primeira aberta', filtradas.map((i) => ({ e: i.escondido, a: i.aberto })));
   ok((await pg.locator('#nvConta').innerText()).startsWith('1 atualiza'), 'e diz quantas sobraram');
+  ok(filtradas[1].foco.length === 1 && filtradas[1].foco[0] === daSegunda, 'e destaca a secao do topico', filtradas[1].foco);
   await foto('67b-novidades-filtro', pg);
   await filtro.selectOption('');
   await espera(200, pg);
@@ -255,6 +258,12 @@ async function cursores() {
   }
   ok(Object.values(vistos).every((v) => v.liga && v.corpo.startsWith('url(')), 'o cursor do tema aparece nas campanhas, no inicio, no sobre e na privacidade', vistos);
   ok(new Set(Object.values(vistos).map((v) => v.corpo)).size === 1, 'e e o mesmo cursor em todas', vistos);
+  await c.pg.route('**/app/ambiente.js', (r) => r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: '' }));
+  await c.pg.goto(B + '/inicio', { waitUntil: 'commit' });
+  await c.pg.waitForFunction(() => document.body, null, { timeout: 5000 });
+  const cedo = await le();
+  ok(cedo.liga && cedo.corpo === vistos.sobre.corpo, 'trocando de pagina, o cursor ja vem no primeiro quadro, sem esperar o tema carregar', cedo);
+  await c.pg.unroute('**/app/ambiente.js');
   await c.ctx.addInitScript(() => localStorage.setItem('grim_imersao', JSON.stringify({ cursor: false })));
   await c.pg.goto(B + '/sobre');
   await espera(800, c.pg);

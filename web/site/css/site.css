@@ -93,6 +93,11 @@ details p{margin:.625rem 0 0;color:var(--fg2)}
 .novidade time{flex-basis:100%;font:600 .875rem/1.4 var(--ui);color:var(--fg3)}
 .novidade .texto{margin-top:.75rem;font-size:1rem}
 .novidade .texto ul{margin:0;padding-left:1.25rem}
+.novidade .texto h3{display:flex;align-items:center;gap:.625rem;margin:1.5rem 0 .625rem;font:600 .8125rem/1.3 var(--ui);letter-spacing:.12em;
+  text-transform:uppercase;color:var(--fg2)}
+.novidade .texto h3::after{content:"";flex:1;height:1px;background:var(--line2)}
+.novidade .texto h3:first-child{margin-top:.25rem}
+.novidade .texto h3.nvfoco{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.novidade summary::after{transition:none}}
 
 .fim{text-align:center;padding-top:3rem;padding-bottom:3.5rem}

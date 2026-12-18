@@ -190,6 +190,7 @@ const FUNCOES = {
   reverse: (l) => [...l].reverse(),
   hasSuffix: (suf, s) => String(s).endsWith(suf),
   trim: (s) => String(s ?? '').trim(),
+  regexReplaceAll: (padrao, s, troca) => String(s).replace(new RegExp(padrao, 'g'), troca.replaceAll('${', '$').replaceAll('}', '')),
   kindIs: (tipo, v) => (tipo === 'string' ? typeof v === 'string' : typeof v === tipo),
   html: (s) => escapa(s),
   markdown: (s) => markdown(s),

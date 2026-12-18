@@ -14,6 +14,19 @@
   else if(fx==="suave"||(fx!=="1"&&matchMedia("(prefers-reduced-motion: reduce)").matches)){ nivel="suave"; intensidade="minimo"; }
   r.dataset.fx=nivel;
   r.dataset.int=intensidade;
+  try{
+    var im=JSON.parse(localStorage.getItem("grim_imersao")||"{}");
+    var g=JSON.parse(localStorage.getItem("grim_cursor")||"{}");
+    var c=g.cursores?.[r.dataset.tema||"sangue"];
+    if(c&&g.regra&&im.cursor!==false&&intensidade!=="desligado"&&intensidade!=="minimo"){
+      var folha=new CSSStyleSheet();
+      folha.replaceSync(g.regra);
+      document.adoptedStyleSheets=Array.from(document.adoptedStyleSheets).concat([folha]);
+      r.style.setProperty("--cursor",c.base);
+      r.style.setProperty("--cursor-ponteiro",c.ponteiro);
+      r.toggleAttribute("data-cursor",true);
+    }
+  }catch(error_){ /* ignorado */ }
   function quieto(){ /* ignorado */ }
   function semAviso(vt){ vt.ready.catch(quieto); vt.updateCallbackDone.catch(quieto); vt.finished.catch(quieto); }
   addEventListener("pageswap",function(e){

@@ -16,6 +16,7 @@
       d.hidden=!fica;
       if(fica)vistos.push(d);
       else d.open=false;
+      d.querySelectorAll(".texto h3").forEach(function(h){ h.classList.toggle("nvfoco",!!t&&h.textContent.trim()===t); });
     });
     if(vistos.length&&!vistos.some(function(d){ return d.open; }))vistos[0].open=true;
     conta.textContent=t?(vistos.length===1?"1 atualização":vistos.length+" atualizações"):"";
