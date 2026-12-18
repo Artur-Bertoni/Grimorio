@@ -3,14 +3,30 @@ import { B, ok, titulo, espera, pausa, foto, novoContexto, zera } from '../harne
 const REVELA = ':is(section>h2,section>.sub,.grade>li,.passos>li,.guias>li,.perguntas>details,.mais,.fim>*)';
 
 function ouveTroca() {
-  addEventListener('pagereveal', (e) => {
-    const vt = e.viewTransition;
-    globalThis.__vt = vt ? { nomes: [] } : { nomes: [], sem: true };
+  const registra = (vt) => {
+    const atual = vt ? { nomes: [] } : { nomes: [], sem: true };
+    globalThis.__vt = atual;
     vt?.ready.then(() => {
-      globalThis.__vt.nomes = [...new Set(document.getAnimations().map((a) => a.effect?.pseudoElement).filter(Boolean))];
-    }).catch((error_) => { globalThis.__vt.erro = String(error_); });
-    vt?.finished.finally(() => { globalThis.__vt.fim = true; }).catch(() => {});
-  });
+      atual.nomes = [...new Set(document.getAnimations().map((a) => a.effect?.pseudoElement).filter(Boolean))];
+    }).catch((error_) => { atual.erro = String(error_); });
+    vt?.finished.finally(() => { atual.fim = true; }).catch(() => {});
+  };
+  addEventListener('pagereveal', (e) => registra(e.viewTransition));
+  const original = Document.prototype.startViewTransition;
+  if (original) {
+    Document.prototype.startViewTransition = function (...a) {
+      const vt = original.apply(this, a);
+      registra(vt);
+      return vt;
+    };
+  }
+}
+
+async function clicaNoSite(pg, alvo, url) {
+  await pg.evaluate(() => { globalThis.__vt = null; globalThis.__mesmo = true; });
+  await Promise.all([pg.waitForURL(url), alvo.click()]);
+  const g = await grupos(pg);
+  return { g, mesmo: await pg.evaluate(() => globalThis.__mesmo === true) };
 }
 
 async function contexto(o = {}) {
@@ -55,11 +71,24 @@ async function inicio(pg) {
 async function trocaDePagina(pg) {
   titulo('site: o topo fica parado entre as paginas');
   await pg.evaluate(() => scrollTo(0, 0));
-  await Promise.all([pg.waitForURL('**/sobre'), pg.locator('.faixa-topo .abas a[href="/sobre"]').click()]);
-  const g = await grupos(pg);
-  ok(g.includes('topo') && g.includes('root'), 'Inicio > Sobre troca so o conteudo, com o topo parado', g);
+  const { g, mesmo } = await clicaNoSite(pg, pg.locator('.faixa-topo .abas a[href="/sobre"]'), '**/sobre');
+  ok(mesmo, 'Inicio > Sobre troca a pagina sem recarregar');
+  ok(g.includes('topo') && g.includes('root'), 'e troca so o conteudo, com o topo parado', g);
   ok(g.includes('d20'), 'a logo fica no lugar', g);
+  const sobre = await pg.evaluate(() => ({ titulo: document.title, h1: document.querySelector('main h1')?.textContent, foco: document.activeElement?.tagName, revela: document.documentElement.classList.contains('revela'), velhos: document.querySelectorAll('script[src="/js/site-home.js"]').length, canvas: document.querySelectorAll('.ambsite').length }));
   ok(await pg.locator('.faixa-topo .abas a[aria-current]').innerText() === 'Sobre', 'a aba Sobre fica marcada');
+  ok(sobre.titulo.startsWith('Sobre o Grimório') && sobre.h1 === 'Sobre o Grimório' && sobre.foco === 'H1', 'o titulo da aba muda e o foco vai ao titulo da pagina', sobre);
+  ok(!sobre.revela && sobre.velhos === 0 && sobre.canvas <= 1, 'o que era so do inicio sai junto, e o ambiente continua um so', sobre);
+  await pg.locator('#listaApoiadores').waitFor({ state: 'attached', timeout: 3000 }).catch(() => {});
+  await pg.evaluate(() => scrollTo({ top: 900, behavior: 'instant' }));
+  await pausa(300, pg);
+  await Promise.all([pg.waitForURL('**/novidades'), pg.locator('.faixa-topo .abas a[href="/novidades"]').click()]);
+  await espera(400, pg);
+  ok(await pg.evaluate(() => scrollY === 0 && globalThis.__mesmo === true && document.querySelectorAll('details.novidade[open]').length === 1 && !document.querySelector('.nvfiltro').hidden), 'Novidades abre no topo, com a nota aberta e o filtro pronto');
+  await Promise.all([pg.waitForURL('**/sobre'), pg.goBack()]);
+  await espera(400, pg);
+  const volta = await pg.evaluate(() => ({ y: scrollY, h1: document.querySelector('main h1')?.textContent, mesmo: globalThis.__mesmo === true }));
+  ok(volta.mesmo && volta.h1 === 'Sobre o Grimório' && Math.abs(volta.y - 900) < 40, 'o Voltar do navegador traz o Sobre de volta, onde estava', volta);
   await Promise.all([pg.waitForURL('**/privacidade'), pg.locator('footer a[href="/privacidade"]').click()]);
   await grupos(pg);
   const topo = await pg.evaluate(() => ({
@@ -92,9 +121,10 @@ async function cadastro(pg) {
 
 async function login(pg) {
   titulo('site: entrar');
-  await Promise.all([pg.waitForURL('**/login'), pg.locator('.faixa-topo .entrar').click()]);
-  const g = await grupos(pg);
-  ok(g.includes('d20'), 'a logo do topo vira o selo do login', g);
+  const { g, mesmo } = await clicaNoSite(pg, pg.locator('.faixa-topo .entrar'), '**/login');
+  ok(mesmo && g.includes('d20'), 'sem recarregar, a logo do topo vira o selo do login', { g, mesmo });
+  const folhas = await pg.evaluate(() => ({ site: !!document.querySelector('link[href="/css/site.css"]'), estilo: document.head.querySelectorAll('style').length, foco: document.activeElement?.id }));
+  ok(!folhas.site && folhas.estilo >= 1 && folhas.foco === 'login', 'o login traz o proprio estilo e o foco no campo', folhas);
   await espera(500, pg);
   await cadastro(pg);
   await pg.locator('#login').fill('mestre');
@@ -264,6 +294,14 @@ async function cursores() {
   const cedo = await le();
   ok(cedo.liga && cedo.corpo === vistos.sobre.corpo, 'trocando de pagina, o cursor ja vem no primeiro quadro, sem esperar o tema carregar', cedo);
   await c.pg.unroute('**/app/ambiente.js');
+  await c.pg.goto(B + '/sobre');
+  await c.pg.waitForFunction(() => 'cursor' in document.documentElement.dataset, null, { timeout: 5000 }).catch(() => {});
+  await c.pg.evaluate(() => { globalThis.__mesmo = true; });
+  for (const [aba, onde] of [['/novidades', '.faixa-topo .abas'], ['/privacidade', 'footer'], ['/sobre', '.faixa-topo .abas']]) {
+    await Promise.all([c.pg.waitForURL('**' + aba), c.pg.locator(onde + ' a[href="' + aba + '"]').click()]); // NOSONAR
+    const v = await c.pg.evaluate(() => ({ mesmo: globalThis.__mesmo === true, corpo: getComputedStyle(document.body).cursor })); // NOSONAR
+    ok(v.mesmo && v.corpo === vistos.sobre.corpo, 'trocando para ' + aba + ', a pagina nao recarrega e o cursor fica', v);
+  }
   await c.ctx.addInitScript(() => localStorage.setItem('grim_imersao', JSON.stringify({ cursor: false })));
   await c.pg.goto(B + '/sobre');
   await espera(800, c.pg);

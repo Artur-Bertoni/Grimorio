@@ -1,7 +1,7 @@
 "use strict";
 try{
-  var veioDoSite=false;
-  try{ veioDoSite=!!document.referrer&&new URL(document.referrer).origin===location.origin; }
+  var veioDoSite=!!globalThis.SITE_NAVEGOU;
+  try{ veioDoSite=veioDoSite||(!!document.referrer&&new URL(document.referrer).origin===location.origin); }
   catch(error_){ /* ignorado */ }
   var logado="logado" in document.documentElement.dataset;
   if(!logado&&!veioDoSite&&localStorage.getItem("grim_pele"))location.replace("/login");
@@ -27,7 +27,7 @@ function revelaAoRolar(raiz){
   Array.prototype.forEach.call(raiz.querySelectorAll(REVELA),function(el){ if(!el.classList.contains("visto"))olhos.observe(el); });
 }
 
-document.addEventListener("DOMContentLoaded",function(){
+function iniciaHome(){
   revelaAoRolar(document);
   var parte=document.getElementById("parteGuias"), lista=document.getElementById("listaGuias"), modelo=document.getElementById("t-guia");
   if(!parte||!lista||!modelo)return;
@@ -49,4 +49,6 @@ document.addEventListener("DOMContentLoaded",function(){
       revelaAoRolar(parte);
     })
     .catch(function(){ /* ignorado */ });
-});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciaHome);
+else iniciaHome();

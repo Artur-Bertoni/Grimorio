@@ -22,4 +22,4 @@ topicos: Trilha, Elenco, Biblioteca
 
 - O quadro *Primeiros passos*, na aba *Campanha*, segue a ordem do jogo: arquivos, evidências, fichas, sessão e convite.
 - Esta página, na aba [*Novidades*](/novidades) do topo, com tópicos para filtrar e um aviso quando houver coisa nova.
-- O cursor do tema aparece assim que uma página ou aba abre, sem voltar ao cursor comum enquanto ela carrega.
+- As abas do site (*Início*, *Guias*, [*Novidades*](/novidades), [*Sobre*](/sobre)) e o *Entrar* abrem sem recarregar a página, e o cursor do tema não volta mais ao comum na troca.

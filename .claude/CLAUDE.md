@@ -138,7 +138,7 @@ web/site/     as páginas públicas, sem build
   components/  site-header, site-footer e site-guide-list, os pedaços das páginas
   css/site.css a folha das páginas públicas
   js/          site-*.js (a CSP não aceita script inline). site-theme.js também roda no app: veste o tema, resolve
-               o nível de movimento e cuida da troca entre documentos
+               o nível de movimento e cuida da troca entre documentos; site-nav.js troca as páginas públicas no lugar
   images/      toda imagem: favicon e ícones (icon-*, gerados por scripts/ui-test/icons.mjs a partir do
                Logo.tsx), preview.png (a prévia do link), logo-* e pix-qr.png
   updates/     as novidades, um .md por atualização (ver "Novidades")
@@ -677,6 +677,18 @@ Movimento:
   Épico e no Equilibrado. O app só dá nome aos elementos com `html.vt-doc`, que `js/site-theme.js` põe no `pageswap`/`pagereveal`, para
   não atrapalhar a revelação circular do tema (que é transição do próprio documento). Página pública nova precisa do
   opt-in: o Chrome deixa um erro no console de quem chega a uma página sem ele vindo de uma com.
+- **Entre as páginas públicas não há troca de documento** (pedido do dono, 18/12/2026): `js/site-nav.js` (nas páginas
+  com o topo e no login) pega o clique num link para outra página pública, busca o HTML, troca o `<head>` (o que mudou,
+  esperando a folha nova carregar) e o `<body>` (o `.ambsite` fica), grava o endereço e roda de novo os scripts da
+  página, tudo dentro de um `document.startViewTransition` (o mesmo topo parado e o d20 voando). O motivo é o cursor:
+  num documento novo o navegador mostra o cursor comum até o mouse mexer, e nada na página muda isso. Fixos, que não
+  rodam de novo: `site-theme.js`, `site-count.js` (ele conta a visita a cada troca), `site-nav.js` e `/app/ambiente.js`.
+  Por isso **script de página pública roda mais de uma vez no mesmo documento**: nada de `DOMContentLoaded` sem conferir
+  `document.readyState`, nada de `let`/`const` no topo do arquivo (use uma função ou `var`) e nada de escuta em
+  `window`/`document` que se acumule. Resposta que não é página pública com o `site-nav.js` (o app no `/` de quem tem
+  conta, uma 404, erro de rede) vira navegação normal. O Voltar e o Avançar trocam no lugar e devolvem a rolagem; o foco
+  vai ao `h1`. Página pública nova entra em `PAGINAS` (`site-nav.js`), com o script na cabeça. Entre o site e o app a
+  troca continua sendo de documento.
 
 Som (`som("dado")`, `motion/sounds.ts`) é sintetizado com WebAudio, sem arquivo, e nasce ligado (`grim_som=0` desliga);
 a vibração (`vibra`, `motion/vibration.ts`) segue o nível de movimento. Efeito de momento (`layers/moments.tsx`: cartão
@@ -882,8 +894,10 @@ tem o navegador e as ajudas (`ok`, `titulo`, `espera`, `pausa`, `vaiPara`, `aba`
   zerar e regrava o guia velho.
 - O mapa expõe `globalThis.__mapa` só com `grim_teste=1` no `localStorage`. O stub dá 1400×980 a todo mapa com imagem
   enviada e devolve a mesma figura para ela.
-- A troca entre documentos se confere lendo os grupos da View Transition no `pagereveal` (um script de início) e
-  esperando o `finished` antes de seguir (`areas/site.mjs`): navegar no meio de uma troca a aborta.
+- A troca entre documentos se confere lendo os grupos da View Transition no `pagereveal` (um script de início, que também
+  embrulha o `startViewTransition` para a troca no lugar das páginas públicas) e esperando o `finished` antes de seguir
+  (`areas/site.mjs`): navegar no meio de uma troca a aborta. Que a página não recarregou se confere por uma marca em
+  `globalThis` que sobrevive ao clique. O stub não serve `/guias/` (os guias vêm da api).
 
 Mexeu no front, rode isso antes de dar por pronto: `tsc` pega tipo, não pega seletor que mudou de nome nem imagem que
 não carrega. Mexeu em layout, rode com `FOTOS=` e olhe as capturas: teste nenhum avalia se ficou bom de usar.
