@@ -106,16 +106,7 @@ function dataGo(d, layout) {
 }
 
 function links(s) {
-  let saida = '';
-  let i = 0;
-  for (;;) {
-    const ini = s.indexOf('[', i);
-    const meio = ini < 0 ? -1 : s.indexOf('](', ini);
-    const fim = meio < 0 ? -1 : s.indexOf(')', meio);
-    if (fim < 0) return saida + s.slice(i);
-    saida += s.slice(i, ini) + '<a href="' + s.slice(meio + 2, fim) + '">' + s.slice(ini + 1, meio) + '</a>';
-    i = fim + 1;
-  }
+  return s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, texto, url) => '<a href="' + url + '">' + texto + '</a>'); // NOSONAR
 }
 
 function mdInline(s) {
@@ -188,7 +179,7 @@ const FUNCOES = {
   print: (...v) => v.join(''),
   splitList: (sep, s) => String(s).split(sep),
   reverse: (l) => [...l].reverse(),
-  sortAlpha: (l) => [...l].map(String).sort(),
+  sortAlpha: (l) => [...l].map(String).sort((a, b) => a.localeCompare(b)),
   hasSuffix: (suf, s) => String(s).endsWith(suf),
   trim: (s) => String(s ?? '').trim(),
   regexReplaceAll: (padrao, s, troca) => String(s).replace(new RegExp(padrao, 'g'), troca.replaceAll('${', '$').replaceAll('}', '')),

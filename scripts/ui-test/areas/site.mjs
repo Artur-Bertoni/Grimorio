@@ -197,6 +197,10 @@ async function paginaDeNovidades(pg) {
   ok(itens.every((i, n) => n === 0 || dia(itens[n - 1].data) >= dia(i.data)), 'as notas vem da mais nova para a mais antiga', itens.map((i) => i.data));
   ok(itens.every((i) => i.nome === 'novidades' && i.titulo && /^\d\d\/\d\d\/\d{4}$/.test(i.data) && i.itens > 0), 'cada uma tem titulo, data e a lista do que mudou', itens);
   ok(itens.every((i) => i.topicos.length === 3), 'cada uma traz tres topicos', itens.map((i) => i.topicos));
+  const tipos = await pg.locator('details.novidade .texto li').evaluateAll((lis) => lis.map((li) => ({
+    tipo: li.querySelector(':scope > .nvtipo, :scope > p:first-child > .nvtipo')?.textContent ?? '', cru: /\[(adicionado|alterado|removido)\]/.test(li.textContent),
+  })));
+  ok(tipos.length > 0 && tipos.every((t) => ['adicionado', 'alterado', 'removido'].includes(t.tipo) && !t.cru), 'cada item diz se foi adicionado, alterado ou removido', tipos);
   ok(itens.every((i) => i.topicos.every((t, n) => i.secoes[n] === t)), 'cada topico abre uma secao da nota, na mesma ordem', itens.map((i) => i.secoes));
   const filtro = pg.locator('#nvTopico');
   const opcoes = await filtro.locator('option').allTextContents();

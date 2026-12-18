@@ -512,9 +512,13 @@ mais mexidas no update, com nome curto e repetindo o de notas anteriores quando 
 `Biblioteca`, `Temas`, `Dados`, `Sessão`…): viram as etiquetas de cada nota e as opções do filtro *Tópico* da página
 (`js/site-news.js`, que monta a lista das etiquetas, esconde as notas de outros tópicos e destaca a seção do escolhido).
 **O corpo é dividido por tópico**: uma seção `### {tópico}` para cada um, com o nome exato e na ordem de `topicos`, e os
-itens dela embaixo; o que não cabe em nenhum vai numa última `### Outras mudanças`. O Caddy lê a pasta
+itens dela embaixo; o que não cabe em nenhum vai numa última `### Outras mudanças`. **Todo item começa com o tipo**:
+`- [adicionado] …`, `- [alterado] …` ou `- [removido] …` (o que a pessoa percebe: coisa nova, coisa que já existia e mudou
+de jeito, coisa que saiu). `pages/news.html` troca o marcador por uma etiqueta (`.nvtipo-*`, verde, laranja e vermelho
+pelos tokens `--ok`, `--warn` e `--blood2`), e o teste de tela falha com item sem tipo. O Caddy lê a pasta
 (`listFiles`, `readFile`, `splitFrontMatter`, `markdown`, que dá `id` aos títulos: o modelo os tira, senão *Outras mudanças*
-repetiria o mesmo `id` em cada nota) e monta a página da mais nova para a mais antiga, cada uma num
+repetiria o mesmo `id` em cada nota) e monta a página da mais nova para a mais antiga (pelo número do arquivo, com
+`sortAlpha`: o `listFiles` do Caddy devolve a ordem do disco, e a nota velha chegou a abrir em cima), cada uma num
 `<details name="novidades">` (só uma aberta, a mais nova já aberta). O YAML do cabeçalho lê a data como data: o modelo
 aceita os dois jeitos (`kindIs`). O app sabe qual é a última pelo módulo `virtual:novidades` (plugin `novidades` em
 `vite.config.ts`; o `web/Dockerfile` copia a pasta para o build) e, na primeira entrada depois dela, mostra o aviso no canto
