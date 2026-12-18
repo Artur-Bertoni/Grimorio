@@ -193,6 +193,8 @@ async function paginaDeNovidades(pg) {
   const itens = await lista();
   ok(await pg.locator('.faixa-topo .abas a[aria-current]').innerText() === 'Novidades', 'a aba Novidades fica marcada');
   ok(itens.length >= 2 && itens[0].aberto && itens.filter((i) => i.aberto).length === 1, 'a mais recente vem aberta, e so ela', itens);
+  const dia = (d) => (d ?? '').split('/').reverse().join('');
+  ok(itens.every((i, n) => n === 0 || dia(itens[n - 1].data) >= dia(i.data)), 'as notas vem da mais nova para a mais antiga', itens.map((i) => i.data));
   ok(itens.every((i) => i.nome === 'novidades' && i.titulo && /^\d\d\/\d\d\/\d{4}$/.test(i.data) && i.itens > 0), 'cada uma tem titulo, data e a lista do que mudou', itens);
   ok(itens.every((i) => i.topicos.length === 3), 'cada uma traz tres topicos', itens.map((i) => i.topicos));
   ok(itens.every((i) => i.topicos.every((t, n) => i.secoes[n] === t)), 'cada topico abre uma secao da nota, na mesma ordem', itens.map((i) => i.secoes));

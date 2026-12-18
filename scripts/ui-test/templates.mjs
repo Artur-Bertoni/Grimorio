@@ -188,6 +188,7 @@ const FUNCOES = {
   print: (...v) => v.join(''),
   splitList: (sep, s) => String(s).split(sep),
   reverse: (l) => [...l].reverse(),
+  sortAlpha: (l) => [...l].map(String).sort(),
   hasSuffix: (suf, s) => String(s).endsWith(suf),
   trim: (s) => String(s ?? '').trim(),
   regexReplaceAll: (padrao, s, troca) => String(s).replace(new RegExp(padrao, 'g'), troca.replaceAll('${', '$').replaceAll('}', '')),
@@ -200,7 +201,7 @@ const FUNCOES = {
   env: function (k) { return this.env[k] ?? ''; },
   '.Cookie': function (k) { return this.cookies[k] ?? ''; },
   fileExists: function (arq) { return existsSync(join(this.raiz, arq)); },
-  listFiles: function (pasta) { return readdirSync(join(this.raiz, pasta)).sort(); },
+  listFiles: function (pasta) { return readdirSync(join(this.raiz, pasta)).sort().reverse(); },
   readFile: function (arq) { return readFileSync(join(this.raiz, arq), 'utf8'); },
   include: function (arq, ...a) { return montaModelo(arq, { ...this, args: a, vars: {} }); },
 };

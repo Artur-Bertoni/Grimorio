@@ -42,7 +42,7 @@
       <output class="nvconta" id="nvConta" for="nvTopico"></output>
     </div>
     <div class="novidades">
-    {{- range $i, $arq := reverse (listFiles "/updates")}}
+    {{- range $i, $arq := reverse (sortAlpha (listFiles "/updates"))}}
     {{- $n := readFile (print "/updates/" $arq) | splitFrontMatter}}{{$m := $n.Meta}}{{$d := $m.data}}{{if not (kindIs "string" $d)}}{{$d = date "2006-01-02" $d}}{{end}}
       <details class="novidade" name="novidades"{{if $m.topicos}} data-topicos="{{html $m.topicos}}"{{end}}{{if eq $i 0}} open{{end}}>
         <summary><span class="nvtitulo">{{html $m.titulo}}</span>{{if $m.topicos}}<span class="nvtopicos">{{range $t := splitList "," $m.topicos}}<span class="nvtopico">{{html (trim $t)}}</span>{{end}}</span>{{end}}<time datetime="{{html $d}}">{{toDate "2006-01-02" $d | date "02/01/2006"}}</time></summary>
