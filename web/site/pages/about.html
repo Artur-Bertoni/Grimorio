@@ -1,4 +1,5 @@
 {{- $apoiase := "https://apoia.se/rpggrimorio"}}
+{{- $suporte := "/login"}}{{if .Cookie "GRIMORIO_LEMBRAR"}}{{$suporte = "/#/configuracoes/suporte"}}{{end}}
 {{- $pix := "00020101021126790014br.gov.bcb.pix013696425893-505c-427c-88ca-e05952649a5d0217Apoio ao Grimório5204000053039865802BR5924ARTUR BERTONI DOS SANTOS6008BRASILIA62160512SXQRGRIMORIO6304B94A"}}
 <!doctype html>
 <html lang="pt-BR">
@@ -110,8 +111,8 @@
   <section class="larg" aria-labelledby="t-contato">
     <h2 id="t-contato">Contato e textos legais</h2>
     <div class="perguntas">
-      <details><summary>Encontrei um problema ou tenho uma sugestão</summary><p>Dentro do Grimório, use Configurações › Suporte, ou o link "Falar com o suporte" no rodapé. A mensagem chega a quem mantém o projeto.</p></details>
-      <details><summary>Tenho direitos sobre um material que está no Grimório</summary><p>Avise pelo suporte. O material é retirado enquanto o caso é avaliado, como dizem os <a href="/termos">termos de uso</a>.</p></details>
+      <details><summary>Encontrei um problema ou tenho uma sugestão</summary><p>Dentro do Grimório, use <a href="{{$suporte}}">Configurações › Suporte</a>, ou o link Suporte no rodapé. A mensagem chega a quem mantém o projeto.</p></details>
+      <details><summary>Tenho direitos sobre um material que está no Grimório</summary><p>Avise pelo <a href="{{$suporte}}">suporte</a>. O material é retirado enquanto o caso é avaliado, como dizem os <a href="/termos">termos de uso</a>.</p></details>
       <details><summary>Como os meus dados são tratados?</summary><p>Está na <a href="/privacidade">política de privacidade</a>: o que é guardado, para quê e quais são os seus direitos pela LGPD.</p></details>
     </div>
   </section>

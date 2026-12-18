@@ -18,7 +18,7 @@ import { TelaPendente } from '../screens/PendingScreen'
 import { temaAtivo, trocarTema } from '../theme/apply'
 import { Guias } from '../tour/Tour'
 import { useTema } from '../theme/preference'
-import { navega, useNav } from './navigation'
+import { navega, useNav, useRota } from './navigation'
 import { Troca } from './stage'
 import {
   abaDaRota, abasDaCampanha, chaveDaTela, comparaRotas, formatarRota, TELAS_DO_JOGADOR, type Aba, type Direcao, type Rota,
@@ -152,9 +152,14 @@ function rolaPara(y: number): void {
 }
 
 function Rodape() {
+  const rota = useRota()
+  const suporte: Rota = rota.tela === 'campanha'
+    ? { tela: 'campanha', cid: rota.cid, view: 'ajustes', sub: 'suporte', extra: '' }
+    : { tela: 'configuracoes', sub: 'suporte' }
   return (
     <footer className="rodape" id="rodape">
       <nav className="rdlinks" aria-label="Rodapé">
+        <a href={formatarRota(suporte)} onClick={(e) => { e.preventDefault(); navega(suporte) }}>Suporte</a>
         <a href="/guias/" target="_blank" rel="noopener">Guias</a>
         <a href="/sobre" target="_blank" rel="noopener">Sobre</a>
         <a href="/novidades" target="_blank" rel="noopener">Novidades</a>
