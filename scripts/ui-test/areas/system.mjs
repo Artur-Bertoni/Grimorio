@@ -240,6 +240,17 @@ async function bestiario() {
   await pg.locator('.tarefasheet [data-ok]').click().catch(() => {});
   await pg.locator('.tarefasheet').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
   ok(!(await pg.locator('.tarefasheet').count()), 'a tarefa de mostra termina e fecha');
+  await pg.locator('[data-bst="acordando"]').click();
+  ok(await pg.locator('.despertar').first().waitFor({ timeout: 5000 }).then(() => true, () => false), 'o bestiario mostra o Grimório acordando');
+  await pg.locator('.despertar').first().waitFor({ state: 'detached', timeout: 9000 }).catch(() => undefined);
+  ok(await pg.locator('.toast', { hasText: 'Prontinho' }).first().waitFor({ timeout: 3000 }).then(() => true, () => false), 'depois de acordar vem o Prontinho');
+  await pg.locator('[data-bst="pedido"]').click();
+  ok(await pg.locator('.pedido').first().waitFor({ timeout: 3000 }).then(() => true, () => false), 'o bestiario mostra o pedido de teste');
+  await pg.locator('.pedido [data-p="x"]').click({ timeout: 2000 }).catch(() => {});
+  await pg.locator('[data-bst="copia"]').click();
+  ok(await pg.locator('[role$="dialog"]').first().waitFor({ timeout: 3000 }).then(() => true, () => false), 'o bestiario abre a janela de mudanças não salvas');
+  await pg.keyboard.press('Escape');
+  await pg.locator('[role$="dialog"]').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
 }
 
 export default async function areaSistema() {

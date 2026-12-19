@@ -264,6 +264,16 @@ function useObservaMesa(): void {
   }, [cid])
 }
 
+/* ---------- MOSTRAS ---------- */
+
+export function mostraRevelacao(r: Omit<Revelacao, 'id'>): void {
+  lojaMomentos.set((e) => ({ revela: [...e.revela, { ...r, id: ++seq }] }))
+}
+
+export function mostraSugestaoDeTema(tema: string): void {
+  if (TEMAS[tema]) lojaMomentos.set({ sugere: tema })
+}
+
 export function Momentos() {
   useObservaMesa()
   const { critico, pedido, revela, sugere } = useLoja(lojaMomentos, (e) => e)

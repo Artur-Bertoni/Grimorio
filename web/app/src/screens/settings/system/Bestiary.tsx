@@ -1,11 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { Vazio } from '../../../components/empty'
 import { Carregando } from '../../../components/loading'
+import type { Rolagem } from '../../../core/dice'
+import { comDesfazer } from '../../../core/undo'
+import { avisaQueAcordou, esperaAcordar } from '../../../core/wakeup'
+import { mostraEncerrada } from '../../../forms/session-forms'
+import { aliviaImersao, avisaComecoLeve } from '../../../immersion/engine'
+import { confirmar } from '../../../layers/confirm'
+import { abrirDados } from '../../../layers/dice'
+import { avisaPedido, avisaTurno, efeitoDaRolagem, mostraRevelacao, mostraSugestaoDeTema, telaCritica } from '../../../layers/moments'
+import { mostraNovidades } from '../../../layers/news-notice'
+import { abrePrologo } from '../../../layers/prologue'
+import { avisoArmazenamento } from '../../../layers/storage-full'
+import { perguntaCopia } from '../../../layers/unsaved-guide'
 import { emite } from '../../../immersion/bus'
 import { IDS, useManifesto } from '../../../immersion/registry'
 import { revelaTexto } from '../../../immersion/text-reveal'
 import { EVENTOS, type DadosEvento, type EventoJogo, type IdTema, type RevelaTexto } from '../../../immersion/types'
-import { janela, aviso } from '../../../layers/layers'
+import { janela, aviso, avisoAcao, avisoRolagem } from '../../../layers/layers'
 import { tarefaLonga } from '../../../layers/task'
 import { escolherIntensidade, useIntensidade } from '../../../motion/level'
 import { som, SONS } from '../../../motion/sounds'
@@ -71,6 +83,80 @@ function tarefaDeMostra(): void {
   globalThis.setTimeout(passo, 450)
 }
 
+/* ---------- GATILHOS ---------- */
+
+type Gatilho = { id: string; rot: string; faz: (b: HTMLElement) => void }
+
+function rolagemDeMostra(extremo: number, pedido = false): Rolagem {
+  return { id: -Date.now(), autor: pedido ? 'Mestre' : 'Você', minha: !pedido, formula: '1d20+3', valor: extremo > 0 ? 23 : 4, lados: 20, extremo, rotulo: pedido ? 'Percepção' : '', publica: true, pedido }
+}
+
+function outroTema(): string {
+  const atual = document.documentElement.dataset.tema ?? ''
+  return IDS.find((id) => id !== atual) ?? atual
+}
+
+function acordaDeMostra(): void {
+  void esperaAcordar(() => new Promise<void>((pronto) => { globalThis.setTimeout(pronto, 4500) }))
+}
+
+const GATILHOS: { rot: string; itens: Gatilho[] }[] = [
+  { rot: 'Abertura', itens: [
+    { id: 'acordando', rot: 'Grimório acordando', faz: acordaDeMostra },
+    { id: 'prontinho', rot: 'Prontinho', faz: avisaQueAcordou },
+    { id: 'novidades', rot: 'Aviso de novidades', faz: mostraNovidades },
+    { id: 'prologo', rot: 'Escolha seu mundo', faz: () => { void abrePrologo() } },
+  ] },
+  { rot: 'Avisos', itens: [
+    { id: 'aviso', rot: 'Aviso', faz: () => aviso('Tudo certo por aqui.', 'ok') },
+    { id: 'erro', rot: 'Aviso de erro', faz: () => aviso('Algo deu errado.', 'erro') },
+    { id: 'atencao', rot: 'Aviso de atenção', faz: () => aviso('Cuidado com o próximo passo.', 'aviso') },
+    { id: 'acao', rot: 'Aviso com botão', faz: () => avisoAcao('Uma coisa aconteceu.', 'Ver', () => aviso('Você clicou.', 'ok')) },
+    { id: 'desfazer', rot: 'Desfazer', faz: () => comDesfazer('Removido', () => undefined) },
+    { id: 'rolagem', rot: 'Rolagem no canto', faz: () => avisoRolagem('Você rolou 1d20+3', '17') },
+    { id: 'turno', rot: 'Novo turno', faz: () => avisaTurno(3) },
+    { id: 'longo', rot: 'Aviso longo', faz: () => aviso('Este aviso tem bastante texto para mostrar como ele quebra a linha e fica mais tempo na tela antes de sumir.', 'ok') },
+    { id: 'offline', rot: 'Sem internet', faz: () => dispatchEvent(new Event('offline')) },
+    { id: 'online', rot: 'Conexão de volta', faz: () => dispatchEvent(new Event('online')) },
+    { id: 'falha', rot: 'Falha na tela', faz: () => dispatchEvent(new ErrorEvent('error', { message: 'mostra' })) },
+    { id: 'leve', rot: 'Imersão mais leve', faz: aliviaImersao },
+    { id: 'minimo', rot: 'Começou no Mínimo', faz: avisaComecoLeve },
+  ] },
+  { rot: 'Mesa', itens: [
+    { id: 'pedido', rot: 'Pedido de teste', faz: () => avisaPedido(rolagemDeMostra(0, true)) },
+    { id: 'critico', rot: 'Crítico', faz: () => efeitoDaRolagem(rolagemDeMostra(1)) },
+    { id: 'desastre', rot: 'Falha crítica', faz: () => efeitoDaRolagem(rolagemDeMostra(-1)) },
+    { id: 'critico-outro', rot: 'Crítico de outra pessoa', faz: () => telaCritica(1, false) },
+    { id: 'revelacao', rot: 'Carta de revelação', faz: () => mostraRevelacao({ tp: 'Evidência', nome: 'O diário do capitão', img: '', desc: 'As últimas páginas falam de uma luz no fundo do porto.' }) },
+    { id: 'tema', rot: 'Tema sugerido', faz: () => mostraSugestaoDeTema(outroTema()) },
+    { id: 'dados', rot: 'Janela dos dados', faz: (b) => abrirDados({ origem: b }) },
+  ] },
+  { rot: 'Janelas', itens: [
+    { id: 'janela', rot: 'Janela', faz: (b) => janela('Janela do tema', CorpoJanela, { origem: b }) },
+    { id: 'documento', rot: 'Documento', faz: (b) => janela('Documento', CorpoDocumento, { origem: b, classe: 'pgsheet', larga: true }) },
+    { id: 'confirma', rot: 'Confirmação', faz: () => { void confirmar('Isto não tem volta. Seguir mesmo assim?', { titulo: 'Confirmar', sim: 'Seguir' }) } },
+    { id: 'tarefa', rot: 'Tarefa longa', faz: tarefaDeMostra },
+    { id: 'copia', rot: 'Mudanças não salvas', faz: () => { void perguntaCopia(Date.now() - 300000, true) } },
+    { id: 'cheio', rot: 'Espaço cheio', faz: avisoArmazenamento },
+    { id: 'encerrada', rot: 'Sessão encerrada', faz: () => mostraEncerrada(true) },
+  ] },
+]
+
+function Gatilhos() {
+  return (
+    <>
+      {GATILHOS.map((g) => (
+        <div key={g.rot} className="fld mt-4" data-monta>
+          <span className="flb">{g.rot}</span>
+          <div className="bstgrade">
+            {g.itens.map((x) => <button key={x.id} type="button" className="btn sec m" data-bst={x.id} onClick={(e) => x.faz(e.currentTarget)}>{x.rot}</button>)}
+          </div>
+        </div>
+      ))}
+    </>
+  )
+}
+
 function CorpoJanela() {
   return <p>Assim se abre uma janela neste mundo.</p>
 }
@@ -116,14 +202,10 @@ export function Bestiario() {
           {EVENTOS.map((e) => <button key={e} type="button" className="btn sec m" data-bst-ev={e} onClick={(ev) => dispara(e, ev.currentTarget)}>{ROTULO[e]}</button>)}
         </div>
       </div>
+      <Gatilhos />
       <div className="fld mt-4" data-monta>
-        <span className="flb">Janelas e avisos</span>
+        <span className="flb">Estados da tela</span>
         <div className="bstgrade">
-          <button type="button" className="btn sec m" data-bst="janela" onClick={(e) => janela('Janela do tema', CorpoJanela, { origem: e.currentTarget })}>Janela</button>
-          <button type="button" className="btn sec m" data-bst="documento" onClick={(e) => janela('Documento', CorpoDocumento, { origem: e.currentTarget, classe: 'pgsheet', larga: true })}>Documento</button>
-          <button type="button" className="btn sec m" data-bst="aviso" onClick={() => aviso('Tudo certo por aqui.', 'ok')}>Aviso</button>
-          <button type="button" className="btn sec m" data-bst="erro" onClick={() => aviso('Algo deu errado.', 'erro')}>Aviso de erro</button>
-          <button type="button" className="btn sec m" data-bst="tarefa" onClick={tarefaDeMostra}>Tarefa longa</button>
           <button type="button" className="btn sec m" data-bst="carrega" aria-pressed={carrega} onClick={() => setCarrega((c) => !c)}>Carregando</button>
         </div>
         {carrega && <Carregando className="bstcarrega" />}

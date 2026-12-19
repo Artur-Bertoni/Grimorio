@@ -350,10 +350,16 @@ function monitora(t: number): void {
   ruins = fps < 45 ? ruins + 1 : 0
   if (ruins < 2) return
   rebaixou = true
-  const de = intensidadeAgora()
-  const para = abaixo(de)
-  limitaIntensidade(para)
+  aliviaImersao()
+}
+
+export function aliviaImersao(): void {
+  limitaIntensidade(abaixo(intensidadeAgora()))
   avisoAcao('Deixei a imersão mais leve para tudo correr liso.', 'Desfazer', () => limitaIntensidade(null))
+}
+
+export function avisaComecoLeve(): void {
+  avisoAcao('A imersão começou no Mínimo para tudo correr leve.', 'Mudar', () => sugereIntensidade(null))
 }
 
 function aparelhoFraco(): boolean {
@@ -380,7 +386,7 @@ export function iniciaMotor(): void {
     sugereIntensidade('minimo')
     if (!lerLocal('grim_imx_leve')) {
       gravarLocal('grim_imx_leve', '1')
-      setTimeout(() => avisoAcao('A imersão começou no Mínimo para tudo correr leve.', 'Mudar', () => sugereIntensidade(null)), 2500)
+      setTimeout(avisaComecoLeve, 2500)
     }
   }
   fundo = cria('ambFundo', 'amb amb-fundo', atmo)

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { ULTIMA_NOVIDADE } from 'virtual:novidades'
 import { lojaApp, marcaTourVisto, tourVisto, useApp } from '../core/state'
-import { useLoja } from '../core/store'
+import { criaLoja, useLoja } from '../core/store'
 import { useNivel } from '../motion/level'
 import { desloca, transicao, DUR } from '../motion/tokens'
 import { lojaTour } from '../tour/state'
@@ -11,6 +11,12 @@ import { anunciar } from './layers'
 /* ---------- AVISO DE NOVIDADES ---------- */
 
 const ESPERA_AO_ABRIR = 1200
+
+const lojaMostra = criaLoja({ n: 0 })
+
+export function mostraNovidades(): void {
+  lojaMostra.set((e) => ({ n: e.n + 1 }))
+}
 
 function Estrela() {
   return (
@@ -26,7 +32,12 @@ export function AvisoDeNovidades() {
   const pronto = useApp((e) => e.fase === 'pronto')
   const guiaAberto = useLoja(lojaTour, (e) => !!e.aberto)
   const [mostra, setMostra] = useState(false)
+  const forca = useLoja(lojaMostra, (e) => e.n)
   const uid = eu?.id
+
+  useEffect(() => {
+    if (forca && ULTIMA_NOVIDADE) setMostra(true)
+  }, [forca])
 
   useEffect(() => {
     if (!ULTIMA_NOVIDADE || !uid || !pronto || guiaAberto) return undefined

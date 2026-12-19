@@ -15,8 +15,9 @@ quebrou em produção.
 - Os efeitos de cada tema ficam, inclusive nos blocos de leitura. Otimizar só o que não muda o desenho.
 - O nome das faixas da trilha sonora não muda (o guia e a mesa citam o caminho).
 - Mudança de comportamento (o que a tela faz, não só como fica) se pergunta ao dono antes.
-- **Uma nota nas Novidades por dia, no máximo** (18/12/2026): quando o dono avisa que vai commitar, cria a nota do dia em
-  `web/site/updates/` ou, se ela já existe, só a atualiza; curta, em linguagem de quem usa e dizendo onde cada coisa está
+- **Uma nota nas Novidades por dia, no máximo, sempre em dia** (18/12/2026; em dia desde 19/12/2026): ao fim de cada
+  pedido que muda o que a pessoa vê, cria a nota do dia em `web/site/updates/` ou, se ela já existe, só a atualiza, para
+  ela estar pronta quando o dono commitar; curta, em linguagem de quem usa e dizendo onde cada coisa está
   (ver "Novidades").
 - Dourado é do botão primário; nada mais usa o dourado como fundo.
 - **O app é React + Motion em TypeScript, com build pelo Vite** (12/12/2026), em `web/app/`. As páginas públicas
@@ -511,8 +512,9 @@ do site entra em `components/site-header.html` e em `AbasDoSite`. A página inic
 seções ao rolar (`html.revela` e `.visto`, em `js/site-home.js`). Texto da página inicial e dos guias é promessa pública:
 funcionalidade que sair do app sai deles também.
 
-**Novidades** (`/novidades`, `pages/news.html`; pedido do dono, 18/12/2026): **no máximo uma nota por dia**, escrita
-quando o dono avisa que vai commitar. Sem nota com a data de hoje, cria um arquivo como um changeset do Liquibase,
+**Novidades** (`/novidades`, `pages/news.html`; pedido do dono, 18/12/2026): **no máximo uma nota por dia**, mantida
+em dia: ao fim de cada pedido que muda o que a pessoa vê, revisa-se a nota (ferramenta só da administração, teste e código
+não entram). Sem nota com a data de hoje, cria um arquivo como um changeset do Liquibase,
 `web/site/updates/NNN-nome-em-ingles.md` (o número seguinte); com ela, mesmo que já tenha ido num commit anterior do dia, só
 a atualiza, ajustando título, itens e tópicos para o dia inteiro. O cabeçalho tem `titulo`, `data` (`AAAA-MM-DD`) e
 `topicos`, e o corpo é uma lista curta, em linguagem de quem usa (sem falar de servidor, código ou teste). Cada
@@ -762,8 +764,11 @@ estão em `docs/immersion/CONTRACT.md`; o mapa e o passo a passo de tema ou efei
 - **Quadro de pistas do Dossiê** (`themes/dossier/board.ts`): só enfeite. Fios vermelhos entre blocos da tela, escolhidos
   ao acaso e fixos por elemento, desenhados na camada da frente (por cima dos blocos), com o alfinete na borda de cima
   de cada bloco ligado. A prévia da Aparência não tem.
-- **Bestiário de Efeitos** (Configurações › Sistema): dispara cada evento, janela, aviso e uma tarefa longa de mostra no
-  tema e nível escolhidos.
+- **Bestiário de Efeitos** (Configurações › Sistema): dispara, no tema e nível escolhidos, cada evento do jogo e tudo
+  que tem um gatilho próprio (o Grimório acordando e o Prontinho, o aviso de novidades, o prólogo, cada tipo de aviso, os
+  da conexão e da imersão mais leve, pedido de teste, crítico, carta de revelação, tema sugerido, as janelas de
+  confirmação, tarefa longa, mudanças não salvas, espaço cheio e sessão encerrada). Cada módulo expõe uma porta de mostra
+  (`mostraRevelacao`, `mostraNovidades`, `mostraEncerrada`, `aliviaImersao`…). Gatilho novo entra lá.
 - Ficha: os tipos de campo **Condições** (alternar emite `buff`/`debuff`) e **Inventário** (lista que se arrasta).
 
 O tema ativo se resolve em `temaAtivo()` (`theme/apply.ts`). Fora de uma campanha é sempre o tema da pessoa

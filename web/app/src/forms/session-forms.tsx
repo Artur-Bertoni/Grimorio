@@ -226,6 +226,12 @@ function aplica(sid: string): void {
   janela(Vm('sessao') + ' encerrada', (fechar) => <Encerrada r={res} fechar={fechar} />)
 }
 
+export function mostraEncerrada(apoio: boolean): void {
+  const { Vm } = vocabAgora()
+  const r: Resultado = { numero: 3, titulo: '', prox: 4, apoio, blocos: [{ titulo: Vm('cenas') + ' que passaram adiante', itens: ['2 · A emboscada na ponte'] }] }
+  janela(Vm('sessao') + ' encerrada', (fechar) => <Encerrada r={r} fechar={fechar} />)
+}
+
 export function encerrarSessao(sid: string, origem?: Element | null): void {
   const s = sessaoDe(lojaGuia.get().guia, sid)
   if (!s) return
