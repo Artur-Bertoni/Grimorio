@@ -19,6 +19,7 @@ const ROTULOS: Rotulos = {
   descanso: 'Pausa para o café',
   mensagem: 'Bilhete',
   carregando: 'Revelando o filme',
+  despertando: 'Acendendo as luzes do escritório',
   salvou: 'Arquivado',
 }
 

@@ -162,3 +162,16 @@ html[data-tema="abismo"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefa
 @media (prefers-reduced-motion:reduce){
   html[data-tema="abismo"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
 }
+
+/* ---------- aviso: bolhas e sonar ---------- */
+html[data-tema="abismo"] .toast .tamb::before{content:"";inset:-1px;border-radius:inherit;border:1px solid var(--blood2);opacity:0;animation:abavsonar 2.8s ease-out infinite}
+html[data-tema="abismo"] .toast .tamb>i{bottom:100%;width:.45rem;height:.45rem;border-radius:50%;border:1px solid var(--blood2);opacity:0;animation:abavbolha 3.8s ease-in infinite}
+html[data-tema="abismo"] .toast .tamb>i:nth-child(1){left:16%}
+html[data-tema="abismo"] .toast .tamb>i:nth-child(2){left:47%;width:.3rem;height:.3rem;animation-delay:1.3s}
+html[data-tema="abismo"] .toast .tamb>i:nth-child(3){left:78%;animation-delay:2.5s}
+@keyframes abavsonar{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.06,1.4);opacity:0}}
+@keyframes abavbolha{0%{transform:translate(0,.6rem);opacity:0}20%{opacity:.85}100%{transform:translate(.4rem,-2.5rem);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="abismo"] .toast .tamb::before{animation:none}
+  html[data-tema="abismo"] .toast .tamb>i{animation:none}
+}

@@ -114,10 +114,6 @@ const transicoes: Manifesto['transicoes'] = {
       { opacity: 1, offset: 0.4 },
       { opacity: 1, transform: 'perspective(800px) translateY(0) rotateY(0deg) rotate(0deg)' },
     ], { duration: ms(c.mov.base), easing: bz(c.mov.enfase), fill: 'backwards' }),
-    sai: (el, c) => el.animate([
-      { opacity: 1, transform: 'perspective(800px) translateY(0) rotateY(0deg)' },
-      { opacity: 0, transform: 'perspective(800px) translateY(-.5rem) rotateY(-70deg)' },
-    ], { duration: ms(c.mov.base * 0.7), easing: bz(c.mov.sai), fill: 'forwards' }),
   },
   travessia: {
     sai: () => [
@@ -265,6 +261,7 @@ const manifesto: Manifesto = {
     descanso: 'Repouso na névoa',
     mensagem: 'Um sussurro',
     carregando: 'Consultando a névoa',
+    despertando: 'O véu se ergue',
     salvou: 'Selado',
   },
   dicas: [

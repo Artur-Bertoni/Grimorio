@@ -10,6 +10,7 @@ import { Rolagens } from '../layers/dice'
 import { Camadas } from '../layers/LayerHost'
 import { Momentos } from '../layers/moments'
 import { AvisoDeNovidades } from '../layers/news-notice'
+import { Despertar } from '../layers/wakeup'
 import { aviso } from '../layers/layers'
 import { focar } from '../layers/focus'
 import { fechaEdicao } from '../edit/inline'
@@ -284,6 +285,7 @@ export function App() {
         <Rolagens />
       </div>
       <Camadas />
+      <Despertar />
       <AvisoDeNovidades />
       <Momentos />
       <PreviaDoTema />

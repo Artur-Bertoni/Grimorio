@@ -162,3 +162,16 @@ html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefa
 @media (prefers-reduced-motion:reduce){
   html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
 }
+
+/* ---------- aviso: sangue pingando ---------- */
+html[data-tema="sangue"] .toast .tamb::before{content:"";left:var(--s-3);right:var(--s-3);bottom:-1px;height:3px;border-radius:var(--r-pill);
+  background:linear-gradient(90deg,transparent,var(--blood2) 15% 85%,transparent);opacity:.75}
+html[data-tema="sangue"] .toast .tamb>i{top:100%;width:.4rem;height:.55rem;margin-left:-.2rem;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--blood2);
+  transform-origin:50% 0;opacity:0;animation:sgavpinga 3.6s ease-in infinite}
+html[data-tema="sangue"] .toast .tamb>i:nth-child(1){left:22%}
+html[data-tema="sangue"] .toast .tamb>i:nth-child(2){left:58%;animation-delay:1.3s}
+html[data-tema="sangue"] .toast .tamb>i:nth-child(3){left:86%;animation-delay:2.5s}
+@keyframes sgavpinga{0%{transform:scale(.2);opacity:0}20%{transform:scale(1,.6);opacity:1}55%{transform:scale(.9,1.25);opacity:1}100%{transform:translateY(2.5rem) scale(.8,1.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="sangue"] .toast .tamb>i{animation:none}
+}

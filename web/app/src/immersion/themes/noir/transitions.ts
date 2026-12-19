@@ -92,14 +92,11 @@ export const janela: TransicaoJanela = {
 
 export const aviso: TransicaoAviso = {
   entra(el, c: ContextoTransicao) {
-    return el.animate([{ opacity: 0, transform: 'translateY(1.25rem) rotate(-2deg)' }, { opacity: 1, transform: 'none' }], {
-      duration: c.ms(c.mov.base), easing: bz(c.mov.entra), fill: 'backwards',
-    })
-  },
-  sai(el, c: ContextoTransicao) {
-    return el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(1rem) rotate(1.5deg)' }], {
-      duration: c.ms(c.mov.micro * 1.5), easing: bz(c.mov.sai), fill: 'forwards',
-    })
+    return el.animate([
+      { opacity: 0, transform: 'translate(.75rem, -1.25rem) rotate(-7deg) scale(1.1)' },
+      { opacity: 1, transform: 'translate(0, 2px) rotate(-1deg) scale(.98)', offset: 0.65 },
+      { opacity: 1, transform: 'none' },
+    ], { duration: c.ms(c.mov.base * 1.2), easing: bz(c.mov.entra), fill: 'backwards' })
   },
 }
 

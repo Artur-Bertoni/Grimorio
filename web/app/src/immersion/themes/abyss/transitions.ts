@@ -97,15 +97,6 @@ export const aviso: TransicaoAviso = {
       { duration: c.ms(c.mov.base), easing: curva(c.mov.entra), fill: 'backwards' },
     )
   },
-  sai(el, c) {
-    return el.animate(
-      [
-        { opacity: 1, transform: 'translateY(0px) scale(1)', filter: 'blur(0px)' },
-        { opacity: 0, transform: 'translateY(-14px) scale(1.04)', filter: 'blur(2px)' },
-      ],
-      { duration: c.ms(c.mov.base * 0.6), easing: curva(c.mov.sai), fill: 'forwards' },
-    )
-  },
 }
 
 /* ---------- TRAVESSIA ---------- */

@@ -133,18 +133,12 @@ export const aviso: TransicaoAviso = {
   entra(el, c) {
     return el.animate(
       [
-        { opacity: 0, transform: 'translate3d(0, -14px, 0) rotate(-4deg)', transformOrigin: '50% 0' },
-        { opacity: 1, transform: 'translate3d(0, 2px, 0) rotate(1.4deg)', transformOrigin: '50% 0', offset: 0.55 },
-        { transform: 'translate3d(0, -1px, 0) rotate(-.5deg)', transformOrigin: '50% 0', offset: 0.8 },
-        { opacity: 1, transform: 'none', transformOrigin: '50% 0' },
+        { opacity: 0, transform: 'scale(.35) rotate(-10deg)', clipPath: 'circle(0% at 1.5rem 50%)', transformOrigin: '1.5rem 50%' },
+        { opacity: 1, transform: 'scale(.9) rotate(3deg)', clipPath: 'circle(45% at 1.5rem 50%)', transformOrigin: '1.5rem 50%', offset: 0.45 },
+        { transform: 'scale(1.03) rotate(-1deg)', clipPath: 'circle(110% at 1.5rem 50%)', transformOrigin: '1.5rem 50%', offset: 0.8 },
+        { opacity: 1, transform: 'none', clipPath: 'circle(160% at 1.5rem 50%)', transformOrigin: '1.5rem 50%' },
       ],
-      { duration: c.ms(c.mov.base * 1.2), easing: 'ease-out', fill: 'backwards' },
-    )
-  },
-  sai(el, c) {
-    return el.animate(
-      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(22px, 16px, 0) rotate(7deg)' }],
-      { duration: c.ms(c.mov.base * 0.75), easing: css(c.mov.sai), fill: 'forwards' },
+      { duration: c.ms(c.mov.base * 1.6), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' },
     )
   },
 }

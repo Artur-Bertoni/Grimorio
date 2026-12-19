@@ -208,3 +208,13 @@ html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefapon
 @media (prefers-reduced-motion:reduce){
   html[data-tema="veu"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
 }
+
+/* ---------- aviso: névoa ---------- */
+html[data-tema="veu"] .toast .tamb::before,html[data-tema="veu"] .toast .tamb::after{content:"";top:50%;width:10rem;height:5rem;margin-top:-2.5rem;border-radius:50%;
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--fg) 12%,transparent),transparent 70%);animation:vuavnevoa 7s ease-in-out infinite alternate}
+html[data-tema="veu"] .toast .tamb::before{left:-4rem}
+html[data-tema="veu"] .toast .tamb::after{right:-4rem;animation-delay:-3.5s;animation-direction:alternate-reverse}
+@keyframes vuavnevoa{from{transform:translateX(-1.5rem) scale(.9);opacity:.4}to{transform:translateX(1.5rem) scale(1.1);opacity:.9}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="veu"] .toast .tamb::before,html[data-tema="veu"] .toast .tamb::after{animation:none}
+}

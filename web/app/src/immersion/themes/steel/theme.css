@@ -213,3 +213,17 @@ html[data-tema="cinza"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefap
   html[data-tema="cinza"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
 }
 html.imx-sem-flashes[data-tema="cinza"] .tarefaponta::before{animation:none}
+
+/* ---------- aviso: varredura ---------- */
+html[data-tema="cinza"] .toast .tamb{overflow:hidden}
+html[data-tema="cinza"] .toast .tamb::before{content:"";left:0;right:0;top:0;height:35%;
+  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--gold2) 16%,transparent));animation:acavvarre 2.6s linear infinite}
+html[data-tema="cinza"] .toast .tamb::after{content:"";inset:.2rem;opacity:.7;animation:acavmira 2s ease-in-out infinite alternate;
+  background:linear-gradient(var(--gold2),var(--gold2)) 0 0/.5rem 1px no-repeat,linear-gradient(var(--gold2),var(--gold2)) 0 0/1px .5rem no-repeat,
+    linear-gradient(var(--gold2),var(--gold2)) 100% 100%/.5rem 1px no-repeat,linear-gradient(var(--gold2),var(--gold2)) 100% 100%/1px .5rem no-repeat}
+@keyframes acavvarre{from{transform:translateY(-100%)}to{transform:translateY(300%)}}
+@keyframes acavmira{from{opacity:.25}to{opacity:.8}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="cinza"] .toast .tamb::before{animation:none;opacity:0}
+  html[data-tema="cinza"] .toast .tamb::after{animation:none}
+}

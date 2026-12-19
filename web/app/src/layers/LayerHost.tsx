@@ -68,10 +68,10 @@ function saidaDaJanela(caixa: HTMLElement, c: CamadaJanela, folha: boolean, y: n
   if (nivel === 'desligado') return Promise.resolve()
   const opcoes: KeyframeAnimationOptions = { duration: ms(nivel === 'suave' ? DUR.curta : DUR.media), easing: CURVA_CSS(CURVA.sai), fill: 'forwards' }
   if (nivel === 'suave') return caixa.animate([{ opacity: 1 }, { opacity: 0 }], opcoes).finished
-  const tematica = folha ? null : saiJanela(caixa, c.o.origem?.isConnected ? c.o.origem.getBoundingClientRect() : null, ehDocumento(c))
+  const alvo = c.o.origem?.isConnected ? c.o.origem.getBoundingClientRect() : null
+  const tematica = folha ? null : saiJanela(caixa, alvo, ehDocumento(c))
   if (tematica) return tematica
   if (folha) return caixa.animate([{ transform: `translateY(${y}px)` }, { transform: 'translateY(100%)' }], opcoes).finished
-  const alvo = c.o.origem?.isConnected ? c.o.origem.getBoundingClientRect() : null
   if (alvo && alvo.width > 0) {
     const f = caixa.getBoundingClientRect()
     const para = `translate(${alvo.left - f.left}px, ${alvo.top - f.top}px) scale(${alvo.width / f.width}, ${alvo.height / f.height})`
@@ -379,13 +379,20 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
   }, [tematico])
 
   useLayoutEffect(() => {
+    const t = el.current
+    if (!t) return
+    const raio = Number.parseFloat(getComputedStyle(t).borderTopRightRadius) || 0
+    t.style.setProperty('--trx', Math.min(raio, t.offsetHeight / 2) + 'px')
+  }, [])
+
+  useLayoutEffect(() => {
     if (presente) return
     const p = tematico && el.current ? saiAviso(el.current) : null
     if (!p) { solta?.(); return }
     let feito = false
     const fim = () => { if (!feito) { feito = true; solta?.() } }
     p.then(fim, fim)
-    const t = setTimeout(fim, 700)
+    const t = setTimeout(fim, 1500)
     return () => clearTimeout(t)
   }, [presente, solta, tematico])
   const [pausado, setPausado] = useState(false)
@@ -398,12 +405,12 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
     const t = setTimeout(() => tiraAviso(a.id), resta.current)
     return () => {
       clearTimeout(t)
-      resta.current = Math.max(1500, resta.current - (Date.now() - inicio.current))
+      resta.current = Math.max(0, resta.current - (Date.now() - inicio.current))
     }
   }, [pausado, a.id])
 
   const desligado = nivel === 'desligado'
-  const sobe = nivel === 'completo' ? 12 : 0
+  const sobe = nivel === 'completo' ? 16 : 0
   const encolhe = nivel === 'completo' ? 0.96 : 1
   const pausa = () => setPausado(true)
   const segue = () => setPausado(false)
@@ -416,8 +423,8 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
       ref={el}
       layout={completo && !tematico ? 'position' : false}
       className={'toast' + (a.tipo ? ' ' + a.tipo : '') + (a.acao ? ' act' : '') + (a.rol ? ' rol' : '') + (pausado ? ' pausa' : '')}
-      initial={desligado || tematico ? false : { opacity: 0, y: sobe }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={desligado || tematico ? false : { opacity: 0, x: sobe }}
+      animate={{ opacity: 1, x: 0 }}
       exit={saida}
       transition={{ duration: completo ? DUR.tela : DUR.curta, ease: CURVA.entra }}
       onPointerEnter={pausa}
@@ -425,6 +432,7 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
       onFocus={pausa}
       onBlur={segue}
     >
+      <i className="tamb" aria-hidden="true"><i /><i /><i /></i>
       {ICONE_AVISO[a.tipo] && <span className="tico" aria-hidden="true">{ICONE_AVISO[a.tipo]}</span>}
       {a.rol && <D20 />}
       {a.rol ? <span className="ttx">{a.rol.texto}: <b>{a.rol.valor}</b></span> : <span className="ttx">{a.msg}</span>}
@@ -432,7 +440,8 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
         <button type="button" data-acao="1" onClick={() => { tiraAviso(a.id); a.acao?.faz() }}>{a.acao.rotulo}</button>
       )}
       <button type="button" className="tx" aria-label="Fechar aviso" onClick={() => tiraAviso(a.id)}>✕</button>
-      <i className="tbarra" style={{ animationDuration: a.duracao + 'ms' }} aria-hidden="true" />
+      <svg className="tcontorno" aria-hidden="true"><rect pathLength={100} style={{ animationDuration: a.duracao + 'ms' }} /></svg>
+      <span className="tarefaponta tponta" style={{ animationDuration: a.duracao + 'ms' }} aria-hidden="true" />
     </motion.div>
   )
 }

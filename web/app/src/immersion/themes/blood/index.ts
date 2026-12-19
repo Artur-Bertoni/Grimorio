@@ -49,6 +49,7 @@ const ROTULOS = {
   descanso: 'O coração desacelera',
   mensagem: 'Um sussurro',
   carregando: 'Carregando, gota a gota',
+  despertando: 'O coração volta a bater',
   salvou: 'Selado',
 }
 

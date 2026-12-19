@@ -97,7 +97,9 @@ Desligado o código comum faz o esmaecimento curto.
   que abriu (ou `null`), `c.documento` é `true` para documento (PDF, ficha, cena, página cheia): é aí que o pergaminho
   desenrola, a pasta abre, a carta vira. A caixa recebe foco ao abrir: a animação não pode atrasar o foco nem
   bloquear clique.
-- `aviso.entra(el, c)` / `aviso.sai(el, c)`: o aviso (`.toast`). Bilhete, carta, transmissão.
+- `aviso.entra(el, c)`: o aviso (`.toast`), no canto de cima à direita. Bilhete, carta, transmissão. A saída é a mesma
+  animação tocada ao contrário (`saiAviso` em `immersion/index.ts`). Enquanto o aviso está na tela, o `theme.css` anima a
+  `.toast .tamb` (três `<i>` e os dois pseudo-elementos, atrás do texto), só no Épico e no Equilibrado.
 - `travessia`: `{ sai(c): Keyframe[], entra(c): Keyframe[], ms }`, a troca de mundo na Aparência. `sai` são os quadros
   do mundo velho (aplicados a um retrato dele) e `entra` os do novo (aplicados ao `<html>`). `ms` até 1200.
 
@@ -184,7 +186,7 @@ sozinho: som só sai de ação ou evento.
 | bloco/cartão | `.ccard`, `.cad`, `.pc`, `.seccols>.sec-wrap`, `.caixa`, `.sbody>.blk`, `.ep` (sessão na lista; `.ep.done` encerrada), `.evcard`, `.qcard`, `.post` |
 | botões | `.btn` (primário), `.btn.sec`, `.btn.dang`, `.btn.fant`, `.ibtn`, `.ibtn.on`, `.tbtn` |
 | janela | `.ov` (o fundo), `.ov > .sheet` (a caixa), `.shead`, `.stit`; documento: `.sheet.pdfsheet`, `.fichasheet`, `.cenasheet`, `.cheiosheet`, `.pgsheet`; celular: `.ov.folha` |
-| aviso | `.toasts > .toast`, `.toast.ok`, `.toast.erro`, `.toast.aviso` |
+| aviso | `.toasts > .toast`, `.toast.ok`, `.toast.erro`, `.toast.aviso`, `.toast .tamb` (o ambiente do aviso) |
 | faixa de evento | `.palco`, `.evfaixa[data-evento]`, `.evfaixa.capitulo`, `.evfaixa.solene`, `.evfaixa.breve`, `.evfaixa.mensagem`, `.evsub`, `.evtit`, `.evorn` |
 | cinemática | `.evcena` (o palco que o `cinema` recebe) |
 | cortina da tela | `#veuTela` |

@@ -203,3 +203,19 @@ html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .tare
 @media (prefers-reduced-motion:reduce){
   html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
 }
+
+/* ---------- aviso: vinhas e folhas ---------- */
+html[data-tema="floresta"] .toast .tamb::before,html[data-tema="floresta"] .toast .tamb::after{content:"";left:var(--s-2);right:var(--s-2);height:.75rem;background:var(--blood2);opacity:.55;
+  mask:var(--fl-vinha) center/100% 100% no-repeat;animation:flavvinha 3.2s ease-in-out infinite alternate}
+html[data-tema="floresta"] .toast .tamb::before{top:-.45rem}
+html[data-tema="floresta"] .toast .tamb::after{bottom:-.45rem;scale:-1 1;animation-delay:-1.6s}
+html[data-tema="floresta"] .toast .tamb>i{top:100%;width:.55rem;height:.55rem;border-radius:0 100% 0 100%;background:var(--blood2);opacity:0;animation:flavfolha 4.2s ease-in infinite}
+html[data-tema="floresta"] .toast .tamb>i:nth-child(1){left:18%}
+html[data-tema="floresta"] .toast .tamb>i:nth-child(2){left:52%;background:var(--ok);animation-delay:1.4s}
+html[data-tema="floresta"] .toast .tamb>i:nth-child(3){left:81%;animation-delay:2.8s}
+@keyframes flavvinha{from{transform:translateX(-.25rem) scaleY(.8)}to{transform:translateX(.25rem) scaleY(1.15)}}
+@keyframes flavfolha{0%{transform:translate(0,-.4rem) rotate(0);opacity:0}15%{opacity:.9}100%{transform:translate(1.25rem,2.75rem) rotate(220deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="floresta"] .toast .tamb::before,html[data-tema="floresta"] .toast .tamb::after{animation:none}
+  html[data-tema="floresta"] .toast .tamb>i{animation:none}
+}

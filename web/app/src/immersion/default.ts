@@ -53,6 +53,7 @@ export const MANIFESTO_PADRAO: Manifesto = {
     descanso: 'Descanso',
     mensagem: 'Mensagem',
     carregando: 'Carregando',
+    despertando: 'Despertando o Grimório',
     salvou: 'Salvo',
   },
   dicas: ['Dica: o mapa revela a névoa aos poucos, conforme a visão dos tokens.'],

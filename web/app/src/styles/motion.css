@@ -7,6 +7,6 @@ html[data-fx="suave"] .ov.atras>.sheet{scale:1}
 html[data-fx="off"] *,html[data-fx="off"] *::before,html[data-fx="off"] *::after{
   animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 html[data-fx="off"] .atmo .po,html[data-fx="off"] .atmo .nev::after{display:none!important}
-html[data-fx="off"] .toast .tbarra{display:none}
+html[data-fx="off"] .toast :is(.tcontorno,.tponta){display:none}
 html[data-fx="off"] .esqueleto{background:var(--bg2)}
 html[data-fx="off"]::view-transition-group(*),html[data-fx="off"]::view-transition-image-pair(*),html[data-fx="off"]::view-transition-old(*),html[data-fx="off"]::view-transition-new(*){animation:none!important}

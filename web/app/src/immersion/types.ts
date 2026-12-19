@@ -83,7 +83,6 @@ export type TransicaoJanela = {
 
 export type TransicaoAviso = {
   entra?: (el: HTMLElement, c: ContextoTransicao) => Animation | null
-  sai?: (el: HTMLElement, c: ContextoTransicao) => Animation | null
 }
 
 export type Travessia = {
@@ -222,6 +221,7 @@ export type Rotulos = {
   descanso: string
   mensagem: string
   carregando: string
+  despertando: string
   salvou: string
 }
 

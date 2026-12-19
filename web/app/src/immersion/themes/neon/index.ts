@@ -85,6 +85,7 @@ const rotulos: Manifesto['rotulos'] = {
   descanso: 'Modo de espera',
   mensagem: 'Transmissão',
   carregando: 'Sincronizando',
+  despertando: 'Religando a rede',
   salvou: 'Gravado',
 }
 

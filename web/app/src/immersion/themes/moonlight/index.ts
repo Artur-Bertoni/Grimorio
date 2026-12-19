@@ -67,6 +67,7 @@ const ROTULOS = {
   descanso: 'Sob o luar',
   mensagem: 'Recado ao luar',
   carregando: 'Contando as fases da lua',
+  despertando: 'A lua se levanta',
   salvou: 'Guardado sob a lua',
 }
 

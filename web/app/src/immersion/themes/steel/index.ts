@@ -19,6 +19,7 @@ const rotulos: Rotulos = {
   descanso: 'Modo de repouso',
   mensagem: 'Transmissão',
   carregando: 'Inicializando sistemas',
+  despertando: 'Religando os sistemas',
   salvou: 'Registrado',
 }
 

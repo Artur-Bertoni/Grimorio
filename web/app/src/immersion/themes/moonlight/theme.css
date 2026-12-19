@@ -148,3 +148,18 @@ html[data-tema="luar"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefapo
 @media (prefers-reduced-motion:reduce){
   html[data-tema="luar"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
 }
+
+/* ---------- aviso: luar que passa ---------- */
+html[data-tema="luar"] .toast .tamb{overflow:hidden}
+html[data-tema="luar"] .toast .tamb::before{content:"";top:0;bottom:0;left:-40%;width:35%;
+  background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--fg) 12%,transparent),transparent);animation:lravbrilho 5s ease-in-out infinite}
+html[data-tema="luar"] .toast .tamb>i{width:.25rem;height:.25rem;border-radius:50%;background:var(--gold2);opacity:0;animation:lravestrela 3s ease-in-out infinite}
+html[data-tema="luar"] .toast .tamb>i:nth-child(1){right:.6rem;top:.4rem}
+html[data-tema="luar"] .toast .tamb>i:nth-child(2){right:1.6rem;bottom:.4rem;animation-delay:1s}
+html[data-tema="luar"] .toast .tamb>i:nth-child(3){right:3rem;top:.6rem;animation-delay:2s}
+@keyframes lravbrilho{0%,30%{transform:translateX(0)}100%{transform:translateX(420%)}}
+@keyframes lravestrela{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="luar"] .toast .tamb::before{animation:none}
+  html[data-tema="luar"] .toast .tamb>i{animation:none}
+}

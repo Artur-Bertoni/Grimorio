@@ -53,6 +53,7 @@ const rotulos: Rotulos = {
   descanso: 'Sombra e descanso',
   mensagem: 'Recado no vento',
   carregando: 'A semente brota',
+  despertando: 'A floresta desperta',
   salvou: 'Guardado na casca',
 }
 

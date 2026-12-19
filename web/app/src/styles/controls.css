@@ -243,8 +243,10 @@ label.sw>.dica{flex-basis:100%;padding-left:calc(2.25rem + var(--s-2))}
 }
 
 /* ---- avisos ---- */
-.toasts{position:fixed;z-index:var(--z-toast);left:50%;translate:-50% 0;bottom:calc(var(--barra-h) + var(--s-5) + env(safe-area-inset-bottom,0px));
-  display:flex;flex-direction:column-reverse;gap:var(--s-2);align-items:center;width:min(32rem,calc(100vw - 2rem));pointer-events:none}
+.toasts{position:fixed;z-index:var(--z-toast);top:calc(var(--hh,3.5rem) + var(--s-3));right:var(--s-4);
+  display:flex;flex-direction:column-reverse;gap:var(--s-3);align-items:flex-end;width:min(26rem,calc(100vw - 2 * var(--s-3)));pointer-events:none}
+body:has(.novaviso) .toasts{top:calc(var(--hh,3.5rem) + 7rem)}
+@media (max-width:600px){.toasts{right:var(--s-3);top:calc(var(--hh,3.5rem) + var(--s-2))}}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:var(--s-3);max-width:100%;background:var(--bg4);color:var(--fg);
   border:1px solid var(--line2);border-left:3px solid var(--fg3);border-radius:var(--rb);padding:var(--s-2) var(--s-3);
   font-family:var(--body);font-size:var(--fs-3);line-height:var(--lh-ui);box-shadow:var(--e2);animation:toastin var(--dur-3) var(--ease)}

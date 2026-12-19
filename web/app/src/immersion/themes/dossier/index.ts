@@ -91,10 +91,6 @@ function entraAviso(el: HTMLElement, c: ContextoTransicao): Animation {
   ], { duration: c.ms(c.mov.base), easing: bz(c.mov.entra), fill: 'backwards' })
 }
 
-function saiAviso(el: HTMLElement, c: ContextoTransicao): Animation {
-  return el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(.6rem) rotate(1.5deg)' }], { duration: c.ms(c.mov.base * 0.6), easing: bz(c.mov.sai), fill: 'forwards' })
-}
-
 /* ---------- PARTICULAS ---------- */
 
 let tracoDoPapel = ''
@@ -145,6 +141,7 @@ const rotulos: Rotulos = {
   descanso: 'Expediente encerrado',
   mensagem: 'Telegrama',
   carregando: 'Consultando os arquivos',
+  despertando: 'Destrancando os arquivos',
   salvou: 'Arquivado',
 }
 
@@ -163,7 +160,7 @@ const manifesto: Manifesto = {
   transicoes: {
     tela: { entra: entraTela, sai: saiTela, cortina },
     janela: { entra: entraJanela, sai: saiJanela },
-    aviso: { entra: entraAviso, sai: saiAviso },
+    aviso: { entra: entraAviso },
     travessia: {
       sai: () => [
         { opacity: 1, transform: 'none' },

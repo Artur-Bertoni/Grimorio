@@ -225,8 +225,11 @@ Os nomes curtos abaixo (`core/guide.ts`, `styles/tokens.css`) são relativos a `
   `t.envio(texto)` devolve o progresso do `upload()` (`core/transfer.ts`) e passa a "processando" ao chegar a 100%, e
   `t.fim(msg, tipo, erros, depois)` mostra o resultado com Ok (`depois` roda ao fechar). Download grande usa
   `baixarComProgresso(url, nome, t)`; o zip do pacote não tem tamanho, então o servidor manda `X-Tamanho-Estimado`.
-  Aviso é `aviso(msg, "ok"|"erro"|"aviso")` (sem tipo, ele adivinha pelo começo da frase; `avisoAcao(msg, rótulo, faz)`
-  leva um botão) e fica numa pilha que pausa com o mouse. Atalho de teclado é `atalho({tecla, ctrl, quando, faz})`, ou
+  Aviso é `aviso(msg, "ok"|"erro"|"aviso")` (sem tipo, ele adivinha pelo começo da frase; `avisoAcao(msg, rótulo, faz, {tipo,
+  duracao})` leva um botão) e fica numa pilha no canto de cima à direita. Um traço em volta do aviso (`.tcontorno`, com a
+  ponta do tema correndo por ele, `.tponta`) mostra quanto tempo falta e para com o mouse ou o foco em cima. A entrada é a
+  `aviso.entra` do tema e a saída, a mesma animação ao contrário; enquanto ele está na tela, cada `theme.css` anima a
+  `.tamb` (decisão do dono, 18/12/2026). Atalho de teclado é `atalho({tecla, ctrl, quando, faz})`, ou
   `useAtalho(...)` dentro de componente (`core/shortcuts.ts`): ele já respeita campo de texto, janela aberta, guia e a
   preferência `grim_atalhos`. Tecla de navegação dentro de janela confere `teclaDaCamada(e, id)`.
 - **Cada tela tem endereço** (`app/routes.ts`, hash: `#/c/{id}/elenco/npcs`). `navega(rota)` grava o endereço; o
@@ -999,6 +1002,16 @@ Três serviços no Railway, declarados em `.railway/railway.ts` e aplicados pela
   01/12/2026, com `Grimório`→`API` e `web`→`WEB` trocados só no painel). Volume `api-volume` em `/data`, sem domínio
   público, `URL_PUBLICA` apontando para o domínio do web. Healthcheck `/api/ping`.
 - **`Postgres`**: template do Railway.
+
+**Os três serviços dormem** (`sleepApplication`) e acordam no primeiro pedido: o Caddy em 1 ou 2 s, a api e o Postgres
+em dezenas de segundos. O navegador não vê esse estado; percebe pela demora (decisão do dono, 18/12/2026). No app, o
+primeiro `/api/sessao` passa por `esperaAcordar` (`core/wakeup.ts`): passando de 2 s, a tela inteira escurece e desfoca
+e o texto flutua solto por cima, sem janela (`Despertar`, em `layers/wakeup.tsx`: título por tema em `rotulos.despertando`
+do manifesto, revelado pelo `revela` do tema, um círculo girando e o convite ao apoio), e fica pelo menos 3 s. 502, 503,
+504 ou falha de rede com internet viram nova tentativa até 90 s. No login (`js/site-login.js`), o `/api/ping` ao abrir já
+acorda a api; todo envio espera por ele (`acorda`), e o mesmo véu (`#desp`) aparece só se a pessoa enviou e a espera
+passou de 2 s (os títulos por tema estão repetidos em `DESPERTA`). Tema novo entra nos dois. O texto do apoio fala de um
+limite de custo de agora, nunca de algo que o apoio libera (decisão do dono).
 
 Cada serviço tem `watchPatterns` na própria pasta: `git push` na `main` só reconstrói quem mudou.
 Mexer na tela não reinicia a JVM. Volume e banco não são tocados por deploy. Antes do `apply`,

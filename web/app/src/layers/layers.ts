@@ -158,9 +158,9 @@ export function aviso(msg: string, tipo?: Aviso['tipo']): void {
   }
 }
 
-export function avisoAcao(msg: string, rotulo: string, faz: () => void): void {
+export function avisoAcao(msg: string, rotulo: string, faz: () => void, o: { tipo?: Aviso['tipo']; duracao?: number } = {}): void {
   lojaAvisos.set((e) => ({ lista: e.lista.filter((x) => !x.acao) }))
-  poeAviso({ id: ++proximo, msg, tipo: '', duracao: duracaoAviso(msg, 8000), acao: { rotulo, faz } })
+  poeAviso({ id: ++proximo, msg, tipo: o.tipo ?? '', duracao: o.duracao ?? duracaoAviso(msg, 8000), acao: { rotulo, faz } })
 }
 
 export function avisoRolagem(texto: string, valor: string): void {

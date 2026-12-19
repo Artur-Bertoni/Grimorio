@@ -40,7 +40,6 @@ html[data-tema="neon"] .toasts>.toast{border-left:2px solid var(--gold2);backgro
   box-shadow:var(--e2),0 0 1.25rem -.5rem var(--nx-luz-a)}
 html[data-tema="neon"] .toasts>.toast.erro{border-left-color:var(--blood2);box-shadow:var(--e2),0 0 1.25rem -.5rem var(--nx-luz-b)}
 html[data-tema="neon"] .toasts>.toast.aviso{border-left-color:var(--warn)}
-html[data-tema="neon"] .toast .tbarra{background:linear-gradient(90deg,var(--gold2),var(--blood2))}
 
 /* ---------- cortina da tela ---------- */
 html[data-tema="neon"] #veuTela{position:fixed;inset:-8% 0;z-index:var(--z-frente);pointer-events:none;opacity:0;
@@ -169,3 +168,16 @@ html[data-tema="neon"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefapo
   html[data-tema="neon"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
 }
 html.imx-sem-flashes[data-tema="neon"] .tarefaponta::before{animation:none}
+
+/* ---------- aviso: neon piscando ---------- */
+html[data-tema="neon"] .toast .tamb::before{content:"";inset:0;border-radius:inherit;box-shadow:0 0 1.1rem -.2rem color-mix(in srgb,var(--blood2) 55%,transparent);animation:nxavpisca 4s steps(1) infinite}
+html[data-tema="neon"] .toast .tamb>i{top:-1px;left:0;width:1.25rem;height:2px;background:var(--gold2);opacity:0;animation:nxavpacote 2.4s linear infinite}
+html[data-tema="neon"] .toast .tamb>i:nth-child(2){animation-delay:.8s;background:var(--blood2)}
+html[data-tema="neon"] .toast .tamb>i:nth-child(3){animation-delay:1.6s}
+@keyframes nxavpisca{0%,100%{opacity:1}7%{opacity:.3}9%{opacity:1}52%{opacity:.6}54%{opacity:1}}
+@keyframes nxavpacote{0%{left:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:calc(100% - 1.25rem);opacity:0}}
+html.imx-sem-flashes[data-tema="neon"] .toast .tamb::before{animation:none}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="neon"] .toast .tamb::before{animation:none}
+  html[data-tema="neon"] .toast .tamb>i{animation:none}
+}

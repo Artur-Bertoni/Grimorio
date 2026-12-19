@@ -194,3 +194,17 @@ html[data-tema="pergaminho"]:is([data-int="epico"],[data-int="equilibrado"]) .ta
 @media (prefers-reduced-motion:reduce){
   html[data-tema="pergaminho"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
 }
+
+/* ---------- aviso: tinta correndo ---------- */
+html[data-tema="pergaminho"] .toast .tamb::after{content:"";left:var(--s-4);right:var(--s-4);bottom:.3rem;height:2px;border-radius:var(--r-pill);background:var(--blood);
+  transform-origin:0 50%;animation:pgavtinta 4.5s ease-in-out infinite}
+html[data-tema="pergaminho"] .toast .tamb>i{width:.3rem;height:.3rem;border-radius:50%;background:var(--blood);opacity:0;animation:pgavborrao 4.5s ease-out infinite}
+html[data-tema="pergaminho"] .toast .tamb>i:nth-child(1){right:22%;bottom:.15rem;animation-delay:1.2s}
+html[data-tema="pergaminho"] .toast .tamb>i:nth-child(2){right:12%;bottom:.45rem;animation-delay:1.5s}
+html[data-tema="pergaminho"] .toast .tamb>i:nth-child(3){right:30%;bottom:.05rem;animation-delay:1.8s}
+@keyframes pgavtinta{0%{transform:scaleX(0);opacity:.7}45%{transform:scaleX(1);opacity:.7}80%{transform:scaleX(1);opacity:0}100%{transform:scaleX(1);opacity:0}}
+@keyframes pgavborrao{0%,20%{opacity:0;transform:scale(.2)}35%{opacity:.6;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="pergaminho"] .toast .tamb::after{animation:none;opacity:.5}
+  html[data-tema="pergaminho"] .toast .tamb>i{animation:none}
+}

@@ -108,19 +108,12 @@ function avisoEntra(el: HTMLElement, c: ContextoTransicao): Animation | null {
   return el.animate(balanco('translate(0px, -14px)', 7, 0.3), { duration: c.ms(Math.min(0.6, c.mov.painel)), easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'backwards' })
 }
 
-function avisoSai(el: HTMLElement, c: ContextoTransicao): Animation | null {
-  return el.animate(
-    [{ opacity: 1, transformOrigin: '50% 0', transform: 'none' }, { opacity: 0, transformOrigin: '50% 0', transform: 'translateY(12px) rotate(4deg)' }],
-    { duration: c.ms(c.mov.base * 0.55), easing: bezier(c.mov.sai), fill: 'forwards' },
-  )
-}
-
 /* ---------- TRAVESSIA: A LAREIRA ACENDE O MUNDO ---------- */
 
 export const TRANSICOES: Manifesto['transicoes'] = {
   tela: { entra: telaEntra, sai: telaSai },
   janela: { entra: janelaEntra, sai: janelaSai },
-  aviso: { entra: avisoEntra, sai: avisoSai },
+  aviso: { entra: avisoEntra },
   travessia: {
     sai: () => [
       { opacity: 1, filter: 'none' },

@@ -20,6 +20,7 @@ import { iniciaNavegacao, navega } from './app/navigation'
 import { ligaEventosDaPagina } from './app/page-events'
 import { carregaSessao, lojaApp } from './core/state'
 import { aoFaltarEspaco } from './core/api'
+import { acordouNoLogin, avisaQueAcordou } from './core/wakeup'
 import { atalho } from './core/shortcuts'
 import { emCampoDeTexto } from './layers/focus'
 import { aviso, tiraAviso, ultimaAcao } from './layers/layers'
@@ -63,6 +64,7 @@ async function partida(): Promise<void> {
     navega(rotaDeEntrada(c ?? { id: convidou, papel: 'JOGADOR' }), { substitui: true })
   }
   if (msg) aviso(msg)
+  if (acordouNoLogin()) avisaQueAcordou()
 }
 
 partida().catch(() => undefined) // NOSONAR

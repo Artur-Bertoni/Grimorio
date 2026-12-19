@@ -60,9 +60,39 @@
   }
   alt.onclick=function(){ modo=(modo==="criar")?"entrar":"criar"; limpaErros(f); pinta(); $("login").focus(); };
 
-  fetch("/api/ping",{credentials:"same-origin"}).catch(function(){ /* ignorado */ });
+  var DESPERTA={floresta:"A floresta desperta",pergaminho:"Soprando a poeira das páginas",taverna:"Abrindo as portas da taverna",sangue:"O coração volta a bater",
+    abismo:"Subindo das profundezas",veu:"O véu se ergue",luar:"A lua se levanta",noir:"Acendendo as luzes do escritório",dossie:"Destrancando os arquivos",
+    cinza:"Religando os sistemas",neon:"Religando a rede"};
+  var acordado=null, lento=false, pedindo=false, mostrouEm=0;
+  function despertar(){ var d=$("desp"), mostra=lento&&pedindo;
+    if(mostra===!d.hidden)return;
+    if(mostra){ $("despTit").textContent=(DESPERTA[document.documentElement.dataset.tema||"sangue"]||"Despertando o Grimório")+"…"; mostrouEm=Date.now(); }
+    d.hidden=!mostra; $("cartao").inert=mostra;
+    if(mostra){ $("despCorpo").focus(); } }
+  function guardaAcordou(v){ try{ if(v)sessionStorage.setItem("grim_acordou",v); else sessionStorage.removeItem("grim_acordou"); }catch{ /* ignorado */ } }
+  function acorda(daPessoa){
+    if(daPessoa){ pedindo=true; despertar(); }
+    if(acordado)return acordado;
+    var ini=Date.now(), relogio=setTimeout(function(){ lento=true; despertar(); },2000);
+    acordado=new Promise(function(pronto){
+      function fim(){ clearTimeout(relogio);
+        var falta=$("desp").hidden?0:3000-(Date.now()-mostrouEm);
+        if(!$("desp").hidden){ guardaAcordou("1"); }
+        setTimeout(function(){ lento=false; pedindo=false; despertar(); pronto(); },Math.max(0,falta)); }
+      function tenta(){
+        fetch("/api/ping",{credentials:"same-origin",cache:"no-store"})
+          .then(function(r){
+            if(r.status===502||r.status===503||r.status===504){ throw new Error("acordando"); }
+            fim(); })
+          .catch(function(){ if(!navigator.onLine||Date.now()-ini>90000){ acordado=null; fim(); return; } setTimeout(tenta,1500); });
+      }
+      tenta();
+    });
+    return acordado;
+  }
+  acorda();
   pinta();
-  fetch("/api/publico/recuperacao",{credentials:"same-origin"})
+  acorda().then(function(){ return fetch("/api/publico/recuperacao",{credentials:"same-origin"}); })
     .then(function(r){ return r.json(); }).then(function(j){ porEmail=!!j?.porEmail; })
     .catch(function(){ porEmail=false; });
 
@@ -88,8 +118,8 @@
     b.disabled=true;
     if(modo==="criar"){
       b.textContent="Criando…";
-      fetch("/api/registrar",{method:"POST",credentials:"same-origin",headers:cabecalho(true),
-        body:JSON.stringify({login:login,senha:senha,nome:$("nome").value,convite:convite,aceite:$("aceite").checked})})
+      acorda(true).then(function(){ return fetch("/api/registrar",{method:"POST",credentials:"same-origin",headers:cabecalho(true),
+        body:JSON.stringify({login:login,senha:senha,nome:$("nome").value,convite:convite,aceite:$("aceite").checked})}); })
         .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){
           if(!r.ok){ b.disabled=false; pinta(); avisa(j?.erro||"não consegui criar a conta"); return; }
           var em2=$("email").value.trim();
@@ -112,7 +142,7 @@
   senhaEl.addEventListener("animationend",function(){ senhaEl.classList.remove("treme"); });
   function recusouLogin(r){
     return r.json().catch(function(){return {};}).then(function(j){
-      b.disabled=false; pinta();
+      b.disabled=false; pinta(); guardaAcordou("");
       senhaEl.value="";
       if(document.activeElement===senhaEl)senhaEl.blur();
       erroCampo("senha",frase(j?.erro||"login ou senha inválidos"));
@@ -121,7 +151,7 @@
   function entrar(login,senha,email){
     var body=new URLSearchParams();
     body.set("login",login); body.set("senha",senha);
-    fetch("/api/login",{method:"POST",credentials:"same-origin",headers:cabecalho(false),body:body.toString()})
+    acorda(true).then(function(){ return fetch("/api/login",{method:"POST",credentials:"same-origin",headers:cabecalho(false),body:body.toString()}); })
       .then(function(r){
         if(!r.ok)return recusouLogin(r);
         if(!email){ location.href=destino(); return null; }
@@ -141,7 +171,7 @@
     var conta=$("esqConta").value.trim();
     if(!conta){ erroCampo("esqConta","Escreva o login ou o e-mail."); return; }
     $("esqB").disabled=true; $("esqB").textContent="Enviando…";
-    fetch("/api/ping",{credentials:"same-origin"}).then(function(){
+    acorda(true).then(function(){
       return fetch("/api/publico/senha/esqueci",{method:"POST",credentials:"same-origin",headers:cabecalho(true),body:JSON.stringify({conta:conta})}); })
       .then(function(){ avisa("Se a conta tiver e-mail, o link chega em alguns minutos (confira o spam). Ele vale por uma hora.","Pedido enviado",true); })
       .catch(function(){ avisa(FORA); })
@@ -154,7 +184,7 @@
     if(falta.length){ erroCampo("redSenha","A senha ainda precisa de: "+falta.join(", ")+"."); return; }
     if(s1!==s2){ erroCampo("redSenha2","As duas senhas não são iguais."); return; }
     $("redB").disabled=true;
-    fetch("/api/ping",{credentials:"same-origin"}).then(function(){
+    acorda(true).then(function(){
       return fetch("/api/publico/senha/redefinir",{method:"POST",credentials:"same-origin",headers:cabecalho(true),body:JSON.stringify({token:token,senha:s1})}); })
       .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){
         $("redB").disabled=false;

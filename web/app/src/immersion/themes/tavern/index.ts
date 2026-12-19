@@ -20,6 +20,7 @@ const ROTULOS: Rotulos = {
   descanso: 'Junto à lareira',
   mensagem: 'Recado no balcão',
   carregando: 'Enchendo as canecas',
+  despertando: 'Abrindo as portas da taverna',
   salvou: 'Anotado na lousa',
 }
 

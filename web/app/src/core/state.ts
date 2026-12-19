@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { api, ErroApi, mensagemDeErro } from './api'
 import { carregaGuia, lojaGuia, soltaGuia } from './guide'
+import { esperaAcordar } from './wakeup'
 import { soltaCatalogo } from './library'
 import { zeraPaginas } from './pages'
 import { soltaFichas } from './sheets'
@@ -98,7 +99,7 @@ export type Partida = { convidou: number | null; aviso: string }
 
 export async function carregaSessao(): Promise<Partida> {
   try {
-    await recarregaSessao()
+    await esperaAcordar(recarregaSessao)
     const convite = parametro('convite')
     if (!convite) {
       lojaApp.set({ fase: 'pronto' })

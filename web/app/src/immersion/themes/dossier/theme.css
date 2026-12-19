@@ -189,3 +189,16 @@ html[data-tema="dossie"] .fxinv .inv.arrastando{rotate:-1.2deg;scale:1.02;box-sh
 /* ---------- ponta da tarefa: alfinete ---------- */
 html[data-tema="dossie"] .tarefaponta::before{content:"";width:.7rem;height:.7rem;border-radius:50%;transform:translate(-50%,-50%);
   background:radial-gradient(circle at 35% 35%,var(--blood2) 0 22%,var(--blood) 30%);box-shadow:.1rem .15rem .15rem color-mix(in srgb,var(--fg) 35%,transparent)}
+
+/* ---------- aviso: marca-texto ---------- */
+html[data-tema="dossie"] .toast .tamb{overflow:hidden}
+html[data-tema="dossie"] .toast .tamb::before{content:"";left:0;top:.35rem;bottom:.35rem;width:100%;background:color-mix(in srgb,var(--warn) 16%,transparent);
+  transform-origin:0 50%;animation:dsavmarca .9s .35s ease-out backwards}
+html[data-tema="dossie"] .toast .tamb::after{content:"";left:var(--s-3);bottom:.25rem;width:30%;height:2px;background:var(--blood2);opacity:.8;
+  transform-origin:0 50%;animation:dsavrisca 3.8s ease-in-out infinite}
+@keyframes dsavmarca{from{transform:scaleX(0)}}
+@keyframes dsavrisca{0%{transform:scaleX(0)}40%,80%{transform:scaleX(1);opacity:.8}100%{transform:scaleX(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="dossie"] .toast .tamb::before{animation:none}
+  html[data-tema="dossie"] .toast .tamb::after{animation:none}
+}

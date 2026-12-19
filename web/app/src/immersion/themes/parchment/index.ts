@@ -137,13 +137,6 @@ function entraAviso(el: HTMLElement, c: ContextoTransicao): Animation | null {
   ], { duration: c.ms(c.mov.base), easing: bz(c.mov.entra), fill: 'backwards' })
 }
 
-function saiAviso(el: HTMLElement, c: ContextoTransicao): Animation | null {
-  return el.animate([
-    { clipPath: 'inset(0 0 0 0)', transform: 'none', opacity: 1 },
-    { clipPath: 'inset(0 0 55% 0)', transform: 'translateY(.25rem) rotate(.8deg)', opacity: 0 },
-  ], { duration: Math.round(c.ms(c.mov.base) * 0.7), easing: bz(c.mov.sai), fill: 'forwards' })
-}
-
 /* ---------- DADO E MAPA ---------- */
 
 const dado: SkinDado = {
@@ -209,6 +202,7 @@ const rotulos = {
   descanso: 'A pena descansa',
   mensagem: 'Um bilhete',
   carregando: 'Molhando a pena',
+  despertando: 'Soprando a poeira das páginas',
   salvou: 'Selado',
 }
 
@@ -226,7 +220,7 @@ const manifesto: Manifesto = {
   transicoes: {
     tela: { entra: entraTela, sai: saiTela, cortina },
     janela: { entra: entraJanela, sai: saiJanela },
-    aviso: { entra: entraAviso, sai: saiAviso },
+    aviso: { entra: entraAviso },
     travessia: {
       sai: () => [
         { opacity: 1, filter: 'none', clipPath: 'inset(0 0 0 0)' },

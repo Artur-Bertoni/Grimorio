@@ -158,23 +158,12 @@ function entraAviso(el: HTMLElement, c: ContextoTransicao): Animation | null {
   )
 }
 
-function saiAviso(el: HTMLElement, c: ContextoTransicao): Animation | null {
-  return el.animate(
-    [
-      { transform: 'none', opacity: 1 },
-      { offset: 0.5, transform: 'scaleY(.08)', opacity: 1 },
-      { transform: 'scale(.2, .08)', opacity: 0 },
-    ],
-    { duration: Math.round(c.ms(c.mov.base) * 0.7), easing: bez(c.mov.sai), fill: 'forwards' },
-  )
-}
-
 /* ---------- MANIFESTO ---------- */
 
 export const transicoes: Manifesto['transicoes'] = {
   tela: { entra: entraTela, sai: saiTela, cortina },
   janela: { entra: entraJanela, sai: saiJanela },
-  aviso: { entra: entraAviso, sai: saiAviso },
+  aviso: { entra: entraAviso },
   travessia: {
     sai: () => [
       { opacity: 1, clipPath: 'inset(0 0 0 0)', filter: 'none' },

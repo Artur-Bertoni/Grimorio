@@ -170,3 +170,18 @@ html[data-tema="noir"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefapo
 @media (prefers-reduced-motion:reduce){
   html[data-tema="noir"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
 }
+
+/* ---------- aviso: fita e lanterna ---------- */
+html[data-tema="noir"] .toasts>.toast{rotate:-.6deg}
+html[data-tema="noir"] .toast .tamb::before{content:"";top:-.55rem;left:50%;width:3.5rem;height:1rem;translate:-50% 0;rotate:4deg;
+  background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--fg) 26%,transparent) 0 .35rem,color-mix(in srgb,var(--fg) 18%,transparent) .35rem .7rem);
+  animation:nravfita .3s .2s var(--ease) backwards}
+html[data-tema="noir"] .toast .tamb::after{content:"";left:50%;top:50%;width:12rem;height:12rem;margin:-6rem 0 0 -6rem;border-radius:50%;
+  background:radial-gradient(circle closest-side,color-mix(in srgb,var(--fg) 45%,transparent),color-mix(in srgb,var(--fg) 18%,transparent) 45%,transparent);mix-blend-mode:screen;opacity:0;animation:nravlanterna 3.6s ease-in-out .3s forwards}
+@keyframes nravfita{from{transform:scale(.4);opacity:0}}
+@keyframes nravlanterna{0%{transform:translate(-10rem,3rem) scale(.6);opacity:0}15%{opacity:1}35%{transform:translate(7rem,-2.5rem) scale(.6)}
+  58%{transform:translate(-4rem,-1.5rem) scale(.65)}80%{transform:translate(2.5rem,1rem) scale(.75)}100%{transform:translate(0,0) scale(1.15);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  html[data-tema="noir"] .toast .tamb::before{animation:none}
+  html[data-tema="noir"] .toast .tamb::after{animation:none;opacity:1}
+}

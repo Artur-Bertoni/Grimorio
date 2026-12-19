@@ -20,6 +20,7 @@ const ROTULOS: Rotulos = {
   descanso: 'Maré mansa',
   mensagem: 'Sinal do fundo',
   carregando: 'Descendo',
+  despertando: 'Subindo das profundezas',
   salvou: 'Lacrado',
 }
 

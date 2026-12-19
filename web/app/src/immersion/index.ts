@@ -96,9 +96,12 @@ export function entraAviso(el: HTMLElement): boolean {
 
 export function saiAviso(el: HTMLElement): Promise<unknown> | null {
   const t = manifestoAgora().transicoes.aviso
-  if (!rico() || !t?.sai) return null
-  const a = seguro(() => t.sai?.(el, contextoTransicao()) ?? null)
-  return a ? a.finished : null
+  if (!rico() || !t?.entra) return null
+  const a = seguro(() => t.entra?.(el, contextoTransicao()) ?? null)
+  if (!a) return null
+  a.effect?.updateTiming({ fill: 'both' })
+  a.reverse()
+  return a.finished
 }
 
 /* ---------- PALAVRAS DO TEMA ---------- */
