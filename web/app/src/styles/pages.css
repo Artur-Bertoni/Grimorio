@@ -411,7 +411,31 @@ body.jogador .savest {
   gap: var(--s-1);
 }
 .ajbody {
-  max-width: 112ch;
+  min-width: 0;
+}
+.ajbody .parte,
+.ajbody .bestiario {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 40rem), 1fr));
+  gap: var(--s-6) var(--s-8);
+  align-items: start;
+}
+.ajbody .parte > *,
+.ajbody .bestiario > * {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.ajgrade .ajbody .parte > .fld,
+.ajgrade .ajbody .bestiario > .fld {
+  grid-column: auto;
+  margin: 0;
+}
+.ajbody .parte > .fld:has(.sis-tabw, .temasvit, .sis-svcs) {
+  grid-column: 1/-1;
+}
+.ajbody .parte > h2.sec,
+.ajbody .parte > .lead {
+  margin-bottom: 0;
 }
 
 @media (max-width: 600px) {

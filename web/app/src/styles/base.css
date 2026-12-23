@@ -22,7 +22,6 @@
   --body: 'Spectral', Georgia, 'Times New Roman', serif;
   --ui: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --r: 0.25rem;
-  --maxw: 90rem;
   --gut: clamp(1rem, 1.6vw, 3rem);
   color-scheme: dark;
 }
@@ -151,8 +150,6 @@ header.top {
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  max-width: var(--maxw);
-  margin: 0 auto;
   padding-block: var(--s-2);
   min-width: 0;
   padding-left: max(var(--gut), env(safe-area-inset-left, 0px));
@@ -527,12 +524,7 @@ body.partida-config #abaCampanhas {
   }
 }
 
-main.board {
-  max-width: none;
-}
 main {
-  max-width: var(--maxw);
-  margin: 0 auto;
   padding-block: var(--s-5) 4rem;
   padding-left: max(var(--gut), env(safe-area-inset-left, 0px));
   padding-right: max(var(--gut), env(safe-area-inset-right, 0px));

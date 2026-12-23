@@ -692,7 +692,6 @@ body.jogador .nowbar {
 }
 .nota {
   width: 100%;
-  max-width: 112ch;
   min-height: 21.25rem;
   background: var(--bg2);
   color: var(--fg);
@@ -708,7 +707,6 @@ body.jogador .nowbar {
   display: flex;
   gap: var(--s-2);
   align-items: flex-start;
-  max-width: 112ch;
   margin-bottom: var(--s-4);
 }
 .composer textarea {
@@ -724,10 +722,13 @@ body.jogador .nowbar {
   resize: vertical;
 }
 .mural {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  max-width: 112ch;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 36rem), 1fr));
+  gap: var(--s-2) var(--s-4);
+  align-items: start;
+}
+.mural > :not(.post) {
+  grid-column: 1/-1;
 }
 .post {
   border: 1px solid var(--line);

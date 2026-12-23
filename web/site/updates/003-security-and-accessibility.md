@@ -31,6 +31,8 @@ topicos: Temas, Dados, Conta
 
 ### Outras mudanças
 
+- [alterado] Em telas grandes, o Grimório ocupa a tela inteira, sem as faixas vazias dos lados. O que é lista ganha mais colunas (campanhas, *Elenco*, as seções da *Campanha*, os blocos de cada cena no *Roteiro*, os *Resumos* e o *Mural* da *Mesa*), as partes de [*Configurações*](/#/configuracoes) ficam lado a lado, e o texto continua numa largura boa de ler. As páginas do site acompanham: o topo vai de ponta a ponta, e [*Novidades*](/novidades), *Privacidade* e *Termos de uso* mantêm o texto no meio.
+
 - [adicionado] Quando uma lista não consegue carregar, na *Biblioteca*, no *Mural* da *Mesa*, no histórico do *Mapa*, na escolha de imagem e em *Configurações*, aparece o botão *Tentar de novo*, sem precisar recarregar a página.
 - [adicionado] Quando uma página do site não consegue abrir por um problema do nosso lado, aparece uma página de erro com *Tentar de novo*, em vez de uma tela em branco.
 - [alterado] O *Quadro* da sessão abre sempre com os territórios enquadrados e num tamanho bom de usar, também com [*Configurações › Imersão*](/#/configuracoes/movimento) em *Desligado*, que antes abria tudo pequeno.

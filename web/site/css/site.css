@@ -130,10 +130,9 @@ a:hover {
   z-index: 10;
 }
 .larg {
-  max-width: 68rem;
   margin: 0 auto;
-  padding-left: var(--s-5);
-  padding-right: var(--s-5);
+  padding-left: clamp(var(--s-5), 1.6vw, var(--s-8));
+  padding-right: clamp(var(--s-5), 1.6vw, var(--s-8));
 }
 
 .faixa-topo {
@@ -158,8 +157,6 @@ a:hover {
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  max-width: 90rem;
-  margin: 0 auto;
   padding: var(--s-2) clamp(var(--s-4), 1.6vw, var(--s-8));
 }
 @media (max-width: 900px) {

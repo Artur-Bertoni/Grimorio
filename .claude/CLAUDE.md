@@ -31,6 +31,12 @@ quebrou em produção.
   esmaecimento curto. Escolha explícita da pessoa vale mais que o pedido do sistema.
 - **Cada tema é um mundo** (16/12/2026): ambiente vivo, movimento, transições, reações aos eventos do jogo, sons e
   palavras próprios, em `web/app/src/immersion/` (ver "Imersão"). Dados em 3D com Three.js + cannon-es, sob demanda.
+- **A tela é toda usada, sem limite de largura** (23/12/2026): nada de faixa central com bordas vazias, nem em monitor
+  ultralargo. O `main`, o topo do app e o do site e o `.larg` das páginas públicas não têm `max-width`. O que sobra vira
+  colunas (`repeat(auto-fill, minmax(min(100%, Nrem), 1fr))` ou `columns: Nrem`), nunca linha de texto comprida: o texto
+  corrido guarda a largura de leitura (`.prose`, `.lead`, `.sectxt`), e Novidades, Privacidade, Termos e os guias mantêm a
+  coluna no meio. Em Configurações, cada parte (`.fld`) é uma célula da grade de `.ajbody .parte`; tabela, grade larga e o
+  que não é parte ocupam a linha toda. Tela nova: confira em 2560px que o espaço vira colunas.
 - Pastas e arquivos têm nome em inglês, componente React inclusive (`TopBar.tsx`); identificadores, textos e rotas
   continuam em português (`function Topo`). Endereços públicos (`/sobre`, `/privacidade`, `/termos`, `/guias/…`,
   `/apoie`), o cookie `GRIMORIO_LEMBRAR` e as chaves `grim_*` do `localStorage` não mudam de nome.
@@ -591,7 +597,7 @@ sem cookie vai direto ao login com o token.
 cookie de lembrar no modelo (`.Cookie`): com ele, Início é `/inicio` (o `/` dessa pessoa é o app), Campanhas abre o app e
 aparece a engrenagem (`/#/configuracoes`); sem ele, Campanhas leva ao login e aparece o Entrar. A logo do app leva a `/inicio`
 (decisão do dono, 02/12/2026), e a lista de campanhas fica na aba Campanhas. **O topo é um só** (decisão do dono, 03/12/2026):
-nas páginas públicas, na lista de campanhas e dentro de uma campanha ele tem a mesma faixa, largura (90rem), altura, marca
+nas páginas públicas, na lista de campanhas e dentro de uma campanha ele tem a mesma faixa, largura (a tela toda), altura, marca
 (sempre "Grimório"; o nome da campanha fica no sobretítulo de cada página), abas à direita com o traço embaixo da atual e
 botões sem borda, com a engrenagem por último e só ícone. Só as abas mudam: fora de uma campanha, `AbasDoSite` em
 `app/TopBar.tsx` (com `body.fora`, em `styles/base.css`) mostra as cinco do site, e Campanhas troca de tela sem recarregar.

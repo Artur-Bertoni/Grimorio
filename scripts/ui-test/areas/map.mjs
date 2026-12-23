@@ -153,11 +153,19 @@ async function reguaEDesfazer(mid) {
   await tecla('Escape');
   await maisDoMapa(/Novo/);
   ok(/turno/i.test(await pg.locator('.toast').last().innerText().catch(() => '')), 'Novo turno avisa na tela');
-  const livre = await pg.evaluate(() => {
+  const livre = await pg.evaluate(async () => {
+    const aviso = document.querySelector('.toasts .toast');
+    await Promise.all((aviso?.getAnimations() ?? []).map((a) => a.finished.catch(() => null)));
     const b = document.querySelector('#mpMais').getBoundingClientRect();
     const alvo = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-    const t = document.querySelector('.toasts .toast')?.getBoundingClientRect();
-    return { livre: !!alvo?.closest('#mpMais'), abaixo: !t || t.top >= document.querySelector('.mpbar').getBoundingClientRect().bottom - 1 };
+    const t = aviso?.getBoundingClientRect();
+    const fundo = document.querySelector('.mpbar').getBoundingClientRect().bottom;
+    return {
+      livre: !!alvo?.closest('#mpMais'),
+      abaixo: !t || t.top >= fundo - 1,
+      aviso: Math.round(t?.top ?? -1),
+      barra: Math.round(fundo),
+    };
   });
   ok(livre.livre && livre.abaixo, 'o aviso fica abaixo da barra do mapa e nao cobre o Mais: ' + JSON.stringify(livre));
   await tecla('Escape');
