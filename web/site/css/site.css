@@ -573,12 +573,6 @@ footer {
   font: 600 var(--fs-3)/1.4 var(--ui);
   color: var(--fg3);
 }
-.marcas {
-  flex: 1 1 100%;
-  text-align: center;
-  font: 400 var(--fs-1)/1.4 var(--body);
-  color: var(--fg3);
-}
 @media (max-width: 600px) {
   .heroi {
     padding-top: var(--s-7);
