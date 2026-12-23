@@ -9,6 +9,10 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Iterator;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
@@ -28,6 +32,16 @@ public final class Miniaturas {
     public static final int LADO_MAPA = 4096;
     private static final String PASTA = ".mini";
     private static final String PASTA_MAPA = ".mapa";
+    private static final long MB = 1024L * 1024L;
+    private static final int ORCAMENTO_MB = (int) Math.max(96, Runtime.getRuntime().maxMemory() / MB / 2);
+    private static final Semaphore MEMORIA = new Semaphore(ORCAMENTO_MB, true);
+    private static final long ESPERA_S = 20;
+    private static final int MAX_FALHAS = 5000;
+    private static final Set<String> FALHAS = ConcurrentHashMap.newKeySet();
+
+    private record Medida(int w, int h, String formato) {
+        boolean webp() { return "webp".equalsIgnoreCase(formato); }
+    }
 
     private Miniaturas() { /* ignorado */ }
 
@@ -50,18 +64,70 @@ public final class Miniaturas {
 
     private static Optional<Path> obter(Path raizCampanha, String relImg, long versao,
                                         ArmazenamentoMidia.ComOriginal original, int lado, String pasta) throws IOException {
-        for (boolean alfa : new boolean[] { false, true }) {
-            Path d = destino(raizCampanha, relImg, pasta, alfa);
-            if (Files.isRegularFile(d) && Files.getLastModifiedTime(d).toMillis() >= versao) return Optional.of(d);
-        }
-        BufferedImage src;
+        Optional<Path> pronta = existente(raizCampanha, relImg, versao, pasta);
+        if (pronta.isPresent()) return pronta;
+        String falha = pasta + ":" + raizCampanha.resolve(relImg) + "@" + versao;
+        if (FALHAS.contains(falha)) return Optional.empty();
+        Path arq;
         try {
-            src = lerReduzido(original.obter(), lado);
+            arq = original.obter();
         } catch (IOException | RuntimeException e) {
             log.warn("Imagem reduzida: nao consegui ler {}: {}", relImg, e.getMessage());
             return Optional.empty();
         }
-        if (src == null) return Optional.empty();
+        int custo = 0;
+        try {
+            Medida m = medida(arq);
+            if (m == null) return Optional.empty();
+            boolean converte = PASTA_MAPA.equals(pasta) && m.webp();
+            if (Math.max(m.w(), m.h()) <= lado && !converte) return Optional.empty();
+            int passo = Math.max(1, Math.max(m.w(), m.h()) / lado);
+            int precisa = custoMb(m, passo, lado);
+            if (precisa > ORCAMENTO_MB) {
+                log.warn("Imagem reduzida: {} ({}x{}) e grande demais para reduzir", relImg, m.w(), m.h());
+                lembraFalha(falha);
+                return Optional.empty();
+            }
+            if (!MEMORIA.tryAcquire(precisa, ESPERA_S, TimeUnit.SECONDS)) return Optional.empty();
+            custo = precisa;
+            pronta = existente(raizCampanha, relImg, versao, pasta);
+            if (pronta.isPresent()) return pronta;
+            return Optional.of(gera(arq, raizCampanha, relImg, pasta, lado, passo));
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
+            return Optional.empty();
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+            log.warn("Imagem reduzida: nao consegui reduzir {}: {}", relImg, e.toString());
+            lembraFalha(falha);
+            return Optional.empty();
+        } finally {
+            if (custo > 0) MEMORIA.release(custo);
+        }
+    }
+
+    private static Optional<Path> existente(Path raizCampanha, String relImg, long versao, String pasta) throws IOException {
+        for (boolean alfa : new boolean[] { false, true }) {
+            Path d = destino(raizCampanha, relImg, pasta, alfa);
+            if (Files.isRegularFile(d) && Files.getLastModifiedTime(d).toMillis() >= versao) return Optional.of(d);
+        }
+        return Optional.empty();
+    }
+
+    private static void lembraFalha(String falha) {
+        if (FALHAS.size() >= MAX_FALHAS) FALHAS.clear();
+        FALHAS.add(falha);
+    }
+
+    private static int custoMb(Medida m, int passo, int lado) {
+        long lidos = (long) (m.w() / passo + 1) * (m.h() / passo + 1) * 4;
+        long decodificar = m.webp() ? (long) m.w() * m.h() * 6 : lidos;
+        long saida = (long) lado * lado * 4;
+        return (int) Math.min(Integer.MAX_VALUE, (decodificar + lidos + saida) / MB + 8);
+    }
+
+    private static Path gera(Path arq, Path raizCampanha, String relImg, String pasta, int lado, int passo) throws IOException {
+        BufferedImage src = lerReduzido(arq, passo);
+        if (src == null) throw new IOException("formato que nao sei ler");
         boolean alfa = src.getColorModel().hasAlpha();
         Path d = destino(raizCampanha, relImg, pasta, alfa);
         Files.createDirectories(d.getParent());
@@ -74,20 +140,16 @@ public final class Miniaturas {
         } finally {
             Files.deleteIfExists(tmp);
         }
-        return Optional.of(d);
+        return d;
     }
 
-    private static BufferedImage lerReduzido(Path original, int lado) throws IOException {
+    private static BufferedImage lerReduzido(Path original, int passo) throws IOException {
         try (ImageInputStream in = ImageIO.createImageInputStream(original.toFile())) {
             ImageReader r = leitor(in);
             if (r == null) return null;
             try {
                 r.setInput(in, true, true);
-                int w = r.getWidth(0);
-                int h = r.getHeight(0);
-                if (Math.max(w, h) <= lado) return null;
                 ImageReadParam p = r.getDefaultReadParam();
-                int passo = Math.max(1, Math.max(w, h) / lado);
                 if (passo > 1) p.setSourceSubsampling(passo, passo, 0, 0);
                 return r.read(0, p);
             } finally {
@@ -102,16 +164,32 @@ public final class Miniaturas {
         return it.hasNext() ? it.next() : null;
     }
 
-    public static Optional<int[]> dimensoes(Path original) {
+    private static Medida medida(Path original) throws IOException {
         try (ImageInputStream in = ImageIO.createImageInputStream(original.toFile())) {
             ImageReader r = leitor(in);
-            if (r == null) return Optional.empty();
+            if (r == null) return null;
             try {
                 r.setInput(in, true, true);
-                return Optional.of(new int[] { r.getWidth(0), r.getHeight(0) });
+                return new Medida(r.getWidth(0), r.getHeight(0), r.getFormatName());
             } finally {
                 r.dispose();
             }
+        }
+    }
+
+    public static boolean ehWebp(Path original) {
+        try {
+            Medida m = medida(original);
+            return m != null && m.webp();
+        } catch (IOException | RuntimeException _) {
+            return false;
+        }
+    }
+
+    public static Optional<int[]> dimensoes(Path original) {
+        try {
+            Medida m = medida(original);
+            return m == null ? Optional.empty() : Optional.of(new int[] { m.w(), m.h() });
         } catch (IOException | RuntimeException e) {
             log.warn("Nao consegui ler o tamanho de {}: {}", original.getFileName(), e.getMessage());
             return Optional.empty();

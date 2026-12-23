@@ -714,6 +714,16 @@ novo) o livro mostrava "Falha ao abrir o PDF.", e o teste de tela falhou de 16 a
 build `legacy` do pdf.js (arquivo à parte, sem o limite de 500 kB; o legacy inteiro na página passava dele). Atualizou o
 pdf.js: procure recurso novo em `node_modules/pdfjs-dist/build/pdf.mjs` e rode o leitor num Chromium mais velho (ver "Como testar").
 
+**9. Reduzir imagem estoura o heap da api** (23/12/2026). A Biblioteca pediu umas 48 miniaturas de WebP grandes de uma vez;
+o leitor WebP do TwelveMonkeys 3.12 gastava uns 22 bytes por pixel (12 MP passava de 256 MB), o `-Xmx512m` estourou, e o
+`OutOfMemoryError` matou a thread `Poller` do Tomcat: a JVM ficou de pé, o Railway a dava por acordada, e nenhum pedido era
+mais atendido (o app preso em "Religando a rede…" até reiniciar o serviço). Agora a 3.15 gasta uns 5 bytes por pixel, e
+`Miniaturas` reserva de um orçamento de memória (metade do heap, `MEMORIA`) o custo estimado antes de ler, espera a vez até
+20 s e, sem vez ou grande demais, devolve vazio (o controller serve o original); a falha fica lembrada (`FALHAS`). WebP
+nunca se corta em faixas no `MapaTiles` (cada faixa decodificaria a imagem inteira): o mapa a converte antes. No app, a
+miniatura que falha troca sozinha para o original (`ligaMiniaturas`, em `app/page-events.ts`). Código novo que decodifica
+imagem passa por esse orçamento.
+
 ## Convenções
 
 - **Identificadores, textos e comentários em português**, sem acento em identificador Java; pastas e

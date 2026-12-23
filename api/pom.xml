@@ -27,7 +27,7 @@
         <java.version>25</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <pdfbox.version>3.0.8</pdfbox.version>
-        <imageio-webp.version>3.12.0</imageio-webp.version>
+        <imageio-webp.version>3.15.3</imageio-webp.version>
         <awssdk.version>2.59.11</awssdk.version>
         <zxing.version>3.5.3</zxing.version>
     </properties>

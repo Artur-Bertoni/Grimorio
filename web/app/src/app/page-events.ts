@@ -47,6 +47,21 @@ function ligaDetalhes(): void {
   )
 }
 
+/* ---------- MINIATURA QUE FALHOU ---------- */
+
+function ligaMiniaturas(): void {
+  document.addEventListener(
+    'error',
+    (e) => {
+      const img = e.target
+      if (!(img instanceof HTMLImageElement)) return
+      const src = img.getAttribute('src') ?? ''
+      if (src.startsWith('/midia/') && src.endsWith('?mini=1')) img.src = src.slice(0, -'?mini=1'.length)
+    },
+    true,
+  )
+}
+
 /* ---------- ERROS SEM DONO ---------- */
 
 function ligaErros(): void {
@@ -61,5 +76,6 @@ export function ligaEventosDaPagina(): void {
   ligaConexao()
   ligaFundo()
   ligaDetalhes()
+  ligaMiniaturas()
   ligaErros()
 }

@@ -59,6 +59,10 @@ final class MapaTiles {
         try {
             Optional<Path> reduzida = Miniaturas.obterMapa(raizCampanha, relImg, versao, original);
             Path src = reduzida.isPresent() ? reduzida.get() : original.obter();
+            if (reduzida.isEmpty() && Miniaturas.ehWebp(src)) {
+                log.warn("Mapa: {} nao foi reduzida, e a WebP inteira nao se corta em pedacos", relImg);
+                return Optional.empty();
+            }
             String chave = raizCampanha.resolve("img").resolve(relImg) + "@" + versao;
             synchronized (FONTES) {
                 Fonte f = FONTES.get(chave);

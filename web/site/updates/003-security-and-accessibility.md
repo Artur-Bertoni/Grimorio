@@ -51,3 +51,4 @@ topicos: Temas, Dados, Conta
 - [alterado] [*Privacidade*](/privacidade) e [*Termos de uso*](/termos) ganharam cada uma o seu título na aba do navegador e nos buscadores.
 - [alterado] Em *Elenco › Fichas*, a dica sobre o PDF não fica mais colada nos botões.
 - [alterado] Os botões *+ Sessão*, em *Sessões*, e *+ Cena*, no *Quadro*, começam com maiúscula, como os outros.
+- [alterado] Imagens WebP grandes voltam a aparecer em *Biblioteca › Imagens* e nas outras listas com miniatura, e abrir muitas de uma vez não deixa mais o Grimório preso em "Religando a rede…".
