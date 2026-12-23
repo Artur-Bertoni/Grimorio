@@ -35,7 +35,9 @@ quebrou em produção.
   ultralargo. O `main`, o topo do app e o do site e o `.larg` das páginas públicas não têm `max-width`. O que sobra vira
   colunas (`repeat(auto-fill, minmax(min(100%, Nrem), 1fr))` ou `columns: Nrem`), nunca linha de texto comprida: o texto
   corrido guarda a largura de leitura (`.prose`, `.lead`, `.sectxt`), e Novidades, Privacidade, Termos e os guias mantêm a
-  coluna no meio. Em Configurações, cada parte (`.fld`) é uma célula da grade de `.ajbody .parte`; tabela, grade larga e o
+  coluna no meio, larga (23/12/2026, pedido do dono: menos quebras de linha): `.novidades`, `.nvfiltro` e `.perguntas` em
+  64rem, `.artigo` em 60rem, `.lead` e `.sub` em 56rem, e o `h1` do site em `--h1-larg` (por estilo, uns 19 a 23em, com
+  `text-wrap: balance`). Em Configurações, cada parte (`.fld`) é uma célula da grade de `.ajbody .parte`; tabela, grade larga e o
   que não é parte ocupam a linha toda. Tela nova: confira em 2560px que o espaço vira colunas.
 - Pastas e arquivos têm nome em inglês, componente React inclusive (`TopBar.tsx`); identificadores, textos e rotas
   continuam em português (`function Topo`). Endereços públicos (`/sobre`, `/privacidade`, `/termos`, `/guias/…`,
