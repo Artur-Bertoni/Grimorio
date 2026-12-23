@@ -5,6 +5,7 @@ import {
   alternaSel,
   camadaDe,
   ehSel,
+  levaCameras,
   marcaAtivo,
   movivel,
   ordenados,
@@ -13,6 +14,7 @@ import {
   selecao,
   selecionados,
   selecionaIds,
+  tiraLevaGuardada,
 } from './map-state'
 
 const app = vi.hoisted(() => ({ papel: 'MESTRE' as 'MESTRE' | 'JOGADOR', cid: 9 }))
@@ -102,5 +104,27 @@ describe('mapa ativo e endereço', () => {
     expect(rotaDoMapa('/eventos')).toBe('/api/c/9/mapas/eventos')
     MP.cid = 4
     expect(rotaDoMapa()).toBe('/api/c/4/mapas')
+  })
+})
+
+describe('levar a visão', () => {
+  it('guarda o levar para o mapa que ainda vai abrir, uma vez só', () => {
+    MP.id = null
+    levaCameras({ x: 1, y: 2, z: 2 }, 7)
+    MP.id = 7
+    expect(tiraLevaGuardada()).toEqual({ x: 1, y: 2, z: 2 })
+    expect(tiraLevaGuardada()).toBeNull()
+  })
+
+  it('não vale em outro mapa nem depois de 15 s', () => {
+    MP.id = 8
+    levaCameras({ x: 1, y: 2, z: 2 }, 7)
+    expect(tiraLevaGuardada()).toBeNull()
+    vi.useFakeTimers()
+    MP.id = 7
+    levaCameras({ x: 1, y: 2, z: 2 }, 7)
+    vi.advanceTimersByTime(16000)
+    expect(tiraLevaGuardada()).toBeNull()
+    vi.useRealTimers()
   })
 })

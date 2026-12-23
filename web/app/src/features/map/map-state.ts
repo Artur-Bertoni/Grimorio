@@ -557,8 +557,19 @@ export function zeraTudo(): void {
   visaoCache = null
 }
 
-export function levaCameras(c: { x: number; y: number; z: number }): void {
+const LEVA_VALE_MS = 15000
+let levaGuardada: { mapa: number; c: { x: number; y: number; z: number }; em: number } | null = null
+
+export function levaCameras(c: { x: number; y: number; z: number }, mapa: number): void {
+  levaGuardada = { mapa, c, em: Date.now() }
   for (const f of ouvintesCamera) f(c)
+}
+
+export function tiraLevaGuardada(): { x: number; y: number; z: number } | null {
+  const g = levaGuardada
+  levaGuardada = null
+  if (!g || g.mapa !== MP.id || Date.now() - g.em > LEVA_VALE_MS) return null
+  return g.c
 }
 
 export function marcaAtivo(ativo: unknown): void {

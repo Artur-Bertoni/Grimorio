@@ -100,8 +100,8 @@ const EVENTOS: Record<string, (d: Evento) => void> = {
     desenha()
   },
   leva: (d) => {
-    if (!eventoDoMapa(d) || gm()) return
-    levaCameras({ x: num(d.x, 0), y: num(d.y, 0), z: num(d.z, 1) })
+    if (gm() || (MP.id !== null && !eventoDoMapa(d))) return
+    levaCameras({ x: num(d.x, 0), y: num(d.y, 0), z: num(d.z, 1) }, num(d.mapa, 0))
   },
   ordem: (d) => {
     if (!eventoDoMapa(d)) return

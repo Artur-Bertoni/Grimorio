@@ -52,4 +52,5 @@ topicos: Temas, Dados, Conta
 - [alterado] Em *Elenco › Fichas*, a dica sobre o PDF não fica mais colada nos botões.
 - [alterado] Os botões *+ Sessão*, em *Sessões*, e *+ Cena*, no *Quadro*, começam com maiúscula, como os outros.
 - [alterado] As abas do topo ficam no centro da tela, no app e nas páginas do site, com a marca à esquerda e os atalhos à direita. Quando falta espaço, a palavra *Grimório* sai inteira e fica só o dado, sem cortar no meio.
+- [alterado] No *Mapa*, quem abre o mapa no mesmo instante em que o mestre usa *Levar todos até aqui* também vai até o ponto, em vez de ficar na vista de antes.
 - [alterado] Imagens WebP grandes voltam a aparecer em *Biblioteca › Imagens* e nas outras listas com miniatura, e abrir muitas de uma vez não deixa mais o Grimório preso em "Religando a rede…".

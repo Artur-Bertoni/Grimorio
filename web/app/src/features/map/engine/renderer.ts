@@ -38,6 +38,7 @@ import {
   raio,
   rotaDoMapa,
   segueVez,
+  tiraLevaGuardada,
   trancado,
 } from '@/features/map/map-state'
 import { nivelAgora } from '@/motion/level'
@@ -522,10 +523,12 @@ export class MotorMapa {
   }
 
   private levaPara(c: { x: number; y: number; z: number }): void {
+    if (!MP.mapa || camera().novo) return
     if (MP.segurando) {
       setTimeout(() => this.levaPara(c), 300)
       return
     }
+    tiraLevaGuardada()
     this.leva(this.alvoDoCentro(c.x, c.y, limita(c.z, ZOOM_MIN, ZOOM_MAX)))
   }
 
@@ -537,6 +540,8 @@ export class MotorMapa {
       const meu = MP.els.find((e) => e.tipo === 'TOKEN' && e.meu)
       if (meu) this.centraliza(meu, false)
     }
+    const guardada = tiraLevaGuardada()
+    if (guardada) this.levaPara(guardada)
   }
 
   private segueAVez(): void {
