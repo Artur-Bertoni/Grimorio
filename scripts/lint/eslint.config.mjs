@@ -33,7 +33,7 @@ const PUBLICOS = {
   library: ['Library.tsx', 'BookIndex.tsx', 'open-book.ts', 'pdf.ts', 'refs.ts', 'search.ts', 'search-window.tsx'],
   map: ['Map.tsx', 'map-turn.ts'],
   sessions: ['Sessions.tsx', 'Session.tsx', 'session-state.ts', 'session-list.ts', 'session-forms.tsx', 'summaries.ts', 'initiative.tsx', 'scene-window.tsx'],
-  settings: ['Settings.tsx', 'Appearance.tsx'],
+  settings: ['Settings.tsx'],
   sheets: ['SheetList.tsx', 'sheets.ts', 'sheet.tsx'],
   soundtrack: ['player.ts', 'soundtrack.tsx'],
   support: ['support.tsx', 'storage-full.tsx'],

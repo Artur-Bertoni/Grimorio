@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { lojaApp, marcaTourVisto, tourVisto } from '@/shared/state/state'
 import { carregaTema, IDS } from './registry'
-import { CartaoTema } from '@/features/settings/Appearance'
+import { CartaoTema } from './theme-card'
 import { origemDoClique, temaAtivo, trocarTema } from '@/theme/apply'
 import { gravaPreferencia, mostraPrevia } from '@/theme/preference'
 import { ESTILOS, TEMAS } from '@/theme/themes'
