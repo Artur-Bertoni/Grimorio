@@ -1,20 +1,43 @@
-import type { Cinema, DadosEvento, KitEfeitos, Rajada } from '../../types'
+import type { Cinema, DadosEvento, KitEfeitos, Rajada } from '@/immersion/types'
 
 /* ---------- DESENHOS ---------- */
 
-const CANECA = '<svg viewBox="0 0 64 72" aria-hidden="true"><path class="tvc-corpo" d="M10 14h36v50a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z"/>'
-  + '<path class="tvc-alca" d="M46 24h7a7 7 0 0 1 7 7v14a7 7 0 0 1-7 7h-7" fill="none"/>'
-  + '<path class="tvc-aro" d="M10 26h36M10 54h36" fill="none"/>'
-  + '<path class="tvc-espuma" d="M7 16c0-7 6-10 11-8 2-5 11-6 14-1 4-4 12-2 13 4 5 0 7 6 3 9H9c-2-1-2-3-2-4z"/></svg>'
+const CANECA =
+  '<svg viewBox="0 0 64 72" aria-hidden="true"><path class="tvc-corpo" d="M10 14h36v50a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z"/>' +
+  '<path class="tvc-alca" d="M46 24h7a7 7 0 0 1 7 7v14a7 7 0 0 1-7 7h-7" fill="none"/>' +
+  '<path class="tvc-aro" d="M10 26h36M10 54h36" fill="none"/>' +
+  '<path class="tvc-espuma" d="M7 16c0-7 6-10 11-8 2-5 11-6 14-1 4-4 12-2 13 4 5 0 7 6 3 9H9c-2-1-2-3-2-4z"/></svg>'
 
-const PLACA = '<svg viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true">'
-  + '<path class="tvp-corda" d="M60 0 40 30M180 0l20 30" fill="none"/>'
-  + '<rect class="tvp-tabua" x="8" y="28" width="224" height="86" rx="6"/>'
-  + '<path class="tvp-veio" d="M16 52c60-6 120 6 208-2M16 76c70 6 140-6 208 2M16 98c50-4 120 4 208-2" fill="none"/>'
-  + '<circle class="tvp-prego" cx="40" cy="38" r="4"/><circle class="tvp-prego" cx="200" cy="38" r="4"/></svg>'
+const PLACA =
+  '<svg viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true">' +
+  '<path class="tvp-corda" d="M60 0 40 30M180 0l20 30" fill="none"/>' +
+  '<rect class="tvp-tabua" x="8" y="28" width="224" height="86" rx="6"/>' +
+  '<path class="tvp-veio" d="M16 52c60-6 120 6 208-2M16 76c70 6 140-6 208 2M16 98c50-4 120 4 208-2" fill="none"/>' +
+  '<circle class="tvp-prego" cx="40" cy="38" r="4"/><circle class="tvp-prego" cx="200" cy="38" r="4"/></svg>'
 
-const MOEDAS: Rajada = { n: 34, forma: 'moeda', cores: ['gold2', 'gold', 'warn'], velocidade: [60, 160], vida: [1.4, 2.2], tamanho: [3, 5], gravidade: 520, arrasto: 0.6, espalha: 0.9, direcao: Math.PI / 2 }
-const ESPUMA: Rajada = { n: 26, forma: 'bolha', cores: ['fg', 'fg2', 'gold2'], velocidade: [80, 260], vida: [0.6, 1.2], tamanho: [2, 5], gravidade: 340, arrasto: 1.8, espalha: 1.6 }
+const MOEDAS: Rajada = {
+  n: 34,
+  forma: 'moeda',
+  cores: ['gold2', 'gold', 'warn'],
+  velocidade: [60, 160],
+  vida: [1.4, 2.2],
+  tamanho: [3, 5],
+  gravidade: 520,
+  arrasto: 0.6,
+  espalha: 0.9,
+  direcao: Math.PI / 2,
+}
+const ESPUMA: Rajada = {
+  n: 26,
+  forma: 'bolha',
+  cores: ['fg', 'fg2', 'gold2'],
+  velocidade: [80, 260],
+  vida: [0.6, 1.2],
+  tamanho: [2, 5],
+  gravidade: 340,
+  arrasto: 1.8,
+  espalha: 1.6,
+}
 
 /* ---------- MONTAGEM ---------- */
 
@@ -27,11 +50,17 @@ function elemento(pai: HTMLElement, classe: string, html = ''): HTMLElement {
   return el
 }
 
-function cena(palco: HTMLElement, total: number, montar: (agenda: (ms: number, fn: () => void) => void) => void): Cinema {
+function cena(
+  palco: HTMLElement,
+  total: number,
+  montar: (agenda: (ms: number, fn: () => void) => void) => void,
+): Cinema {
   const timers: ReturnType<typeof setTimeout>[] = []
   let resolve: () => void = () => undefined
   let acabou = false
-  const fim = new Promise<void>((r) => { resolve = r })
+  const fim = new Promise<void>((r) => {
+    resolve = r
+  })
   const encerra = () => {
     if (acabou) return
     acabou = true
@@ -42,7 +71,13 @@ function cena(palco: HTMLElement, total: number, montar: (agenda: (ms: number, f
   }
   palco.classList.add('tvcena')
   palco.style.setProperty('--tvms', total + 'ms')
-  montar((ms, fn) => { timers.push(setTimeout(() => { if (!acabou) fn() }, ms)) })
+  montar((ms, fn) => {
+    timers.push(
+      setTimeout(() => {
+        if (!acabou) fn()
+      }, ms),
+    )
+  })
   timers.push(setTimeout(encerra, total))
   return { fim, pula: encerra }
 }

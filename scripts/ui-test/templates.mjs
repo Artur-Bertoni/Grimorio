@@ -96,6 +96,7 @@ function operando(t, ctx) {
     return campo(ctx.vars[nome], resto);
   }
   if (t === '.Args') return ctx.args;
+  if (t === '.OriginalReq.URL.Path') return ctx.caminho;
   if (t === '.') return ctx.ponto;
   return undefined;
 }

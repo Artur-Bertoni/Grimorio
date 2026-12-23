@@ -3,8 +3,6 @@ package br.com.grimorio.web;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -15,7 +13,6 @@ import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
-import org.springframework.http.MediaTypeFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,6 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.grimorio.model.Midia;
 import br.com.grimorio.repo.MidiaRepo;
 import br.com.grimorio.service.media.ArmazenamentoMidia;
+import br.com.grimorio.service.media.CaminhoDeMidia;
+import br.com.grimorio.service.media.TipoDeArquivo;
 import br.com.grimorio.service.media.Miniaturas;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -33,6 +32,7 @@ public class MidiaArquivoController {
     private static final Pattern FAIXA = Pattern.compile("^bytes=(\\d{0,18})-(\\d{0,18})$");
     private static final Duration PRAZO_IMAGEM = Duration.ofMinutes(5);
     private static final Duration PRAZO_ARQUIVO = Duration.ofDays(1);
+    private static final String CSP_MIDIA = "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox";
 
     private final ArmazenamentoMidia volume;
     private final MidiaRepo midias;
@@ -44,32 +44,18 @@ public class MidiaArquivoController {
 
     @GetMapping("/midia/c{cid}/**")
     public void servir(@PathVariable long cid, HttpServletRequest req, HttpServletResponse res) throws IOException {
-        String prefixo = "/midia/c" + cid + "/";
-        String uri = req.getRequestURI();
-        String rel = uri.startsWith(prefixo) ? URLDecoder.decode(uri.substring(prefixo.length()), StandardCharsets.UTF_8) : "";
-        if (rel.contains("..") || rel.contains("\\")
-                || !(rel.startsWith("pdf/") || rel.startsWith("audio/") || rel.startsWith("img/"))) {
+        res.setHeader("Content-Security-Policy", CSP_MIDIA);
+        CaminhoDeMidia caminho = CaminhoDeMidia.de(req.getRequestURI()).filter(c -> c.campanhaId() == cid).orElse(null);
+        if (caminho == null) {
             naoAchei(res);
             return;
         }
+        String rel = caminho.rel();
         Midia m = midias.findFirstByCampanhaIdAndArquivo(cid, rel).orElse(null);
         boolean imagem = rel.startsWith("img/");
         Duration prazo = imagem ? PRAZO_IMAGEM : PRAZO_ARQUIVO;
 
-        if (imagem && m != null && (req.getParameter("mini") != null || req.getParameter("mapa") != null)) {
-            String relImg = rel.substring(4);
-            long versao = m.getEnviadoEm().toEpochMilli();
-            Optional<Path> reduzida = req.getParameter("mini") != null
-                    ? Miniaturas.obter(volume.raiz(cid), relImg, versao, () -> volume.local(m))
-                    : Miniaturas.obterMapa(volume.raiz(cid), relImg, versao, () -> volume.local(m));
-            if (reduzida.isPresent()) {
-                Path p = reduzida.get();
-                ArmazenamentoMidia.Conteudo c = new ArmazenamentoMidia.Conteudo(Files.size(p),
-                        Files.getLastModifiedTime(p).toMillis(), (i, f) -> recorte(p, i, f));
-                enviar(req, res, c, tipo(p.getFileName().toString()), null, c.modificado(), prazo);
-                return;
-            }
-        }
+        if (imagem && m != null && servirReduzida(req, res, cid, rel, m, prazo)) return;
 
         ArmazenamentoMidia.Conteudo c = volume.conteudo(cid, rel, m == null ? null : m.getHash());
         if (c == null) {
@@ -78,7 +64,27 @@ public class MidiaArquivoController {
         }
         long modificado = m != null ? m.getEnviadoEm().toEpochMilli() : c.modificado();
         String etag = m != null && m.getHash() != null ? "\"" + m.getHash() + "\"" : null;
-        enviar(req, res, c, tipo(rel), etag, modificado, prazo);
+        String tipo = TipoDeArquivo.paraServir(rel);
+        if (tipo == null) res.setHeader("Content-Disposition", "attachment");
+        enviar(req, res, c, tipo == null ? MediaType.APPLICATION_OCTET_STREAM_VALUE : tipo, etag, modificado, prazo);
+    }
+
+    private boolean servirReduzida(HttpServletRequest req, HttpServletResponse res, long cid, String rel, Midia m,
+                                   Duration prazo) throws IOException {
+        boolean mini = req.getParameter("mini") != null;
+        if (!mini && req.getParameter("mapa") == null) return false;
+        String relImg = rel.substring(4);
+        long versao = m.getEnviadoEm().toEpochMilli();
+        Optional<Path> reduzida = mini
+                ? Miniaturas.obter(volume.raiz(cid), relImg, versao, () -> volume.local(m))
+                : Miniaturas.obterMapa(volume.raiz(cid), relImg, versao, () -> volume.local(m));
+        if (reduzida.isEmpty()) return false;
+        Path p = reduzida.get();
+        ArmazenamentoMidia.Conteudo c = new ArmazenamentoMidia.Conteudo(Files.size(p),
+                Files.getLastModifiedTime(p).toMillis(), (i, f) -> recorte(p, i, f));
+        String tipo = p.getFileName().toString().endsWith(".png") ? "image/png" : "image/jpeg";
+        enviar(req, res, c, tipo, null, c.modificado(), prazo);
+        return true;
     }
 
     private static InputStream recorte(Path p, long inicio, long fim) throws IOException {
@@ -104,7 +110,7 @@ public class MidiaArquivoController {
     }
 
     private static void enviar(HttpServletRequest req, HttpServletResponse res, ArmazenamentoMidia.Conteudo c,
-                               String tipo, String etag, long modificado, Duration prazo) throws IOException {
+                               String tipo, String etag, long modificado, Duration prazo) {
         res.setHeader("Accept-Ranges", "bytes");
         res.setHeader("Cache-Control", "private, max-age=" + prazo.toSeconds());
         if (etag != null) res.setHeader("ETag", etag);
@@ -115,35 +121,43 @@ public class MidiaArquivoController {
         }
 
         long tam = c.tamanho();
-        long ini = 0;
-        long fim = tam - 1;
-        boolean parcial = false;
-        String faixa = req.getHeader("Range");
-        if (faixa != null && tam > 0 && faixaValeAinda(req, etag, modificado)) {
-            Matcher f = FAIXA.matcher(faixa.trim());
-            if (f.matches() && !(f.group(1).isEmpty() && f.group(2).isEmpty())) {
-                if (f.group(1).isEmpty()) {
-                    ini = Math.max(0, tam - Long.parseLong(f.group(2)));
-                } else {
-                    ini = Long.parseLong(f.group(1));
-                    if (!f.group(2).isEmpty()) fim = Math.min(Long.parseLong(f.group(2)), tam - 1);
-                }
-                if (ini >= tam || ini > fim) {
-                    res.setStatus(HttpServletResponse.SC_REQUESTED_RANGE_NOT_SATISFIABLE);
-                    res.setHeader("Content-Range", "bytes */" + tam);
-                    return;
-                }
-                parcial = true;
-            }
+        Trecho t = trecho(req, tam, etag, modificado);
+        if (t == null) {
+            res.setStatus(HttpServletResponse.SC_REQUESTED_RANGE_NOT_SATISFIABLE);
+            res.setHeader("Content-Range", "bytes */" + tam);
+            return;
         }
         res.setContentType(tipo);
-        if (parcial) {
+        if (t.parcial()) {
             res.setStatus(HttpServletResponse.SC_PARTIAL_CONTENT);
-            res.setHeader("Content-Range", "bytes " + ini + "-" + fim + "/" + tam);
+            res.setHeader("Content-Range", "bytes " + t.ini() + "-" + t.fim() + "/" + tam);
         }
-        res.setContentLengthLong(tam == 0 ? 0 : fim - ini + 1);
+        res.setContentLengthLong(tam == 0 ? 0 : t.fim() - t.ini() + 1);
         if ("HEAD".equals(req.getMethod()) || tam == 0) return;
-        try (InputStream in = c.abertura().abrir(ini, fim); OutputStream out = res.getOutputStream()) {
+        copiar(c, t, res);
+    }
+
+    private record Trecho(long ini, long fim, boolean parcial) { }
+
+    private static Trecho trecho(HttpServletRequest req, long tam, String etag, long modificado) {
+        Trecho todo = new Trecho(0, tam - 1, false);
+        String faixa = req.getHeader("Range");
+        if (faixa == null || tam <= 0 || !faixaValeAinda(req, etag, modificado)) return todo;
+        Matcher f = FAIXA.matcher(faixa.trim());
+        if (!f.matches() || (f.group(1).isEmpty() && f.group(2).isEmpty())) return todo;
+        long ini;
+        long fim = tam - 1;
+        if (f.group(1).isEmpty()) {
+            ini = Math.max(0, tam - Long.parseLong(f.group(2)));
+        } else {
+            ini = Long.parseLong(f.group(1));
+            if (!f.group(2).isEmpty()) fim = Math.min(Long.parseLong(f.group(2)), tam - 1);
+        }
+        return ini >= tam || ini > fim ? null : new Trecho(ini, fim, true);
+    }
+
+    private static void copiar(ArmazenamentoMidia.Conteudo c, Trecho t, HttpServletResponse res) {
+        try (InputStream in = c.abertura().abrir(t.ini(), t.fim()); OutputStream out = res.getOutputStream()) {
             in.transferTo(out);
         } catch (IOException e) {
             if (clienteSaiu(e)) log.debug("Envio de midia interrompido: {}", e.getMessage());
@@ -183,12 +197,6 @@ public class MidiaArquivoController {
                     || msg.contains("connection abort")) return true;
         }
         return false;
-    }
-
-    private static String tipo(String nome) {
-        String n = nome.toLowerCase();
-        if (n.endsWith(".webp")) return "image/webp";
-        return MediaTypeFactory.getMediaType(n).orElse(MediaType.APPLICATION_OCTET_STREAM).toString();
     }
 
     private static void naoAchei(HttpServletResponse res) throws IOException {

@@ -4,7 +4,7 @@ type Tela<P> = (props: P) => ReactNode
 
 type Modulo<P> = Promise<{ default: Tela<P> }>
 
-export type TelaPreguicosa<P> = LazyExoticComponent<Tela<P>> & { pre: () => Modulo<P> }
+type TelaPreguicosa<P> = LazyExoticComponent<Tela<P>> & { pre: () => Modulo<P> }
 
 const TODAS: (() => Promise<unknown>)[] = []
 
@@ -23,7 +23,10 @@ let carregou = false
 export function preCarregaTelas(): void {
   if (carregou) return
   carregou = true
-  const vai = () => TODAS.forEach((p) => { p().catch(() => undefined) })
+  const vai = () =>
+    TODAS.forEach((p) => {
+      p().catch(() => undefined)
+    })
   if ('requestIdleCallback' in globalThis) requestIdleCallback(vai, { timeout: 4000 })
   else setTimeout(vai, 1500)
 }

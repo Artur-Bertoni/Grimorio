@@ -1,13 +1,10 @@
-import type { Direcao } from '../app/routes'
-import { intensidadeAgora } from '../motion/level'
+import type { Direcao } from '@/shared/navigation/routes'
+import { intensidadeAgora } from '@/motion/level'
 import { iniciaMotor } from './engine'
 import { iniciaPrefs } from './prefs'
 import { iniciaReacoes } from './reactions'
 import { iniciaRegistro, manifestoAgora, movimentoAgora } from './registry'
 import type { ContextoJanela, ContextoTransicao } from './types'
-
-export { emite, ouve, imersao } from './bus'
-export { ativaTema, manifestoAgora, movimentoAgora, useManifesto, preCarrega } from './registry'
 
 export function iniciaImersao(): void {
   iniciaPrefs()
@@ -29,7 +26,13 @@ function rico(): boolean {
 }
 
 export function contextoTransicao(dir: Direcao = PARADO, atraso = 0): ContextoTransicao {
-  return { intensidade: intensidadeAgora(), dir, mov: movimentoAgora(), ms: (s: number) => Math.round(s * 1000), atraso }
+  return {
+    intensidade: intensidadeAgora(),
+    dir,
+    mov: movimentoAgora(),
+    ms: (s: number) => Math.round(s * 1000),
+    atraso,
+  }
 }
 
 function seguro<T>(fn: () => T): T | null {

@@ -1,221 +1,835 @@
 /* =============== TEMA FLORESTA =============== */
 
 /* ---------- materiais ---------- */
-html[data-tema="floresta"]{
-  --fl-casca:repeating-linear-gradient(93deg,transparent 0 .55rem,color-mix(in srgb,var(--fg) 3%,transparent) .55rem .6rem,transparent .6rem 1.3rem,color-mix(in srgb,var(--bg) 22%,transparent) 1.3rem 1.38rem);
-  --fl-musgo:linear-gradient(to top,color-mix(in srgb,var(--blood) 13%,transparent),transparent 1.25rem);
-  --fl-brilho:0 0 1.1rem -.3rem color-mix(in srgb,var(--blood2) 60%,transparent);
-  --fl-folhas:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(2 12) rotate(-30) scale(2.4)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(28 4) rotate(20) scale(2.2)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(44 26) rotate(-60) scale(2.6)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(4 32) rotate(40) scale(2.5)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(24 34) rotate(-15) scale(2.8)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(42 42) rotate(30) scale(2.3)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(8 60) rotate(-45) scale(2.6)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(32 56) rotate(10) scale(2.4)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(50 62) rotate(-70) scale(2)'/%3E%3C/g%3E%3C/svg%3E");
-  --fl-vinha:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 24'%3E%3Cpath d='M0 12C40 4 80 20 120 12S200 4 240 12 300 20 320 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(38 8) rotate(-35)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(80 15) rotate(30)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(118 11) rotate(-40)'/%3E%3Ccircle cx='160' cy='12' r='3.4'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(190 10) rotate(-150)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(232 12) rotate(150)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(276 16) rotate(-145)'/%3E%3C/svg%3E");
-  --fl-galho:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M0 12C40 6 90 16 140 12M140 12l7-6M140 12l8 3M180 15l-7-6M180 15l-7 4M180 15C222 10 270 18 320 12'/%3E%3C/g%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(60 12) rotate(70)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(250 14) rotate(100)'/%3E%3C/svg%3E");
-  --fl-espinho:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'%3E%3Cpath d='M0 12H32' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M9 12l4-9 3 9zM21 12l3 8 4-8z'/%3E%3C/svg%3E");
-  --fl-broto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16'%3E%3Cpath d='M16 16C14 9 8 4 1 5 3 12 10 15 16 16Z'/%3E%3Cpath d='M16 16C18 9 24 4 31 5 29 12 22 15 16 16Z'/%3E%3C/svg%3E");
-  --fl-toco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 48'%3E%3Cpath d='M18 44 21 20C22 15 50 15 51 20L54 44C60 45 66 46 70 48H2C6 46 12 45 18 44Z'/%3E%3C/svg%3E");
-  --fl-aneis:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 48'%3E%3Cg fill='none' stroke='black' stroke-width='1.4'%3E%3Cellipse cx='36' cy='20' rx='14' ry='3.6'/%3E%3Cellipse cx='36' cy='20' rx='8' ry='2'/%3E%3Cpath d='M27 26v14M44 24v16M35 30v12'/%3E%3C/g%3E%3C/svg%3E");
+html[data-tema='floresta'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 4H12Q4 4 4 12V30' stroke='%2355a271' stroke-width='1.8'/%3E%3Cpath d='M12 4Q8 9 12 12Q15 9 12 4M4 12Q9 8 12 12' stroke='%2355a271' stroke-width='1.2'/%3E%3Cpath d='M14 12q5-1 6 4q-5 1-6-4Z' fill='%2355a271'/%3E%3Cpath d='M8 16q4 2 2 7q-4-2-2-7Z' fill='%23c0a13a'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 4H12Q4 4 4 12V30' stroke='%2355a271' stroke-width='1.8'/%3E%3Cpath d='M12 4Q8 9 12 12Q15 9 12 4M4 12Q9 8 12 12' stroke='%2355a271' stroke-width='1.2'/%3E%3Cpath d='M14 12q5-1 6 4q-5 1-6-4Z' fill='%2355a271'/%3E%3Cpath d='M8 16q4 2 2 7q-4-2-2-7Z' fill='%23c0a13a'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 4H12Q4 4 4 12V30' stroke='%2355a271' stroke-width='1.8'/%3E%3Cpath d='M12 4Q8 9 12 12Q15 9 12 4M4 12Q9 8 12 12' stroke='%2355a271' stroke-width='1.2'/%3E%3Cpath d='M14 12q5-1 6 4q-5 1-6-4Z' fill='%2355a271'/%3E%3Cpath d='M8 16q4 2 2 7q-4-2-2-7Z' fill='%23c0a13a'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 4H12Q4 4 4 12V30' stroke='%2355a271' stroke-width='1.8'/%3E%3Cpath d='M12 4Q8 9 12 12Q15 9 12 4M4 12Q9 8 12 12' stroke='%2355a271' stroke-width='1.2'/%3E%3Cpath d='M14 12q5-1 6 4q-5 1-6-4Z' fill='%2355a271'/%3E%3Cpath d='M8 16q4 2 2 7q-4-2-2-7Z' fill='%23c0a13a'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 4Q7.5 0 15 4T30 4' stroke='%2355a271' stroke-width='1.6'/%3E%3Cpath d='M13 5q4 1 4 6q-4-1-4-6Z' fill='%2355a271'/%3E%3Cpath d='M27 3q-3-3-1-6' stroke='%2355a271' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 4Q7.5 0 15 4T30 4' stroke='%2355a271' stroke-width='1.6'/%3E%3Cpath d='M13 5q4 1 4 6q-4-1-4-6Z' fill='%2355a271'/%3E%3Cpath d='M27 3q-3-3-1-6' stroke='%2355a271' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 4Q7.5 0 15 4T30 4' stroke='%2355a271' stroke-width='1.6'/%3E%3Cpath d='M13 5q4 1 4 6q-4-1-4-6Z' fill='%2355a271'/%3E%3Cpath d='M27 3q-3-3-1-6' stroke='%2355a271' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 4Q7.5 0 15 4T30 4' stroke='%2355a271' stroke-width='1.6'/%3E%3Cpath d='M13 5q4 1 4 6q-4-1-4-6Z' fill='%2355a271'/%3E%3Cpath d='M27 3q-3-3-1-6' stroke='%2355a271' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
+  --mundo-faixa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 3Q10 0 20 3T40 3' stroke='black' stroke-width='1.5' fill='none'/%3E%3Cpath d='M18 4q4 1 4 6q-4-1-4-6Z'/%3E%3C/svg%3E");
+  --mundo-cena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='200' viewBox='0 0 1200 200'%3E%3Cpath d='M0 200L0 175.3C50 175.3 50 177.6 100 177.6C150 177.6 150 180.9 200 180.9C250 180.9 250 183 300 183C350 183 350 184.6 400 184.6C450 184.6 450 161.3 500 161.3C550 161.3 550 164.2 600 164.2C650 164.2 650 174.9 700 174.9C750 174.9 750 169.9 800 169.9C850 169.9 850 170.4 900 170.4C950 170.4 950 173.3 1000 173.3C1050 173.3 1050 161.3 1100 161.3C1150 161.3 1150 175.3 1200 175.3L1200 200Z'/%3E%3Cpath d='M-2 200V181.1H2V200ZM0 73.7L8.7 114.1L-8.7 114.1ZM0 99L12.5 139.4L-12.5 139.4ZM0 124.2L16.4 164.6L-16.4 164.6ZM0 149.5L20.3 189.9L-20.3 189.9ZM25.4 200V179.8H29.4V200ZM27.4 65.1L37.5 108.3L17.3 108.3ZM27.4 92.1L42 135.2L12.7 135.2ZM27.4 119L46.5 162.2L8.2 162.2ZM27.4 146L51 189.2L3.7 189.2ZM51.2 200V188.2H55.2V200ZM53.2 121.2L61.9 146.4L44.5 146.4ZM53.2 137L65.8 162.2L40.7 162.2ZM53.2 152.7L69.6 177.9L36.8 177.9ZM53.2 168.5L73.5 193.7L32.9 193.7ZM78.6 200V182.1H82.6V200ZM80.6 80.5L89 118.7L72.1 118.7ZM80.6 104.4L92.8 142.6L68.4 142.6ZM80.6 128.3L96.6 166.5L64.6 166.5ZM80.6 152.2L100.3 190.4L60.8 190.4ZM111.1 200V182.6H115.1V200ZM113.1 83.8L122.5 121L103.8 121ZM113.1 107L126.6 144.2L99.7 144.2ZM113.1 130.3L130.7 167.5L95.5 167.5ZM113.1 153.5L134.9 190.7L91.4 190.7ZM140.1 200V186.8H144.1V200ZM142.1 112.3L149.2 140.4L135 140.4ZM142.1 129.8L152.4 157.9L131.9 157.9ZM142.1 147.4L155.6 175.4L128.7 175.4ZM142.1 164.9L158.7 193L125.6 193ZM160.2 200V183H164.2V200ZM162.2 86.4L170.2 122.8L154.2 122.8ZM162.2 109.2L173.8 145.5L150.7 145.5ZM162.2 131.9L177.3 168.2L147.1 168.2ZM162.2 154.6L180.9 190.9L143.6 190.9ZM187 200V187.4H191V200ZM189 116L198 142.9L180 142.9ZM189 132.8L202 159.7L176 159.7ZM189 149.6L206 176.5L172.1 176.5ZM189 166.4L210 193.3L168.1 193.3ZM213.7 200V182.6H217.7V200ZM215.7 84L225.8 121.1L205.6 121.1ZM215.7 107.2L230.3 144.3L201.1 144.3ZM215.7 130.4L234.8 167.5L196.6 167.5ZM215.7 153.6L239.3 190.7L192.1 190.7ZM245.4 200V176.8H249.4V200ZM247.4 45.4L255.2 94.9L239.7 94.9ZM247.4 76.3L258.6 125.8L236.3 125.8ZM247.4 107.3L262 156.7L232.8 156.7ZM247.4 138.2L265.5 187.6L229.4 187.6ZM273.1 200V185.3H277.1V200ZM275.1 102.3L281.7 133.6L268.6 133.6ZM275.1 121.9L284.6 153.1L265.7 153.1ZM275.1 141.4L287.5 172.6L262.8 172.6ZM275.1 160.9L290.4 192.2L259.8 192.2ZM303.4 200V173.4H307.4V200ZM305.4 22.5L313.1 79.3L297.8 79.3ZM305.4 58L316.5 114.8L294.4 114.8ZM305.4 93.5L319.9 150.3L291 150.3ZM305.4 129L323.3 185.8L287.6 185.8ZM320.7 200V177.2H324.7V200ZM322.7 48.2L330.5 96.8L314.8 96.8ZM322.7 78.6L334 127.1L311.3 127.1ZM322.7 108.9L337.5 157.5L307.8 157.5ZM322.7 139.3L341 187.9L304.3 187.9ZM346.8 200V180H350.8V200ZM348.8 66.6L358.9 109.3L338.7 109.3ZM348.8 93.3L363.4 136L334.2 136ZM348.8 119.9L367.9 162.6L329.7 162.6ZM348.8 146.6L372.4 189.3L325.3 189.3ZM364 200V175.5H368V200ZM366 36.5L376 88.8L356 88.8ZM366 69.2L380.4 121.5L351.6 121.5ZM366 101.9L384.9 154.2L347.1 154.2ZM366 134.6L389.3 186.9L342.7 186.9ZM386.5 200V189.1H390.5V200ZM388.5 127.2L395.1 150.5L381.8 150.5ZM388.5 141.8L398 165.1L378.9 165.1ZM388.5 156.3L401 179.6L375.9 179.6ZM388.5 170.9L404 194.2L372.9 194.2ZM419 200V181.3H423V200ZM421 75.3L429.6 115.2L412.3 115.2ZM421 100.2L433.5 140.1L408.4 140.1ZM421 125.2L437.3 165.1L404.6 165.1ZM421 150.1L441.2 190L400.7 190ZM438.9 200V181.2H442.9V200ZM440.9 74.8L450.5 114.8L431.3 114.8ZM440.9 99.8L454.8 139.9L427 139.9ZM440.9 124.9L459 164.9L422.8 164.9ZM440.9 149.9L463.3 190L418.5 190ZM454.9 200V178.9H458.9V200ZM456.9 59.1L463.4 104.2L450.4 104.2ZM456.9 87.3L466.3 132.4L447.5 132.4ZM456.9 115.5L469.1 160.6L444.6 160.6ZM456.9 143.7L472 188.7L441.7 188.7ZM478.6 200V179H482.6V200ZM480.6 60.2L491.4 104.9L469.9 104.9ZM480.6 88.1L496.1 132.9L465.1 132.9ZM480.6 116.1L500.9 160.8L460.4 160.8ZM480.6 144.1L505.7 188.8L455.6 188.8ZM502.1 200V181.8H506.1V200ZM504.1 78.7L512 117.5L496.2 117.5ZM504.1 103L515.5 141.8L492.7 141.8ZM504.1 127.2L519 166L489.2 166ZM504.1 151.5L522.5 190.3L485.7 190.3ZM517.1 200V177.4H521.1V200ZM519.1 49.3L527.3 97.5L510.9 97.5ZM519.1 79.5L531 127.7L507.3 127.7ZM519.1 109.6L534.6 157.8L503.7 157.8ZM519.1 139.7L538.2 187.9L500 187.9ZM547.8 200V184.5H551.8V200ZM549.8 97L558.6 129.9L541 129.9ZM549.8 117.6L562.5 150.5L537.1 150.5ZM549.8 138.2L566.5 171.1L533.2 171.1ZM549.8 158.8L570.4 191.8L529.3 191.8ZM569.5 200V175.6H573.5V200ZM571.5 37.3L578.5 89.4L564.5 89.4ZM571.5 69.9L581.6 121.9L561.3 121.9ZM571.5 102.4L584.7 154.5L558.2 154.5ZM571.5 134.9L587.9 187L555.1 187ZM586.1 200V179.1H590.1V200ZM588.1 60.7L597.2 105.3L579 105.3ZM588.1 88.5L601.2 133.1L574.9 133.1ZM588.1 116.4L605.3 161L570.9 161ZM588.1 144.3L609.3 188.9L566.8 188.9ZM602.9 200V183.4H606.9V200ZM604.9 89.4L612.9 124.8L596.9 124.8ZM604.9 111.5L616.4 146.9L593.3 146.9ZM604.9 133.6L620 169L589.7 169ZM604.9 155.8L623.5 191.2L586.2 191.2ZM637.5 200V175.4H641.5V200ZM639.5 36.2L648.6 88.6L630.3 88.6ZM639.5 68.9L652.7 121.4L626.3 121.4ZM639.5 101.7L656.7 154.1L622.2 154.1ZM639.5 134.5L660.8 186.9L618.2 186.9ZM660.5 200V174.3H664.5V200ZM662.5 28.9L671.5 83.7L653.6 83.7ZM662.5 63.1L675.4 117.9L649.6 117.9ZM662.5 97.4L679.4 152.1L645.6 152.1ZM662.5 131.6L683.4 186.3L641.7 186.3ZM684.1 200V184.4H688.1V200ZM686.1 96.1L694.7 129.4L677.5 129.4ZM686.1 116.9L698.5 150.1L673.6 150.1ZM686.1 137.7L702.4 170.9L669.8 170.9ZM686.1 158.5L706.2 191.7L666 191.7ZM698.3 200V175H702.3V200ZM700.3 33.1L707.9 86.5L692.6 86.5ZM700.3 66.5L711.3 119.9L689.2 119.9ZM700.3 99.9L714.7 153.3L685.8 153.3ZM700.3 133.2L718.1 186.6L682.4 186.6ZM721.3 200V187.5H725.3V200ZM723.3 116.4L729.9 143.2L716.6 143.2ZM723.3 133.1L732.9 159.9L713.6 159.9ZM723.3 149.8L735.8 176.6L710.7 176.6ZM723.3 166.6L738.8 193.3L707.7 193.3ZM751.6 200V180.5H755.6V200ZM753.6 70.1L762.3 111.7L745 111.7ZM753.6 96.1L766.1 137.6L741.2 137.6ZM753.6 122.1L769.9 163.6L737.4 163.6ZM753.6 148L773.7 189.6L733.5 189.6ZM767.9 200V180.3H771.9V200ZM769.9 68.4L779 110.5L760.8 110.5ZM769.9 94.7L783.1 136.8L756.8 136.8ZM769.9 121.1L787.1 163.2L752.7 163.2ZM769.9 147.4L791.1 189.5L748.7 189.5ZM801.4 200V173.6H805.4V200ZM803.4 24.2L812.4 80.5L794.4 80.5ZM803.4 59.4L816.4 115.6L790.4 115.6ZM803.4 94.5L820.4 150.8L786.4 150.8ZM803.4 129.7L824.4 185.9L782.4 185.9ZM828.7 200V180H832.7V200ZM830.7 66.9L839.1 109.5L822.2 109.5ZM830.7 93.6L842.9 136.1L818.4 136.1ZM830.7 120.2L846.7 162.7L814.6 162.7ZM830.7 146.8L850.5 189.4L810.8 189.4ZM844.7 200V178.7H848.7V200ZM846.7 58.3L856 103.6L837.5 103.6ZM846.7 86.6L860.1 132L833.4 132ZM846.7 115L864.2 160.3L829.3 160.3ZM846.7 143.3L868.3 188.7L825.2 188.7ZM880.6 200V177.8H884.6V200ZM882.6 51.8L889.5 99.3L875.7 99.3ZM882.6 81.5L892.6 128.9L872.7 128.9ZM882.6 111.1L895.7 158.5L869.6 158.5ZM882.6 140.7L898.8 188.1L866.5 188.1ZM897.7 200V178.8H901.7V200ZM899.7 58.8L910.3 104L889 104ZM899.7 87.1L915.1 132.2L884.2 132.2ZM899.7 115.3L919.8 160.5L879.5 160.5ZM899.7 143.5L924.6 188.7L874.8 188.7ZM919.2 200V174.2H923.2V200ZM921.2 28.2L929.2 83.2L913.2 83.2ZM921.2 62.6L932.8 117.5L909.7 117.5ZM921.2 96.9L936.3 151.9L906.1 151.9ZM921.2 131.3L939.9 186.3L902.6 186.3ZM950 200V178.7H954V200ZM952 58.1L958.6 103.5L945.3 103.5ZM952 86.5L961.5 131.9L942.4 131.9ZM952 114.8L964.5 160.3L939.4 160.3ZM952 143.2L967.4 188.6L936.5 188.6ZM970.3 200V178.5H974.3V200ZM972.3 57L980.8 102.7L963.7 102.7ZM972.3 85.6L984.6 131.3L960 131.3ZM972.3 114.2L988.3 159.9L956.2 159.9ZM972.3 142.8L992.1 188.6L952.4 188.6ZM998.1 200V185.8H1002.1V200ZM1000.1 105.2L1009.6 135.6L990.5 135.6ZM1000.1 124.2L1013.8 154.5L986.3 154.5ZM1000.1 143.1L1018.1 173.5L982.1 173.5ZM1000.1 162.1L1022.3 192.4L977.8 192.4ZM1019 200V188H1023V200ZM1021 119.9L1029.8 145.5L1012.2 145.5ZM1021 135.9L1033.7 161.5L1008.3 161.5ZM1021 151.9L1037.6 177.6L1004.4 177.6ZM1021 168L1041.5 193.6L1000.5 193.6ZM1041.4 200V186.5H1045.4V200ZM1043.4 110.1L1053.4 138.9L1033.4 138.9ZM1043.4 128.1L1057.8 156.8L1029 156.8ZM1043.4 146L1062.2 174.8L1024.5 174.8ZM1043.4 164L1066.7 192.8L1020.1 192.8ZM1075.9 200V177.1H1079.9V200ZM1077.9 47.4L1084.3 96.3L1071.6 96.3ZM1077.9 77.9L1087.1 126.8L1068.8 126.8ZM1077.9 108.5L1089.9 157.3L1066 157.3ZM1077.9 139L1092.7 187.8L1063.2 187.8ZM1099.5 200V175.5H1103.5V200ZM1101.5 36.5L1110.3 88.8L1092.6 88.8ZM1101.5 69.2L1114.3 121.5L1088.7 121.5ZM1101.5 101.9L1118.2 154.2L1084.7 154.2ZM1101.5 134.6L1122.2 186.9L1080.8 186.9ZM1128.9 200V179.1H1132.9V200ZM1130.9 60.8L1137.2 105.4L1124.6 105.4ZM1130.9 88.7L1140 133.2L1121.8 133.2ZM1130.9 116.5L1142.8 161L1119 161ZM1130.9 144.3L1145.6 188.9L1116.2 188.9ZM1153.8 200V181.4H1157.8V200ZM1155.8 76L1162.8 115.7L1148.8 115.7ZM1155.8 100.8L1166 140.5L1145.6 140.5ZM1155.8 125.6L1169.1 165.3L1142.5 165.3ZM1155.8 150.4L1172.2 190.1L1139.4 190.1ZM1185.6 200V188.4H1189.6V200ZM1187.6 123L1194.2 147.6L1180.9 147.6ZM1187.6 138.4L1197.2 163L1177.9 163ZM1187.6 153.8L1200.2 178.4L1174.9 178.4ZM1187.6 169.2L1203.1 193.8L1172 193.8Z'/%3E%3C/svg%3E");
+  --fl-casca: repeating-linear-gradient(
+    93deg,
+    transparent 0 0.55rem,
+    color-mix(in srgb, var(--fg) 3%, transparent) 0.55rem 0.6rem,
+    transparent 0.6rem 1.3rem,
+    color-mix(in srgb, var(--bg) 22%, transparent) 1.3rem 1.38rem
+  );
+  --fl-musgo: linear-gradient(to top, color-mix(in srgb, var(--blood) 13%, transparent), transparent 1.25rem);
+  --fl-brilho: 0 0 1.1rem -0.3rem color-mix(in srgb, var(--blood2) 60%, transparent);
+  --fl-folhas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(2 12) rotate(-30) scale(2.4)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(28 4) rotate(20) scale(2.2)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(44 26) rotate(-60) scale(2.6)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(4 32) rotate(40) scale(2.5)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(24 34) rotate(-15) scale(2.8)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(42 42) rotate(30) scale(2.3)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(8 60) rotate(-45) scale(2.6)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(32 56) rotate(10) scale(2.4)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(50 62) rotate(-70) scale(2)'/%3E%3C/g%3E%3C/svg%3E");
+  --fl-vinha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 24'%3E%3Cpath d='M0 12C40 4 80 20 120 12S200 4 240 12 300 20 320 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(38 8) rotate(-35)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(80 15) rotate(30)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(118 11) rotate(-40)'/%3E%3Ccircle cx='160' cy='12' r='3.4'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(190 10) rotate(-150)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(232 12) rotate(150)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(276 16) rotate(-145)'/%3E%3C/svg%3E");
+  --fl-galho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M0 12C40 6 90 16 140 12M140 12l7-6M140 12l8 3M180 15l-7-6M180 15l-7 4M180 15C222 10 270 18 320 12'/%3E%3C/g%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(60 12) rotate(70)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(250 14) rotate(100)'/%3E%3C/svg%3E");
+  --fl-espinho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'%3E%3Cpath d='M0 12H32' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M9 12l4-9 3 9zM21 12l3 8 4-8z'/%3E%3C/svg%3E");
+  --fl-broto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16'%3E%3Cpath d='M16 16C14 9 8 4 1 5 3 12 10 15 16 16Z'/%3E%3Cpath d='M16 16C18 9 24 4 31 5 29 12 22 15 16 16Z'/%3E%3C/svg%3E");
+  --fl-toco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 48'%3E%3Cpath d='M18 44 21 20C22 15 50 15 51 20L54 44C60 45 66 46 70 48H2C6 46 12 45 18 44Z'/%3E%3C/svg%3E");
+  --fl-aneis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 48'%3E%3Cg fill='none' stroke='black' stroke-width='1.4'%3E%3Cellipse cx='36' cy='20' rx='14' ry='3.6'/%3E%3Cellipse cx='36' cy='20' rx='8' ry='2'/%3E%3Cpath d='M27 26v14M44 24v16M35 30v12'/%3E%3C/g%3E%3C/svg%3E");
+}
+html[data-tema='floresta'][data-esquema='light'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 4H12Q4 4 4 12V30' stroke='%23346547' stroke-width='1.8'/%3E%3Cpath d='M12 4Q8 9 12 12Q15 9 12 4M4 12Q9 8 12 12' stroke='%23346547' stroke-width='1.2'/%3E%3Cpath d='M14 12q5-1 6 4q-5 1-6-4Z' fill='%23346547'/%3E%3Cpath d='M8 16q4 2 2 7q-4-2-2-7Z' fill='%236a5920'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 4H12Q4 4 4 12V30' stroke='%23346547' stroke-width='1.8'/%3E%3Cpath d='M12 4Q8 9 12 12Q15 9 12 4M4 12Q9 8 12 12' stroke='%23346547' stroke-width='1.2'/%3E%3Cpath d='M14 12q5-1 6 4q-5 1-6-4Z' fill='%23346547'/%3E%3Cpath d='M8 16q4 2 2 7q-4-2-2-7Z' fill='%236a5920'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 4H12Q4 4 4 12V30' stroke='%23346547' stroke-width='1.8'/%3E%3Cpath d='M12 4Q8 9 12 12Q15 9 12 4M4 12Q9 8 12 12' stroke='%23346547' stroke-width='1.2'/%3E%3Cpath d='M14 12q5-1 6 4q-5 1-6-4Z' fill='%23346547'/%3E%3Cpath d='M8 16q4 2 2 7q-4-2-2-7Z' fill='%236a5920'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 4H12Q4 4 4 12V30' stroke='%23346547' stroke-width='1.8'/%3E%3Cpath d='M12 4Q8 9 12 12Q15 9 12 4M4 12Q9 8 12 12' stroke='%23346547' stroke-width='1.2'/%3E%3Cpath d='M14 12q5-1 6 4q-5 1-6-4Z' fill='%23346547'/%3E%3Cpath d='M8 16q4 2 2 7q-4-2-2-7Z' fill='%236a5920'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 4Q7.5 0 15 4T30 4' stroke='%23346547' stroke-width='1.6'/%3E%3Cpath d='M13 5q4 1 4 6q-4-1-4-6Z' fill='%23346547'/%3E%3Cpath d='M27 3q-3-3-1-6' stroke='%23346547' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 4Q7.5 0 15 4T30 4' stroke='%23346547' stroke-width='1.6'/%3E%3Cpath d='M13 5q4 1 4 6q-4-1-4-6Z' fill='%23346547'/%3E%3Cpath d='M27 3q-3-3-1-6' stroke='%23346547' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 4Q7.5 0 15 4T30 4' stroke='%23346547' stroke-width='1.6'/%3E%3Cpath d='M13 5q4 1 4 6q-4-1-4-6Z' fill='%23346547'/%3E%3Cpath d='M27 3q-3-3-1-6' stroke='%23346547' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 4Q7.5 0 15 4T30 4' stroke='%23346547' stroke-width='1.6'/%3E%3Cpath d='M13 5q4 1 4 6q-4-1-4-6Z' fill='%23346547'/%3E%3Cpath d='M27 3q-3-3-1-6' stroke='%23346547' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* ---------- casca e musgo nos blocos ---------- */
-html[data-tema="floresta"] :is(.ccard,.cad,.pc,.evcard,.qcard,.post){background-image:var(--fl-musgo),var(--fl-casca);
-  background-repeat:no-repeat,repeat;background-position:bottom,0 0;background-size:100% 100%,auto}
-html[data-tema="floresta"] :is(.seccols>.sec-wrap,.caixa,.sbody>.blk){background-image:var(--faixa),var(--fl-musgo),var(--fl-casca);
-  background-size:100% 3px,100% 100%,auto;background-repeat:no-repeat,no-repeat,repeat;background-position:top,bottom,0 0}
-html[data-tema="floresta"] :is(.caixa,.sbody>.blk){border-top-color:var(--blood2)}
-html[data-tema="floresta"] :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.seccols>.sec-wrap,.caixa,.sbody>.blk){
-  transition:box-shadow var(--mo-micro) var(--mo-entra),border-color var(--mo-micro) var(--mo-entra),transform var(--dur-3) var(--ease),rotate var(--dur-3) var(--ease)}
-@media (hover:hover){
-  html[data-tema="floresta"] :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.seccols>.sec-wrap,.caixa,.sbody>.blk):hover{
-    border-color:color-mix(in srgb,var(--blood2) 55%,var(--line2));box-shadow:var(--e1),var(--fl-brilho)}
+html[data-tema='floresta'] :is(.ccard, .cad, .pc, .evcard, .qcard, .post) {
+  background-image: var(--fl-musgo), var(--fl-casca);
+  background-repeat: no-repeat, repeat;
+  background-position:
+    bottom,
+    0 0;
+  background-size:
+    100% 100%,
+    auto;
+}
+html[data-tema='floresta'] :is(.seccols > .sec-wrap, .caixa, .sbody > .blk) {
+  background-image: var(--faixa), var(--fl-musgo), var(--fl-casca);
+  background-size:
+    100% 3px,
+    100% 100%,
+    auto;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-position:
+    top,
+    bottom,
+    0 0;
+}
+html[data-tema='floresta'] :is(.caixa, .sbody > .blk) {
+  border-top-color: var(--blood2);
+}
+html[data-tema='floresta'] :is(.ccard, .cad, .pc, .evcard, .qcard, .post, .seccols > .sec-wrap, .caixa, .sbody > .blk) {
+  transition:
+    box-shadow var(--mo-micro) var(--mo-entra),
+    border-color var(--mo-micro) var(--mo-entra),
+    transform var(--dur-3) var(--ease),
+    rotate var(--dur-3) var(--ease);
+}
+@media (hover: hover) {
+  html[data-tema='floresta']
+    :is(.ccard, .cad, .pc, .evcard, .qcard, .post, .seccols > .sec-wrap, .caixa, .sbody > .blk):hover {
+    border-color: color-mix(in srgb, var(--blood2) 55%, var(--line2));
+    box-shadow: var(--e1), var(--fl-brilho);
+  }
 }
 
 /* ---------- vinha que cresce no foco ---------- */
-html[data-tema="floresta"] :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.cv .card,.evcard,.qcard,.post,.resitem):is(:focus-visible,:has(:focus-visible)){
-  border-color:color-mix(in srgb,var(--blood2) 65%,var(--line2));box-shadow:var(--e1),var(--fl-brilho)}
-html[data-tema="floresta"] :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.evcard,.resitem):is(:focus-visible,:has(:focus-visible))::before{opacity:1;mask-size:11rem 11rem,11rem 11rem}
-html[data-tema="floresta"] .cv .card:is(:focus-visible,:has(:focus-visible))::before{opacity:1;mask-size:70px 70px,70px 70px}
-html[data-tema="floresta"] :is(.qcard,.post):is(:focus-visible,:has(:focus-visible))::before{opacity:1;mask-size:4.5rem 4.5rem,4.5rem 4.5rem}
-@media (hover:hover){
-  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.cv .card,.evcard,.qcard,.post,.resitem):hover::before{
-    animation:flbrisa 1.8s 1.2s ease-in-out 2}
+html[data-tema='floresta']
+  :is(.ccard, .cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .cv .card, .evcard, .qcard, .post, .resitem):is(
+    :focus-visible,
+    :has(:focus-visible)
+  ) {
+  border-color: color-mix(in srgb, var(--blood2) 65%, var(--line2));
+  box-shadow: var(--e1), var(--fl-brilho);
 }
-@keyframes flbrisa{
-  0%,100%{mask-position:left bottom,right top}
-  50%{mask-position:calc(0% + 1.5px) calc(100% - 1px),calc(100% - 1.5px) calc(0% + 1px)}
+html[data-tema='floresta']
+  :is(.ccard, .cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .evcard, .resitem):is(
+    :focus-visible,
+    :has(:focus-visible)
+  )::before {
+  opacity: 1;
+  mask-size:
+    11rem 11rem,
+    11rem 11rem;
+}
+html[data-tema='floresta'] .cv .card:is(:focus-visible, :has(:focus-visible))::before {
+  opacity: 1;
+  mask-size:
+    70px 70px,
+    70px 70px;
+}
+html[data-tema='floresta'] :is(.qcard, .post):is(:focus-visible, :has(:focus-visible))::before {
+  opacity: 1;
+  mask-size:
+    4.5rem 4.5rem,
+    4.5rem 4.5rem;
+}
+@media (hover: hover) {
+  html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+    :is(
+      .ccard,
+      .cad,
+      .pc,
+      .seccols > .sec-wrap,
+      .caixa,
+      .sbody > .blk,
+      .cv .card,
+      .evcard,
+      .qcard,
+      .post,
+      .resitem
+    ):hover::before {
+    animation: flbrisa 1.8s 1.2s ease-in-out 2;
+  }
+}
+@keyframes flbrisa {
+  0%,
+  100% {
+    mask-position:
+      left bottom,
+      right top;
+  }
+  50% {
+    mask-position:
+      calc(0% + 1.5px) calc(100% - 1px),
+      calc(100% - 1.5px) calc(0% + 1px);
+  }
 }
 
 /* ---------- topo, abas e trilha ---------- */
-html[data-tema="floresta"] header.top::after{background:linear-gradient(90deg,transparent,var(--blood) 12%,var(--blood2) 50%,var(--blood) 88%,transparent)}
-html[data-tema="floresta"] .tabtraco{height:3px;background:linear-gradient(90deg,var(--blood),var(--blood2) 50%,var(--ok));
-  box-shadow:0 0 .5rem color-mix(in srgb,var(--blood2) 55%,transparent)}
-html[data-tema="floresta"] nav.tabs .tab{transition:color var(--mo-micro) var(--mo-entra)}
-html[data-tema="floresta"] #nowbar .nbdot{background:var(--blood2);box-shadow:0 0 .4rem var(--blood2)}
+html[data-tema='floresta'] header.top::after {
+  background: linear-gradient(90deg, transparent, var(--blood) 12%, var(--blood2) 50%, var(--blood) 88%, transparent);
+}
+html[data-tema='floresta'] .tabtraco {
+  height: 3px;
+  background: linear-gradient(90deg, var(--blood), var(--blood2) 50%, var(--ok));
+  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--blood2) 55%, transparent);
+}
+html[data-tema='floresta'] nav.tabs .tab {
+  transition: color var(--mo-micro) var(--mo-entra);
+}
+html[data-tema='floresta'] #nowbar .nbdot {
+  background: var(--blood2);
+  box-shadow: 0 0 0.4rem var(--blood2);
+}
 
 /* ---------- botoes ---------- */
-html[data-tema="floresta"] :is(.btn.sec,.ibtn,.tbtn,.edb){transition:border-color var(--mo-micro) var(--mo-entra),box-shadow var(--mo-micro) var(--mo-entra),color var(--mo-micro) var(--mo-entra),background-color var(--mo-micro) var(--mo-entra)}
-html[data-tema="floresta"] :is(.btn.sec,.ibtn):hover{border-color:var(--blood2);box-shadow:var(--e1),var(--fl-brilho)}
-html[data-tema="floresta"] :is(.tbtn,.edb):hover{border-color:color-mix(in srgb,var(--blood2) 60%,var(--line2))}
-html[data-tema="floresta"] :is(.ibtn.on,.ibtn[aria-pressed="true"]){border-color:var(--blood2);box-shadow:inset 0 -.125rem 0 color-mix(in srgb,var(--blood2) 70%,transparent)}
-html[data-tema="floresta"] :focus-visible{outline-color:var(--blood2)}
+html[data-tema='floresta'] :is(.btn.sec, .ibtn, .tbtn, .edb) {
+  transition:
+    border-color var(--mo-micro) var(--mo-entra),
+    box-shadow var(--mo-micro) var(--mo-entra),
+    color var(--mo-micro) var(--mo-entra),
+    background-color var(--mo-micro) var(--mo-entra);
+}
+html[data-tema='floresta'] :is(.btn.sec, .ibtn):hover {
+  border-color: var(--blood2);
+  box-shadow: var(--e1), var(--fl-brilho);
+}
+html[data-tema='floresta'] :is(.tbtn, .edb):hover {
+  border-color: color-mix(in srgb, var(--blood2) 60%, var(--line2));
+}
+html[data-tema='floresta'] :is(.ibtn.on, .ibtn[aria-pressed='true']) {
+  border-color: var(--blood2);
+  box-shadow: inset 0 -0.125rem 0 color-mix(in srgb, var(--blood2) 70%, transparent);
+}
+html[data-tema='floresta'] :focus-visible {
+  outline-color: var(--blood2);
+}
 
 /* ---------- links ---------- */
-html[data-tema="floresta"] :is(main,.sheet) a:not([class]){text-decoration:none;
-  background:linear-gradient(90deg,var(--blood2) 50%,color-mix(in srgb,var(--fg2) 45%,transparent) 50%) 100% 100%/200% 1px no-repeat;
-  transition:background-position var(--mo-micro) var(--mo-entra),color var(--mo-micro) var(--mo-entra)}
-html[data-tema="floresta"] :is(main,.sheet) a:not([class]):is(:hover,:focus-visible){background-position:0 100%;color:var(--fg)}
+html[data-tema='floresta'] :is(main, .sheet) a:not([class]) {
+  text-decoration: none;
+  background: linear-gradient(90deg, var(--blood2) 50%, color-mix(in srgb, var(--fg2) 45%, transparent) 50%) 100%
+    100%/200% 1px no-repeat;
+  transition:
+    background-position var(--mo-micro) var(--mo-entra),
+    color var(--mo-micro) var(--mo-entra);
+}
+html[data-tema='floresta'] :is(main, .sheet) a:not([class]):is(:hover, :focus-visible) {
+  background-position: 0 100%;
+  color: var(--fg);
+}
 
 /* ---------- janelas e avisos ---------- */
-html[data-tema="floresta"] .ov>.sheet{border-color:color-mix(in srgb,var(--blood) 45%,var(--line2))}
-html[data-tema="floresta"] .ov>.sheet .shead{background-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--blood2) 50%,transparent),transparent);
-  background-size:100% 1px;background-position:bottom;background-repeat:no-repeat}
-html[data-tema="floresta"] .toasts>.toast{background-image:var(--fl-casca)}
-html[data-tema="floresta"] .toast.erro{border-left-color:var(--warn)}
-html[data-tema="floresta"] .toast.erro .tico{background:var(--warn);color:var(--bg)}
+html[data-tema='floresta'] .ov > .sheet {
+  border-color: color-mix(in srgb, var(--blood) 45%, var(--line2));
+}
+html[data-tema='floresta'] .ov > .sheet .shead {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--blood2) 50%, transparent),
+    transparent
+  );
+  background-size: 100% 1px;
+  background-position: bottom;
+  background-repeat: no-repeat;
+}
+html[data-tema='floresta'] .toasts > .toast {
+  background-image: var(--fl-casca);
+}
+html[data-tema='floresta'] .toast.erro {
+  border-left-color: var(--warn);
+}
+html[data-tema='floresta'] .toast.erro .tico {
+  background: var(--warn);
+  color: var(--bg);
+}
 
 /* ---------- clima ---------- */
-html[data-tema="floresta"][data-clima="combate"] .atmo::after{background:radial-gradient(ellipse at center,transparent 40%,color-mix(in srgb,var(--warn) 30%,transparent) 125%)}
-html[data-tema="floresta"][data-clima="descanso"] .atmo::after{background:radial-gradient(ellipse at 50% 105%,color-mix(in srgb,var(--warn) 16%,transparent),color-mix(in srgb,var(--gold) 8%,transparent) 40%,transparent 72%)}
+html[data-tema='floresta'][data-clima='combate'] .atmo::after {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    color-mix(in srgb, var(--warn) 30%, transparent) 125%
+  );
+}
+html[data-tema='floresta'][data-clima='descanso'] .atmo::after {
+  background: radial-gradient(
+    ellipse at 50% 105%,
+    color-mix(in srgb, var(--warn) 16%, transparent),
+    color-mix(in srgb, var(--gold) 8%, transparent) 40%,
+    transparent 72%
+  );
+}
 
 /* ---------- cortina de folhagem ---------- */
-html[data-tema="floresta"] #veuTela{position:fixed;inset:0;z-index:var(--z-frente);pointer-events:none;opacity:0;
-  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--blood-dim) 70%,var(--bg)) 0 45%,var(--bg) 95%);
-  mask:var(--fl-folhas) 0 0/7rem 7rem,radial-gradient(ellipse at center,transparent 0 40%,var(--fg) 78%);mask-composite:add}
+html[data-tema='floresta'] #veuTela {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-frente);
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--blood-dim) 70%, var(--bg)) 0 45%,
+    var(--bg) 95%
+  );
+  mask:
+    var(--fl-folhas) 0 0/7rem 7rem,
+    radial-gradient(ellipse at center, transparent 0 40%, var(--fg) 78%);
+  mask-composite: add;
+}
 
 /* ---------- faixa de evento ---------- */
-html[data-tema="floresta"] .evfaixa:not(.breve):not(.mensagem):not(.capitulo){position:relative;
-  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 88%,transparent) 16% 84%,transparent),var(--fl-casca)}
-html[data-tema="floresta"] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::before,
-html[data-tema="floresta"] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::after{content:"";position:absolute;left:0;right:0;height:1.5rem;pointer-events:none;
-  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--blood) 85%,var(--bg)) 18% 82%,transparent);
-  mask:var(--fl-folhas) 0 0/3.5rem 3.5rem repeat-x}
-html[data-tema="floresta"] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::before{top:-.75rem}
-html[data-tema="floresta"] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::after{bottom:-.75rem;mask-position:1.75rem 100%}
-html[data-tema="floresta"] .evfaixa .evtit{text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent),0 0 .7em color-mix(in srgb,var(--blood2) 45%,transparent)}
-html[data-tema="floresta"] .evfaixa .evsub{color:var(--ok)}
-html[data-tema="floresta"] :is(.evfaixa .evorn,.evfaixa.capitulo .evorn){width:min(22rem,64vw);height:1.5rem;
-  background:linear-gradient(90deg,var(--blood),var(--blood2) 35%,var(--ok) 50%,var(--blood2) 65%,var(--blood));
-  mask:var(--fl-vinha) center/100% 100% no-repeat}
-html[data-tema="floresta"] .evfaixa[data-evento="dado:critico"] .evtit{color:var(--gold2);text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent),0 0 .8em color-mix(in srgb,var(--gold2) 50%,transparent)}
-html[data-tema="floresta"] .evfaixa[data-evento="dado:critico"] .evorn{background:linear-gradient(90deg,var(--blood2),var(--gold2) 50%,var(--blood2))}
-html[data-tema="floresta"] .evfaixa[data-evento="dado:falha"] .evtit{color:var(--fg2);text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent)}
-html[data-tema="floresta"] .evfaixa[data-evento="dado:falha"] .evorn{background:linear-gradient(90deg,var(--line2),var(--warn) 50%,var(--line2));mask-image:var(--fl-galho)}
-html[data-tema="floresta"] .evfaixa[data-evento="combate:inicio"] .evsub{color:var(--warn)}
-html[data-tema="floresta"] .evfaixa[data-evento="combate:inicio"] .evorn{background:linear-gradient(90deg,transparent,var(--warn) 20% 80%,transparent);mask:var(--fl-espinho) 0 50%/2rem 1.5rem repeat-x}
-html[data-tema="floresta"] .evfaixa[data-evento="nivel"] .evtit{color:var(--gold2)}
-html[data-tema="floresta"] .evfaixa[data-evento="descanso"] .evorn{background:linear-gradient(90deg,var(--blood),var(--warn) 50%,var(--blood))}
-html[data-tema="floresta"] .evfaixa.solene .evtit{color:var(--fg2);text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent)}
-html[data-tema="floresta"] .evfaixa.solene .evorn{background:linear-gradient(90deg,transparent,var(--fg3) 30% 70%,transparent)}
-html[data-tema="floresta"] .evfaixa.solene::before,html[data-tema="floresta"] .evfaixa.solene::after{opacity:.5}
-html[data-tema="floresta"] .evfaixa.mensagem{background-image:var(--fl-musgo),var(--fl-casca);border-left:3px solid var(--blood2)}
-html[data-tema="floresta"] .evfaixa.mensagem .evsub{color:var(--blood2)}
-html[data-tema="floresta"] .evfaixa.mensagem .evtit{text-shadow:none}
-html[data-tema="floresta"] .evfaixa.capitulo .evtit{text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent),0 0 1.4em color-mix(in srgb,var(--blood2) 55%,transparent)}
-html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa:not(.breve):not(.mensagem) .evorn{animation:flvinha .9s .2s var(--mo-entra) backwards}
-@keyframes flvinha{from{clip-path:inset(0 50% 0 50%);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
+html[data-tema='floresta'] .evfaixa:not(.breve):not(.mensagem):not(.capitulo) {
+  position: relative;
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--bg) 88%, transparent) 16% 84%, transparent),
+    var(--fl-casca);
+}
+html[data-tema='floresta'] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::before,
+html[data-tema='floresta'] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5rem;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--blood) 85%, var(--bg)) 18% 82%, transparent);
+  mask: var(--fl-folhas) 0 0/3.5rem 3.5rem repeat-x;
+}
+html[data-tema='floresta'] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::before {
+  top: -0.75rem;
+}
+html[data-tema='floresta'] .evfaixa:not(.breve):not(.mensagem):not(.capitulo)::after {
+  bottom: -0.75rem;
+  mask-position: 1.75rem 100%;
+}
+html[data-tema='floresta'] .evfaixa .evtit {
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--bg) 85%, transparent),
+    0 0 0.7em color-mix(in srgb, var(--blood2) 45%, transparent);
+}
+html[data-tema='floresta'] .evfaixa .evsub {
+  color: var(--ok);
+}
+html[data-tema='floresta'] :is(.evfaixa .evorn, .evfaixa.capitulo .evorn) {
+  width: min(22rem, 64vw);
+  height: 1.5rem;
+  background: linear-gradient(90deg, var(--blood), var(--blood2) 35%, var(--ok) 50%, var(--blood2) 65%, var(--blood));
+  mask: var(--fl-vinha) center/100% 100% no-repeat;
+}
+html[data-tema='floresta'] .evfaixa[data-evento='dado:critico'] .evtit {
+  color: var(--gold2);
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--bg) 85%, transparent),
+    0 0 0.8em color-mix(in srgb, var(--gold2) 50%, transparent);
+}
+html[data-tema='floresta'] .evfaixa[data-evento='dado:critico'] .evorn {
+  background: linear-gradient(90deg, var(--blood2), var(--gold2) 50%, var(--blood2));
+}
+html[data-tema='floresta'] .evfaixa[data-evento='dado:falha'] .evtit {
+  color: var(--fg2);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--bg) 85%, transparent);
+}
+html[data-tema='floresta'] .evfaixa[data-evento='dado:falha'] .evorn {
+  background: linear-gradient(90deg, var(--line2), var(--warn) 50%, var(--line2));
+  mask-image: var(--fl-galho);
+}
+html[data-tema='floresta'] .evfaixa[data-evento='combate:inicio'] .evsub {
+  color: var(--warn);
+}
+html[data-tema='floresta'] .evfaixa[data-evento='combate:inicio'] .evorn {
+  background: linear-gradient(90deg, transparent, var(--warn) 20% 80%, transparent);
+  mask: var(--fl-espinho) 0 50%/2rem 1.5rem repeat-x;
+}
+html[data-tema='floresta'] .evfaixa[data-evento='nivel'] .evtit {
+  color: var(--gold2);
+}
+html[data-tema='floresta'] .evfaixa[data-evento='descanso'] .evorn {
+  background: linear-gradient(90deg, var(--blood), var(--warn) 50%, var(--blood));
+}
+html[data-tema='floresta'] .evfaixa.solene .evtit {
+  color: var(--fg2);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--bg) 85%, transparent);
+}
+html[data-tema='floresta'] .evfaixa.solene .evorn {
+  background: linear-gradient(90deg, transparent, var(--fg3) 30% 70%, transparent);
+}
+html[data-tema='floresta'] .evfaixa.solene::before,
+html[data-tema='floresta'] .evfaixa.solene::after {
+  opacity: 0.5;
+}
+html[data-tema='floresta'] .evfaixa.mensagem {
+  background-image: var(--fl-musgo), var(--fl-casca);
+  border-left: 3px solid var(--blood2);
+}
+html[data-tema='floresta'] .evfaixa.mensagem .evsub {
+  color: var(--blood2);
+}
+html[data-tema='floresta'] .evfaixa.mensagem .evtit {
+  text-shadow: none;
+}
+html[data-tema='floresta'] .evfaixa.capitulo .evtit {
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--bg) 85%, transparent),
+    0 0 1.4em color-mix(in srgb, var(--blood2) 55%, transparent);
+}
+html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado']) .evfaixa:not(.breve):not(.mensagem) .evorn {
+  animation: flvinha 0.9s var(--dur-2) var(--mo-entra) backwards;
+}
+@keyframes flvinha {
+  from {
+    clip-path: inset(0 50% 0 50%);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
 
 /* ---------- letras entalhadas ---------- */
-html[data-tema="floresta"] .rv-entalhe .rvch{text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent),0 0 .5em color-mix(in srgb,var(--blood2) 50%,transparent)}
+html[data-tema='floresta'] .rv-entalhe .rvch {
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--bg) 85%, transparent),
+    0 0 0.5em color-mix(in srgb, var(--blood2) 50%, transparent);
+}
 
 /* ---------- cinematicas ---------- */
-html[data-tema="floresta"] .flcena{display:grid;place-items:center}
-html[data-tema="floresta"] .flcena .flcopa{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--blood-dim) 75%,var(--bg)),var(--bg) 78%)}
-html[data-tema="floresta"] .flcena .flfeixe{position:absolute;top:-10vh;left:50%;width:22vmin;height:125vh;margin-left:-11vmin;pointer-events:none;transform-origin:50% 0;
-  background:linear-gradient(to bottom,color-mix(in srgb,var(--gold2) 50%,transparent),color-mix(in srgb,var(--gold2) 14%,transparent) 60%,transparent);
-  mask:linear-gradient(90deg,transparent,var(--fg) 30% 70%,transparent);mix-blend-mode:screen}
-html[data-tema="floresta"] .flcena .flsombra{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--bg) 78%,transparent),color-mix(in srgb,var(--bg) 96%,transparent) 80%)}
-html[data-tema="floresta"] .flcena .fltexto{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:var(--s-4);text-align:center;pointer-events:none}
-html[data-tema="floresta"] .flcena .flsub{font-family:var(--ui);font-size:var(--fs-3);letter-spacing:.4em;text-transform:uppercase;color:var(--ok);padding-left:.4em}
-html[data-tema="floresta"] .flcena .fltit{font-family:var(--disp);font-size:clamp(2.2rem,7vw,4.5rem);font-weight:var(--fw-titulo);letter-spacing:.06em;line-height:1.05;color:var(--gold2);
-  text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent),0 0 1em color-mix(in srgb,var(--gold2) 45%,transparent)}
-html[data-tema="floresta"] .flcena .solene .fltit{color:var(--fg2);font-weight:var(--fw-texto);letter-spacing:.12em;text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 85%,transparent)}
-html[data-tema="floresta"] .flcena .solene .flsub{color:var(--fg3);letter-spacing:.12em;text-transform:none;font-family:var(--body);font-size:var(--fs-4)}
-html[data-tema="floresta"] .flcena .flramo{display:block;width:min(22rem,60vw);height:1.5rem;background:linear-gradient(90deg,transparent,var(--fg3) 25% 75%,transparent);
-  mask:var(--fl-galho) center/100% 100% no-repeat;transform-origin:50% 50%}
-html.imx-sem-flashes[data-tema="floresta"] .flcena .flfeixe{display:none}
+html[data-tema='floresta'] .flcena {
+  display: grid;
+  place-items: center;
+}
+html[data-tema='floresta'] .flcena .flcopa {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--blood-dim) 75%, var(--bg)), var(--bg) 78%);
+}
+html[data-tema='floresta'] .flcena .flfeixe {
+  position: absolute;
+  top: -10vh;
+  left: 50%;
+  width: 22vmin;
+  height: 125vh;
+  margin-left: -11vmin;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--gold2) 50%, transparent),
+    color-mix(in srgb, var(--gold2) 14%, transparent) 60%,
+    transparent
+  );
+  mask: linear-gradient(90deg, transparent, var(--fg) 30% 70%, transparent);
+  mix-blend-mode: screen;
+}
+html[data-tema='floresta'] .flcena .flsombra {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--bg) 78%, transparent),
+    color-mix(in srgb, var(--bg) 96%, transparent) 80%
+  );
+}
+html[data-tema='floresta'] .flcena .fltexto {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  text-align: center;
+  pointer-events: none;
+}
+html[data-tema='floresta'] .flcena .flsub {
+  font-family: var(--ui);
+  font-size: var(--fs-3);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--ok);
+  padding-left: 0.4em;
+}
+html[data-tema='floresta'] .flcena .fltit {
+  font-family: var(--disp);
+  font-size: clamp(2.2rem, 7vw, 4.5rem);
+  font-weight: var(--fw-titulo);
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  color: var(--gold2);
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--bg) 85%, transparent),
+    0 0 1em color-mix(in srgb, var(--gold2) 45%, transparent);
+}
+html[data-tema='floresta'] .flcena .solene .fltit {
+  color: var(--fg2);
+  font-weight: var(--fw-texto);
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--bg) 85%, transparent);
+}
+html[data-tema='floresta'] .flcena .solene .flsub {
+  color: var(--fg3);
+  letter-spacing: 0.12em;
+  text-transform: none;
+  font-family: var(--body);
+  font-size: var(--fs-4);
+}
+html[data-tema='floresta'] .flcena .flramo {
+  display: block;
+  width: min(22rem, 60vw);
+  height: 1.5rem;
+  background: linear-gradient(90deg, transparent, var(--fg3) 25% 75%, transparent);
+  mask: var(--fl-galho) center/100% 100% no-repeat;
+  transform-origin: 50% 50%;
+}
+html.imx-sem-flashes[data-tema='floresta'] .flcena .flfeixe {
+  display: none;
+}
 
 /* ---------- carregando: a semente brota ---------- */
-html[data-tema="floresta"] .carrega-tema[data-materia="casca"] .ctfig{position:relative;width:4rem;height:4rem;border:0;border-radius:0;animation:none}
-html[data-tema="floresta"] .carrega-tema[data-materia="casca"] .ctfig>i{position:absolute;display:block;left:50%}
-html[data-tema="floresta"] .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(1){bottom:0;width:3rem;height:.9rem;margin-left:-1.5rem;border-radius:50% 50% 0 0/100% 100% 0 0;
-  background:linear-gradient(var(--line2),color-mix(in srgb,var(--line2) 30%,transparent))}
-html[data-tema="floresta"] .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(2){bottom:.7rem;width:2px;height:2rem;margin-left:-1px;border-radius:var(--r-xs);
-  background:linear-gradient(to top,var(--blood),var(--blood2));transform-origin:50% 100%}
-html[data-tema="floresta"] .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(3){bottom:2.5rem;width:2rem;height:1rem;margin-left:-1rem;background:var(--blood2);
-  mask:var(--fl-broto) center/100% 100% no-repeat;transform-origin:50% 100%;filter:drop-shadow(0 0 .3rem color-mix(in srgb,var(--blood2) 60%,transparent))}
-html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(2){animation:flcaule 2.8s var(--mo-entra) infinite}
-html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(3){animation:flbroto 2.8s var(--mo-enfase) infinite}
-@keyframes flcaule{0%{transform:scaleY(0);opacity:0}8%{opacity:1}40%,86%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-@keyframes flbroto{0%,34%{transform:scale(0) rotate(-20deg);opacity:0}58%,86%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+html[data-tema='floresta'] .carrega-tema[data-materia='casca'] .ctfig {
+  position: relative;
+  width: 4rem;
+  height: 4rem;
+  border: 0;
+  border-radius: 0;
+  animation: none;
+}
+html[data-tema='floresta'] .carrega-tema[data-materia='casca'] .ctfig > i {
+  position: absolute;
+  display: block;
+  left: 50%;
+}
+html[data-tema='floresta'] .carrega-tema[data-materia='casca'] .ctfig > i:nth-child(1) {
+  bottom: 0;
+  width: 3rem;
+  height: 0.9rem;
+  margin-left: -1.5rem;
+  border-radius: 50% 50% 0 0/100% 100% 0 0;
+  background: linear-gradient(var(--line2), color-mix(in srgb, var(--line2) 30%, transparent));
+}
+html[data-tema='floresta'] .carrega-tema[data-materia='casca'] .ctfig > i:nth-child(2) {
+  bottom: 0.7rem;
+  width: 2px;
+  height: 2rem;
+  margin-left: -1px;
+  border-radius: var(--r-xs);
+  background: linear-gradient(to top, var(--blood), var(--blood2));
+  transform-origin: 50% 100%;
+}
+html[data-tema='floresta'] .carrega-tema[data-materia='casca'] .ctfig > i:nth-child(3) {
+  bottom: 2.5rem;
+  width: 2rem;
+  height: 1rem;
+  margin-left: -1rem;
+  background: var(--blood2);
+  mask: var(--fl-broto) center/100% 100% no-repeat;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 0.3rem color-mix(in srgb, var(--blood2) 60%, transparent));
+}
+html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+  .carrega-tema[data-materia='casca']
+  .ctfig
+  > i:nth-child(2) {
+  animation: flcaule 2.8s var(--mo-entra) infinite;
+}
+html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+  .carrega-tema[data-materia='casca']
+  .ctfig
+  > i:nth-child(3) {
+  animation: flbroto 2.8s var(--mo-enfase) infinite;
+}
+@keyframes flcaule {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  40%,
+  86% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+@keyframes flbroto {
+  0%,
+  34% {
+    transform: scale(0) rotate(-20deg);
+    opacity: 0;
+  }
+  58%,
+  86% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
 
 /* ---------- lista vazia: o toco com broto ---------- */
-html[data-tema="floresta"] .empty[data-materia="casca"] .vzfig{display:block;position:relative;width:4.5rem;height:3.5rem;margin:0 auto var(--s-2)}
-html[data-tema="floresta"] .empty[data-materia="casca"] .vzfig>i{position:absolute;display:block}
-html[data-tema="floresta"] .empty[data-materia="casca"] .vzfig>i:nth-child(1){inset:auto 0 0 0;height:3rem;
-  background:linear-gradient(var(--line2),var(--bg4));mask:var(--fl-toco) center/100% 100% no-repeat,var(--fl-aneis) center/100% 100% no-repeat;mask-composite:exclude}
-html[data-tema="floresta"] .empty[data-materia="casca"] .vzfig>i:nth-child(2){left:50%;top:0;width:1.5rem;height:.75rem;margin-left:-.25rem;background:var(--blood2);
-  mask:var(--fl-broto) center/100% 100% no-repeat;opacity:.85}
+html[data-tema='floresta'] .empty[data-materia='casca'] .vzfig {
+  display: block;
+  position: relative;
+  width: 4.5rem;
+  height: 3.5rem;
+  margin: 0 auto var(--s-2);
+}
+html[data-tema='floresta'] .empty[data-materia='casca'] .vzfig > i {
+  position: absolute;
+  display: block;
+}
+html[data-tema='floresta'] .empty[data-materia='casca'] .vzfig > i:nth-child(1) {
+  inset: auto 0 0 0;
+  height: 3rem;
+  background: linear-gradient(var(--line2), var(--bg4));
+  mask:
+    var(--fl-toco) center/100% 100% no-repeat,
+    var(--fl-aneis) center/100% 100% no-repeat;
+  mask-composite: exclude;
+}
+html[data-tema='floresta'] .empty[data-materia='casca'] .vzfig > i:nth-child(2) {
+  left: 50%;
+  top: 0;
+  width: 1.5rem;
+  height: 0.75rem;
+  margin-left: -0.25rem;
+  background: var(--blood2);
+  mask: var(--fl-broto) center/100% 100% no-repeat;
+  opacity: 0.85;
+}
 
 /* ---------- ficha ---------- */
-html[data-tema="floresta"] .fxtrilho{background:var(--bg4) var(--fl-casca);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blood) 45%,var(--line2))}
-html[data-tema="floresta"] .fxtrilho>.valor{background:repeating-linear-gradient(90deg,transparent 0 1.1rem,color-mix(in srgb,var(--blood-dim) 70%,transparent) 1.1rem 1.2rem),
-  linear-gradient(90deg,var(--blood),var(--blood2))}
-html[data-tema="floresta"] .fxtrilho.dano .valor{animation:flmurcha .55s var(--mo-sai)}
-html[data-tema="floresta"] .fxtrilho.cura .valor{animation:flbrota .7s var(--mo-entra)}
-@keyframes flmurcha{30%{filter:saturate(.25) brightness(.75)}}
-@keyframes flbrota{from{filter:brightness(1.6) saturate(1.4)}}
-html[data-tema="floresta"] .fxcond .cond{transition:background-color var(--mo-micro) var(--mo-entra),color var(--mo-micro) var(--mo-entra),border-color var(--mo-micro) var(--mo-entra)}
-html[data-tema="floresta"] .fxcond .cond[aria-pressed="true"]{border-color:var(--blood2);background:linear-gradient(color-mix(in srgb,var(--blood) 22%,var(--bg3)),var(--bg4))}
-html[data-tema="floresta"] .fxcond .cond .condico{border-radius:0 100% 0 100%;rotate:-45deg}
-html[data-tema="floresta"] .fxcond .cond[aria-pressed="true"] .condico{background:var(--ok);animation:none}
-html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .fxcond .cond[aria-pressed="true"] .condico{animation:flsopro 2.6s ease-in-out infinite}
-@keyframes flsopro{50%{transform:rotate(14deg) scale(1.12)}}
-html[data-tema="floresta"] .fxinv>.inv{background:var(--bg3) var(--fl-casca);border-left:3px solid var(--blood-dim);
-  transition:border-color var(--mo-micro) var(--mo-entra),box-shadow var(--mo-base) var(--mo-enfase),rotate var(--mo-base) var(--mo-enfase),scale var(--mo-base) var(--mo-enfase)}
-html[data-tema="floresta"] .fxinv>.inv:hover{border-left-color:var(--blood2)}
-html[data-tema="floresta"] .fxinv>.inv.arrastando{rotate:-1.2deg;scale:1.02;border-color:var(--blood2);box-shadow:var(--e3)}
+html[data-tema='floresta'] .fxtrilho {
+  background: var(--bg4) var(--fl-casca);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blood) 45%, var(--line2));
+}
+html[data-tema='floresta'] .fxtrilho > .valor {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 1.1rem,
+      color-mix(in srgb, var(--blood-dim) 70%, transparent) 1.1rem 1.2rem
+    ),
+    linear-gradient(90deg, var(--blood), var(--blood2));
+}
+html[data-tema='floresta'] .fxtrilho.dano .valor {
+  animation: flmurcha 0.55s var(--mo-sai);
+}
+html[data-tema='floresta'] .fxtrilho.cura .valor {
+  animation: flbrota 0.7s var(--mo-entra);
+}
+@keyframes flmurcha {
+  30% {
+    filter: saturate(0.25) brightness(0.75);
+  }
+}
+@keyframes flbrota {
+  from {
+    filter: brightness(1.6) saturate(1.4);
+  }
+}
+html[data-tema='floresta'] .fxcond .cond {
+  transition:
+    background-color var(--mo-micro) var(--mo-entra),
+    color var(--mo-micro) var(--mo-entra),
+    border-color var(--mo-micro) var(--mo-entra);
+}
+html[data-tema='floresta'] .fxcond .cond[aria-pressed='true'] {
+  border-color: var(--blood2);
+  background: linear-gradient(color-mix(in srgb, var(--blood) 22%, var(--bg3)), var(--bg4));
+}
+html[data-tema='floresta'] .fxcond .cond .condico {
+  border-radius: 0 100% 0 100%;
+  rotate: -45deg;
+}
+html[data-tema='floresta'] .fxcond .cond[aria-pressed='true'] .condico {
+  background: var(--ok);
+  animation: none;
+}
+html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+  .fxcond
+  .cond[aria-pressed='true']
+  .condico {
+  animation: flsopro 2.6s ease-in-out infinite;
+}
+@keyframes flsopro {
+  50% {
+    transform: rotate(14deg) scale(1.12);
+  }
+}
+html[data-tema='floresta'] .fxinv > .inv {
+  background: var(--bg3) var(--fl-casca);
+  border-left: 3px solid var(--blood-dim);
+  transition:
+    border-color var(--mo-micro) var(--mo-entra),
+    box-shadow var(--mo-base) var(--mo-enfase),
+    rotate var(--mo-base) var(--mo-enfase),
+    scale var(--mo-base) var(--mo-enfase);
+}
+html[data-tema='floresta'] .fxinv > .inv:hover {
+  border-left-color: var(--blood2);
+}
+html[data-tema='floresta'] .fxinv > .inv.arrastando {
+  rotate: -1.2deg;
+  scale: 1.02;
+  border-color: var(--blood2);
+  box-shadow: var(--e3);
+}
 
 /* ---------- gravou: o selo de folha ---------- */
-html[data-tema="floresta"] .savest.salvo .svtx{color:var(--ok)}
-html[data-tema="floresta"] .savest.salvo .svico svg{color:var(--fg)}
-html[data-tema="floresta"] .savest.salvo .svico::before{content:"";grid-area:1/1;width:1.125rem;height:1.125rem;border-radius:0 100% 0 100%;rotate:-45deg;
-  background:color-mix(in srgb,var(--blood) 75%,transparent)}
-html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .savest.salvo .svico::before{animation:flselo .45s var(--mo-enfase) backwards}
-@keyframes flselo{from{transform:scale(0) rotate(-80deg);opacity:0}}
+html[data-tema='floresta'] .savest.salvo .svtx {
+  color: var(--ok);
+}
+html[data-tema='floresta'] .savest.salvo .svico svg {
+  color: var(--fg);
+}
+html[data-tema='floresta'] .savest.salvo .svico::before {
+  content: '';
+  grid-area: 1/1;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0 100% 0 100%;
+  rotate: -45deg;
+  background: color-mix(in srgb, var(--blood) 75%, transparent);
+}
+html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico::before {
+  animation: flselo 0.45s var(--mo-enfase) backwards;
+}
+@keyframes flselo {
+  from {
+    transform: scale(0) rotate(-80deg);
+    opacity: 0;
+  }
+}
 
 /* ---------- movimento reduzido ---------- */
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) :is(.ccard,.cad,.pc,.seccols>.sec-wrap,.caixa,.sbody>.blk,.cv .card,.evcard,.qcard,.post,.resitem):hover::before{animation:none}
-  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .evfaixa:not(.breve):not(.mensagem) .evorn{animation:none}
-  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(2){animation:none}
-  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema[data-materia="casca"] .ctfig>i:nth-child(3){animation:none}
-  html[data-tema="floresta"] .fxtrilho.dano .valor{animation:none}
-  html[data-tema="floresta"] .fxtrilho.cura .valor{animation:none}
-  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .fxcond .cond[aria-pressed="true"] .condico{animation:none}
-  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .savest.salvo .svico::before{animation:none}
-  html[data-tema="floresta"] .fxinv>.inv.arrastando{rotate:none;scale:none}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+    :is(
+      .ccard,
+      .cad,
+      .pc,
+      .seccols > .sec-wrap,
+      .caixa,
+      .sbody > .blk,
+      .cv .card,
+      .evcard,
+      .qcard,
+      .post,
+      .resitem
+    ):hover::before {
+    animation: none;
+  }
+  html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+    .evfaixa:not(.breve):not(.mensagem)
+    .evorn {
+    animation: none;
+  }
+  html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+    .carrega-tema[data-materia='casca']
+    .ctfig
+    > i:nth-child(2) {
+    animation: none;
+  }
+  html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+    .carrega-tema[data-materia='casca']
+    .ctfig
+    > i:nth-child(3) {
+    animation: none;
+  }
+  html[data-tema='floresta'] .fxtrilho.dano .valor {
+    animation: none;
+  }
+  html[data-tema='floresta'] .fxtrilho.cura .valor {
+    animation: none;
+  }
+  html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+    .fxcond
+    .cond[aria-pressed='true']
+    .condico {
+    animation: none;
+  }
+  html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico::before {
+    animation: none;
+  }
+  html[data-tema='floresta'] .fxinv > .inv.arrastando {
+    rotate: none;
+    scale: none;
+  }
 }
 
 /* ---------- ponta da tarefa: folha ---------- */
-html[data-tema="floresta"] .tarefaponta::before{content:"";width:.9rem;height:.9rem;transform:translate(-30%,-85%) rotate(-20deg);transform-origin:20% 90%;background:var(--blood2);
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14C2 6 8 2 14 2c0 6-4 12-12 12z'/%3E%3C/svg%3E") center/contain no-repeat}
-html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:flfolha 2.4s ease-in-out infinite alternate}
-@keyframes flfolha{from{transform:translate(-30%,-85%) rotate(-30deg)}to{transform:translate(-30%,-85%) rotate(-6deg)}}
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="floresta"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
+html[data-tema='floresta'] .tarefaponta::before {
+  content: '';
+  width: 0.9rem;
+  height: 0.9rem;
+  transform: translate(-30%, -85%) rotate(-20deg);
+  transform-origin: 20% 90%;
+  background: var(--blood2);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14C2 6 8 2 14 2c0 6-4 12-12 12z'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::before {
+  animation: flfolha 2.4s ease-in-out infinite alternate;
+}
+@keyframes flfolha {
+  from {
+    transform: translate(-30%, -85%) rotate(-30deg);
+  }
+  to {
+    transform: translate(-30%, -85%) rotate(-6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::before {
+    animation: none;
+  }
 }
 
 /* ---------- aviso: vinhas e folhas ---------- */
-html[data-tema="floresta"] .toast .tamb::before,html[data-tema="floresta"] .toast .tamb::after{content:"";left:var(--s-2);right:var(--s-2);height:.75rem;background:var(--blood2);opacity:.55;
-  mask:var(--fl-vinha) center/100% 100% no-repeat;animation:flavvinha 3.2s ease-in-out infinite alternate}
-html[data-tema="floresta"] .toast .tamb::before{top:-.45rem}
-html[data-tema="floresta"] .toast .tamb::after{bottom:-.45rem;scale:-1 1;animation-delay:-1.6s}
-html[data-tema="floresta"] .toast .tamb>i{top:100%;width:.55rem;height:.55rem;border-radius:0 100% 0 100%;background:var(--blood2);opacity:0;animation:flavfolha 4.2s ease-in infinite}
-html[data-tema="floresta"] .toast .tamb>i:nth-child(1){left:18%}
-html[data-tema="floresta"] .toast .tamb>i:nth-child(2){left:52%;background:var(--ok);animation-delay:1.4s}
-html[data-tema="floresta"] .toast .tamb>i:nth-child(3){left:81%;animation-delay:2.8s}
-@keyframes flavvinha{from{transform:translateX(-.25rem) scaleY(.8)}to{transform:translateX(.25rem) scaleY(1.15)}}
-@keyframes flavfolha{0%{transform:translate(0,-.4rem) rotate(0);opacity:0}15%{opacity:.9}100%{transform:translate(1.25rem,2.75rem) rotate(220deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="floresta"] .toast .tamb::before,html[data-tema="floresta"] .toast .tamb::after{animation:none}
-  html[data-tema="floresta"] .toast .tamb>i{animation:none}
+html[data-tema='floresta'] .toast .tamb::before,
+html[data-tema='floresta'] .toast .tamb::after {
+  content: '';
+  left: var(--s-2);
+  right: var(--s-2);
+  height: 0.75rem;
+  background: var(--blood2);
+  opacity: 0.55;
+  mask: var(--fl-vinha) center/100% 100% no-repeat;
+  animation: flavvinha 3.2s ease-in-out infinite alternate;
+}
+html[data-tema='floresta'] .toast .tamb::before {
+  top: -0.45rem;
+}
+html[data-tema='floresta'] .toast .tamb::after {
+  bottom: -0.45rem;
+  scale: -1 1;
+  animation-delay: -1.6s;
+}
+html[data-tema='floresta'] .toast .tamb > i {
+  top: 100%;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 0 100% 0 100%;
+  background: var(--blood2);
+  opacity: 0;
+  animation: flavfolha 4.2s ease-in infinite;
+}
+html[data-tema='floresta'] .toast .tamb > i:nth-child(1) {
+  left: 18%;
+}
+html[data-tema='floresta'] .toast .tamb > i:nth-child(2) {
+  left: 52%;
+  background: var(--ok);
+  animation-delay: 1.4s;
+}
+html[data-tema='floresta'] .toast .tamb > i:nth-child(3) {
+  left: 81%;
+  animation-delay: 2.8s;
+}
+@keyframes flavvinha {
+  from {
+    transform: translateX(-0.25rem) scaleY(0.8);
+  }
+  to {
+    transform: translateX(0.25rem) scaleY(1.15);
+  }
+}
+@keyframes flavfolha {
+  0% {
+    transform: translate(0, -0.4rem) rotate(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(1.25rem, 2.75rem) rotate(220deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='floresta'] .toast .tamb::before,
+  html[data-tema='floresta'] .toast .tamb::after {
+    animation: none;
+  }
+  html[data-tema='floresta'] .toast .tamb > i {
+    animation: none;
+  }
 }

@@ -1,12 +1,40 @@
-import { Body, ContactMaterial, ConvexPolyhedron, Material, Plane as PlanoFisico, Vec3, World } from 'cannon-es'
 import {
-  BufferGeometry, CanvasTexture, DirectionalLight, EdgesGeometry, Float32BufferAttribute, HemisphereLight, LineBasicMaterial,
-  LineSegments, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene,
-  ShadowMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
+  Body,
+  ContactMaterial,
+  ConvexPolyhedron,
+  Material,
+  Plane as PlanoFisico,
+  Vec3,
+  World,
+  type ContactEquation,
+} from 'cannon-es'
+import {
+  BufferGeometry,
+  CanvasTexture,
+  DirectionalLight,
+  EdgesGeometry,
+  Float32BufferAttribute,
+  HemisphereLight,
+  LineBasicMaterial,
+  LineSegments,
+  Mesh,
+  MeshStandardMaterial,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Plane,
+  PlaneGeometry,
+  Raycaster,
+  Scene,
+  ShadowMaterial,
+  SRGBColorSpace,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
 } from 'three'
-import { corDoToken, esquemaClaro, numeroDoToken } from '../colors'
-import { manifestoAgora } from '../registry'
-import type { SkinDado } from '../types'
+import { corDoToken, esquemaClaro, numeroDoToken } from '@/immersion/colors'
+import { rajada } from '@/immersion/engine'
+import { manifestoAgora } from '@/immersion/registry'
+import type { SkinDado } from '@/immersion/types'
 import type { OpcoesDado3D } from './index'
 import type { Dado3D } from './parse'
 import { centro, formaDo, vetor, type Poliedro, type V3 } from './shapes'
@@ -14,10 +42,16 @@ import { centro, formaDo, vetor, type Poliedro, type V3 } from './shapes'
 type Arena = { x0: number; x1: number; z0: number; z1: number; lado: number }
 type Peca = { dado: Dado3D; forma: Poliedro; corpo: Body; malha: Mesh | null; materiais: MeshStandardMaterial[] }
 type Rodada = { cancela: () => void }
+type Quique = { n: number; i: number; forca: number }
+export type PontoNaTela = { x: number; y: number }
 
 const PASSO = 1 / 60
 const MAX_PASSOS = 200
-const FREIOS: ReadonlyArray<readonly [number, number]> = [[70, 0.45], [110, 0.75], [150, 0.92]]
+const FREIOS: ReadonlyArray<readonly [number, number]> = [
+  [70, 0.45],
+  [110, 0.75],
+  [150, 0.92],
+]
 const ESPERA_FIM = 1100
 const SAIDA = 380
 
@@ -33,7 +67,12 @@ function prepara(): { r: WebGLRenderer; cv: HTMLCanvasElement } {
     tela.id = 'dados3d'
     tela.setAttribute('aria-hidden', 'true')
     document.body.appendChild(tela)
-    renderizador = new WebGLRenderer({ canvas: tela, alpha: true, antialias: true, powerPreference: 'high-performance' })
+    renderizador = new WebGLRenderer({
+      canvas: tela,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    })
     renderizador.outputColorSpace = SRGBColorSpace
     renderizador.shadowMap.enabled = true
     renderizador.shadowMap.type = PCFShadowMap
@@ -64,23 +103,24 @@ function arenaDa(cam: PerspectiveCamera): Arena {
 
 /* ---------- FISICA ---------- */
 
-function parede(w: World, m: Material, pos: Vec3, rx: number, ry: number): void {
+function parede(w: World, m: Material, pos: Vec3, rx: number, ry: number): Body {
   const b = new Body({ mass: 0, material: m, shape: new PlanoFisico() })
   b.quaternion.setFromEuler(rx, ry, 0)
   b.position.copy(pos)
   w.addBody(b)
+  return b
 }
 
-function mundo(a: Arena): { w: World; m: Material } {
+function mundo(a: Arena): { w: World; m: Material; chao: Body } {
   const w = new World({ gravity: new Vec3(0, -62, 0), allowSleep: true })
   const m = new Material('dado')
   w.addContactMaterial(new ContactMaterial(m, m, { friction: 0.28, restitution: 0.32 }))
-  parede(w, m, new Vec3(0, 0, 0), -Math.PI / 2, 0)
+  const chao = parede(w, m, new Vec3(0, 0, 0), -Math.PI / 2, 0)
   parede(w, m, new Vec3(a.x0, 0, 0), 0, Math.PI / 2)
   parede(w, m, new Vec3(a.x1, 0, 0), 0, -Math.PI / 2)
   parede(w, m, new Vec3(0, 0, a.z0), 0, 0)
   parede(w, m, new Vec3(0, 0, a.z1), 0, Math.PI)
-  return { w, m }
+  return { w, m, chao }
 }
 
 const sorte = (a: number, b: number): number => a + Math.random() * (b - a)
@@ -96,8 +136,21 @@ function lanca(w: World, m: Material, a: Arena, dados: Dado3D[]): Peca[] {
       vertices: forma.vertices.map((v) => new Vec3(v[0] * s * fator, v[1] * s * fator, v[2] * s * fator)),
       faces: forma.faces,
     })
-    const corpo = new Body({ mass: 1, material: m, shape: forma3, linearDamping: 0.12, angularDamping: 0.14, allowSleep: true, sleepSpeedLimit: 0.3, sleepTimeLimit: 0.35 })
-    corpo.position.set(a.x1 - s * (1.6 + (i % 3) * 1.9), s * (3 + Math.floor(i / 3) * 2.4), a.z1 - s * (1.8 + (i % 2) * 1.6))
+    const corpo = new Body({
+      mass: 1,
+      material: m,
+      shape: forma3,
+      linearDamping: 0.12,
+      angularDamping: 0.14,
+      allowSleep: true,
+      sleepSpeedLimit: 0.3,
+      sleepTimeLimit: 0.35,
+    })
+    corpo.position.set(
+      a.x1 - s * (1.6 + (i % 3) * 1.9),
+      s * (3 + Math.floor(i / 3) * 2.4),
+      a.z1 - s * (1.8 + (i % 2) * 1.6),
+    )
     corpo.quaternion.setFromEuler(sorte(0, 6.3), sorte(0, 6.3), sorte(0, 6.3))
     corpo.velocity.set(-sorte(16, 26) * escala, sorte(-2, 3), -sorte(12, 20) * escala)
     corpo.angularVelocity.set(sorte(-22, 22), sorte(-22, 22), sorte(-22, 22))
@@ -124,10 +177,29 @@ function quase(a: Float32Array, b: Float32Array, lado: number): boolean {
   return true
 }
 
-function simula(w: World, pecas: Peca[], lado: number): Float32Array[] {
+function ouveQuiques(pecas: Peca[], chao: Body, passo: () => number): Quique[] {
+  const quiques: Quique[] = []
+  const ultimo = new Map<Body, number>()
+  pecas.forEach((p, i) => {
+    p.corpo.addEventListener('collide', (e: { body: Body; contact: ContactEquation }) => {
+      if (e.body !== chao) return
+      const v = Math.abs(e.contact.getImpactVelocityAlongNormal())
+      const n = passo()
+      if (v < 4 || n - (ultimo.get(p.corpo) ?? -99) < 10) return
+      ultimo.set(p.corpo, n)
+      quiques.push({ n, i, forca: Math.min(1, v / 26) })
+    })
+  })
+  return quiques
+}
+
+function simula(w: World, pecas: Peca[], lado: number, chao: Body): { quadros: Float32Array[]; quiques: Quique[] } {
   const quadros: Float32Array[] = []
   let quieto = 0
+  let passo = 0
+  const quiques = ouveQuiques(pecas, chao, () => passo)
   for (let n = 0; n < MAX_PASSOS; n++) {
+    passo = n
     freia(pecas, n)
     w.step(PASSO)
     const q = new Float32Array(pecas.length * 7)
@@ -140,7 +212,7 @@ function simula(w: World, pecas: Peca[], lado: number): Float32Array[] {
     quieto = n > 30 && antes && quase(antes, q, lado) ? quieto + 1 : 0
     if (quieto > 8) break
   }
-  return quadros
+  return { quadros, quiques }
 }
 
 /* ---------- QUAL FACE FICOU EM CIMA ---------- */
@@ -166,7 +238,7 @@ function rotulosDoD4(p: Peca, ys: number[]): string[][] {
   const naBase = new Set(p.forma.faces[baixo] ?? [])
   const pico = p.forma.vertices.findIndex((_, i) => !naBase.has(i))
   const resto = [1, 2, 3, 4].filter((n) => n !== p.dado.valor)
-  const doVertice = p.forma.vertices.map((_, i) => (i === pico ? p.dado.valor : resto.shift() ?? 1))
+  const doVertice = p.forma.vertices.map((_, i) => (i === pico ? p.dado.valor : (resto.shift() ?? 1)))
   return p.forma.faces.map((f) => f.map((v) => String(doVertice[v])))
 }
 
@@ -225,7 +297,15 @@ function fundoDaFace(ctx: CanvasRenderingContext2D, t: number, p: Pincel): void 
   p.skin.textura?.(ctx, t, t, (k, a) => corDoToken(k, a))
 }
 
-function escreve(ctx: CanvasRenderingContext2D, texto: string, x: number, y: number, ang: number, px: number, p: Pincel): void {
+function escreve(
+  ctx: CanvasRenderingContext2D,
+  texto: string,
+  x: number,
+  y: number,
+  ang: number,
+  px: number,
+  p: Pincel,
+): void {
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(ang)
@@ -286,7 +366,10 @@ function malhaDa(pc: Peca, s: number, p: Pincel): Mesh {
   const malha = new Mesh(geo, pc.materiais)
   malha.castShadow = true
   if (p.skin.borda) {
-    const aresta = new LineSegments(new EdgesGeometry(geo, 1), new LineBasicMaterial({ color: numeroDoToken(p.skin.borda), transparent: true, opacity: 0.55 }))
+    const aresta = new LineSegments(
+      new EdgesGeometry(geo, 1),
+      new LineBasicMaterial({ color: numeroDoToken(p.skin.borda), transparent: true, opacity: 0.55 }),
+    )
     malha.add(aresta)
   }
   return malha
@@ -295,7 +378,16 @@ function malhaDa(pc: Peca, s: number, p: Pincel): Mesh {
 function escudo(cena: Scene, a: Arena): void {
   const s = a.lado
   const geo = new PlaneGeometry(a.x1 - a.x0, s * 3.4)
-  const m = new Mesh(geo, new MeshStandardMaterial({ color: numeroDoToken('bg3'), transparent: true, opacity: 0.5, roughness: 0.6, metalness: 0.3 }))
+  const m = new Mesh(
+    geo,
+    new MeshStandardMaterial({
+      color: numeroDoToken('bg3'),
+      transparent: true,
+      opacity: 0.5,
+      roughness: 0.6,
+      metalness: 0.3,
+    }),
+  )
   m.position.set(0, s * 1.7, a.z1 - s * 0.4)
   m.add(new LineSegments(new EdgesGeometry(geo), new LineBasicMaterial({ color: numeroDoToken('line2') })))
   cena.add(m)
@@ -316,7 +408,10 @@ function luzes(cena: Scene, a: Arena, skin: SkinDado, claro: boolean): void {
   sc.near = 1
   sc.far = 80
   cena.add(sol)
-  const chao = new Mesh(new PlaneGeometry(200, 200), new ShadowMaterial({ color: numeroDoToken(claro ? 'fg' : 'bg'), opacity: claro ? 0.22 : 0.55 }))
+  const chao = new Mesh(
+    new PlaneGeometry(200, 200),
+    new ShadowMaterial({ color: numeroDoToken(claro ? 'fg' : 'bg'), opacity: claro ? 0.22 : 0.55 }),
+  )
   chao.rotation.x = -Math.PI / 2
   chao.receiveShadow = true
   cena.add(chao)
@@ -324,7 +419,12 @@ function luzes(cena: Scene, a: Arena, skin: SkinDado, claro: boolean): void {
 
 async function fonteDoDado(skin: SkinDado): Promise<string> {
   const f = skin.fonte ?? (getComputedStyle(document.documentElement).getPropertyValue('--disp').trim() || 'serif')
-  await Promise.race([document.fonts.load(`700 48px ${f}`), new Promise((ok) => { setTimeout(ok, 300) })]).catch(() => undefined)
+  await Promise.race([
+    document.fonts.load(`700 48px ${f}`),
+    new Promise((ok) => {
+      setTimeout(ok, 300)
+    }),
+  ]).catch(() => undefined)
   return f
 }
 
@@ -356,7 +456,7 @@ function solta(cena: Scene): void {
 
 /* ---------- RODADA ---------- */
 
-export async function rola(dados: Dado3D[], o: OpcoesDado3D): Promise<void> {
+export async function rola(dados: Dado3D[], o: OpcoesDado3D): Promise<PontoNaTela | null> {
   atual?.cancela()
   const skin = manifestoAgora().dado
   const claro = esquemaClaro()
@@ -367,9 +467,9 @@ export async function rola(dados: Dado3D[], o: OpcoesDado3D): Promise<void> {
   cam.lookAt(0, 0, 0)
   cam.updateMatrixWorld()
   const arena = arenaDa(cam)
-  const { w, m } = mundo(arena)
+  const { w, m, chao } = mundo(arena)
   const pecas = lanca(w, m, arena, dados)
-  const quadros = simula(w, pecas, arena.lado)
+  const { quadros, quiques } = simula(w, pecas, arena.lado, chao)
   const cena = new Scene()
   luzes(cena, arena, skin, claro)
   if (o.escudo) escudo(cena, arena)
@@ -378,7 +478,29 @@ export async function rola(dados: Dado3D[], o: OpcoesDado3D): Promise<void> {
     pc.malha = malhaDa(pc, arena.lado, pincel)
     cena.add(pc.malha)
   }
-  return roda(r, cv, cena, cam, pecas, quadros)
+  return roda(r, cv, cena, cam, pecas, { quadros, quiques, extremo: o.extremo ?? 0 })
+}
+
+const projecao = new Vector3()
+
+function naTela(cam: PerspectiveCamera, x: number, y: number, z: number): PontoNaTela {
+  projecao.set(x, y, z).project(cam)
+  return { x: ((projecao.x + 1) / 2) * innerWidth, y: ((1 - projecao.y) / 2) * innerHeight }
+}
+
+function quica(cam: PerspectiveCamera, q: Quique, quadro: Float32Array): void {
+  const efeito = manifestoAgora().quique
+  if (!efeito) return
+  const k = q.i * 7
+  const p = naTela(cam, quadro[k] ?? 0, 0, quadro[k + 2] ?? 0)
+  rajada({ ...efeito, n: Math.max(3, Math.round(efeito.n * (0.4 + q.forca))) }, p)
+}
+
+function decisiva(pecas: Peca[], extremo: number): Peca | undefined {
+  const dentro = pecas.filter((p) => !p.dado.fora)
+  if (extremo > 0) return dentro.find((p) => p.dado.valor === p.dado.lados) ?? dentro[0]
+  if (extremo < 0) return dentro.find((p) => p.dado.valor === 1) ?? dentro[0]
+  return dentro[0]
 }
 
 function poe(pecas: Peca[], q: Float32Array): void {
@@ -389,8 +511,18 @@ function poe(pecas: Peca[], q: Float32Array): void {
   })
 }
 
-function roda(r: WebGLRenderer, cv: HTMLCanvasElement, cena: Scene, cam: PerspectiveCamera, pecas: Peca[], quadros: Float32Array[]): Promise<void> {
-  return new Promise<void>((assentou) => {
+type Filme = { quadros: Float32Array[]; quiques: Quique[]; extremo: number }
+
+function roda(
+  r: WebGLRenderer,
+  cv: HTMLCanvasElement,
+  cena: Scene,
+  cam: PerspectiveCamera,
+  pecas: Peca[],
+  { quadros, quiques, extremo }: Filme,
+): Promise<PontoNaTela | null> {
+  return new Promise<PontoNaTela | null>((assentou) => {
+    let proximo = 0
     let raf = 0
     let relogio: ReturnType<typeof setTimeout> | undefined
     let vivo = true
@@ -404,7 +536,7 @@ function roda(r: WebGLRenderer, cv: HTMLCanvasElement, cena: Scene, cam: Perspec
       r.clear()
       solta(cena)
       if (atual === rodada) atual = null
-      assentou()
+      assentou(null)
     }
     const rodada: Rodada = { cancela: encerra }
     atual = rodada
@@ -418,13 +550,18 @@ function roda(r: WebGLRenderer, cv: HTMLCanvasElement, cena: Scene, cam: Perspec
       const n = Math.min(quadros.length - 1, Math.floor(((performance.now() - t0) / 1000) * 60))
       poe(pecas, quadros[n]!)
       r.render(cena, cam)
+      while (proximo < quiques.length && quiques[proximo]!.n <= n) {
+        quica(cam, quiques[proximo]!, quadros[quiques[proximo]!.n]!)
+        proximo++
+      }
       if (n < quadros.length - 1) {
         raf = requestAnimationFrame(laco)
         return
       }
       pecas.forEach(destaca)
       r.render(cena, cam)
-      assentou()
+      const alvo = decisiva(pecas, extremo)?.malha?.position
+      assentou(alvo ? naTela(cam, alvo.x, alvo.y, alvo.z) : null)
       relogio = setTimeout(sai, ESPERA_FIM)
     }
     raf = requestAnimationFrame(laco)

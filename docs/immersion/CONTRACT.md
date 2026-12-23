@@ -1,7 +1,7 @@
 # Contrato de tema da imersão
 
 Todo tema da imersão segue este contrato. Ele vale para quem escreve um tema novo e para quem mexe num que existe.
-O código comum (`web/app/src/immersion/*.ts`, `styles/world.css`, `layers/`, `map/`) é de quem integra: um tema não
+O código comum (`web/app/src/immersion/*.ts`, `styles/world.css`, `shared/layers/`, `features/map/engine/`) é de quem integra: um tema não
 o edita, pede a mudança no relatório.
 
 ## 1. Onde o tema mora
@@ -20,14 +20,18 @@ web/app/src/immersion/themes/{pasta}/
 | floresta | forest | fantasia | escuro |
 | pergaminho | parchment | fantasia | **claro** |
 | taverna | tavern | fantasia | escuro |
+| dragao | dragon | fantasia | escuro |
+| ouro | gold | fantasia | **claro** |
 | sangue | blood | terror | escuro |
 | abismo | abyss | terror | escuro |
 | veu | veil | misterio | escuro |
 | luar | moonlight | misterio | escuro |
+| maldicao | curse | misterio | escuro |
 | noir | noir | investigacao | escuro |
 | dossie | dossier | investigacao | **claro** |
 | cinza (Aço) | steel | ficcao | escuro |
 | neon | neon | ficcao | escuro |
+| vapor | steampunk | steampunk | escuro |
 
 O registro (`immersion/registry.ts`) carrega a pasta sob demanda ao vestir o tema: o tema vira um pedaço próprio do
 build, e o CSS dele só desce com ele. Nada do tema pode ser importado por código comum.
@@ -42,12 +46,12 @@ const manifesto: Manifesto = {
   id, materia, revela, ambiente,
   movimento: { entra, sai, enfase, micro, base, painel, cinema, mola },
   transicoes: { tela, janela, aviso, travessia },
-  cursor: { base, ponteiro },          // opcional
+  cursor: { base, ponteiro, texto },   // opcional, por cursorDoTema (immersion/cursor-shape.ts)
   sons,                                // opcional
   eventos: { ...MANIFESTO_PADRAO.eventos, 'dado:critico': {...}, ... },
   rotulos: { ...MANIFESTO_PADRAO.rotulos, critico: '...' },
   dicas: [...], vazio: [...], prologo: '...',
-  dado: SkinDado, mapa: EstiloMapa,
+  dado: SkinDado, quique?: Rajada, mapa: EstiloMapa,
 }
 ```
 
@@ -131,7 +135,7 @@ Desligado o código comum faz o esmaecimento curto.
 - `rotulos`: os textos de evento no tom do mundo (curtos, sem RPG específico: nada de "d20", "HP", "PV" ou nome de
   sistema; o app é universal).
 - `dicas`: 6 a 10 dicas reais do app, no tom do tema (aparecem no carregamento). Têm de ser verdade: atalhos e
-  funções que existem (consulte `core/shortcuts.ts`, `tour/guides.ts`).
+  funções que existem (consulte `shared/lib/shortcuts.ts`, `tour/guides.ts`).
 - `vazio`: 4 a 8 frases para lista vazia ("Este baú está vazio."), curtas, sem ponto de exclamação.
 - `prologo`: uma frase de convite ao mundo, para o "Escolha seu mundo".
 - `dado: SkinDado`: tokens do corpo, número, borda, `rugosidade`, `metal`, `transparencia`, `brilho` e uma
@@ -142,7 +146,7 @@ Desligado o código comum faz o esmaecimento curto.
 
 ### 2.6 Cursor
 
-`cursor: { base, ponteiro }` são valores de CSS `cursor` com SVG em `data:` (URL-encoded) e o ponto quente certo,
+`cursor: { base, ponteiro, texto }` (seta, mão e barra de texto, nas formas do padrão e no material do tema, por `cursorDoTema`) são valores de CSS `cursor` com SVG em `data:` (URL-encoded) e o ponto quente certo,
 mais o reserva: `url("data:image/svg+xml,...") 2 2, auto`. Até 32×32. Só vale com mouse (`pointer: fine`); campo de
 texto e o mapa voltam ao cursor do sistema sozinhos. A lanterna do Noir não é cursor: é efeito (`--mx`/`--my`).
 
@@ -192,7 +196,7 @@ sozinho: som só sai de ação ou evento.
 | cortina da tela | `#veuTela` |
 | clarão | `#clarao` (usa `--clarao`, já posto pelo código) |
 | clima | `html[data-clima="combate" | "descanso" | "luto"]`, `.atmo::after` |
-| carregando | `.carrega-tema[data-materia]`, `.ctfig` (com 3 `<i>` dentro, para a figura: semente, pena, caneca, gota, sonar, cristal, lua, bobina, carimbo, barra segmentada, anel), `.ctdica` |
+| carregando | `.carrega-tema[data-materia]`, `.ctfig` (com 3 `<i>` dentro, para a figura: semente, pena, caneca, gota, sonar, cristal, lua, bobina, carimbo, barra segmentada, anel, chama, moeda, anéis de runa, engrenagens), `.ctdica` |
 | lista vazia | `.empty[data-materia]`, `.vzfig` (a ilustração: o tema a mostra com `display:block` e desenha com CSS ou máscara SVG), `.vzfrase`, `.vztexto` |
 | ficha | `.fxbar`, `.fxtrilho` (`.dano`, `.cura` durante a reação), `.fxtrilho > .valor`, `.fxcond`, `.cond[aria-pressed="true"]`, `.fxinv > .inv`, `.inv.arrastando` |
 | gravou | `.savest.salvo`, `.svico`, `.svtx` |

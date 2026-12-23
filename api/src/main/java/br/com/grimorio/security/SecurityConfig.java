@@ -2,6 +2,8 @@ package br.com.grimorio.security;
 
 import br.com.grimorio.repo.UsuarioRepo;
 import br.com.grimorio.service.ConfigService;
+import br.com.grimorio.service.DuasEtapasService;
+import org.springframework.security.authentication.AuthenticationProvider;
 import br.com.grimorio.service.UsuarioService;
 import jakarta.servlet.DispatcherType;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
@@ -26,7 +28,7 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 public class SecurityConfig {
     private static final String JSON_UTF8 = "application/json;charset=UTF-8";
     private static final String COOKIE_LEMBRAR = "GRIMORIO_LEMBRAR";
-    private static final String CHAVE_LEMBRAR = "seguranca.lembrar";
+    private static final String CHAVE_LEMBRAR = ConfigService.LEMBRAR;
     private static final int LEMBRAR_SEG = 30 * 24 * 60 * 60;
     private static final SecureRandom SORTE = new SecureRandom();
 
@@ -41,6 +43,12 @@ public class SecurityConfig {
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    AuthenticationProvider loginComDuasEtapas(UsuarioService contas, PasswordEncoder enc, UsuarioRepo repo,
+                                              DuasEtapasService duasEtapas) {
+        return new LoginComDuasEtapas(contas, enc, repo, duasEtapas);
     }
 
     @Bean
@@ -63,7 +71,9 @@ public class SecurityConfig {
                 .referrerPolicy(rp -> rp.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.SAME_ORIGIN))
                 .permissionsPolicyHeader(pp -> pp.policy("camera=(), microphone=(), geolocation=(), payment=(), usb=()"))
                 .contentSecurityPolicy(csp -> csp.policyDirectives(
-                    "script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")))
+                    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; "
+                    + "font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; "
+                    + "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")))
             .csrf(c -> c
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()) // NOSONAR
                 .csrfTokenRequestHandler(csrfHandler)
@@ -82,16 +92,30 @@ public class SecurityConfig {
                 .loginProcessingUrl("/api/login")
                 .usernameParameter("login")
                 .passwordParameter("senha")
+                .authenticationDetailsSource(LoginComDuasEtapas.Detalhes::new)
                 .successHandler((req, res, auth) -> {
                     freioLogin.acertou(req);
+                    repoUsuarios.findByLoginIgnoreCase(auth.getName()).ifPresent(u -> {
+                        ContaDoPedido.lembraSenha(req, u.getSenhaHash());
+                        Auditoria.evento("login", u.getId(), "");
+                    });
                     res.setStatus(200);
                     res.setContentType(JSON_UTF8);
                     res.getWriter().write("{\"ok\":true}");
                 })
                 .failureHandler((req, res, ex) -> {
-                    freioLogin.errou(req);
                     res.setStatus(401);
                     res.setContentType(JSON_UTF8);
+                    if (ex instanceof LoginComDuasEtapas.CodigoNecessario) {
+                        res.getWriter().write("{\"erro\":\"digite o código do app autenticador\",\"codigo\":\"duas-etapas\"}");
+                        return;
+                    }
+                    freioLogin.errou(req);
+                    if (ex instanceof LoginComDuasEtapas.CodigoErrado) {
+                        res.getWriter().write("{\"erro\":\"código errado ou vencido\",\"codigo\":\"codigo-errado\"}");
+                        return;
+                    }
+                    Auditoria.evento("login-falhou", null, "conta=" + FreioDeLogin.pseudonimo(req));
                     res.getWriter().write("{\"erro\":\"login ou senha inválidos\"}");
                 }))
             .logout(l -> l
@@ -100,6 +124,9 @@ public class SecurityConfig {
                 .deleteCookies("GRIMORIO", COOKIE_LEMBRAR))
             .exceptionHandling(e -> e
                 .accessDeniedHandler((req, res, ex) -> {
+                    Auditoria.evento(ex instanceof CsrfException ? "csrf-recusado" : "acesso-negado",
+                            req.getAttribute(ContaDoPedido.ATRIBUTO) instanceof br.com.grimorio.model.Usuario u ? u.getId() : null,
+                            req.getMethod() + " " + req.getRequestURI());
                     res.setStatus(403);
                     res.setContentType(JSON_UTF8);
                     res.getWriter().write(ex instanceof CsrfException

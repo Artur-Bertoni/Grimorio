@@ -1,5 +1,5 @@
-import type { Som } from '../../../motion/sounds'
-import type { Receita, Sintetizador } from '../../types'
+import type { Som } from '@/motion/sounds'
+import type { Receita, Sintetizador } from '@/immersion/types'
 
 /* ---------- PECAS ---------- */
 

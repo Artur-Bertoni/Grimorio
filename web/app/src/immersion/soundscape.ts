@@ -1,12 +1,19 @@
-import { audioDoSom, sintetizador } from '../motion/sounds'
+import { audioDoSom, sintetizador } from '@/motion/sounds'
 import type { IdTema, Sintetizador } from './types'
 
 /* ---------- TIPOS ---------- */
 
-export type Onda = { taxa: number; prof: number; alvo?: 'vol' | 'freq' }
-export type Ruido = { cor: 'branco' | 'rosa' | 'marrom'; vol: number; filtro?: BiquadFilterType; freq?: number; q?: number; onda?: Onda }
-export type Zumbido = { freqs: readonly number[]; vol: number; tipo?: OscillatorType; corte?: number; onda?: Onda }
-export type Vez = { cada: readonly [number, number]; vol?: number; faz: (s: Sintetizador, k: number) => void }
+type Onda = { taxa: number; prof: number; alvo?: 'vol' | 'freq' }
+type Ruido = {
+  cor: 'branco' | 'rosa' | 'marrom'
+  vol: number
+  filtro?: BiquadFilterType
+  freq?: number
+  q?: number
+  onda?: Onda
+}
+type Zumbido = { freqs: readonly number[]; vol: number; tipo?: OscillatorType; corte?: number; onda?: Onda }
+type Vez = { cada: readonly [number, number]; vol?: number; faz: (s: Sintetizador, k: number) => void }
 export type Palco = {
   ruido: (o: Ruido) => void
   zumbido: (o: Zumbido) => void
@@ -29,6 +36,10 @@ const PAISAGENS: Record<IdTema, () => Promise<Modulo>> = {
   dossie: () => import('./themes/dossier/soundscape'),
   cinza: () => import('./themes/steel/soundscape'),
   neon: () => import('./themes/neon/soundscape'),
+  dragao: () => import('./themes/dragon/soundscape'),
+  ouro: () => import('./themes/gold/soundscape'),
+  maldicao: () => import('./themes/curse/soundscape'),
+  vapor: () => import('./themes/steampunk/soundscape'),
 }
 
 const VOLUME_DO_MUNDO = 0.55
@@ -168,18 +179,22 @@ function monta(c: AudioContext, destino: AudioNode, paisagem: Paisagem): Instanc
         osc.start()
         fontes.push(osc)
       }
-      if (o.onda && o.onda.alvo !== 'freq') ondula(g.gain, (o.vol / Math.sqrt(o.freqs.length)) * o.onda.prof, o.onda.taxa)
+      if (o.onda && o.onda.alvo !== 'freq')
+        ondula(g.gain, (o.vol / Math.sqrt(o.freqs.length)) * o.onda.prof, o.onda.taxa)
     },
     vez(o) {
       const agenda = (): void => {
         if (!vivo) return
         const [de, ate] = o.cada
-        const id = globalThis.setTimeout(() => {
-          relogios.delete(id)
-          if (!vivo) return
-          tenta(() => o.faz(sintetizador(c, bus, o.vol ?? 0.5, { o: 'sine', f: 1 }), sorte()))
-          agenda()
-        }, sorte(de, ate) * 1000)
+        const id = globalThis.setTimeout(
+          () => {
+            relogios.delete(id)
+            if (!vivo) return
+            tenta(() => o.faz(sintetizador(c, bus, o.vol ?? 0.5, { o: 'sine', f: 1 }), sorte()))
+            agenda()
+          },
+          sorte(de, ate) * 1000,
+        )
         relogios.add(id)
       }
       agenda()
@@ -271,5 +286,7 @@ export function abafaPaisagem(ms: number, cheio: number): void {
   s.gain.cancelScheduledValues(t)
   s.gain.setValueAtTime(s.gain.value, t)
   s.gain.linearRampToValueAtTime(cheio * VOLUME_DO_MUNDO * 0.35, t + 0.26)
-  globalThis.setTimeout(() => { if (id === abafo) volumeDaPaisagem(cheio) }, ms + 260)
+  globalThis.setTimeout(() => {
+    if (id === abafo) volumeDaPaisagem(cheio)
+  }, ms + 260)
 }

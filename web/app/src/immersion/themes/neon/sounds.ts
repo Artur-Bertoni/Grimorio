@@ -1,9 +1,13 @@
-import type { Som } from '../../../motion/sounds'
-import type { Receita } from '../../types'
+import type { Som } from '@/motion/sounds'
+import type { Receita } from '@/immersion/types'
 
 const sons: Partial<Record<Som, Receita>> = {
-  toque(s) { s.nota(1400, 0, 0.035, 0.14, 'square', 1100) },
-  tique(s) { s.nota(2200, 0, 0.02, 0.1, 'square') },
+  toque(s) {
+    s.nota(1400, 0, 0.035, 0.14, 'square', 1100)
+  },
+  tique(s) {
+    s.nota(2200, 0, 0.02, 0.1, 'square')
+  },
   abre(s) {
     s.nota(330, 0, 0.12, 0.25, 'sawtooth', 990)
     s.chiado(0.02, 0.05, 0.3, 3500, 'bandpass', 6)
@@ -38,7 +42,9 @@ const sons: Partial<Record<Som, Receita>> = {
     s.chiado(0, 0.15, 0.6, 180, 'lowpass')
     s.acorde([147, 220, 294], 0.5, 0.6, 0.45, 'sawtooth', 0.05)
   },
-  vitoria(s) { s.acorde([392, 523, 659, 784], 0, 0.8, 0.6, 'square', 0.07) },
+  vitoria(s) {
+    s.acorde([392, 523, 659, 784], 0, 0.8, 0.6, 'square', 0.07)
+  },
   mensagem(s) {
     s.nota(1200, 0, 0.05, 0.3, 'square')
     s.nota(1800, 0.06, 0.05, 0.3, 'square')
@@ -63,7 +69,9 @@ const sons: Partial<Record<Som, Receita>> = {
     s.nota(110, 0.2, 2, 0.35, 'triangle', 55)
     s.chiado(0, 0.5, 0.2, 600, 'lowpass')
   },
-  descanso(s) { s.acorde([262, 392, 523], 0, 1.6, 0.3, 'sine', 0.2) },
+  descanso(s) {
+    s.acorde([262, 392, 523], 0, 1.6, 0.3, 'sine', 0.2)
+  },
   capitulo(s) {
     s.nota(55, 0, 1.4, 0.5, 'sawtooth', 110)
     s.acorde([220, 330, 440], 0.3, 1.2, 0.4, 'square', 0.12)

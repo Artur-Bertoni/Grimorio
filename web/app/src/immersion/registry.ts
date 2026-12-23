@@ -1,14 +1,9 @@
-import { criaLoja, useLoja } from '../core/store'
-import { intensidadeAgora } from '../motion/level'
+import { criaLoja, useLoja } from '@/shared/state/store'
+import { intensidadeAgora } from '@/motion/level'
 import { vesteCursor } from './cursor'
 import { MANIFESTO_PADRAO } from './default'
 import { aoMudarImersao, cursorLigado } from './prefs'
 import type { Ambiente, IdTema, Intensidade, Manifesto, Movimento } from './types'
-
-export const PASTAS: Record<IdTema, string> = {
-  floresta: 'forest', pergaminho: 'parchment', taverna: 'tavern', sangue: 'blood', abismo: 'abyss', veu: 'veil',
-  luar: 'moonlight', noir: 'noir', dossie: 'dossier', cinza: 'steel', neon: 'neon',
-}
 
 type Modulo = { default: Manifesto }
 type ModuloAmbiente = { default: Ambiente }
@@ -25,6 +20,10 @@ const TEMAS: Record<IdTema, () => Promise<Modulo>> = {
   dossie: () => import('./themes/dossier/index'),
   cinza: () => import('./themes/steel/index'),
   neon: () => import('./themes/neon/index'),
+  dragao: () => import('./themes/dragon/index'),
+  ouro: () => import('./themes/gold/index'),
+  maldicao: () => import('./themes/curse/index'),
+  vapor: () => import('./themes/steampunk/index'),
 }
 
 const AMBIENTES: Record<IdTema, () => Promise<ModuloAmbiente>> = {
@@ -39,6 +38,10 @@ const AMBIENTES: Record<IdTema, () => Promise<ModuloAmbiente>> = {
   dossie: () => import('./themes/dossier/ambient'),
   cinza: () => import('./themes/steel/ambient'),
   neon: () => import('./themes/neon/ambient'),
+  dragao: () => import('./themes/dragon/ambient'),
+  ouro: () => import('./themes/gold/ambient'),
+  maldicao: () => import('./themes/curse/ambient'),
+  vapor: () => import('./themes/steampunk/ambient'),
 }
 
 export const IDS = Object.keys(TEMAS) as IdTema[]
@@ -86,7 +89,7 @@ export function carregaAmbiente(id: IdTema): Promise<Ambiente> {
 }
 
 export function temaCarregado(id: string): Manifesto | null {
-  return ehTema(id) ? carregados.get(id) ?? null : null
+  return ehTema(id) ? (carregados.get(id) ?? null) : null
 }
 
 /* ---------- O TEMA ATIVO ---------- */
@@ -110,8 +113,8 @@ export function movimentoAgora(i: Intensidade = intensidadeAgora()): Movimento {
   return {
     ...m,
     micro: Math.min(m.micro, i === 'epico' ? m.micro : 0.12) * (k ? 1 : 0),
-    base: (i === 'minimo' ? Math.min(m.base, 0.16) : m.base * k),
-    painel: (i === 'minimo' ? Math.min(m.painel, 0.16) : m.painel * k),
+    base: i === 'minimo' ? Math.min(m.base, 0.16) : m.base * k,
+    painel: i === 'minimo' ? Math.min(m.painel, 0.16) : m.painel * k,
     cinema: m.cinema * k,
   }
 }

@@ -7,29 +7,52 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class ConfigService {
 
     public static final String IA_CHAVE = "ia.apiKey";
     public static final String IA_MODELO = "ia.modelo";
+    public static final String LEMBRAR = "seguranca.lembrar";
+    static final Set<String> SEGREDOS = Set.of(IA_CHAVE, LEMBRAR, SuporteService.SMTP_SENHA, SuporteService.EMAIL_CHAVE);
 
     private final ConfigRepo repo;
+    private final CifraDeConfig cifra;
 
-    public ConfigService(ConfigRepo repo) {
+    public ConfigService(ConfigRepo repo, CifraDeConfig cifra) {
         this.repo = repo;
+        this.cifra = cifra;
     }
 
     @Transactional(readOnly = true)
     public String get(String chave, String padrao) {
+        return valor(chave, padrao);
+    }
+
+    private String valor(String chave, String padrao) {
         return repo.findById(chave).map(Config::getValor)
+                .map(v -> SEGREDOS.contains(chave) ? cifra.decifra(chave, v) : v)
                 .filter(v -> v != null && !v.isBlank())
                 .orElse(padrao);
     }
 
     @Transactional
     public void set(String chave, String valor) {
-        repo.save(new Config(chave, valor));
+        repo.save(new Config(chave, SEGREDOS.contains(chave) ? cifra.cifra(chave, valor) : valor));
+    }
+
+    @Transactional
+    public int cifraOsSegredos() {
+        if (!cifra.ativa()) return 0;
+        int n = 0;
+        for (String k : SEGREDOS) {
+            String v = repo.findById(k).map(Config::getValor).orElse(null);
+            if (v == null || v.isBlank() || CifraDeConfig.cifrado(v)) continue;
+            repo.save(new Config(k, cifra.cifra(k, v)));
+            n++;
+        }
+        return n;
     }
 
     @Transactional
@@ -40,9 +63,9 @@ public class ConfigService {
     @Transactional(readOnly = true)
     public Map<String, Object> publico() {
         Map<String, Object> m = new LinkedHashMap<>();
-        String k = get(IA_CHAVE, "");
+        String k = valor(IA_CHAVE, "");
         m.put("iaConfigurada", !k.isBlank());
-        m.put("iaModelo", get(IA_MODELO, IaService.MODELO_PADRAO));
+        m.put("iaModelo", valor(IA_MODELO, IaService.MODELO_PADRAO));
         return m;
     }
 }

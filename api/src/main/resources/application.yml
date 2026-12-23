@@ -53,8 +53,11 @@ grimorio:
   midia-dir: ${MIDIA_DIR:./dados/midia}
   suporte-email: ${SUPORTE_EMAIL:artur_b_santos@hotmail.com}
   url-publica: ${URL_PUBLICA:}
+  ia-endpoint: ${IA_ENDPOINT:https://api.anthropic.com/v1/messages}
 
 logging:
+  pattern:
+    correlation: "[%X{pedido:-}] "
   level:
     root: INFO
     "[br.com.grimorio]": INFO

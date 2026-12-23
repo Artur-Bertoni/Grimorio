@@ -145,7 +145,8 @@ public class CampanhaService {
     public List<Map<String, Object>> membrosDe(Long campanhaId, Long usuarioId) {
         exigeMembro(campanhaId, usuarioId);
         Campanha c = porId(campanhaId);
-        List<Membro> lista = membros.findByCampanhaIdOrderByPapelAscIdAsc(campanhaId);
+        List<Membro> lista = new ArrayList<>(membros.findByCampanhaIdOrderByPapelAscIdAsc(campanhaId));
+        lista.sort(Comparator.comparing(Membro::getPapel).thenComparing(Membro::getId));
         Map<Long, Usuario> contas = new HashMap<>();
         usuarios.findAllById(lista.stream().map(Membro::getUsuarioId).toList()).forEach(u -> contas.put(u.getId(), u));
         List<Map<String, Object>> out = new ArrayList<>();

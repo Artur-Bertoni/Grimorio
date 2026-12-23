@@ -1,11 +1,11 @@
-import { criaLoja, gravarLocal, lerLocal, useLoja } from '../core/store'
-import { intensidadeAgora, lojaNivel } from '../motion/level'
+import { criaLoja, gravarLocal, lerLocal, useLoja } from '@/shared/state/store'
+import { intensidadeAgora, lojaNivel } from '@/motion/level'
 import { cursorPermitido } from './cursor'
 import type { Intensidade } from './types'
 
 export type Chave = 'particulas' | 'cursor' | 'tremor' | 'flashes' | 'cinemas' | 'dados'
 
-export type Preferencias = Record<Chave, boolean>
+type Preferencias = Record<Chave, boolean>
 
 const CHAVE = 'grim_imersao'
 
@@ -29,7 +29,7 @@ function le(): Preferencias {
   }
 }
 
-export const lojaPrefs = criaLoja<Preferencias>(le())
+const lojaPrefs = criaLoja<Preferencias>(le())
 
 function aplica(p: Preferencias): void {
   const r = document.documentElement
@@ -85,5 +85,8 @@ export function cursorLigado(i: Intensidade = intensidadeAgora()): boolean {
 export function aoMudarImersao(fn: () => void): () => void {
   const a = lojaPrefs.assina(fn)
   const b = lojaNivel.assina(fn)
-  return () => { a(); b() }
+  return () => {
+    a()
+    b()
+  }
 }

@@ -25,10 +25,16 @@ export function Contador({ valor, formato = INTEIRO, className }: Readonly<Props
     const controle = animate(de, valor, {
       duration: d,
       ease: CURVA.move,
-      onUpdate: (n) => { el.textContent = formato(n) },
+      onUpdate: (n) => {
+        el.textContent = formato(n)
+      },
     })
     return () => controle.stop()
   }, [valor, nivel, formato])
 
-  return <span ref={ref} className={className}>{formato(valor)}</span>
+  return (
+    <span ref={ref} className={className}>
+      {formato(valor)}
+    </span>
+  )
 }

@@ -1,4 +1,4 @@
-import type { Ambiente, Clima, ContextoAmbiente, FabricaPintor, PintorAmbiente, TokenCor } from '../../types'
+import type { Ambiente, Clima, ContextoAmbiente, FabricaPintor, PintorAmbiente, TokenCor } from '@/immersion/types'
 
 /* ---------- ESBOCOS PRE-DESENHADOS ---------- */
 

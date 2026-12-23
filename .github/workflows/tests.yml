@@ -14,6 +14,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  varredura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Segredos no codigo e no historico (gitleaks)
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --redact --no-banner --exit-code 1
+      - name: Dependencias com falha conhecida (osv-scanner, alta ou critica)
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo" -w /repo \
+            ghcr.io/google/osv-scanner@sha256:ac5adadd5ad1bedcb2b09b68f7955084237754dbcc2cb77220fdb05d3d71cb7e \
+            scan source --format json -L api/pom.xml -L web/app/package-lock.json \
+            -L scripts/ui-test/package-lock.json -L .railway/package-lock.json > "$RUNNER_TEMP/osv.json" || true
+          node -e '
+            const j = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            let altas = 0;
+            for (const r of j.results || []) for (const p of r.packages || []) for (const g of p.groups || []) {
+              const nota = parseFloat(g.max_severity || "0");
+              console.log((nota >= 7 ? "ALTA " : "     ") + p.package.name + "@" + p.package.version + " " + g.ids.join(",") + " " + (g.max_severity || "?"));
+              if (nota >= 7) altas++;
+            }
+            if (altas) { console.log(altas + " falha(s) alta(s) ou critica(s)"); process.exit(1); }
+          ' "$RUNNER_TEMP/osv.json"
+      - name: Analise estatica do codigo (semgrep, severidade ERROR)
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/src" -w /src \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40 \
+            semgrep scan --config p/default --severity ERROR --error --metrics off \
+            api/src web/app/src web/site/js scripts .github web/Dockerfile
+
   api:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -37,13 +74,13 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
       - name: Empacotar a api
@@ -59,7 +96,8 @@ jobs:
             if ! curl -sf -o /dev/null -I http://127.0.0.1:9090/midia-teste; then echo "o bucket de teste nao foi criado"; exit 1; fi
             export S3_ENDPOINT=http://127.0.0.1:9090 S3_BUCKET=midia-teste S3_KEY=teste S3_SECRET=teste S3_REGIAO=us-east-1 S3_PATH_STYLE=true
           fi
-          PORT=8123 nohup java -jar "$GITHUB_WORKSPACE/api/target/grimorio.jar" > "$RUNNER_TEMP/grimorio.log" 2>&1 &
+          export CHAVE_CONFIG=$(openssl rand -base64 32)
+          PORT=8123 IA_ENDPOINT=http://127.0.0.1:8125/v1/messages nohup java -jar "$GITHUB_WORKSPACE/api/target/grimorio.jar" > "$RUNNER_TEMP/grimorio.log" 2>&1 &
           for i in $(seq 1 90); do
             curl -sf http://127.0.0.1:8123/api/ping > /dev/null && exit 0
             sleep 1
@@ -76,15 +114,81 @@ jobs:
           done
           echo "o web nao subiu"; docker logs web; exit 1
       - name: Teste de API (pelo Caddy)
-        run: BASE=http://127.0.0.1:8124 node scripts/api-test/test.mjs
+        run: BASE=http://127.0.0.1:8124 IA_FALSA=8125 SMTP_FALSO=8127 MIDIA_LOCAL="$RUNNER_TEMP/servidor/dados/midia" node scripts/api-test/test.mjs
       - name: Nenhum erro de esquema no boot
         run: |
           if grep -E "Error executing DDL|GenerationTarget encountered exception" "$RUNNER_TEMP/grimorio.log"; then exit 1; fi
+      - name: Segredos cifrados no banco
+        if: matrix.banco == 'postgres'
+        run: |
+          v=$(PGPASSWORD=pg psql -h localhost -U postgres -d grim -tAc "select valor from config where chave = 'seguranca.lembrar'")
+          case "$v" in cifra:v1:*) echo "a chave do lembrar esta cifrada" ;; *) echo "a chave do lembrar esta sem cifra no banco"; exit 1 ;; esac
+          t=$(PGPASSWORD=pg psql -h localhost -U postgres -d grim -tAc "select totp_segredo from usuario where login = 'seg-cifra'")
+          case "$t" in cifra:v1:*) echo "o segredo das duas etapas esta cifrado" ;; *) echo "o segredo das duas etapas esta sem cifra no banco"; exit 1 ;; esac
+          s=$(PGPASSWORD=pg psql -h localhost -U postgres -d grim -tAc "select valor from config where chave = 'smtp.senha'")
+          case "$s" in cifra:v1:*) echo "a senha do SMTP esta cifrada" ;; *) echo "a senha do SMTP esta sem cifra no banco"; exit 1 ;; esac
+      - name: Configuracao incompleta nao sobe
+        if: matrix.banco == 'h2' && matrix.cofre == 'pasta'
+        run: |
+          recusa() {
+            mkdir -p "$RUNNER_TEMP/recusa" && cd "$RUNNER_TEMP/recusa"
+            if env PORT=8199 "$@" timeout 90 java -jar "$GITHUB_WORKSPACE/api/target/grimorio.jar" > log.txt 2>&1; then
+              echo "a api subiu com configuracao incompleta: $*"; exit 1
+            fi
+            grep -q "IllegalStateException" log.txt || { cat log.txt; exit 1; }
+            cd - > /dev/null
+          }
+          recusa RAILWAY_ENVIRONMENT=producao
+          recusa S3_ENDPOINT=http://127.0.0.1:9 S3_BUCKET=midia
+          recusa RAILWAY_ENVIRONMENT=producao DATABASE_URL=postgresql://postgres:pg@localhost:5432/grim
+          recusa CHAVE_CONFIG=curta
+      - name: Containers sem root
+        if: matrix.banco == 'h2' && matrix.cofre == 'pasta'
+        run: |
+          uid() { docker exec "$1" awk '/^Uid:/{print $2}' /proc/1/status; }
+          [ "$(uid web)" != 0 ] || { echo "o web roda como root"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/jar/app/target" && cp api/target/grimorio.jar "$RUNNER_TEMP/jar/app/target/"
+          docker buildx build --build-context build="$RUNNER_TEMP/jar" -t grimorio-api --load api
+          docker run --rm --entrypoint sh -v grim-dados:/data grimorio-api -c 'mkdir -p /data/midia && touch /data/midia/velho && chown -R 0:0 /data'
+          docker run -d --name api -p 8130:8080 -v grim-dados:/data grimorio-api
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:8130/api/ping > /dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:8130/api/ping > /dev/null || { docker logs api; exit 1; }
+          [ "$(uid api)" != 0 ] || { echo "a api roda como root"; exit 1; }
+          [ "$(docker exec api awk '/^CapEff:/{print $2}' /proc/1/status)" = 0000000000000000 ] || { echo "a api ficou com capabilities"; exit 1; }
+          [ "$(docker exec api stat -c %u /data/midia/velho)" = "$(uid api)" ] || { echo "o volume nao passou para o usuario da api"; exit 1; }
       - name: Log do servidor
         if: failure()
         run: |
           cat "$RUNNER_TEMP/grimorio.log"
           docker logs web || true
+
+  qualidade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web/app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            web/app/package-lock.json
+            scripts/lint/package-lock.json
+      - name: Instalar o app e o lint
+        run: npm ci && npm ci --prefix ../../scripts/lint
+      - name: Tipos (tsc)
+        run: npm run typecheck
+      - name: Testes de unidade (Vitest)
+        run: npm run test:unit
+      - name: Lint (ESLint, com as fronteiras entre areas)
+        run: npm run lint
+      - name: Formato (Prettier)
+        run: npm run format:check
+      - name: Sem ciclos de import na carga
+        run: npm run cycles
 
   tela:
     runs-on: ubuntu-latest
@@ -93,8 +197,8 @@ jobs:
       run:
         working-directory: scripts/ui-test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "24"
           cache: npm
@@ -115,3 +219,35 @@ jobs:
           echo "o stub nao subiu"; cat "$RUNNER_TEMP/stub.log"; exit 1
       - name: Teste de tela
         run: NAVEGADOR=$(command -v google-chrome) node test.mjs
+
+  acessibilidade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: scripts/ui-test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            scripts/ui-test/package-lock.json
+            web/app/package-lock.json
+      - name: Compilar o app
+        working-directory: web/app
+        run: npm ci && npm run build
+      - run: npm ci
+      - name: Subir o stub
+        run: |
+          nohup node stub.mjs > "$RUNNER_TEMP/stub.log" 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8099/ > /dev/null && exit 0
+            sleep 1
+          done
+          echo "o stub nao subiu"; cat "$RUNNER_TEMP/stub.log"; exit 1
+      - name: Acessibilidade (axe num tema claro e num escuro, estouro em tres larguras)
+        run: |
+          NAVEGADOR=$(command -v google-chrome) MODO=temas TEMAS=pergaminho,abismo SAIDA="$RUNNER_TEMP/axe-temas.json" node design-audit.mjs
+          NAVEGADOR=$(command -v google-chrome) MODO=larguras TEMAS=sangue LARGURAS=390,900,1366 SAIDA="$RUNNER_TEMP/axe-larguras.json" node design-audit.mjs

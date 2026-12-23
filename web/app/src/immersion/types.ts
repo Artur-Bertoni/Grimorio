@@ -1,9 +1,24 @@
-import type { Direcao } from '../app/routes'
-import type { Som } from '../motion/sounds'
+import type { Direcao } from '@/shared/navigation/routes'
+import type { Som } from '@/motion/sounds'
 
 /* ---------- IDENTIDADE ---------- */
 
-export type IdTema = 'floresta' | 'pergaminho' | 'taverna' | 'sangue' | 'abismo' | 'veu' | 'luar' | 'noir' | 'dossie' | 'cinza' | 'neon'
+export type IdTema =
+  | 'floresta'
+  | 'pergaminho'
+  | 'taverna'
+  | 'dragao'
+  | 'ouro'
+  | 'sangue'
+  | 'abismo'
+  | 'veu'
+  | 'luar'
+  | 'maldicao'
+  | 'noir'
+  | 'dossie'
+  | 'cinza'
+  | 'neon'
+  | 'vapor'
 
 export type Intensidade = 'epico' | 'equilibrado' | 'minimo' | 'desligado'
 
@@ -12,9 +27,39 @@ export type Curva = readonly [number, number, number, number]
 export type RevelaTexto = 'tinta' | 'maquina' | 'decodifica' | 'nevoa' | 'embaralha' | 'entalhe' | 'escorre' | 'emerge'
 
 export type Materia =
-  | 'casca' | 'pergaminho' | 'madeira' | 'carne' | 'aguaprofunda' | 'seda' | 'noite' | 'filme' | 'papel' | 'aco' | 'holograma'
+  | 'casca'
+  | 'pergaminho'
+  | 'madeira'
+  | 'carne'
+  | 'aguaprofunda'
+  | 'seda'
+  | 'noite'
+  | 'filme'
+  | 'papel'
+  | 'aco'
+  | 'holograma'
+  | 'escama'
+  | 'ouro'
+  | 'feitico'
+  | 'latao'
 
-export type TokenCor = 'bg' | 'bg2' | 'bg3' | 'bg4' | 'fg' | 'fg2' | 'fg3' | 'blood' | 'blood2' | 'blood-dim' | 'gold' | 'gold2' | 'ok' | 'warn' | 'line' | 'line2'
+export type TokenCor =
+  | 'bg'
+  | 'bg2'
+  | 'bg3'
+  | 'bg4'
+  | 'fg'
+  | 'fg2'
+  | 'fg3'
+  | 'blood'
+  | 'blood2'
+  | 'blood-dim'
+  | 'gold'
+  | 'gold2'
+  | 'ok'
+  | 'warn'
+  | 'line'
+  | 'line2'
 
 /* ---------- MOVIMENTO ---------- */
 
@@ -94,10 +139,34 @@ export type Travessia = {
 /* ---------- PARTICULAS ---------- */
 
 export type FormaParticula =
-  | 'ponto' | 'faisca' | 'folha' | 'gota' | 'brasa' | 'bolha' | 'estrela' | 'runa' | 'pixel' | 'papel' | 'fumaca' | 'moeda' | 'cinza' | 'anel' | 'traco'
+  | 'ponto'
+  | 'faisca'
+  | 'folha'
+  | 'gota'
+  | 'brasa'
+  | 'bolha'
+  | 'estrela'
+  | 'runa'
+  | 'pixel'
+  | 'papel'
+  | 'fumaca'
+  | 'moeda'
+  | 'cinza'
+  | 'anel'
+  | 'traco'
 
 export type Particula = {
-  x: number; y: number; vx: number; vy: number; vida: number; total: number; tam: number; giro: number; ang: number; cor: string; semente: number
+  x: number
+  y: number
+  vx: number
+  vy: number
+  vida: number
+  total: number
+  tam: number
+  giro: number
+  ang: number
+  cor: string
+  semente: number
 }
 
 export type Rajada = {
@@ -120,14 +189,46 @@ export type Origem = 'centro' | 'topo' | 'base' | 'bordas' | { x: number; y: num
 /* ---------- EVENTOS DE JOGO ---------- */
 
 export type EventoJogo =
-  | 'dado:rolou' | 'dado:critico' | 'dado:falha'
-  | 'sessao:inicio' | 'combate:inicio' | 'combate:fim'
-  | 'dano' | 'cura' | 'buff' | 'debuff' | 'nivel' | 'queda' | 'descanso'
-  | 'mensagem' | 'revela' | 'ping' | 'turno' | 'salvou' | 'erro'
+  | 'dado:rolou'
+  | 'dado:critico'
+  | 'dado:falha'
+  | 'sessao:inicio'
+  | 'combate:inicio'
+  | 'combate:fim'
+  | 'dano'
+  | 'cura'
+  | 'buff'
+  | 'debuff'
+  | 'nivel'
+  | 'queda'
+  | 'descanso'
+  | 'mensagem'
+  | 'revela'
+  | 'ping'
+  | 'turno'
+  | 'salvou'
+  | 'erro'
 
 export const EVENTOS: readonly EventoJogo[] = [
-  'dado:rolou', 'dado:critico', 'dado:falha', 'sessao:inicio', 'combate:inicio', 'combate:fim', 'dano', 'cura', 'buff',
-  'debuff', 'nivel', 'queda', 'descanso', 'mensagem', 'revela', 'ping', 'turno', 'salvou', 'erro',
+  'dado:rolou',
+  'dado:critico',
+  'dado:falha',
+  'sessao:inicio',
+  'combate:inicio',
+  'combate:fim',
+  'dano',
+  'cura',
+  'buff',
+  'debuff',
+  'nivel',
+  'queda',
+  'descanso',
+  'mensagem',
+  'revela',
+  'ping',
+  'turno',
+  'salvou',
+  'erro',
 ]
 
 export type DadosEvento = {
@@ -141,6 +242,7 @@ export type DadosEvento = {
   fracao?: number
   x?: number
   y?: number
+  doDado?: boolean
   minha?: boolean
   privado?: boolean
   remoto?: boolean
@@ -160,6 +262,7 @@ export type KitEfeitos = {
 }
 
 export type Banner = { titulo: string; sub?: string; classe?: string; ms?: number; solene?: boolean }
+export type PontoDeSaida = { x: number; y: number }
 
 export type Cinema = { fim: Promise<void>; pula: () => void }
 
@@ -225,7 +328,7 @@ export type Rotulos = {
   salvou: string
 }
 
-export type CursorTema = { base: string; ponteiro?: string }
+export type CursorTema = { base: string; ponteiro?: string; texto?: string }
 
 export type Manifesto = {
   id: IdTema
@@ -242,6 +345,7 @@ export type Manifesto = {
   vazio: string[]
   prologo: string
   dado: SkinDado
+  quique?: Rajada
   mapa: EstiloMapa
 }
 

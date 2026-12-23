@@ -1,4 +1,4 @@
-import type { ContextoAmbiente } from '../../types'
+import type { ContextoAmbiente } from '@/immersion/types'
 
 /* ---------- FASE ---------- */
 
@@ -13,7 +13,12 @@ export function faseDaLua(agora = Date.now()): number {
 /* ---------- DESENHO ---------- */
 
 const MARES: readonly (readonly [number, number, number])[] = [
-  [-0.28, -0.22, 0.22], [0.18, -0.3, 0.15], [0.05, 0.12, 0.26], [-0.32, 0.3, 0.12], [0.36, 0.22, 0.1], [-0.05, -0.52, 0.07],
+  [-0.28, -0.22, 0.22],
+  [0.18, -0.3, 0.15],
+  [0.05, 0.12, 0.26],
+  [-0.32, 0.3, 0.12],
+  [0.36, 0.22, 0.1],
+  [-0.05, -0.52, 0.07],
 ]
 
 type Cores = { escuro: string; mar: string; borda: string; claro: CanvasGradient }

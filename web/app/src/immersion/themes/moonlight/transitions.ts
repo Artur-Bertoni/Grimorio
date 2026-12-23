@@ -1,4 +1,11 @@
-import type { ContextoJanela, ContextoTransicao, TransicaoAviso, TransicaoJanela, TransicaoTela, Travessia } from '../../types'
+import type {
+  ContextoJanela,
+  ContextoTransicao,
+  TransicaoAviso,
+  TransicaoJanela,
+  TransicaoTela,
+  Travessia,
+} from '@/immersion/types'
 
 const bz = (c: readonly number[]) => `cubic-bezier(${c.join(',')})`
 
@@ -56,7 +63,10 @@ const tela: TransicaoTela = {
 
 /* ---------- JANELA ---------- */
 
-function rumo(caixa: HTMLElement, o: DOMRect | null): { dx: number; dy: number; ox: number; oy: number; w: number; h: number } {
+function rumo(
+  caixa: HTMLElement,
+  o: DOMRect | null,
+): { dx: number; dy: number; ox: number; oy: number; w: number; h: number } {
   const f = caixa.getBoundingClientRect()
   if (!o || o.width <= 0) return { dx: 0, dy: 14, ox: f.width / 2, oy: 0, w: f.width, h: f.height }
   const cx = o.left + o.width / 2

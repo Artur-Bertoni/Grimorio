@@ -1,42 +1,63 @@
 /* ---------- ESCALAS ---------- */
-:root{
-  --fs-1:.75rem;
-  --fs-2:.8125rem;
-  --fs-3:.875rem;
-  --fs-4:1rem;
-  --fs-5:1.25rem;
-  --fs-6:1.625rem;
-  --fs-7:clamp(1.875rem,4.6vw,2.75rem);
-  --lh-titulo:1.15; --lh-ui:1.35; --lh-texto:1.6; --lh-solida:1;
-  --tr-fino:.04em; --tr-caixa:.1em; --tr-caixa-larga:.2em;
-  --fw-texto:400; --fw-enfase:600; --fw-titulo:800;
+:root {
+  --fs-1: 0.75rem;
+  --fs-2: 0.8125rem;
+  --fs-3: 0.875rem;
+  --fs-4: 1rem;
+  --fs-5: 1.25rem;
+  --fs-6: 1.625rem;
+  --fs-7: clamp(1.875rem, 4.6vw, 2.75rem);
+  --lh-titulo: 1.15;
+  --lh-ui: 1.35;
+  --lh-texto: 1.6;
+  --lh-solida: 1;
+  --tr-fino: 0.04em;
+  --tr-caixa: 0.1em;
+  --tr-caixa-larga: 0.2em;
+  --fw-texto: 400;
+  --fw-enfase: 600;
+  --fw-titulo: 800;
 
-  --s-1:.25rem; --s-2:.5rem; --s-3:.75rem; --s-4:1rem;
-  --s-5:1.25rem; --s-6:1.5rem; --s-7:2rem; --s-8:3rem;
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.25rem;
+  --s-6: 1.5rem;
+  --s-7: 2rem;
+  --s-8: 3rem;
 
-  --r-xs:.1875rem; --r-pill:999px;
+  --r-xs: 0.1875rem;
+  --r-pill: 999px;
 
-  --ctl-p:1.5rem; --ctl-m:2rem; --ctl-g:2.5rem; --alvo:2.75rem;
+  --ctl-p: 1.5rem;
+  --ctl-m: 2rem;
+  --ctl-g: 2.5rem;
+  --alvo: 2.75rem;
 
-  --z-fundo:-1;
-  --z-elevado:2;
-  --z-frente:40;
-  --z-fixo:50;
-  --z-barra:55;
-  --z-painel:65;
-  --z-janela:80;
-  --z-menu:90;
-  --z-projecao:95;
-  --z-momento:110;
-  --z-toast:120;
-  --z-tour:140;
+  --z-fundo: -1;
+  --z-elevado: 2;
+  --z-frente: 40;
+  --z-fixo: 50;
+  --z-barra: 55;
+  --z-painel: 65;
+  --z-janela: 80;
+  --z-menu: 90;
+  --z-projecao: 95;
+  --z-momento: 110;
+  --z-toast: 120;
+  --z-tour: 140;
 
-  --dur-1:.12s; --dur-2:.2s; --dur-3:.32s;
-  --ease:cubic-bezier(.2,.7,.2,1);
-  --ease-sai:cubic-bezier(.4,0,1,1);
+  --dur-1: 0.12s;
+  --dur-2: 0.2s;
+  --dur-3: 0.32s;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-sai: cubic-bezier(0.4, 0, 1, 1);
 
-  --palco:#000;
-  --sombra:#000;
+  --palco: #000;
+  --sombra: #000;
 
-  --barra-h:0px;
+  --barra-h: 0px;
+
+  --foco: var(--gold);
 }

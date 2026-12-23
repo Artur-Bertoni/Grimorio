@@ -5,6 +5,7 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
+import br.com.grimorio.config.AppProps;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -29,17 +30,18 @@ public class IaService {
     private static final String BETA_FALLBACK = "server-side-fallback-2026-07-01";
     private static final String CONTENT = "content";
     private static final Pattern BASE64 = Pattern.compile("[A-Za-z0-9+/=]+");
-    private static final String ENDPOINT = "https://api.anthropic.com/v1/messages";
     private static final Logger log = LoggerFactory.getLogger(IaService.class);
 
     private final ConfigService config;
+    private final URI endpoint;
     private final ObjectMapper om = JsonMapper.builder().build();
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(15))
             .build();
 
-    public IaService(ConfigService config) {
+    public IaService(ConfigService config, AppProps props) {
         this.config = config;
+        this.endpoint = URI.create(props.getIaEndpoint());
     }
 
     public boolean configurada() {
@@ -66,6 +68,7 @@ public class IaService {
         if (chave.isBlank()) throw new IllegalStateException("a IA não está disponível agora");
         if (p == null || p.pergunta == null || p.pergunta.isBlank())
             throw new IllegalArgumentException("pergunta vazia");
+        if (p.pergunta.length() > MAX_PERGUNTA) throw new IllegalArgumentException("pergunta comprida demais");
 
         String modelo = config.get(ConfigService.IA_MODELO, MODELO_PADRAO);
         String sistema = instrucoes(p);
@@ -84,7 +87,7 @@ public class IaService {
             ctx.append("\n### ").append(t.livro == null ? "?" : t.livro).append(" p.").append(t.pagina);
             if (t.secao != null && !t.secao.isBlank()) ctx.append(" - ").append(t.secao);
             ctx.append('\n');
-            String txt = t.texto.length() > 6000 ? t.texto.substring(0, 6000) : t.texto;
+            String txt = CorteDeTexto.corta(t.texto, 6000);
             ctx.append(txt).append('\n');
         }
         return ctx.toString();
@@ -111,6 +114,7 @@ public class IaService {
     }
 
     private static final int MAX_IMAGENS = 4;
+    private static final int MAX_PERGUNTA = 4000;
     private static final int MAX_IMAGEM = 5_000_000;
     private static final String SISTEMA_FICHA = """
             Voce recebe uma ficha de personagem de RPG de mesa, de qualquer sistema: o texto extraido \
@@ -131,7 +135,7 @@ public class IaService {
         String chave = config.get(ConfigService.IA_CHAVE, "");
         if (chave.isBlank()) throw new IllegalStateException("a IA não está disponível agora");
         String t = texto == null ? "" : texto;
-        if (t.length() > 40000) t = t.substring(0, 40000);
+        t = CorteDeTexto.corta(t, 40000);
         ArrayNode conteudo = paginasDaFicha(imagens);
         if (t.isBlank() && conteudo.isEmpty()) throw new IllegalArgumentException("não encontrei nada para ler na ficha");
         conteudo.addObject().put("type", "text").put("text", t.isBlank()
@@ -174,7 +178,7 @@ public class IaService {
     private String chamar(String chave, String modelo, String sistema, Object usuario, int maxTokens, String esforco) {
         boolean fallback = ACEITA_FALLBACK.matcher(modelo).matches();
         String corpo = om.writeValueAsString(corpo(modelo, sistema, usuario, maxTokens, esforco, fallback));
-        HttpRequest.Builder rb = HttpRequest.newBuilder(URI.create(ENDPOINT))
+        HttpRequest.Builder rb = HttpRequest.newBuilder(endpoint)
                 .timeout(Duration.ofSeconds(300))
                 .header("content-type", "application/json")
                 .header("x-api-key", chave)
@@ -240,6 +244,6 @@ public class IaService {
 
     private String recorta(String s) {
         if (s == null) return "";
-        return s.length() > 400 ? s.substring(0, 400) : s;
+        return CorteDeTexto.corta(s, 400);
     }
 }

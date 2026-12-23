@@ -14,6 +14,8 @@ public class AppProps {
 
     private String urlPublica = "";
 
+    private String iaEndpoint = "https://api.anthropic.com/v1/messages";
+
     public String getUrlPublica() { return urlPublica; }
     public void setUrlPublica(String urlPublica) { this.urlPublica = urlPublica; }
 
@@ -31,6 +33,8 @@ public class AppProps {
     public void setMidiaDir(String midiaDir) { this.midiaDir = midiaDir; }
     public String getEmailApiBase() { return emailApiBase; }
     public void setEmailApiBase(String emailApiBase) { this.emailApiBase = emailApiBase; }
+    public String getIaEndpoint() { return iaEndpoint; }
+    public void setIaEndpoint(String iaEndpoint) { this.iaEndpoint = iaEndpoint; }
     public String getSuporteEmail() { return suporteEmail; }
     public void setSuporteEmail(String suporteEmail) { this.suporteEmail = suporteEmail; }
 }

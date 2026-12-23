@@ -1,10 +1,10 @@
-import { emite } from '../immersion/bus'
+import { emite } from '@/immersion/bus'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect } from 'react'
-import { lojaSalvo } from '../core/saving'
-import { useLoja } from '../core/store'
-import { useNivel } from '../motion/level'
-import { CURVA, DUR } from '../motion/tokens'
+import { lojaSalvo } from '@/shared/state/saving'
+import { useLoja } from '@/shared/state/store'
+import { useNivel } from '@/motion/level'
+import { CURVA, DUR } from '@/motion/tokens'
 
 const TEXTO: Record<string, string> = { vazio: '', salvando: 'Salvando…', salvo: 'Salvo', erro: 'Não salvou' }
 
@@ -16,12 +16,20 @@ export function SalvoStatus() {
   useEffect(() => {
     if (estado !== 'salvo') return
     emite('salvou')
-    const t = setTimeout(() => { if (lojaSalvo.get().n === n) lojaSalvo.set({ estado: 'vazio' }) }, 2600)
+    const t = setTimeout(() => {
+      if (lojaSalvo.get().n === n) lojaSalvo.set({ estado: 'vazio' })
+    }, 2600)
     return () => clearTimeout(t)
   }, [estado, n])
 
   return (
-    <span className={'savest ' + estado} id="saveSt" role="status" aria-live="polite" title="Estado da gravação das suas mudanças">
+    <span
+      className={'savest ' + estado}
+      id="saveSt"
+      role="status"
+      aria-live="polite"
+      title="Estado da gravação das suas mudanças"
+    >
       <span className="svico" aria-hidden="true">
         <AnimatePresence initial={false} mode="popLayout">
           {estado === 'salvo' && (

@@ -32,7 +32,10 @@ export function duracao(nivel: Nivel, s: number): number {
   return nivel === 'suave' ? Math.min(s, DUR.curta) : s
 }
 
-export function desloca<T extends Record<string, number | string>>(nivel: Nivel, valores: T): T | Record<string, never> {
+export function desloca<T extends Record<string, number | string>>(
+  nivel: Nivel,
+  valores: T,
+): T | Record<string, never> {
   return nivel === 'completo' ? valores : {}
 }
 

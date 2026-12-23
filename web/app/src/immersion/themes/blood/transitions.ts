@@ -1,9 +1,25 @@
-import type { ContextoJanela, ContextoTransicao, Curva, TransicaoAviso, TransicaoJanela, TransicaoTela, Travessia } from '../../types'
+import type {
+  ContextoJanela,
+  ContextoTransicao,
+  Curva,
+  TransicaoAviso,
+  TransicaoJanela,
+  TransicaoTela,
+  Travessia,
+} from '@/immersion/types'
 
 /* ---------- BORDA QUE ESCORRE ---------- */
 
 const ESCORRIDOS: readonly (readonly [number, number, number])[] = [
-  [6, 3, 46], [17, 2, 22], [28, 4, 70], [41, 2, 30], [52, 3, 54], [63, 2, 18], [74, 4, 82], [86, 2, 36], [95, 3, 58],
+  [6, 3, 46],
+  [17, 2, 22],
+  [28, 4, 70],
+  [41, 2, 30],
+  [52, 3, 54],
+  [63, 2, 18],
+  [74, 4, 82],
+  [86, 2, 36],
+  [95, 3, 58],
 ]
 
 const bezier = (c: Curva) => `cubic-bezier(${c.join(',')})`
@@ -41,25 +57,36 @@ export const tela: TransicaoTela = {
     const meio = innerHeight - r.top
     const fim = Math.max(r.height, meio) + 120
     const de = deslocamento(c)
-    return el.animate([
-      { clipPath: revela(ini, 0.25), transform: de, filter: 'brightness(.45)' },
-      { clipPath: revela(meio, 1), transform: 'none', filter: 'brightness(.92)', offset: 0.85 },
-      { clipPath: revela(fim, 1), transform: 'none', filter: 'none' },
-    ], { duration: dur, delay: c.atraso, easing: bezier(c.mov.entra), fill: 'backwards' })
+    return el.animate(
+      [
+        { clipPath: revela(ini, 0.25), transform: de, filter: 'brightness(.45)' },
+        { clipPath: revela(meio, 1), transform: 'none', filter: 'brightness(.92)', offset: 0.85 },
+        { clipPath: revela(fim, 1), transform: 'none', filter: 'none' },
+      ],
+      { duration: dur, delay: c.atraso, easing: bezier(c.mov.entra), fill: 'backwards' },
+    )
   },
   sai(el, c) {
-    return el.animate([
-      { opacity: 1, filter: 'none', transform: 'none' },
-      { opacity: 0, filter: 'brightness(.3)', transform: 'translateY(8px)' },
-    ], { duration: Math.round(c.ms(c.mov.base) * 0.6), easing: bezier(c.mov.sai), fill: 'forwards' })
+    return el.animate(
+      [
+        { opacity: 1, filter: 'none', transform: 'none' },
+        { opacity: 0, filter: 'brightness(.3)', transform: 'translateY(8px)' },
+      ],
+      { duration: Math.round(c.ms(c.mov.base) * 0.6), easing: bezier(c.mov.sai), fill: 'forwards' },
+    )
   },
   cortina(veu, c) {
     const dur = Math.min(560, c.ms(c.dir.tipo === 'dentro' ? c.mov.painel : c.mov.base))
-    return [veu.animate([
-      { opacity: 1, transform: 'translateY(-100%)' },
-      { opacity: 0.9, transform: 'translateY(0)', offset: 0.85 },
-      { opacity: 0, transform: 'translateY(6%)' },
-    ], { duration: dur, delay: c.atraso, easing: bezier(c.mov.entra) })]
+    return [
+      veu.animate(
+        [
+          { opacity: 1, transform: 'translateY(-100%)' },
+          { opacity: 0.9, transform: 'translateY(0)', offset: 0.85 },
+          { opacity: 0, transform: 'translateY(6%)' },
+        ],
+        { duration: dur, delay: c.atraso, easing: bezier(c.mov.entra) },
+      ),
+    ]
   },
 }
 
@@ -80,20 +107,31 @@ export const janela: TransicaoJanela = {
     const t = semTremor() ? 0 : 1
     const escala = c.documento ? 0.96 : 0.975
     const quadros: Keyframe[] = [
-      { opacity: 0, transform: `${de} scale(${escala})`, filter: c.documento ? 'brightness(0) blur(3px)' : 'brightness(0)' },
+      {
+        opacity: 0,
+        transform: `${de} scale(${escala})`,
+        filter: c.documento ? 'brightness(0) blur(3px)' : 'brightness(0)',
+      },
       { opacity: 1, transform: 'none', filter: 'brightness(.55)', offset: 0.55 },
       { transform: `translateX(${-1.5 * t}px)`, offset: 0.68 },
       { transform: `translateX(${1.5 * t}px)`, offset: 0.8 },
       { transform: `translateX(${-0.75 * t}px)`, offset: 0.9 },
       { opacity: 1, transform: 'none', filter: 'none' },
     ]
-    return caixa.animate(quadros, { duration: c.ms(c.documento ? c.mov.painel : c.mov.base), easing: 'linear', fill: 'backwards' })
+    return caixa.animate(quadros, {
+      duration: c.ms(c.documento ? c.mov.painel : c.mov.base),
+      easing: 'linear',
+      fill: 'backwards',
+    })
   },
   sai(caixa, c) {
-    return caixa.animate([
-      { opacity: 1, transform: 'none', filter: 'none' },
-      { opacity: 0, transform: 'translateY(6px) scale(.985)', filter: 'brightness(0)' },
-    ], { duration: Math.round(c.ms(c.mov.base) * 0.6), easing: bezier(c.mov.sai), fill: 'forwards' })
+    return caixa.animate(
+      [
+        { opacity: 1, transform: 'none', filter: 'none' },
+        { opacity: 0, transform: 'translateY(6px) scale(.985)', filter: 'brightness(0)' },
+      ],
+      { duration: Math.round(c.ms(c.mov.base) * 0.6), easing: bezier(c.mov.sai), fill: 'forwards' },
+    )
   },
 }
 
@@ -101,11 +139,14 @@ export const janela: TransicaoJanela = {
 
 export const aviso: TransicaoAviso = {
   entra(el, c) {
-    return el.animate([
-      { opacity: 0, transform: 'translateY(-14px) scaleY(1.12)', transformOrigin: '50% 0' },
-      { opacity: 1, transform: 'translateY(2px) scaleY(.96)', transformOrigin: '50% 0', offset: 0.7 },
-      { opacity: 1, transform: 'none', transformOrigin: '50% 0' },
-    ], { duration: c.ms(c.mov.base), easing: bezier(c.mov.entra), fill: 'backwards' })
+    return el.animate(
+      [
+        { opacity: 0, transform: 'translateY(-14px) scaleY(1.12)', transformOrigin: '50% 0' },
+        { opacity: 1, transform: 'translateY(2px) scaleY(.96)', transformOrigin: '50% 0', offset: 0.7 },
+        { opacity: 1, transform: 'none', transformOrigin: '50% 0' },
+      ],
+      { duration: c.ms(c.mov.base), easing: bezier(c.mov.entra), fill: 'backwards' },
+    )
   },
 }
 

@@ -98,6 +98,7 @@ async function trocaDePagina(pg) {
   ok(topo.nome === 'topo' && topo.adere, 'a privacidade tem o mesmo topo e entra na troca', topo);
   await pg.locator('#texto p').first().waitFor({ timeout: 4000 }).catch(() => {});
   ok(/Texto padrão de privacidade/.test(await pg.locator('#texto').innerText()) && await pg.locator('#outro').innerText() === 'Termos de uso', 'o texto chega e o link leva aos termos');
+  ok((await pg.title()).startsWith('Política de privacidade do Grimório') && (await pg.locator('link[rel=canonical]').getAttribute('href')).endsWith('/privacidade'), 'a privacidade tem titulo e canonical proprios', await pg.title());
   await foto('62-privacidade-1366', pg);
 }
 
@@ -108,11 +109,14 @@ async function cadastro(pg) {
   await pg.locator('#nome').fill('Nova');
   await pg.locator('#senha').pressSequentially('abc');
   const cumpridas = () => pg.locator('#regras li.ok').evaluateAll((l) => l.map((x) => x.dataset.r).join(','));
-  ok(await pg.locator('#regras').isVisible() && await cumpridas() === 'letra', 'digitando, so o que ja foi cumprido fica verde', await cumpridas());
+  ok(await pg.locator('#regras').isVisible() && await cumpridas() === 'login', 'digitando, so o que ja foi cumprido fica verde', await cumpridas());
   await pg.locator('#b').click();
-  ok(await pg.locator('#aviso').isVisible() && /um número/.test(await pg.locator('#aviso').innerText()), 'senha fraca mostra o que falta');
-  await pg.locator('#senha').pressSequentially('1!x');
-  ok(await cumpridas() === 'tam,letra,num,esp', 'cumprindo tudo, a lista fica toda verde', await cumpridas());
+  ok(await pg.locator('#aviso').isVisible() && /8 caracteres/.test(await pg.locator('#aviso').innerText()), 'senha fraca mostra o que falta');
+  await pg.locator('#senha').pressSequentially('defgh');
+  ok(await cumpridas() === 'tam,login', 'cumprindo tudo, a lista fica toda verde', await cumpridas());
+  await pg.locator('#login').fill('ABCdefgh');
+  ok(await cumpridas() === 'tam', 'o login igual a senha apaga o item na hora', await cumpridas());
+  await pg.locator('#login').fill('nova.conta');
   await pg.locator('#avisoX').click();
   ok(await pg.locator('#aviso').isHidden(), 'o aviso fecha no X');
   await pg.locator('#alt').click();
@@ -127,7 +131,17 @@ async function login(pg) {
   ok(!folhas.site && folhas.estilo >= 1 && folhas.foco === 'login', 'o login traz o proprio estilo e o foco no campo', folhas);
   await espera(500, pg);
   await cadastro(pg);
+  await pg.locator('#login').fill('duas');
+  await pg.locator('#senha').fill('certa!1');
+  await pg.locator('#b').click();
+  await pg.locator('#campoCodigo').waitFor({ state: 'visible', timeout: 4000 }).catch(() => {});
+  ok(await pg.evaluate(() => document.activeElement?.id) === 'codigo' && await pg.locator('#senha').inputValue() === 'certa!1', 'conta com duas etapas pede o codigo e guarda a senha');
+  await pg.locator('#codigo').fill('000000');
+  await pg.locator('#b').click();
+  await pg.locator('#codigoErro:not(:empty)').waitFor({ timeout: 4000 }).catch(() => {});
+  ok(/Código errado/.test(await pg.locator('#codigoErro').innerText()), 'codigo errado avisa no campo do codigo');
   await pg.locator('#login').fill('mestre');
+  ok(await pg.locator('#campoCodigo').isHidden(), 'trocando o login, o campo do codigo some');
   await pg.locator('#senha').fill('errada');
   await pg.locator('#b').click();
   await pg.locator('#senhaErro:not(:empty)').waitFor({ timeout: 4000 }).catch(() => {});
@@ -225,6 +239,11 @@ async function paginaDeNovidades(pg) {
   ok(abertos[1] && abertos.filter(Boolean).length === 1, 'abrir outra fecha a que estava aberta', abertos);
   const md = await pg.request.get(B + '/updates/001-immersion.md');
   ok(md.status() === 404, 'o arquivo da atualizacao nao sai pelo endereco', md.status());
+  await pg.goto(B + '/pages/500.html');
+  await espera(400, pg);
+  const erro = await pg.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, tenta: document.querySelector('a.btn')?.getAttribute('href'), volta: document.querySelector('a.volta')?.getAttribute('href') }));
+  ok(/Falha/.test(erro.h1) && erro.tenta === '' && erro.volta === '/', 'a pagina de erro do servidor oferece tentar de novo e voltar', erro);
+  await foto('67c-erro-500', pg);
 }
 
 async function avisoDeNovidades() {
@@ -279,6 +298,17 @@ async function larguras() {
   await pausa(1000, l.pg);
   await foto('66-inicio-1920', l.pg);
   await l.ctx.close();
+
+  const m = await contexto();
+  await m.ctx.addInitScript(() => { globalThis.__cls = 0; new PerformanceObserver((e) => { for (const x of e.getEntries()) if (!x.hadRecentInput) globalThis.__cls += x.value; }).observe({ type: 'layout-shift', buffered: true }); });
+  const cls = {};
+  for (const p of ['/inicio', '/sobre', '/novidades', '/privacidade', '/login']) {
+    await m.pg.goto(B + p); // NOSONAR
+    await pausa(2500, m.pg); // NOSONAR
+    cls[p] = +(await m.pg.evaluate(() => globalThis.__cls)).toFixed(3); // NOSONAR
+  }
+  ok(Object.values(cls).every((v) => v < 0.1), 'as paginas do site abrem sem pular (CLS abaixo de 0,1)', cls);
+  await m.ctx.close();
 }
 
 async function cursores() {

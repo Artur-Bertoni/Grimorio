@@ -1,4 +1,4 @@
-import type { Paisagem } from '../../soundscape'
+import type { Paisagem } from '@/immersion/soundscape'
 
 const pergaminho: Paisagem = (p) => {
   p.ruido({ cor: 'marrom', vol: 0.08, filtro: 'lowpass', freq: 220 })

@@ -13,7 +13,7 @@ function rgb(v: string): Rgb {
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [128, 128, 128]
 }
 
-export function rgbDoToken(t: TokenCor | string, raiz: HTMLElement = document.documentElement): Rgb {
+function rgbDoToken(t: TokenCor | string, raiz: HTMLElement = document.documentElement): Rgb {
   const k = (raiz.dataset.tema ?? '') + (raiz.style.getPropertyValue('--bg') || '')
   if (k !== chave) {
     chave = k
@@ -35,13 +35,6 @@ export function corDoToken(t: TokenCor | string, alfa = 1, raiz?: HTMLElement): 
 export function numeroDoToken(t: TokenCor | string, raiz?: HTMLElement): number {
   const [r, g, b] = rgbDoToken(t, raiz)
   return (r << 16) | (g << 8) | b
-}
-
-export function misturaTokens(a: TokenCor, b: TokenCor, k: number, alfa = 1): string {
-  const x = rgbDoToken(a)
-  const y = rgbDoToken(b)
-  const m = x.map((v, i) => Math.round(v + ((y[i] ?? v) - v) * k))
-  return `rgb(${m[0]} ${m[1]} ${m[2]} / ${alfa})`
 }
 
 export function esquemaClaro(): boolean {

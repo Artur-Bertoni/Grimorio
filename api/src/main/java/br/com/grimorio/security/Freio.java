@@ -46,6 +46,14 @@ public class Freio {
         return Math.max(1, Duration.between(Instant.now(), primeira.plus(janela)).toSeconds());
     }
 
+    public org.springframework.http.ResponseEntity<Object> recusaSeExcedeu(String chave, int limite, Duration janela) {
+        if (!excedeu(chave, limite, janela)) return null;
+        Auditoria.evento("limite", Auditoria.usuarioDoPedido(), chave.substring(0, chave.indexOf(':') + 1));
+        return org.springframework.http.ResponseEntity.status(429)
+                .header("Retry-After", String.valueOf(segundosAteLiberar(chave, janela)))
+                .body(Map.of("erro", "pedidos demais em pouco tempo; tente de novo mais tarde", "codigo", "muitas-tentativas"));
+    }
+
     public void esquece(String chave) {
         marcas.remove(chave);
     }

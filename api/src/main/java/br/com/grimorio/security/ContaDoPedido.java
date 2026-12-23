@@ -13,10 +13,15 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Optional;
 
 public class ContaDoPedido extends OncePerRequestFilter {
     public static final String ATRIBUTO = "grimorio.usuario";
+    public static final String SENHA_DA_SESSAO = "grimorio.senha";
 
     private final UsuarioRepo usuarios;
 
@@ -40,15 +45,44 @@ public class ContaDoPedido extends OncePerRequestFilter {
         }
         Optional<Usuario> u = usuarios.findByLoginIgnoreCase(a.getName());
         if (u.isEmpty() || !u.get().isAtivo()) {
-            HttpSession s = req.getSession(false);
-            if (s != null) s.invalidate();
-            SecurityContextHolder.clearContext();
-            res.setStatus(401);
-            res.setContentType("application/json;charset=UTF-8");
-            res.getWriter().write("{\"erro\":\"esta conta foi desativada\",\"codigo\":\"conta-desativada\"}");
+            encerra(req, res, "esta conta foi desativada", "conta-desativada");
             return;
+        }
+        HttpSession s = req.getSession(false);
+        if (s != null) {
+            String digital = digital(u.get().getSenhaHash());
+            Object daSessao = s.getAttribute(SENHA_DA_SESSAO);
+            if (daSessao == null) s.setAttribute(SENHA_DA_SESSAO, digital);
+            else if (!digital.equals(daSessao)) {
+                Auditoria.evento("sessao-encerrada", u.get().getId(), "a senha mudou");
+                encerra(req, res, "a senha desta conta mudou; entre de novo", "sessao-encerrada");
+                return;
+            }
         }
         req.setAttribute(ATRIBUTO, u.get());
         cadeia.doFilter(req, res);
+    }
+
+    public static void lembraSenha(HttpServletRequest req, String senhaHash) {
+        HttpSession s = req.getSession(false);
+        if (s != null) s.setAttribute(SENHA_DA_SESSAO, digital(senhaHash));
+    }
+
+    static String digital(String senhaHash) {
+        try {
+            byte[] h = MessageDigest.getInstance("SHA-256").digest(String.valueOf(senhaHash).getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(h, 0, 16);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 indisponível", e);
+        }
+    }
+
+    private static void encerra(HttpServletRequest req, HttpServletResponse res, String msg, String codigo) throws IOException {
+        HttpSession s = req.getSession(false);
+        if (s != null) s.invalidate();
+        SecurityContextHolder.clearContext();
+        res.setStatus(401);
+        res.setContentType("application/json;charset=UTF-8");
+        res.getWriter().write("{\"erro\":\"" + msg + "\",\"codigo\":\"" + codigo + "\"}");
     }
 }

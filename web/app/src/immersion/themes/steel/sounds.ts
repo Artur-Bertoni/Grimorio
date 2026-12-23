@@ -1,5 +1,5 @@
-import type { Som } from '../../../motion/sounds'
-import type { Receita, Sintetizador } from '../../types'
+import type { Som } from '@/motion/sounds'
+import type { Receita, Sintetizador } from '@/immersion/types'
 
 /* ---------- PECAS ---------- */
 
@@ -29,12 +29,31 @@ function escada(s: Sintetizador, fs: number[], passo: number, dur: number, vol: 
 /* ---------- RECEITAS ---------- */
 
 const sons: Partial<Record<Som, Receita>> = {
-  toque(s) { bip(s, 1480, 0, 0.035, 0.14) },
-  tique(s) { s.nota(2200, 0, 0.02, 0.1, 'sine') },
-  abre(s) { servo(s, 190, 320, 0, 0.2); pneumatico(s, 0.03, 0.16, 0.32); trava(s, 0.19, 0.35) },
-  fecha(s) { servo(s, 320, 170, 0, 0.17); pneumatico(s, 0, 0.12, 0.3); trava(s, 0.16, 0.45) },
-  porta(s) { servo(s, 120, 210, 0, 0.42, 0.28); pneumatico(s, 0.05, 0.36, 0.42); trava(s, 0.42, 0.6) },
-  pagina(s) { servo(s, 260, 340, 0, 0.1, 0.14); s.chiado(0, 0.08, 0.35, 2600, 'highpass') },
+  toque(s) {
+    bip(s, 1480, 0, 0.035, 0.14)
+  },
+  tique(s) {
+    s.nota(2200, 0, 0.02, 0.1, 'sine')
+  },
+  abre(s) {
+    servo(s, 190, 320, 0, 0.2)
+    pneumatico(s, 0.03, 0.16, 0.32)
+    trava(s, 0.19, 0.35)
+  },
+  fecha(s) {
+    servo(s, 320, 170, 0, 0.17)
+    pneumatico(s, 0, 0.12, 0.3)
+    trava(s, 0.16, 0.45)
+  },
+  porta(s) {
+    servo(s, 120, 210, 0, 0.42, 0.28)
+    pneumatico(s, 0.05, 0.36, 0.42)
+    trava(s, 0.42, 0.6)
+  },
+  pagina(s) {
+    servo(s, 260, 340, 0, 0.1, 0.14)
+    s.chiado(0, 0.08, 0.35, 2600, 'highpass')
+  },
   max(s) {
     escada(s, [988, 1319, 1760], 0.07, 0.07, 0.26)
     s.acorde([880, 1319, 1760], 0.24, 0.55, 0.42, 'sine')
@@ -75,7 +94,9 @@ const sons: Partial<Record<Som, Receita>> = {
     s.chiado(0, 0.1, 0.7, 900, 'bandpass', 3)
     s.nota(2100, 0, 0.22, 0.07, 'sine', 1900)
   },
-  cura(s) { escada(s, [880, 1175, 1568], 0.08, 0.09, 0.2) },
+  cura(s) {
+    escada(s, [880, 1175, 1568], 0.08, 0.09, 0.2)
+  },
   mensagem(s) {
     s.chiado(0, 0.12, 0.28, 2400, 'bandpass', 4)
     bip(s, 1175, 0.1, 0.07, 0.24)
@@ -92,12 +113,30 @@ const sons: Partial<Record<Som, Receita>> = {
     trava(s, 0.85, 0.6)
     bip(s, 1319, 1.15, 0.1, 0.22)
   },
-  ping(s) { s.nota(1319, 0, 0.4, 0.32, 'sine', 1245); s.nota(2637, 0, 0.12, 0.05, 'sine') },
-  vez(s) { bip(s, 880, 0, 0.06, 0.24); bip(s, 1175, 0.09, 0.1, 0.24) },
-  pedido(s) { bip(s, 988, 0, 0.08, 0.26); bip(s, 988, 0.14, 0.08, 0.26); bip(s, 1480, 0.28, 0.14, 0.24) },
-  solta(s) { trava(s, 0, 0.42) },
-  dado(s) { for (let k = 0; k < 7; k++) s.chiado(k * 0.07 + Math.random() * 0.02, 0.035, 0.9, 2800 + Math.random() * 1400, 'bandpass', 5) },
-  cai(s) { s.chiado(0, 0.06, 0.8, 1800, 'bandpass', 4); s.nota(180, 0, 0.1, 0.45, 'sine', 120) },
+  ping(s) {
+    s.nota(1319, 0, 0.4, 0.32, 'sine', 1245)
+    s.nota(2637, 0, 0.12, 0.05, 'sine')
+  },
+  vez(s) {
+    bip(s, 880, 0, 0.06, 0.24)
+    bip(s, 1175, 0.09, 0.1, 0.24)
+  },
+  pedido(s) {
+    bip(s, 988, 0, 0.08, 0.26)
+    bip(s, 988, 0.14, 0.08, 0.26)
+    bip(s, 1480, 0.28, 0.14, 0.24)
+  },
+  solta(s) {
+    trava(s, 0, 0.42)
+  },
+  dado(s) {
+    for (let k = 0; k < 7; k++)
+      s.chiado(k * 0.07 + Math.random() * 0.02, 0.035, 0.9, 2800 + Math.random() * 1400, 'bandpass', 5)
+  },
+  cai(s) {
+    s.chiado(0, 0.06, 0.8, 1800, 'bandpass', 4)
+    s.nota(180, 0, 0.1, 0.45, 'sine', 120)
+  },
 }
 
 export default sons

@@ -11,6 +11,7 @@ import br.com.grimorio.repo.UsuarioRepo;
 import br.com.grimorio.service.map.MapaPacote;
 import br.com.grimorio.service.media.ArmazenamentoMidia;
 import br.com.grimorio.service.media.MidiaService;
+import br.com.grimorio.service.media.TipoDeArquivo;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -41,6 +42,7 @@ public class PacoteService {
     private static final Pattern AUDIO = Pattern.compile("audio/(?:[^/]{1,80}/){0,2}[^/]{1,120}\\.(?i)(?:mp3|m4a|ogg|wav)");
     private static final String CAMPANHA_JSON = "campanha.json";
     private static final String DIR_INDICE = "indice/";
+    private static final String EXT_JSON = ".json";
     private static final String DIR_IMG = "img/";
     private static final String CAMPO_FICHAS = "fichas";
     private static final String CAMPO_NOME = "nome";
@@ -84,7 +86,7 @@ public class PacoteService {
             z.putNextEntry(new ZipEntry(CAMPANHA_JSON));
             z.write(om.writerWithDefaultPrettyPrinter().writeValueAsBytes(dadosDaCampanha(c, arquivos, comMapas)));
             z.closeEntry();
-            copiarPasta(z, indice.pastaIndice(campanhaId), DIR_INDICE, p -> p.toString().endsWith(".json"));
+            copiarPasta(z, indice.pastaIndice(campanhaId), DIR_INDICE, p -> p.toString().endsWith(EXT_JSON));
             if (comArquivos) {
                 z.setLevel(Deflater.BEST_SPEED);
                 for (Midia m : imagensDoCatalogo(campanhaId, comMapas)) copiar(z, DIR_IMG + m.getChave(), m);
@@ -95,7 +97,7 @@ public class PacoteService {
     }
 
     public long tamanhoEstimado(Long campanhaId, boolean comArquivos) throws IOException {
-        long t = 64L * 1024 + tamanhoDaPasta(indice.pastaIndice(campanhaId), p -> p.toString().endsWith(".json"));
+        long t = 64L * 1024 + tamanhoDaPasta(indice.pastaIndice(campanhaId), p -> p.toString().endsWith(EXT_JSON));
         if (!comArquivos) return t;
         for (Midia m : imagensDoCatalogo(campanhaId, true)) t += m.getTamanho();
         for (Midia m : arquivosDoCatalogo(campanhaId)) t += m.getTamanho();
@@ -258,15 +260,22 @@ public class PacoteService {
                 gravados.put(rel, midia.gravarDoPacote(campanhaId, rel, new Limitado(z, LIMITE_ARQUIVO)));
             } else if (nome.equals(CAMPANHA_JSON)) {
                 campanhaJson(om.readTree(lerLimitado(z)));
-            } else if (nome.startsWith(DIR_INDICE) && nome.endsWith(".json")) {
+            } else if (nome.startsWith(DIR_INDICE) && nome.endsWith(EXT_JSON)) {
                 String arq = nome.substring(DIR_INDICE.length());
                 if (arq.contains("/")) return;
                 Files.write(indice.pastaIndice(campanhaId).resolve(arq), lerLimitado(z));
                 indices++;
             } else if (nome.startsWith(DIR_IMG)) {
                 String arq = nome.substring(DIR_IMG.length());
-                if (arq.isEmpty() || arq.contains("/")) return;
-                midia.gravarImagem(campanhaId, arq, lerLimitado(z));
+                if (arq.isEmpty() || arq.contains("/") || arq.contains("\\") || arq.startsWith(".")) return;
+                byte[] bytes = lerLimitado(z);
+                try {
+                    TipoDeArquivo.confereImagem(arq, bytes);
+                } catch (IllegalArgumentException e) {
+                    log.warn("Campanha {}: imagem do pacote recusada ({}): {}", campanhaId, arq, e.getMessage());
+                    return;
+                }
+                midia.gravarImagem(campanhaId, arq, bytes);
                 imagens++;
             }
         }
@@ -332,7 +341,7 @@ public class PacoteService {
             if (nome.isEmpty()) nome = "Sem nome";
             String dono = o.path("dono").asString("").trim();
             if (!dono.isEmpty()) nome += " (" + dono + ")";
-            if (nome.length() > 120) nome = nome.substring(0, 120);
+            nome = CorteDeTexto.corta(nome, 120);
             Ficha f = new Ficha();
             f.setNome(nome);
             f.setConteudo(json);

@@ -1,4 +1,4 @@
-import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '../../types'
+import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '@/immersion/types'
 import { quadroDePistas } from './board'
 import { desenhaQuadroDePistas, type Alfinete, type CoresBarbante } from './red-string'
 
@@ -51,7 +51,12 @@ function coresDe(c: ContextoAmbiente): Cores {
     foto: c.cor('fg3', 0.2),
     vulto: c.cor('fg', 0.1),
     poeira: c.cor('fg3', 1),
-    barbante: { linha: c.cor('blood', 0.42), sombra: c.cor('fg', 0.1), alfinete: c.cor('blood2', 0.7), reflexo: c.cor('bg2', 0.65) },
+    barbante: {
+      linha: c.cor('blood', 0.42),
+      sombra: c.cor('fg', 0.1),
+      alfinete: c.cor('blood2', 0.7),
+      reflexo: c.cor('bg2', 0.65),
+    },
   }
 }
 
@@ -69,7 +74,15 @@ function folha(ctx: Ctx, cs: Cores, w: number, h: number, cor: string): void {
   ctx.strokeRect(-w / 2, -h / 2, w, h)
 }
 
-function linhasDatilografadas(ctx: Ctx, cs: Cores, r: () => number, w: number, h: number, de: number, passo: number): void {
+function linhasDatilografadas(
+  ctx: Ctx,
+  cs: Cores,
+  r: () => number,
+  w: number,
+  h: number,
+  de: number,
+  passo: number,
+): void {
   ctx.fillStyle = cs.tinta
   const esp = Math.max(1, h * 0.011)
   for (let y = -h / 2 + de; y < h / 2 - passo; y += passo) {
@@ -150,7 +163,16 @@ function papelDatilografado({ ctx, cs, r, s }: Mesa): void {
   const h = s * 1.04
   folha(ctx, cs, w, h, cs.papel)
   linhasDatilografadas(ctx, cs, r, w, h, h * 0.16, h * 0.055)
-  if (r() < 0.55) carimbo(ctx, cs, s, CARIMBOS[Math.floor(r() * CARIMBOS.length)] ?? 'ARQUIVADO', w * 0.12, h * 0.22, -0.28 + r() * 0.2)
+  if (r() < 0.55)
+    carimbo(
+      ctx,
+      cs,
+      s,
+      CARIMBOS[Math.floor(r() * CARIMBOS.length)] ?? 'ARQUIVADO',
+      w * 0.12,
+      h * 0.22,
+      -0.28 + r() * 0.2,
+    )
   if (r() < 0.5) clipe(ctx, cs, s, -w * 0.3, -h / 2 + s * 0.02)
 }
 
@@ -231,7 +253,8 @@ function desenhaMesa(ctx: Ctx, cs: Cores, w: number, h: number, rico: boolean): 
   const n = Math.max(5, Math.min(rico ? 15 : 11, Math.round((w * h) / 120000)))
   const tipos: Tipo[] = ['papel', 'pasta', 'foto', 'ficha', 'papel', 'foto', 'ficha']
   const m: Mesa = { ctx, cs, r, s, pinos: [] }
-  for (let k = 0; k < 2; k++) cafe(ctx, cs, r, s, k ? w * (0.86 + r() * 0.08) : w * (0.04 + r() * 0.1), h * (0.25 + r() * 0.6))
+  for (let k = 0; k < 2; k++)
+    cafe(ctx, cs, r, s, k ? w * (0.86 + r() * 0.08) : w * (0.04 + r() * 0.1), h * (0.25 + r() * 0.6))
   const faixa = w < 700 ? 0.16 : 0.2
   for (let i = 0; i < n; i++) {
     const x = i % 2 === 0 ? w * (r() * faixa - 0.03) : w * (1.03 - r() * faixa)
@@ -241,8 +264,20 @@ function desenhaMesa(ctx: Ctx, cs: Cores, w: number, h: number, rico: boolean): 
   }
   if (w > 900) objeto(m, 'pasta', w * (0.42 + r() * 0.16), h * 1.02, (r() - 0.5) * 0.2)
   const raio = Math.max(2.5, s * 0.022)
-  ligaLado(ctx, m.pinos.filter((p) => p.x < w / 2), cs.barbante, rico, raio)
-  ligaLado(ctx, m.pinos.filter((p) => p.x >= w / 2), cs.barbante, rico, raio)
+  ligaLado(
+    ctx,
+    m.pinos.filter((p) => p.x < w / 2),
+    cs.barbante,
+    rico,
+    raio,
+  )
+  ligaLado(
+    ctx,
+    m.pinos.filter((p) => p.x >= w / 2),
+    cs.barbante,
+    rico,
+    raio,
+  )
 }
 
 function ligaLado(ctx: Ctx, lado: Alfinete[], cores: CoresBarbante, rico: boolean, raio: number): void {
@@ -270,7 +305,10 @@ function gradiente(tam: number, paradas: [number, string][]): HTMLCanvasElement 
 
 /* ---------- O PINTOR ---------- */
 
-const ALVO: Record<Clima, { ritmo: number; balanco: number; sombra: number; morno: number; alerta: number; poeira: number }> = {
+const ALVO: Record<
+  Clima,
+  { ritmo: number; balanco: number; sombra: number; morno: number; alerta: number; poeira: number }
+> = {
   normal: { ritmo: 1, balanco: 1, sombra: 1, morno: 1, alerta: 0, poeira: 1 },
   combate: { ritmo: 2.2, balanco: 3.2, sombra: 1.25, morno: 0.4, alerta: 1, poeira: 1 },
   descanso: { ritmo: 0.5, balanco: 0.5, sombra: 0.8, morno: 1.9, alerta: 0, poeira: 1 },
@@ -295,9 +333,21 @@ function pintor(c: ContextoAmbiente): PintorAmbiente {
   const rico = c.intensidade === 'epico'
   const cs = coresDe(c)
   const base = document.createElement('canvas')
-  const sombra = gradiente(128, [[0, c.cor('fg', 0)], [0.42, c.cor('fg', 0)], [1, c.cor('fg', 0.15)]])
-  const morno = gradiente(128, [[0, c.cor('warn', 0.08)], [0.6, c.cor('warn', 0.025)], [1, c.cor('warn', 0)]])
-  const alerta = gradiente(128, [[0, c.cor('blood', 0)], [0.55, c.cor('blood', 0)], [1, c.cor('blood', 0.1)]])
+  const sombra = gradiente(128, [
+    [0, c.cor('fg', 0)],
+    [0.42, c.cor('fg', 0)],
+    [1, c.cor('fg', 0.15)],
+  ])
+  const morno = gradiente(128, [
+    [0, c.cor('warn', 0.08)],
+    [0.6, c.cor('warn', 0.025)],
+    [1, c.cor('warn', 0)],
+  ])
+  const alerta = gradiente(128, [
+    [0, c.cor('blood', 0)],
+    [0.55, c.cor('blood', 0)],
+    [1, c.cor('blood', 0.1)],
+  ])
   const n = Math.min(MAX_POEIRA, Math.round(20 * c.densidade))
   const px = new Float32Array(n)
   const py = new Float32Array(n)
@@ -373,7 +423,11 @@ function pintor(c: ContextoAmbiente): PintorAmbiente {
 
   monta()
   espalha()
-  document.fonts.ready.then(() => { if (vivo) monta() }).catch(() => undefined)
+  document.fonts.ready
+    .then(() => {
+      if (vivo) monta()
+    })
+    .catch(() => undefined)
 
   return {
     redimensiona(nw, nh) {

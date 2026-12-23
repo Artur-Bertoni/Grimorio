@@ -1,4 +1,4 @@
-import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '../../types'
+import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
 
 /* ---------- SORTEIO ---------- */
 
@@ -20,11 +20,44 @@ const CH = 14
 const GLIFOS = 18
 const TINTAS: TokenCor[] = ['gold2', 'blood2', 'warn', 'fg3', 'fg']
 const CABECA = 4
-const PONTOS: [number, number][] = [[2, 2], [5, 2], [8, 2], [2, 5.5], [5, 5.5], [8, 5.5], [2, 9], [5, 9], [8, 9], [2, 12], [5, 12], [8, 12]]
+const PONTOS: [number, number][] = [
+  [2, 2],
+  [5, 2],
+  [8, 2],
+  [2, 5.5],
+  [5, 5.5],
+  [8, 5.5],
+  [2, 9],
+  [5, 9],
+  [8, 9],
+  [2, 12],
+  [5, 12],
+  [8, 12],
+]
 const LIGACOES: [number, number][] = [
-  [0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [7, 8], [9, 10], [10, 11],
-  [0, 3], [3, 6], [6, 9], [1, 4], [4, 7], [7, 10], [2, 5], [5, 8], [8, 11],
-  [0, 4], [4, 8], [2, 4], [4, 6], [6, 10], [8, 10],
+  [0, 1],
+  [1, 2],
+  [3, 4],
+  [4, 5],
+  [6, 7],
+  [7, 8],
+  [9, 10],
+  [10, 11],
+  [0, 3],
+  [3, 6],
+  [6, 9],
+  [1, 4],
+  [4, 7],
+  [7, 10],
+  [2, 5],
+  [5, 8],
+  [8, 11],
+  [0, 4],
+  [4, 8],
+  [2, 4],
+  [4, 6],
+  [6, 10],
+  [8, 10],
 ]
 
 function atlasDeGlifos(c: ContextoAmbiente): HTMLCanvasElement {
@@ -227,9 +260,21 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
     const fase = Math.sin(t * 0.5) * 0.5 + 0.5
     ctx.globalAlpha = (0.09 + fase * 0.04) * b
     const r1 = Math.max(w, h) * 0.75
-    ctx.drawImage(brilhos[1] as HTMLCanvasElement, w * 0.92 - r1 / 2 + Math.sin(t * 0.07) * 30, -h * 0.12 - r1 / 2, r1, r1)
+    ctx.drawImage(
+      brilhos[1] as HTMLCanvasElement,
+      w * 0.92 - r1 / 2 + Math.sin(t * 0.07) * 30,
+      -h * 0.12 - r1 / 2,
+      r1,
+      r1,
+    )
     ctx.globalAlpha = (0.08 + (1 - fase) * 0.04) * b
-    ctx.drawImage(brilhos[c.clima() === 'descanso' ? 2 : 0] as HTMLCanvasElement, -r1 / 2 + Math.cos(t * 0.06) * 30, h * 1.05 - r1 / 2, r1, r1)
+    ctx.drawImage(
+      brilhos[c.clima() === 'descanso' ? 2 : 0] as HTMLCanvasElement,
+      -r1 / 2 + Math.cos(t * 0.06) * 30,
+      h * 1.05 - r1 / 2,
+      r1,
+      r1,
+    )
     for (const r of reflexos) {
       ctx.globalAlpha = (0.12 + 0.06 * Math.sin((t * Math.PI * 2) / r.periodo + r.fase)) * b
       const lw = w * r.larg
@@ -265,7 +310,8 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
       if (i >= ativos) svivo[i] = 0
       return
     }
-    if (Math.random() < dt * 4) glifos[i * MAXLEN + Math.floor(Math.random() * len)] = Math.floor(Math.random() * GLIFOS)
+    if (Math.random() < dt * 4)
+      glifos[i * MAXLEN + Math.floor(Math.random() * len)] = Math.floor(Math.random() * GLIFOS)
     desenhaColuna(i, cabeca, len)
   }
 

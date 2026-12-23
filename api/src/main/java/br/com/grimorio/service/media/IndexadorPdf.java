@@ -1,5 +1,6 @@
 package br.com.grimorio.service.media;
 
+import br.com.grimorio.service.CorteDeTexto;
 import br.com.grimorio.model.Midia;
 import br.com.grimorio.repo.MidiaRepo;
 import br.com.grimorio.service.IndiceService;
@@ -163,7 +164,7 @@ class IndexadorPdf {
         try {
             PDPage pg = item.findDestinationPage(doc);
             int n = pg == null ? 0 : doc.getPages().indexOf(pg) + 1;
-            if (n >= 1 && n < marca.length && !titulo.isEmpty()) marca[n] = rotulo.length() > 160 ? rotulo.substring(0, 160) : rotulo;
+            if (n >= 1 && n < marca.length && !titulo.isEmpty()) marca[n] = CorteDeTexto.corta(rotulo, 160);
         } catch (Exception _) {
             /* ignorado */
         }

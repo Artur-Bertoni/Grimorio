@@ -1,15 +1,59 @@
-import { gravarLocal, lerLocal } from '../core/store'
-import { audioDoSom, somLigado, volumeDoSom } from '../motion/sounds'
+import { gravarLocal, lerLocal } from '@/shared/state/store'
+import { audioDoSom, somLigado, volumeDoSom } from '@/motion/sounds'
 
 /* ---------- MUSICA DOS GUIAS ---------- */
 
 const COLCHEIA = 0.22
 const VOLTA = 96
 const MELODIA: [number, number][] = [
-  [74, 3], [72, 1], [69, 2], [67, 2], [69, 1], [65, 2], [64, 1], [62, 3], [65, 2], [67, 1], [69, 6],
-  [69, 2], [72, 1], [74, 2], [76, 1], [77, 2], [76, 1], [74, 2], [72, 1], [69, 2], [67, 1], [65, 2], [64, 1], [62, 6],
-  [65, 2], [67, 1], [69, 2], [69, 1], [72, 2], [69, 1], [67, 3], [65, 2], [64, 1], [62, 2], [65, 1], [64, 6],
-  [65, 2], [67, 1], [69, 2], [72, 1], [74, 3], [72, 2], [69, 1], [67, 2], [64, 1], [65, 2], [64, 1], [62, 6],
+  [74, 3],
+  [72, 1],
+  [69, 2],
+  [67, 2],
+  [69, 1],
+  [65, 2],
+  [64, 1],
+  [62, 3],
+  [65, 2],
+  [67, 1],
+  [69, 6],
+  [69, 2],
+  [72, 1],
+  [74, 2],
+  [76, 1],
+  [77, 2],
+  [76, 1],
+  [74, 2],
+  [72, 1],
+  [69, 2],
+  [67, 1],
+  [65, 2],
+  [64, 1],
+  [62, 6],
+  [65, 2],
+  [67, 1],
+  [69, 2],
+  [69, 1],
+  [72, 2],
+  [69, 1],
+  [67, 3],
+  [65, 2],
+  [64, 1],
+  [62, 2],
+  [65, 1],
+  [64, 6],
+  [65, 2],
+  [67, 1],
+  [69, 2],
+  [72, 1],
+  [74, 3],
+  [72, 2],
+  [69, 1],
+  [67, 2],
+  [64, 1],
+  [65, 2],
+  [64, 1],
+  [62, 6],
 ]
 const BAIXO = [50, 48, 50, 45, 45, 53, 48, 50, 53, 48, 50, 45, 53, 50, 48, 50]
 
@@ -23,7 +67,11 @@ const EVENTOS: Evento[] = (() => {
     c += d
   }
   BAIXO.forEach((m, i) => {
-    ev.push({ c: i * 6, f: 'baixo', m, d: 6 }, { c: i * 6, f: 'bumbo', m: 0, d: 0 }, { c: i * 6 + 3, f: 'toque', m: 0, d: 0 })
+    ev.push(
+      { c: i * 6, f: 'baixo', m, d: 6 },
+      { c: i * 6, f: 'bumbo', m: 0, d: 0 },
+      { c: i * 6 + 3, f: 'toque', m: 0, d: 0 },
+    )
   })
   return ev.sort((a, b) => a.c - b.c)
 })()
@@ -38,10 +86,6 @@ export function musicaQuer(): boolean {
   return somLigado() && lerLocal('grim_guia_musica') !== '0'
 }
 
-export function musicaTocando(): boolean {
-  return !!M.no
-}
-
 export function musicaGrava(ligada: boolean): void {
   gravarLocal('grim_guia_musica', ligada ? '1' : '0')
   if (ligada) musicaToca()
@@ -49,7 +93,10 @@ export function musicaGrava(ligada: boolean): void {
 }
 
 function corda(c: AudioContext, saida: AudioNode, f: number, t: number, dur: number, v: number): void {
-  for (const [mult, tipo, peso] of [[1, 'triangle', 1], [2, 'sine', 0.35]] as const) {
+  for (const [mult, tipo, peso] of [
+    [1, 'triangle', 1],
+    [2, 'sine', 0.35],
+  ] as const) {
     const o = c.createOscillator()
     const g = c.createGain()
     o.type = tipo
@@ -152,7 +199,10 @@ export function musicaToca(): void {
     ronco.frequency.value = 650
     ronco.connect(mestre)
     const bordao: OscillatorNode[] = []
-    for (const [m, v] of [[50, 0.05], [57, 0.035]] as const) {
+    for (const [m, v] of [
+      [50, 0.05],
+      [57, 0.035],
+    ] as const) {
       const o = c.createOscillator()
       const g = c.createGain()
       o.type = 'sawtooth'

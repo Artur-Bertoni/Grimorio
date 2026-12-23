@@ -1,5 +1,6 @@
 package br.com.grimorio.web;
 
+import br.com.grimorio.service.CorteDeTexto;
 import br.com.grimorio.model.*;
 import br.com.grimorio.repo.AnotacaoRepo;
 import br.com.grimorio.repo.MuralRepo;
@@ -158,7 +159,7 @@ public class ConteudoController {
         camp.exigeMembro(cid, atual.id());
         String t = c.texto == null ? "" : c.texto.trim();
         if (t.isEmpty()) return ResponseEntity.badRequest().body(Map.of("erro", "texto vazio"));
-        if (t.length() > 2000) t = t.substring(0, 2000);
+        t = CorteDeTexto.corta(t, 2000);
         Usuario u = atual.usuario();
         MuralPost p = new MuralPost();
         p.setCampanhaId(cid);

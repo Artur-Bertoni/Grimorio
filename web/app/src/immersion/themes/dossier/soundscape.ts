@@ -1,4 +1,4 @@
-import type { Paisagem } from '../../soundscape'
+import type { Paisagem } from '@/immersion/soundscape'
 
 const dossie: Paisagem = (p) => {
   p.zumbido({ freqs: [60, 120], vol: 0.015 })

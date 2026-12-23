@@ -1,6 +1,5 @@
 (function(){
   "use strict";
-  document.title=(/termos/.test(location.pathname)?"Termos de uso":"Privacidade")+" · Grimório";
   var chave=/termos/.test(location.pathname)||/[?&]t=termos/.test(location.search)?"termos":"privacidade";
   var outro=document.getElementById("outro");
   outro.href=chave==="termos"?"/privacidade":"/termos";
@@ -10,7 +9,6 @@
     if(!r.ok){ throw new Error(String(r.status)); } return r.json(); }).then(function(j){
     var tit=j.titulo||(chave==="termos"?"Termos de uso":"Privacidade");
     document.getElementById("tit").textContent=tit;
-    document.title=tit+" · Grimório";
     if(!String(j.texto||"").trim())throw new Error("vazio");
     caixa.textContent="";
     String(j.texto||"").split(/\n\s*\n/).forEach(function(par){

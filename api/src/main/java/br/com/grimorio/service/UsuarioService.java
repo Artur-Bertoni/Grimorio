@@ -1,9 +1,12 @@
 package br.com.grimorio.service;
 
 import java.time.Instant;
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.regex.Pattern;
+import java.util.Locale;
+import java.nio.charset.StandardCharsets;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.repo.MembroRepo;
 import br.com.grimorio.repo.UsuarioRepo;
@@ -14,9 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UsuarioService implements UserDetailsService {
-    private static final Pattern TEM_LETRA = Pattern.compile("\\p{L}");
-    private static final Pattern TEM_NUMERO = Pattern.compile("\\d");
-    private static final Pattern TEM_ESPECIAL = Pattern.compile("[^\\p{L}\\d\\s]");
+    public static final int SENHA_MIN = 8;
+    private static final int SENHA_MAX_BYTES = 72;
     private static final String NOVIDADES = "novidades-";
 
     private final UsuarioRepo repo;
@@ -59,7 +61,11 @@ public class UsuarioService implements UserDetailsService {
 
     @Transactional(readOnly = true)
     public List<Usuario> todos() {
-        return repo.findAllByOrderByPapelAscNomeAsc();
+        Collator pt = Collator.getInstance(Locale.of("pt", "BR"));
+        List<Usuario> l = new ArrayList<>(repo.findAllByOrderByPapelAscNomeAsc());
+        l.sort(Comparator.comparing(Usuario::getPapel)
+                .thenComparing(u -> u.getNome() == null || u.getNome().isBlank() ? u.getLogin() : u.getNome(), pt));
+        return l;
     }
 
     @Transactional(readOnly = true)
@@ -81,7 +87,7 @@ public class UsuarioService implements UserDetailsService {
         String l = login == null ? "" : login.trim().toLowerCase();
         if (!l.matches("[a-z0-9._-]{3,40}"))
             throw new IllegalArgumentException("o login precisa ter de 3 a 40 caracteres, só com letras, números, ponto, hífen ou sublinhado");
-        validaSenha(senha);
+        validaSenha(senha, l);
         if (repo.existsByLoginIgnoreCase(l))
             throw new IllegalArgumentException("esse login já existe");
         Usuario u = new Usuario();
@@ -93,14 +99,18 @@ public class UsuarioService implements UserDetailsService {
         return repo.save(u);
     }
 
-    public static void validaSenha(String senha) {
+    public static void validaSenha(String senha, String login) {
         String s = senha == null ? "" : senha;
-        List<String> falta = new ArrayList<>();
-        if (s.length() < 6) falta.add("6 caracteres ou mais");
-        if (!TEM_LETRA.matcher(s).find()) falta.add("uma letra");
-        if (!TEM_NUMERO.matcher(s).find()) falta.add("um número");
-        if (!TEM_ESPECIAL.matcher(s).find()) falta.add("um caractere especial");
-        if (!falta.isEmpty()) throw new IllegalArgumentException("a senha precisa de " + String.join(", ", falta));
+        if (s.codePointCount(0, s.length()) < SENHA_MIN)
+            throw new IllegalArgumentException("a senha precisa de " + SENHA_MIN + " caracteres ou mais");
+        if (s.getBytes(StandardCharsets.UTF_8).length > SENHA_MAX_BYTES)
+            throw new IllegalArgumentException("a senha é longa demais; use até " + SENHA_MAX_BYTES + " caracteres");
+        if (s.isBlank())
+            throw new IllegalArgumentException("a senha não pode ser só espaços");
+        if (login != null && s.strip().equalsIgnoreCase(login.strip()))
+            throw new IllegalArgumentException("a senha não pode ser igual ao login");
+        if (SenhasComuns.contem(s.strip()))
+            throw new IllegalArgumentException("essa senha é muito comum e fácil de adivinhar; escolha outra");
     }
 
     public boolean conferirSenha(Long id, String senha) {
@@ -110,8 +120,8 @@ public class UsuarioService implements UserDetailsService {
 
     @Transactional
     public void trocarSenha(Long id, String senha) {
-        validaSenha(senha);
         Usuario u = buscar(id);
+        validaSenha(senha, u.getLogin());
         u.setSenhaHash(enc.encode(senha));
         repo.save(u);
     }
@@ -154,7 +164,7 @@ public class UsuarioService implements UserDetailsService {
         Usuario u = t.isEmpty() ? null : repo.findByResetHash(sha256(t)).orElse(null);
         if (u == null || u.getResetAte() == null || u.getResetAte().isBefore(java.time.Instant.now()))
             throw new IllegalArgumentException("este link de redefinição venceu ou já foi usado; peça outro");
-        validaSenha(senha);
+        validaSenha(senha, u.getLogin());
         u.setSenhaHash(enc.encode(senha));
         u.setResetHash(null);
         u.setResetAte(null);

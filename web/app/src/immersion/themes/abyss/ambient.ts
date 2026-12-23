@@ -1,4 +1,4 @@
-import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '../../types'
+import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
 
 /* ---------- RITMO DO CLIMA ---------- */
 
@@ -67,12 +67,23 @@ function bolha(c: ContextoAmbiente): HTMLCanvasElement {
 
 const T = 128
 
-function onda(g: CanvasRenderingContext2D, base: number, amp: number, k: number, fase: number, vertical: boolean): void {
+function onda(
+  g: CanvasRenderingContext2D,
+  base: number,
+  amp: number,
+  k: number,
+  fase: number,
+  vertical: boolean,
+): void {
   for (const d of [-T, 0, T]) {
     g.beginPath()
     for (let i = 0; i <= 32; i++) {
       const u = (i / 32) * T
-      const v = base + d + Math.sin((u / T) * Math.PI * 2 * k + fase) * amp + Math.sin((u / T) * Math.PI * 4 + fase * 1.7) * amp * 0.35
+      const v =
+        base +
+        d +
+        Math.sin((u / T) * Math.PI * 2 * k + fase) * amp +
+        Math.sin((u / T) * Math.PI * 4 + fase * 1.7) * amp * 0.35
       if (vertical) g.lineTo(v, u)
       else g.lineTo(u, v)
     }
@@ -105,10 +116,32 @@ function causticas(c: ContextoAmbiente): HTMLCanvasElement {
 
 const SEG = 16
 
-type Tentaculo = { bx: number; by: number; ang: number; larg: number; comp: number; fase: number; curva: number; px: Float32Array; py: Float32Array; pa: Float32Array }
+type Tentaculo = {
+  bx: number
+  by: number
+  ang: number
+  larg: number
+  comp: number
+  fase: number
+  curva: number
+  px: Float32Array
+  py: Float32Array
+  pa: Float32Array
+}
 
 function tentaculo(bx: number, by: number, ang: number, larg: number, comp: number, curva: number): Tentaculo {
-  return { bx, by, ang, larg, comp, curva, fase: Math.random() * 10, px: new Float32Array(SEG + 1), py: new Float32Array(SEG + 1), pa: new Float32Array(SEG + 1) }
+  return {
+    bx,
+    by,
+    ang,
+    larg,
+    comp,
+    curva,
+    fase: Math.random() * 10,
+    px: new Float32Array(SEG + 1),
+    py: new Float32Array(SEG + 1),
+    pa: new Float32Array(SEG + 1),
+  }
 }
 
 function espinha(t: Tentaculo, w: number, h: number, tempo: number, alcance: number): void {

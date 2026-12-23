@@ -1,0 +1,890 @@
+/* =============== TEMA VAPOR =============== */
+
+/* ---------- materia: latao, cobre e couro ---------- */
+html[data-tema='vapor'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 2.5H11A8.5 8.5 0 0 0 2.5 11V30' stroke='%23cfa458' stroke-width='2.2'/%3E%3Cpath d='M30 6H11.5A5.5 5.5 0 0 0 6 11.5V30' stroke='%234f3e2c' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%23cfa458' stroke='%230d0a07' stroke-width='.7'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 2.5H11A8.5 8.5 0 0 0 2.5 11V30' stroke='%23cfa458' stroke-width='2.2'/%3E%3Cpath d='M30 6H11.5A5.5 5.5 0 0 0 6 11.5V30' stroke='%234f3e2c' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%23cfa458' stroke='%230d0a07' stroke-width='.7'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 2.5H11A8.5 8.5 0 0 0 2.5 11V30' stroke='%23cfa458' stroke-width='2.2'/%3E%3Cpath d='M30 6H11.5A5.5 5.5 0 0 0 6 11.5V30' stroke='%234f3e2c' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%23cfa458' stroke='%230d0a07' stroke-width='.7'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 2.5H11A8.5 8.5 0 0 0 2.5 11V30' stroke='%23cfa458' stroke-width='2.2'/%3E%3Cpath d='M30 6H11.5A5.5 5.5 0 0 0 6 11.5V30' stroke='%234f3e2c' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%23cfa458' stroke='%230d0a07' stroke-width='.7'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 2.5H30' stroke='%23cfa458' stroke-width='2.2'/%3E%3Cpath d='M0 6H30' stroke='%234f3e2c' stroke-width='1'/%3E%3Crect x='12.5' y='0.5' width='5' height='7.5' rx='1' fill='%23cfa458' stroke='%230d0a07' stroke-width='.6'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 2.5H30' stroke='%23cfa458' stroke-width='2.2'/%3E%3Cpath d='M0 6H30' stroke='%234f3e2c' stroke-width='1'/%3E%3Crect x='12.5' y='0.5' width='5' height='7.5' rx='1' fill='%23cfa458' stroke='%230d0a07' stroke-width='.6'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 2.5H30' stroke='%23cfa458' stroke-width='2.2'/%3E%3Cpath d='M0 6H30' stroke='%234f3e2c' stroke-width='1'/%3E%3Crect x='12.5' y='0.5' width='5' height='7.5' rx='1' fill='%23cfa458' stroke='%230d0a07' stroke-width='.6'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 2.5H30' stroke='%23cfa458' stroke-width='2.2'/%3E%3Cpath d='M0 6H30' stroke='%234f3e2c' stroke-width='1'/%3E%3Crect x='12.5' y='0.5' width='5' height='7.5' rx='1' fill='%23cfa458' stroke='%230d0a07' stroke-width='.6'/%3E%3C/g%3E%3C/svg%3E");
+  --mundo-faixa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 2H40M0 6H40' stroke='black' stroke-width='1.6'/%3E%3Crect x='17' y='0' width='6' height='8' rx='1'/%3E%3C/svg%3E");
+  --mundo-cena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='200' viewBox='0 0 1200 200'%3E%3Cpath d='M0 200V121.4l25.8 -14v14l25.8 -14v14l25.8 -14v14l25.8 -14v14V200ZM115.9 200V155.3l29.2 -14v14l29.2 -14v14l29.2 -14v14l29.2 -14v14V200ZM256.4 200V128.7l35.4 -14v14l35.4 -14v14l35.4 -14v14l35.4 -14v14V200ZM312.7 200V84.2h10V200ZM317.7 74.2a7 6 0 1 0 0.1 0ZM327.7 62.2a10 9 0 1 0 0.1 0ZM337.7 50.2a13 12 0 1 0 0.1 0ZM421 200V145.6l31.7 -14v14l31.7 -14v14l31.7 -14v14l31.7 -14v14V200ZM516.1 200V80.1h10V200ZM521.1 70.1a7 6 0 1 0 0.1 0ZM531.1 58.1a10 9 0 1 0 0.1 0ZM541.1 46.1a13 12 0 1 0 0.1 0ZM567.6 200V144.6l33.7 -14v14l33.7 -14v14l33.7 -14v14l33.7 -14v14V200ZM645.7 200V71.7h10V200ZM650.7 61.7a7 6 0 1 0 0.1 0ZM660.7 49.7a10 9 0 1 0 0.1 0ZM670.7 37.7a13 12 0 1 0 0.1 0ZM716.4 200V128.2l23.3 -14v14l23.3 -14v14l23.3 -14v14l23.3 -14v14V200ZM780.7 200V78.5h10V200ZM785.7 68.5a7 6 0 1 0 0.1 0ZM795.7 56.5a10 9 0 1 0 0.1 0ZM805.7 44.5a13 12 0 1 0 0.1 0ZM826.1 200V127.5l32.6 -14v14l32.6 -14v14l32.6 -14v14l32.6 -14v14V200ZM889.3 200V84.2h10V200ZM894.3 74.2a7 6 0 1 0 0.1 0ZM904.3 62.2a10 9 0 1 0 0.1 0ZM914.3 50.2a13 12 0 1 0 0.1 0ZM989.7 200V143.1l34.8 -14v14l34.8 -14v14l34.8 -14v14l34.8 -14v14V200ZM1048.6 200V58.7h10V200ZM1053.6 48.7a7 6 0 1 0 0.1 0ZM1063.6 36.7a10 9 0 1 0 0.1 0ZM1073.6 24.7a13 12 0 1 0 0.1 0ZM1161.9 200V142l31.7 -14v14l31.7 -14v14l31.7 -14v14l31.7 -14v14V200ZM820 34a70 22 0 1 0 0.1 0Z M800 58h44v10h-44Z M810 56l-6-6M834 56l6-6'/%3E%3C/svg%3E");
+  --vp-latao: linear-gradient(
+    180deg,
+    var(--gold2),
+    var(--gold) 45%,
+    color-mix(in srgb, var(--gold) 60%, var(--bg)) 100%
+  );
+  --vp-chapa: repeating-linear-gradient(
+    90deg,
+    transparent 0 2.5rem,
+    color-mix(in srgb, var(--gold) 10%, transparent) 2.5rem calc(2.5rem + 1px)
+  );
+  --vp-cano: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--warn) 55%, var(--bg)),
+    var(--warn) 35%,
+    color-mix(in srgb, var(--warn) 40%, var(--bg))
+  );
+  --sk-tam: 1.5rem;
+  --sk-cheio: var(--vp-latao);
+  --sk-tb: var(--st-rebite);
+  --sk-tbd: 2px solid color-mix(in srgb, var(--gold) 40%, var(--bg));
+  --sk-ts: 0 1px 2px color-mix(in srgb, var(--bg) 70%, transparent);
+  --vp-roda-g: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='l' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f3dca0'/%3E%3Cstop offset='.5' stop-color='%23cfa458'/%3E%3Cstop offset='1' stop-color='%237d5a26'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%3E%3Cpath fill='url(%23l)' stroke='%234a3418' stroke-width='.8' fill-rule='evenodd' d='M42.87 21.77L46.95 22.47L46.95 25.53L42.87 26.23L42.29 29.16L45.79 31.36L44.61 34.20L40.58 33.28L38.92 35.76L41.31 39.14L39.14 41.31L35.76 38.92L33.28 40.58L34.20 44.61L31.36 45.79L29.16 42.29L26.23 42.87L25.53 46.95L22.47 46.95L21.77 42.87L18.84 42.29L16.64 45.79L13.80 44.61L14.72 40.58L12.24 38.92L8.86 41.31L6.69 39.14L9.08 35.76L7.42 33.28L3.39 34.20L2.21 31.36L5.71 29.16L5.13 26.23L1.05 25.53L1.05 22.47L5.13 21.77L5.71 18.84L2.21 16.64L3.39 13.80L7.42 14.72L9.08 12.24L6.69 8.86L8.86 6.69L12.24 9.08L14.72 7.42L13.80 3.39L16.64 2.21L18.84 5.71L21.77 5.13L22.47 1.05L25.53 1.05L26.23 5.13L29.16 5.71L31.36 2.21L34.20 3.39L33.28 7.42L35.76 9.08L39.14 6.69L41.31 8.86L38.92 12.24L40.58 14.72L44.61 13.80L45.79 16.64L42.29 18.84ZM33 24a9 9 0 1 0-18 0 9 9 0 1 0 18 0z'/%3E%3Cpath stroke='%238a6328' stroke-width='3' d='M24 15v18M15 24h18'/%3E%3Ccircle cx='24' cy='24' r='3.5' fill='%23b0602e' stroke='%234a3418' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E");
+  --vp-roda-p: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='l' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f3dca0'/%3E%3Cstop offset='.5' stop-color='%23cfa458'/%3E%3Cstop offset='1' stop-color='%237d5a26'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%3E%3Cpath fill='url(%23l)' stroke='%234a3418' stroke-width='.8' fill-rule='evenodd' d='M42.66 20.44L46.87 21.55L46.87 26.45L42.66 27.56L41.19 32.09L43.94 35.46L41.06 39.43L37.01 37.85L33.15 40.65L33.40 44.99L28.73 46.51L26.38 42.85L21.62 42.85L19.27 46.51L14.60 44.99L14.85 40.65L10.99 37.85L6.94 39.43L4.06 35.46L6.81 32.09L5.34 27.56L1.13 26.45L1.13 21.55L5.34 20.44L6.81 15.91L4.06 12.54L6.94 8.57L10.99 10.15L14.85 7.35L14.60 3.01L19.27 1.49L21.62 5.15L26.38 5.15L28.73 1.49L33.40 3.01L33.15 7.35L37.01 10.15L41.06 8.57L43.94 12.54L41.19 15.91ZM33 24a9 9 0 1 0-18 0 9 9 0 1 0 18 0z'/%3E%3Cpath stroke='%238a6328' stroke-width='3' d='M24 15v18M15 24h18'/%3E%3Ccircle cx='24' cy='24' r='3.5' fill='%23b0602e' stroke='%234a3418' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E");
+  --vp-roda-g-gira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='l' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f3dca0'/%3E%3Cstop offset='.5' stop-color='%23cfa458'/%3E%3Cstop offset='1' stop-color='%237d5a26'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 24 24' to='360 24 24' dur='5.3s' repeatCount='indefinite'/%3E%3Cpath fill='url(%23l)' stroke='%234a3418' stroke-width='.8' fill-rule='evenodd' d='M42.87 21.77L46.95 22.47L46.95 25.53L42.87 26.23L42.29 29.16L45.79 31.36L44.61 34.20L40.58 33.28L38.92 35.76L41.31 39.14L39.14 41.31L35.76 38.92L33.28 40.58L34.20 44.61L31.36 45.79L29.16 42.29L26.23 42.87L25.53 46.95L22.47 46.95L21.77 42.87L18.84 42.29L16.64 45.79L13.80 44.61L14.72 40.58L12.24 38.92L8.86 41.31L6.69 39.14L9.08 35.76L7.42 33.28L3.39 34.20L2.21 31.36L5.71 29.16L5.13 26.23L1.05 25.53L1.05 22.47L5.13 21.77L5.71 18.84L2.21 16.64L3.39 13.80L7.42 14.72L9.08 12.24L6.69 8.86L8.86 6.69L12.24 9.08L14.72 7.42L13.80 3.39L16.64 2.21L18.84 5.71L21.77 5.13L22.47 1.05L25.53 1.05L26.23 5.13L29.16 5.71L31.36 2.21L34.20 3.39L33.28 7.42L35.76 9.08L39.14 6.69L41.31 8.86L38.92 12.24L40.58 14.72L44.61 13.80L45.79 16.64L42.29 18.84ZM33 24a9 9 0 1 0-18 0 9 9 0 1 0 18 0z'/%3E%3Cpath stroke='%238a6328' stroke-width='3' d='M24 15v18M15 24h18'/%3E%3Ccircle cx='24' cy='24' r='3.5' fill='%23b0602e' stroke='%234a3418' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E");
+  --vp-roda-p-gira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='l' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f3dca0'/%3E%3Cstop offset='.5' stop-color='%23cfa458'/%3E%3Cstop offset='1' stop-color='%237d5a26'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 24 24' to='-360 24 24' dur='3.3s' repeatCount='indefinite'/%3E%3Cpath fill='url(%23l)' stroke='%234a3418' stroke-width='.8' fill-rule='evenodd' d='M42.66 20.44L46.87 21.55L46.87 26.45L42.66 27.56L41.19 32.09L43.94 35.46L41.06 39.43L37.01 37.85L33.15 40.65L33.40 44.99L28.73 46.51L26.38 42.85L21.62 42.85L19.27 46.51L14.60 44.99L14.85 40.65L10.99 37.85L6.94 39.43L4.06 35.46L6.81 32.09L5.34 27.56L1.13 26.45L1.13 21.55L5.34 20.44L6.81 15.91L4.06 12.54L6.94 8.57L10.99 10.15L14.85 7.35L14.60 3.01L19.27 1.49L21.62 5.15L26.38 5.15L28.73 1.49L33.40 3.01L33.15 7.35L37.01 10.15L41.06 8.57L43.94 12.54L41.19 15.91ZM33 24a9 9 0 1 0-18 0 9 9 0 1 0 18 0z'/%3E%3Cpath stroke='%238a6328' stroke-width='3' d='M24 15v18M15 24h18'/%3E%3Ccircle cx='24' cy='24' r='3.5' fill='%23b0602e' stroke='%234a3418' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E");
+  --vp-baforada: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 48'%3E%3Cdefs%3E%3CradialGradient id='v'%3E%3Cstop offset='0' stop-color='%23efe5d2' stop-opacity='.42'/%3E%3Cstop offset='1' stop-color='%23efe5d2' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='14' cy='34' r='14' fill='url(%23v)'/%3E%3Ccircle cx='30' cy='22' r='18' fill='url(%23v)'/%3E%3Ccircle cx='66' cy='30' r='16' fill='url(%23v)'/%3E%3Ccircle cx='84' cy='14' r='12' fill='url(%23v)'/%3E%3C/svg%3E");
+}
+html[data-tema='vapor'][data-esquema='light'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 2.5H11A8.5 8.5 0 0 0 2.5 11V30' stroke='%236b4f1f' stroke-width='2.2'/%3E%3Cpath d='M30 6H11.5A5.5 5.5 0 0 0 6 11.5V30' stroke='%23b69a7c' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%236b4f1f' stroke='%23f4f0eb' stroke-width='.7'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 2.5H11A8.5 8.5 0 0 0 2.5 11V30' stroke='%236b4f1f' stroke-width='2.2'/%3E%3Cpath d='M30 6H11.5A5.5 5.5 0 0 0 6 11.5V30' stroke='%23b69a7c' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%236b4f1f' stroke='%23f4f0eb' stroke-width='.7'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 2.5H11A8.5 8.5 0 0 0 2.5 11V30' stroke='%236b4f1f' stroke-width='2.2'/%3E%3Cpath d='M30 6H11.5A5.5 5.5 0 0 0 6 11.5V30' stroke='%23b69a7c' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%236b4f1f' stroke='%23f4f0eb' stroke-width='.7'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 2.5H11A8.5 8.5 0 0 0 2.5 11V30' stroke='%236b4f1f' stroke-width='2.2'/%3E%3Cpath d='M30 6H11.5A5.5 5.5 0 0 0 6 11.5V30' stroke='%23b69a7c' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%236b4f1f' stroke='%23f4f0eb' stroke-width='.7'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 2.5H30' stroke='%236b4f1f' stroke-width='2.2'/%3E%3Cpath d='M0 6H30' stroke='%23b69a7c' stroke-width='1'/%3E%3Crect x='12.5' y='0.5' width='5' height='7.5' rx='1' fill='%236b4f1f' stroke='%23f4f0eb' stroke-width='.6'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 2.5H30' stroke='%236b4f1f' stroke-width='2.2'/%3E%3Cpath d='M0 6H30' stroke='%23b69a7c' stroke-width='1'/%3E%3Crect x='12.5' y='0.5' width='5' height='7.5' rx='1' fill='%236b4f1f' stroke='%23f4f0eb' stroke-width='.6'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 2.5H30' stroke='%236b4f1f' stroke-width='2.2'/%3E%3Cpath d='M0 6H30' stroke='%23b69a7c' stroke-width='1'/%3E%3Crect x='12.5' y='0.5' width='5' height='7.5' rx='1' fill='%236b4f1f' stroke='%23f4f0eb' stroke-width='.6'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 2.5H30' stroke='%236b4f1f' stroke-width='2.2'/%3E%3Cpath d='M0 6H30' stroke='%23b69a7c' stroke-width='1'/%3E%3Crect x='12.5' y='0.5' width='5' height='7.5' rx='1' fill='%236b4f1f' stroke='%23f4f0eb' stroke-width='.6'/%3E%3C/g%3E%3C/svg%3E");
+}
+html[data-tema='vapor'] ::selection {
+  background: color-mix(in srgb, var(--gold) 40%, transparent);
+  color: var(--fg);
+}
+
+/* ---------- topo: o cano de cobre ---------- */
+html[data-tema='vapor'] header.top {
+  background: var(--vp-chapa), linear-gradient(var(--bg2), color-mix(in srgb, var(--bg2) 70%, var(--bg)));
+  box-shadow:
+    inset 0 -3px 0 color-mix(in srgb, var(--warn) 40%, var(--bg)),
+    inset 0 -4px 0 color-mix(in srgb, var(--gold) 40%, transparent);
+}
+html[data-tema='vapor'] .tabtraco {
+  height: 3px;
+  background: var(--vp-latao);
+  box-shadow: 0 0 0.4rem color-mix(in srgb, var(--gold) 50%, transparent);
+}
+
+/* ---------- blocos: chapa rebitada ---------- */
+html[data-tema='vapor'] :is(.ccard, .cad, .pc) {
+  background-image: var(--vp-chapa);
+}
+html[data-tema='vapor'] :is(.seccols > .sec-wrap, .caixa, .sbody > .blk) {
+  background-image: var(--faixa), var(--vp-chapa);
+  background-size:
+    100% 3px,
+    auto;
+  background-repeat: no-repeat, repeat;
+}
+html[data-tema='vapor']
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  )::before {
+  background-image:
+    var(--vp-roda-g), var(--vp-roda-p), var(--vp-baforada), var(--vp-baforada),
+    linear-gradient(90deg, transparent, var(--gold2), transparent),
+    linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--gold2) 14%, transparent) 50%, transparent 65%);
+  background-repeat: no-repeat;
+  background-size:
+    2.8rem 2.8rem,
+    1.8rem 1.8rem,
+    6rem 3rem,
+    6rem 3rem,
+    100% 2px,
+    250% 100%;
+  background-position:
+    calc(50% - 1.1rem) calc(100% + 1.4rem),
+    calc(50% + 0.95rem) calc(100% + 0.9rem),
+    0.25rem calc(100% + 3rem),
+    calc(100% - 0.25rem) calc(100% + 3rem),
+    top,
+    -150% 0;
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  ):hover::before {
+  background-image:
+    var(--vp-roda-g-gira), var(--vp-roda-p-gira), var(--vp-baforada), var(--vp-baforada),
+    linear-gradient(90deg, transparent, var(--gold2), transparent),
+    linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--gold2) 14%, transparent) 50%, transparent 65%);
+  animation: vpvapor 2.6s var(--mo-entra) infinite;
+}
+html[data-tema='vapor']
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  ):hover {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent),
+    0 0.5rem 1.25rem -0.5rem color-mix(in srgb, var(--warn) 35%, transparent),
+    var(--e1);
+}
+@keyframes vpvapor {
+  from {
+    background-position:
+      calc(50% - 1.1rem) calc(100% + 1.4rem),
+      calc(50% + 0.95rem) calc(100% + 0.9rem),
+      0.25rem calc(100% + 3rem),
+      calc(100% - 0.25rem) calc(100% + 3rem),
+      top,
+      -150% 0;
+    background-size:
+      2.8rem 2.8rem,
+      1.8rem 1.8rem,
+      4rem 2rem,
+      4rem 2rem,
+      100% 2px,
+      250% 100%;
+  }
+  to {
+    background-position:
+      calc(50% - 1.1rem) calc(100% + 1.4rem),
+      calc(50% + 0.95rem) calc(100% + 0.9rem),
+      1rem calc(100% - 4.5rem),
+      calc(100% - 1rem) calc(100% - 4.5rem),
+      top,
+      250% 0;
+    background-size:
+      2.8rem 2.8rem,
+      1.8rem 1.8rem,
+      8rem 4rem,
+      8rem 4rem,
+      100% 2px,
+      250% 100%;
+  }
+}
+
+/* ---------- botoes e links: alavancas ---------- */
+html[data-tema='vapor'] .btn.sec {
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--line2));
+}
+html[data-tema='vapor'] :is(.btn, .ibtn, .tbtn) {
+  transition:
+    background-color var(--dur-2),
+    color var(--dur-2),
+    border-color var(--dur-2),
+    box-shadow var(--dur-2),
+    transform var(--mo-micro) var(--mo-enfase),
+    opacity var(--dur-2);
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) :is(.btn, .ibtn):not(:disabled):active {
+  transform: translateY(1px) scale(0.98);
+}
+html[data-tema='vapor'] main a:not([class]) {
+  text-decoration-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  text-decoration-style: dotted;
+  transition: text-decoration-color var(--mo-micro) var(--mo-entra);
+}
+html[data-tema='vapor'] main a:not([class]):hover {
+  text-decoration-color: var(--gold);
+  text-decoration-style: solid;
+}
+html[data-tema='vapor'] :focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: 2px;
+}
+
+/* ---------- janelas: a escotilha ---------- */
+html[data-tema='vapor'] .ov > .sheet:not(.pdfsheet, .fichasheet, .cenasheet, .cheiosheet, .pgsheet) {
+  background-image: var(--vp-chapa);
+  box-shadow:
+    var(--e3),
+    0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent),
+    inset 0 3px 0 color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+/* ---------- faixa de evento: a placa de latao ---------- */
+html[data-tema='vapor'] .evfaixa:not(.breve, .mensagem) .evcorpo {
+  position: relative;
+  padding: var(--s-5) var(--s-7);
+  background: var(--vp-chapa), linear-gradient(var(--bg3), var(--bg2));
+  border: 2px solid color-mix(in srgb, var(--gold) 55%, var(--line2));
+  border-radius: var(--rc);
+  box-shadow:
+    var(--e3),
+    inset 0 0 0 3px var(--bg2),
+    inset 0 0 0 4px color-mix(in srgb, var(--gold) 25%, transparent);
+}
+html[data-tema='vapor'] .evfaixa:not(.breve, .mensagem) .evcorpo::before,
+html[data-tema='vapor'] .evfaixa:not(.breve, .mensagem) .evcorpo::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-top: -0.3125rem;
+  border-radius: 50%;
+  background: var(--st-rebite);
+  pointer-events: none;
+}
+html[data-tema='vapor'] .evfaixa:not(.breve, .mensagem) .evcorpo::before {
+  left: var(--s-3);
+}
+html[data-tema='vapor'] .evfaixa:not(.breve, .mensagem) .evcorpo::after {
+  right: var(--s-3);
+}
+html[data-tema='vapor'] .evfaixa .evtit {
+  color: var(--fg);
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--bg) 80%, transparent),
+    0 -1px 0 color-mix(in srgb, var(--gold2) 25%, transparent);
+}
+html[data-tema='vapor'] .evfaixa .evorn {
+  height: 3px;
+  background: var(--vp-latao);
+}
+html[data-tema='vapor'] .evfaixa.solene .evcorpo {
+  background: var(--bg2);
+  border-color: var(--line2);
+  box-shadow: var(--e2);
+}
+html[data-tema='vapor'] .evfaixa.solene .evorn {
+  background: var(--fg3);
+}
+html[data-tema='vapor'] .evfaixa.mensagem {
+  border-left: 3px solid var(--gold);
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
+  .evfaixa:not(.capitulo, .breve, .mensagem, .solene)
+  .evcorpo {
+  animation: vpcai 0.7s var(--mo-sai) both;
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .evfaixa.capitulo .evcorpo {
+  animation: vpcapitulo 1.5s var(--mo-entra) forwards;
+}
+@keyframes vpcai {
+  0% {
+    transform: translateY(-2.5rem);
+    opacity: 0;
+  }
+  55% {
+    transform: translateY(0.25rem);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-0.125rem);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes vpcapitulo {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 50% 0 50%);
+  }
+  24% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  82% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---------- cinematicas: a caldeira e as engrenagens ---------- */
+html[data-tema='vapor'] .evcena.vpcena {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    color-mix(in srgb, var(--bg) 45%, transparent),
+    color-mix(in srgb, var(--bg) 94%, transparent)
+  );
+  animation: vpfundo var(--vpms, 2600ms) linear both;
+}
+html[data-tema='vapor'] .vpcena .vp-manometro {
+  position: absolute;
+  top: 16%;
+  width: min(16rem, 60vw);
+  aspect-ratio: 1;
+  pointer-events: none;
+  animation: vpsurge var(--vpms, 2600ms) linear both;
+}
+html[data-tema='vapor'] .vpcena :is(.vp-manometro, .vp-roda) svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+html[data-tema='vapor'] .vpcena .vm-caixa {
+  fill: var(--gold);
+  stroke: color-mix(in srgb, var(--gold) 50%, var(--bg));
+  stroke-width: 3;
+}
+html[data-tema='vapor'] .vpcena .vm-mostrador {
+  fill: var(--fg);
+  stroke: color-mix(in srgb, var(--gold) 60%, var(--bg));
+  stroke-width: 2;
+}
+html[data-tema='vapor'] .vpcena .vm-escala {
+  stroke: var(--bg);
+  stroke-width: 3;
+  stroke-dasharray: 2 6;
+}
+html[data-tema='vapor'] .vpcena .vm-perigo {
+  stroke: var(--blood);
+  stroke-width: 6;
+}
+html[data-tema='vapor'] .vpcena .vm-ponteiro {
+  transform-origin: 60px 60px;
+  transform: rotate(-130deg);
+  animation: vpponteiro var(--vpms, 2600ms) var(--mo-enfase) both;
+}
+html[data-tema='vapor'] .vpcena .vm-ponteiro path {
+  stroke: var(--blood);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+html[data-tema='vapor'] .vpcena .vm-ponteiro circle {
+  fill: var(--bg);
+}
+html[data-tema='vapor'] .vpcena .vp-roda {
+  position: absolute;
+  pointer-events: none;
+  animation: vpsurge var(--vpms, 2600ms) linear both;
+}
+html[data-tema='vapor'] .vpcena .vp-roda svg {
+  animation: vpgira var(--vpms, 2600ms) var(--mo-entra) both;
+}
+html[data-tema='vapor'] .vpcena .vr-roda {
+  fill: var(--gold);
+  stroke: color-mix(in srgb, var(--gold) 45%, var(--bg));
+  stroke-width: 1.5;
+}
+html[data-tema='vapor'] .vpcena .vr-raio {
+  stroke: color-mix(in srgb, var(--gold) 70%, var(--bg));
+  stroke-width: 4;
+}
+html[data-tema='vapor'] .vpcena .vr-eixo {
+  fill: var(--warn);
+}
+html[data-tema='vapor'] .vpcena .vp-r1 {
+  top: 14%;
+  left: calc(50% - 9rem);
+  width: 11rem;
+  height: 11rem;
+}
+html[data-tema='vapor'] .vpcena .vp-r2 {
+  top: calc(14% + 1.4rem);
+  left: calc(50% + 1.6rem);
+  width: 8rem;
+  height: 8rem;
+  --vpgiro: -1;
+}
+html[data-tema='vapor'] .vpcena .vp-r3 {
+  top: calc(14% + 7.6rem);
+  left: calc(50% + 6.4rem);
+  width: 5.5rem;
+  height: 5.5rem;
+}
+html[data-tema='vapor'] .vpcena .vp-letreiro {
+  position: absolute;
+  top: 62%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-6);
+  text-align: center;
+  pointer-events: none;
+  background: linear-gradient(var(--bg3), var(--bg2));
+  border: 2px solid var(--gold);
+  border-radius: var(--rc);
+  box-shadow: var(--e3);
+  animation: vpletreiro var(--vpms, 2600ms) linear both;
+}
+html[data-tema='vapor'] .vpcena .vp-sub {
+  font-family: var(--ui);
+  font-size: var(--fs-3);
+  letter-spacing: 0.25em;
+  color: var(--gold);
+}
+html[data-tema='vapor'] .vpcena .vp-sub:empty {
+  display: none;
+}
+html[data-tema='vapor'] .vpcena .vp-tit {
+  font-family: var(--disp);
+  font-size: clamp(1.75rem, 5.5vw, 3.5rem);
+  font-weight: var(--fw-titulo);
+  line-height: 1.05;
+  color: var(--fg);
+  white-space: nowrap;
+}
+@keyframes vpfundo {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes vpsurge {
+  0% {
+    opacity: 0;
+    transform: translateY(-1.5rem);
+  }
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes vpponteiro {
+  0%,
+  8% {
+    transform: rotate(-130deg);
+  }
+  36% {
+    transform: rotate(40deg);
+  }
+  42% {
+    transform: rotate(128deg);
+  }
+  46% {
+    transform: rotate(118deg);
+  }
+  50%,
+  100% {
+    transform: rotate(124deg);
+  }
+}
+@keyframes vpgira {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(calc(var(--vpgiro, 1) * 300deg));
+  }
+}
+@keyframes vpletreiro {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- carregando: engrenagens engatadas ---------- */
+html[data-tema='vapor'] .carrega-tema[data-materia] .ctfig {
+  position: relative;
+  width: 5rem;
+  height: 4.5rem;
+  border: 0;
+  border-radius: 0;
+  animation: none;
+}
+html[data-tema='vapor'] .carrega-tema[data-materia] .ctfig > i {
+  position: absolute;
+  display: block;
+  mask: var(--gli) center/contain no-repeat;
+}
+html[data-tema='vapor'] .carrega-tema[data-materia] .ctfig > i:nth-child(1) {
+  left: 0;
+  top: 0;
+  width: 3rem;
+  height: 3rem;
+  background: var(--vp-latao);
+}
+html[data-tema='vapor'] .carrega-tema[data-materia] .ctfig > i:nth-child(2) {
+  left: 2.45rem;
+  top: 1.6rem;
+  width: 2rem;
+  height: 2rem;
+  background: var(--vp-cano);
+}
+html[data-tema='vapor'] .carrega-tema[data-materia] .ctfig > i:nth-child(3) {
+  left: 1.45rem;
+  top: 2.85rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--fg3);
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
+  .carrega-tema[data-materia]
+  .ctfig
+  > i:nth-child(1) {
+  animation: vproda 3s linear infinite;
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
+  .carrega-tema[data-materia]
+  .ctfig
+  > i:nth-child(2) {
+  animation: vproda 2s linear infinite reverse;
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
+  .carrega-tema[data-materia]
+  .ctfig
+  > i:nth-child(3) {
+  animation: vproda 1.5s linear infinite reverse;
+}
+@keyframes vproda {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ---------- lista vazia: a caldeira fria ---------- */
+html[data-tema='vapor'] .empty[data-materia]::before {
+  display: none;
+}
+html[data-tema='vapor'] .empty[data-materia] .vzfig {
+  display: block;
+  position: relative;
+  width: 3.5rem;
+  height: 3.25rem;
+  margin: 0 auto var(--s-3);
+}
+html[data-tema='vapor'] .empty[data-materia] .vzfig > i {
+  position: absolute;
+  display: block;
+}
+html[data-tema='vapor'] .empty[data-materia] .vzfig > i:nth-child(1) {
+  left: 0;
+  bottom: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  background: var(--fg3);
+  mask: var(--gli) center/contain no-repeat;
+  rotate: 12deg;
+}
+html[data-tema='vapor'] .empty[data-materia] .vzfig > i:nth-child(2) {
+  right: 0;
+  bottom: 0.2rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  background: var(--line2);
+  mask: var(--gli) center/contain no-repeat;
+}
+html[data-tema='vapor'] .empty[data-materia] .vzfig > i:nth-child(3) {
+  right: 0.35rem;
+  top: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fg3) 50%, transparent);
+  opacity: 0;
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(3) {
+  animation: vpfiapo 3.5s ease-out infinite;
+}
+@keyframes vpfiapo {
+  0% {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.5);
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(1.6);
+  }
+}
+
+/* ---------- ficha: o manometro, as valvulas e o bau ---------- */
+html[data-tema='vapor'] .fxtrilho {
+  border-radius: var(--r-pill);
+  background: var(--bg4);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--gold) 45%, var(--line2)),
+    inset 0 2px 3px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+html[data-tema='vapor'] .fxtrilho .valor {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 0.6rem,
+      color-mix(in srgb, var(--bg) 25%, transparent) 0.6rem 0.65rem
+    ),
+    linear-gradient(180deg, color-mix(in srgb, var(--blood2) 70%, var(--fg)), var(--blood2) 40%, var(--blood));
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.dano .valor {
+  animation: vpvaza 0.45s var(--mo-enfase);
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.cura .valor {
+  animation: vpenche 0.6s var(--mo-entra);
+}
+@keyframes vpvaza {
+  25% {
+    transform: translateX(-2px);
+    filter: brightness(1.3);
+  }
+  50% {
+    transform: translateX(2px);
+  }
+}
+@keyframes vpenche {
+  40% {
+    filter: brightness(1.35);
+  }
+}
+html[data-tema='vapor'] .fxcond .cond[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--gold) 16%, var(--bg3));
+  border-color: var(--gold);
+  color: var(--fg);
+}
+html[data-tema='vapor'] .fxcond .cond[aria-pressed='true'] .condico {
+  background: var(--st-rebite);
+}
+html[data-tema='vapor'] .fxinv .inv {
+  border-color: color-mix(in srgb, var(--gold) 30%, var(--line2));
+  background-image: var(--vp-chapa);
+}
+html[data-tema='vapor'] .fxinv .inv.arrastando {
+  box-shadow:
+    var(--e3),
+    0 0 0 1px var(--gold);
+}
+
+/* ---------- gravou: o carimbo do livro de bordo ---------- */
+html[data-tema='vapor'] .savest.salvo .svico svg {
+  color: var(--gold);
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico {
+  animation: vpcarimbo 0.4s var(--mo-enfase);
+}
+@keyframes vpcarimbo {
+  0% {
+    transform: translateY(-0.4rem) scale(1.3);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(0) scale(0.9);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ---------- clima da mesa ---------- */
+html[data-tema='vapor'][data-clima='combate'] .atmo::after {
+  background: radial-gradient(ellipse at 50% 110%, color-mix(in srgb, var(--warn) 30%, transparent), transparent 60%);
+}
+html[data-tema='vapor'][data-clima='descanso'] .atmo::after {
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--gold2) 14%, transparent), transparent 60%);
+}
+
+/* ---------- ponta da tarefa: a engrenagem que roda ---------- */
+html[data-tema='vapor'] .tarefaponta::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  transform: translate(-50%, -50%) rotate(calc(var(--pc, 0) * 1080deg));
+  background: var(--vp-latao);
+  mask: var(--gli) center/contain no-repeat;
+}
+html[data-tema='vapor'] .tarefaponta::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  transform: translate(-50%, -160%);
+  background: color-mix(in srgb, var(--fg3) 45%, transparent);
+  opacity: 0;
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::after {
+  animation: vpbaforada 1.6s ease-out infinite;
+}
+@keyframes vpbaforada {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -100%) scale(0.5);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-30%, -320%) scale(1.8);
+  }
+}
+
+/* ---------- aviso: vapor que escapa ---------- */
+html[data-tema='vapor'] .toast {
+  background-image: var(--vp-chapa);
+}
+html[data-tema='vapor'] .toast .tamb::before {
+  content: '';
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--vp-cano);
+}
+html[data-tema='vapor'] .toast .tamb > i {
+  top: 0;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--fg2) 35%, transparent), transparent 70%);
+  opacity: 0;
+  animation: vpavvapor 3s ease-out infinite;
+}
+html[data-tema='vapor'] .toast .tamb > i:nth-child(1) {
+  right: 12%;
+}
+html[data-tema='vapor'] .toast .tamb > i:nth-child(2) {
+  right: 22%;
+  animation-delay: 1s;
+}
+html[data-tema='vapor'] .toast .tamb > i:nth-child(3) {
+  right: 8%;
+  animation-delay: 2s;
+}
+@keyframes vpavvapor {
+  0% {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1.75rem) scale(2);
+  }
+}
+
+/* ---------- movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
+    :is(
+      .ccard,
+      .cad,
+      .pc,
+      .seccols > .sec-wrap,
+      .caixa,
+      .sbody > .blk,
+      .cv .card,
+      .evcard,
+      .qcard,
+      .post,
+      .resitem
+    ):hover::before {
+    animation: none;
+    background-image:
+      var(--vp-roda-g), var(--vp-roda-p), var(--vp-baforada), var(--vp-baforada),
+      linear-gradient(90deg, transparent, var(--gold2), transparent),
+      linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--gold2) 14%, transparent) 50%, transparent 65%);
+  }
+  html[data-tema='vapor'] :is(.btn, .ibtn, .tbtn) {
+    transition: none;
+  }
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) :is(.btn, .ibtn):not(:disabled):active {
+    transform: none;
+  }
+  html[data-tema='vapor'] main a:not([class]) {
+    transition: none;
+  }
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
+    .evfaixa:not(.capitulo, .breve, .mensagem, .solene)
+    .evcorpo {
+    animation: none;
+  }
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .evfaixa.capitulo .evcorpo {
+    animation: none;
+  }
+  html[data-tema='vapor'] .evcena.vpcena {
+    animation: none;
+  }
+  html[data-tema='vapor'] .vpcena .vp-manometro {
+    animation: none;
+  }
+  html[data-tema='vapor'] .vpcena .vm-ponteiro {
+    animation: none;
+    transform: rotate(124deg);
+  }
+  html[data-tema='vapor'] .vpcena .vp-roda {
+    animation: none;
+  }
+  html[data-tema='vapor'] .vpcena .vp-roda svg {
+    animation: none;
+  }
+  html[data-tema='vapor'] .vpcena .vp-letreiro {
+    animation: none;
+  }
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
+    .carrega-tema[data-materia]
+    .ctfig
+    > i:nth-child(1) {
+    animation: none;
+  }
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
+    .carrega-tema[data-materia]
+    .ctfig
+    > i:nth-child(2) {
+    animation: none;
+  }
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
+    .carrega-tema[data-materia]
+    .ctfig
+    > i:nth-child(3) {
+    animation: none;
+  }
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
+    .empty[data-materia]
+    .vzfig
+    > i:nth-child(3) {
+    animation: none;
+  }
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.dano .valor {
+    animation: none;
+  }
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.cura .valor {
+    animation: none;
+  }
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico {
+    animation: none;
+  }
+  html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::after {
+    animation: none;
+  }
+  html[data-tema='vapor'] .toast .tamb > i {
+    animation: none;
+  }
+}

@@ -1,4 +1,4 @@
-import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '../../types'
+import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
 import { desenhaSigilo, SIGILOS } from './sigils'
 
 /* ---------- SPRITES ---------- */
@@ -55,9 +55,41 @@ function sigilo(c: ContextoAmbiente, i: number): HTMLCanvasElement {
 
 /* ---------- PECAS ---------- */
 
-type Puff = { bx: number; by: number; ax: number; ay: number; r: number; asp: number; fase: number; vel: number; spr: number; alfa: number }
-type Cisco = { x: number; y: number; vx: number; vy: number; tam: number; fase: number; osc: number; tw: number; iris: number; iv: number }
-type Marca = { x: number; y: number; tam: number; ang: number; giro: number; fase: number; dur: number; espera: number; spr: number }
+type Puff = {
+  bx: number
+  by: number
+  ax: number
+  ay: number
+  r: number
+  asp: number
+  fase: number
+  vel: number
+  spr: number
+  alfa: number
+}
+type Cisco = {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  tam: number
+  fase: number
+  osc: number
+  tw: number
+  iris: number
+  iv: number
+}
+type Marca = {
+  x: number
+  y: number
+  tam: number
+  ang: number
+  giro: number
+  fase: number
+  dur: number
+  espera: number
+  spr: number
+}
 
 const RITMO: Record<Clima, number> = { normal: 1, combate: 2.3, descanso: 0.5, luto: 0.55 }
 const DENSO: Record<Clima, number> = { normal: 1, combate: 1.25, descanso: 0.85, luto: 0.7 }
@@ -83,21 +115,43 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   const corFio = c.cor('fg', 1)
 
   const puffs: Puff[] = Array.from({ length: epico ? 8 : 5 }, (_, i) => ({
-    bx: sorte(0.05, 0.95), by: sorte(0.1, 0.95), ax: sorte(0.08, 0.2), ay: sorte(0.05, 0.14),
-    r: sorte(0.38, 0.62), asp: sorte(0.55, 0.9), fase: sorte(0, 6.28), vel: sorte(0.025, 0.05),
-    spr: i % 4, alfa: sorte(0.6, 1),
+    bx: sorte(0.05, 0.95),
+    by: sorte(0.1, 0.95),
+    ax: sorte(0.08, 0.2),
+    ay: sorte(0.05, 0.14),
+    r: sorte(0.38, 0.62),
+    asp: sorte(0.55, 0.9),
+    fase: sorte(0, 6.28),
+    vel: sorte(0.025, 0.05),
+    spr: i % 4,
+    alfa: sorte(0.6, 1),
   }))
 
   const maxCiscos = Math.round(34 * d)
   const ciscos: Cisco[] = Array.from({ length: maxCiscos }, () => ({
-    x: Math.random(), y: Math.random(), vx: 0, vy: 0, // NOSONAR
-    tam: sorte(0.8, 2.2), fase: sorte(0, 6.28), osc: sorte(0.2, 0.5),
-    tw: sorte(0.5, 1.2), iris: sorte(0, 4), iv: sorte(0.08, 0.2),
+    x: Math.random(), // NOSONAR
+    y: Math.random(), // NOSONAR
+    vx: 0,
+    vy: 0,
+    tam: sorte(0.8, 2.2),
+    fase: sorte(0, 6.28),
+    osc: sorte(0.2, 0.5),
+    tw: sorte(0.5, 1.2),
+    iris: sorte(0, 4),
+    iv: sorte(0.08, 0.2),
   }))
 
   const maxMarcas = epico ? 4 : 2
   const marcas: Marca[] = Array.from({ length: maxMarcas }, (_, i) => ({
-    x: 0, y: 0, tam: 0, ang: 0, giro: 0, fase: 1, dur: 1, espera: 1.5 + i * sorte(3, 6), spr: 0,
+    x: 0,
+    y: 0,
+    tam: 0,
+    ang: 0,
+    giro: 0,
+    fase: 1,
+    dur: 1,
+    espera: 1.5 + i * sorte(3, 6),
+    spr: 0,
   }))
 
   let tempo = 0

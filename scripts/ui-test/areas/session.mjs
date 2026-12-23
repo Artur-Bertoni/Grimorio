@@ -1,4 +1,4 @@
-import { ok, titulo, espera, pausa, foto, pg, vaiPara, zera, guia, mesa, arrastar, aba } from '../harness.mjs';
+import { ok, titulo, espera, pausa, foto, pg, vaiPara, zera, guia, mesa, arrastar, aba, novoContexto } from '../harness.mjs';
 
 const salvar = async () => { await pg.locator('.ov [data-ok]').last().click(); await espera(500); };
 const limpo = async (hash) => { await espera(2500); await zera(); await vaiPara(hash); await pg.reload(); await espera(1500); };
@@ -109,6 +109,16 @@ async function painelDoQuadro() {
   await pg.locator('[data-z="0"]').click();
   await pausa(700);
   ok(Math.abs((await escala()) - z0) < 0.02, 'enquadrar volta ao zoom de tudo');
+
+  const outro = await novoContexto();
+  await outro.ctx.addInitScript(() => localStorage.setItem('grim_fx', '0'));
+  await vaiPara('#/c/1/sessao/s1', outro.pg);
+  await outro.pg.locator('.terr').first().waitFor();
+  await pausa(800);
+  const zs = await outro.pg.locator('#cv').evaluate((c) => new DOMMatrix(getComputedStyle(c).transform).a);
+  const bt = await outro.pg.locator('.terr button[aria-label^="Editar"]').first().boundingBox();
+  ok(Math.abs(zs - z0) < 0.02 && bt && bt.width >= 24 && bt.height >= 24, 'sem movimento o quadro abre enquadrado do mesmo jeito, com botoes de 24px ou mais');
+  await outro.ctx.close();
 }
 
 async function arrasteDeCena() {
@@ -145,55 +155,62 @@ async function arrasteDeCena() {
   await pg.locator('.cenasheet [data-act="ck"]').click();
   await pg.keyboard.press('Escape');
   await espera(300);
+  await pg.locator('.cv .card[data-scn="c2"] .cabre').focus();
+  await pg.keyboard.press('Enter');
+  await pg.locator('.cenasheet').first().waitFor({ timeout: 4000 }).catch(() => undefined);
+  ok(/A pensão/.test(await tit()) && !(await pg.locator('.cv .card [role=button], .cv .card .cabre :is(button,input,a)').count()), 'o cartao abre pelo teclado, pelo botao do titulo, sem controle dentro de outro');
+  await pg.keyboard.press('Escape');
+  await espera(300);
 }
 
 async function roteiro() {
   titulo('roteiro: cena aberta, blocos e cabecalho no lugar');
   await limpo('#/c/1/sessao/s1/roteiro');
   await pg.locator('.capitulo').first().waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
-  ok((await pg.locator('details.scn').count()) === 2 && !(await pg.locator('#cvwrap').count()), 'o roteiro lista as cenas, sem o quadro');
-  await pg.locator('details.scn summary').first().click();
+  ok((await pg.locator('.scn').count()) === 2 && !(await pg.locator('#cvwrap').count()), 'o roteiro lista as cenas, sem o quadro');
+  await pg.locator('.scn .scnab').first().click();
   await espera(300);
-  ok((await pg.locator('details.scn[open]').count()) === 1, 'clicar no cabecalho abre a cena');
-  const cena = await pg.locator('details.scn[open]').innerText();
+  ok((await pg.locator('.scn.aberta').count()) === 1, 'clicar no cabecalho abre a cena');
+  ok((await pg.locator('.scn.aberta .scnab').getAttribute('aria-expanded')) === 'true' && !(await pg.locator('.scn .scnhd button button, .scn .scnab :is(button,input,a)').count()), 'o titulo da cena e um botao com aria-expanded, sem controle dentro de outro');
+  const cena = await pg.locator('.scn.aberta').innerText();
   ok(/A chuva não para/.test(cena) && /Percepção/i.test(cena) && /vê o papel/.test(cena), 'leitura e testes da cena');
   ok(/OBRIGAT/i.test(cena), 'item obrigatorio marcado');
-  await pg.locator('details.scn summary').nth(1).click();
+  await pg.locator('.scn .scnab').nth(1).click();
   await espera(300);
-  ok((await pg.locator('details.scn[open]').count()) === 1 && (await pg.locator('#scn-c2').evaluate((d) => d.open)), 'abrir outra cena fecha a primeira');
-  await pg.locator('details.scn[open] [data-nl-abre^="blk:"]').first().click();
+  ok((await pg.locator('.scn.aberta').count()) === 1 && (await pg.locator('#scn-c2').evaluate((d) => d.classList.contains('aberta'))), 'abrir outra cena fecha a primeira');
+  await pg.locator('.scn.aberta [data-nl-abre^="blk:"]').first().click();
   await espera(300);
-  await pg.locator('details.scn[open] [data-nlb^="blk:"] [data-nl="rotulo"]').fill('Leia devagar');
-  await pg.locator('details.scn[open] [data-nlb^="blk:"] [data-nl-pronto]').click();
+  await pg.locator('.scn.aberta [data-nlb^="blk:"] [data-nl="rotulo"]').fill('Leia devagar');
+  await pg.locator('.scn.aberta [data-nlb^="blk:"] [data-nl-pronto]').click();
   await espera(300);
-  ok((await pg.locator('details.scn[open]').count()) === 1, 'cena segue aberta');
-  ok(/LEIA DEVAGAR/i.test(await pg.locator('details.scn[open]').innerText()), 'titulo do bloco mudou');
-  await pg.locator('details.scn[open] [data-nl-abre^="scn:"]').first().click();
+  ok((await pg.locator('.scn.aberta').count()) === 1, 'cena segue aberta');
+  ok(/LEIA DEVAGAR/i.test(await pg.locator('.scn.aberta').innerText()), 'titulo do bloco mudou');
+  await pg.locator('.scn.aberta [data-nl-abre^="scn:"]').first().click();
   await espera(300);
-  ok(await focoEm('titulo', 'summary'), 'o lapis da cena poe o cursor no titulo, dentro do proprio cabecalho');
+  ok(await focoEm('titulo', '.scnhd'), 'o lapis da cena poe o cursor no titulo, dentro do proprio cabecalho');
   await pg.keyboard.press('End');
   await pg.keyboard.type(' (revista)');
   await pg.keyboard.press('Space');
   await pg.keyboard.press('Backspace');
-  ok((await pg.locator('details.scn[open]').count()) === 1, 'digitar espaco no titulo nao fecha a cena');
-  const alt = () => pg.locator('details.scn[data-nlb^="scn:"] [data-nl-alt="forcado"]');
+  ok((await pg.locator('.scn.aberta').count()) === 1, 'digitar espaco no titulo nao fecha a cena');
+  const alt = () => pg.locator('.scn[data-nlb^="scn:"] [data-nl-alt="forcado"]');
   const altAntes = await alt().getAttribute('aria-pressed');
   await alt().click(); await espera(250);
   ok((await alt().getAttribute('aria-pressed')) !== altAntes, '"obrigatoria" liga e desliga no lugar');
   await alt().click(); await espera(250);
-  await pg.locator('details.scn[data-nlb^="scn:"] [data-nl-pronto]').click();
+  await pg.locator('.scn[data-nlb^="scn:"] [data-nl-pronto]').click();
   await espera(400);
-  ok(/\(revista\)/.test(await pg.locator('details.scn[open] summary').innerText()) && (await pg.locator('details.scn[open]').count()) === 1, 'o titulo mudou e a cena segue aberta');
-  const ordem = () => pg.locator('details.scn .st').allInnerTexts();
+  ok(/\(revista\)/.test(await pg.locator('.scn.aberta .scnhd').innerText()) && (await pg.locator('.scn.aberta').count()) === 1, 'o titulo mudou e a cena segue aberta');
+  const ordem = () => pg.locator('.scn .st').allInnerTexts();
   const antes = await ordem();
-  await arrastar(pg.locator('details.scn').nth(1).locator('summary'), pg.locator('details.scn').first(), 'antes');
+  await arrastar(pg.locator('.scn').nth(1).locator('.scnhd'), pg.locator('.scn').first(), 'antes');
   ok((await ordem())[0] === antes[1], 'cenas trocam de lugar arrastando no roteiro');
   await pg.locator('#view .addcena').click();
   await espera(400);
-  ok(await focoEm('titulo', 'details.scn'), 'a cena nova do roteiro ja abre com o cursor no titulo');
+  ok(await focoEm('titulo', '.scn'), 'a cena nova do roteiro ja abre com o cursor no titulo');
   await pg.keyboard.press('Escape');
   await espera(400);
-  ok((await pg.locator('details.scn').count()) === 2, 'a cena nova vazia some ao fechar');
+  ok((await pg.locator('.scn').count()) === 2, 'a cena nova vazia some ao fechar');
   await foto('52-roteiro');
 }
 
@@ -250,7 +267,7 @@ async function painelDaSessao() {
   await espera(250);
   await pg.locator('aside.rail details[data-rb="obrig"] [data-act="go"]').first().click();
   await espera(600);
-  ok(await pg.locator('#scn-c1').evaluate((d) => d.open), 'o atalho de "Não pode faltar" abre a cena no roteiro');
+  ok(await pg.locator('#scn-c1').evaluate((d) => d.classList.contains('aberta')), 'o atalho de "Não pode faltar" abre a cena no roteiro');
 }
 
 async function encerrar() {
@@ -336,7 +353,7 @@ async function celular() {
   await pg.setViewportSize({ width: 390, height: 844 });
   await limpo('#/c/1/sessao/s1');
   await pg.locator('.capitulo').first().waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
-  ok((await pg.locator('details.scn').count()) === 2 && !(await pg.locator('#cvwrap').count()), 'no celular a sessao abre no roteiro');
+  ok((await pg.locator('.scn').count()) === 2 && !(await pg.locator('#cvwrap').count()), 'no celular a sessao abre no roteiro');
   ok(await pg.locator('.sessbarra').isVisible(), 'a barra de jogo aparece');
   await pg.locator('[data-sb="painel"]').click();
   await espera(500);

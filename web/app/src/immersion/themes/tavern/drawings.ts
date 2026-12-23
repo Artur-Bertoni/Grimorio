@@ -1,4 +1,4 @@
-import type { SkinDado, TokenCor } from '../../types'
+import type { SkinDado, TokenCor } from '@/immersion/types'
 
 /* ---------- DADO: MADEIRA ESCURA ---------- */
 
@@ -11,7 +11,7 @@ function veio(ctx: CanvasRenderingContext2D, w: number, h: number, cor: (t: Toke
     ctx.lineWidth = Math.max(1, w / 220) * (i % 4 ? 1 : 1.8)
     ctx.beginPath()
     for (let x = 0; x <= w; x += w / 24) {
-      const y = y0 + Math.sin(x / w * Math.PI * 2 + i * 0.9) * h * 0.012 + Math.sin(x / w * 13 + i) * h * 0.004
+      const y = y0 + Math.sin((x / w) * Math.PI * 2 + i * 0.9) * h * 0.012 + Math.sin((x / w) * 13 + i) * h * 0.004
       if (x === 0) ctx.moveTo(x, y)
       else ctx.lineTo(x, y)
     }

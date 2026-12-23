@@ -1,4 +1,4 @@
-import type { Particula, Rajada } from '../../types'
+import type { Particula, Rajada } from '@/immersion/types'
 
 /* ---------- DESENHOS ---------- */
 
@@ -52,23 +52,57 @@ function lasca(c: CanvasRenderingContext2D, p: Particula, f: number): void {
 /* ---------- RAJADAS ---------- */
 
 export const TINTA: Rajada = {
-  n: 28, forma: 'gota', cores: ['fg', 'fg2', 'blood'], velocidade: [140, 420], vida: [0.7, 1.3], tamanho: [1.8, 4.2],
-  gravidade: 760, arrasto: 1.4, desenha: respingo,
+  n: 28,
+  forma: 'gota',
+  cores: ['fg', 'fg2', 'blood'],
+  velocidade: [140, 420],
+  vida: [0.7, 1.3],
+  tamanho: [1.8, 4.2],
+  gravidade: 760,
+  arrasto: 1.4,
+  desenha: respingo,
 }
 
 export const OURO: Rajada = {
-  n: 46, forma: 'papel', cores: ['gold', 'gold2', 'warn'], velocidade: [180, 460], vida: [1.2, 2.3], tamanho: [2.5, 5],
-  gravidade: 110, arrasto: 2.6, desenha: folhaDeOuro,
+  n: 46,
+  forma: 'papel',
+  cores: ['gold', 'gold2', 'warn'],
+  velocidade: [180, 460],
+  vida: [1.2, 2.3],
+  tamanho: [2.5, 5],
+  gravidade: 110,
+  arrasto: 2.6,
+  desenha: folhaDeOuro,
 }
 
 export const CERA: Rajada = {
-  n: 18, forma: 'cinza', cores: ['blood', 'blood2'], velocidade: [90, 260], vida: [0.6, 1.1], tamanho: [1.6, 3.2],
-  gravidade: 620, arrasto: 1.5, desenha: lasca,
+  n: 18,
+  forma: 'cinza',
+  cores: ['blood', 'blood2'],
+  velocidade: [90, 260],
+  vida: [0.6, 1.1],
+  tamanho: [1.6, 3.2],
+  gravidade: 620,
+  arrasto: 1.5,
+  desenha: lasca,
 }
 
 export const POEIRA: Rajada = {
-  n: 26, forma: 'ponto', cores: ['gold2', 'ok', 'gold'], velocidade: [30, 120], vida: [1, 2], tamanho: [1.2, 2.6],
-  gravidade: -50, arrasto: 1.6,
+  n: 26,
+  forma: 'ponto',
+  cores: ['gold2', 'ok', 'gold'],
+  velocidade: [30, 120],
+  vida: [1, 2],
+  tamanho: [1.2, 2.6],
+  gravidade: -50,
+  arrasto: 1.6,
 }
 
-export const CHUVA_DE_OURO: Rajada = { ...OURO, n: 60, velocidade: [40, 140], direcao: Math.PI / 2, espalha: 0.8, gravidade: 160 }
+export const CHUVA_DE_OURO: Rajada = {
+  ...OURO,
+  n: 60,
+  velocidade: [40, 140],
+  direcao: Math.PI / 2,
+  espalha: 0.8,
+  gravidade: 160,
+}

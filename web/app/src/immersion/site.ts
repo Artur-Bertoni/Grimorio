@@ -14,6 +14,10 @@ const AMBIENTES: Record<string, () => Promise<{ default: Ambiente }>> = {
   dossie: () => import('./themes/dossier/ambient'),
   cinza: () => import('./themes/steel/ambient'),
   neon: () => import('./themes/neon/ambient'),
+  dragao: () => import('./themes/dragon/ambient'),
+  ouro: () => import('./themes/gold/ambient'),
+  maldicao: () => import('./themes/curse/ambient'),
+  vapor: () => import('./themes/steampunk/ambient'),
 }
 
 const DENSIDADE: Partial<Record<Intensidade, number>> = { epico: 2.2, equilibrado: 1 }
@@ -60,7 +64,12 @@ async function liga(): Promise<void> {
   const mouse = { x: -1, y: -1, ativo: false }
   const dpr = Math.min(devicePixelRatio || 1, 1.5)
   const c: ContextoAmbiente = {
-    ctx, w: innerWidth, h: innerHeight, dpr, intensidade: i, densidade: d,
+    ctx,
+    w: innerWidth,
+    h: innerHeight,
+    dpr,
+    intensidade: i,
+    densidade: d,
     claro: r.dataset.esquema === 'light',
     cor: (t: TokenCor, a = 1) => corDoToken(t, a),
     mouse,
@@ -79,7 +88,15 @@ async function liga(): Promise<void> {
   pintor = amb.fundo(c)
   pintor.redimensiona?.(c.w, c.h)
   addEventListener('resize', mede)
-  addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.ativo = true }, { passive: true })
+  addEventListener(
+    'pointermove',
+    (e) => {
+      mouse.x = e.clientX
+      mouse.y = e.clientY
+      mouse.ativo = true
+    },
+    { passive: true },
+  )
   let antes = 0
   let t = 0
   let raf = 0

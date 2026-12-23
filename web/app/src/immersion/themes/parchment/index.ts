@@ -1,5 +1,13 @@
-import { MANIFESTO_PADRAO } from '../../default'
-import type { ContextoJanela, ContextoTransicao, Curva, Manifesto, Movimento, SkinDado, EstiloMapa } from '../../types'
+import { MANIFESTO_PADRAO } from '@/immersion/default'
+import type {
+  ContextoJanela,
+  ContextoTransicao,
+  Curva,
+  Manifesto,
+  Movimento,
+  SkinDado,
+  EstiloMapa,
+} from '@/immersion/types'
 import ambiente from './ambient'
 import { CERA, OURO, POEIRA, TINTA } from './bursts'
 import { cenaDoCapitulo, cenaDoNivel } from './cinema'
@@ -43,26 +51,51 @@ function lados(c: ContextoTransicao): { ex: boolean; ey: boolean } {
 const duracaoDaTela = (c: ContextoTransicao) => Math.min(480, c.ms(c.mov.painel))
 
 function entraTela(el: HTMLElement, c: ContextoTransicao): Animation | null {
-  const opcoes: KeyframeAnimationOptions = { duration: duracaoDaTela(c), delay: c.atraso, easing: bz(c.mov.entra), fill: 'backwards' }
+  const opcoes: KeyframeAnimationOptions = {
+    duration: duracaoDaTela(c),
+    delay: c.atraso,
+    easing: bz(c.mov.entra),
+    fill: 'backwards',
+  }
   if (c.dir.tipo === 'nenhuma') {
-    return el.animate([{ opacity: 0, filter: 'blur(1.5px) sepia(.3)' }, { opacity: 1, filter: 'none' }], opcoes)
+    return el.animate(
+      [
+        { opacity: 0, filter: 'blur(1.5px) sepia(.3)' },
+        { opacity: 1, filter: 'none' },
+      ],
+      opcoes,
+    )
   }
   if (c.dir.tipo === 'dentro') {
-    return el.animate([
-      { clipPath: 'inset(0 0 100% 0)', transform: 'translateY(-.5rem)' },
-      { clipPath: 'inset(0 0 0 0)', transform: 'none' },
-    ], opcoes)
+    return el.animate(
+      [
+        { clipPath: 'inset(0 0 100% 0)', transform: 'translateY(-.5rem)' },
+        { clipPath: 'inset(0 0 0 0)', transform: 'none' },
+      ],
+      opcoes,
+    )
   }
   const { ex, ey } = lados(c)
-  return el.animate([{ clipPath: dobra(200, ex, ey) }, { clipPath: dobra(100, ex, ey) }, { clipPath: dobra(0, ex, ey) }], opcoes)
+  return el.animate(
+    [{ clipPath: dobra(200, ex, ey) }, { clipPath: dobra(100, ex, ey) }, { clipPath: dobra(0, ex, ey) }],
+    opcoes,
+  )
 }
 
 function saiTela(el: HTMLElement, c: ContextoTransicao): Animation | null {
   const sinal = c.dir.tipo === 'lado' ? c.dir.sinal : 0
   const fim = c.dir.tipo === 'dentro' ? 'translateY(-.375rem) scale(.99)' : `translateX(${-sinal * 0.75}rem) scale(.99)`
-  return el.animate([{ opacity: 1, transform: 'none', filter: 'none' }, { opacity: 0, transform: fim, filter: 'sepia(.35)' }], {
-    duration: Math.round(duracaoDaTela(c) * 0.6), easing: bz(c.mov.sai), fill: 'forwards',
-  })
+  return el.animate(
+    [
+      { opacity: 1, transform: 'none', filter: 'none' },
+      { opacity: 0, transform: fim, filter: 'sepia(.35)' },
+    ],
+    {
+      duration: Math.round(duracaoDaTela(c) * 0.6),
+      easing: bz(c.mov.sai),
+      fill: 'forwards',
+    },
+  )
 }
 
 function cortina(veu: HTMLElement, c: ContextoTransicao): Animation[] {
@@ -83,12 +116,15 @@ function cortina(veu: HTMLElement, c: ContextoTransicao): Animation[] {
     ate = '0% 100%'
   }
   veu.dataset.dobra = tipo
-  const a = veu.animate([
-    { opacity: 0, backgroundPosition: de },
-    { opacity: 1, offset: 0.12 },
-    { opacity: 1, offset: 0.8 },
-    { opacity: 0, backgroundPosition: ate },
-  ], { duration: duracaoDaTela(c), delay: Math.min(c.atraso, 100), easing: bz(c.mov.entra), fill: 'none' })
+  const a = veu.animate(
+    [
+      { opacity: 0, backgroundPosition: de },
+      { opacity: 1, offset: 0.12 },
+      { opacity: 1, offset: 0.8 },
+      { opacity: 0, backgroundPosition: ate },
+    ],
+    { duration: duracaoDaTela(c), delay: Math.min(c.atraso, 100), easing: bz(c.mov.entra), fill: 'none' },
+  )
   return [a]
 }
 
@@ -104,37 +140,51 @@ function faixaDaOrigem(caixa: HTMLElement, origem: DOMRect | null): number {
 
 function entraJanela(caixa: HTMLElement, c: ContextoJanela): Animation | null {
   if (c.documento) {
-    return caixa.animate([
-      { clipPath: 'inset(0 0 calc(100% - 2.75rem) 0)', transform: 'translateY(-.75rem)', opacity: 0 },
-      { opacity: 1, offset: 0.18 },
-      { clipPath: 'inset(0 0 0 0)', transform: 'none', opacity: 1 },
-    ], { duration: c.ms(c.mov.painel), easing: bz(c.mov.entra), fill: 'backwards' })
+    return caixa.animate(
+      [
+        { clipPath: 'inset(0 0 calc(100% - 2.75rem) 0)', transform: 'translateY(-.75rem)', opacity: 0 },
+        { opacity: 1, offset: 0.18 },
+        { clipPath: 'inset(0 0 0 0)', transform: 'none', opacity: 1 },
+      ],
+      { duration: c.ms(c.mov.painel), easing: bz(c.mov.entra), fill: 'backwards' },
+    )
   }
   const f = faixaDaOrigem(caixa, c.origem)
-  return caixa.animate([
-    { clipPath: `inset(${f}% 0 ${100 - f}% 0)`, transform: 'scaleX(.97)', opacity: 0 },
-    { opacity: 1, offset: 0.2 },
-    { clipPath: 'inset(0 0 0 0)', transform: 'none', opacity: 1 },
-  ], { duration: c.ms(c.mov.base), easing: bz(c.mov.entra), fill: 'backwards' })
+  return caixa.animate(
+    [
+      { clipPath: `inset(${f}% 0 ${100 - f}% 0)`, transform: 'scaleX(.97)', opacity: 0 },
+      { opacity: 1, offset: 0.2 },
+      { clipPath: 'inset(0 0 0 0)', transform: 'none', opacity: 1 },
+    ],
+    { duration: c.ms(c.mov.base), easing: bz(c.mov.entra), fill: 'backwards' },
+  )
 }
 
 function saiJanela(caixa: HTMLElement, c: ContextoJanela): Animation | null {
-  const fim = c.documento ? 'inset(0 0 100% 0)' : `inset(${faixaDaOrigem(caixa, c.origem)}% 0 ${100 - faixaDaOrigem(caixa, c.origem)}% 0)`
-  return caixa.animate([
-    { clipPath: 'inset(0 0 0 0)', transform: 'none', opacity: 1 },
-    { opacity: 1, offset: 0.7 },
-    { clipPath: fim, transform: c.documento ? 'translateY(-.5rem)' : 'scaleX(.97)', opacity: 0 },
-  ], { duration: Math.round(c.ms(c.mov.base) * 0.75), easing: bz(c.mov.sai), fill: 'forwards' })
+  const fim = c.documento
+    ? 'inset(0 0 100% 0)'
+    : `inset(${faixaDaOrigem(caixa, c.origem)}% 0 ${100 - faixaDaOrigem(caixa, c.origem)}% 0)`
+  return caixa.animate(
+    [
+      { clipPath: 'inset(0 0 0 0)', transform: 'none', opacity: 1 },
+      { opacity: 1, offset: 0.7 },
+      { clipPath: fim, transform: c.documento ? 'translateY(-.5rem)' : 'scaleX(.97)', opacity: 0 },
+    ],
+    { duration: Math.round(c.ms(c.mov.base) * 0.75), easing: bz(c.mov.sai), fill: 'forwards' },
+  )
 }
 
 /* ---------- BILHETE ---------- */
 
 function entraAviso(el: HTMLElement, c: ContextoTransicao): Animation | null {
-  return el.animate([
-    { clipPath: 'inset(0 0 100% 0)', transform: 'translateY(-.375rem) rotate(-1.2deg)', opacity: 0 },
-    { opacity: 1, offset: 0.25 },
-    { clipPath: 'inset(0 0 0 0)', transform: 'none', opacity: 1 },
-  ], { duration: c.ms(c.mov.base), easing: bz(c.mov.entra), fill: 'backwards' })
+  return el.animate(
+    [
+      { clipPath: 'inset(0 0 100% 0)', transform: 'translateY(-.375rem) rotate(-1.2deg)', opacity: 0 },
+      { opacity: 1, offset: 0.25 },
+      { clipPath: 'inset(0 0 0 0)', transform: 'none', opacity: 1 },
+    ],
+    { duration: c.ms(c.mov.base), easing: bz(c.mov.entra), fill: 'backwards' },
+  )
 }
 
 /* ---------- DADO E MAPA ---------- */
@@ -165,7 +215,12 @@ const dado: SkinDado = {
       const l = 4 + sorte() * 10
       ctx.beginPath()
       ctx.moveTo(x, y)
-      ctx.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 2, y + Math.sin(a) * l * 0.5 - 2, x + Math.cos(a) * l, y + Math.sin(a) * l)
+      ctx.quadraticCurveTo(
+        x + Math.cos(a) * l * 0.5 + 2,
+        y + Math.sin(a) * l * 0.5 - 2,
+        x + Math.cos(a) * l,
+        y + Math.sin(a) * l,
+      )
       ctx.stroke()
     }
     for (let i = 0; i < 7; i++) {
@@ -183,7 +238,17 @@ const dado: SkinDado = {
 
 const mapa: EstiloMapa = {
   nevoa: { forma: 'nevoa', tinta: 'bg4', alfa: 1, velocidade: 0.55, borda: 1.5 },
-  poeira: { n: 12, forma: 'gota', cores: ['fg2', 'fg3'], velocidade: [30, 90], vida: [0.35, 0.7], tamanho: [1.2, 2.4], gravidade: 140, arrasto: 3, desenha: TINTA.desenha },
+  poeira: {
+    n: 12,
+    forma: 'gota',
+    cores: ['fg2', 'fg3'],
+    velocidade: [30, 90],
+    vida: [0.35, 0.7],
+    tamanho: [1.2, 2.4],
+    gravidade: 140,
+    arrasto: 3,
+    desenha: TINTA.desenha,
+  },
   rastro: { cor: 'blood', largura: 2.5, ms: 700 },
   ping: { cor: 'blood', aneis: 2, ms: 1600 },
   aura: { cor: 'gold', pulso: 2.4 },
@@ -236,11 +301,16 @@ const manifesto: Manifesto = {
   eventos: {
     ...MANIFESTO_PADRAO.eventos,
     'dado:critico': {
-      som: 'max', flash: { cor: 'gold', forca: 0.3 }, rajada: OURO,
+      som: 'max',
+      flash: { cor: 'gold', forca: 0.3 },
+      rajada: OURO,
       banner: (d) => ({ titulo: rotulos.critico, sub: valor(d.valor), ms: 1600 }),
     },
     'dado:falha': {
-      som: 'min', flash: { cor: 'fg', forca: 0.25 }, tremor: 4, rajada: TINTA,
+      som: 'min',
+      flash: { cor: 'fg', forca: 0.25 },
+      tremor: 4,
+      rajada: TINTA,
       banner: (d) => ({ titulo: rotulos.falha, sub: valor(d.valor), ms: 1600 }),
     },
     'sessao:inicio': {
@@ -249,29 +319,49 @@ const manifesto: Manifesto = {
       cinema: (palco, d, kit) => cenaDoCapitulo(palco, d, kit),
     },
     'combate:inicio': {
-      som: 'combate', clima: 'combate', flash: { cor: 'blood', forca: 0.3 }, tremor: 4, abafa: 2400,
-      rajada: { ...TINTA, n: 18, cores: ['blood', 'blood2', 'fg'] }, onde: 'bordas',
+      som: 'combate',
+      clima: 'combate',
+      flash: { cor: 'blood', forca: 0.3 },
+      tremor: 4,
+      abafa: 2400,
+      rajada: { ...TINTA, n: 18, cores: ['blood', 'blood2', 'fg'] },
+      onde: 'bordas',
       banner: () => ({ titulo: rotulos.combate, ms: 1800 }),
     },
     'combate:fim': {
-      som: 'vitoria', clima: 'normal', rajada: POEIRA, onde: 'base',
+      som: 'vitoria',
+      clima: 'normal',
+      rajada: POEIRA,
+      onde: 'base',
       banner: () => ({ titulo: rotulos.vitoria, ms: 1800 }),
     },
-    dano: { som: 'dano', flash: { cor: 'blood', forca: 0.3 }, tremor: 4, rajada: { ...TINTA, n: 14, cores: ['blood', 'blood2'] } },
+    dano: {
+      som: 'dano',
+      flash: { cor: 'blood', forca: 0.3 },
+      tremor: 4,
+      rajada: { ...TINTA, n: 14, cores: ['blood', 'blood2'] },
+    },
     cura: { som: 'cura', flash: { cor: 'ok', forca: 0.18 }, rajada: POEIRA },
     buff: { som: 'cura', rajada: { ...OURO, n: 20, velocidade: [60, 180], gravidade: -40 } },
     debuff: { som: 'dano', rajada: { ...TINTA, n: 12, velocidade: [40, 160], cores: ['fg2', 'fg3'] } },
     nivel: {
-      som: 'nivel', flash: { cor: 'gold', forca: 0.25 }, rajada: OURO,
+      som: 'nivel',
+      flash: { cor: 'gold', forca: 0.25 },
+      rajada: OURO,
       banner: (d) => ({ titulo: rotulos.nivel, sub: d.quem ?? '', ms: 2600 }),
       cinema: (palco, d, kit) => cenaDoNivel(palco, d, kit, rotulos.nivel),
     },
     queda: {
-      som: 'queda', clima: 'luto', abafa: 4000,
+      som: 'queda',
+      clima: 'luto',
+      abafa: 4000,
       banner: (d) => ({ titulo: d.quem ?? rotulos.queda, sub: d.texto ?? rotulos.queda, solene: true, ms: 3600 }),
     },
     descanso: {
-      som: 'descanso', clima: 'descanso', rajada: { ...POEIRA, n: 14, cores: ['gold2', 'warn'], gravidade: -20 }, onde: 'base',
+      som: 'descanso',
+      clima: 'descanso',
+      rajada: { ...POEIRA, n: 14, cores: ['gold2', 'warn'], gravidade: -20 },
+      onde: 'base',
       banner: () => ({ titulo: rotulos.descanso, ms: 2600 }),
     },
     mensagem: {
@@ -305,6 +395,17 @@ const manifesto: Manifesto = {
   ],
   prologo: 'Molhe a pena: toda lenda começa numa folha em branco.',
   dado,
+  quique: {
+    n: 8,
+    forma: 'cinza',
+    cores: ['fg3', 'line2'],
+    velocidade: [40, 110],
+    vida: [0.5, 0.9],
+    tamanho: [2, 4],
+    gravidade: 120,
+    arrasto: 1.4,
+    espalha: 2.8,
+  },
   mapa,
 }
 

@@ -1,5 +1,5 @@
-import { MANIFESTO_PADRAO } from '../../default'
-import type { Manifesto, Rajada, Rotulos } from '../../types'
+import { MANIFESTO_PADRAO } from '@/immersion/default'
+import type { Manifesto, Rajada, Rotulos } from '@/immersion/types'
 import ambiente from './ambient'
 import { brinde, placaDeNivel } from './cinema'
 import cursor from './cursor'
@@ -26,12 +26,70 @@ const ROTULOS: Rotulos = {
 
 /* ---------- RAJADAS ---------- */
 
-const MOEDAS: Rajada = { n: 40, forma: 'moeda', cores: ['gold2', 'gold', 'warn'], velocidade: [200, 480], vida: [0.9, 1.6], tamanho: [3, 5], gravidade: 620, arrasto: 1.1, espalha: 1.4 }
-const PINGOS: Rajada = { n: 24, forma: 'gota', cores: ['warn', 'blood2', 'fg2'], velocidade: [120, 320], vida: [0.6, 1.1], tamanho: [2, 4], gravidade: 900, arrasto: 1.2, espalha: 2.2 }
-const BRASAS: Rajada = { n: 36, forma: 'brasa', cores: ['gold2', 'blood2', 'warn'], velocidade: [90, 260], vida: [0.9, 1.8], tamanho: [1.5, 3], gravidade: -60, arrasto: 1.3, espalha: 0.8, brilho: true }
-const ESPUMA: Rajada = { n: 22, forma: 'bolha', cores: ['ok', 'fg2', 'gold2'], velocidade: [40, 130], vida: [0.8, 1.6], tamanho: [2, 4], gravidade: -110, arrasto: 1.5 }
-const LASCAS: Rajada = { n: 16, forma: 'cinza', cores: ['line2', 'fg3', 'blood'], velocidade: [90, 240], vida: [0.6, 1.2], tamanho: [1.5, 3.5], gravidade: 520, arrasto: 1.4 }
-const FUMO: Rajada = { n: 12, forma: 'fumaca', cores: ['fg3', 'line2'], velocidade: [20, 60], vida: [1, 1.8], tamanho: [5, 9], gravidade: -40, arrasto: 1 }
+const MOEDAS: Rajada = {
+  n: 40,
+  forma: 'moeda',
+  cores: ['gold2', 'gold', 'warn'],
+  velocidade: [200, 480],
+  vida: [0.9, 1.6],
+  tamanho: [3, 5],
+  gravidade: 620,
+  arrasto: 1.1,
+  espalha: 1.4,
+}
+const PINGOS: Rajada = {
+  n: 24,
+  forma: 'gota',
+  cores: ['warn', 'blood2', 'fg2'],
+  velocidade: [120, 320],
+  vida: [0.6, 1.1],
+  tamanho: [2, 4],
+  gravidade: 900,
+  arrasto: 1.2,
+  espalha: 2.2,
+}
+const BRASAS: Rajada = {
+  n: 36,
+  forma: 'brasa',
+  cores: ['gold2', 'blood2', 'warn'],
+  velocidade: [90, 260],
+  vida: [0.9, 1.8],
+  tamanho: [1.5, 3],
+  gravidade: -60,
+  arrasto: 1.3,
+  espalha: 0.8,
+  brilho: true,
+}
+const ESPUMA: Rajada = {
+  n: 22,
+  forma: 'bolha',
+  cores: ['ok', 'fg2', 'gold2'],
+  velocidade: [40, 130],
+  vida: [0.8, 1.6],
+  tamanho: [2, 4],
+  gravidade: -110,
+  arrasto: 1.5,
+}
+const LASCAS: Rajada = {
+  n: 16,
+  forma: 'cinza',
+  cores: ['line2', 'fg3', 'blood'],
+  velocidade: [90, 240],
+  vida: [0.6, 1.2],
+  tamanho: [1.5, 3.5],
+  gravidade: 520,
+  arrasto: 1.4,
+}
+const FUMO: Rajada = {
+  n: 12,
+  forma: 'fumaca',
+  cores: ['fg3', 'line2'],
+  velocidade: [20, 60],
+  vida: [1, 1.8],
+  tamanho: [5, 9],
+  gravidade: -40,
+  arrasto: 1,
+}
 
 const comValor = (d: { valor?: number }) => (d.valor === undefined ? '' : String(d.valor))
 
@@ -51,31 +109,65 @@ const manifesto: Manifesto = {
     ...MANIFESTO_PADRAO.eventos,
     'dado:rolou': { som: 'cai' },
     'dado:critico': {
-      som: 'max', flash: { cor: 'gold2', forca: 0.45 }, rajada: MOEDAS,
+      som: 'max',
+      flash: { cor: 'gold2', forca: 0.45 },
+      rajada: MOEDAS,
       banner: (d) => ({ titulo: ROTULOS.critico, sub: comValor(d), ms: 1500 }),
       cinema: brinde(ROTULOS.critico),
     },
     'dado:falha': {
-      som: 'min', flash: { cor: 'blood', forca: 0.35 }, tremor: 5, rajada: PINGOS,
+      som: 'min',
+      flash: { cor: 'blood', forca: 0.35 },
+      tremor: 5,
+      rajada: PINGOS,
       banner: (d) => ({ titulo: ROTULOS.falha, sub: comValor(d), ms: 1500 }),
     },
-    'sessao:inicio': { som: 'capitulo', rajada: { ...BRASAS, n: 24 }, onde: 'base', banner: (d) => ({ titulo: d.titulo ?? '', sub: d.numero ?? '', classe: 'capitulo', ms: 1600 }) },
+    'sessao:inicio': {
+      som: 'capitulo',
+      rajada: { ...BRASAS, n: 24 },
+      onde: 'base',
+      banner: (d) => ({ titulo: d.titulo ?? '', sub: d.numero ?? '', classe: 'capitulo', ms: 1600 }),
+    },
     'combate:inicio': {
-      som: 'combate', clima: 'combate', flash: { cor: 'blood', forca: 0.3 }, tremor: 5, abafa: 2400, rajada: BRASAS, onde: 'base',
+      som: 'combate',
+      clima: 'combate',
+      flash: { cor: 'blood', forca: 0.3 },
+      tremor: 5,
+      abafa: 2400,
+      rajada: BRASAS,
+      onde: 'base',
       banner: () => ({ titulo: ROTULOS.combate, ms: 1800 }),
     },
-    'combate:fim': { som: 'vitoria', clima: 'normal', rajada: { ...MOEDAS, n: 18 }, banner: () => ({ titulo: ROTULOS.vitoria, ms: 1700 }) },
+    'combate:fim': {
+      som: 'vitoria',
+      clima: 'normal',
+      rajada: { ...MOEDAS, n: 18 },
+      banner: () => ({ titulo: ROTULOS.vitoria, ms: 1700 }),
+    },
     dano: { som: 'dano', flash: { cor: 'blood', forca: 0.3 }, tremor: 4, rajada: LASCAS },
     cura: { som: 'cura', flash: { cor: 'ok', forca: 0.2 }, rajada: ESPUMA },
     buff: { som: 'cura', rajada: { ...BRASAS, n: 16, gravidade: -140 } },
     debuff: { som: 'dano', rajada: FUMO },
     nivel: {
-      som: 'nivel', flash: { cor: 'gold2', forca: 0.35 }, rajada: { ...MOEDAS, n: 56 },
+      som: 'nivel',
+      flash: { cor: 'gold2', forca: 0.35 },
+      rajada: { ...MOEDAS, n: 56 },
       banner: (d) => ({ titulo: ROTULOS.nivel, sub: d.quem ?? '', ms: 2600 }),
       cinema: placaDeNivel(ROTULOS.nivel),
     },
-    queda: { som: 'queda', clima: 'luto', abafa: 4000, banner: (d) => ({ titulo: d.quem ?? ROTULOS.queda, sub: d.texto ?? ROTULOS.queda, solene: true, ms: 3600 }) },
-    descanso: { som: 'descanso', clima: 'descanso', rajada: { ...BRASAS, n: 14, velocidade: [30, 90] }, onde: 'base', banner: () => ({ titulo: ROTULOS.descanso, ms: 2600 }) },
+    queda: {
+      som: 'queda',
+      clima: 'luto',
+      abafa: 4000,
+      banner: (d) => ({ titulo: d.quem ?? ROTULOS.queda, sub: d.texto ?? ROTULOS.queda, solene: true, ms: 3600 }),
+    },
+    descanso: {
+      som: 'descanso',
+      clima: 'descanso',
+      rajada: { ...BRASAS, n: 14, velocidade: [30, 90] },
+      onde: 'base',
+      banner: () => ({ titulo: ROTULOS.descanso, ms: 2600 }),
+    },
     mensagem: { som: 'mensagem' },
     revela: { som: 'revela' },
     ping: { som: 'ping' },
@@ -104,9 +196,28 @@ const manifesto: Manifesto = {
   ],
   prologo: 'Puxe um banco perto da lareira: a próxima história começa com um brinde.',
   dado: DADO,
+  quique: {
+    n: 9,
+    forma: 'bolha',
+    cores: ['fg', 'gold2'],
+    velocidade: [60, 160],
+    vida: [0.4, 0.8],
+    tamanho: [2, 5],
+    gravidade: 380,
+    espalha: 2.2,
+  },
   mapa: {
     nevoa: { forma: 'fumaca', tinta: 'bg', alfa: 0.96, velocidade: 0.7, borda: 1.2 },
-    poeira: { n: 12, forma: 'cinza', cores: ['fg3', 'line2'], velocidade: [20, 80], vida: [0.3, 0.7], tamanho: [1, 2.5], gravidade: 90, arrasto: 3 },
+    poeira: {
+      n: 12,
+      forma: 'cinza',
+      cores: ['fg3', 'line2'],
+      velocidade: [20, 80],
+      vida: [0.3, 0.7],
+      tamanho: [1, 2.5],
+      gravidade: 90,
+      arrasto: 3,
+    },
     rastro: { cor: 'blood2', largura: 3, ms: 600 },
     ping: { cor: 'gold2', aneis: 2, ms: 1500 },
     aura: { cor: 'blood2', pulso: 2.2 },

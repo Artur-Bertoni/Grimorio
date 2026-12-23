@@ -1,177 +1,705 @@
 /* =============== TEMA SANGUE =============== */
 
 /* ---------- desenhos ---------- */
-html[data-tema="sangue"]{
-  --sg-gota:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 0C5 0 0 6.5 0 9.2A5 5 0 0 0 10 9.2C10 6.5 5 0 5 0Z'/%3E%3C/svg%3E");
-  --sg-borda:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24'%3E%3Cpath d='M0 0H120V6C114 6 113 8 112 14A3 3 0 0 1 106 14C105 8 104 6 96 6C88 6 86 7 85 10A2.4 2.4 0 0 1 80 10C79 7 78 6 66 6C56 6 55 9 54 20A3.4 3.4 0 0 1 47 20C46 9 45 6 34 6C26 6 25 7 24 11A2.4 2.4 0 0 1 19 11C18 7 17 6 0 6Z'/%3E%3C/svg%3E");
-  --sg-respingo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7'/%3E%3Ccircle cx='6' cy='9' r='2.2'/%3E%3Ccircle cx='26' cy='7' r='1.6'/%3E%3Ccircle cx='27' cy='23' r='2.6'/%3E%3Ccircle cx='8' cy='26' r='1.8'/%3E%3Ccircle cx='17' cy='3.5' r='1.2'/%3E%3Cpath d='M16 16 4 13.5 15 12.5ZM16 16 27 12 18 19ZM16 16 21 29 14 20ZM16 16 9 22 13 15Z'/%3E%3C/svg%3E")}
+html[data-tema='sangue'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M0 0L16 4L4 16Z' fill='%23b3122a'/%3E%3Cpath d='M0 0L9 3L3 9Z' fill='%23e75064'/%3E%3Cpath d='M30 3H3V30' stroke='%23b3122a' stroke-width='1.6'/%3E%3Cpath d='M3 18v5a1.6 1.6 0 0 0 3.2 0V20' fill='%23b3122a'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M0 0L16 4L4 16Z' fill='%23b3122a'/%3E%3Cpath d='M0 0L9 3L3 9Z' fill='%23e75064'/%3E%3Cpath d='M30 3H3V30' stroke='%23b3122a' stroke-width='1.6'/%3E%3Cpath d='M3 18v5a1.6 1.6 0 0 0 3.2 0V20' fill='%23b3122a'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M0 0L16 4L4 16Z' fill='%23b3122a'/%3E%3Cpath d='M0 0L9 3L3 9Z' fill='%23e75064'/%3E%3Cpath d='M30 3H3V30' stroke='%23b3122a' stroke-width='1.6'/%3E%3Cpath d='M3 18v5a1.6 1.6 0 0 0 3.2 0V20' fill='%23b3122a'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M0 0L16 4L4 16Z' fill='%23b3122a'/%3E%3Cpath d='M0 0L9 3L3 9Z' fill='%23e75064'/%3E%3Cpath d='M30 3H3V30' stroke='%23b3122a' stroke-width='1.6'/%3E%3Cpath d='M3 18v5a1.6 1.6 0 0 0 3.2 0V20' fill='%23b3122a'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%23b3122a' stroke-width='1.6'/%3E%3Cpath d='M7 3v4a1.6 1.6 0 0 0 3.2 0V3Z' fill='%23b3122a'/%3E%3Cpath d='M22 3v8.5a1.3 1.3 0 0 0 2.6 0V3Z' fill='%23b3122a'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%23b3122a' stroke-width='1.6'/%3E%3Cpath d='M7 3v4a1.6 1.6 0 0 0 3.2 0V3Z' fill='%23b3122a'/%3E%3Cpath d='M22 3v8.5a1.3 1.3 0 0 0 2.6 0V3Z' fill='%23b3122a'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%23b3122a' stroke-width='1.6'/%3E%3Cpath d='M7 3v4a1.6 1.6 0 0 0 3.2 0V3Z' fill='%23b3122a'/%3E%3Cpath d='M22 3v8.5a1.3 1.3 0 0 0 2.6 0V3Z' fill='%23b3122a'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%23b3122a' stroke-width='1.6'/%3E%3Cpath d='M7 3v4a1.6 1.6 0 0 0 3.2 0V3Z' fill='%23b3122a'/%3E%3Cpath d='M22 3v8.5a1.3 1.3 0 0 0 2.6 0V3Z' fill='%23b3122a'/%3E%3C/g%3E%3C/svg%3E");
+  --mundo-faixa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 0H40V2H0Z'/%3E%3Cpath d='M8 2v4a1.6 1.6 0 0 0 3.2 0V2Z M27 2v7a1.3 1.3 0 0 0 2.6 0V2Z'/%3E%3C/svg%3E");
+  --mundo-cena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='200' viewBox='0 0 1200 200'%3E%3Cpath d='M0 200L0 184.7C60 184.7 60 186.3 120 186.3C180 186.3 180 178 240 178C300 178 300 183.6 360 183.6C420 183.6 420 188.3 480 188.3C540 188.3 540 189 600 189C660 189 660 181.1 720 181.1C780 181.1 780 183.6 840 183.6C900 183.6 900 179.3 960 179.3C1020 179.3 1020 186.4 1080 186.4C1140 186.4 1140 184.7 1200 184.7L1200 200Z'/%3E%3Cpath d='M520 200V110H610V200ZM520 200V110L531 52.8L542 110V200ZM588 200V110L599 52.8L610 110V200ZM553 200V80L565 17.6L577 80V200ZM553 200V60H577V200ZM20 200V179.9A8 8 0 0 1 36 179.9V200ZM105.7 200V181.6A8 8 0 0 1 121.7 181.6V200ZM185.5 200V175.9A8 8 0 0 1 201.5 175.9V200ZM301 200V172.2A8 8 0 0 1 317 172.2V200ZM355.4 200V174.3A8 8 0 0 1 371.4 174.3V200ZM416.8 200V181.9A8 8 0 0 1 432.8 181.9V200ZM681.9 200V177.4H685.9V184.6H692.9V189.2H685.9V200Z M674.9 184.6H681.9V189.2H674.9ZM759.3 200V164.9H763.3V176.1H770.3V183.1H763.3V200Z M752.3 176.1H759.3V183.1H752.3ZM873.2 200V183.3A8 8 0 0 1 889.2 183.3V200ZM926.7 200V176.3A8 8 0 0 1 942.7 176.3V200ZM987.5 200V177.4A8 8 0 0 1 1003.5 177.4V200ZM1041.2 200V164.9H1045.2V176.2H1052.2V183.2H1045.2V200Z M1034.2 176.2H1041.2V183.2H1034.2ZM1145.7 200V168H1149.7V178.3H1156.7V184.7H1149.7V200Z M1138.7 178.3H1145.7V184.7H1138.7Z'/%3E%3C/svg%3E");
+  --sg-gota: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 0C5 0 0 6.5 0 9.2A5 5 0 0 0 10 9.2C10 6.5 5 0 5 0Z'/%3E%3C/svg%3E");
+  --sg-borda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24'%3E%3Cpath d='M0 0H120V6C114 6 113 8 112 14A3 3 0 0 1 106 14C105 8 104 6 96 6C88 6 86 7 85 10A2.4 2.4 0 0 1 80 10C79 7 78 6 66 6C56 6 55 9 54 20A3.4 3.4 0 0 1 47 20C46 9 45 6 34 6C26 6 25 7 24 11A2.4 2.4 0 0 1 19 11C18 7 17 6 0 6Z'/%3E%3C/svg%3E");
+  --sg-respingo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7'/%3E%3Ccircle cx='6' cy='9' r='2.2'/%3E%3Ccircle cx='26' cy='7' r='1.6'/%3E%3Ccircle cx='27' cy='23' r='2.6'/%3E%3Ccircle cx='8' cy='26' r='1.8'/%3E%3Ccircle cx='17' cy='3.5' r='1.2'/%3E%3Cpath d='M16 16 4 13.5 15 12.5ZM16 16 27 12 18 19ZM16 16 21 29 14 20ZM16 16 9 22 13 15Z'/%3E%3C/svg%3E");
+}
+html[data-tema='sangue'][data-esquema='light'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M0 0L16 4L4 16Z' fill='%23a71127'/%3E%3Cpath d='M0 0L9 3L3 9Z' fill='%23901424'/%3E%3Cpath d='M30 3H3V30' stroke='%23a71127' stroke-width='1.6'/%3E%3Cpath d='M3 18v5a1.6 1.6 0 0 0 3.2 0V20' fill='%23a71127'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M0 0L16 4L4 16Z' fill='%23a71127'/%3E%3Cpath d='M0 0L9 3L3 9Z' fill='%23901424'/%3E%3Cpath d='M30 3H3V30' stroke='%23a71127' stroke-width='1.6'/%3E%3Cpath d='M3 18v5a1.6 1.6 0 0 0 3.2 0V20' fill='%23a71127'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M0 0L16 4L4 16Z' fill='%23a71127'/%3E%3Cpath d='M0 0L9 3L3 9Z' fill='%23901424'/%3E%3Cpath d='M30 3H3V30' stroke='%23a71127' stroke-width='1.6'/%3E%3Cpath d='M3 18v5a1.6 1.6 0 0 0 3.2 0V20' fill='%23a71127'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M0 0L16 4L4 16Z' fill='%23a71127'/%3E%3Cpath d='M0 0L9 3L3 9Z' fill='%23901424'/%3E%3Cpath d='M30 3H3V30' stroke='%23a71127' stroke-width='1.6'/%3E%3Cpath d='M3 18v5a1.6 1.6 0 0 0 3.2 0V20' fill='%23a71127'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%23a71127' stroke-width='1.6'/%3E%3Cpath d='M7 3v4a1.6 1.6 0 0 0 3.2 0V3Z' fill='%23a71127'/%3E%3Cpath d='M22 3v8.5a1.3 1.3 0 0 0 2.6 0V3Z' fill='%23a71127'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%23a71127' stroke-width='1.6'/%3E%3Cpath d='M7 3v4a1.6 1.6 0 0 0 3.2 0V3Z' fill='%23a71127'/%3E%3Cpath d='M22 3v8.5a1.3 1.3 0 0 0 2.6 0V3Z' fill='%23a71127'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%23a71127' stroke-width='1.6'/%3E%3Cpath d='M7 3v4a1.6 1.6 0 0 0 3.2 0V3Z' fill='%23a71127'/%3E%3Cpath d='M22 3v8.5a1.3 1.3 0 0 0 2.6 0V3Z' fill='%23a71127'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%23a71127' stroke-width='1.6'/%3E%3Cpath d='M7 3v4a1.6 1.6 0 0 0 3.2 0V3Z' fill='%23a71127'/%3E%3Cpath d='M22 3v8.5a1.3 1.3 0 0 0 2.6 0V3Z' fill='%23a71127'/%3E%3C/g%3E%3C/svg%3E");
+}
 
 /* ---------- foco e links ---------- */
-html[data-tema="sangue"] :focus-visible{outline-color:var(--blood2);outline-offset:3px}
-html[data-tema="sangue"] :is(main,.sheet) a:not([class]){text-decoration-color:color-mix(in srgb,var(--blood2) 55%,transparent);text-underline-offset:.2em;
-  transition:text-decoration-color var(--mo-micro) var(--mo-entra)}
-html[data-tema="sangue"] :is(main,.sheet) a:not([class]):hover{text-decoration-color:var(--blood2)}
+html[data-tema='sangue'] :focus-visible {
+  outline-color: var(--blood2);
+  outline-offset: 3px;
+}
+html[data-tema='sangue'] :is(main, .sheet) a:not([class]) {
+  text-decoration-color: color-mix(in srgb, var(--blood2) 55%, transparent);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--mo-micro) var(--mo-entra);
+}
+html[data-tema='sangue'] :is(main, .sheet) a:not([class]):hover {
+  text-decoration-color: var(--blood2);
+}
 
 /* ---------- materia: superficie umida ---------- */
-html[data-tema="sangue"] .ov>.sheet:not(.pdfsheet,.fichasheet,.cenasheet,.pgsheet,.cheiosheet){
-  background-image:linear-gradient(180deg,color-mix(in srgb,var(--blood) 7%,transparent),transparent 6rem)}
-html[data-tema="sangue"] .toast.erro{position:relative}
-html[data-tema="sangue"] .toast.erro::after{content:"";position:absolute;top:-.6rem;right:-.5rem;width:1.75rem;height:1.75rem;pointer-events:none;opacity:.85;
-  background:var(--blood);mask:var(--sg-respingo) center/contain no-repeat}
+html[data-tema='sangue'] .ov > .sheet:not(.pdfsheet, .fichasheet, .cenasheet, .pgsheet, .cheiosheet) {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--blood) 7%, transparent), transparent 6rem);
+}
+html[data-tema='sangue'] .toast.erro {
+  position: relative;
+}
+html[data-tema='sangue'] .toast.erro::after {
+  content: '';
+  position: absolute;
+  top: -0.6rem;
+  right: -0.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  pointer-events: none;
+  opacity: 0.85;
+  background: var(--blood);
+  mask: var(--sg-respingo) center/contain no-repeat;
+}
 
 /* ---------- hover: escurece e treme ---------- */
-@media (hover:hover){
-  html[data-tema="sangue"] :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.ep,.btn.sec,.btn.dang):hover{filter:brightness(.88) saturate(1.1)}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]):not(.imx-sem-tremor) :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.ep,.btn.sec,.btn.dang):hover{
-    animation:sgtreme var(--mo-micro) var(--mo-enfase) both}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]).imx-sem-tremor :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.ep,.btn.sec,.btn.dang):hover{
-    animation:sgescurece var(--mo-micro) var(--mo-entra) both}
+@media (hover: hover) {
+  html[data-tema='sangue'] :is(.ccard, .cad, .pc, .evcard, .qcard, .post, .ep, .btn.sec, .btn.dang):hover {
+    filter: brightness(0.88) saturate(1.1);
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']):not(.imx-sem-tremor)
+    :is(.ccard, .cad, .pc, .evcard, .qcard, .post, .ep, .btn.sec, .btn.dang):hover {
+    animation: sgtreme var(--mo-micro) var(--mo-enfase) both;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']).imx-sem-tremor
+    :is(.ccard, .cad, .pc, .evcard, .qcard, .post, .ep, .btn.sec, .btn.dang):hover {
+    animation: sgescurece var(--mo-micro) var(--mo-entra) both;
+  }
 }
-@keyframes sgtreme{from{filter:none}30%{translate:-1px 0}55%{translate:1.5px 0}80%{translate:-.5px 0}to{translate:0 0}}
-@keyframes sgescurece{from{filter:none}}
+@keyframes sgtreme {
+  from {
+    filter: none;
+  }
+  30% {
+    translate: -1px 0;
+  }
+  55% {
+    translate: 1.5px 0;
+  }
+  80% {
+    translate: -0.5px 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes sgescurece {
+  from {
+    filter: none;
+  }
+}
 
 /* ---------- em uso: goteja ---------- */
-html[data-tema="sangue"] .eps>:is(.ep:first-child:not(.done),.ep.done+.ep:not(.done)){position:relative;
-  box-shadow:inset 0 2px 0 color-mix(in srgb,var(--blood) 75%,transparent)}
-@media (hover:hover){
-  html[data-tema="sangue"] .eps>:is(.ep:first-child:not(.done),.ep.done+.ep:not(.done)):hover{
-    box-shadow:inset 0 2px 0 color-mix(in srgb,var(--blood) 75%,transparent),inset 3px 0 0 var(--gold)}
+html[data-tema='sangue'] .eps > :is(.ep:first-child:not(.done), .ep.done + .ep:not(.done)) {
+  position: relative;
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--blood) 75%, transparent);
 }
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]):not(.imx-sem-particulas) .eps>:is(.ep:first-child:not(.done),.ep.done+.ep:not(.done))::after{
-  content:"";position:absolute;top:0;left:.45rem;width:.4rem;height:.56rem;pointer-events:none;transform-origin:top;
-  background:var(--blood);mask:var(--sg-gota) center/contain no-repeat;animation:sgpinga 5.6s var(--mo-entra) infinite}
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]):not(.imx-sem-particulas) nav.tabs .tabtraco::after{
-  content:"";position:absolute;left:50%;top:100%;width:.3rem;height:.42rem;margin-left:-.15rem;pointer-events:none;transform-origin:top;
-  background:var(--blood2);mask:var(--sg-gota) center/contain no-repeat;animation:sgpinga 7s var(--mo-entra) 1.2s infinite both}
-@keyframes sgpinga{0%{transform:translateY(0) scale(.15);opacity:0}12%{opacity:1}55%{transform:translateY(0) scale(1);opacity:1}
-  64%{transform:translateY(.1rem) scale(.9,1.25)}86%{transform:translateY(1.3rem) scale(.8,1.3);opacity:0}100%{transform:translateY(1.3rem) scale(.8);opacity:0}}
-@media (max-width:900px){
-  html[data-tema="sangue"] nav.tabs .tabtraco::after{display:none}
+@media (hover: hover) {
+  html[data-tema='sangue'] .eps > :is(.ep:first-child:not(.done), .ep.done + .ep:not(.done)):hover {
+    box-shadow:
+      inset 0 2px 0 color-mix(in srgb, var(--blood) 75%, transparent),
+      inset 3px 0 0 var(--gold);
+  }
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']):not(.imx-sem-particulas)
+  .eps
+  > :is(.ep:first-child:not(.done), .ep.done + .ep:not(.done))::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0.45rem;
+  width: 0.4rem;
+  height: 0.56rem;
+  pointer-events: none;
+  transform-origin: top;
+  background: var(--blood);
+  mask: var(--sg-gota) center/contain no-repeat;
+  animation: sgpinga 5.6s var(--mo-entra) infinite;
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']):not(.imx-sem-particulas)
+  nav.tabs
+  .tabtraco::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 0.3rem;
+  height: 0.42rem;
+  margin-left: -0.15rem;
+  pointer-events: none;
+  transform-origin: top;
+  background: var(--blood2);
+  mask: var(--sg-gota) center/contain no-repeat;
+  animation: sgpinga 7s var(--mo-entra) 1.2s infinite both;
+}
+@keyframes sgpinga {
+  0% {
+    transform: translateY(0) scale(0.15);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  64% {
+    transform: translateY(0.1rem) scale(0.9, 1.25);
+  }
+  86% {
+    transform: translateY(1.3rem) scale(0.8, 1.3);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(1.3rem) scale(0.8);
+    opacity: 0;
+  }
+}
+@media (max-width: 900px) {
+  html[data-tema='sangue'] nav.tabs .tabtraco::after {
+    display: none;
+  }
 }
 
 /* ---------- cortina: o sangue escorre ---------- */
-html[data-tema="sangue"] #veuTela{position:fixed;inset:0;z-index:var(--z-frente);pointer-events:none;opacity:0;
-  background:linear-gradient(180deg,transparent 62%,color-mix(in srgb,var(--blood-dim) 50%,transparent) 88%,color-mix(in srgb,var(--blood) 70%,transparent));
-  mask:linear-gradient(var(--fg),var(--fg)) top/100% calc(100% - 1.5rem) no-repeat,var(--sg-borda) bottom/7.5rem 1.5rem repeat-x}
+html[data-tema='sangue'] #veuTela {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-frente);
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 62%,
+    color-mix(in srgb, var(--blood-dim) 50%, transparent) 88%,
+    color-mix(in srgb, var(--blood) 70%, transparent)
+  );
+  mask:
+    linear-gradient(var(--fg), var(--fg)) top/100% calc(100% - 1.5rem) no-repeat,
+    var(--sg-borda) bottom/7.5rem 1.5rem repeat-x;
+}
 
 /* ---------- faixas de evento ---------- */
-html[data-tema="sangue"] .evfaixa .evtit{text-shadow:0 .05em 0 var(--blood-dim),0 0 1.4rem color-mix(in srgb,var(--blood) 50%,transparent)}
-html[data-tema="sangue"] .evfaixa .evorn,html[data-tema="sangue"] .evfaixa.capitulo .evorn{width:min(22rem,64vw);height:.9rem;
-  background:linear-gradient(90deg,transparent,var(--blood) 15% 85%,transparent);mask:var(--sg-borda) 0 0/4.5rem .9rem repeat-x}
-html[data-tema="sangue"] .evfaixa[data-evento="dado:critico"] .evtit{color:var(--blood2)}
-html[data-tema="sangue"] .evfaixa[data-evento="dado:falha"] .evtit{color:var(--fg2)}
-html[data-tema="sangue"] .evfaixa.solene .evorn{height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent);mask:none}
-html[data-tema="sangue"] .evfaixa:is(.mensagem,.breve){border-color:var(--blood-dim);box-shadow:var(--e2),inset 0 2px 0 var(--blood)}
+html[data-tema='sangue'] .evfaixa .evtit {
+  text-shadow:
+    0 0.05em 0 var(--blood-dim),
+    0 0 1.4rem color-mix(in srgb, var(--blood) 50%, transparent);
+}
+html[data-tema='sangue'] .evfaixa .evorn,
+html[data-tema='sangue'] .evfaixa.capitulo .evorn {
+  width: min(22rem, 64vw);
+  height: 0.9rem;
+  background: linear-gradient(90deg, transparent, var(--blood) 15% 85%, transparent);
+  mask: var(--sg-borda) 0 0/4.5rem 0.9rem repeat-x;
+}
+html[data-tema='sangue'] .evfaixa[data-evento='dado:critico'] .evtit {
+  color: var(--blood2);
+}
+html[data-tema='sangue'] .evfaixa[data-evento='dado:falha'] .evtit {
+  color: var(--fg2);
+}
+html[data-tema='sangue'] .evfaixa.solene .evorn {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line2), transparent);
+  mask: none;
+}
+html[data-tema='sangue'] .evfaixa:is(.mensagem, .breve) {
+  border-color: var(--blood-dim);
+  box-shadow:
+    var(--e2),
+    inset 0 2px 0 var(--blood);
+}
 
 /* ---------- letras escritas com o dedo ---------- */
-html[data-tema="sangue"] .rv-escorre .rvch{position:relative}
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .rv-escorre .rvch:nth-child(3n+2)::after{content:"";position:absolute;left:45%;top:85%;
-  width:.07em;height:.45em;border-radius:0 0 var(--r-pill) var(--r-pill);pointer-events:none;transform-origin:top;
-  background:color-mix(in srgb,var(--blood2) 70%,transparent);animation:sgletra 1.2s var(--mo-entra) both}
-@keyframes sgletra{0%,35%{transform:scaleY(0);opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1.2);opacity:0}}
+html[data-tema='sangue'] .rv-escorre .rvch {
+  position: relative;
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .rv-escorre .rvch:nth-child(3n + 2)::after {
+  content: '';
+  position: absolute;
+  left: 45%;
+  top: 85%;
+  width: 0.07em;
+  height: 0.45em;
+  border-radius: 0 0 var(--r-pill) var(--r-pill);
+  pointer-events: none;
+  transform-origin: top;
+  background: color-mix(in srgb, var(--blood2) 70%, transparent);
+  animation: sgletra 1.2s var(--mo-entra) both;
+}
+@keyframes sgletra {
+  0%,
+  35% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1.2);
+    opacity: 0;
+  }
+}
 
 /* ---------- cinematicas ---------- */
-html[data-tema="sangue"] .evcena.sgc{display:grid;place-items:center}
-html[data-tema="sangue"] .sgc :is(.sgc-veu,.sgc-pulso,.sgc-fio,.sgc-gota,.sgc-anel,.sgc-mancha){position:absolute;pointer-events:none}
-html[data-tema="sangue"] .sgc-veu{inset:0;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--bg) 70%,transparent),var(--bg) 85%)}
-html[data-tema="sangue"] .sgc-pulso{inset:0;background:radial-gradient(ellipse at center,transparent 45%,color-mix(in srgb,var(--blood) 55%,transparent) 100%)}
-html[data-tema="sangue"] .sgc-fio{top:0;width:var(--sgc-larg,.5rem);height:var(--sgc-alt,50vh);border-radius:0 0 var(--r-pill) var(--r-pill);
-  background:linear-gradient(var(--blood-dim),var(--blood) 70%,var(--blood2))}
-html[data-tema="sangue"] .sgc-gota{left:50%;top:50%;width:1.25rem;height:1.75rem;margin:-.875rem 0 0 -.625rem;background:var(--blood);
-  mask:var(--sg-gota) center/contain no-repeat}
-html[data-tema="sangue"] .sgc-anel{left:50%;top:50%;width:6rem;height:6rem;margin:-3rem 0 0 -3rem;border:2px solid var(--blood2);border-radius:50%}
-html[data-tema="sangue"] .sgc-mancha{left:50%;top:50%;width:min(28rem,80vw);aspect-ratio:1;translate:-50% -50%;background:var(--blood);
-  mask:var(--sg-respingo) center/contain no-repeat}
-html[data-tema="sangue"] .sgc-cap{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:0 var(--s-4);text-align:center}
-html[data-tema="sangue"] .sgc-sub{font-family:var(--ui);font-size:var(--fs-3);letter-spacing:.4em;text-transform:uppercase;color:var(--blood2)}
-html[data-tema="sangue"] .sgc-tit{position:relative;padding:0 var(--s-4);text-align:center;font-family:var(--disp);font-size:clamp(2rem,6vw,4.25rem);
-  letter-spacing:.06em;line-height:1.05;color:var(--fg);text-shadow:0 .06em 0 var(--blood-dim),0 0 2rem color-mix(in srgb,var(--blood) 60%,transparent)}
+html[data-tema='sangue'] .evcena.sgc {
+  display: grid;
+  place-items: center;
+}
+html[data-tema='sangue'] .sgc :is(.sgc-veu, .sgc-pulso, .sgc-fio, .sgc-gota, .sgc-anel, .sgc-mancha) {
+  position: absolute;
+  pointer-events: none;
+}
+html[data-tema='sangue'] .sgc-veu {
+  inset: 0;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--bg) 70%, transparent), var(--bg) 85%);
+}
+html[data-tema='sangue'] .sgc-pulso {
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 45%,
+    color-mix(in srgb, var(--blood) 55%, transparent) 100%
+  );
+}
+html[data-tema='sangue'] .sgc-fio {
+  top: 0;
+  width: var(--sgc-larg, 0.5rem);
+  height: var(--sgc-alt, 50vh);
+  border-radius: 0 0 var(--r-pill) var(--r-pill);
+  background: linear-gradient(var(--blood-dim), var(--blood) 70%, var(--blood2));
+}
+html[data-tema='sangue'] .sgc-gota {
+  left: 50%;
+  top: 50%;
+  width: 1.25rem;
+  height: 1.75rem;
+  margin: -0.875rem 0 0 -0.625rem;
+  background: var(--blood);
+  mask: var(--sg-gota) center/contain no-repeat;
+}
+html[data-tema='sangue'] .sgc-anel {
+  left: 50%;
+  top: 50%;
+  width: 6rem;
+  height: 6rem;
+  margin: -3rem 0 0 -3rem;
+  border: 2px solid var(--blood2);
+  border-radius: 50%;
+}
+html[data-tema='sangue'] .sgc-mancha {
+  left: 50%;
+  top: 50%;
+  width: min(28rem, 80vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: var(--blood);
+  mask: var(--sg-respingo) center/contain no-repeat;
+}
+html[data-tema='sangue'] .sgc-cap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0 var(--s-4);
+  text-align: center;
+}
+html[data-tema='sangue'] .sgc-sub {
+  font-family: var(--ui);
+  font-size: var(--fs-3);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--blood2);
+}
+html[data-tema='sangue'] .sgc-tit {
+  position: relative;
+  padding: 0 var(--s-4);
+  text-align: center;
+  font-family: var(--disp);
+  font-size: clamp(2rem, 6vw, 4.25rem);
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  color: var(--fg);
+  text-shadow:
+    0 0.06em 0 var(--blood-dim),
+    0 0 2rem color-mix(in srgb, var(--blood) 60%, transparent);
+}
 
 /* ---------- carregando: a gota enche o calice ---------- */
-html[data-tema="sangue"] .carrega-tema .ctfig{position:relative;width:3.5rem;height:4.75rem;border:0;border-radius:0;animation:none}
-html[data-tema="sangue"] .carrega-tema .ctfig>i{position:absolute;display:block}
-html[data-tema="sangue"] .carrega-tema .ctfig>i:nth-child(1){left:50%;top:0;width:.6rem;height:.84rem;margin-left:-.3rem;background:var(--blood2);
-  mask:var(--sg-gota) center/contain no-repeat;transform:translateY(.4rem)}
-html[data-tema="sangue"] .carrega-tema .ctfig>i:nth-child(2){left:0;right:0;bottom:0;height:2.5rem;border:2px solid var(--line2);border-top:0;
-  border-radius:0 0 var(--r-pill) var(--r-pill)}
-html[data-tema="sangue"] .carrega-tema .ctfig>i:nth-child(3){left:var(--s-1);right:var(--s-1);bottom:var(--s-1);height:calc(2.5rem - var(--s-2));
-  border-radius:0 0 var(--r-pill) var(--r-pill);background:linear-gradient(var(--blood2),var(--blood));transform-origin:bottom;transform:scaleY(.45)}
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema .ctfig>i:nth-child(1){animation:sgcai 1.4s var(--mo-entra) infinite}
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema .ctfig>i:nth-child(3){animation:sgenche 8.4s steps(6,end) infinite}
-@keyframes sgcai{0%{transform:translateY(0) scale(.3);opacity:0}25%{transform:translateY(0) scale(1);opacity:1}45%{transform:translateY(0) scale(.9,1.15)}
-  80%{transform:translateY(2.9rem) scale(.8,1.2);opacity:1}100%{transform:translateY(3.1rem) scale(1.4,.3);opacity:0}}
-@keyframes sgenche{from{transform:scaleY(.08)}to{transform:scaleY(.92)}}
+html[data-tema='sangue'] .carrega-tema .ctfig {
+  position: relative;
+  width: 3.5rem;
+  height: 4.75rem;
+  border: 0;
+  border-radius: 0;
+  animation: none;
+}
+html[data-tema='sangue'] .carrega-tema .ctfig > i {
+  position: absolute;
+  display: block;
+}
+html[data-tema='sangue'] .carrega-tema .ctfig > i:nth-child(1) {
+  left: 50%;
+  top: 0;
+  width: 0.6rem;
+  height: 0.84rem;
+  margin-left: -0.3rem;
+  background: var(--blood2);
+  mask: var(--sg-gota) center/contain no-repeat;
+  transform: translateY(0.4rem);
+}
+html[data-tema='sangue'] .carrega-tema .ctfig > i:nth-child(2) {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5rem;
+  border: 2px solid var(--line2);
+  border-top: 0;
+  border-radius: 0 0 var(--r-pill) var(--r-pill);
+}
+html[data-tema='sangue'] .carrega-tema .ctfig > i:nth-child(3) {
+  left: var(--s-1);
+  right: var(--s-1);
+  bottom: var(--s-1);
+  height: calc(2.5rem - var(--s-2));
+  border-radius: 0 0 var(--r-pill) var(--r-pill);
+  background: linear-gradient(var(--blood2), var(--blood));
+  transform-origin: bottom;
+  transform: scaleY(0.45);
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .carrega-tema .ctfig > i:nth-child(1) {
+  animation: sgcai 1.4s var(--mo-entra) infinite;
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .carrega-tema .ctfig > i:nth-child(3) {
+  animation: sgenche 8.4s steps(6, end) infinite;
+}
+@keyframes sgcai {
+  0% {
+    transform: translateY(0) scale(0.3);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(0) scale(0.9, 1.15);
+  }
+  80% {
+    transform: translateY(2.9rem) scale(0.8, 1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(3.1rem) scale(1.4, 0.3);
+    opacity: 0;
+  }
+}
+@keyframes sgenche {
+  from {
+    transform: scaleY(0.08);
+  }
+  to {
+    transform: scaleY(0.92);
+  }
+}
 
 /* ---------- lista vazia: o calice seco ---------- */
-html[data-tema="sangue"] .empty[data-materia] .vzfig{display:block;position:relative;width:3rem;height:3.5rem;margin:0 auto var(--s-2)}
-html[data-tema="sangue"] .empty .vzfig>i{position:absolute;display:block}
-html[data-tema="sangue"] .empty .vzfig>i:nth-child(1){left:0;right:0;bottom:0;height:1.9rem;border:2px solid var(--line2);border-top:0;
-  border-radius:0 0 var(--r-pill) var(--r-pill)}
-html[data-tema="sangue"] .empty .vzfig>i:nth-child(2){left:50%;top:0;width:.45rem;height:.63rem;margin-left:-.225rem;background:var(--blood-dim);
-  mask:var(--sg-gota) center/contain no-repeat}
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .empty .vzfig>i:nth-child(2){animation:sgseca 6s var(--mo-entra) infinite}
-@keyframes sgseca{0%,60%{transform:scale(.4);opacity:.6}85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:.6}}
+html[data-tema='sangue'] .empty[data-materia] .vzfig {
+  display: block;
+  position: relative;
+  width: 3rem;
+  height: 3.5rem;
+  margin: 0 auto var(--s-2);
+}
+html[data-tema='sangue'] .empty .vzfig > i {
+  position: absolute;
+  display: block;
+}
+html[data-tema='sangue'] .empty .vzfig > i:nth-child(1) {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.9rem;
+  border: 2px solid var(--line2);
+  border-top: 0;
+  border-radius: 0 0 var(--r-pill) var(--r-pill);
+}
+html[data-tema='sangue'] .empty .vzfig > i:nth-child(2) {
+  left: 50%;
+  top: 0;
+  width: 0.45rem;
+  height: 0.63rem;
+  margin-left: -0.225rem;
+  background: var(--blood-dim);
+  mask: var(--sg-gota) center/contain no-repeat;
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .empty .vzfig > i:nth-child(2) {
+  animation: sgseca 6s var(--mo-entra) infinite;
+}
+@keyframes sgseca {
+  0%,
+  60% {
+    transform: scale(0.4);
+    opacity: 0.6;
+  }
+  85% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+}
 
 /* ---------- gravou: o selo ---------- */
-html[data-tema="sangue"] .savest.salvo .svico::before{content:"";grid-area:1/1;width:1rem;height:1rem;background:var(--blood);
-  mask:var(--sg-respingo) center/contain no-repeat}
-html[data-tema="sangue"] .savest.salvo .svico svg{position:relative;color:var(--sobre-blood)}
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .savest.salvo .svico::before{animation:sgselo var(--mo-base) var(--mo-enfase) both}
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .toast.erro::after{animation:sgrespinga var(--mo-base) var(--mo-enfase) both}
-@keyframes sgselo{from{transform:scale(1.8);opacity:0}60%{transform:scale(.92);opacity:1}to{transform:none}}
-@keyframes sgrespinga{from{transform:scale(.2) rotate(-30deg);opacity:0}60%{transform:scale(1.15)}to{transform:none;opacity:.85}}
+html[data-tema='sangue'] .savest.salvo .svico::before {
+  content: '';
+  grid-area: 1/1;
+  width: 1rem;
+  height: 1rem;
+  background: var(--blood);
+  mask: var(--sg-respingo) center/contain no-repeat;
+}
+html[data-tema='sangue'] .savest.salvo .svico svg {
+  position: relative;
+  color: var(--sobre-blood);
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico::before {
+  animation: sgselo var(--mo-base) var(--mo-enfase) both;
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .toast.erro::after {
+  animation: sgrespinga var(--mo-base) var(--mo-enfase) both;
+}
+@keyframes sgselo {
+  from {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.92);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes sgrespinga {
+  from {
+    transform: scale(0.2) rotate(-30deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  to {
+    transform: none;
+    opacity: 0.85;
+  }
+}
 
 /* ---------- ficha ---------- */
-html[data-tema="sangue"] .fxtrilho{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2),inset 0 2px var(--s-1) color-mix(in srgb,var(--bg) 80%,transparent)}
-html[data-tema="sangue"] .fxtrilho>.valor{border-radius:0 var(--r-pill) var(--r-pill) 0;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--fg) 22%,transparent),transparent 45%),linear-gradient(90deg,var(--blood-dim),var(--blood) 55%,var(--blood2))}
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .fxtrilho.dano>.valor{animation:sgferida var(--mo-base) var(--mo-enfase)}
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .fxtrilho.cura>.valor::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fg) 35%,transparent),transparent) -100% 0/50% 100% no-repeat;
-  animation:sgcura var(--mo-painel) var(--mo-entra) both}
-@keyframes sgferida{from{filter:brightness(1.7) saturate(1.4)}}
-@keyframes sgcura{to{background-position:200% 0}}
-html[data-tema="sangue"] .fxcond .cond[aria-pressed="true"]{border-color:var(--blood);background:color-mix(in srgb,var(--blood-dim) 45%,var(--bg3))}
-html[data-tema="sangue"] .fxcond .cond .condico{width:.6rem;height:.84rem;border-radius:0;mask:var(--sg-gota) center/contain no-repeat}
-html[data-tema="sangue"] .fxinv .inv{border-left:2px solid var(--blood-dim)}
-html[data-tema="sangue"] .fxinv .inv.arrastando{rotate:-1deg;scale:1.02;border-left-color:var(--blood);box-shadow:var(--e3)}
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .fxinv .inv{transition:rotate var(--mo-micro) var(--mo-entra),scale var(--mo-micro) var(--mo-entra)}
+html[data-tema='sangue'] .fxtrilho {
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px var(--line2),
+    inset 0 2px var(--s-1) color-mix(in srgb, var(--bg) 80%, transparent);
+}
+html[data-tema='sangue'] .fxtrilho > .valor {
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--fg) 22%, transparent), transparent 45%),
+    linear-gradient(90deg, var(--blood-dim), var(--blood) 55%, var(--blood2));
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.dano > .valor {
+  animation: sgferida var(--mo-base) var(--mo-enfase);
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.cura > .valor::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fg) 35%, transparent), transparent) -100%
+    0/50% 100% no-repeat;
+  animation: sgcura var(--mo-painel) var(--mo-entra) both;
+}
+@keyframes sgferida {
+  from {
+    filter: brightness(1.7) saturate(1.4);
+  }
+}
+@keyframes sgcura {
+  to {
+    background-position: 200% 0;
+  }
+}
+html[data-tema='sangue'] .fxcond .cond[aria-pressed='true'] {
+  border-color: var(--blood);
+  background: color-mix(in srgb, var(--blood-dim) 45%, var(--bg3));
+}
+html[data-tema='sangue'] .fxcond .cond .condico {
+  width: 0.6rem;
+  height: 0.84rem;
+  border-radius: 0;
+  mask: var(--sg-gota) center/contain no-repeat;
+}
+html[data-tema='sangue'] .fxinv .inv {
+  border-left: 2px solid var(--blood-dim);
+}
+html[data-tema='sangue'] .fxinv .inv.arrastando {
+  rotate: -1deg;
+  scale: 1.02;
+  border-left-color: var(--blood);
+  box-shadow: var(--e3);
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .fxinv .inv {
+  transition:
+    rotate var(--mo-micro) var(--mo-entra),
+    scale var(--mo-micro) var(--mo-entra);
+}
 
 /* ---------- menos movimento ---------- */
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]):not(.imx-sem-tremor) :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.ep,.btn.sec,.btn.dang):hover{animation:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]).imx-sem-tremor :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.ep,.btn.sec,.btn.dang):hover{animation:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]):not(.imx-sem-particulas) .eps>:is(.ep:first-child:not(.done),.ep.done+.ep:not(.done))::after{animation:none;display:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]):not(.imx-sem-particulas) nav.tabs .tabtraco::after{animation:none;display:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .rv-escorre .rvch:nth-child(3n+2)::after{animation:none;display:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema .ctfig>i:nth-child(1){animation:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .carrega-tema .ctfig>i:nth-child(3){animation:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .empty .vzfig>i:nth-child(2){animation:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .savest.salvo .svico::before{animation:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .toast.erro::after{animation:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .fxtrilho.dano>.valor{animation:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .fxtrilho.cura>.valor::after{animation:none;display:none}
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .fxinv .inv{transition:none}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']):not(.imx-sem-tremor)
+    :is(.ccard, .cad, .pc, .evcard, .qcard, .post, .ep, .btn.sec, .btn.dang):hover {
+    animation: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']).imx-sem-tremor
+    :is(.ccard, .cad, .pc, .evcard, .qcard, .post, .ep, .btn.sec, .btn.dang):hover {
+    animation: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']):not(.imx-sem-particulas)
+    .eps
+    > :is(.ep:first-child:not(.done), .ep.done + .ep:not(.done))::after {
+    animation: none;
+    display: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']):not(.imx-sem-particulas)
+    nav.tabs
+    .tabtraco::after {
+    animation: none;
+    display: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .rv-escorre .rvch:nth-child(3n + 2)::after {
+    animation: none;
+    display: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .carrega-tema .ctfig > i:nth-child(1) {
+    animation: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .carrega-tema .ctfig > i:nth-child(3) {
+    animation: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .empty .vzfig > i:nth-child(2) {
+    animation: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico::before {
+    animation: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .toast.erro::after {
+    animation: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.dano > .valor {
+    animation: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.cura > .valor::after {
+    animation: none;
+    display: none;
+  }
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .fxinv .inv {
+    transition: none;
+  }
 }
 
 /* ---------- ponta da tarefa: gota ---------- */
-html[data-tema="sangue"] .tarefaponta::before{content:"";width:.55rem;height:.75rem;transform:translate(-50%,10%);background:var(--blood2);
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Cpath d='M8 0C8 0 14 9 14 15a6 6 0 0 1-12 0C2 9 8 0 8 0z'/%3E%3C/svg%3E") center/contain no-repeat}
-html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:sgpingo 2.6s ease-in infinite}
-@keyframes sgpingo{0%{transform:translate(-50%,-20%) scale(.3);opacity:0}30%{transform:translate(-50%,10%) scale(1);opacity:1}75%{transform:translate(-50%,10%) scale(1,1.15);opacity:1}100%{transform:translate(-50%,160%) scale(.8,1.2);opacity:0}}
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="sangue"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
+html[data-tema='sangue'] .tarefaponta::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.75rem;
+  transform: translate(-50%, 10%);
+  background: var(--blood2);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Cpath d='M8 0C8 0 14 9 14 15a6 6 0 0 1-12 0C2 9 8 0 8 0z'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::before {
+  animation: sgpingo 2.6s ease-in infinite;
+}
+@keyframes sgpingo {
+  0% {
+    transform: translate(-50%, -20%) scale(0.3);
+    opacity: 0;
+  }
+  30% {
+    transform: translate(-50%, 10%) scale(1);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(-50%, 10%) scale(1, 1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 160%) scale(0.8, 1.2);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::before {
+    animation: none;
+  }
 }
 
 /* ---------- aviso: sangue pingando ---------- */
-html[data-tema="sangue"] .toast .tamb::before{content:"";left:var(--s-3);right:var(--s-3);bottom:-1px;height:3px;border-radius:var(--r-pill);
-  background:linear-gradient(90deg,transparent,var(--blood2) 15% 85%,transparent);opacity:.75}
-html[data-tema="sangue"] .toast .tamb>i{top:100%;width:.4rem;height:.55rem;margin-left:-.2rem;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--blood2);
-  transform-origin:50% 0;opacity:0;animation:sgavpinga 3.6s ease-in infinite}
-html[data-tema="sangue"] .toast .tamb>i:nth-child(1){left:22%}
-html[data-tema="sangue"] .toast .tamb>i:nth-child(2){left:58%;animation-delay:1.3s}
-html[data-tema="sangue"] .toast .tamb>i:nth-child(3){left:86%;animation-delay:2.5s}
-@keyframes sgavpinga{0%{transform:scale(.2);opacity:0}20%{transform:scale(1,.6);opacity:1}55%{transform:scale(.9,1.25);opacity:1}100%{transform:translateY(2.5rem) scale(.8,1.3);opacity:0}}
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="sangue"] .toast .tamb>i{animation:none}
+html[data-tema='sangue'] .toast .tamb::before {
+  content: '';
+  left: var(--s-3);
+  right: var(--s-3);
+  bottom: -1px;
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, transparent, var(--blood2) 15% 85%, transparent);
+  opacity: 0.75;
+}
+html[data-tema='sangue'] .toast .tamb > i {
+  top: 100%;
+  width: 0.4rem;
+  height: 0.55rem;
+  margin-left: -0.2rem;
+  border-radius: 50% 50% 50% 50%/60% 60% 40% 40%;
+  background: var(--blood2);
+  transform-origin: 50% 0;
+  opacity: 0;
+  animation: sgavpinga 3.6s ease-in infinite;
+}
+html[data-tema='sangue'] .toast .tamb > i:nth-child(1) {
+  left: 22%;
+}
+html[data-tema='sangue'] .toast .tamb > i:nth-child(2) {
+  left: 58%;
+  animation-delay: 1.3s;
+}
+html[data-tema='sangue'] .toast .tamb > i:nth-child(3) {
+  left: 86%;
+  animation-delay: 2.5s;
+}
+@keyframes sgavpinga {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1, 0.6);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(0.9, 1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(2.5rem) scale(0.8, 1.3);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='sangue'] .toast .tamb > i {
+    animation: none;
+  }
 }

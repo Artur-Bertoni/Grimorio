@@ -22,7 +22,10 @@ public class CofreConfig {
         String bucket = env.getProperty("S3_BUCKET", "");
         String chave = env.getProperty("S3_KEY", "");
         String segredo = env.getProperty("S3_SECRET", "");
-        if (!endpoint.isBlank() && !bucket.isBlank() && !chave.isBlank() && !segredo.isBlank()) {
+        long postas = java.util.stream.Stream.of(endpoint, bucket, chave, segredo).filter(v -> !v.isBlank()).count();
+        if (postas > 0 && postas < 4)
+            throw new IllegalStateException("S3_ENDPOINT, S3_BUCKET, S3_KEY e S3_SECRET vão juntas: faltam " + (4 - postas));
+        if (postas == 4) {
             log.info("Arquivos originais no bucket {} ({})", bucket, endpoint);
             return new CofreS3(endpoint, bucket, chave, segredo, env.getProperty("S3_REGIAO", "auto"),
                     Boolean.parseBoolean(env.getProperty("S3_PATH_STYLE", "false")));

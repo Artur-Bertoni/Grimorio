@@ -1,4 +1,4 @@
-import type { Ambiente, Clima, ContextoAmbiente, Mouse, PintorAmbiente } from '../../types'
+import type { Ambiente, Clima, ContextoAmbiente, Mouse, PintorAmbiente } from '@/immersion/types'
 
 /* ---------- SPRITES ---------- */
 
@@ -85,7 +85,15 @@ function nevoa(cor: (a: number) => string): Tela {
   const c = tela(w, h)
   const g = c.getContext('2d')
   if (!g) return c
-  const bolhas = [[60, 110, 150], [190, 96, 170], [330, 116, 140], [470, 100, 180], [600, 112, 150], [-40, 112, 150], [680, 112, 150]]
+  const bolhas = [
+    [60, 110, 150],
+    [190, 96, 170],
+    [330, 116, 140],
+    [470, 100, 180],
+    [600, 112, 150],
+    [-40, 112, 150],
+    [680, 112, 150],
+  ]
   for (const [x = 0, y = 0, r = 0] of bolhas) {
     const gr = g.createRadialGradient(x, y, 0, x, y, r)
     gr.addColorStop(0, cor(0.5))
@@ -98,8 +106,29 @@ function nevoa(cor: (a: number) => string): Tela {
 
 /* ---------- ESTADO ---------- */
 
-type Vagalume = { x: number; y: number; vx: number; vy: number; fase: number; ritmo: number; tam: number; quente: boolean }
-type Folha = { x: number; y: number; vy: number; ang: number; giro: number; balanco: number; fase: number; tam: number; tipo: number; viva: boolean; espera: number }
+type Vagalume = {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  fase: number
+  ritmo: number
+  tam: number
+  quente: boolean
+}
+type Folha = {
+  x: number
+  y: number
+  vy: number
+  ang: number
+  giro: number
+  balanco: number
+  fase: number
+  tam: number
+  tipo: number
+  viva: boolean
+  espera: number
+}
 type Feixe = { x: number; larg: number; fase: number; ritmo: number; inclina: number }
 
 const RITMO: Record<Clima, number> = { normal: 1, combate: 1.9, descanso: 0.6, luto: 0.45 }
@@ -158,15 +187,42 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
 
   const vagas: Vagalume[] = []
   for (let i = 0; i < nVaga; i++) {
-    vagas.push({ x: Math.random() * w, y: aleatorio(0.25, 0.98) * h, vx: aleatorio(-8, 8), vy: aleatorio(-6, 6), fase: Math.random() * 6.3, ritmo: aleatorio(0.35, 0.9), tam: aleatorio(0.7, 1.25), quente: Math.random() < 0.25 })
+    vagas.push({
+      x: Math.random() * w,
+      y: aleatorio(0.25, 0.98) * h,
+      vx: aleatorio(-8, 8),
+      vy: aleatorio(-6, 6),
+      fase: Math.random() * 6.3,
+      ritmo: aleatorio(0.35, 0.9),
+      tam: aleatorio(0.7, 1.25),
+      quente: Math.random() < 0.25,
+    })
   }
   const caindo: Folha[] = []
   for (let i = 0; i < nFolha; i++) {
-    caindo.push({ x: 0, y: 0, vy: 0, ang: 0, giro: 0, balanco: 0, fase: 0, tam: 1, tipo: 0, viva: false, espera: aleatorio(0, 9) })
+    caindo.push({
+      x: 0,
+      y: 0,
+      vy: 0,
+      ang: 0,
+      giro: 0,
+      balanco: 0,
+      fase: 0,
+      tam: 1,
+      tipo: 0,
+      viva: false,
+      espera: aleatorio(0, 9),
+    })
   }
   const feixes: Feixe[] = []
   for (let i = 0; i < nFeixe; i++) {
-    feixes.push({ x: ((i + 0.5) / nFeixe) * 1.1 - 0.05 + aleatorio(-0.06, 0.06), larg: aleatorio(0.07, 0.15), fase: Math.random() * 6.3, ritmo: aleatorio(0.05, 0.11), inclina: aleatorio(0.32, 0.44) })
+    feixes.push({
+      x: ((i + 0.5) / nFeixe) * 1.1 - 0.05 + aleatorio(-0.06, 0.06),
+      larg: aleatorio(0.07, 0.15),
+      fase: Math.random() * 6.3,
+      ritmo: aleatorio(0.05, 0.11),
+      inclina: aleatorio(0.32, 0.44),
+    })
   }
 
   function nasce(f: Folha): void {
@@ -203,7 +259,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
     const bw = Math.max(w, bh * 4)
     for (let camada = 0; camada < 2; camada++) {
       const vel = (camada ? 9 : 5) * ritmo
-      const off = ((t * vel) % bw + bw) % bw
+      const off = (((t * vel) % bw) + bw) % bw
       ctx.globalAlpha = camada ? 0.11 : 0.16
       const y = h - bh * (camada ? 0.85 : 1)
       ctx.drawImage(bruma, -off, y, bw, bh)
@@ -300,7 +356,19 @@ function frente(c: ContextoAmbiente): PintorAmbiente {
   const img = folha(c.cor('blood', 0.85), c.cor('blood-dim', 0.9))
   const caindo: Folha[] = []
   for (let i = 0; i < n; i++) {
-    caindo.push({ x: 0, y: 0, vy: 0, ang: 0, giro: 0, balanco: 0, fase: 0, tam: 1, tipo: 0, viva: false, espera: aleatorio(6, 16) })
+    caindo.push({
+      x: 0,
+      y: 0,
+      vy: 0,
+      ang: 0,
+      giro: 0,
+      balanco: 0,
+      fase: 0,
+      tam: 1,
+      tipo: 0,
+      viva: false,
+      espera: aleatorio(6, 16),
+    })
   }
   let sujo = false
   return {

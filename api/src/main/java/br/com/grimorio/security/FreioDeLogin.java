@@ -12,7 +12,9 @@ import java.util.Locale;
 
 public class FreioDeLogin extends OncePerRequestFilter {
     static final Duration JANELA = Duration.ofMinutes(15);
-    private static final int POR_CONTA_E_IP = 5, POR_IP = 30, POR_CONTA = 20;
+    private static final int POR_CONTA_E_IP = 5;
+    private static final int POR_IP = 30;
+    private static final int POR_CONTA = 20;
 
     private final Freio freio;
 
@@ -28,12 +30,10 @@ public class FreioDeLogin extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain cadeia)
             throws ServletException, IOException {
-        String conta = conta(req), ip = req.getRemoteAddr();
-        String travada = freio.travado(chaveContaIp(conta, ip), POR_CONTA_E_IP, JANELA) ? chaveContaIp(conta, ip)
-                : freio.travado(chaveIp(ip), POR_IP, JANELA) ? chaveIp(ip)
-                : freio.travado(chaveConta(conta), POR_CONTA, JANELA) ? chaveConta(conta) : null;
+        String travada = travada(conta(req), req.getRemoteAddr());
         if (travada != null) {
             long seg = freio.segundosAteLiberar(travada, JANELA);
+            Auditoria.evento("login-freado", null, "conta=" + pseudonimo(req));
             res.setStatus(429);
             res.setHeader("Retry-After", String.valueOf(seg));
             res.setContentType("application/json;charset=UTF-8");
@@ -44,8 +44,16 @@ public class FreioDeLogin extends OncePerRequestFilter {
         cadeia.doFilter(req, res);
     }
 
+    private String travada(String conta, String ip) {
+        if (freio.travado(chaveContaIp(conta, ip), POR_CONTA_E_IP, JANELA)) return chaveContaIp(conta, ip);
+        if (freio.travado(chaveIp(ip), POR_IP, JANELA)) return chaveIp(ip);
+        if (freio.travado(chaveConta(conta), POR_CONTA, JANELA)) return chaveConta(conta);
+        return null;
+    }
+
     void errou(HttpServletRequest req) {
-        String conta = conta(req), ip = req.getRemoteAddr();
+        String conta = conta(req);
+        String ip = req.getRemoteAddr();
         freio.conta(chaveContaIp(conta, ip));
         freio.conta(chaveIp(ip));
         freio.conta(chaveConta(conta));
@@ -55,6 +63,15 @@ public class FreioDeLogin extends OncePerRequestFilter {
         String conta = conta(req);
         freio.esquece(chaveContaIp(conta, req.getRemoteAddr()));
         freio.esquece(chaveConta(conta));
+    }
+
+    static String pseudonimo(HttpServletRequest req) {
+        try {
+            byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(conta(req).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(h, 0, 6);
+        } catch (java.security.NoSuchAlgorithmException _) {
+            return "?";
+        }
     }
 
     private static String conta(HttpServletRequest req) {

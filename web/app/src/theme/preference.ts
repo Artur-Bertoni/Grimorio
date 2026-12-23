@@ -1,6 +1,7 @@
-import { criaLoja, gravarLocal, useLoja } from '../core/store'
+import { criaLoja, gravarLocal, useLoja } from '@/shared/state/store'
+import { ouveOSistema } from './scheme'
 
-export const lojaTema = criaLoja({ previa: null as string | null, n: 0 })
+const lojaTema = criaLoja({ previa: null as string | null, n: 0 })
 
 export function useTema(): { previa: string | null; n: number } {
   return useLoja(lojaTema, (e) => e)
@@ -9,6 +10,8 @@ export function useTema(): { previa: string | null; n: number } {
 export function mostraPrevia(id: string | null): void {
   lojaTema.set({ previa: id })
 }
+
+ouveOSistema(() => lojaTema.set((e) => ({ n: e.n + 1 })))
 
 export function gravaPreferencia(chave: string, valor: string): void {
   gravarLocal(chave, valor)

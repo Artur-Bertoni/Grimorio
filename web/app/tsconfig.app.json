@@ -19,7 +19,8 @@
     "emitDeclarationOnly": true,
     "declaration": true,
     "outDir": "./node_modules/.tmp/app",
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src"]
 }

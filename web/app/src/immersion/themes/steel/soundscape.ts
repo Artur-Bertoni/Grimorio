@@ -1,4 +1,4 @@
-import type { Paisagem } from '../../soundscape'
+import type { Paisagem } from '@/immersion/soundscape'
 
 const aco: Paisagem = (p) => {
   p.zumbido({ freqs: [48, 96.5], vol: 0.05, tipo: 'triangle', corte: 300 })

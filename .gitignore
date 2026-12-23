@@ -11,3 +11,8 @@ Thumbs.db
 node_modules/
 web/app/dist/
 *.tsbuildinfo
+.env.*
+!.env.example
+TODO
+# saida do design-audit.mjs
+scripts/ui-test/design-audit-*.json

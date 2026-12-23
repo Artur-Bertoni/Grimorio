@@ -1,4 +1,4 @@
-import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '../../types'
+import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
 
 /* ---------- RITMO POR CLIMA ---------- */
 
@@ -65,7 +65,14 @@ function vinheta(c: ContextoAmbiente, w: number, h: number): HTMLCanvasElement {
   const lw = Math.max(32, w / 6)
   const lh = Math.max(32, h / 6)
   return tela(lw, lh, (g) => {
-    const r = g.createRadialGradient(lw / 2, lh * 0.62, Math.min(lw, lh) * 0.25, lw / 2, lh * 0.55, Math.max(lw, lh) * 0.75)
+    const r = g.createRadialGradient(
+      lw / 2,
+      lh * 0.62,
+      Math.min(lw, lh) * 0.25,
+      lw / 2,
+      lh * 0.55,
+      Math.max(lw, lh) * 0.75,
+    )
     r.addColorStop(0, c.cor('bg', 0))
     r.addColorStop(0.7, c.cor('bg', 0.35))
     r.addColorStop(1, c.cor('bg', 0.75))
@@ -91,7 +98,19 @@ function passaChama(f: Chama, dt: number, t: number): number {
 
 /* ---------- PINTOR ---------- */
 
-type Brasa = { x: number; y: number; vx: number; vy: number; vida: number; total: number; tam: number; fase: number; freq: number; cor: number; viva: boolean }
+type Brasa = {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  vida: number
+  total: number
+  tam: number
+  fase: number
+  freq: number
+  cor: number
+  viva: boolean
+}
 type Fumo = { x: number; y: number; vy: number; vida: number; total: number; tam: number; fase: number; viva: boolean }
 
 function repele(b: Brasa, m: ContextoAmbiente['mouse'], dt: number): void {
@@ -111,7 +130,12 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   let h = c.h
   const densa = c.densidade
   const epico = c.intensidade === 'epico'
-  const brilhos = [brilho(c, 'gold2', 'blood2'), brilho(c, 'gold2', 'gold'), brilho(c, 'blood2', 'blood'), brilho(c, 'fg3', 'fg3')]
+  const brilhos = [
+    brilho(c, 'gold2', 'blood2'),
+    brilho(c, 'gold2', 'gold'),
+    brilho(c, 'blood2', 'blood'),
+    brilho(c, 'fg3', 'fg3'),
+  ]
   const fumo = nuvem(c)
   const fogo = lareira(c)
   let vin = vinheta(c, w, h)
@@ -121,8 +145,29 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   const escala = () => Math.max(0.3, Math.min(1, Math.sqrt((w * h) / AREA_REF)))
   const nBrasas = Math.round(BRASAS_BASE * densa)
   const nFumo = Math.round(FUMACA_BASE * Math.min(densa, 1.6))
-  const brasas: Brasa[] = Array.from({ length: nBrasas }, () => ({ x: 0, y: 0, vx: 0, vy: 0, vida: 0, total: 1, tam: 1, fase: 0, freq: 1, cor: 0, viva: false }))
-  const fumos: Fumo[] = Array.from({ length: nFumo }, () => ({ x: 0, y: 0, vy: 0, vida: 0, total: 1, tam: 1, fase: 0, viva: false }))
+  const brasas: Brasa[] = Array.from({ length: nBrasas }, () => ({
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    vida: 0,
+    total: 1,
+    tam: 1,
+    fase: 0,
+    freq: 1,
+    cor: 0,
+    viva: false,
+  }))
+  const fumos: Fumo[] = Array.from({ length: nFumo }, () => ({
+    x: 0,
+    y: 0,
+    vy: 0,
+    vida: 0,
+    total: 1,
+    tam: 1,
+    fase: 0,
+    viva: false,
+  }))
   let cota = 0
 
   function nasceBrasa(b: Brasa, r: Ritmo, espalhada: boolean): void {

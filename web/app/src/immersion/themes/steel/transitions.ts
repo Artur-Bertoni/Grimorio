@@ -1,5 +1,5 @@
-import type { Direcao } from '../../../app/routes'
-import type { Curva, Manifesto, TransicaoAviso, TransicaoJanela, TransicaoTela, Travessia } from '../../types'
+import type { Direcao } from '@/shared/navigation/routes'
+import type { Curva, Manifesto, TransicaoAviso, TransicaoJanela, TransicaoTela, Travessia } from '@/immersion/types'
 
 /* ---------- CURVAS ---------- */
 
@@ -19,7 +19,7 @@ function partidaDaTela(dir: Direcao): [string, string] {
 const FECHADA = '0% 0, 0% 0, 0% 0, 100% 0, 100% 0, 100% 0'
 const ABERTA = '-100% 0, -100% 0, -100% 0, 200% 0, 200% 0, 200% 0'
 
-export const tela: TransicaoTela = {
+const tela: TransicaoTela = {
   entra(el, c) {
     const [de, passa] = partidaDaTela(c.dir)
     return el.animate(
@@ -34,9 +34,17 @@ export const tela: TransicaoTela = {
   },
   sai(el, c) {
     const fim = c.dir.tipo === 'lado' ? `translateX(${-c.dir.sinal * 28}px)` : 'translateY(-10px)'
-    return el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: fim }], {
-      duration: c.ms(c.mov.base * 0.6), easing: css(c.mov.sai), fill: 'forwards',
-    })
+    return el.animate(
+      [
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: fim },
+      ],
+      {
+        duration: c.ms(c.mov.base * 0.6),
+        easing: css(c.mov.sai),
+        fill: 'forwards',
+      },
+    )
   },
   cortina(veu, c) {
     if (c.dir.tipo === 'nenhuma') return []
@@ -59,7 +67,7 @@ export const tela: TransicaoTela = {
 
 /* ---------- JANELA ---------- */
 
-export const janela: TransicaoJanela = {
+const janela: TransicaoJanela = {
   entra(caixa, c) {
     const ms = c.ms(c.mov.painel)
     if (c.documento) {
@@ -83,7 +91,12 @@ export const janela: TransicaoJanela = {
     }
     return caixa.animate(
       [
-        { opacity: 0, transform: `translate(${dx}px, ${dy}px)`, clipPath: 'inset(49% 0 49% 0)', easing: css(c.mov.entra) },
+        {
+          opacity: 0,
+          transform: `translate(${dx}px, ${dy}px)`,
+          clipPath: 'inset(49% 0 49% 0)',
+          easing: css(c.mov.entra),
+        },
         { opacity: 1, offset: 0.15 },
         { clipPath: 'inset(0% 0 0% 0)', offset: 0.55 },
         { transform: 'translate(0px, -2px)', offset: 0.8, easing: ASSENTA },
@@ -94,15 +107,23 @@ export const janela: TransicaoJanela = {
   },
   sai(caixa, c) {
     const fim = c.documento ? 'inset(0 49.5% 0 49.5%)' : 'inset(49% 0 49% 0)'
-    return caixa.animate([{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, { opacity: 0, clipPath: fim }], {
-      duration: c.ms(c.mov.base * 0.65), easing: css(c.mov.sai), fill: 'forwards',
-    })
+    return caixa.animate(
+      [
+        { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' },
+        { opacity: 0, clipPath: fim },
+      ],
+      {
+        duration: c.ms(c.mov.base * 0.65),
+        easing: css(c.mov.sai),
+        fill: 'forwards',
+      },
+    )
   },
 }
 
 /* ---------- AVISO ---------- */
 
-export const aviso: TransicaoAviso = {
+const aviso: TransicaoAviso = {
   entra(el, c) {
     return el.animate(
       [
@@ -121,7 +142,7 @@ export const aviso: TransicaoAviso = {
 const portas = (l: number, r: number) =>
   `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${l}% 0%, ${l}% 100%, ${r}% 100%, ${r}% 0%, ${l}% 0%)`
 
-export const travessia: Travessia = {
+const travessia: Travessia = {
   sai: () => [
     { clipPath: portas(50, 50) },
     { clipPath: portas(50, 50), offset: 0.15, easing: ARRANQUE },

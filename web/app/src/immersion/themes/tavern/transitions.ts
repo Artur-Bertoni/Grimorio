@@ -1,4 +1,4 @@
-import type { ContextoJanela, ContextoTransicao, Curva, Manifesto, Movimento } from '../../types'
+import type { ContextoJanela, ContextoTransicao, Curva, Manifesto, Movimento } from '@/immersion/types'
 
 export const MOVIMENTO: Movimento = {
   entra: [0.26, 1.18, 0.42, 1],
@@ -30,7 +30,11 @@ function balanco(ini: string, graus: number, fimOpaco: number, passos = 4): Keyf
   const n = angs.length - 1
   return angs.map((a, i) => {
     const offset = i === 0 ? 0 : fimOpaco + ((1 - fimOpaco) * (i - 1)) / Math.max(1, n - 1)
-    const quadro: Keyframe = { offset: Math.min(1, offset), transformOrigin: '50% 0', transform: (i === 0 ? ini : 'translate(0px, 0px)') + ` rotate(${a.toFixed(2)}deg)` }
+    const quadro: Keyframe = {
+      offset: Math.min(1, offset),
+      transformOrigin: '50% 0',
+      transform: (i === 0 ? ini : 'translate(0px, 0px)') + ` rotate(${a.toFixed(2)}deg)`,
+    }
     if (i === 0) quadro.opacity = 0
     if (i === 1) quadro.opacity = 1
     return quadro
@@ -52,19 +56,35 @@ function telaEntra(el: HTMLElement, c: ContextoTransicao): Animation | null {
   const angs = pendulo(giro, 3)
   const quadros: Keyframe[] = [
     { offset: 0, opacity: 0, transformOrigin: '50% 0', transform: `${deslocaTela(c, 1)} rotate(${angs[0]}deg)` },
-    { offset: 0.42, opacity: 1, transformOrigin: '50% 0', transform: `translate(0px, 0px) scale(1) rotate(${angs[1]}deg)` },
+    {
+      offset: 0.42,
+      opacity: 1,
+      transformOrigin: '50% 0',
+      transform: `translate(0px, 0px) scale(1) rotate(${angs[1]}deg)`,
+    },
     { offset: 0.72, transformOrigin: '50% 0', transform: `translate(0px, 0px) scale(1) rotate(${angs[2]}deg)` },
     { offset: 1, transformOrigin: '50% 0', transform: 'none' },
   ]
-  return el.animate(quadros, { duration: c.ms(c.mov.painel), delay: c.atraso, easing: bezier(c.mov.entra), fill: 'backwards' })
+  return el.animate(quadros, {
+    duration: c.ms(c.mov.painel),
+    delay: c.atraso,
+    easing: bezier(c.mov.entra),
+    fill: 'backwards',
+  })
 }
 
 function telaSai(el: HTMLElement, c: ContextoTransicao): Animation | null {
   const d = c.dir
   const sinal = d.tipo === 'lado' ? -d.sinal : 1
-  const para = d.tipo === 'lado' ? `translateX(${sinal * 18}px) rotate(${sinal * 0.6}deg)` : `translateY(10px) rotate(${0.4 * sinal}deg)`
+  const para =
+    d.tipo === 'lado'
+      ? `translateX(${sinal * 18}px) rotate(${sinal * 0.6}deg)`
+      : `translateY(10px) rotate(${0.4 * sinal}deg)`
   return el.animate(
-    [{ opacity: 1, transformOrigin: '50% 0', transform: 'none' }, { opacity: 0, transformOrigin: '50% 0', transform: para }],
+    [
+      { opacity: 1, transformOrigin: '50% 0', transform: 'none' },
+      { opacity: 0, transformOrigin: '50% 0', transform: para },
+    ],
     { duration: c.ms(c.mov.painel * 0.6), easing: bezier(c.mov.sai), fill: 'forwards' },
   )
 }
@@ -91,13 +111,20 @@ function janelaEntra(caixa: HTMLElement, c: ContextoJanela): Animation | null {
     ini = `translate(${Math.max(-60, Math.min(60, dx * 0.15)).toFixed(1)}px, -34px)`
   }
   const quadros = balanco(ini, 2.6, 0.34)
-  return caixa.animate(quadros, { duration: c.ms(Math.min(0.6, c.mov.painel + 0.06)), easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'backwards' })
+  return caixa.animate(quadros, {
+    duration: c.ms(Math.min(0.6, c.mov.painel + 0.06)),
+    easing: 'cubic-bezier(.3,.6,.4,1)',
+    fill: 'backwards',
+  })
 }
 
 function janelaSai(caixa: HTMLElement, c: ContextoJanela): Animation | null {
   const para = c.documento ? 'translateY(14px) scale(.985)' : 'translateY(-22px) rotate(-1.6deg)'
   return caixa.animate(
-    [{ opacity: 1, transformOrigin: '50% 0', transform: 'none' }, { opacity: 0, transformOrigin: '50% 0', transform: para }],
+    [
+      { opacity: 1, transformOrigin: '50% 0', transform: 'none' },
+      { opacity: 0, transformOrigin: '50% 0', transform: para },
+    ],
     { duration: c.ms(c.mov.base * 0.6), easing: bezier(c.mov.sai), fill: 'forwards' },
   )
 }
@@ -105,7 +132,11 @@ function janelaSai(caixa: HTMLElement, c: ContextoJanela): Animation | null {
 /* ---------- AVISO: PLAQUINHA PENDURADA ---------- */
 
 function avisoEntra(el: HTMLElement, c: ContextoTransicao): Animation | null {
-  return el.animate(balanco('translate(0px, -14px)', 7, 0.3), { duration: c.ms(Math.min(0.6, c.mov.painel)), easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'backwards' })
+  return el.animate(balanco('translate(0px, -14px)', 7, 0.3), {
+    duration: c.ms(Math.min(0.6, c.mov.painel)),
+    easing: 'cubic-bezier(.3,.6,.4,1)',
+    fill: 'backwards',
+  })
 }
 
 /* ---------- TRAVESSIA: A LAREIRA ACENDE O MUNDO ---------- */

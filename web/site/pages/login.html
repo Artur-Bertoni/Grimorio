@@ -26,7 +26,7 @@
 .ambsite{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 html:is([data-int="minimo"],[data-int="desligado"]) .ambsite{display:none}
 :root{--bg:#0a0708;--bg2:#130d0f;--bg3:#1c1416;--line:#322328;--line2:#48313a;--fg:#ece4d9;--fg2:#b7a9a2;--fg3:#8f817d;
---gold:#c9a227;--gold2:#e8c45a;--blood:#b3122a;--blood2:#e5455a;--blood-dim:#5e0f1c;--ok:#7ba36f;--sobre-blood:#ffffff;--sobre-gold:#140e02;--campo-borda:#736063;
+--gold:#c9a227;--gold2:#e8c45a;--blood:#b3122a;--blood2:#e75064;--blood-dim:#5e0f1c;--ok:#7ba36f;--sobre-blood:#ffffff;--sobre-gold:#140e02;--campo-borda:#736063;
 --sombra:#000;--disp:"Cinzel",Georgia,serif;--body:"Spectral",Georgia,serif;--ui:"Barlow Condensed","Arial Narrow",sans-serif;
 --rc:.3125rem;color-scheme:dark}
 html[data-estilo="fantasia"]{--rc:.625rem}
@@ -156,9 +156,14 @@ html:not([data-fx="off"]):not([data-fx="suave"]) .desp>div{animation:despflutua 
     <label for="senha">Senha</label>
     <input id="senha" name="senha" type="password" autocomplete="current-password" required aria-describedby="regras senhaErro">
     <span class="erro" id="senhaErro"></span>
+    <div id="campoCodigo" hidden>
+      <label for="codigo">Código do app autenticador</label>
+      <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-describedby="codigoDica codigoErro">
+      <span class="dica" id="codigoDica">Os 6 números que o app mostra agora.</span>
+      <span class="erro" id="codigoErro"></span>
+    </div>
     <ul class="regras" id="regras" hidden aria-live="polite">
-      <li data-r="tam">6 caracteres ou mais<span class="sr"> (falta)</span></li><li data-r="letra">uma letra<span class="sr"> (falta)</span></li>
-      <li data-r="num">um número<span class="sr"> (falta)</span></li><li data-r="esp">um caractere especial<span class="sr"> (falta)</span></li>
+      <li data-r="tam">8 caracteres ou mais<span class="sr"> (falta)</span></li><li data-r="login">diferente do login<span class="sr"> (falta)</span></li>
     </ul>
     <div id="campoNome" hidden>
       <label for="nome">Seu nome na mesa</label>
@@ -190,7 +195,7 @@ html:not([data-fx="off"]):not([data-fx="suave"]) .desp>div{animation:despflutua 
     <h2>Escolha uma senha nova</h2>
     <label for="redSenha">Senha nova</label>
     <input id="redSenha" type="password" autocomplete="new-password" aria-describedby="redDica redErro">
-    <span class="dica" id="redDica">6 caracteres ou mais, com letra, número e um caractere especial.</span>
+    <span class="dica" id="redDica">8 caracteres ou mais. Uma frase fácil de lembrar funciona bem.</span>
     <span class="erro" id="redErro"></span>
     <label for="redSenha2">Repita a senha nova</label>
     <input id="redSenha2" type="password" autocomplete="new-password" aria-describedby="red2Erro">

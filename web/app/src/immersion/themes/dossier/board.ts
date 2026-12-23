@@ -1,4 +1,4 @@
-import type { ContextoAmbiente, PintorAmbiente } from '../../types'
+import type { ContextoAmbiente, PintorAmbiente } from '@/immersion/types'
 import { desenhaAlfinete, desenhaBarbante, type Alfinete, type CoresBarbante } from './red-string'
 
 /* ---------- QUADRO DE PISTAS SOBRE A TELA ---------- */

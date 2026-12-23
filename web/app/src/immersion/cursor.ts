@@ -14,6 +14,10 @@ export const CURSORES: Record<IdTema, () => Promise<{ default: CursorTema }>> = 
   luar: () => import('./themes/moonlight/cursor'),
   noir: () => import('./themes/noir/cursor'),
   cinza: () => import('./themes/steel/cursor'),
+  dragao: () => import('./themes/dragon/cursor'),
+  ouro: () => import('./themes/gold/cursor'),
+  maldicao: () => import('./themes/curse/cursor'),
+  vapor: () => import('./themes/steampunk/cursor'),
 }
 
 export function cursorPermitido(pref: boolean, i: Intensidade): boolean {
@@ -22,11 +26,16 @@ export function cursorPermitido(pref: boolean, i: Intensidade): boolean {
 
 /* ---------- A REGRA ---------- */
 
+const CLICAVEL = 'a,button,[role=button],[role=switch],[role=tab],[role=menuitem],summary,label,select,[data-entrar]'
+const CAMPO =
+  'input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=color],[type=file]),textarea,[contenteditable="true"],.nl'
+
 const REGRA = `@media (pointer:fine){
   html[data-cursor]{cursor:var(--cursor)}
   html[data-cursor]:active-view-transition{cursor:var(--cursor-ponteiro)}
-  html[data-cursor] :is(a,button,[role=button],[role=switch],[role=tab],summary,label,select,[data-entrar]){cursor:var(--cursor-ponteiro)}
-  html[data-cursor] :is(input,textarea,[contenteditable="true"],.nl){cursor:text}
+  html[data-cursor] :is(p,li,dd,dt,td,th,blockquote,figcaption,h1,h2,h3,h4,h5,h6,pre,code){cursor:var(--cursor-texto,text)}
+  html[data-cursor] :is(${CLICAVEL}),html[data-cursor] :is(${CLICAVEL}) *{cursor:var(--cursor-ponteiro)}
+  html[data-cursor] :is(${CAMPO}){cursor:var(--cursor-texto,text)}
   html[data-cursor] :is(.mapwrap,.mapwrap *,#mpCanvas){cursor:revert-layer}
 }`
 
@@ -43,15 +52,16 @@ function poeRegra(): void {
 
 const GUARDADO = 'grim_cursor'
 
-type Guardado = { regra?: string; cursores?: Record<string, { base: string; ponteiro: string }> }
+type Trio = { base: string; ponteiro: string; texto: string }
+type Guardado = { regra?: string; cursores?: Record<string, Trio> }
 
-function guarda(tema: string | undefined, base: string, ponteiro: string): void {
+function guarda(tema: string | undefined, c: Trio): void {
   if (!tema) return
   try {
     const g = JSON.parse(localStorage.getItem(GUARDADO) || '{}') as Guardado
     const atual = g.cursores?.[tema]
-    if (g.regra === REGRA && atual?.base === base && atual.ponteiro === ponteiro) return
-    localStorage.setItem(GUARDADO, JSON.stringify({ regra: REGRA, cursores: { ...g.cursores, [tema]: { base, ponteiro } } }))
+    if (g.regra === REGRA && atual?.base === c.base && atual.ponteiro === c.ponteiro && atual.texto === c.texto) return
+    localStorage.setItem(GUARDADO, JSON.stringify({ regra: REGRA, cursores: { ...g.cursores, [tema]: c } }))
   } catch {
     /* ignorado */
   }
@@ -63,9 +73,10 @@ export function vesteCursor(c: CursorTema | undefined, liga: boolean): void {
   if (ok) poeRegra()
   r.toggleAttribute('data-cursor', ok)
   if (ok && c) {
-    const ponteiro = c.ponteiro ?? c.base
-    r.style.setProperty('--cursor', c.base)
-    r.style.setProperty('--cursor-ponteiro', ponteiro)
-    guarda(r.dataset.tema, c.base, ponteiro)
+    const trio = { base: c.base, ponteiro: c.ponteiro ?? c.base, texto: c.texto ?? 'text' }
+    r.style.setProperty('--cursor', trio.base)
+    r.style.setProperty('--cursor-ponteiro', trio.ponteiro)
+    r.style.setProperty('--cursor-texto', trio.texto)
+    guarda(r.dataset.tema, trio)
   }
 }

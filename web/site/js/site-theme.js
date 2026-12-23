@@ -1,11 +1,32 @@
 "use strict";
 (function(){
   var r=document.documentElement;
-  try{ var p=JSON.parse(localStorage.getItem("grim_pele")||"null");
+  var pele=null;
+  function lePele(){
+    var p=JSON.parse(localStorage.getItem("grim_pele")||"null");
+    var trocou=p?.sistema&&p.outro?.v&&matchMedia("(prefers-color-scheme: light)").matches!==(p.esquema==="light");
+    return trocou?{...p,v:p.outro.v,esquema:p.outro.esquema}:p;
+  }
+  try{ var p=lePele();
+    pele=p?.v||null;
     if(p?.v){ for(var k in p.v)r.style.setProperty("--"+k,p.v[k]);
       r.dataset.estilo=p.estilo||""; r.style.setProperty("color-scheme",p.esquema||"dark");
       r.dataset.esquema=p.esquema||"dark"; if(p.tema)r.dataset.tema=p.tema; }
   }catch(error_){ /* ignorado */ }
+  var FONTES={"Cinzel":"cinzel-latin-800","Almendra":"almendra-latin-700","Cormorant Garamond":"cormorant-garamond-latin-700",
+    "Special Elite":"special-elite-latin-400","Oxanium":"oxanium-latin-800","Rokkitt":"rokkitt-latin-800","Spectral":"spectral-latin-400","Barlow Condensed":"barlow-condensed-latin-600"};
+  function preCarrega(pilha){
+    var m=/^\s*["']?([^"',]+)/.exec(pilha||"");
+    var arq=m&&FONTES[m[1]];
+    if(!arq||document.querySelector('link[rel="preload"][href$="'+arq+'-normal.woff2"]'))return;
+    var l=document.createElement("link");
+    l.rel="preload"; l.as="font"; l.type="font/woff2"; l.crossOrigin="anonymous";
+    l.href="/vendor/fonts/"+arq+"-normal.woff2";
+    document.head.appendChild(l);
+  }
+  preCarrega(pele?.disp||"Cinzel");
+  preCarrega(pele?.body||"Spectral");
+  preCarrega(pele?.ui||"Barlow Condensed");
   var fx="";
   try{ fx=localStorage.getItem("grim_fx")||""; }catch(error_){ /* ignorado */ }
   var nivel="on", intensidade="equilibrado";
@@ -24,6 +45,7 @@
       document.adoptedStyleSheets=Array.from(document.adoptedStyleSheets).concat([folha]);
       r.style.setProperty("--cursor",c.base);
       r.style.setProperty("--cursor-ponteiro",c.ponteiro);
+      r.style.setProperty("--cursor-texto",c.texto||"text");
       r.toggleAttribute("data-cursor",true);
     }
   }catch(error_){ /* ignorado */ }

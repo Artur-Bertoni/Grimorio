@@ -171,7 +171,12 @@ export default async function areaFichas() {
   ok((await pg.locator('#ddFeed .ddit').count()) >= 1, 'a rolagem entra na lista');
   await pg.locator('[data-vis="0"]').click();
   await pg.locator('#ddF').fill('2d6+3');
+  const naLista = await pg.locator('#ddFeed .ddit').count();
+  const resposta = pg.waitForResponse((x) => x.url().endsWith('/api/c/1/rolagens') && x.request().method() === 'POST');
   await pg.locator('#ddGo').click();
+  await resposta;
+  const durante = await pg.evaluate(() => ({ rolando: !!document.querySelector('#ddFace.rolando'), n: document.querySelectorAll('#ddFeed .ddit').length }));
+  ok(!durante.rolando || durante.n === naLista, 'a lista so ganha a rolagem quando o dado para', durante);
   await espera(1800);
   r = await rolagens();
   await mostrou('#ddN', r[0]?.valor);

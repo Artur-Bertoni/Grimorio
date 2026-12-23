@@ -1,5 +1,5 @@
-import { MANIFESTO_PADRAO } from '../../default'
-import type { Manifesto, Particula, Rajada } from '../../types'
+import { MANIFESTO_PADRAO } from '@/immersion/default'
+import type { Manifesto, Particula, Rajada } from '@/immersion/types'
 import ambiente from './ambient'
 import { cinemaCombate, cinemaSessao } from './cinema'
 import sons from './sounds'
@@ -22,22 +22,72 @@ function desenhaGota(ctx: CanvasRenderingContext2D, p: Particula, f: number): vo
 }
 
 const RESPINGO: Rajada = {
-  n: 22, forma: 'gota', cores: ['blood', 'blood2', 'blood-dim'], velocidade: [120, 420], vida: [0.7, 1.4], tamanho: [1.5, 4],
-  gravidade: 900, arrasto: 1.8, desenha: desenhaGota,
+  n: 22,
+  forma: 'gota',
+  cores: ['blood', 'blood2', 'blood-dim'],
+  velocidade: [120, 420],
+  vida: [0.7, 1.4],
+  tamanho: [1.5, 4],
+  gravidade: 900,
+  arrasto: 1.8,
+  desenha: desenhaGota,
 }
-const JORRO: Rajada = { ...RESPINGO, n: 40, velocidade: [260, 620], direcao: -Math.PI / 2, espalha: Math.PI * 0.9, gravidade: 760, vida: [0.9, 1.7] }
+const JORRO: Rajada = {
+  ...RESPINGO,
+  n: 40,
+  velocidade: [260, 620],
+  direcao: -Math.PI / 2,
+  espalha: Math.PI * 0.9,
+  gravidade: 760,
+  vida: [0.9, 1.7],
+}
 const CHUVA: Rajada = {
-  n: 30, forma: 'gota', cores: ['blood-dim', 'blood', 'fg3'], velocidade: [40, 140], direcao: Math.PI / 2, espalha: 0.3, vida: [1.2, 2.2],
-  tamanho: [1.5, 3.5], gravidade: 420, arrasto: 0.6, desenha: desenhaGota,
+  n: 30,
+  forma: 'gota',
+  cores: ['blood-dim', 'blood', 'fg3'],
+  velocidade: [40, 140],
+  direcao: Math.PI / 2,
+  espalha: 0.3,
+  vida: [1.2, 2.2],
+  tamanho: [1.5, 3.5],
+  gravidade: 420,
+  arrasto: 0.6,
+  desenha: desenhaGota,
 }
-const NEVOA: Rajada = { n: 14, forma: 'fumaca', cores: ['blood-dim', 'line2'], velocidade: [10, 50], vida: [1.5, 2.6], tamanho: [6, 12], gravidade: -30, arrasto: 1 }
-const VIDA: Rajada = { n: 26, forma: 'ponto', cores: ['ok', 'fg2'], velocidade: [30, 110], vida: [0.9, 1.8], tamanho: [1.5, 3], gravidade: -70, arrasto: 1.3 }
-const SUBIDA: Rajada = { n: 46, forma: 'ponto', cores: ['blood2', 'fg2', 'blood'], velocidade: [60, 220], vida: [1, 2], tamanho: [1.5, 3.5], gravidade: -90, arrasto: 1.2 }
+const NEVOA: Rajada = {
+  n: 14,
+  forma: 'fumaca',
+  cores: ['blood-dim', 'line2'],
+  velocidade: [10, 50],
+  vida: [1.5, 2.6],
+  tamanho: [6, 12],
+  gravidade: -30,
+  arrasto: 1,
+}
+const VIDA: Rajada = {
+  n: 26,
+  forma: 'ponto',
+  cores: ['ok', 'fg2'],
+  velocidade: [30, 110],
+  vida: [0.9, 1.8],
+  tamanho: [1.5, 3],
+  gravidade: -70,
+  arrasto: 1.3,
+}
+const SUBIDA: Rajada = {
+  n: 46,
+  forma: 'ponto',
+  cores: ['blood2', 'fg2', 'blood'],
+  velocidade: [60, 220],
+  vida: [1, 2],
+  tamanho: [1.5, 3.5],
+  gravidade: -90,
+  arrasto: 1.2,
+}
 
 const valor = (n?: number) => (n === undefined ? '' : String(n))
 
 /* ---------- O TEMA ---------- */
-
 
 const ROTULOS = {
   critico: 'O sangue ferve',
@@ -74,26 +124,63 @@ const manifesto: Manifesto = {
   sons,
   eventos: {
     ...MANIFESTO_PADRAO.eventos,
-    'dado:critico': { som: 'max', flash: { cor: 'blood2', forca: 0.35 }, rajada: JORRO, banner: (d) => ({ titulo: ROTULOS.critico, sub: valor(d.valor), ms: 1500 }) },
-    'dado:falha': { som: 'min', flash: { cor: 'blood-dim', forca: 0.3 }, tremor: 4, rajada: CHUVA, onde: 'topo', banner: (d) => ({ titulo: ROTULOS.falha, sub: valor(d.valor), ms: 1500 }) },
+    'dado:critico': {
+      som: 'max',
+      flash: { cor: 'blood2', forca: 0.35 },
+      rajada: JORRO,
+      banner: (d) => ({ titulo: ROTULOS.critico, sub: valor(d.valor), ms: 1500 }),
+    },
+    'dado:falha': {
+      som: 'min',
+      flash: { cor: 'blood-dim', forca: 0.3 },
+      tremor: 4,
+      rajada: CHUVA,
+      onde: 'topo',
+      banner: (d) => ({ titulo: ROTULOS.falha, sub: valor(d.valor), ms: 1500 }),
+    },
     'sessao:inicio': {
       som: 'capitulo',
       banner: (d) => ({ titulo: d.titulo ?? '', sub: d.numero ?? '', classe: 'capitulo', ms: 1600 }),
       cinema: cinemaSessao,
     },
     'combate:inicio': {
-      som: 'combate', clima: 'combate', flash: { cor: 'blood', forca: 0.3 }, tremor: 4, abafa: 2600,
-      banner: () => ({ titulo: ROTULOS.combate, ms: 1800 }), cinema: cinemaCombate(ROTULOS.combate),
+      som: 'combate',
+      clima: 'combate',
+      flash: { cor: 'blood', forca: 0.3 },
+      tremor: 4,
+      abafa: 2600,
+      banner: () => ({ titulo: ROTULOS.combate, ms: 1800 }),
+      cinema: cinemaCombate(ROTULOS.combate),
     },
-    'combate:fim': { som: 'vitoria', clima: 'normal', rajada: NEVOA, onde: 'base', banner: () => ({ titulo: ROTULOS.vitoria, ms: 1700 }) },
+    'combate:fim': {
+      som: 'vitoria',
+      clima: 'normal',
+      rajada: NEVOA,
+      onde: 'base',
+      banner: () => ({ titulo: ROTULOS.vitoria, ms: 1700 }),
+    },
     dano: { som: 'dano', flash: { cor: 'blood', forca: 0.35 }, tremor: 4, rajada: { ...RESPINGO, n: 16 } },
     cura: { som: 'cura', flash: { cor: 'ok', forca: 0.2 }, rajada: VIDA },
     buff: { som: 'cura', rajada: { ...SUBIDA, n: 16 } },
     debuff: { som: 'dano', rajada: { ...CHUVA, n: 12 }, onde: 'topo' },
-    nivel: { som: 'nivel', flash: { cor: 'blood2', forca: 0.3 }, rajada: SUBIDA, onde: 'base', banner: (d) => ({ titulo: ROTULOS.nivel, sub: d.quem ?? '', ms: 2600 }) },
-    queda: { som: 'queda', clima: 'luto', abafa: 4200, banner: (d) => ({ titulo: d.quem || ROTULOS.queda, sub: d.texto ?? '', solene: true, ms: 3600 }) },
+    nivel: {
+      som: 'nivel',
+      flash: { cor: 'blood2', forca: 0.3 },
+      rajada: SUBIDA,
+      onde: 'base',
+      banner: (d) => ({ titulo: ROTULOS.nivel, sub: d.quem ?? '', ms: 2600 }),
+    },
+    queda: {
+      som: 'queda',
+      clima: 'luto',
+      abafa: 4200,
+      banner: (d) => ({ titulo: d.quem || ROTULOS.queda, sub: d.texto ?? '', solene: true, ms: 3600 }),
+    },
     descanso: { som: 'descanso', clima: 'descanso', banner: () => ({ titulo: ROTULOS.descanso, ms: 2600 }) },
-    mensagem: { som: 'mensagem', banner: (d) => (d.texto ? { titulo: d.texto, sub: ROTULOS.mensagem, classe: 'mensagem', ms: 7000 } : null) },
+    mensagem: {
+      som: 'mensagem',
+      banner: (d) => (d.texto ? { titulo: d.texto, sub: ROTULOS.mensagem, classe: 'mensagem', ms: 7000 } : null),
+    },
     revela: { som: 'revela' },
     ping: { som: 'ping' },
     turno: { som: 'vez' },
@@ -151,9 +238,29 @@ const manifesto: Manifesto = {
       }
     },
   },
+  quique: {
+    n: 12,
+    forma: 'gota',
+    cores: ['blood', 'blood2'],
+    velocidade: [90, 220],
+    vida: [0.4, 0.8],
+    tamanho: [2, 4],
+    gravidade: 700,
+    espalha: 2.4,
+  },
   mapa: {
     nevoa: { forma: 'escuridao', tinta: 'blood-dim', alfa: 1, velocidade: 0.6, borda: 1.4 },
-    poeira: { n: 10, forma: 'gota', cores: ['blood', 'blood-dim'], velocidade: [30, 90], vida: [0.4, 0.8], tamanho: [1.5, 3], gravidade: 260, arrasto: 2.4, desenha: desenhaGota },
+    poeira: {
+      n: 10,
+      forma: 'gota',
+      cores: ['blood', 'blood-dim'],
+      velocidade: [30, 90],
+      vida: [0.4, 0.8],
+      tamanho: [1.5, 3],
+      gravidade: 260,
+      arrasto: 2.4,
+      desenha: desenhaGota,
+    },
     rastro: { cor: 'blood', largura: 4, ms: 900 },
     ping: { cor: 'blood2', aneis: 2, ms: 1800 },
     aura: { cor: 'blood2', pulso: 1.15 },

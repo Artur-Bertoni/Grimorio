@@ -1,27 +1,27 @@
-import { api } from '../core/api'
-import { avisosAoVivo } from '../core/live'
-import { lojaApp, vocabAgora } from '../core/state'
-import { formulario } from '../forms/form'
-import { aviso, menu } from '../layers/layers'
-import { escolherIntensidade, intensidadeAgora } from '../motion/level'
+import { api } from '@/shared/lib/api'
+import { avisosAoVivo } from '@/shared/state/live-status'
+import { lojaApp, vocabAgora } from '@/shared/state/state'
+import { formulario } from '@/shared/forms/form'
+import { aviso, menu } from '@/shared/layers/layers'
+import { escolherIntensidade, intensidadeAgora } from '@/motion/level'
 import { emite } from './bus'
 import type { DadosEvento, EventoJogo, Intensidade } from './types'
 
-export type TipoMomento = 'sessao' | 'combate' | 'fim-combate' | 'descanso' | 'nivel' | 'queda' | 'mensagem'
+type TipoMomento = 'sessao' | 'combate' | 'fim-combate' | 'descanso' | 'nivel' | 'queda' | 'mensagem'
 
-export const EVENTO_DO_MOMENTO: Record<TipoMomento, EventoJogo> = {
-  'sessao': 'sessao:inicio',
-  'combate': 'combate:inicio',
+const EVENTO_DO_MOMENTO: Record<TipoMomento, EventoJogo> = {
+  sessao: 'sessao:inicio',
+  combate: 'combate:inicio',
   'fim-combate': 'combate:fim',
-  'descanso': 'descanso',
-  'nivel': 'nivel',
-  'queda': 'queda',
-  'mensagem': 'mensagem',
+  descanso: 'descanso',
+  nivel: 'nivel',
+  queda: 'queda',
+  mensagem: 'mensagem',
 }
 
 type Extra = { texto?: string; quem?: string; para?: number | null; titulo?: string; numero?: string }
 
-export function dadosDoMomento(d: { texto?: string; quem?: string; privado?: boolean }): DadosEvento {
+function dadosDoMomento(d: { texto?: string; quem?: string; privado?: boolean }): DadosEvento {
   const r: DadosEvento = { remoto: true, minha: false }
   if (d.texto) r.texto = d.texto
   if (d.quem) r.quem = d.quem
@@ -41,12 +41,15 @@ export function recebeMomento(d: { momento?: string; texto?: string; quem?: stri
   emite(ev, dados)
 }
 
-export async function disparaMomento(tipo: TipoMomento, x: Extra = {}): Promise<void> {
+async function disparaMomento(tipo: TipoMomento, x: Extra = {}): Promise<void> {
   const cid = lojaApp.get().cid
   if (cid === null) return
-  const quem = tipo === 'sessao' ? (x.numero ?? '') + '|' + (x.titulo ?? '') : x.quem ?? ''
+  const quem = tipo === 'sessao' ? (x.numero ?? '') + '|' + (x.titulo ?? '') : (x.quem ?? '')
   try {
-    await api('/api/c/' + cid + '/momentos', { method: 'POST', body: { tipo, texto: x.texto ?? '', quem, para: x.para ?? null } })
+    await api('/api/c/' + cid + '/momentos', {
+      method: 'POST',
+      body: { tipo, texto: x.texto ?? '', quem, para: x.para ?? null },
+    })
     if (!avisosAoVivo()) recebeMomento({ momento: tipo, texto: x.texto, quem, privado: !!x.para })
   } catch {
     aviso('Não consegui mostrar para a mesa agora.', 'erro')
@@ -70,27 +73,45 @@ async function jogadores(): Promise<Membro[]> {
 
 function pedeQuem(tipo: 'nivel' | 'queda', origem: HTMLElement): void {
   const titulo = tipo === 'nivel' ? 'Subiu de nível' : 'Queda'
-  formulario(titulo, [
-    { k: 'quem', rot: 'Quem', obrig: true },
-    { k: 'texto', rot: tipo === 'nivel' ? 'O que ganhou' : 'Palavras de despedida', tipo: 'area' },
-  ], { quem: '', texto: '' }, {
-    rotSalvar: 'Mostrar para a mesa',
-    origem,
-    salvar: (c) => disparaMomento(tipo, { quem: c.quem, texto: c.texto }),
-  })
+  formulario(
+    titulo,
+    [
+      { k: 'quem', rot: 'Quem', obrig: true },
+      { k: 'texto', rot: tipo === 'nivel' ? 'O que ganhou' : 'Palavras de despedida', tipo: 'area' },
+    ],
+    { quem: '', texto: '' },
+    {
+      rotSalvar: 'Mostrar para a mesa',
+      origem,
+      salvar: (c) => disparaMomento(tipo, { quem: c.quem, texto: c.texto }),
+    },
+  )
 }
 
 async function pedeMensagem(origem: HTMLElement): Promise<void> {
   const { vmin } = vocabAgora()
   const lista = await jogadores()
-  formulario('Mensagem', [
-    { k: 'texto', rot: 'Mensagem', tipo: 'area', obrig: true },
-    { k: 'para', rot: 'Para', tipo: 'sel', ops: [['', 'Toda a ' + vmin('mesa')], ...lista.map((m): [string, string] => [String(m.usuarioId), m.nome || m.login])] },
-  ], { texto: '', para: '' }, {
-    rotSalvar: 'Enviar',
-    origem,
-    salvar: (c) => disparaMomento('mensagem', { texto: c.texto, para: c.para ? Number(c.para) : null }),
-  })
+  formulario(
+    'Mensagem',
+    [
+      { k: 'texto', rot: 'Mensagem', tipo: 'area', obrig: true },
+      {
+        k: 'para',
+        rot: 'Para',
+        tipo: 'sel',
+        ops: [
+          ['', 'Toda a ' + vmin('mesa')],
+          ...lista.map((m): [string, string] => [String(m.usuarioId), m.nome || m.login]),
+        ],
+      },
+    ],
+    { texto: '', para: '' },
+    {
+      rotSalvar: 'Enviar',
+      origem,
+      salvar: (c) => disparaMomento('mensagem', { texto: c.texto, para: c.para ? Number(c.para) : null }),
+    },
+  )
 }
 
 export function menuMomentos(ancora: HTMLElement, sessao?: { numero?: unknown; titulo: string }): void {
@@ -105,32 +126,43 @@ export function menuMomentos(ancora: HTMLElement, sessao?: { numero?: unknown; t
     { valor: 'mensagem', rotulo: 'Mensagem…' },
     { valor: 'imersao', rotulo: 'Imersão', dica: ROTULO_INTENSIDADE[intensidadeAgora()] },
   ]
-  menu(ancora, 'Momentos', itens, (v) => {
-    if (v === 'imersao') menuImersao(ancora)
-    else if (v === 'nivel' || v === 'queda') pedeQuem(v, ancora)
-    else if (v === 'mensagem') void pedeMensagem(ancora)
-    else if (v === 'sessao' && sessao) {
-      const numero = typeof sessao.numero === 'number' || typeof sessao.numero === 'string' ? String(sessao.numero) : ''
-      void disparaMomento('sessao', { numero: vocabAgora().Vm('sessao') + ' ' + numero, titulo: sessao.titulo })
-    } else void disparaMomento(v as TipoMomento)
-  }, { alinha: 'direita' })
+  menu(
+    ancora,
+    'Momentos',
+    itens,
+    (v) => {
+      if (v === 'imersao') menuImersao(ancora)
+      else if (v === 'nivel' || v === 'queda') pedeQuem(v, ancora)
+      else if (v === 'mensagem') void pedeMensagem(ancora)
+      else if (v === 'sessao' && sessao) {
+        const numero =
+          typeof sessao.numero === 'number' || typeof sessao.numero === 'string' ? String(sessao.numero) : ''
+        void disparaMomento('sessao', { numero: vocabAgora().Vm('sessao') + ' ' + numero, titulo: sessao.titulo })
+      } else void disparaMomento(v as TipoMomento)
+    },
+    { alinha: 'direita' },
+  )
 }
 
 /* ---------- INTENSIDADE RAPIDA ---------- */
 
-export const ROTULO_INTENSIDADE: Record<Intensidade, string> = { epico: 'Épico', equilibrado: 'Equilibrado', minimo: 'Mínimo', desligado: 'Desligado' }
+export const ROTULO_INTENSIDADE: Record<Intensidade, string> = {
+  epico: 'Épico',
+  equilibrado: 'Equilibrado',
+  minimo: 'Mínimo',
+  desligado: 'Desligado',
+}
 const ORDEM: Intensidade[] = ['epico', 'equilibrado', 'minimo', 'desligado']
 
 export function menuImersao(ancora: HTMLElement): void {
   const agora = intensidadeAgora()
-  menu(ancora, 'Imersão', ORDEM.map((i) => ({ valor: i, rotulo: ROTULO_INTENSIDADE[i], dica: i === agora ? 'agora' : undefined })), (v) => {
-    escolherIntensidade(v as Intensidade)
-    aviso('Imersão: ' + ROTULO_INTENSIDADE[v as Intensidade], 'ok')
-  })
-}
-
-export function cicloImersao(): void {
-  const i = ORDEM[(ORDEM.indexOf(intensidadeAgora()) + 1) % ORDEM.length] ?? 'equilibrado'
-  escolherIntensidade(i)
-  aviso('Imersão: ' + ROTULO_INTENSIDADE[i], 'ok')
+  menu(
+    ancora,
+    'Imersão',
+    ORDEM.map((i) => ({ valor: i, rotulo: ROTULO_INTENSIDADE[i], dica: i === agora ? 'agora' : undefined })),
+    (v) => {
+      escolherIntensidade(v as Intensidade)
+      aviso('Imersão: ' + ROTULO_INTENSIDADE[v as Intensidade], 'ok')
+    },
+  )
 }

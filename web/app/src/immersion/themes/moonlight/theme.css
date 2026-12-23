@@ -1,165 +1,667 @@
 /* =============== TEMA LUAR =============== */
 
-/* ---------- materia: vidro e prata ---------- */
-html[data-tema="luar"] :is(.seccols>.sec-wrap,.caixa,.ccard,.cad,.pc,.scn,.panel,.idx .doc){background-color:color-mix(in srgb,var(--bg2) 95%,transparent)}
-html[data-tema="luar"] :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.ep){box-shadow:inset 0 1px 0 color-mix(in srgb,var(--gold2) 9%,transparent),var(--e1);
-  transition:box-shadow var(--mo-micro) var(--mo-entra),border-color var(--mo-micro) var(--mo-entra)}
-@media (hover:hover){
-  html[data-tema="luar"] :is(.ccard,.cad,.pc,.evcard,.qcard,.post,.ep):hover{border-color:color-mix(in srgb,var(--gold2) 30%,var(--line2));
-    box-shadow:inset 0 1px 0 color-mix(in srgb,var(--gold2) 16%,transparent),0 0 1.75rem -.5rem color-mix(in srgb,var(--gold2) 38%,transparent),var(--e1)}
-  html[data-tema="luar"] :is(.btn,.btn.sec,.ibtn,.tbtn){transition-duration:var(--mo-micro)}
-  html[data-tema="luar"] .btn:hover{box-shadow:0 0 1.25rem -.25rem color-mix(in srgb,var(--gold2) 55%,transparent)}
-  html[data-tema="luar"] :is(.btn.sec,.ibtn,.tbtn):hover{border-color:color-mix(in srgb,var(--gold2) 45%,var(--line2));
-    box-shadow:0 0 .875rem -.25rem color-mix(in srgb,var(--gold2) 45%,transparent)}
-  html[data-tema="luar"] a:not(.btn):hover{text-shadow:0 0 .6em color-mix(in srgb,var(--gold2) 35%,transparent)}
+html[data-tema='luar'] {
+  --mundo-cena-cor: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--blood2) 26%, var(--bg)),
+    color-mix(in srgb, var(--gold) 14%, transparent)
+  );
+  --mundo-cena-op: 0.75;
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 3H3V30' stroke='%23c3cde0' stroke-width='1.2'/%3E%3Cpath d='M13 7.5a5.5 5.5 0 1 0 3.5 7a4.4 4.4 0 1 1-3.5-7Z' fill='%23c3cde0'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 3H3V30' stroke='%23c3cde0' stroke-width='1.2'/%3E%3Cpath d='M13 7.5a5.5 5.5 0 1 0 3.5 7a4.4 4.4 0 1 1-3.5-7Z' fill='%23c3cde0'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23c3cde0' stroke-width='1.2'/%3E%3Cpath d='M13 7.5a5.5 5.5 0 1 0 3.5 7a4.4 4.4 0 1 1-3.5-7Z' fill='%23c3cde0'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23c3cde0' stroke-width='1.2'/%3E%3Cpath d='M13 7.5a5.5 5.5 0 1 0 3.5 7a4.4 4.4 0 1 1-3.5-7Z' fill='%23c3cde0'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%23c3cde0' stroke-width='1.1'/%3E%3Cpath d='M15 0.4l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8Z' fill='%237393e0'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%23c3cde0' stroke-width='1.1'/%3E%3Cpath d='M15 0.4l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8Z' fill='%237393e0'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%23c3cde0' stroke-width='1.1'/%3E%3Cpath d='M15 0.4l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8Z' fill='%237393e0'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%23c3cde0' stroke-width='1.1'/%3E%3Cpath d='M15 0.4l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8Z' fill='%237393e0'/%3E%3C/g%3E%3C/svg%3E");
+  --mundo-faixa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 3H40' stroke='black' stroke-width='.8'/%3E%3Cpath d='M20 0l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z'/%3E%3C/svg%3E");
+  --mundo-cena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='200' viewBox='0 0 1200 200'%3E%3Cpath d='M0 200L0 157.2C120 157.2 120 130.6 240 130.6C360 130.6 360 149.2 480 149.2C600 149.2 600 129.1 720 129.1C840 129.1 840 124.8 960 124.8C1080 124.8 1080 157.2 1200 157.2L1200 200Z'/%3E%3Cpath d='M0 200L0 176.6C66.7 176.6 66.7 159.9 133.3 159.9C200 159.9 200 169.1 266.7 169.1C333.3 169.1 333.3 159 400 159C466.7 159 466.7 173.9 533.3 173.9C600 173.9 600 177.9 666.7 177.9C733.3 177.9 733.3 160.7 800 160.7C866.7 160.7 866.7 158.3 933.3 158.3C1000 158.3 1000 156.9 1066.7 156.9C1133.3 156.9 1133.3 176.6 1200 176.6L1200 200Z'/%3E%3Cpath d='M702 200V112H708V200Z M705 86a26 22 0 1 1 0.1 0Z M690 104a14 12 0 1 1 0.1 0Z M722 100a14 12 0 1 1 0.1 0Z'/%3E%3C/svg%3E");
 }
-html[data-tema="luar"] :focus-visible{outline-color:var(--gold2);outline-offset:3px}
-html[data-tema="luar"] .tabtraco{background:linear-gradient(90deg,transparent,var(--gold2) 30% 70%,transparent);box-shadow:0 0 .5rem color-mix(in srgb,var(--gold2) 70%,transparent)}
-html[data-tema="luar"] .nowbar .nbdot{background:radial-gradient(circle at 35% 35%,var(--gold2),var(--gold));box-shadow:0 0 .4rem color-mix(in srgb,var(--gold2) 60%,transparent)}
+html[data-tema='luar'][data-esquema='light'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 3H3V30' stroke='%232f3e5b' stroke-width='1.2'/%3E%3Cpath d='M13 7.5a5.5 5.5 0 1 0 3.5 7a4.4 4.4 0 1 1-3.5-7Z' fill='%232f3e5b'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 3H3V30' stroke='%232f3e5b' stroke-width='1.2'/%3E%3Cpath d='M13 7.5a5.5 5.5 0 1 0 3.5 7a4.4 4.4 0 1 1-3.5-7Z' fill='%232f3e5b'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%232f3e5b' stroke-width='1.2'/%3E%3Cpath d='M13 7.5a5.5 5.5 0 1 0 3.5 7a4.4 4.4 0 1 1-3.5-7Z' fill='%232f3e5b'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%232f3e5b' stroke-width='1.2'/%3E%3Cpath d='M13 7.5a5.5 5.5 0 1 0 3.5 7a4.4 4.4 0 1 1-3.5-7Z' fill='%232f3e5b'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%232f3e5b' stroke-width='1.1'/%3E%3Cpath d='M15 0.4l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8Z' fill='%231e3c86'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%232f3e5b' stroke-width='1.1'/%3E%3Cpath d='M15 0.4l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8Z' fill='%231e3c86'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%232f3e5b' stroke-width='1.1'/%3E%3Cpath d='M15 0.4l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8Z' fill='%231e3c86'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%232f3e5b' stroke-width='1.1'/%3E%3Cpath d='M15 0.4l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8Z' fill='%231e3c86'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------- materia: vidro e prata ---------- */
+html[data-tema='luar'] :is(.seccols > .sec-wrap, .caixa, .ccard, .cad, .pc, .scn, .panel, .idx .doc) {
+  background-color: color-mix(in srgb, var(--bg2) 95%, transparent);
+}
+html[data-tema='luar'] :is(.ccard, .cad, .pc, .evcard, .qcard, .post, .ep) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gold2) 9%, transparent),
+    var(--e1);
+  transition:
+    box-shadow var(--mo-micro) var(--mo-entra),
+    border-color var(--mo-micro) var(--mo-entra);
+}
+@media (hover: hover) {
+  html[data-tema='luar'] :is(.ccard, .cad, .pc, .evcard, .qcard, .post, .ep):hover {
+    border-color: color-mix(in srgb, var(--gold2) 30%, var(--line2));
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--gold2) 16%, transparent),
+      0 0 1.75rem -0.5rem color-mix(in srgb, var(--gold2) 38%, transparent),
+      var(--e1);
+  }
+  html[data-tema='luar'] :is(.btn, .btn.sec, .ibtn, .tbtn) {
+    transition-duration: var(--mo-micro);
+  }
+  html[data-tema='luar'] .btn:hover {
+    box-shadow: 0 0 1.25rem -0.25rem color-mix(in srgb, var(--gold2) 55%, transparent);
+  }
+  html[data-tema='luar'] :is(.btn.sec, .ibtn, .tbtn):hover {
+    border-color: color-mix(in srgb, var(--gold2) 45%, var(--line2));
+    box-shadow: 0 0 0.875rem -0.25rem color-mix(in srgb, var(--gold2) 45%, transparent);
+  }
+  html[data-tema='luar'] a:not(.btn):hover {
+    text-shadow: 0 0 0.6em color-mix(in srgb, var(--gold2) 35%, transparent);
+  }
+}
+html[data-tema='luar'] :focus-visible {
+  outline-color: var(--gold2);
+  outline-offset: 3px;
+}
+html[data-tema='luar'] .tabtraco {
+  background: linear-gradient(90deg, transparent, var(--gold2) 30% 70%, transparent);
+  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--gold2) 70%, transparent);
+}
+html[data-tema='luar'] .nowbar .nbdot {
+  background: radial-gradient(circle at 35% 35%, var(--gold2), var(--gold));
+  box-shadow: 0 0 0.4rem color-mix(in srgb, var(--gold2) 60%, transparent);
+}
 
 /* ---------- janela e aviso ---------- */
-html[data-tema="luar"] .ov>.sheet{box-shadow:var(--e3),inset 0 1px 0 color-mix(in srgb,var(--gold2) 14%,transparent),0 0 0 1px color-mix(in srgb,var(--gold2) 10%,transparent)}
-html[data-tema="luar"] .ov>.sheet .shead{background:linear-gradient(180deg,color-mix(in srgb,var(--gold2) 4%,transparent),transparent)}
-html[data-tema="luar"] .toasts>.toast{box-shadow:inset 3px 0 0 var(--gold2),var(--e2)}
-html[data-tema="luar"] .toasts>.toast.ok{box-shadow:inset 3px 0 0 var(--ok),var(--e2)}
-html[data-tema="luar"] .toasts>.toast.erro{box-shadow:inset 3px 0 0 var(--blood2),var(--e2)}
-html[data-tema="luar"] .toasts>.toast.aviso{box-shadow:inset 3px 0 0 var(--warn),var(--e2)}
+html[data-tema='luar'] .ov > .sheet {
+  box-shadow:
+    var(--e3),
+    inset 0 1px 0 color-mix(in srgb, var(--gold2) 14%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--gold2) 10%, transparent);
+}
+html[data-tema='luar'] .ov > .sheet .shead {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold2) 4%, transparent), transparent);
+}
+html[data-tema='luar'] .toasts > .toast {
+  box-shadow:
+    inset 3px 0 0 var(--gold2),
+    var(--e2);
+}
+html[data-tema='luar'] .toasts > .toast.ok {
+  box-shadow:
+    inset 3px 0 0 var(--ok),
+    var(--e2);
+}
+html[data-tema='luar'] .toasts > .toast.erro {
+  box-shadow:
+    inset 3px 0 0 var(--blood2),
+    var(--e2);
+}
+html[data-tema='luar'] .toasts > .toast.aviso {
+  box-shadow:
+    inset 3px 0 0 var(--warn),
+    var(--e2);
+}
 
 /* ---------- cortina ---------- */
-html[data-tema="luar"] #veuTela{position:fixed;inset:0;z-index:var(--z-frente);pointer-events:none;opacity:0;
-  background:linear-gradient(105deg,transparent 30%,color-mix(in srgb,var(--gold2) 8%,transparent) 45%,color-mix(in srgb,var(--gold2) 14%,transparent) 50%,color-mix(in srgb,var(--gold2) 8%,transparent) 55%,transparent 70%)}
+html[data-tema='luar'] #veuTela {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-frente);
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in srgb, var(--gold2) 8%, transparent) 45%,
+    color-mix(in srgb, var(--gold2) 14%, transparent) 50%,
+    color-mix(in srgb, var(--gold2) 8%, transparent) 55%,
+    transparent 70%
+  );
+}
 
 /* ---------- faixa de evento ---------- */
-html[data-tema="luar"] .evfaixa:not(.capitulo,.breve,.mensagem){background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 86%,transparent) 16% 84%,transparent);animation-name:luarfaixa}
-html[data-tema="luar"] .evfaixa .evtit{color:var(--gold2);text-shadow:0 0 1.5rem color-mix(in srgb,var(--blood2) 60%,transparent)}
-html[data-tema="luar"] .evfaixa .evorn{height:1.1rem;background:linear-gradient(90deg,transparent,var(--gold2),transparent);
-  mask:var(--gli) center/1.1rem 1.1rem no-repeat,linear-gradient(var(--fg),var(--fg)) left center/calc(50% - 1.25rem) 1px no-repeat,linear-gradient(var(--fg),var(--fg)) right center/calc(50% - 1.25rem) 1px no-repeat}
-html[data-tema="luar"] .evfaixa[data-evento="dado:falha"] .evtit{color:var(--fg2);text-shadow:0 0 1.5rem color-mix(in srgb,var(--blood) 70%,transparent)}
-html[data-tema="luar"] .evfaixa[data-evento="combate:inicio"] .evtit{color:var(--fg);text-shadow:0 0 2rem color-mix(in srgb,var(--blood2) 80%,transparent)}
-html[data-tema="luar"] .evfaixa.solene .evtit{color:var(--fg2);text-shadow:none}
-html[data-tema="luar"] .evfaixa.mensagem{border-color:color-mix(in srgb,var(--gold2) 30%,var(--line2));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--gold2) 14%,transparent),var(--e2)}
-html[data-tema="luar"] .evfaixa.mensagem .evtit{color:var(--fg);text-shadow:none}
-html[data-tema="luar"] .evfaixa.capitulo{background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--bg) 94%,transparent) 30%,color-mix(in srgb,var(--bg) 78%,transparent));
-  animation:luarcap var(--evms,1.6s) var(--mo-entra) both}
-@keyframes luarfaixa{0%{opacity:0;transform:translateY(.5rem);filter:blur(4px) brightness(1.5)}14%{opacity:1;transform:none;filter:blur(0) brightness(1)}86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-.25rem)}}
-@keyframes luarcap{0%{opacity:0}14%{opacity:1}80%{opacity:1}100%{opacity:0}}
+html[data-tema='luar'] .evfaixa:not(.capitulo, .breve, .mensagem) {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bg) 86%, transparent) 16% 84%, transparent);
+  animation-name: luarfaixa;
+}
+html[data-tema='luar'] .evfaixa .evtit {
+  color: var(--gold2);
+  text-shadow: 0 0 1.5rem color-mix(in srgb, var(--blood2) 60%, transparent);
+}
+html[data-tema='luar'] .evfaixa .evorn {
+  height: 1.1rem;
+  background: linear-gradient(90deg, transparent, var(--gold2), transparent);
+  mask:
+    var(--gli) center/1.1rem 1.1rem no-repeat,
+    linear-gradient(var(--fg), var(--fg)) left center/calc(50% - 1.25rem) 1px no-repeat,
+    linear-gradient(var(--fg), var(--fg)) right center/calc(50% - 1.25rem) 1px no-repeat;
+}
+html[data-tema='luar'] .evfaixa[data-evento='dado:falha'] .evtit {
+  color: var(--fg2);
+  text-shadow: 0 0 1.5rem color-mix(in srgb, var(--blood) 70%, transparent);
+}
+html[data-tema='luar'] .evfaixa[data-evento='combate:inicio'] .evtit {
+  color: var(--fg);
+  text-shadow: 0 0 2rem color-mix(in srgb, var(--blood2) 80%, transparent);
+}
+html[data-tema='luar'] .evfaixa.solene .evtit {
+  color: var(--fg2);
+  text-shadow: none;
+}
+html[data-tema='luar'] .evfaixa.mensagem {
+  border-color: color-mix(in srgb, var(--gold2) 30%, var(--line2));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gold2) 14%, transparent),
+    var(--e2);
+}
+html[data-tema='luar'] .evfaixa.mensagem .evtit {
+  color: var(--fg);
+  text-shadow: none;
+}
+html[data-tema='luar'] .evfaixa.capitulo {
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    color-mix(in srgb, var(--bg) 94%, transparent) 30%,
+    color-mix(in srgb, var(--bg) 78%, transparent)
+  );
+  animation: luarcap var(--evms, 1.6s) var(--mo-entra) both;
+}
+@keyframes luarfaixa {
+  0% {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    filter: blur(4px) brightness(1.5);
+  }
+  14% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0) brightness(1);
+  }
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+@keyframes luarcap {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 
 /* ---------- cinematicas ---------- */
-html[data-tema="luar"] .evcena.lc>*{position:absolute;opacity:0;pointer-events:none}
-html[data-tema="luar"] .evcena .lcveu{inset:0;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--bg) 82%,transparent) 20%,color-mix(in srgb,var(--bg) 94%,transparent))}
-html[data-tema="luar"] .evcena .lcveu.lcnoite{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 96%,transparent),color-mix(in srgb,var(--blood-dim) 90%,transparent))}
-html[data-tema="luar"] .evcena .lcsvg{left:50%;top:50%;width:min(80vmin,34rem);height:min(80vmin,34rem);transform:translate(-50%,-50%);overflow:visible}
-html[data-tema="luar"] .evcena .lcponto{fill:var(--gold2);transform-box:fill-box;transform-origin:center}
-html[data-tema="luar"] .evcena .lclinha{stroke:var(--gold2);stroke-width:.25;stroke-opacity:.7;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round}
-html[data-tema="luar"] .evcena .lclua{left:50%;top:50%;width:min(36vmin,14rem);height:min(36vmin,14rem);border-radius:50%;
-  background:radial-gradient(circle at 36% 34%,var(--gold2),color-mix(in srgb,var(--gold) 92%,var(--bg)) 72%,color-mix(in srgb,var(--gold) 70%,var(--bg)));
-  box-shadow:0 0 4rem color-mix(in srgb,var(--gold2) 45%,transparent),0 0 9rem color-mix(in srgb,var(--blood2) 30%,transparent)}
-html[data-tema="luar"] .evcena .lclua.lcnasce{top:58%;width:min(28vmin,10rem);height:min(28vmin,10rem)}
-html[data-tema="luar"] .evcena .lcnum{left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--disp);font-size:clamp(3rem,12vmin,6rem);color:var(--sobre-gold);line-height:1}
-html[data-tema="luar"] .evcena .lctit{left:50%;top:calc(50% + min(18vmin,7rem) + var(--s-4));font-family:var(--disp);font-size:var(--fs-6);letter-spacing:.18em;color:var(--gold2)}
-html[data-tema="luar"] .evcena .lcestrela{left:50%;top:42%;width:3rem;height:3rem;border-radius:50%;
-  background:radial-gradient(circle,var(--gold2) 0 12%,color-mix(in srgb,var(--gold2) 30%,transparent) 30%,transparent 70%)}
-html[data-tema="luar"] .evcena .lcnome{left:50%;top:54%;transform:translateX(-50%);font-family:var(--disp);font-size:clamp(1.75rem,5vw,3rem);font-weight:var(--fw-texto);letter-spacing:.14em;color:var(--fg2);text-align:center}
-html[data-tema="luar"] .evcena .lctexto{left:50%;top:calc(54% + 4rem);transform:translateX(-50%);max-width:min(32rem,86vw);font-size:var(--fs-4);color:var(--fg2);text-align:center;font-style:italic}
-html[data-tema="luar"] .evcena .lchorizonte{left:10%;right:10%;top:58%;height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);transform-origin:center}
-html[data-tema="luar"] .evcena .lccorpo{left:50%;top:38%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:var(--s-3);text-align:center;width:min(40rem,90vw)}
-html[data-tema="luar"] .evcena .lcsub{font-family:var(--ui);font-size:var(--fs-3);letter-spacing:.5em;text-transform:uppercase;color:var(--blood2)}
-html[data-tema="luar"] .evcena .lctitulo{font-family:var(--disp);font-size:clamp(2rem,6vw,4.5rem);line-height:1.05;letter-spacing:.06em;color:var(--fg);text-shadow:0 0 2.5rem color-mix(in srgb,var(--blood2) 60%,transparent)}
+html[data-tema='luar'] .evcena.lc > * {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-tema='luar'] .evcena .lcveu {
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--bg) 82%, transparent) 20%,
+    color-mix(in srgb, var(--bg) 94%, transparent)
+  );
+}
+html[data-tema='luar'] .evcena .lcveu.lcnoite {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 96%, transparent),
+    color-mix(in srgb, var(--blood-dim) 90%, transparent)
+  );
+}
+html[data-tema='luar'] .evcena .lcsvg {
+  left: 50%;
+  top: 50%;
+  width: min(80vmin, 34rem);
+  height: min(80vmin, 34rem);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+html[data-tema='luar'] .evcena .lcponto {
+  fill: var(--gold2);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+html[data-tema='luar'] .evcena .lclinha {
+  stroke: var(--gold2);
+  stroke-width: 0.25;
+  stroke-opacity: 0.7;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+}
+html[data-tema='luar'] .evcena .lclua {
+  left: 50%;
+  top: 50%;
+  width: min(36vmin, 14rem);
+  height: min(36vmin, 14rem);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 36% 34%,
+    var(--gold2),
+    color-mix(in srgb, var(--gold) 92%, var(--bg)) 72%,
+    color-mix(in srgb, var(--gold) 70%, var(--bg))
+  );
+  box-shadow:
+    0 0 4rem color-mix(in srgb, var(--gold2) 45%, transparent),
+    0 0 9rem color-mix(in srgb, var(--blood2) 30%, transparent);
+}
+html[data-tema='luar'] .evcena .lclua.lcnasce {
+  top: 58%;
+  width: min(28vmin, 10rem);
+  height: min(28vmin, 10rem);
+}
+html[data-tema='luar'] .evcena .lcnum {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--disp);
+  font-size: clamp(3rem, 12vmin, 6rem);
+  color: var(--sobre-gold);
+  line-height: 1;
+}
+html[data-tema='luar'] .evcena .lctit {
+  left: 50%;
+  top: calc(50% + min(18vmin, 7rem) + var(--s-4));
+  font-family: var(--disp);
+  font-size: var(--fs-6);
+  letter-spacing: 0.18em;
+  color: var(--gold2);
+}
+html[data-tema='luar'] .evcena .lcestrela {
+  left: 50%;
+  top: 42%;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--gold2) 0 12%,
+    color-mix(in srgb, var(--gold2) 30%, transparent) 30%,
+    transparent 70%
+  );
+}
+html[data-tema='luar'] .evcena .lcnome {
+  left: 50%;
+  top: 54%;
+  transform: translateX(-50%);
+  font-family: var(--disp);
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  font-weight: var(--fw-texto);
+  letter-spacing: 0.14em;
+  color: var(--fg2);
+  text-align: center;
+}
+html[data-tema='luar'] .evcena .lctexto {
+  left: 50%;
+  top: calc(54% + 4rem);
+  transform: translateX(-50%);
+  max-width: min(32rem, 86vw);
+  font-size: var(--fs-4);
+  color: var(--fg2);
+  text-align: center;
+  font-style: italic;
+}
+html[data-tema='luar'] .evcena .lchorizonte {
+  left: 10%;
+  right: 10%;
+  top: 58%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold2), transparent);
+  transform-origin: center;
+}
+html[data-tema='luar'] .evcena .lccorpo {
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  text-align: center;
+  width: min(40rem, 90vw);
+}
+html[data-tema='luar'] .evcena .lcsub {
+  font-family: var(--ui);
+  font-size: var(--fs-3);
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--blood2);
+}
+html[data-tema='luar'] .evcena .lctitulo {
+  font-family: var(--disp);
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  color: var(--fg);
+  text-shadow: 0 0 2.5rem color-mix(in srgb, var(--blood2) 60%, transparent);
+}
 
 /* ---------- clima ---------- */
-html[data-tema="luar"][data-clima="descanso"] .atmo::after{background:radial-gradient(ellipse at 92% 12%,color-mix(in srgb,var(--warn) 10%,transparent),transparent 50%),
-  radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--gold) 12%,transparent),transparent 70%)}
+html[data-tema='luar'][data-clima='descanso'] .atmo::after {
+  background:
+    radial-gradient(ellipse at 92% 12%, color-mix(in srgb, var(--warn) 10%, transparent), transparent 50%),
+    radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 70%);
+}
 
 /* ---------- carregando: fases da lua ---------- */
-html[data-tema="luar"] .carrega-tema[data-materia="noite"] .ctfig{position:relative;border:0;border-radius:50%;animation:none;
-  box-shadow:0 0 2rem color-mix(in srgb,var(--gold2) 30%,transparent)}
-html[data-tema="luar"] .carrega-tema[data-materia="noite"] .ctfig>i{position:absolute;inset:0;border-radius:50%}
-html[data-tema="luar"] .carrega-tema[data-materia="noite"] .ctfig>i:nth-child(1){background:radial-gradient(circle at 36% 34%,var(--gold2),var(--gold) 75%)}
-html[data-tema="luar"] .carrega-tema[data-materia="noite"] .ctfig>i:nth-child(2){background:radial-gradient(circle closest-side,color-mix(in srgb,var(--bg) 94%,transparent) 97%,transparent 100%) 1.4rem 0/100% 100% no-repeat;
-  animation:luarfases 4.8s var(--mo-enfase) infinite}
-html[data-tema="luar"] .carrega-tema[data-materia="noite"] .ctfig>i:nth-child(3){inset:-1.25rem;border-radius:0;
-  background:radial-gradient(circle,var(--gold2) 0 1px,transparent 1.5px) 10% 20%/2.5rem 2.5rem,radial-gradient(circle,var(--gold2) 0 1px,transparent 1.5px) 70% 85%/3.25rem 3.25rem;
-  opacity:.6;animation:luarcintila 4s ease-in-out infinite alternate}
-@keyframes luarfases{from{background-position:-4.3rem 0}to{background-position:4.3rem 0}}
-@keyframes luarcintila{from{opacity:.25}to{opacity:.7}}
+html[data-tema='luar'] .carrega-tema[data-materia='noite'] .ctfig {
+  position: relative;
+  border: 0;
+  border-radius: 50%;
+  animation: none;
+  box-shadow: 0 0 2rem color-mix(in srgb, var(--gold2) 30%, transparent);
+}
+html[data-tema='luar'] .carrega-tema[data-materia='noite'] .ctfig > i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+html[data-tema='luar'] .carrega-tema[data-materia='noite'] .ctfig > i:nth-child(1) {
+  background: radial-gradient(circle at 36% 34%, var(--gold2), var(--gold) 75%);
+}
+html[data-tema='luar'] .carrega-tema[data-materia='noite'] .ctfig > i:nth-child(2) {
+  background: radial-gradient(circle closest-side, color-mix(in srgb, var(--bg) 94%, transparent) 97%, transparent 100%)
+    1.4rem 0/100% 100% no-repeat;
+  animation: luarfases 4.8s var(--mo-enfase) infinite;
+}
+html[data-tema='luar'] .carrega-tema[data-materia='noite'] .ctfig > i:nth-child(3) {
+  inset: -1.25rem;
+  border-radius: 0;
+  background:
+    radial-gradient(circle, var(--gold2) 0 1px, transparent 1.5px) 10% 20%/2.5rem 2.5rem,
+    radial-gradient(circle, var(--gold2) 0 1px, transparent 1.5px) 70% 85%/3.25rem 3.25rem;
+  opacity: 0.6;
+  animation: luarcintila 4s ease-in-out infinite alternate;
+}
+@keyframes luarfases {
+  from {
+    background-position: -4.3rem 0;
+  }
+  to {
+    background-position: 4.3rem 0;
+  }
+}
+@keyframes luarcintila {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.7;
+  }
+}
 
 /* ---------- lista vazia ---------- */
-html[data-tema="luar"] .empty[data-materia="noite"] .vzfig{display:block;position:relative;width:5rem;height:5rem;margin:0 auto var(--s-3)}
-html[data-tema="luar"] .empty[data-materia="noite"] .vzfig>i{position:absolute;inset:0}
-html[data-tema="luar"] .empty[data-materia="noite"] .vzfig>i:nth-child(1){inset:.5rem 1.5rem 1.5rem .5rem;background:color-mix(in srgb,var(--gold2) 70%,var(--bg));mask:var(--gli) center/contain no-repeat}
-html[data-tema="luar"] .empty[data-materia="noite"] .vzfig>i:nth-child(2){background:var(--fg3);animation:luarcintila 5s ease-in-out infinite alternate;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='black' stroke='black' stroke-width='.8'%3E%3Cpath d='M46 70 58 58 72 62 76 44' fill='none' stroke-dasharray='2 2'/%3E%3Ccircle cx='46' cy='70' r='1.8'/%3E%3Ccircle cx='58' cy='58' r='1.4'/%3E%3Ccircle cx='72' cy='62' r='1.8'/%3E%3Ccircle cx='76' cy='44' r='1.4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+html[data-tema='luar'] .empty[data-materia='noite'] .vzfig {
+  display: block;
+  position: relative;
+  width: 5rem;
+  height: 5rem;
+  margin: 0 auto var(--s-3);
+}
+html[data-tema='luar'] .empty[data-materia='noite'] .vzfig > i {
+  position: absolute;
+  inset: 0;
+}
+html[data-tema='luar'] .empty[data-materia='noite'] .vzfig > i:nth-child(1) {
+  inset: 0.5rem 1.5rem 1.5rem 0.5rem;
+  background: color-mix(in srgb, var(--gold2) 70%, var(--bg));
+  mask: var(--gli) center/contain no-repeat;
+}
+html[data-tema='luar'] .empty[data-materia='noite'] .vzfig > i:nth-child(2) {
+  background: var(--fg3);
+  animation: luarcintila 5s ease-in-out infinite alternate;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='black' stroke='black' stroke-width='.8'%3E%3Cpath d='M46 70 58 58 72 62 76 44' fill='none' stroke-dasharray='2 2'/%3E%3Ccircle cx='46' cy='70' r='1.8'/%3E%3Ccircle cx='58' cy='58' r='1.4'/%3E%3Ccircle cx='72' cy='62' r='1.8'/%3E%3Ccircle cx='76' cy='44' r='1.4'/%3E%3C/g%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
 
 /* ---------- ficha ---------- */
-html[data-tema="luar"] .fxtrilho{background:color-mix(in srgb,var(--bg) 70%,var(--bg4));box-shadow:inset 0 0 0 1px var(--line2),inset 0 1px 0 color-mix(in srgb,var(--gold2) 10%,transparent)}
-html[data-tema="luar"] .fxtrilho>.valor{background:linear-gradient(90deg,var(--blood),var(--blood2) 70%,var(--gold2))}
-html[data-tema="luar"] .fxtrilho>.valor::after{content:"";position:absolute;right:0;top:0;width:.625rem;height:100%;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle closest-side,color-mix(in srgb,var(--bg) 88%,transparent) 96%,transparent 100%) calc(var(--pc,100) * -.0065rem) 0/100% 100% no-repeat,
-    radial-gradient(circle at 35% 35%,var(--gold2),var(--gold));box-shadow:0 0 .5rem var(--gold2)}
-html[data-tema="luar"] .fxtrilho.dano>.valor{animation:luardano .6s var(--mo-enfase)}
-html[data-tema="luar"] .fxtrilho.cura>.valor{animation:luarcura .8s var(--mo-entra)}
-@keyframes luardano{30%{filter:brightness(.55)}}
-@keyframes luarcura{from{filter:brightness(1.9)}}
-html[data-tema="luar"] .fxcond .cond[aria-pressed="true"]{border-color:color-mix(in srgb,var(--gold2) 45%,var(--line2));box-shadow:0 0 .75rem -.2rem color-mix(in srgb,var(--gold2) 50%,transparent)}
-html[data-tema="luar"] .fxcond .cond[aria-pressed="true"] .condico{border-radius:0;background:var(--gold2);
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0 14.5 9.5 24 12 14.5 14.5 12 24 9.5 14.5 0 12 9.5 9.5z'/%3E%3C/svg%3E") center/contain no-repeat}
-html[data-tema="luar"] .fxinv .inv{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--gold2) 7%,transparent);transition:box-shadow var(--mo-micro) var(--mo-entra),border-color var(--mo-micro)}
-html[data-tema="luar"] .fxinv .inv.arrastando{border-color:color-mix(in srgb,var(--gold2) 40%,var(--line2));box-shadow:0 .75rem 1.5rem -.5rem var(--sh),0 0 1.25rem -.25rem color-mix(in srgb,var(--gold2) 45%,transparent)}
+html[data-tema='luar'] .fxtrilho {
+  background: color-mix(in srgb, var(--bg) 70%, var(--bg4));
+  box-shadow:
+    inset 0 0 0 1px var(--line2),
+    inset 0 1px 0 color-mix(in srgb, var(--gold2) 10%, transparent);
+}
+html[data-tema='luar'] .fxtrilho > .valor {
+  background: linear-gradient(90deg, var(--blood), var(--blood2) 70%, var(--gold2));
+}
+html[data-tema='luar'] .fxtrilho > .valor::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 0.625rem;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle closest-side, color-mix(in srgb, var(--bg) 88%, transparent) 96%, transparent 100%)
+      calc(var(--pc, 100) * -0.0065rem) 0/100% 100% no-repeat,
+    radial-gradient(circle at 35% 35%, var(--gold2), var(--gold));
+  box-shadow: 0 0 0.5rem var(--gold2);
+}
+html[data-tema='luar'] .fxtrilho.dano > .valor {
+  animation: luardano 0.6s var(--mo-enfase);
+}
+html[data-tema='luar'] .fxtrilho.cura > .valor {
+  animation: luarcura 0.8s var(--mo-entra);
+}
+@keyframes luardano {
+  30% {
+    filter: brightness(0.55);
+  }
+}
+@keyframes luarcura {
+  from {
+    filter: brightness(1.9);
+  }
+}
+html[data-tema='luar'] .fxcond .cond[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--gold2) 45%, var(--line2));
+  box-shadow: 0 0 0.75rem -0.2rem color-mix(in srgb, var(--gold2) 50%, transparent);
+}
+html[data-tema='luar'] .fxcond .cond[aria-pressed='true'] .condico {
+  border-radius: 0;
+  background: var(--gold2);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0 14.5 9.5 24 12 14.5 14.5 12 24 9.5 14.5 0 12 9.5 9.5z'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+html[data-tema='luar'] .fxinv .inv {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold2) 7%, transparent);
+  transition:
+    box-shadow var(--mo-micro) var(--mo-entra),
+    border-color var(--mo-micro);
+}
+html[data-tema='luar'] .fxinv .inv.arrastando {
+  border-color: color-mix(in srgb, var(--gold2) 40%, var(--line2));
+  box-shadow:
+    0 0.75rem 1.5rem -0.5rem var(--sh),
+    0 0 1.25rem -0.25rem color-mix(in srgb, var(--gold2) 45%, transparent);
+}
 
 /* ---------- tarefa longa ---------- */
-html[data-tema="luar"] .tarefabar{background:var(--bg4);box-shadow:inset 0 0 0 1px var(--line2)}
-html[data-tema="luar"] .tarefabar::-webkit-progress-value{background:linear-gradient(90deg,var(--blood),var(--blood2) 75%,var(--gold2));box-shadow:0 0 .5rem var(--gold2)}
-html[data-tema="luar"] .tarefabar::-moz-progress-bar{background:linear-gradient(90deg,var(--blood),var(--blood2) 75%,var(--gold2))}
-html[data-tema="luar"] .tarefabar:indeterminate{background:radial-gradient(closest-side,var(--gold2),color-mix(in srgb,var(--gold2) 0%,transparent)) 0 50%/1.5rem 100% no-repeat,var(--bg4);
-  animation:luarcorre 2.4s var(--mo-enfase) infinite}
-@keyframes luarcorre{from{background-position:-10% 50%,0 0}to{background-position:110% 50%,0 0}}
+html[data-tema='luar'] .tarefabar {
+  background: var(--bg4);
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+html[data-tema='luar'] .tarefabar::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--blood), var(--blood2) 75%, var(--gold2));
+  box-shadow: 0 0 0.5rem var(--gold2);
+}
+html[data-tema='luar'] .tarefabar::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--blood), var(--blood2) 75%, var(--gold2));
+}
+html[data-tema='luar'] .tarefabar:indeterminate {
+  background:
+    radial-gradient(closest-side, var(--gold2), color-mix(in srgb, var(--gold2) 0%, transparent)) 0 50%/1.5rem 100%
+      no-repeat,
+    var(--bg4);
+  animation: luarcorre 2.4s var(--mo-enfase) infinite;
+}
+@keyframes luarcorre {
+  from {
+    background-position:
+      -10% 50%,
+      0 0;
+  }
+  to {
+    background-position:
+      110% 50%,
+      0 0;
+  }
+}
 
 /* ---------- gravou ---------- */
-html[data-tema="luar"] .savest.salvo .svico{animation:luarsalvo .9s var(--mo-entra)}
-@keyframes luarsalvo{from{filter:drop-shadow(0 0 .35rem var(--gold2)) brightness(1.6)}}
+html[data-tema='luar'] .savest.salvo .svico {
+  animation: luarsalvo 0.9s var(--mo-entra);
+}
+@keyframes luarsalvo {
+  from {
+    filter: drop-shadow(0 0 0.35rem var(--gold2)) brightness(1.6);
+  }
+}
 
 /* ---------- letras ---------- */
-html[data-tema="luar"] .rv-nevoa{text-shadow:0 0 1rem color-mix(in srgb,var(--gold2) 40%,transparent)}
+html[data-tema='luar'] .rv-nevoa {
+  text-shadow: 0 0 1rem color-mix(in srgb, var(--gold2) 40%, transparent);
+}
 
 /* ---------- minimo e desligado ---------- */
-html[data-tema="luar"]:is([data-int="minimo"],[data-int="desligado"]) .carrega-tema .ctfig>i{animation:none}
-html[data-tema="luar"]:is([data-int="minimo"],[data-int="desligado"]) .empty .vzfig>i{animation:none}
-html[data-tema="luar"]:is([data-int="minimo"],[data-int="desligado"]) .tarefabar:indeterminate{animation-duration:4s}
-html[data-tema="luar"]:is([data-int="minimo"],[data-int="desligado"]) .evfaixa:not(.capitulo,.breve,.mensagem){animation-name:evfaixa}
+html[data-tema='luar']:is([data-int='minimo'], [data-int='desligado']) .carrega-tema .ctfig > i {
+  animation: none;
+}
+html[data-tema='luar']:is([data-int='minimo'], [data-int='desligado']) .empty .vzfig > i {
+  animation: none;
+}
+html[data-tema='luar']:is([data-int='minimo'], [data-int='desligado']) .tarefabar:indeterminate {
+  animation-duration: 4s;
+}
+html[data-tema='luar']:is([data-int='minimo'], [data-int='desligado']) .evfaixa:not(.capitulo, .breve, .mensagem) {
+  animation-name: evfaixa;
+}
 
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="luar"] .evfaixa:not(.capitulo,.breve,.mensagem){animation:none}
-  html[data-tema="luar"] .evfaixa.capitulo{animation:none}
-  html[data-tema="luar"] .carrega-tema[data-materia="noite"] .ctfig>i:nth-child(2){animation:none}
-  html[data-tema="luar"] .carrega-tema[data-materia="noite"] .ctfig>i:nth-child(3){animation:none}
-  html[data-tema="luar"] .empty[data-materia="noite"] .vzfig>i:nth-child(2){animation:none}
-  html[data-tema="luar"] .fxtrilho.dano>.valor{animation:none}
-  html[data-tema="luar"] .fxtrilho.cura>.valor{animation:none}
-  html[data-tema="luar"] .tarefabar:indeterminate{animation:none}
-  html[data-tema="luar"] .savest.salvo .svico{animation:none}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='luar'] .evfaixa:not(.capitulo, .breve, .mensagem) {
+    animation: none;
+  }
+  html[data-tema='luar'] .evfaixa.capitulo {
+    animation: none;
+  }
+  html[data-tema='luar'] .carrega-tema[data-materia='noite'] .ctfig > i:nth-child(2) {
+    animation: none;
+  }
+  html[data-tema='luar'] .carrega-tema[data-materia='noite'] .ctfig > i:nth-child(3) {
+    animation: none;
+  }
+  html[data-tema='luar'] .empty[data-materia='noite'] .vzfig > i:nth-child(2) {
+    animation: none;
+  }
+  html[data-tema='luar'] .fxtrilho.dano > .valor {
+    animation: none;
+  }
+  html[data-tema='luar'] .fxtrilho.cura > .valor {
+    animation: none;
+  }
+  html[data-tema='luar'] .tarefabar:indeterminate {
+    animation: none;
+  }
+  html[data-tema='luar'] .savest.salvo .svico {
+    animation: none;
+  }
 }
 
 /* ---------- ponta da tarefa: lua ---------- */
-html[data-tema="luar"] .tarefaponta::before{content:"";width:.8rem;height:.8rem;transform:translate(-50%,-115%);background:var(--fg);
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M10 1a7 7 0 1 0 5 11A6 6 0 0 1 10 1z'/%3E%3C/svg%3E") center/contain no-repeat;
-  filter:drop-shadow(0 0 .25rem color-mix(in srgb,var(--fg) 60%,transparent))}
-html[data-tema="luar"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:lrlua 3s ease-in-out infinite alternate}
-@keyframes lrlua{from{transform:translate(-50%,-115%)}to{transform:translate(-50%,-140%)}}
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="luar"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
+html[data-tema='luar'] .tarefaponta::before {
+  content: '';
+  width: 0.8rem;
+  height: 0.8rem;
+  transform: translate(-50%, -115%);
+  background: var(--fg);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M10 1a7 7 0 1 0 5 11A6 6 0 0 1 10 1z'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+  filter: drop-shadow(0 0 0.25rem color-mix(in srgb, var(--fg) 60%, transparent));
+}
+html[data-tema='luar']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::before {
+  animation: lrlua 3s ease-in-out infinite alternate;
+}
+@keyframes lrlua {
+  from {
+    transform: translate(-50%, -115%);
+  }
+  to {
+    transform: translate(-50%, -140%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='luar']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::before {
+    animation: none;
+  }
 }
 
 /* ---------- aviso: luar que passa ---------- */
-html[data-tema="luar"] .toast .tamb{overflow:hidden}
-html[data-tema="luar"] .toast .tamb::before{content:"";top:0;bottom:0;left:-40%;width:35%;
-  background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--fg) 12%,transparent),transparent);animation:lravbrilho 5s ease-in-out infinite}
-html[data-tema="luar"] .toast .tamb>i{width:.25rem;height:.25rem;border-radius:50%;background:var(--gold2);opacity:0;animation:lravestrela 3s ease-in-out infinite}
-html[data-tema="luar"] .toast .tamb>i:nth-child(1){right:.6rem;top:.4rem}
-html[data-tema="luar"] .toast .tamb>i:nth-child(2){right:1.6rem;bottom:.4rem;animation-delay:1s}
-html[data-tema="luar"] .toast .tamb>i:nth-child(3){right:3rem;top:.6rem;animation-delay:2s}
-@keyframes lravbrilho{0%,30%{transform:translateX(0)}100%{transform:translateX(420%)}}
-@keyframes lravestrela{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="luar"] .toast .tamb::before{animation:none}
-  html[data-tema="luar"] .toast .tamb>i{animation:none}
+html[data-tema='luar'] .toast .tamb {
+  overflow: hidden;
+}
+html[data-tema='luar'] .toast .tamb::before {
+  content: '';
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 35%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--fg) 12%, transparent), transparent);
+  animation: lravbrilho 5s ease-in-out infinite;
+}
+html[data-tema='luar'] .toast .tamb > i {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: var(--gold2);
+  opacity: 0;
+  animation: lravestrela 3s ease-in-out infinite;
+}
+html[data-tema='luar'] .toast .tamb > i:nth-child(1) {
+  right: 0.6rem;
+  top: 0.4rem;
+}
+html[data-tema='luar'] .toast .tamb > i:nth-child(2) {
+  right: 1.6rem;
+  bottom: 0.4rem;
+  animation-delay: 1s;
+}
+html[data-tema='luar'] .toast .tamb > i:nth-child(3) {
+  right: 3rem;
+  top: 0.6rem;
+  animation-delay: 2s;
+}
+@keyframes lravbrilho {
+  0%,
+  30% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(420%);
+  }
+}
+@keyframes lravestrela {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='luar'] .toast .tamb::before {
+    animation: none;
+  }
+  html[data-tema='luar'] .toast .tamb > i {
+    animation: none;
+  }
 }

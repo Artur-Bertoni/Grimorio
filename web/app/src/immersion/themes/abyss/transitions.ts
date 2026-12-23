@@ -1,5 +1,5 @@
-import type { Direcao } from '../../../app/routes'
-import type { Curva, TransicaoAviso, TransicaoJanela, TransicaoTela, Travessia } from '../../types'
+import type { Direcao } from '@/shared/navigation/routes'
+import type { Curva, TransicaoAviso, TransicaoJanela, TransicaoTela, Travessia } from '@/immersion/types'
 
 const curva = (k: Curva) => 'cubic-bezier(' + k.join(',') + ')'
 
@@ -25,8 +25,18 @@ export const tela: TransicaoTela = {
     return el.animate(
       [
         { opacity: 0, transform: `translate(${x}px, 26px) scale(${s}) skewX(1.4deg)`, filter: ESCURO },
-        { opacity: 0.85, transform: `translate(${x * 0.3}px, 8px) scale(${(s + 1) / 2}) skewX(-.7deg)`, filter: 'blur(2px) brightness(.8)', offset: 0.45 },
-        { opacity: 1, transform: 'translate(0px, 2px) scale(1) skewX(.25deg)', filter: 'blur(.4px) brightness(.96)', offset: 0.75 },
+        {
+          opacity: 0.85,
+          transform: `translate(${x * 0.3}px, 8px) scale(${(s + 1) / 2}) skewX(-.7deg)`,
+          filter: 'blur(2px) brightness(.8)',
+          offset: 0.45,
+        },
+        {
+          opacity: 1,
+          transform: 'translate(0px, 2px) scale(1) skewX(.25deg)',
+          filter: 'blur(.4px) brightness(.96)',
+          offset: 0.75,
+        },
         { opacity: 1, transform: 'translate(0px, 0px) scale(1) skewX(0deg)', filter: CLARO },
       ],
       { duration: c.ms(c.mov.painel), delay: c.atraso, easing: curva(c.mov.entra), fill: 'backwards' },
@@ -46,7 +56,11 @@ export const tela: TransicaoTela = {
     const ms = Math.min(560, c.ms(c.mov.painel))
     return [
       veu.animate(
-        [{ opacity: 0, transform: 'translateY(-4%)' }, { opacity: 0.7, offset: 0.4 }, { opacity: 0, transform: 'translateY(3%)' }],
+        [
+          { opacity: 0, transform: 'translateY(-4%)' },
+          { opacity: 0.7, offset: 0.4 },
+          { opacity: 0, transform: 'translateY(3%)' },
+        ],
         { duration: ms, easing: curva(c.mov.entra) },
       ),
     ]
@@ -56,7 +70,8 @@ export const tela: TransicaoTela = {
 /* ---------- JANELA: SOBE DO FUNDO ---------- */
 
 function partida(caixa: HTMLElement, origem: DOMRect | null, documento: boolean): string {
-  if (documento || !origem || origem.width <= 0) return documento ? 'translate(0px, 48px) scale(.93)' : 'translate(0px, 22px) scale(.965)'
+  if (documento || !origem || origem.width <= 0)
+    return documento ? 'translate(0px, 48px) scale(.93)' : 'translate(0px, 22px) scale(.965)'
   const f = caixa.getBoundingClientRect()
   const dx = (origem.left + origem.width / 2 - (f.left + f.width / 2)) * 0.25
   const dy = (origem.top + origem.height / 2 - (f.top + f.height / 2)) * 0.25 + 18
@@ -67,7 +82,11 @@ export const janela: TransicaoJanela = {
   entra(caixa, c) {
     return caixa.animate(
       [
-        { opacity: 0, transform: partida(caixa, c.origem, c.documento) + ' skewX(1deg)', filter: 'blur(4px) brightness(.5)' },
+        {
+          opacity: 0,
+          transform: partida(caixa, c.origem, c.documento) + ' skewX(1deg)',
+          filter: 'blur(4px) brightness(.5)',
+        },
         { opacity: 1, filter: 'blur(1px) brightness(.85)', offset: 0.5 },
         { opacity: 1, transform: 'translate(0px, 0px) scale(1) skewX(0deg)', filter: CLARO },
       ],

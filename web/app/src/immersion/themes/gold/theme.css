@@ -1,0 +1,881 @@
+/* =============== TEMA OURO =============== */
+
+/* ---------- materia: ouro batido, veludo e filigrana ---------- */
+html[data-tema='ouro'] {
+  --mundo-cena-cor: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--gold) 34%, var(--bg)),
+    color-mix(in srgb, var(--gold) 16%, transparent)
+  );
+  --mundo-cena-op: 0.7;
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 3H3V30' stroke='%23f3c64f' stroke-width='1.8'/%3E%3Cpath d='M30 6.5H6.5V30' stroke='%23ffdf80' stroke-width='0.8'/%3E%3Cpath d='M9 4.5 13.5 9 9 13.5 4.5 9Z' fill='%23b01a45' stroke='%23ffdf80' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='1' fill='%23fbf1d6'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 3H3V30' stroke='%23f3c64f' stroke-width='1.8'/%3E%3Cpath d='M30 6.5H6.5V30' stroke='%23ffdf80' stroke-width='0.8'/%3E%3Cpath d='M9 4.5 13.5 9 9 13.5 4.5 9Z' fill='%23b01a45' stroke='%23ffdf80' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='1' fill='%23fbf1d6'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23f3c64f' stroke-width='1.8'/%3E%3Cpath d='M30 6.5H6.5V30' stroke='%23ffdf80' stroke-width='0.8'/%3E%3Cpath d='M9 4.5 13.5 9 9 13.5 4.5 9Z' fill='%23b01a45' stroke='%23ffdf80' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='1' fill='%23fbf1d6'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23f3c64f' stroke-width='1.8'/%3E%3Cpath d='M30 6.5H6.5V30' stroke='%23ffdf80' stroke-width='0.8'/%3E%3Cpath d='M9 4.5 13.5 9 9 13.5 4.5 9Z' fill='%23b01a45' stroke='%23ffdf80' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='1' fill='%23fbf1d6'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%23f3c64f' stroke-width='1.8'/%3E%3Cpath d='M0 6.5H30' stroke='%23ffdf80' stroke-width='0.8'/%3E%3Ccircle cx='3.75' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='11.25' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='18.75' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='26.25' cy='3' r='1.2' fill='%23ffdf80'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%23f3c64f' stroke-width='1.8'/%3E%3Cpath d='M0 6.5H30' stroke='%23ffdf80' stroke-width='0.8'/%3E%3Ccircle cx='3.75' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='11.25' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='18.75' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='26.25' cy='3' r='1.2' fill='%23ffdf80'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%23f3c64f' stroke-width='1.8'/%3E%3Cpath d='M0 6.5H30' stroke='%23ffdf80' stroke-width='0.8'/%3E%3Ccircle cx='3.75' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='11.25' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='18.75' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='26.25' cy='3' r='1.2' fill='%23ffdf80'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%23f3c64f' stroke-width='1.8'/%3E%3Cpath d='M0 6.5H30' stroke='%23ffdf80' stroke-width='0.8'/%3E%3Ccircle cx='3.75' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='11.25' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='18.75' cy='3' r='1.2' fill='%23ffdf80'/%3E%3Ccircle cx='26.25' cy='3' r='1.2' fill='%23ffdf80'/%3E%3C/g%3E%3C/svg%3E");
+  --mundo-faixa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 2H40' stroke='black' stroke-width='1.4'/%3E%3Ccircle cx='5' cy='5.5' r='1.5'/%3E%3Ccircle cx='15' cy='5.5' r='1.5'/%3E%3Ccircle cx='25' cy='5.5' r='1.5'/%3E%3Ccircle cx='35' cy='5.5' r='1.5'/%3E%3C/svg%3E");
+  --mundo-cena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='200' viewBox='0 0 1200 200'%3E%3Cpath d='M0 200L0 150.5C60 150.5 60 160 120 160C180 160 180 162.9 240 162.9C300 162.9 300 155.2 360 155.2C420 155.2 420 152 480 152C540 152 540 152.1 600 152.1C660 152.1 660 171.8 720 171.8C780 171.8 780 156.1 840 156.1C900 156.1 900 154.3 960 154.3C1020 154.3 1020 168.7 1080 168.7C1140 168.7 1140 150.5 1200 150.5L1200 200Z'/%3E%3Cpath d='M0 155a11.4 6 0 1 0 0.1 0ZM18.3 155a12.2 6 0 1 0 0.1 0ZM43.2 161.3a14 6 0 1 0 0.1 0ZM66.7 161.7a10.6 6 0 1 0 0.1 0ZM84 165.6a13 6 0 1 0 0.1 0ZM101.6 170.9a11.3 6 0 1 0 0.1 0ZM123.2 175.1a14 6 0 1 0 0.1 0ZM146.9 171.5a14 6 0 1 0 0.1 0ZM167.1 171.7a10.3 6 0 1 0 0.1 0ZM189.4 175.7a11 6 0 1 0 0.1 0ZM208.1 178.2a10.7 6 0 1 0 0.1 0ZM227 171.2a11.8 6 0 1 0 0.1 0ZM246 170.5a11.9 6 0 1 0 0.1 0ZM265.7 168.6a10 6 0 1 0 0.1 0ZM286.1 165.6a14.8 6 0 1 0 0.1 0ZM308.3 162.2a10.7 6 0 1 0 0.1 0ZM329.5 160.6a15 6 0 1 0 0.1 0ZM347.5 158.7a14 6 0 1 0 0.1 0ZM368.1 158.8a12.5 6 0 1 0 0.1 0ZM386 150.5a12.6 6 0 1 0 0.1 0ZM409.2 148.4a13.6 6 0 1 0 0.1 0ZM434 140.9a12.1 6 0 1 0 0.1 0ZM457.6 137.2a10.3 6 0 1 0 0.1 0ZM477.1 140a12.9 6 0 1 0 0.1 0ZM501.8 134.2a10.7 6 0 1 0 0.1 0ZM517.9 134.6a13.4 6 0 1 0 0.1 0ZM537.6 131.7a11.8 6 0 1 0 0.1 0ZM555 134.7a11.1 6 0 1 0 0.1 0ZM575.8 129.2a15.7 6 0 1 0 0.1 0ZM595.5 133.2a15.4 6 0 1 0 0.1 0ZM614.6 135.5a12.4 6 0 1 0 0.1 0ZM636.2 133.6a15.5 6 0 1 0 0.1 0ZM656.5 142a13.2 6 0 1 0 0.1 0ZM676.2 142a10.5 6 0 1 0 0.1 0ZM697.6 140.4a13.6 6 0 1 0 0.1 0ZM716.1 147.1a13.4 6 0 1 0 0.1 0ZM739.9 151.4a12.8 6 0 1 0 0.1 0ZM758.1 150.8a12.7 6 0 1 0 0.1 0ZM776.8 159a12.6 6 0 1 0 0.1 0ZM801.7 163.4a14.4 6 0 1 0 0.1 0ZM824.2 170.1a12.5 6 0 1 0 0.1 0ZM848.1 166.2a12 6 0 1 0 0.1 0ZM869.1 172.2a14.3 6 0 1 0 0.1 0ZM892.2 175.4a14.2 6 0 1 0 0.1 0ZM912.7 175.2a11.7 6 0 1 0 0.1 0ZM933 175.8a14.6 6 0 1 0 0.1 0ZM956 174.5a13.8 6 0 1 0 0.1 0ZM976.8 177.8a14.3 6 0 1 0 0.1 0ZM1000.9 176.7a11.9 6 0 1 0 0.1 0ZM1024.4 169.3a13.8 6 0 1 0 0.1 0ZM1040.9 172.4a10.7 6 0 1 0 0.1 0ZM1058.1 169a12 6 0 1 0 0.1 0ZM1084 163.2a10.5 6 0 1 0 0.1 0ZM1101 158a10.7 6 0 1 0 0.1 0ZM1118.9 156.5a14.7 6 0 1 0 0.1 0ZM1135.1 153.5a12.7 6 0 1 0 0.1 0ZM1153.2 150.6a10.1 6 0 1 0 0.1 0ZM1173.4 147a13.3 6 0 1 0 0.1 0ZM1195.7 139.9a11.5 6 0 1 0 0.1 0ZM240 200h30l-4-6h-8v-24c14-2 20-12 20-26h-46c0 14 6 24 20 26v24h-8ZM900 200h30l-4-6h-8v-24c14-2 20-12 20-26h-46c0 14 6 24 20 26v24h-8ZM520 140l8-22 12 14 10-20 10 20 12-14 8 22Z'/%3E%3C/svg%3E");
+  --or-filete: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold2) 50%, var(--gold) 80%, transparent);
+  --or-damasco: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--gold) 9%, transparent) 0 0.2rem,
+    transparent 0.3rem
+  );
+  --or-lustro: linear-gradient(
+    115deg,
+    transparent 36%,
+    color-mix(in srgb, var(--gold2) 22%, transparent) 46%,
+    color-mix(in srgb, var(--fg) 30%, transparent) 50%,
+    transparent 60%
+  );
+  --or-canto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 23V9C1 4 4 1 9 1h14M5 23V11c0-3 3-6 6-6h12M9 13c0-2 2-4 4-4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3Ccircle cx='13' cy='13' r='1.8'/%3E%3C/svg%3E");
+  --or-bau: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cg fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='round'%3E%3Cpath d='M4 20h40v16H4z'/%3E%3Cpath d='M4 20 2 6l20 4M44 20l2-14-20 4'/%3E%3Cpath d='M20 24h8v6h-8z'/%3E%3C/g%3E%3C/svg%3E");
+  --sk-tam: 1.5rem;
+  --sk-cheio: linear-gradient(90deg, var(--warn), var(--gold) 40%, var(--gold2) 50%, var(--gold) 60%, var(--warn));
+  --sk-tr: 50%;
+  --sk-tb: radial-gradient(circle at 38% 34%, var(--fg) 0 12%, var(--gold2) 38%, var(--gold) 75%);
+  --sk-tbd: 1.5px solid var(--warn);
+  --sk-ts: 0 0 0.6rem color-mix(in srgb, var(--gold) 60%, transparent);
+  --or-canto-te: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='o' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff4c4'/%3E%3Cstop offset='.45' stop-color='%23f3c64f'/%3E%3Cstop offset='1' stop-color='%23a8701c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform=''%3E%3Cg fill='none' stroke='url(%23o)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='2.2' d='M2 46V14Q2 2 14 2h32'/%3E%3Cpath stroke-width='1.2' d='M7 46V17Q7 7 17 7h29'/%3E%3Cpath stroke-width='1.6' d='M12 30q0-12 10-16q-6 8 2 12q6-6 0-12M30 12q-12 0-16 10q8-6 12 2q-6 6-12 0'/%3E%3Cpath stroke-width='1.3' d='M20 20q6 2 10 8M20 20q2 6 8 10'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='3' fill='url(%23o)'/%3E%3Ccircle cx='20' cy='20' r='1.3' fill='%23b01a45'/%3E%3C/g%3E%3C/svg%3E");
+  --or-canto-td: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='o' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff4c4'/%3E%3Cstop offset='.45' stop-color='%23f3c64f'/%3E%3Cstop offset='1' stop-color='%23a8701c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='matrix(-1 0 0 1 48 0)'%3E%3Cg fill='none' stroke='url(%23o)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='2.2' d='M2 46V14Q2 2 14 2h32'/%3E%3Cpath stroke-width='1.2' d='M7 46V17Q7 7 17 7h29'/%3E%3Cpath stroke-width='1.6' d='M12 30q0-12 10-16q-6 8 2 12q6-6 0-12M30 12q-12 0-16 10q8-6 12 2q-6 6-12 0'/%3E%3Cpath stroke-width='1.3' d='M20 20q6 2 10 8M20 20q2 6 8 10'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='3' fill='url(%23o)'/%3E%3Ccircle cx='20' cy='20' r='1.3' fill='%23b01a45'/%3E%3C/g%3E%3C/svg%3E");
+  --or-canto-be: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='o' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff4c4'/%3E%3Cstop offset='.45' stop-color='%23f3c64f'/%3E%3Cstop offset='1' stop-color='%23a8701c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='matrix(1 0 0 -1 0 48)'%3E%3Cg fill='none' stroke='url(%23o)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='2.2' d='M2 46V14Q2 2 14 2h32'/%3E%3Cpath stroke-width='1.2' d='M7 46V17Q7 7 17 7h29'/%3E%3Cpath stroke-width='1.6' d='M12 30q0-12 10-16q-6 8 2 12q6-6 0-12M30 12q-12 0-16 10q8-6 12 2q-6 6-12 0'/%3E%3Cpath stroke-width='1.3' d='M20 20q6 2 10 8M20 20q2 6 8 10'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='3' fill='url(%23o)'/%3E%3Ccircle cx='20' cy='20' r='1.3' fill='%23b01a45'/%3E%3C/g%3E%3C/svg%3E");
+  --or-canto-bd: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='o' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff4c4'/%3E%3Cstop offset='.45' stop-color='%23f3c64f'/%3E%3Cstop offset='1' stop-color='%23a8701c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='matrix(-1 0 0 -1 48 48)'%3E%3Cg fill='none' stroke='url(%23o)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='2.2' d='M2 46V14Q2 2 14 2h32'/%3E%3Cpath stroke-width='1.2' d='M7 46V17Q7 7 17 7h29'/%3E%3Cpath stroke-width='1.6' d='M12 30q0-12 10-16q-6 8 2 12q6-6 0-12M30 12q-12 0-16 10q8-6 12 2q-6 6-12 0'/%3E%3Cpath stroke-width='1.3' d='M20 20q6 2 10 8M20 20q2 6 8 10'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='3' fill='url(%23o)'/%3E%3Ccircle cx='20' cy='20' r='1.3' fill='%23b01a45'/%3E%3C/g%3E%3C/svg%3E");
+  --or-damasco-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23f3c64f' stroke-opacity='.075' stroke-width='1.2'%3E%3Cpath d='M40 6q10 12 0 24q-10-12 0-24zM40 30q14 4 16 18q-10-2-16-10q-6 8-16 10q2-14 16-18zM40 48v16M32 58q8-4 16 0'/%3E%3Cpath d='M0 46q10 12 0 24M80 46q-10 12 0 24M0 6q10-6 20 0M60 6q10-6 20 0'/%3E%3C/g%3E%3Ccircle cx='40' cy='40' r='1.4' fill='%23f3c64f' fill-opacity='.12'/%3E%3C/svg%3E");
+}
+html[data-tema='ouro'][data-esquema='light'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 3H3V30' stroke='%236d5109' stroke-width='1.8'/%3E%3Cpath d='M30 6.5H6.5V30' stroke='%23b88900' stroke-width='0.8'/%3E%3Cpath d='M9 4.5 13.5 9 9 13.5 4.5 9Z' fill='%23a0183f' stroke='%23b88900' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='1' fill='%23292414'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 3H3V30' stroke='%236d5109' stroke-width='1.8'/%3E%3Cpath d='M30 6.5H6.5V30' stroke='%23b88900' stroke-width='0.8'/%3E%3Cpath d='M9 4.5 13.5 9 9 13.5 4.5 9Z' fill='%23a0183f' stroke='%23b88900' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='1' fill='%23292414'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%236d5109' stroke-width='1.8'/%3E%3Cpath d='M30 6.5H6.5V30' stroke='%23b88900' stroke-width='0.8'/%3E%3Cpath d='M9 4.5 13.5 9 9 13.5 4.5 9Z' fill='%23a0183f' stroke='%23b88900' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='1' fill='%23292414'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%236d5109' stroke-width='1.8'/%3E%3Cpath d='M30 6.5H6.5V30' stroke='%23b88900' stroke-width='0.8'/%3E%3Cpath d='M9 4.5 13.5 9 9 13.5 4.5 9Z' fill='%23a0183f' stroke='%23b88900' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='1' fill='%23292414'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%236d5109' stroke-width='1.8'/%3E%3Cpath d='M0 6.5H30' stroke='%23b88900' stroke-width='0.8'/%3E%3Ccircle cx='3.75' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='11.25' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='18.75' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='26.25' cy='3' r='1.2' fill='%23b88900'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%236d5109' stroke-width='1.8'/%3E%3Cpath d='M0 6.5H30' stroke='%23b88900' stroke-width='0.8'/%3E%3Ccircle cx='3.75' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='11.25' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='18.75' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='26.25' cy='3' r='1.2' fill='%23b88900'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%236d5109' stroke-width='1.8'/%3E%3Cpath d='M0 6.5H30' stroke='%23b88900' stroke-width='0.8'/%3E%3Ccircle cx='3.75' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='11.25' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='18.75' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='26.25' cy='3' r='1.2' fill='%23b88900'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 3H30' stroke='%236d5109' stroke-width='1.8'/%3E%3Cpath d='M0 6.5H30' stroke='%23b88900' stroke-width='0.8'/%3E%3Ccircle cx='3.75' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='11.25' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='18.75' cy='3' r='1.2' fill='%23b88900'/%3E%3Ccircle cx='26.25' cy='3' r='1.2' fill='%23b88900'/%3E%3C/g%3E%3C/svg%3E");
+}
+html[data-tema='ouro'] ::selection {
+  background: color-mix(in srgb, var(--gold2) 30%, transparent);
+  color: var(--fg);
+}
+
+/* ---------- fundo: o veludo do cofre ---------- */
+html[data-tema='ouro'] .atmo .luz {
+  background:
+    radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--bg) 85%, transparent) 115%),
+    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--blood) 22%, transparent), transparent 60%),
+    radial-gradient(90% 50% at 50% 112%, color-mix(in srgb, var(--gold) 18%, transparent), transparent 70%),
+    var(--or-damasco-svg) 0 0 / 5rem 5rem;
+}
+
+/* ---------- topo: o friso dourado ---------- */
+html[data-tema='ouro'] header.top {
+  background:
+    var(--or-filete) bottom/100% 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--blood) 10%, var(--bg2)), var(--bg));
+  box-shadow: 0 0.5rem 1.5rem -1rem color-mix(in srgb, var(--gold) 45%, transparent);
+}
+html[data-tema='ouro'] .tabtraco {
+  background: var(--or-filete);
+  height: 2px;
+  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--gold) 70%, transparent);
+}
+html[data-tema='ouro'] :is(h1.page, .shead .stit) {
+  color: var(--gold);
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--warn) 70%, var(--bg)),
+    0 0 1.5rem color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
+/* ---------- blocos: moldura de filigrana ---------- */
+html[data-tema='ouro'] :is(.ccard, .cad, .pc) {
+  background-image: var(--or-damasco);
+  background-size: 1.5rem 1.5rem;
+}
+html[data-tema='ouro'] :is(.seccols > .sec-wrap, .caixa, .sbody > .blk) {
+  background-image: var(--or-filete), var(--or-damasco);
+  background-size:
+    100% 2px,
+    1.5rem 1.5rem;
+  background-position:
+    top,
+    0 0;
+  background-repeat: no-repeat, repeat;
+}
+html[data-tema='ouro'] :is(.ccard, .cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .evcard, .qcard, .post) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--bg) 40%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--gold) 16%, transparent),
+    var(--e1);
+}
+html[data-tema='ouro']
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  )::before {
+  background:
+    var(--or-canto-te) left 0.125rem top 0.125rem / 0.75rem 0.75rem no-repeat,
+    var(--or-canto-td) right 0.125rem top 0.125rem / 0.75rem 0.75rem no-repeat,
+    var(--or-canto-be) left 0.125rem bottom 0.125rem / 0.75rem 0.75rem no-repeat,
+    var(--or-canto-bd) right 0.125rem bottom 0.125rem / 0.75rem 0.75rem no-repeat,
+    var(--or-lustro) 110% 0 / 250% 100% no-repeat;
+  transition:
+    opacity var(--dur-3),
+    background-size 0.6s var(--mo-enfase),
+    background-position 1.1s var(--ease);
+}
+html[data-tema='ouro']
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  ):hover::before {
+  background-size:
+    1.75rem 1.75rem,
+    1.75rem 1.75rem,
+    1.75rem 1.75rem,
+    1.75rem 1.75rem,
+    250% 100%;
+  background-position:
+    left 0.125rem top 0.125rem,
+    right 0.125rem top 0.125rem,
+    left 0.125rem bottom 0.125rem,
+    right 0.125rem bottom 0.125rem,
+    -20% 0;
+}
+html[data-tema='ouro']
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  ):hover {
+  box-shadow:
+    inset 0 0 0 1px var(--gold),
+    inset 0 0 0 4px color-mix(in srgb, var(--bg) 40%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--gold) 45%, transparent),
+    0 0.5rem 1.75rem -0.5rem color-mix(in srgb, var(--gold) 45%, transparent),
+    var(--e1);
+}
+html[data-tema='ouro'] :is(.seccols > .sec-wrap, .caixa) {
+  position: relative;
+}
+
+/* ---------- botoes e links ---------- */
+html[data-tema='ouro'] .btn:not(.sec):not(.dang) {
+  background-image: linear-gradient(color-mix(in srgb, var(--gold2) 35%, transparent), transparent 55%);
+}
+html[data-tema='ouro'] .btn.sec {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 20%, transparent);
+}
+html[data-tema='ouro'] :is(.btn, .ibtn, .tbtn) {
+  transition:
+    background-color var(--dur-2),
+    color var(--dur-2),
+    border-color var(--dur-2),
+    box-shadow var(--dur-2),
+    transform var(--dur-1) var(--ease),
+    opacity var(--dur-2),
+    translate var(--mo-micro) var(--mo-enfase);
+}
+@media (hover: hover) {
+  html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) :is(.btn, .ibtn):not(:disabled):hover {
+    translate: 0 -1px;
+  }
+}
+html[data-tema='ouro'] main a:not([class]) {
+  text-decoration-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  transition:
+    color var(--mo-micro) var(--mo-entra),
+    text-decoration-color var(--mo-micro) var(--mo-entra);
+}
+html[data-tema='ouro'] main a:not([class]):hover {
+  text-decoration-color: var(--gold);
+}
+html[data-tema='ouro'] :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ---------- janelas: o estojo ---------- */
+html[data-tema='ouro'] .ov > .sheet:not(.pdfsheet, .fichasheet, .cenasheet, .cheiosheet, .pgsheet) {
+  background-image: var(--or-filete), var(--or-damasco);
+  background-size:
+    100% 2px,
+    1.5rem 1.5rem;
+  background-position:
+    top,
+    0 0;
+  background-repeat: no-repeat, repeat;
+  box-shadow:
+    var(--e3),
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent),
+    inset 0 0 0 4px var(--bg2),
+    inset 0 0 0 5px color-mix(in srgb, var(--gold) 35%, transparent),
+    0 0 3rem -1rem color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+/* ---------- faixa de evento: a placa gravada ---------- */
+html[data-tema='ouro'] .evfaixa:not(.breve, .mensagem) .evcorpo {
+  position: relative;
+  padding: var(--s-4) var(--s-7) var(--s-5);
+  background: linear-gradient(var(--bg2), var(--bg3));
+  border: 1px solid var(--line2);
+  border-radius: var(--rb);
+  box-shadow:
+    var(--e3),
+    inset 0 0 0 3px var(--bg2),
+    inset 0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+html[data-tema='ouro'] .evfaixa:not(.breve, .mensagem) .evcorpo::before,
+html[data-tema='ouro'] .evfaixa:not(.breve, .mensagem) .evcorpo::after {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+  background: var(--gold);
+  mask: var(--or-canto) center/contain no-repeat;
+}
+html[data-tema='ouro'] .evfaixa:not(.breve, .mensagem) .evcorpo::before {
+  left: 0.5rem;
+}
+html[data-tema='ouro'] .evfaixa:not(.breve, .mensagem) .evcorpo::after {
+  right: 0.5rem;
+  scale: -1 1;
+}
+html[data-tema='ouro'] .evfaixa .evtit {
+  color: var(--gold2);
+  text-shadow:
+    0 1px 0 var(--bg),
+    0 0 1.25rem color-mix(in srgb, var(--gold) 50%, transparent);
+}
+html[data-tema='ouro'] .evfaixa .evorn {
+  height: 2px;
+  background: var(--or-filete);
+}
+html[data-tema='ouro'] .evfaixa.solene .evcorpo {
+  background: var(--bg3);
+  box-shadow: var(--e2);
+}
+html[data-tema='ouro'] .evfaixa.solene .evcorpo::before,
+html[data-tema='ouro'] .evfaixa.solene .evcorpo::after {
+  background: var(--fg3);
+}
+html[data-tema='ouro'] .evfaixa.solene .evorn {
+  background: linear-gradient(90deg, transparent, var(--line2), transparent);
+}
+html[data-tema='ouro'] .evfaixa.mensagem {
+  border-left: 3px solid var(--blood);
+}
+html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado'])
+  .evfaixa:not(.capitulo, .breve, .mensagem, .solene)
+  .evcorpo {
+  animation: orbrilha 0.9s var(--mo-entra) both;
+}
+html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .evfaixa.capitulo .evcorpo {
+  animation: orcapitulo 1.5s var(--mo-entra) forwards;
+}
+@keyframes orbrilha {
+  0% {
+    transform: scale(0.94);
+    filter: brightness(1.12) saturate(1.3);
+  }
+  55% {
+    transform: scale(1.01);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes orcapitulo {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+    clip-path: inset(0 50% 0 50%);
+  }
+  24% {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+/* ---------- cinematicas: o bau e a coroa ---------- */
+html[data-tema='ouro'] .evcena.orcena {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    color-mix(in srgb, var(--blood) 18%, transparent),
+    color-mix(in srgb, var(--bg) 94%, transparent)
+  );
+  animation: orfundo var(--orms, 2600ms) linear both;
+}
+html[data-tema='ouro'] .orcena .or-luz {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 42%,
+    color-mix(in srgb, var(--gold2) 14%, transparent) 0 4deg,
+    transparent 4deg 16deg
+  );
+  mask: radial-gradient(closest-side at 50% 42%, transparent 10%, black 30%, transparent 80%);
+  animation: orluz var(--orms, 2600ms) linear both;
+}
+html[data-tema='ouro'] .orcena .or-bau {
+  position: absolute;
+  top: 26%;
+  width: min(13rem, 46vw);
+  aspect-ratio: 120/90;
+  pointer-events: none;
+}
+html[data-tema='ouro'] .orcena .or-bau svg,
+html[data-tema='ouro'] .orcena .or-coroa svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+html[data-tema='ouro'] .orcena .ob-tampa {
+  fill: color-mix(in srgb, var(--blood) 70%, var(--fg));
+  stroke: var(--gold);
+  stroke-width: 2;
+  transform-origin: 50% 40%;
+  transform-box: fill-box;
+  animation: ortampa var(--orms, 2600ms) var(--mo-enfase) both;
+}
+html[data-tema='ouro'] .orcena .ob-corpo {
+  fill: color-mix(in srgb, var(--blood) 75%, var(--fg));
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+html[data-tema='ouro'] .orcena .ob-cinta {
+  stroke: var(--gold2);
+  stroke-width: 4;
+}
+html[data-tema='ouro'] .orcena .ob-tranca {
+  fill: var(--gold2);
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+html[data-tema='ouro'] .orcena .or-coroa {
+  position: absolute;
+  top: 18%;
+  width: min(12rem, 44vw);
+  aspect-ratio: 120/80;
+  pointer-events: none;
+  animation: orcoroa var(--orms, 2600ms) var(--mo-entra) both;
+}
+html[data-tema='ouro'] .orcena .oc-aro,
+html[data-tema='ouro'] .orcena .oc-base {
+  fill: var(--gold);
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+html[data-tema='ouro'] .orcena .oc-joia {
+  fill: var(--blood);
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+html[data-tema='ouro'] .orcena .or-letreiro {
+  position: absolute;
+  top: 64%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  text-align: center;
+  pointer-events: none;
+  animation: orletreiro var(--orms, 2600ms) linear both;
+}
+html[data-tema='ouro'] .orcena .or-sub {
+  font-family: var(--ui);
+  font-size: var(--fs-3);
+  letter-spacing: 0.3em;
+  color: var(--blood2);
+}
+html[data-tema='ouro'] .orcena .or-sub:empty {
+  display: none;
+}
+html[data-tema='ouro'] .orcena .or-tit {
+  font-family: var(--disp);
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: var(--fw-titulo);
+  line-height: 1.05;
+  color: var(--gold2);
+  white-space: nowrap;
+  text-shadow:
+    0 2px 0 var(--warn),
+    0 0 2rem color-mix(in srgb, var(--gold) 60%, transparent);
+}
+@keyframes orfundo {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes orluz {
+  0%,
+  30% {
+    opacity: 0;
+    transform: rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(20deg);
+  }
+}
+@keyframes ortampa {
+  0%,
+  20% {
+    transform: none;
+  }
+  34% {
+    transform: translateY(-0.75rem) rotate(-14deg);
+  }
+  100% {
+    transform: translateY(-0.75rem) rotate(-14deg);
+  }
+}
+@keyframes orcoroa {
+  0% {
+    opacity: 0;
+    transform: translateY(-40vh) rotate(-8deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  40% {
+    transform: translateY(0.25rem) rotate(2deg);
+  }
+  52%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+@keyframes orletreiro {
+  0%,
+  34% {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  44% {
+    opacity: 1;
+    transform: none;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- carregando: a moeda que gira ---------- */
+html[data-tema='ouro'] .carrega-tema[data-materia] .ctfig {
+  position: relative;
+  width: 4rem;
+  height: 4rem;
+  border: 0;
+  border-radius: 0;
+  animation: none;
+}
+html[data-tema='ouro'] .carrega-tema[data-materia] .ctfig > i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+}
+html[data-tema='ouro'] .carrega-tema[data-materia] .ctfig > i:nth-child(1) {
+  inset: 0;
+  background: radial-gradient(circle at 38% 34%, var(--fg) 0 8%, var(--gold2) 30%, var(--gold) 70%);
+  box-shadow:
+    inset 0 0 0 3px var(--warn),
+    inset 0 0 0 6px color-mix(in srgb, var(--gold2) 70%, var(--fg)),
+    0 0 1.25rem color-mix(in srgb, var(--gold) 50%, transparent);
+}
+html[data-tema='ouro'] .carrega-tema[data-materia] .ctfig > i:nth-child(2) {
+  inset: 30%;
+  border: 2px solid var(--warn);
+  rotate: 45deg;
+  border-radius: 0.125rem;
+}
+html[data-tema='ouro'] .carrega-tema[data-materia] .ctfig > i:nth-child(3) {
+  left: 10%;
+  right: 10%;
+  bottom: -0.75rem;
+  height: 0.375rem;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 30%, transparent), transparent);
+}
+html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado'])
+  .carrega-tema[data-materia]
+  .ctfig
+  > i:nth-child(-n + 2) {
+  animation: orgira 1.6s linear infinite;
+}
+html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado'])
+  .carrega-tema[data-materia]
+  .ctfig
+  > i:nth-child(3) {
+  animation: orsombra 1.6s linear infinite;
+}
+@keyframes orgira {
+  0% {
+    transform: scaleX(1);
+  }
+  25% {
+    transform: scaleX(0.08);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+  75% {
+    transform: scaleX(-0.08);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes orsombra {
+  25%,
+  75% {
+    transform: scaleX(0.3);
+  }
+}
+
+/* ---------- lista vazia: o bau aberto ---------- */
+html[data-tema='ouro'] .empty[data-materia]::before {
+  display: none;
+}
+html[data-tema='ouro'] .empty[data-materia] .vzfig {
+  display: block;
+  position: relative;
+  width: 3.5rem;
+  height: 3rem;
+  margin: 0 auto var(--s-3);
+}
+html[data-tema='ouro'] .empty[data-materia] .vzfig > i {
+  position: absolute;
+  display: block;
+}
+html[data-tema='ouro'] .empty[data-materia] .vzfig > i:nth-child(1) {
+  inset: 0;
+  background: var(--fg3);
+  mask: var(--or-bau) center/contain no-repeat;
+}
+html[data-tema='ouro'] .empty[data-materia] .vzfig > i:nth-child(2) {
+  left: 44%;
+  top: 30%;
+  width: 0.35rem;
+  height: 0.35rem;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+}
+html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado'])
+  .empty[data-materia][data-monta]
+  .vzfig
+  > i:nth-child(2) {
+  animation: orcintila 2.4s ease-in-out infinite;
+}
+@keyframes orcintila {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+}
+
+/* ---------- ficha: barra de rubi, condicoes e inventario ---------- */
+html[data-tema='ouro'] .fxtrilho {
+  border-radius: var(--r-xs);
+  background: var(--bg4);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent),
+    inset 0 1px 2px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+html[data-tema='ouro'] .fxtrilho .valor {
+  background: linear-gradient(
+    color-mix(in srgb, var(--blood2) 70%, var(--fg)) 0 18%,
+    var(--blood) 45%,
+    color-mix(in srgb, var(--blood) 70%, var(--bg)) 100%
+  );
+}
+html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.dano .valor {
+  animation: orracha 0.4s var(--mo-enfase);
+}
+html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.cura .valor {
+  animation: orlapida 0.7s var(--mo-entra);
+}
+@keyframes orracha {
+  30% {
+    filter: brightness(0.75);
+  }
+}
+@keyframes orlapida {
+  40% {
+    filter: brightness(1.35) saturate(1.2);
+  }
+}
+html[data-tema='ouro'] .fxcond .cond[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--gold) 10%, var(--bg3));
+  border-color: var(--gold);
+  color: var(--fg);
+}
+html[data-tema='ouro'] .fxcond .cond[aria-pressed='true'] .condico {
+  background: radial-gradient(circle at 40% 40%, var(--fg), var(--blood) 60%);
+}
+html[data-tema='ouro'] .fxinv .inv {
+  border-color: color-mix(in srgb, var(--gold) 35%, var(--line2));
+}
+html[data-tema='ouro'] .fxinv .inv.arrastando {
+  box-shadow:
+    var(--e3),
+    inset 0 0 0 1px var(--gold);
+}
+
+/* ---------- gravou: o selo de lacre ---------- */
+html[data-tema='ouro'] .savest.salvo .svico svg {
+  color: var(--blood2);
+}
+html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico {
+  animation: orselo 0.45s var(--mo-enfase);
+}
+@keyframes orselo {
+  0% {
+    opacity: 0;
+    transform: scale(1.8) rotate(-20deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ---------- clima da mesa ---------- */
+html[data-tema='ouro'][data-clima='combate'] .atmo::after {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 45%,
+    color-mix(in srgb, var(--blood) 30%, transparent) 125%
+  );
+}
+html[data-tema='ouro'][data-clima='descanso'] .atmo::after {
+  background: radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--gold2) 14%, transparent), transparent 65%);
+}
+
+/* ---------- ponta da tarefa: a moeda ---------- */
+html[data-tema='ouro'] .tarefaponta::before {
+  content: '';
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 38% 34%, var(--fg) 0 10%, var(--gold2) 35%, var(--gold) 75%);
+  box-shadow:
+    inset 0 0 0 1.5px var(--warn),
+    0 0 0.5rem color-mix(in srgb, var(--gold) 70%, transparent);
+}
+html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::before {
+  animation: orponta 1.2s linear infinite;
+}
+@keyframes orponta {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scaleX(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scaleX(0.15);
+  }
+}
+
+/* ---------- aviso: os brilhos ---------- */
+html[data-tema='ouro'] .toast .tamb::before {
+  content: '';
+  inset: 0;
+  background: var(--or-lustro) 140% 0/260% 100% no-repeat;
+  animation: oravlustro 3.2s ease-in-out infinite;
+}
+html[data-tema='ouro'] .toast .tamb > i {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: oravcintila 2.6s ease-in-out infinite;
+}
+html[data-tema='ouro'] .toast .tamb > i:nth-child(1) {
+  left: 8%;
+  top: 20%;
+}
+html[data-tema='ouro'] .toast .tamb > i:nth-child(2) {
+  right: 12%;
+  bottom: 22%;
+  animation-delay: 0.9s;
+}
+html[data-tema='ouro'] .toast .tamb > i:nth-child(3) {
+  left: 46%;
+  top: 12%;
+  animation-delay: 1.7s;
+}
+@keyframes oravlustro {
+  0%,
+  30% {
+    background-position: 140% 0;
+  }
+  70%,
+  100% {
+    background-position: -40% 0;
+  }
+}
+@keyframes oravcintila {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+/* ---------- movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='ouro']
+    :is(
+      .ccard,
+      .cad,
+      .pc,
+      .seccols > .sec-wrap,
+      .caixa,
+      .sbody > .blk,
+      .cv .card,
+      .evcard,
+      .qcard,
+      .post,
+      .resitem
+    )::before {
+    transition: none;
+  }
+  html[data-tema='ouro'] :is(.btn, .ibtn, .tbtn) {
+    transition: none;
+  }
+  html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) :is(.btn, .ibtn):not(:disabled):hover {
+    translate: none;
+  }
+  html[data-tema='ouro'] main a:not([class]) {
+    transition: none;
+  }
+  html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado'])
+    .evfaixa:not(.capitulo, .breve, .mensagem, .solene)
+    .evcorpo {
+    animation: none;
+  }
+  html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .evfaixa.capitulo .evcorpo {
+    animation: none;
+  }
+  html[data-tema='ouro'] .evcena.orcena {
+    animation: none;
+  }
+  html[data-tema='ouro'] .orcena .or-luz {
+    animation: none;
+  }
+  html[data-tema='ouro'] .orcena .ob-tampa {
+    animation: none;
+  }
+  html[data-tema='ouro'] .orcena .or-coroa {
+    animation: none;
+  }
+  html[data-tema='ouro'] .orcena .or-letreiro {
+    animation: none;
+  }
+  html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado'])
+    .carrega-tema[data-materia]
+    .ctfig
+    > i:nth-child(-n + 2) {
+    animation: none;
+  }
+  html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado'])
+    .carrega-tema[data-materia]
+    .ctfig
+    > i:nth-child(3) {
+    animation: none;
+  }
+  html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado'])
+    .empty[data-materia][data-monta]
+    .vzfig
+    > i:nth-child(2) {
+    animation: none;
+  }
+  html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.dano .valor {
+    animation: none;
+  }
+  html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .fxtrilho.cura .valor {
+    animation: none;
+  }
+  html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico {
+    animation: none;
+  }
+  html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::before {
+    animation: none;
+  }
+  html[data-tema='ouro'] .toast .tamb::before {
+    animation: none;
+  }
+  html[data-tema='ouro'] .toast .tamb > i {
+    animation: none;
+  }
+}

@@ -1,0 +1,101 @@
+import { useState } from 'react'
+import { useApp, useVocab } from '@/shared/state/state'
+import { useLoja } from '@/shared/state/store'
+import { aviso } from '@/shared/layers/layers'
+import { somLigado } from '@/motion/sounds'
+import { abrirGuia, gruposDeGuias, guiaInfo, guiaInicial, guiaVisto } from '@/tour/guides'
+import { musicaQuer } from '@/tour/music'
+import { lojaTour } from '@/tour/state'
+
+function ItemGuia({ id }: Readonly<{ id: string }>) {
+  const v = useVocab()
+  const g = guiaInfo(id, v)
+  return (
+    <li className="guiait">
+      <div className="cresce">
+        <b>{g.nome}</b>
+        <p className="sm muted m0">{g.desc}</p>
+      </div>
+      {guiaVisto(id) && <span className="chip">Visto</span>}
+      <button
+        type="button"
+        className="btn sec m"
+        data-guia={id}
+        aria-label={'Ver o guia: ' + g.nome}
+        onClick={() => {
+          void abrirGuia(id)
+        }}
+      >
+        Ver
+      </button>
+    </li>
+  )
+}
+
+export function GuiasDaConta() {
+  const papel = useApp((e) => e.papel)
+  const v = useVocab()
+  useLoja(lojaTour, (e) => e.aberto)
+  useApp((e) => e.eu?.toursVistos)
+  const som = somLigado()
+  const [musica, setMusica] = useState(musicaQuer)
+  const inicial = guiaInicial(papel)
+
+  function trocaMusica(on: boolean): void {
+    try {
+      localStorage.setItem('grim_guia_musica', on ? '1' : '0')
+      setMusica(on)
+      aviso(on ? 'Música dos guias ligada' : 'Música dos guias desligada', 'ok')
+    } catch {
+      aviso('Não consegui guardar a escolha neste aparelho.', 'erro')
+    }
+  }
+
+  return (
+    <>
+      <p className="lead" data-monta>
+        Um guia rápido por todas as abas e um para cada aba. Também abrem pelo botão ? ao lado do título.
+      </p>
+      <div className="addrow" data-monta>
+        <button
+          type="button"
+          className="btn"
+          data-guia={inicial}
+          onClick={() => {
+            void abrirGuia(inicial)
+          }}
+        >
+          Rever o guia inicial
+        </button>
+      </div>
+      {gruposDeGuias(papel, v).map((g) => (
+        <section key={g.titulo} className={'fld mt-4' + (g.abas ? ' guiasabas' : '')} aria-label={g.titulo} data-monta>
+          <h3 className="flb">{g.titulo}</h3>
+          <ul className="guialista">
+            {g.itens.map((id) => (
+              <ItemGuia key={id} id={id} />
+            ))}
+          </ul>
+        </section>
+      ))}
+      <div className="fld mt-4" data-monta>
+        <span className="flb">Música</span>
+        <label className="sw">
+          <input
+            type="checkbox"
+            role="switch"
+            id="guiaMus"
+            checked={musica && som}
+            disabled={!som}
+            aria-describedby="guiaMusD"
+            onChange={(e) => trocaMusica(e.target.checked)}
+          />
+          <span>Música medieval de fundo durante os guias</span>
+          <span className="dica" id="guiaMusD">
+            {som ? 'Segue o volume dos sons, em Movimento e sons.' : 'Ligue os sons em Movimento e sons para ouvir.'}
+          </span>
+        </label>
+      </div>
+    </>
+  )
+}

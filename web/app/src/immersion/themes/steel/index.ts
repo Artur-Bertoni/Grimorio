@@ -1,5 +1,5 @@
-import { MANIFESTO_PADRAO } from '../../default'
-import type { Manifesto, Rajada, Rotulos, SkinDado, TokenCor } from '../../types'
+import { MANIFESTO_PADRAO } from '@/immersion/default'
+import type { Manifesto, Rajada, Rotulos, SkinDado, TokenCor } from '@/immersion/types'
 import ambiente from './ambient'
 import cursor from './cursor'
 import { miraTravada, portasBlindadas } from './cinema'
@@ -25,15 +25,68 @@ const rotulos: Rotulos = {
 
 /* ---------- PARTICULAS ---------- */
 
-const FAISCAS: Rajada = { n: 40, forma: 'faisca', cores: ['gold2', 'blood2'], velocidade: [220, 560], vida: [0.4, 0.9], tamanho: [1.5, 3], gravidade: 520, arrasto: 2.2, brilho: true }
-const ESTILHACOS: Rajada = { n: 22, forma: 'cinza', cores: ['fg3', 'line2', 'warn'], velocidade: [90, 280], vida: [0.7, 1.3], tamanho: [1.5, 4], gravidade: 620, arrasto: 1.4 }
-const PIXELS: Rajada = { n: 26, forma: 'pixel', cores: ['blood2', 'fg2'], velocidade: [30, 120], vida: [0.8, 1.6], tamanho: [2, 4], gravidade: -90, arrasto: 1.8 }
-const SUBIDA: Rajada = { n: 60, forma: 'pixel', cores: ['blood2', 'gold2', 'fg'], velocidade: [160, 420], vida: [0.9, 1.8], tamanho: [2, 4], gravidade: -60, arrasto: 1.6, direcao: -Math.PI / 2, espalha: 0.7 }
-const DESLIGA: Rajada = { n: 30, forma: 'traco', cores: ['blood2', 'ok'], velocidade: [60, 200], vida: [0.6, 1.2], tamanho: [1, 2], gravidade: 0, arrasto: 2 }
+const FAISCAS: Rajada = {
+  n: 40,
+  forma: 'faisca',
+  cores: ['gold2', 'blood2'],
+  velocidade: [220, 560],
+  vida: [0.4, 0.9],
+  tamanho: [1.5, 3],
+  gravidade: 520,
+  arrasto: 2.2,
+  brilho: true,
+}
+const ESTILHACOS: Rajada = {
+  n: 22,
+  forma: 'cinza',
+  cores: ['fg3', 'line2', 'warn'],
+  velocidade: [90, 280],
+  vida: [0.7, 1.3],
+  tamanho: [1.5, 4],
+  gravidade: 620,
+  arrasto: 1.4,
+}
+const PIXELS: Rajada = {
+  n: 26,
+  forma: 'pixel',
+  cores: ['blood2', 'fg2'],
+  velocidade: [30, 120],
+  vida: [0.8, 1.6],
+  tamanho: [2, 4],
+  gravidade: -90,
+  arrasto: 1.8,
+}
+const SUBIDA: Rajada = {
+  n: 60,
+  forma: 'pixel',
+  cores: ['blood2', 'gold2', 'fg'],
+  velocidade: [160, 420],
+  vida: [0.9, 1.8],
+  tamanho: [2, 4],
+  gravidade: -60,
+  arrasto: 1.6,
+  direcao: -Math.PI / 2,
+  espalha: 0.7,
+}
+const DESLIGA: Rajada = {
+  n: 30,
+  forma: 'traco',
+  cores: ['blood2', 'ok'],
+  velocidade: [60, 200],
+  vida: [0.6, 1.2],
+  tamanho: [1, 2],
+  gravidade: 0,
+  arrasto: 2,
+}
 
 /* ---------- DADO ---------- */
 
-function texturaAco(ctx: CanvasRenderingContext2D, w: number, h: number, cor: (t: TokenCor, a?: number) => string): void {
+function texturaAco(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  cor: (t: TokenCor, a?: number) => string,
+): void {
   ctx.fillStyle = cor('bg4')
   ctx.fillRect(0, 0, w, h)
   for (let y = 0; y < h; y += 2) {
@@ -46,7 +99,12 @@ function texturaAco(ctx: CanvasRenderingContext2D, w: number, h: number, cor: (t
   ctx.lineWidth = Math.max(1, w / 128)
   ctx.strokeRect(m, m, w - m * 2, h - m * 2)
   const r = Math.max(2, w / 40)
-  for (const [x, y] of [[m * 1.8, m * 1.8], [w - m * 1.8, m * 1.8], [m * 1.8, h - m * 1.8], [w - m * 1.8, h - m * 1.8]] as const) {
+  for (const [x, y] of [
+    [m * 1.8, m * 1.8],
+    [w - m * 1.8, m * 1.8],
+    [m * 1.8, h - m * 1.8],
+    [w - m * 1.8, h - m * 1.8],
+  ] as const) {
     const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r)
     g.addColorStop(0, cor('gold2'))
     g.addColorStop(0.6, cor('gold'))
@@ -59,8 +117,15 @@ function texturaAco(ctx: CanvasRenderingContext2D, w: number, h: number, cor: (t
 }
 
 const dado: SkinDado = {
-  corpo: 'bg4', corpo2: 'bg3', numero: 'gold2', borda: 'blood2', luz: 'blood2',
-  rugosidade: 0.32, metal: 0.85, brilho: 0.3, textura: texturaAco,
+  corpo: 'bg4',
+  corpo2: 'bg3',
+  numero: 'gold2',
+  borda: 'blood2',
+  luz: 'blood2',
+  rugosidade: 0.32,
+  metal: 0.85,
+  brilho: 0.3,
+  textura: texturaAco,
 }
 
 /* ---------- MANIFESTO ---------- */
@@ -88,32 +153,70 @@ const manifesto: Manifesto = {
     ...MANIFESTO_PADRAO.eventos,
     'dado:rolou': { som: 'cai' },
     'dado:critico': {
-      som: 'max', flash: { cor: 'blood2', forca: 0.4 }, rajada: FAISCAS,
-      banner: (d) => ({ titulo: rotulos.critico, sub: d.valor === undefined ? '' : String(d.valor), classe: 'acotrava', ms: 1400 }),
+      som: 'max',
+      flash: { cor: 'blood2', forca: 0.4 },
+      rajada: FAISCAS,
+      banner: (d) => ({
+        titulo: rotulos.critico,
+        sub: d.valor === undefined ? '' : String(d.valor),
+        classe: 'acotrava',
+        ms: 1400,
+      }),
       cinema: (palco, d, kit) => miraTravada(palco, d, kit, rotulos.critico),
     },
     'dado:falha': {
-      som: 'min', flash: { cor: 'blood', forca: 0.35 }, tremor: 5, rajada: ESTILHACOS,
+      som: 'min',
+      flash: { cor: 'blood', forca: 0.35 },
+      tremor: 5,
+      rajada: ESTILHACOS,
       banner: (d) => ({ titulo: rotulos.falha, sub: d.valor === undefined ? '' : String(d.valor), ms: 1400 }),
     },
-    'sessao:inicio': { som: 'capitulo', banner: (d) => ({ titulo: d.titulo ?? '', sub: d.numero ?? '', classe: 'capitulo', ms: 1600 }) },
+    'sessao:inicio': {
+      som: 'capitulo',
+      banner: (d) => ({ titulo: d.titulo ?? '', sub: d.numero ?? '', classe: 'capitulo', ms: 1600 }),
+    },
     'combate:inicio': {
-      som: 'combate', clima: 'combate', flash: { cor: 'blood', forca: 0.3 }, tremor: 3, abafa: 2400,
+      som: 'combate',
+      clima: 'combate',
+      flash: { cor: 'blood', forca: 0.3 },
+      tremor: 3,
+      abafa: 2400,
       banner: () => ({ titulo: rotulos.combate, ms: 1800 }),
       cinema: (palco, d, kit) => portasBlindadas(palco, d, kit, rotulos.combate),
     },
-    'combate:fim': { som: 'vitoria', clima: 'normal', rajada: DESLIGA, banner: () => ({ titulo: rotulos.vitoria, ms: 1600 }) },
-    dano: { som: 'dano', flash: { cor: 'blood', forca: 0.3 }, tremor: 4, rajada: { ...FAISCAS, n: 14, gravidade: 700 } },
+    'combate:fim': {
+      som: 'vitoria',
+      clima: 'normal',
+      rajada: DESLIGA,
+      banner: () => ({ titulo: rotulos.vitoria, ms: 1600 }),
+    },
+    dano: {
+      som: 'dano',
+      flash: { cor: 'blood', forca: 0.3 },
+      tremor: 4,
+      rajada: { ...FAISCAS, n: 14, gravidade: 700 },
+    },
     cura: { som: 'cura', flash: { cor: 'ok', forca: 0.2 }, rajada: { ...PIXELS, cores: ['ok', 'blood2'] } },
     buff: { som: 'cura', rajada: { ...PIXELS, n: 16 } },
     debuff: { som: 'dano', rajada: { ...ESTILHACOS, n: 12, gravidade: 160, cores: ['blood2', 'fg3'] } },
     nivel: {
-      som: 'nivel', flash: { cor: 'blood2', forca: 0.35 }, rajada: SUBIDA, onde: 'base',
+      som: 'nivel',
+      flash: { cor: 'blood2', forca: 0.35 },
+      rajada: SUBIDA,
+      onde: 'base',
       banner: (d) => ({ titulo: rotulos.nivel, sub: d.quem ?? '', ms: 2600 }),
     },
-    queda: { som: 'queda', clima: 'luto', abafa: 4000, banner: (d) => ({ titulo: d.quem ?? rotulos.queda, sub: d.texto ?? rotulos.queda, solene: true, ms: 3600 }) },
+    queda: {
+      som: 'queda',
+      clima: 'luto',
+      abafa: 4000,
+      banner: (d) => ({ titulo: d.quem ?? rotulos.queda, sub: d.texto ?? rotulos.queda, solene: true, ms: 3600 }),
+    },
     descanso: { som: 'descanso', clima: 'descanso', banner: () => ({ titulo: rotulos.descanso, ms: 2600 }) },
-    mensagem: { som: 'mensagem', banner: (d) => (d.texto ? { titulo: d.texto, sub: rotulos.mensagem, classe: 'mensagem', ms: 6000 } : null) },
+    mensagem: {
+      som: 'mensagem',
+      banner: (d) => (d.texto ? { titulo: d.texto, sub: rotulos.mensagem, classe: 'mensagem', ms: 6000 } : null),
+    },
     revela: { som: 'revela' },
     ping: { som: 'ping' },
     turno: { som: 'vez' },
@@ -141,9 +244,29 @@ const manifesto: Manifesto = {
   ],
   prologo: 'Escotilhas abertas, sistemas em linha: a tripulação aguarda o seu comando.',
   dado,
+  quique: {
+    n: 14,
+    forma: 'faisca',
+    cores: ['warn', 'gold2'],
+    velocidade: [140, 320],
+    vida: [0.25, 0.5],
+    tamanho: [1, 3],
+    gravidade: 600,
+    espalha: 2.2,
+    brilho: true,
+  },
   mapa: {
     nevoa: { forma: 'persiana', tinta: 'bg', alfa: 1, velocidade: 1.2, borda: 0.6 },
-    poeira: { n: 10, forma: 'pixel', cores: ['fg3', 'blood2'], velocidade: [20, 80], vida: [0.3, 0.6], tamanho: [1.5, 2.5], gravidade: 40, arrasto: 3.2 },
+    poeira: {
+      n: 10,
+      forma: 'pixel',
+      cores: ['fg3', 'blood2'],
+      velocidade: [20, 80],
+      vida: [0.3, 0.6],
+      tamanho: [1.5, 2.5],
+      gravidade: 40,
+      arrasto: 3.2,
+    },
     rastro: { cor: 'blood2', largura: 2, ms: 450 },
     ping: { cor: 'blood2', aneis: 3, ms: 1200 },
     aura: { cor: 'blood2', pulso: 1.2 },

@@ -1,6 +1,6 @@
-import type { Direcao } from '../../../app/routes'
-import { corDoToken } from '../../colors'
-import type { ContextoJanela, ContextoTransicao, Curva, Manifesto } from '../../types'
+import type { Direcao } from '@/shared/navigation/routes'
+import { corDoToken } from '@/immersion/colors'
+import type { ContextoJanela, ContextoTransicao, Curva, Manifesto } from '@/immersion/types'
 
 /* ---------- AJUDAS ---------- */
 
@@ -44,7 +44,10 @@ function entraTela(el: HTMLElement, c: ContextoTransicao): Animation | null {
   const dx = desvio(c.dir)
   if (semFlashes()) {
     return el.animate(
-      [{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }],
+      [
+        { opacity: 0, transform: `translateX(${dx}px)` },
+        { opacity: 1, transform: 'none' },
+      ],
       { duration: c.ms(c.mov.base), delay: c.atraso, easing: bez(c.mov.entra), fill: 'backwards' },
     )
   }
@@ -54,10 +57,31 @@ function entraTela(el: HTMLElement, c: ContextoTransicao): Animation | null {
   return el.animate(
     [
       { offset: 0, opacity: 0, clipPath: f0, transform: `translateX(${dx}px)${esc}`, filter: rgb, easing: SECO },
-      { offset: 0.16, opacity: 1, clipPath: f1, transform: `translateX(${-dx * 0.6 - 6}px) skewX(-3deg)`, filter: rgb, easing: SECO },
-      { offset: 0.36, opacity: 1, clipPath: f2, transform: `translateX(${dx * 0.35 + 4}px)`, filter: rgb, easing: SECO },
+      {
+        offset: 0.16,
+        opacity: 1,
+        clipPath: f1,
+        transform: `translateX(${-dx * 0.6 - 6}px) skewX(-3deg)`,
+        filter: rgb,
+        easing: SECO,
+      },
+      {
+        offset: 0.36,
+        opacity: 1,
+        clipPath: f2,
+        transform: `translateX(${dx * 0.35 + 4}px)`,
+        filter: rgb,
+        easing: SECO,
+      },
       { offset: 0.56, opacity: 1, clipPath: f3, transform: 'translateX(-2px)', filter: 'none', easing: SECO },
-      { offset: 0.76, opacity: 1, clipPath: 'inset(0 0 0 0)', transform: 'translateX(1px)', filter: 'none', easing: SECO },
+      {
+        offset: 0.76,
+        opacity: 1,
+        clipPath: 'inset(0 0 0 0)',
+        transform: 'translateX(1px)',
+        filter: 'none',
+        easing: SECO,
+      },
       { offset: 1, opacity: 1, clipPath: 'inset(0 0 0 0)', transform: 'none', filter: 'none' },
     ],
     { duration: Math.min(c.ms(c.mov.painel), 600), delay: c.atraso, easing: 'linear', fill: 'backwards' },
@@ -111,10 +135,11 @@ function pontoDeOrigem(caixa: HTMLElement, o: DOMRect | null): string {
 
 function entraJanela(caixa: HTMLElement, c: ContextoJanela): Animation | null {
   if (c.documento) {
-    return caixa.animate(
-      [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }],
-      { duration: c.ms(c.mov.painel), easing: 'steps(8, end)', fill: 'backwards' },
-    )
+    return caixa.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], {
+      duration: c.ms(c.mov.painel),
+      easing: 'steps(8, end)',
+      fill: 'backwards',
+    })
   }
   const transformOrigin = pontoDeOrigem(caixa, c.origem)
   const luz = semFlashes() ? 'none' : 'brightness(1.5)'
@@ -131,7 +156,10 @@ function entraJanela(caixa: HTMLElement, c: ContextoJanela): Animation | null {
 function saiJanela(caixa: HTMLElement, c: ContextoJanela): Animation | null {
   if (c.documento) {
     return caixa.animate(
-      [{ clipPath: 'inset(0 0 0 0)', opacity: 1 }, { clipPath: 'inset(100% 0 0 0)', opacity: 0.6 }],
+      [
+        { clipPath: 'inset(0 0 0 0)', opacity: 1 },
+        { clipPath: 'inset(100% 0 0 0)', opacity: 0.6 },
+      ],
       { duration: Math.round(c.ms(c.mov.painel) * 0.6), easing: 'steps(6, end)', fill: 'forwards' },
     )
   }

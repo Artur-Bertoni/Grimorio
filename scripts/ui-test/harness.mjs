@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-import { existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { existsSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -7,6 +7,38 @@ export const AQUI = dirname(fileURLToPath(import.meta.url));
 export const RAIZ = join(AQUI, '..', '..');
 export const B = process.env.BASE || 'http://127.0.0.1:8099';
 export const FOTOS = process.env.FOTOS || '';
+const COBERTURA = process.env.COBERTURA || '';
+const coletas = new Map();
+const medidas = new Set();
+
+function mapaDaEntrada(e) {
+  const tam = Math.max(0, ...e.functions.flatMap((f) => f.ranges.map((r) => r.endOffset)));
+  const desta = new Uint8Array(tam);
+  for (const f of e.functions) for (const r of f.ranges) desta.fill(r.count > 0 ? 2 : 1, r.startOffset, r.endOffset);
+  return desta;
+}
+
+function acumula(nome, desta) {
+  let tudo = coletas.get(nome);
+  if (!tudo || tudo.length < desta.length) {
+    const maior = new Uint8Array(desta.length);
+    if (tudo) maior.set(tudo);
+    tudo = maior;
+    coletas.set(nome, tudo);
+  }
+  for (let i = 0; i < desta.length; i++) if (desta[i] > tudo[i]) tudo[i] = desta[i];
+}
+
+function junta(entradas) {
+  for (const e of entradas) if (e.url.includes('/app/assets/')) acumula(e.url.split('?')[0].split('/').pop(), mapaDaEntrada(e));
+}
+
+async function recolhe(p, deNovo) {
+  if (!medidas.has(p) || p.isClosed()) return;
+  junta(await p.coverage.stopJSCoverage());
+  if (deNovo) await p.coverage.startJSCoverage({ resetOnNavigation: false });
+  else medidas.delete(p);
+}
 export const NOVIDADE = readdirSync(join(RAIZ, 'web', 'site', 'updates')).filter((a) => a.endsWith('.md')).sort((a, b) => a.localeCompare(b)).at(-1)?.slice(0, -3) ?? '';
 if (FOTOS) mkdirSync(FOTOS, { recursive: true });
 
@@ -150,7 +182,7 @@ function ouve(p) {
     const url = m.location()?.url || '';
     if (m.type() !== 'error') return;
     if (/403|507|409|503/.test(m.text()) || /\/(mapas\/)?eventos$/.test(url) || /EventSource/.test(m.text())) return;
-    if (/400/.test(m.text()) && url.endsWith('/api/admin/guias')) return;
+    if (/400/.test(m.text()) && (url.endsWith('/api/admin/guias') || url.endsWith('/api/admin/duas-etapas/confirmar'))) return;
     if (/401/.test(m.text()) && url.endsWith('/api/login')) return;
     erros.push('console: ' + m.text() + (url ? ' ' + url.replace(/^https?:\/\/[^/]+/, '') : '') + ' [' + secaoAtual + ']');
   });
@@ -173,6 +205,16 @@ export async function novoContexto(o = {}) {
   if (!o.mundo) await c.addInitScript(() => { if (localStorage.getItem('grim_trilha_base') === null) localStorage.setItem('grim_trilha_base', '0'); });
   const p = await c.newPage();
   ouve(p);
+  if (COBERTURA) {
+    await p.coverage.startJSCoverage({ resetOnNavigation: false });
+    medidas.add(p);
+    const fecha = c.close.bind(c);
+    c.close = async (...a) => { await recolhe(p, false); return fecha(...a); };
+    for (const m of ['goto', 'reload']) {
+      const original = p[m].bind(p);
+      p[m] = async (...a) => { await recolhe(p, true); return original(...a); };
+    }
+  }
   return { ctx: c, pg: p };
 }
 
@@ -235,6 +277,10 @@ export async function vaiPara(hash, p = pg) {
 }
 
 export async function fim() {
+  if (COBERTURA) {
+    for (const p of [...medidas]) await recolhe(p, false); // NOSONAR
+    writeFileSync(COBERTURA, JSON.stringify([...coletas].map(([nome, cob]) => ({ nome, cob: Buffer.from(cob).toString('base64') }))));
+  }
   await nav.close();
   if (DIAG) {
     console.log('\nesperas que foram ate o teto, por motivo:');

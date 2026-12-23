@@ -10,14 +10,22 @@ const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const cruz = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const tam = (a: V3): number => Math.hypot(a[0], a[1], a[2])
-const unit = (a: V3): V3 => { const t = tam(a) || 1; return [a[0] / t, a[1] / t, a[2] / t] }
+const unit = (a: V3): V3 => {
+  const t = tam(a) || 1
+  return [a[0] / t, a[1] / t, a[2] / t]
+}
 
 export const vetor = { sub, dot, cruz, tam, unit }
 
 /* ---------- VERTICES DE CADA DADO ---------- */
 
 function d4(): V3[] {
-  return [[1, 1, 1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1]]
+  return [
+    [1, 1, 1],
+    [-1, -1, 1],
+    [-1, 1, -1],
+    [1, -1, -1],
+  ]
 }
 
 function d6(): V3[] {
@@ -27,7 +35,14 @@ function d6(): V3[] {
 }
 
 function d8(): V3[] {
-  return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]
+  return [
+    [1, 0, 0],
+    [-1, 0, 0],
+    [0, 1, 0],
+    [0, -1, 0],
+    [0, 0, 1],
+    [0, 0, -1],
+  ]
 }
 
 function d10(): V3[] {
@@ -37,7 +52,10 @@ function d10(): V3[] {
   const s72 = Math.sin((2 * Math.PI) / 5)
   const k = -s72 * c36 + (c72 - 1) * s36
   const z = (s72 + k) / (k - s72)
-  const v: V3[] = [[0, 1, 0], [0, -1, 0]]
+  const v: V3[] = [
+    [0, 1, 0],
+    [0, -1, 0],
+  ]
   for (let i = 0; i < 10; i++) {
     const a = (i * Math.PI) / 5
     v.push([Math.cos(a), i % 2 === 0 ? z : -z, Math.sin(a)])
@@ -48,9 +66,10 @@ function d10(): V3[] {
 function d12(): V3[] {
   const v: V3[] = []
   for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) v.push([x, y, z])
-  for (const a of [-1, 1]) for (const b of [-1, 1]) {
-    v.push([0, a / FI, b * FI], [a / FI, b * FI, 0], [a * FI, 0, b / FI])
-  }
+  for (const a of [-1, 1])
+    for (const b of [-1, 1]) {
+      v.push([0, a / FI, b * FI], [a / FI, b * FI, 0], [a * FI, 0, b / FI])
+    }
   return v
 }
 
@@ -79,14 +98,21 @@ function ordena(vs: V3[], ids: number[], n: V3): number[] {
 
 export function centro(ps: V3[]): V3 {
   const s: V3 = [0, 0, 0]
-  for (const p of ps) { s[0] += p[0]; s[1] += p[1]; s[2] += p[2] }
+  for (const p of ps) {
+    s[0] += p[0]
+    s[1] += p[1]
+    s[2] += p[2]
+  }
   return [s[0] / ps.length, s[1] / ps.length, s[2] / ps.length]
 }
 
 function faceNoPlano(vs: V3[], i: number, j: number, k: number, vistas: Set<string>): { ids: number[]; n: V3 } | null {
   let n = unit(cruz(sub(vs[j]!, vs[i]!), sub(vs[k]!, vs[i]!)))
   let d = dot(n, vs[i]!)
-  if (d < 0) { n = [-n[0], -n[1], -n[2]]; d = -d }
+  if (d < 0) {
+    n = [-n[0], -n[1], -n[2]]
+    d = -d
+  }
   if (d < 1e-6) return null
   const ids: number[] = []
   for (let m = 0; m < vs.length; m++) {
@@ -106,12 +132,14 @@ function poliedro(bruto: V3[]): Poliedro {
   const faces: number[][] = []
   const normais: V3[] = []
   const vistas = new Set<string>()
-  for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) for (let k = j + 1; k < vs.length; k++) {
-    const f = faceNoPlano(vs, i, j, k, vistas)
-    if (!f) continue
-    faces.push(ordena(vs, f.ids, f.n))
-    normais.push(f.n)
-  }
+  for (let i = 0; i < vs.length; i++)
+    for (let j = i + 1; j < vs.length; j++)
+      for (let k = j + 1; k < vs.length; k++) {
+        const f = faceNoPlano(vs, i, j, k, vistas)
+        if (!f) continue
+        faces.push(ordena(vs, f.ids, f.n))
+        normais.push(f.n)
+      }
   return { vertices: vs, faces, normais }
 }
 

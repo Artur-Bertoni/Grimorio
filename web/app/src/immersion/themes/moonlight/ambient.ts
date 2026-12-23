@@ -1,4 +1,4 @@
-import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '../../types'
+import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '@/immersion/types'
 import { desenhaLua, faseDaLua } from './moon'
 
 /* ---------- AJUDAS ---------- */
@@ -26,7 +26,13 @@ function pinta(w: number, h: number, desenho: (g: CanvasRenderingContext2D) => v
   return cv
 }
 
-function pintaBrilho(g: CanvasRenderingContext2D, c: ContextoAmbiente, tam: number, cor: 'gold2' | 'warn' | 'blood2', forca: number): void {
+function pintaBrilho(
+  g: CanvasRenderingContext2D,
+  c: ContextoAmbiente,
+  tam: number,
+  cor: 'gold2' | 'warn' | 'blood2',
+  forca: number,
+): void {
   const r = tam / 2
   const gr = g.createRadialGradient(r, r, 0, r, r, r)
   gr.addColorStop(0, c.cor(cor, forca))

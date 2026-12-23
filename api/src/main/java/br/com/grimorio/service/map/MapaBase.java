@@ -5,6 +5,7 @@ import br.com.grimorio.model.MapaElemento;
 import br.com.grimorio.model.MapaHistorico;
 import br.com.grimorio.repo.MapaHistoricoRepo;
 import br.com.grimorio.repo.MapaRepo;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -44,6 +45,8 @@ class MapaBase {
     static final String K_VINCULO = "vinculo";
     static final String K_TRANCADAS = "trancadas";
 
+    static final int HISTORICO_MAX = 500;
+    private static final int PODA_A_CADA = 50;
     private static final Set<String> DADOS_DO_JOGADOR = Set.of("x", "y", "tam", "rot", "nome", "img", K_MARCAS);
     private static final Set<String> DADOS_DE_QUEM_MOVE = Set.of("x", "y", "tam", "rot", "nome", "img", K_MARCAS, "desl", K_VISAO, MapaRegras.K_VISAO_FICHA, K_USADO,
             MapaFichas.K_VARS, MapaFichas.K_VARIANTE);
@@ -104,6 +107,12 @@ class MapaBase {
         h.setDepois(MapaRegras.corta(depois, 8000));
         h.setAntes(MapaRegras.corta(antes, 8000));
         historico.save(h);
+        if (m.getSeq() % PODA_A_CADA == 0) podaHistorico(m.getId());
+    }
+
+    private void podaHistorico(long mid) {
+        historico.seqsDoMaisNovo(mid, PageRequest.of(HISTORICO_MAX, 1)).stream().findFirst()
+                .ifPresent(seq -> historico.apagaAntesDe(mid, seq));
     }
 
     // ---------- quem mexe em que ----------

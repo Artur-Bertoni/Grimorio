@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.ErrorResponse;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import br.com.grimorio.security.Auditoria;
 import br.com.grimorio.service.CampanhaService;
 import br.com.grimorio.service.map.MapaService;
 import br.com.grimorio.service.media.ArmazenamentoCheioException;
@@ -49,6 +51,7 @@ public class TratadorDeErros {
 
     @ExceptionHandler(CampanhaService.SemAcessoException.class)
     public ResponseEntity<Object> semAcesso(CampanhaService.SemAcessoException e) {
+        Auditoria.evento("acesso-negado", Auditoria.usuarioDoPedido(), msg(e));
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("erro", msg(e), CODIGO, "proibido"));
     }
 
@@ -99,7 +102,7 @@ public class TratadorDeErros {
     }
 
     private static ResponseEntity<Object> respostaDoSpring(HttpStatusCode status) {
-        return ResponseEntity.status(status).body(Map.of("erro", fraseDoStatus(status.value())));
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(Map.of("erro", fraseDoStatus(status.value())));
     }
 
     static String fraseDoStatus(int status) {

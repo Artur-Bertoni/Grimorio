@@ -1,4 +1,4 @@
-import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '../../types'
+import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '@/immersion/types'
 
 /* ---------- RITMO DO CORACAO ---------- */
 
@@ -36,7 +36,15 @@ type Veias = {
 }
 
 function criaVeias(): Veias {
-  return { cv: document.createElement('canvas'), ctx: null, seg: new Float32Array(MAX_SEG * 6), n: 0, fim: 0, desenhado: -1, t: 0 }
+  return {
+    cv: document.createElement('canvas'),
+    ctx: null,
+    seg: new Float32Array(MAX_SEG * 6),
+    n: 0,
+    fim: 0,
+    desenhado: -1,
+    t: 0,
+  }
 }
 
 type Broto = { x: number; y: number; ang: number; larg: number; prof: number; t: number; passo: number }

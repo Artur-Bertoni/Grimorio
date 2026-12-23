@@ -1,5 +1,5 @@
-import { criaLoja, gravarLocal, lerLocal, useLoja } from '../core/store'
-import type { Intensidade } from '../immersion/types'
+import { criaLoja, gravarLocal, lerLocal, useLoja } from '@/shared/state/store'
+import type { Intensidade } from '@/immersion/types'
 
 export type Nivel = 'completo' | 'suave' | 'desligado'
 
@@ -10,7 +10,7 @@ function sistemaPedeMenos(): boolean {
   return globalThis.matchMedia?.(PEDE_MENOS).matches ?? false
 }
 
-const GUARDADO: Record<string, Intensidade> = { 'epico': 'epico', '1': 'equilibrado', 'suave': 'minimo', '0': 'desligado' }
+const GUARDADO: Record<string, Intensidade> = { epico: 'epico', '1': 'equilibrado', suave: 'minimo', '0': 'desligado' }
 const GRAVA: Record<Intensidade, string> = { epico: 'epico', equilibrado: '1', minimo: 'suave', desligado: '0' }
 
 export function intensidadeEscolhida(): Intensidade | null {
@@ -22,11 +22,11 @@ const ORDEM: Intensidade[] = ['desligado', 'minimo', 'equilibrado', 'epico']
 let teto: Intensidade | null = null
 
 function resolve(): Intensidade {
-  const i = intensidadeEscolhida() ?? (sistemaPedeMenos() ? 'minimo' : sugerida ?? 'equilibrado')
+  const i = intensidadeEscolhida() ?? (sistemaPedeMenos() ? 'minimo' : (sugerida ?? 'equilibrado'))
   return teto && ORDEM.indexOf(teto) < ORDEM.indexOf(i) ? teto : i
 }
 
-export function nivelDa(i: Intensidade): Nivel {
+function nivelDa(i: Intensidade): Nivel {
   if (i === 'desligado') return 'desligado'
   return i === 'minimo' ? 'suave' : 'completo'
 }
@@ -45,17 +45,9 @@ function aplica(i: Intensidade): void {
 }
 
 export function escolherIntensidade(i: Intensidade | null): void {
+  teto = null
   gravarLocal(CHAVE, i === null ? '' : GRAVA[i])
   aplica(resolve())
-}
-
-export function escolherNivel(nivel: Nivel | null): void {
-  escolherIntensidade(nivel === null ? null : ({ completo: 'equilibrado', suave: 'minimo', desligado: 'desligado' } as const)[nivel])
-}
-
-export function nivelEscolhido(): Nivel | null {
-  const i = intensidadeEscolhida()
-  return i === null ? null : nivelDa(i)
 }
 
 export function sugereIntensidade(i: Intensidade | null): void {
@@ -84,14 +76,9 @@ export function useIntensidade(): Intensidade {
   return useLoja(lojaNivel, (e) => e.intensidade)
 }
 
-
 export function limitaIntensidade(i: Intensidade | null): void {
   teto = i
   aplica(resolve())
-}
-
-export function tetoDaSessao(): Intensidade | null {
-  return teto
 }
 
 export function abaixo(i: Intensidade): Intensidade {

@@ -62,7 +62,7 @@ public class SuporteService {
         String a = limpa(assunto, 120), msg = mensagem == null ? "" : mensagem.trim();
         if (a.isEmpty()) a = "Sem assunto";
         if (msg.length() < 5) throw new IllegalArgumentException("escreva um pouco mais sobre o que aconteceu");
-        if (msg.length() > 10000) msg = msg.substring(0, 10000);
+        msg = CorteDeTexto.corta(msg, 10000);
         String ct = limpa(contato, 200);
         if (!ct.isEmpty() && !ct.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))
             throw new IllegalArgumentException("o e-mail para resposta parece errado");
@@ -239,6 +239,6 @@ public class SuporteService {
     private static String limpa(String s, int max) {
         if (s == null) return "";
         String t = s.trim().replaceAll("[\\r\\n]+", " ");
-        return t.length() > max ? t.substring(0, max) : t;
+        return CorteDeTexto.corta(t, max);
     }
 }

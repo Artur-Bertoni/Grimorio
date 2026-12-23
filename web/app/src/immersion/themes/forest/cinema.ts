@@ -1,4 +1,4 @@
-import type { Cinema, DadosEvento, KitEfeitos, Rajada } from '../../types'
+import type { Cinema, DadosEvento, KitEfeitos, Rajada } from '@/immersion/types'
 import { clareira } from './transitions'
 
 /* ---------- PALCO ---------- */
@@ -25,7 +25,9 @@ function duracao(kit: KitEfeitos, base: number): number {
 function roda(palco: HTMLElement, ms: number, monta: (r: Roteiro) => void): Cinema {
   const r: Roteiro = { pecas: [], anims: [], timers: [] }
   let fecha: () => void = () => undefined
-  const fim = new Promise<void>((resolve) => { fecha = resolve })
+  const fim = new Promise<void>((resolve) => {
+    fecha = resolve
+  })
   let acabou = false
   const encerra = () => {
     if (acabou) return
@@ -44,8 +46,16 @@ function roda(palco: HTMLElement, ms: number, monta: (r: Roteiro) => void): Cine
 /* ---------- CRITICO: A COPA SE ABRE ---------- */
 
 const FOLHAS_DE_LUZ: Rajada = {
-  n: 34, forma: 'folha', cores: ['gold2', 'ok', 'blood2'], velocidade: [90, 300], vida: [1.4, 2.4], tamanho: [2.5, 4.5],
-  gravidade: 70, arrasto: 1.3, direcao: -Math.PI / 2, espalha: Math.PI * 1.6,
+  n: 34,
+  forma: 'folha',
+  cores: ['gold2', 'ok', 'blood2'],
+  velocidade: [90, 300],
+  vida: [1.4, 2.4],
+  tamanho: [2.5, 4.5],
+  gravidade: 70,
+  arrasto: 1.3,
+  direcao: -Math.PI / 2,
+  espalha: Math.PI * 1.6,
 }
 
 export function copaSeAbre(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos, titulo: string): Cinema {
@@ -79,10 +89,22 @@ export function copaSeAbre(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos, 
         { duration: ms, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' },
       ),
       corpo.animate(
-        [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.4 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }],
+        [
+          { opacity: 0 },
+          { opacity: 0, offset: 0.3 },
+          { opacity: 1, offset: 0.4 },
+          { opacity: 1, offset: 0.84 },
+          { opacity: 0 },
+        ],
         { duration: ms, fill: 'both' },
       ),
-      sub.animate([{ opacity: 0, transform: 'translateY(.4em)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: ms * 0.45, easing: 'ease-out', fill: 'backwards' }),
+      sub.animate(
+        [
+          { opacity: 0, transform: 'translateY(.4em)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 500, delay: ms * 0.45, easing: 'ease-out', fill: 'backwards' },
+      ),
     )
     r.timers.push(
       setTimeout(() => {
@@ -97,8 +119,16 @@ export function copaSeAbre(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos, 
 /* ---------- QUEDA: VOLTA A TERRA ---------- */
 
 const FOLHAS_SECAS: Rajada = {
-  n: 14, forma: 'folha', cores: ['fg3', 'line2', 'warn'], velocidade: [10, 40], vida: [2.6, 3.6], tamanho: [2.5, 4],
-  gravidade: 38, arrasto: 0.6, direcao: Math.PI / 2, espalha: 0.8,
+  n: 14,
+  forma: 'folha',
+  cores: ['fg3', 'line2', 'warn'],
+  velocidade: [10, 40],
+  vida: [2.6, 3.6],
+  tamanho: [2.5, 4],
+  gravidade: 38,
+  arrasto: 0.6,
+  direcao: Math.PI / 2,
+  espalha: 0.8,
 }
 
 export function voltaATerra(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos, rotulo: string): Cinema {
@@ -111,10 +141,29 @@ export function voltaATerra(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos,
     const ramo = peca(corpo, 'flramo', 'i')
     r.pecas.push(sombra, corpo)
     r.anims.push(
-      sombra.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'both' }),
-      corpo.animate([{ opacity: 0 }, { opacity: 1, offset: 0.18 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'both' }),
-      ramo.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1 }], { duration: 1200, delay: ms * 0.2, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }),
-      sub.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: ms * 0.35, easing: 'ease-out', fill: 'backwards' }),
+      sombra.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], {
+        duration: ms,
+        easing: 'ease-in-out',
+        fill: 'both',
+      }),
+      corpo.animate([{ opacity: 0 }, { opacity: 1, offset: 0.18 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }], {
+        duration: ms,
+        easing: 'ease-in-out',
+        fill: 'both',
+      }),
+      ramo.animate(
+        [
+          { transform: 'scaleX(0)', opacity: 0 },
+          { transform: 'scaleX(1)', opacity: 1 },
+        ],
+        { duration: 1200, delay: ms * 0.2, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' },
+      ),
+      sub.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 900,
+        delay: ms * 0.35,
+        easing: 'ease-out',
+        fill: 'backwards',
+      }),
     )
     r.timers.push(
       setTimeout(() => {

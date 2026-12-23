@@ -1,8 +1,16 @@
-import { criaLoja } from '../core/store'
+import { criaLoja } from '@/shared/state/store'
 
 export type Passo = { a?: string; ir?: () => void; t: string; x: string; opc?: boolean; logo?: boolean }
 
-export type TourAberto = { id: string; nome: string; passos: Passo[]; volta: string; fim?: () => void; foco: Element | null; seq: number }
+export type TourAberto = {
+  id: string
+  nome: string
+  passos: Passo[]
+  volta: string
+  fim?: () => void
+  foco: Element | null
+  seq: number
+}
 
 type Estado = { aberto: string; atual: TourAberto | null; pausaAte: number }
 

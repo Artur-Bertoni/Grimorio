@@ -47,6 +47,12 @@ public class Usuario {
     @Column(name = "termos_aceitos_em")
     private Instant termosAceitosEm;
 
+    @Column(name = "totp_segredo", length = 200)
+    private String totpSegredo;
+
+    @Column(name = "totp_passo")
+    private Long totpPasso;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getLogin() { return login; }
@@ -65,6 +71,11 @@ public class Usuario {
     public void setCriadoEm(Instant criadoEm) { this.criadoEm = criadoEm; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    public String getTotpSegredo() { return totpSegredo; }
+    public void setTotpSegredo(String totpSegredo) { this.totpSegredo = totpSegredo; }
+    public Long getTotpPasso() { return totpPasso; }
+    public void setTotpPasso(Long totpPasso) { this.totpPasso = totpPasso; }
+    public boolean temDuasEtapas() { return totpSegredo != null && !totpSegredo.isBlank(); }
     public String getResetHash() { return resetHash; }
     public void setResetHash(String resetHash) { this.resetHash = resetHash; }
     public Instant getTermosAceitosEm() { return termosAceitosEm; }

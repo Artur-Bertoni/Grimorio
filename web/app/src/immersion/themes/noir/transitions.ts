@@ -1,4 +1,11 @@
-import type { ContextoJanela, ContextoTransicao, TransicaoAviso, TransicaoJanela, TransicaoTela, Travessia } from '../../types'
+import type {
+  ContextoJanela,
+  ContextoTransicao,
+  TransicaoAviso,
+  TransicaoJanela,
+  TransicaoTela,
+  Travessia,
+} from '@/immersion/types'
 
 const bz = (c: readonly number[]) => `cubic-bezier(${c.join(',')})`
 
@@ -13,13 +20,27 @@ function iris(el: HTMLElement): { x: number; y: number; r: number } {
 
 export const tela: TransicaoTela = {
   entra(el, c) {
-    const op: KeyframeAnimationOptions = { duration: c.ms(c.mov.painel), delay: c.atraso, easing: bz(c.mov.entra), fill: 'backwards' }
+    const op: KeyframeAnimationOptions = {
+      duration: c.ms(c.mov.painel),
+      delay: c.atraso,
+      easing: bz(c.mov.entra),
+      fill: 'backwards',
+    }
     if (c.dir.tipo === 'dentro') {
       const { x, y, r } = iris(el)
-      return el.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }], op)
+      return el.animate(
+        [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }],
+        op,
+      )
     }
     if (c.dir.tipo === 'fora' || c.dir.tipo === 'nenhuma') {
-      return el.animate([{ opacity: 0, filter: 'grayscale(1) brightness(.45)' }, { opacity: 1, filter: 'none' }], op)
+      return el.animate(
+        [
+          { opacity: 0, filter: 'grayscale(1) brightness(.45)' },
+          { opacity: 1, filter: 'none' },
+        ],
+        op,
+      )
     }
     return el.animate(
       [
@@ -34,16 +55,30 @@ export const tela: TransicaoTela = {
     const duracao = c.ms(c.mov.base * 0.7)
     if (c.dir.tipo === 'fora') {
       const { x, y, r } = iris(el)
-      return el.animate([{ clipPath: `circle(${r}px at ${x}px ${y}px)` }, { clipPath: `circle(0px at ${x}px ${y}px)` }], {
-        duration: duracao, easing: bz(c.mov.sai), fill: 'forwards',
-      })
+      return el.animate(
+        [{ clipPath: `circle(${r}px at ${x}px ${y}px)` }, { clipPath: `circle(0px at ${x}px ${y}px)` }],
+        {
+          duration: duracao,
+          easing: bz(c.mov.sai),
+          fill: 'forwards',
+        },
+      )
     }
-    if (c.dir.tipo === 'lado') return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, easing: 'steps(1, end)', fill: 'forwards' })
-    return el.animate([{ opacity: 1, filter: 'none' }, { opacity: 0, filter: 'brightness(.4)' }], { duration: duracao, easing: bz(c.mov.sai), fill: 'forwards' })
+    if (c.dir.tipo === 'lado')
+      return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, easing: 'steps(1, end)', fill: 'forwards' })
+    return el.animate(
+      [
+        { opacity: 1, filter: 'none' },
+        { opacity: 0, filter: 'brightness(.4)' },
+      ],
+      { duration: duracao, easing: bz(c.mov.sai), fill: 'forwards' },
+    )
   },
   cortina(veu, c) {
     if (c.dir.tipo !== 'lado') return []
-    return [veu.animate([{ opacity: 0 }, { opacity: 0.5, offset: 0.2 }, { opacity: 0 }], { duration: 420, easing: 'linear' })]
+    return [
+      veu.animate([{ opacity: 0 }, { opacity: 0.5, offset: 0.2 }, { opacity: 0 }], { duration: 420, easing: 'linear' }),
+    ]
   },
 }
 
@@ -74,7 +109,11 @@ export const janela: TransicaoJanela = {
     return caixa.animate(
       [
         { opacity: 0, transform: `translate(${dx}px, ${dy}px) rotate(${giro}deg) scale(1.04)` },
-        { opacity: 1, transform: `translate(${-dx * 0.02}px, ${-dy * 0.02}px) rotate(${-giro * 0.08}deg)`, offset: 0.72 },
+        {
+          opacity: 1,
+          transform: `translate(${-dx * 0.02}px, ${-dy * 0.02}px) rotate(${-giro * 0.08}deg)`,
+          offset: 0.72,
+        },
         { opacity: 1, transform: 'none' },
       ],
       { duration: c.ms(c.mov.base * 1.15), easing: bz(c.mov.entra), fill: 'backwards' },
@@ -82,9 +121,17 @@ export const janela: TransicaoJanela = {
   },
   sai(caixa, c) {
     const fim = c.documento ? 'translate(6%, 1%) rotate(1.5deg)' : 'translate(1.5rem, 2.5rem) rotate(3deg) scale(.98)'
-    return caixa.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: fim }], {
-      duration: c.ms(c.mov.base * 0.6), easing: bz(c.mov.sai), fill: 'forwards',
-    })
+    return caixa.animate(
+      [
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: fim },
+      ],
+      {
+        duration: c.ms(c.mov.base * 0.6),
+        easing: bz(c.mov.sai),
+        fill: 'forwards',
+      },
+    )
   },
 }
 
@@ -92,11 +139,14 @@ export const janela: TransicaoJanela = {
 
 export const aviso: TransicaoAviso = {
   entra(el, c: ContextoTransicao) {
-    return el.animate([
-      { opacity: 0, transform: 'translate(.75rem, -1.25rem) rotate(-7deg) scale(1.1)' },
-      { opacity: 1, transform: 'translate(0, 2px) rotate(-1deg) scale(.98)', offset: 0.65 },
-      { opacity: 1, transform: 'none' },
-    ], { duration: c.ms(c.mov.base * 1.2), easing: bz(c.mov.entra), fill: 'backwards' })
+    return el.animate(
+      [
+        { opacity: 0, transform: 'translate(.75rem, -1.25rem) rotate(-7deg) scale(1.1)' },
+        { opacity: 1, transform: 'translate(0, 2px) rotate(-1deg) scale(.98)', offset: 0.65 },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: c.ms(c.mov.base * 1.2), easing: bz(c.mov.entra), fill: 'backwards' },
+    )
   },
 }
 

@@ -727,6 +727,8 @@ function paredesDeTeste(c) {
 function entraNoStub(c) {
   const f = new URLSearchParams(c.bruto.toString('utf8'));
   if (f.get('senha') !== 'certa!1') return nega(c.res, 401, 'login ou senha inválidos');
+  if (f.get('login') === 'duas' && !f.get('codigo')) return nega(c.res, 401, 'digite o código do app autenticador', 'duas-etapas');
+  if (f.get('login') === 'duas' && f.get('codigo') !== '123456') return nega(c.res, 401, 'código errado ou vencido', 'codigo-errado');
   c.res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Set-Cookie': ['XSRF-TOKEN=t0; Path=/', 'GRIMORIO_LEMBRAR=teste; Path=/'] });
   c.res.end('{}');
 }
@@ -794,6 +796,8 @@ function mudaMidia(c) {
 function mudaPerfil(c) {
   const b = c.b;
   if (b.senhaNova && b.senhaAtual !== ST.senha) return envia(c.res, 403, { erro: 'a senha atual nao confere' });
+  const trocaEmail = b.email != null && String(b.email).trim().toLowerCase() !== String(ST.perfil.email || '').toLowerCase();
+  if (trocaEmail && !b.senhaNova && b.senhaAtual !== ST.senha) return nega(c.res, 403, 'para trocar o e-mail, confirme a senha atual', 'senha-atual');
   if (b.nome) ST.perfil.nome = b.nome;
   if (b.email != null) ST.perfil.email = b.email;
   if (b.senhaNova) ST.senha = b.senhaNova;
@@ -956,6 +960,10 @@ const ROTAS = {
   ],
   POST: [
     ['/api/login', entraNoStub],
+    ['/api/admin/duas-etapas/iniciar', c => envia(c.res, 200, { segredo: 'JBSWY3DPEHPK3PXPJBSWY3DP', uri: 'otpauth://totp/Grim%C3%B3rio:mestre?secret=JBSWY3DPEHPK3PXPJBSWY3DP',
+      qr: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="white"/><path d="M1 1h2v2h-2z"/></svg>' })],
+    ['/api/admin/duas-etapas/confirmar', c => (c.b.codigo === '123456' ? (ST.perfil.duasEtapas = true, envia(c.res, 200, { ativa: true })) : nega(c.res, 400, 'código errado; confira o relógio do aparelho e tente de novo'))],
+    ['/api/admin/duas-etapas/desligar', c => (c.b.codigo === '123456' && c.b.senha === ST.senha ? (ST.perfil.duasEtapas = false, envia(c.res, 200, { ativa: false })) : nega(c.res, 403, 'senha ou código errado', 'proibido'))],
     ['/api/admin/suporte/teste', c => envia(c.res, 200, { para: 'suporte@exemplo.com' })],
     ['/api/campanhas', criaCampanha],
     [/^\/api\/c\/\d+\/midia\/(img|pdf|audio)$/, enviaMidia],
@@ -1022,7 +1030,7 @@ function arquivoDoSite(c) {
   const { p, res } = c;
   if (p.startsWith('/api/')) return envia(res, 200, {});
   if (PUBLICAS[p]) {
-    const ctx = { raiz: RAIZ, cookies: lerCookies(c.req.headers.cookie), env: { URL_PUBLICA: 'http://127.0.0.1:' + PORTA }, args: [], vars: {} };
+    const ctx = { raiz: RAIZ, caminho: p, cookies: lerCookies(c.req.headers.cookie), env: { URL_PUBLICA: 'http://127.0.0.1:' + PORTA }, args: [], vars: {} };
     return envia(res, 200, montaModelo(PUBLICAS[p], ctx), 'text/html; charset=utf-8');
   }
   if (/^\/(components\/site-|updates\/)/.test(p)) return envia(res, 404, 'nao achei', 'text/plain');

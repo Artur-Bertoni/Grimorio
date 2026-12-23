@@ -1,5 +1,5 @@
-import { MANIFESTO_PADRAO } from '../../default'
-import type { Manifesto, Rajada, SkinDado, TokenCor } from '../../types'
+import { MANIFESTO_PADRAO } from '@/immersion/default'
+import type { Manifesto, Rajada, SkinDado, TokenCor } from '@/immersion/types'
 import ambiente from './ambient'
 import cursor from './cursor'
 import { cinemaCritico, cinemaQueda, cinemaSessao } from './cinema'
@@ -10,20 +10,48 @@ import './theme.css'
 /* ---------- RAJADAS ---------- */
 
 const ESTRELAS: Rajada = {
-  n: 36, forma: 'estrela', cores: ['gold2', 'gold', 'blood2'], velocidade: [60, 260], vida: [0.9, 1.8], tamanho: [1.2, 2.6],
-  gravidade: -24, arrasto: 1.9,
+  n: 36,
+  forma: 'estrela',
+  cores: ['gold2', 'gold', 'blood2'],
+  velocidade: [60, 260],
+  vida: [0.9, 1.8],
+  tamanho: [1.2, 2.6],
+  gravidade: -24,
+  arrasto: 1.9,
 }
 const CADENTES: Rajada = {
-  n: 16, forma: 'traco', cores: ['fg3', 'line2', 'blood2'], velocidade: [160, 380], vida: [0.6, 1.1], tamanho: [1.5, 2.5],
-  gravidade: 260, arrasto: 0.8, direcao: Math.PI * 0.62, espalha: 1.1,
+  n: 16,
+  forma: 'traco',
+  cores: ['fg3', 'line2', 'blood2'],
+  velocidade: [160, 380],
+  vida: [0.6, 1.1],
+  tamanho: [1.5, 2.5],
+  gravidade: 260,
+  arrasto: 0.8,
+  direcao: Math.PI * 0.62,
+  espalha: 1.1,
 }
 const POEIRA_PRATA: Rajada = {
-  n: 22, forma: 'ponto', cores: ['gold2', 'blood2'], velocidade: [20, 90], vida: [1.1, 2.2], tamanho: [1, 2.2],
-  gravidade: -40, arrasto: 1.2,
+  n: 22,
+  forma: 'ponto',
+  cores: ['gold2', 'blood2'],
+  velocidade: [20, 90],
+  vida: [1.1, 2.2],
+  tamanho: [1, 2.2],
+  gravidade: -40,
+  arrasto: 1.2,
 }
 const VAGALUMES: Rajada = {
-  n: 14, forma: 'ponto', cores: ['gold2', 'warn'], velocidade: [10, 40], vida: [1.6, 2.6], tamanho: [1.2, 2],
-  gravidade: -12, arrasto: 0.9, direcao: -Math.PI / 2, espalha: 1.4,
+  n: 14,
+  forma: 'ponto',
+  cores: ['gold2', 'warn'],
+  velocidade: [10, 40],
+  vida: [1.6, 2.6],
+  tamanho: [1.2, 2],
+  gravidade: -12,
+  arrasto: 0.9,
+  direcao: -Math.PI / 2,
+  espalha: 1.4,
 }
 
 /* ---------- DADO ---------- */
@@ -51,8 +79,16 @@ function textura(ctx: CanvasRenderingContext2D, w: number, h: number, cor: (t: T
 }
 
 const dado: SkinDado = {
-  corpo: 'bg4', corpo2: 'blood-dim', numero: 'gold2', borda: 'gold', rugosidade: 0.12, metal: 0.55, brilho: 0.6,
-  transparencia: 0.25, luz: 'gold2', textura,
+  corpo: 'bg4',
+  corpo2: 'blood-dim',
+  numero: 'gold2',
+  borda: 'gold',
+  rugosidade: 0.12,
+  metal: 0.55,
+  brilho: 0.6,
+  transparencia: 0.25,
+  luz: 'gold2',
+  textura,
 }
 
 /* ---------- MANIFESTO ---------- */
@@ -96,44 +132,79 @@ const manifesto: Manifesto = {
     ...MANIFESTO_PADRAO.eventos,
     'dado:rolou': { som: 'cai' },
     'dado:critico': {
-      som: 'max', flash: { cor: 'gold2', forca: 0.35 }, rajada: ESTRELAS, cinema: cinemaCritico,
+      som: 'max',
+      flash: { cor: 'gold2', forca: 0.35 },
+      rajada: ESTRELAS,
+      cinema: cinemaCritico,
       banner: (d) => ({ titulo: ROTULOS.critico, sub: valor(d.valor), ms: 1800 }),
     },
     'dado:falha': {
-      som: 'min', flash: { cor: 'blood', forca: 0.3 }, tremor: 3, rajada: CADENTES, onde: 'topo',
+      som: 'min',
+      flash: { cor: 'blood', forca: 0.3 },
+      tremor: 3,
+      rajada: CADENTES,
+      onde: 'topo',
       banner: (d) => ({ titulo: ROTULOS.falha, sub: valor(d.valor), ms: 1800 }),
     },
     'sessao:inicio': {
-      som: 'capitulo', cinema: cinemaSessao,
+      som: 'capitulo',
+      cinema: cinemaSessao,
       banner: (d) => ({ titulo: d.titulo ?? '', sub: d.numero ?? '', classe: 'capitulo', ms: 1600 }),
     },
     'combate:inicio': {
-      som: 'combate', clima: 'combate', flash: { cor: 'blood', forca: 0.3 }, tremor: 3, abafa: 2400,
+      som: 'combate',
+      clima: 'combate',
+      flash: { cor: 'blood', forca: 0.3 },
+      tremor: 3,
+      abafa: 2400,
       banner: () => ({ titulo: ROTULOS.combate, sub: 'As nuvens cobrem a lua', ms: 2000 }),
     },
     'combate:fim': {
-      som: 'vitoria', clima: 'normal', rajada: POEIRA_PRATA, onde: 'base',
+      som: 'vitoria',
+      clima: 'normal',
+      rajada: POEIRA_PRATA,
+      onde: 'base',
       banner: () => ({ titulo: ROTULOS.vitoria, sub: 'Fim do combate', ms: 2000 }),
     },
     dano: { som: 'dano', flash: { cor: 'blood', forca: 0.25 }, tremor: 3 },
-    cura: { som: 'cura', flash: { cor: 'gold2', forca: 0.18 }, rajada: { ...POEIRA_PRATA, n: 18, cores: ['ok', 'gold2'] } },
+    cura: {
+      som: 'cura',
+      flash: { cor: 'gold2', forca: 0.18 },
+      rajada: { ...POEIRA_PRATA, n: 18, cores: ['ok', 'gold2'] },
+    },
     buff: { som: 'cura', rajada: { ...ESTRELAS, n: 14, velocidade: [30, 120] } },
     debuff: { som: 'dano', rajada: { ...CADENTES, n: 8, gravidade: 140 } },
     nivel: {
-      som: 'nivel', flash: { cor: 'gold2', forca: 0.35 }, rajada: { ...ESTRELAS, n: 64, velocidade: [80, 340] },
+      som: 'nivel',
+      flash: { cor: 'gold2', forca: 0.35 },
+      rajada: { ...ESTRELAS, n: 64, velocidade: [80, 340] },
       banner: (d) => ({ titulo: ROTULOS.nivel, sub: d.quem ?? '', ms: 2800 }),
     },
     queda: {
-      som: 'queda', clima: 'luto', abafa: 4000, cinema: cinemaQueda,
+      som: 'queda',
+      clima: 'luto',
+      abafa: 4000,
+      cinema: cinemaQueda,
       banner: (d) => ({ titulo: d.quem ?? '', sub: d.texto ?? ROTULOS.queda, solene: true, ms: 3600 }),
     },
     descanso: {
-      som: 'descanso', clima: 'descanso', rajada: VAGALUMES, onde: 'base',
+      som: 'descanso',
+      clima: 'descanso',
+      rajada: VAGALUMES,
+      onde: 'base',
       banner: () => ({ titulo: ROTULOS.descanso, sub: 'A lua segue suas fases', ms: 2800 }),
     },
     mensagem: {
       som: 'mensagem',
-      banner: (d) => (d.texto ? { titulo: d.texto, sub: d.privado ? ROTULOS.mensagem + ' · só para você' : ROTULOS.mensagem, classe: 'mensagem', ms: 8000 } : null),
+      banner: (d) =>
+        d.texto
+          ? {
+              titulo: d.texto,
+              sub: d.privado ? ROTULOS.mensagem + ' · só para você' : ROTULOS.mensagem,
+              classe: 'mensagem',
+              ms: 8000,
+            }
+          : null,
     },
     revela: { som: 'revela', rajada: { ...POEIRA_PRATA, n: 12 } },
     ping: { som: 'ping' },
@@ -163,9 +234,29 @@ const manifesto: Manifesto = {
   ],
   prologo: 'A lua acompanha cada passo: siga a luz prateada e veja o que a noite revela.',
   dado,
+  quique: {
+    n: 10,
+    forma: 'estrela',
+    cores: ['fg', 'gold2'],
+    velocidade: [50, 140],
+    vida: [0.5, 0.9],
+    tamanho: [2, 4],
+    gravidade: -40,
+    espalha: 2.6,
+    brilho: true,
+  },
   mapa: {
     nevoa: { forma: 'nevoa', tinta: 'bg', alfa: 0.96, velocidade: 0.55, borda: 1.4 },
-    poeira: { n: 10, forma: 'ponto', cores: ['gold2', 'fg3'], velocidade: [15, 60], vida: [0.5, 0.9], tamanho: [1, 2.2], gravidade: -20, arrasto: 2.6 },
+    poeira: {
+      n: 10,
+      forma: 'ponto',
+      cores: ['gold2', 'fg3'],
+      velocidade: [15, 60],
+      vida: [0.5, 0.9],
+      tamanho: [1, 2.2],
+      gravidade: -20,
+      arrasto: 2.6,
+    },
     rastro: { cor: 'gold2', largura: 2, ms: 800 },
     ping: { cor: 'gold2', aneis: 3, ms: 1800 },
     aura: { cor: 'gold2', pulso: 2.6 },

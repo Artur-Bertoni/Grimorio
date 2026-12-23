@@ -1,18 +1,29 @@
-import { menuImersao, ROTULO_INTENSIDADE } from '../immersion/moments'
-import { intensidadeAgora, useNivel } from '../motion/level'
+import { menuImersao, ROTULO_INTENSIDADE } from '@/immersion/moments'
+import { intensidadeAgora, useNivel } from '@/motion/level'
 import { motion } from 'motion/react'
 import { useLayoutEffect, useMemo, useRef, type MouseEvent } from 'react'
-import { Logo } from '../components/Logo'
-import { IconeAba, IconeBusca, IconeDados, IconeEngrenagem, IconeMais, IconeParar, IconeRepetir, IconeRolagens, IconeTocar, IconeTrilha } from '../components/icons'
-import { alternaPausa, alternaRepetir, parar, usePlayer } from '../core/player'
-import { useAtalho } from '../core/shortcuts'
-import { useApp, useVocab } from '../core/state'
-import { ESTREITA, useMedia } from '../core/viewport'
-import { abrirDados, alternaPainelRolagens, useRolagensAbertas } from '../layers/dice'
-import { menu } from '../layers/layers'
-import { mola } from '../motion/tokens'
-import { navega, useRota } from './navigation'
-import { abaDaRota, abasDaCampanha, type Aba, type Rota } from './routes'
+import { Logo } from '@/shared/ui/Logo'
+import {
+  IconeAba,
+  IconeBusca,
+  IconeDados,
+  IconeEngrenagem,
+  IconeMais,
+  IconeParar,
+  IconeRepetir,
+  IconeRolagens,
+  IconeTocar,
+  IconeTrilha,
+} from '@/shared/ui/icons'
+import { alternaPausa, alternaRepetir, parar, usePlayer } from '@/features/soundtrack/player'
+import { useAtalho } from '@/shared/lib/shortcuts'
+import { useApp, useVocab } from '@/shared/state/state'
+import { ESTREITA, useMedia } from '@/shared/lib/viewport'
+import { abrirDados, alternaPainelRolagens, useRolagensAbertas } from '@/features/dice/dice-window'
+import { menu } from '@/shared/layers/layers'
+import { mola } from '@/motion/tokens'
+import { navega, useRota } from '@/shared/navigation/navigation'
+import { abaDaRota, abasDaCampanha, type Aba, type Rota } from '@/shared/navigation/routes'
 import { SalvoStatus } from './SaveStatus'
 
 const CABEM = 4
@@ -38,10 +49,16 @@ function AbasDaCampanha({ cid }: Readonly<{ cid: number }>) {
 
   function abreMais(e: MouseEvent<HTMLButtonElement>): void {
     const resto = abas.slice(CABEM)
-    menu(e.currentTarget, 'Mais seções', resto.map((a) => ({ valor: a.id, rotulo: a.rotulo })), (v) => {
-      const a = resto.find((x) => x.id === v)
-      if (a) navega(rotaDaAba(cid, a))
-    }, { alinha: 'direita' })
+    menu(
+      e.currentTarget,
+      'Mais seções',
+      resto.map((a) => ({ valor: a.id, rotulo: a.rotulo })),
+      (v) => {
+        const a = resto.find((x) => x.id === v)
+        if (a) navega(rotaDaAba(cid, a))
+      },
+      { alinha: 'direita' },
+    )
   }
 
   return (
@@ -55,7 +72,9 @@ function AbasDaCampanha({ cid }: Readonly<{ cid: number }>) {
           aria-current={i === atual ? 'page' : undefined}
           onClick={() => navega(rotaDaAba(cid, a))}
         >
-          <span className="tabico" aria-hidden="true"><IconeAba nome={a.icone} /></span>
+          <span className="tabico" aria-hidden="true">
+            <IconeAba nome={a.icone} />
+          </span>
           <span className="tabrot">{a.rotulo}</span>
           {i === atual && !atualSobra && <Traco />}
         </button>
@@ -69,7 +88,9 @@ function AbasDaCampanha({ cid }: Readonly<{ cid: number }>) {
           aria-current={atualSobra ? 'page' : undefined}
           onClick={abreMais}
         >
-          <span className="tabico" aria-hidden="true"><IconeAba nome="mais" /></span>
+          <span className="tabico" aria-hidden="true">
+            <IconeAba nome="mais" />
+          </span>
           <span className="tabrot">Mais</span>
           {atualSobra && <Traco />}
         </button>
@@ -86,7 +107,10 @@ function AbasDoSite() {
       <a
         href="#/campanhas"
         aria-current={rota.tela === 'campanhas' ? 'page' : undefined}
-        onClick={(e) => { e.preventDefault(); navega({ tela: 'campanhas' }) }}
+        onClick={(e) => {
+          e.preventDefault()
+          navega({ tela: 'campanhas' })
+        }}
       >
         Campanhas
       </a>
@@ -98,11 +122,11 @@ function AbasDoSite() {
 }
 
 function abreBusca(origem?: Element | null): void {
-  import('../layers/search').then((m) => m.abrirBusca(origem)).catch(() => undefined)
+  import('@/features/library/search-window').then((m) => m.abrirBusca(origem)).catch(() => undefined)
 }
 
 function abreTrilha(origem?: Element | null): void {
-  import('../layers/soundtrack').then((m) => m.abrirTrilha({ origem })).catch(() => undefined)
+  import('@/features/soundtrack/soundtrack').then((m) => m.abrirTrilha({ origem })).catch(() => undefined)
 }
 
 function Tocando() {
@@ -111,22 +135,41 @@ function Tocando() {
   return (
     <fieldset className="nowbar" id="nowbar" aria-label="Trilha tocando">
       <span className="nbdot" aria-hidden="true" />
-      <button type="button" className="nbname" id="nbName" title={nome + ' · abrir a trilha sonora'} onClick={(e) => abreTrilha(e.currentTarget)}>{nome}</button>
-      <button type="button" className="nbb" id="nbPlay" title={tocando ? 'Pausar' : 'Retomar'} aria-label={tocando ? 'Pausar' : 'Retomar'} onClick={alternaPausa}>
+      <button
+        type="button"
+        className="nbname"
+        id="nbName"
+        title={nome + ' · abrir a trilha sonora'}
+        onClick={(e) => abreTrilha(e.currentTarget)}
+      >
+        {nome}
+      </button>
+      <button
+        type="button"
+        className="nbb"
+        id="nbPlay"
+        title={tocando ? 'Pausar' : 'Retomar'}
+        aria-label={tocando ? 'Pausar' : 'Retomar'}
+        onClick={alternaPausa}
+      >
         <IconeTocar tocando={tocando} />
       </button>
-      <button type="button" className="nbb" id="nbStop" title="Parar" aria-label="Parar" onClick={parar}><IconeParar /></button>
-      {!base && <button
-        type="button"
-        className={'nbb' + (loop ? '' : ' off')}
-        id="nbLoop"
-        title={loop ? 'Repetir a faixa: ligado' : 'Repetir a faixa: desligado'}
-        aria-label="Repetir a faixa"
-        aria-pressed={loop}
-        onClick={alternaRepetir}
-      >
-        <IconeRepetir />
-      </button>}
+      <button type="button" className="nbb" id="nbStop" title="Parar" aria-label="Parar" onClick={parar}>
+        <IconeParar />
+      </button>
+      {!base && (
+        <button
+          type="button"
+          className={'nbb' + (loop ? '' : ' off')}
+          id="nbLoop"
+          title={loop ? 'Repetir a faixa: ligado' : 'Repetir a faixa: desligado'}
+          aria-label="Repetir a faixa"
+          aria-pressed={loop}
+          onClick={alternaRepetir}
+        >
+          <IconeRepetir />
+        </button>
+      )}
     </fieldset>
   )
 }
@@ -176,15 +219,14 @@ export function Topo() {
   return (
     <header className="top" ref={topo}>
       <div className="topin">
-        <a
-          className="brand"
-          id="brandHome"
-          href="/inicio"
-          title="Página inicial"
-          aria-label="Grimório, página inicial"
-        >
+        <a className="brand" id="brandHome" href="/inicio" title="Página inicial">
           <Logo className="sigil" />
-          <span className="brtx"><b id="brandNome">Grim<i>ório</i></b></span>
+          <span className="brtx" aria-hidden="true">
+            <b id="brandNome">
+              Grim<i>ório</i>
+            </b>
+          </span>
+          <span className="sr-only">Grimório, página inicial</span>
         </a>
         {dentro ? <AbasDaCampanha cid={rota.cid} /> : <AbasDoSite />}
         {dentro && <Tocando />}
@@ -192,10 +234,19 @@ export function Topo() {
           <SalvoStatus />
           {dentro && (
             <>
-              <button type="button" className="ibtn" id="btnBusca" aria-label="Buscar" title="Buscar (tecla /)" onClick={(e) => abreBusca(e.currentTarget)}>
+              <button
+                type="button"
+                className="ibtn"
+                id="btnBusca"
+                aria-label="Buscar"
+                title="Buscar (tecla /)"
+                onClick={(e) => abreBusca(e.currentTarget)}
+              >
                 <IconeBusca />
                 <span className="lbl">Buscar</span>
-                <span className="kbd" aria-hidden="true">/</span>
+                <span className="kbd" aria-hidden="true">
+                  /
+                </span>
               </button>
               {mestre && (
                 <button

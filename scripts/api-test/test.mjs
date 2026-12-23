@@ -1,3 +1,7 @@
+import { createHmac } from "node:crypto";
+import { createServer as servidorTcp } from "node:net";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 const B = process.env.BASE || "http://127.0.0.1:8123";
 let falhas = 0, total = 0;
 
@@ -19,6 +23,7 @@ class Pessoa {
   async req(metodo, caminho, corpo, opc = {}) {
     const h = { Cookie: Object.entries(this.cookies).map(([k, v]) => k + "=" + v).join("; ") };
     if (this.cookies["XSRF-TOKEN"] && !opc.semCsrf) h["X-XSRF-TOKEN"] = decodeURIComponent(this.cookies["XSRF-TOKEN"]);
+    if (opc.cab) Object.assign(h, opc.cab);
     let body;
     if (opc.form) { body = opc.form; }
     else if (opc.urlenc) { body = new URLSearchParams(corpo).toString(); h["Content-Type"] = "application/x-www-form-urlencoded"; }
@@ -121,6 +126,27 @@ async function achaNoApp(pessoa, entrada, padrao) {
   return null;
 }
 
+function zipSimples(entradas) {
+  const locais = [], centrais = [];
+  let pos = 0;
+  for (const [nome, dados] of entradas) {
+    const n = Buffer.from(nome, "utf8"), crc = crc32(dados);
+    const loc = Buffer.alloc(30);
+    loc.writeUInt32LE(0x04034b50, 0); loc.writeUInt16LE(20, 4); loc.writeUInt16LE(0x800, 6);
+    loc.writeUInt32LE(crc, 14); loc.writeUInt32LE(dados.length, 18); loc.writeUInt32LE(dados.length, 22); loc.writeUInt16LE(n.length, 26);
+    const cen = Buffer.alloc(46);
+    cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(20, 4); cen.writeUInt16LE(20, 6); cen.writeUInt16LE(0x800, 8);
+    cen.writeUInt32LE(crc, 16); cen.writeUInt32LE(dados.length, 20); cen.writeUInt32LE(dados.length, 24); cen.writeUInt16LE(n.length, 28);
+    cen.writeUInt32LE(pos, 42);
+    locais.push(loc, n, dados); centrais.push(cen, n);
+    pos += 30 + n.length + dados.length;
+  }
+  const central = Buffer.concat(centrais), fim = Buffer.alloc(22);
+  fim.writeUInt32LE(0x06054b50, 0); fim.writeUInt16LE(entradas.length, 8); fim.writeUInt16LE(entradas.length, 10);
+  fim.writeUInt32LE(central.length, 12); fim.writeUInt32LE(pos, 16);
+  return Buffer.concat([...locais, central, fim]);
+}
+
 function forma(campo, buf, nome, tipo, extras = {}) {
   const f = new FormData();
   for (const [k, v] of Object.entries(extras)) f.append(k, v);
@@ -204,6 +230,11 @@ console.log("\n=== publico e CSRF ===");
   r = await anonimo.get("/icons/preview.png");
   ok(r.s === 301 && r.h.get("location") === "/images/preview.png", "previa no endereco antigo leva a nova", r.h.get("location"));
   ok(/script-src 'self'/.test(r.h.get("content-security-policy") || ""), "pagina publica sai com a CSP", r.h.get("content-security-policy"));
+  {
+    const csp = (await anonimo.get("/sobre")).h.get("content-security-policy") || "";
+    ok(["default-src 'self'", "connect-src 'self'", "worker-src 'self'", "media-src 'self'", "font-src 'self'"].every(d => csp.includes(d)) && !/unsafe-eval/.test(csp),
+       "S-16: a CSP prende conexao, worker, audio, fonte e o resto ao proprio site", csp);
+  }
   r = await anonimo.get("/saude");
   ok(r.s === 200, "healthcheck do web responde sem depender de login", r.s);
   r = await anonimo.get("/api/sessao");
@@ -219,11 +250,11 @@ console.log("\n=== cadastro e login ===");
   let r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: SENHA });
   ok(r.s === 400 && r.d?.codigo === "aceite", "cadastro sem aceitar os termos e recusado", r.d);
   r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: "abc", aceite: true });
-  ok(r.s >= 400, "senha curta e recusada", r.d);
-  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: "abcdef123", aceite: true });
-  ok(r.s >= 400 && /especial/.test(JSON.stringify(r.d)), "senha sem caractere especial e recusada", r.d);
-  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: "abcdef#!", aceite: true });
-  ok(r.s >= 400 && /n[uú]mero/.test(JSON.stringify(r.d)), "senha sem numero e recusada", r.d);
+  ok(r.s === 400 && /8 caracteres/.test(JSON.stringify(r.d)), "senha curta e recusada", r.d);
+  r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: "iloveyou1", aceite: true });
+  ok(r.s === 400 && /comum/.test(JSON.stringify(r.d)), "S-18: senha da lista de senhas comuns e recusada", r.d);
+  r = await mestre.post("/api/registrar", { login: "mestre.12", nome: "Mestre", senha: "Mestre.12", aceite: true });
+  ok(r.s === 400 && /login/.test(JSON.stringify(r.d)), "S-18: senha igual ao login e recusada", r.d);
   r = await mestre.post("/api/registrar", { login: "mestre", nome: "Mestre", senha: SENHA, aceite: true });
   ok(r.s === 200 && r.d?.admin === true, "primeira conta vira administradora", r.d);
   r = await mestre.post("/api/registrar", { login: "mestre", nome: "Outro", senha: SENHA, aceite: true });
@@ -243,6 +274,7 @@ console.log("\n=== cadastro e login ===");
   r = await mestre.get(jsApp);
   ok(r.s === 200 && /javascript/.test(r.tipo) && /utf-8/i.test(r.tipo), "js do app sai com charset utf-8", jsApp + " " + r.tipo);
   ok(/immutable/.test(r.h.get("cache-control") || ""), "arquivo do build (hash no nome) fica guardado de vez", r.h.get("cache-control"));
+  ok(!/sourceMappingURL/.test(r.bruto.toString()), "o js do app nao aponta mapa de codigo");
   r = await mestre.get(cssApp);
   ok(r.s === 200 && /utf-8/i.test(r.tipo), "css do app sai com charset utf-8", cssApp + " " + r.tipo);
   const worker = await achaNoApp(mestre, jsApp, /\/app\/assets\/pdf\.worker[\w.-]*\.mjs/);
@@ -326,6 +358,21 @@ console.log("\n=== rolagens ===");
   const idFechada = r.d.id;
   r = await mestre.post(`/api/c/${cid}/rolagens`, { formula: "lixo" });
   ok(r.s >= 400, "formula invalida e recusada", r.s);
+  for (const [f, formula, molde, lados] of [["2D6 + 3", "2d6+3", "[N, N] + N", 6], ["d20-1", "1d20-1", "[N] - N", 20], ["-2+d4", "-2+1d4", "-N + [N]", 4],
+    ["1d6+1d8", "1d6+1d8", "[N] + [N]", 0], ["4d6kl1", "4d6kl1", /^\[(\(N\), ){0,3}N(, \(N\))*\]$/, 6], ["+d6", "1d6", "[N]", 6]]) {
+    r = await mestre.post(`/api/c/${cid}/rolagens`, { formula: f, publica: true }); // NOSONAR
+    const forma = String(r.d?.detalhe || "").replace(/\d+/g, "N");
+    ok(r.s === 200 && r.d.formula === formula && (molde instanceof RegExp ? molde.test(forma) : forma === molde) && r.d.lados === lados, "a rolagem " + f + " vira " + formula, r.d);
+  }
+  r = await mestre.post(`/api/c/${cid}/rolagens`, { formula: "4d6kh3", publica: true });
+  ok(r.s === 200 && (r.d.detalhe.match(/\(/g) || []).length === 1, "4d6kh3 descarta um dado e mostra entre parenteses", r.d);
+  for (const [f, erro] of [["3d6dl3", "não dá para manter ou descartar 3 de 3"], ["4d6kh5", "não dá para manter ou descartar 5 de 4"], ["51d6", "de 1 a 50 dados por parte"],
+    ["1d1", "dado de 2 a 1000 lados"], ["d20 5", "falta + ou - entre as partes"], ["5", "a rolagem precisa de pelo menos um dado, como d20"],
+    ["1d4+1d4+1d4+1d4+1d4+1d4+1d4+1d4+1d4", "partes demais numa rolagem só"], ["50d20+50d20+d4", "dados demais numa rolagem só"],
+    ["2d6+", "não entendi a rolagem perto de \"+\""], ["a".repeat(61), "rolagem comprida demais"]]) {
+    r = await mestre.post(`/api/c/${cid}/rolagens`, { formula: f }); // NOSONAR
+    ok(r.s === 400 && r.d?.erro === erro, "a rolagem " + f.slice(0, 20) + " e recusada com a frase certa", r.d);
+  }
   r = await jogador.get(`/api/c/${cid}/rolagens`);
   ok(r.s === 200 && Array.isArray(r.d) && !r.d.some(x => x.id === idFechada), "jogador nao recebe rolagem fechada do mestre", r.d);
   ok(r.d.some(x => x.formula === "2d6+3"), "jogador recebe a rolagem publica");
@@ -670,6 +717,28 @@ console.log("\n=== mapa: movimento (deslocamento, desfazer, historico) ===");
   ok(r.s === 404, "e o desfazer tambem", r.s);
   r = await mestre.del(`${M}/${mid}`);
   ok(r.s === 204, "apagar o mapa leva o historico junto", r.s);
+}
+
+console.log("\n=== mapa: historico podado (os 500 mais novos) ===");
+{
+  const M = `/api/c/${cid}/mapas`;
+  let r = await mestre.post(M, { nome: "Longo" });
+  const mid = r.d.id;
+  await mestre.post(`${M}/${mid}/ativo`, { ativo: true });
+  const eu = (await jogador.get("/api/sessao")).d;
+  const tJ = (await mestre.post(`${M}/${mid}/elementos`, { dono: eu.id, dados: { nome: "Antiga", x: 35, y: 35 } })).d.id;
+  const tM = (await mestre.post(`${M}/${mid}/elementos`, { dados: { nome: "Andarilho", x: 35, y: 105 } })).d.id;
+  await jogador.put(`${M}/${mid}/elementos/${tJ}`, { dados: { x: 105, y: 35 } });
+  r = await jogador.get(`${M}/${mid}/historico`);
+  ok(r.d.length === 1, "o jogador ve o proprio movimento no historico", r.d.length);
+  const move = (i) => mestre.put(`${M}/${mid}/elementos/${tM}`, { dados: { x: 35 + 70 * (i % 10), y: 105 } });
+  for (let i = 1; i <= 560; i++) await move(i); // NOSONAR
+  r = await jogador.get(`${M}/${mid}/historico`);
+  ok(r.s === 200 && r.d.length === 0, "P-01: depois de 500 registros o historico do mapa perde os mais antigos", r.d?.length);
+  r = await mestre.get(`${M}/${mid}/historico?limite=200`);
+  ok(r.d.length === 200 && r.d.every(l => l.elemento === tM), "e continua com os mais novos", r.d.length);
+  await mestre.post(`${M}/${mid}/ativo`, { ativo: false });
+  await mestre.del(`${M}/${mid}`);
 }
 
 console.log("\n=== mapa: organizacao (camadas, desenho, grupo, trava, vida e marcas) ===");
@@ -1114,6 +1183,50 @@ console.log("\n=== notas e mural ===");
   ok(r.s === 200, "mestre posta no mural", r.d);
   r = await jogador.get(`/api/c/${cid}/mural`);
   ok(r.s === 200 && /Bem-vindos/.test(JSON.stringify(r.d)), "jogador le o mural");
+  const postMestre = r.d?.find((p) => p.texto === "Bem-vindos");
+  ok(postMestre?.autor && typeof postMestre.em === "number" && postMestre.usuarioId, "o post do mural traz autor, data e quem postou", postMestre);
+  r = await jogador.post(`/api/c/${cid}/mural`, { texto: "   " });
+  ok(r.s === 400, "post vazio no mural e recusado", r.s);
+  r = await jogador.post(`/api/c/${cid}/mural`, { texto: "A".repeat(1999) + "\u{1F409}" + "B".repeat(50) });
+  const postLongo = r.d?.id;
+  r = await jogador.get(`/api/c/${cid}/mural`);
+  {
+    const t = r.d?.find((p) => p.id === postLongo)?.texto || "";
+    ok(t.length <= 2000 && !/[\uD800-\uDBFF]$/.test(t), "post longo e cortado sem partir um emoji", [t.length, t.slice(-2).codePointAt(0)?.toString(16)]);
+  }
+  r = await jogador.del(`/api/c/${cid}/mural/${postMestre?.id}`);
+  ok(r.s === 403, "jogador nao apaga o post de outra pessoa", r.s);
+  r = await jogador.del(`/api/c/${cid}/mural/${postLongo}`);
+  ok(r.s === 204, "quem postou apaga o proprio post", r.s);
+  r = await jogador.post(`/api/c/${cid}/mural`, { texto: "do jogador" });
+  r = await mestre.del(`/api/c/${cid}/mural/${r.d?.id}`);
+  ok(r.s === 204, "o mestre apaga o post de qualquer um", r.s);
+  r = await mestre.del(`/api/c/${cid}/mural/999999`);
+  ok(r.s === 404, "post que nao existe responde 404", r.s);
+  r = await anonimo.get(`/api/c/${cid}/mural`);
+  ok(r.s === 401, "anonimo nao le o mural", r.s);
+
+  r = await jogador.get(`/api/c/${cid}/mesa/versao`);
+  const vm = r.d?.versao;
+  ok(r.s === 200 && Number.isInteger(vm), "jogador le so a versao da mesa", r.d);
+  r = await mestre.get(`/api/c/${cid}/mesa`);
+  await mestre.put(`/api/c/${cid}/mesa`, { json: r.d.json, versao: r.d.versao });
+  r = await jogador.get(`/api/c/${cid}/mesa/versao`);
+  ok(r.d?.versao === vm + 1, "a versao da mesa sobe quando o mestre grava", [vm, r.d?.versao]);
+
+  const sse = async (p) => {
+    const ac = new AbortController();
+    const res = await fetch(B + `/api/c/${cid}/eventos`, { headers: { Cookie: Object.entries(p.cookies).map(([k, v]) => k + "=" + v).join("; ") }, signal: ac.signal, redirect: "manual" });
+    const out = { s: res.status, tipo: res.headers.get("content-type") || "", cache: res.headers.get("cache-control") || "" };
+    ac.abort();
+    return out;
+  };
+  {
+    const e = await sse(jogador);
+    ok(e.s === 200 && /text\/event-stream/.test(e.tipo) && /no-store/.test(e.cache), "membro abre o aviso ao vivo da campanha", e);
+    const a = await sse(anonimo);
+    ok(a.s === 401, "anonimo nao abre o aviso ao vivo", a.s);
+  }
 }
 
 console.log("\n=== midia, PDF e indice ===");
@@ -1148,10 +1261,38 @@ console.log("\n=== midia, PDF e indice ===");
   ok(r.s === 200, "agora o jogador baixa o PDF");
   r = await jogador.get(`/api/c/${cid}/indice`);
   ok(/dragao/i.test(r.bruto.toString()), "e o indice do jogador passa a trazer o texto");
+  r = await mestre.post(`/api/c/${cid}/midia/${pdfId}/reindexar`, {});
+  ok(r.s === 200 && r.d?.paginas === 1, "reler o livro conta as paginas de novo", r.d);
+  r = await jogador.post(`/api/c/${cid}/midia/${pdfId}/reindexar`, {});
+  ok(r.s === 403, "jogador nao rele livro", r.s);
+  await mestre.req("PUT", `/api/c/${cid}/midia/${pdfId}`, { nome: "  Livro das Feras  " });
+  r = await mestre.get(`/api/c/${cid}/midia`);
+  ok(r.d?.docs?.find((d) => d.id === pdfId)?.nome === "Livro das Feras", "renomear o livro tira os espacos", r.d?.docs);
+  await mestre.req("PUT", `/api/c/${cid}/midia/${pdfId}`, { nome: "   " });
+  r = await mestre.get(`/api/c/${cid}/midia`);
+  ok(r.d?.docs?.find((d) => d.id === pdfId)?.nome === "Livro das Feras", "nome em branco nao apaga o nome do livro", r.d?.docs);
+  await mestre.req("PUT", `/api/c/${cid}/midia/${pdfId}`, { nome: "Livro" });
+  r = await mestre.req("PUT", `/api/c/${cid}/midia/999999`, { nome: "x" });
+  ok(r.s === 400 || r.s === 404, "renomear midia que nao existe nao da 500", r.s);
+  r = await mestre.post(`/api/c/${cid}/midia/999999/reindexar`, {});
+  ok(r.s === 400 || r.s === 404, "reler livro que nao existe nao da 500", r.s);
   r = await mestre.get(`/api/c/${cid}/midia`);
   ok(r.s === 200 && r.d?.docs?.length === 1 && r.d?.imagens?.length === 2, "lista de midia (1 PDF, 2 imagens)", r.d);
   r = await mestre.post(`/api/c/${cid}/midia/reescanear`, {});
   ok(r.s === 200, "reescanear volume", r.d);
+  if (process.env.MIDIA_LOCAL) {
+    const nome = "legado-" + Date.now() + ".png";
+    const conteudo = Buffer.concat([PNG, Buffer.from(String(Math.random()))]);
+    const pasta = join(process.env.MIDIA_LOCAL, "c" + cid, "img");
+    mkdirSync(pasta, { recursive: true });
+    writeFileSync(join(pasta, nome), conteudo);
+    r = await mestre.post(`/api/c/${cid}/midia/reescanear`, {});
+    ok(r.s === 200 && r.d?.imagens >= 1, "P-02: procurar arquivos novos cataloga a imagem posta direto no volume", r.d);
+    r = await mestre.post("/api/admin/armazenamento/liberar", {});
+    ok(r.s === 200 && r.d?.liberado >= conteudo.length && !existsSync(join(pasta, nome)), "P-02: liberar o volume apaga o original que o cofre ja tem", r.d);
+    r = await mestre.get(`/midia/c${cid}/img/${nome}`);
+    ok(r.s === 200 && Buffer.compare(r.bruto, conteudo) === 0, "P-02: e a imagem continua saindo, agora do cofre", r.s);
+  }
   r = await jogador.get(`/midia/c${cid}/audio/qualquer.mp3`);
   ok(r.s !== 200, "jogador nunca recebe audio", r.s);
 }
@@ -1455,8 +1596,10 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   r = await anonimo.get("/privacidade");
   ok(r.s === 200 && /text\/html/.test(r.tipo), "/privacidade e uma pagina publica", r.s);
   ok(/class="faixa-topo"/.test(r.bruto.toString()) && !/\{\{/.test(r.bruto.toString()), "/privacidade sai montada, com o topo do site", r.s);
+  ok(/<title>Política de privacidade do Grimório/.test(r.bruto.toString()) && /rel="canonical" href="[^"]*\/privacidade"/.test(r.bruto.toString()), "/privacidade tem titulo e canonical proprios", r.s);
   r = await anonimo.get("/termos");
   ok(r.s === 200 && /text\/html/.test(r.tipo), "/termos e uma pagina publica", r.s);
+  ok(/<title>Termos de uso do Grimório/.test(r.bruto.toString()) && /<h1 id="tit">Termos de uso<\/h1>/.test(r.bruto.toString()) && /rel="canonical" href="[^"]*\/termos"/.test(r.bruto.toString()), "/termos tem titulo, h1 e canonical proprios", r.s);
   r = await jogador.put("/api/admin/textos/termos", { texto: "invadido" });
   ok(r.s === 403, "jogador nao muda os termos", r.s);
   r = await mestre.put("/api/admin/textos/termos", { texto: "Termos da mesa de teste." });
@@ -1472,10 +1615,12 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   r = await anonimo.get("/api/publico/texto/segredo");
   ok(r.s === 400, "texto desconhecido e recusado", r.s);
 
-  r = await jogador.req("GET", "/nao-existe-esta-pagina", undefined, {});
+  await jogador.req("GET", "/nao-existe-esta-pagina", undefined, {});
   const html404 = await fetch(B + "/nao-existe-esta-pagina", { headers: { Accept: "text/html", Cookie: Object.entries(jogador.cookies).map(([k, v]) => k + "=" + v).join("; ") }, redirect: "manual" });
   const corpo404 = await html404.text();
   ok(html404.status === 404 && /Esta página não existe/.test(corpo404), "endereco que nao existe mostra a pagina 404 para quem navega", html404.status);
+  ok(/frame-ancestors 'none'/.test(html404.headers.get("content-security-policy") || "") && html404.headers.get("x-frame-options") === "DENY" && !html404.headers.get("server"),
+     "a pagina 404 sai com a CSP e os cabecalhos de seguranca", html404.headers.get("content-security-policy"));
   r = await jogador.get("/api/nao-existe");
   ok(r.s === 404 && r.d?.erro, "na API o 404 continua em JSON", r.s);
 
@@ -1501,11 +1646,17 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   r = await jogador.get("/api/admin/metricas");
   ok(r.s === 403, "jogador nao ve a contagem", r.s);
 
-  r = await jogador.put("/api/perfil", { email: "errado" });
+  r = await jogador.put("/api/perfil", { email: "errado", senhaAtual: SENHA });
   ok(r.s === 400, "e-mail mal escrito e recusado", r.s);
   r = await jogador.put("/api/perfil", { email: "jogador@exemplo.com" });
+  ok(r.s === 403 && r.d?.codigo === "senha-atual", "S-05: trocar o e-mail sem a senha atual e recusado", { s: r.s, d: r.d });
+  r = await jogador.put("/api/perfil", { email: "jogador@exemplo.com", senhaAtual: "errada#1" });
+  ok(r.s === 403, "S-05: nem com a senha errada", r.s);
+  r = await jogador.put("/api/perfil", { email: "jogador@exemplo.com", senhaAtual: SENHA });
   ok(r.s === 200 && r.d?.email === "jogador@exemplo.com", "pessoa grava o e-mail de recuperacao", r.d);
-  r = await mestre.put("/api/perfil", { email: "JOGADOR@exemplo.com" });
+  r = await jogador.put("/api/perfil", { email: "Jogador@Exemplo.com" });
+  ok(r.s === 200, "S-05: o mesmo e-mail com outra caixa nao pede a senha", r.s);
+  r = await mestre.put("/api/perfil", { email: "JOGADOR@exemplo.com", senhaAtual: SENHA });
   ok(r.s === 400, "o mesmo e-mail nao vale em duas contas", r.s);
   await jogador.put("/api/perfil", { tourVisto: "guia-j-fichas" });
   await jogador.put("/api/perfil", { tourVisto: "qualquer-coisa" });
@@ -1525,6 +1676,445 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   ok(r.s === 200, "conta inexistente recebe a mesma resposta", r.s);
   r = await anonimo.post("/api/publico/senha/redefinir", { token: "abc", senha: "Nova#Senha9" });
   ok(r.s === 400 && /venceu|usado/.test(r.d?.erro || ""), "token invalido nao troca senha", r.d);
+}
+
+console.log("\n=== mesa: membros, papeis, convites e a lista de campanhas ===");
+{
+  const conta = async (login) => {
+    const x = await mestre.post("/api/admin/usuarios", { login, nome: login, senha: SENHA, admin: false });
+    const p = new Pessoa(login);
+    await p.entrar(login, SENHA);
+    return { id: x.d?.id, p };
+  };
+  let r = await mestre.post("/api/campanhas", { nome: "Mesa das contas", sistema: "generico" });
+  const cm = r.d.id;
+  const ana = await conta("ana-mesa"), beto = await conta("beto-mesa");
+
+  r = await mestre.post(`/api/campanhas/${cm}/convites`, { papel: "JOGADOR", usos: 2, dias: 3, rotulo: "  amigos  " });
+  const conv = r.d;
+  ok(r.s === 200 && conv?.token && conv.usosMax === 2 && conv.rotulo === "amigos" && conv.expiraEm, "convite guarda usos, validade e o rotulo sem espacos", conv);
+  r = await ana.p.post(`/api/convites/${conv.token}`, {});
+  ok(r.s === 200 && r.d?.id === cm, "aceitar o convite entra na campanha", r.d);
+  r = await ana.p.post(`/api/convites/${conv.token}`, {});
+  ok(r.s === 200, "aceitar de novo nao da erro", r.s);
+  r = await mestre.get(`/api/campanhas/${cm}/convites`);
+  ok(r.s === 200 && r.d?.find((c) => c.id === conv.id)?.usos === 1, "quem ja esta na mesa nao gasta outro uso", r.d);
+  r = await beto.p.post(`/api/convites/${conv.token}`, {});
+  ok(r.s === 200, "o segundo uso entra", r.s);
+  const caio = await conta("caio-mesa");
+  r = await caio.p.post(`/api/convites/${conv.token}`, {});
+  ok(r.s === 400 && /expirou|usado/.test(r.d?.erro || ""), "convite gasto nao entra mais", r.d);
+  r = await caio.p.post("/api/convites/nao-existe-mesmo", {});
+  ok(r.s === 400 && /encontrado/.test(r.d?.erro || ""), "convite que nao existe responde claro", r.d);
+
+  r = await ana.p.get(`/api/campanhas/${cm}/membros`);
+  ok(r.s === 200 && r.d?.length === 3 && r.d[0].dono === true && r.d.filter((m) => m.papel === "JOGADOR").length === 2, "jogador ve quem esta na mesa, com o mestre primeiro", r.d);
+  r = await ana.p.get(`/api/campanhas/${cm}/convites`);
+  ok(r.s === 403, "jogador nao ve os convites", r.s);
+  r = await ana.p.put(`/api/campanhas/${cm}/membros/${beto.id}`, { papel: "MESTRE" });
+  ok(r.s === 403, "jogador nao troca papel", r.s);
+  r = await mestre.put(`/api/campanhas/${cm}/membros/${ana.id}`, { papel: "MESTRE" });
+  ok(r.s === 200, "mestre promove alguem a mestre", r.d);
+  r = await ana.p.get(`/api/c/${cm}/guia`);
+  ok(r.s === 200, "a promovida le o guia na hora", r.s);
+  r = await ana.p.put(`/api/campanhas/${cm}/membros/${(await mestre.get("/api/sessao")).d.id}`, { papel: "JOGADOR" });
+  ok(r.s === 400 && /dono/.test(r.d?.erro || ""), "ninguem rebaixa o dono", r.d);
+  r = await ana.p.del(`/api/campanhas/${cm}/membros/${(await mestre.get("/api/sessao")).d.id}`);
+  ok(r.s === 400, "nem tira o dono da mesa", r.s);
+  r = await mestre.put(`/api/campanhas/${cm}/membros/${caio.id}`, { papel: "MESTRE" });
+  ok(r.s === 400 && /não está/.test(r.d?.erro || ""), "trocar o papel de quem nao esta na mesa responde claro", r.d);
+  await mestre.put(`/api/campanhas/${cm}/membros/${ana.id}`, { papel: "JOGADOR" });
+  r = await ana.p.get(`/api/c/${cm}/guia`);
+  ok(r.s === 403, "rebaixada, perde o guia na hora", r.s);
+  r = await mestre.del(`/api/campanhas/${cm}/membros/${beto.id}`);
+  ok(r.s === 204, "mestre tira alguem da mesa", r.s);
+  r = await beto.p.get(`/api/c/${cm}/mesa`);
+  ok(r.s === 403, "quem saiu perde a mesa na hora", r.s);
+  r = await ana.p.post(`/api/campanhas/${cm}/sair`, {});
+  ok(r.s === 200, "jogador sai da campanha", r.s);
+  r = await ana.p.get("/api/campanhas");
+  ok(r.s === 200 && !r.d.some((c) => c.id === cm), "e ela some da lista dele", r.d);
+  r = await mestre.post(`/api/campanhas/${cm}/sair`, {});
+  ok(r.s === 400 && /dono/.test(r.d?.erro || ""), "o dono nao sai da propria campanha", r.d);
+
+  r = await mestre.del(`/api/campanhas/${cm}/convites/${conv.id}`);
+  ok(r.s === 204, "mestre apaga o convite", r.s);
+  r = await mestre.get(`/api/campanhas/${cm}/convites`);
+  ok(r.s === 200 && !r.d.some((c) => c.id === conv.id), "e ele some da lista", r.d);
+  r = await mestre.del(`/api/campanhas/${cid}/convites/${conv.id}`);
+  ok(r.s === 204, "apagar convite de outra campanha nao faz nada", r.s);
+
+  r = await mestre.put(`/api/campanhas/${cm}`, { nome: "  Mesa renomeada  ", descricao: " desc ", tema: "floresta", arquivada: true, rolagensAbertas: false });
+  ok(r.s === 200, "mestre edita a campanha", r.d);
+  r = await mestre.put(`/api/campanhas/${cm}`, { capa: "../segredo.png" });
+  ok(r.s === 400, "capa fora das imagens da campanha e recusada", r.s);
+  r = await mestre.put(`/api/campanhas/${cm}`, { nome: "   " });
+  ok(r.s === 200, "nome em branco nao apaga o nome", r.s);
+  r = await mestre.get("/api/campanhas");
+  {
+    const c = r.d.find((x) => x.id === cm);
+    ok(c?.nome === "Mesa renomeada" && c.descricao === "desc" && c.tema === "floresta" && c.arquivada === true && c.rolagensAbertas === false && c.papel === "MESTRE" && c.dono === true,
+       "a lista traz a campanha como ficou", c);
+  }
+  r = await ana.p.put(`/api/campanhas/${cm}`, { nome: "Tomada" });
+  ok(r.s === 403, "quem nao e mestre nao edita", r.s);
+
+  const titulo = "A".repeat(118) + "\u{1F409}fim";
+  const gv = (await mestre.get(`/api/c/${cm}/guia`)).d.versao;
+  const guiaCm = { versao: 3, campanha: { titulo: "x", secoes: [], vocab: { sessao: "Capítulo" } }, elenco: { personagens: [], npcs: [], locais: [], pistas: [] },
+    sessoes: [{ id: "s1", numero: 1, titulo: "Primeira", status: "encerrada", cenas: [] }, { id: "s2", numero: 2, titulo, status: "encerrada", cenas: [] }, { id: "s3", numero: 3, titulo: "Futura", cenas: [] }] };
+  await mestre.put(`/api/c/${cm}/guia`, { json: JSON.stringify(guiaCm), versao: gv });
+  r = await mestre.get("/api/campanhas");
+  {
+    const s = JSON.parse(r.d.find((x) => x.id === cm)?.sessao || "{}");
+    ok(s.tipo === "ultima" && s.n === 2 && s.rotulo === "Capítulo", "o cartao do mestre mostra a ultima sessao encerrada", s);
+    ok(s.titulo?.length <= 120 && !/[\uD800-\uDBFF]$|[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(s.titulo.replace(/…$/, "")), "o titulo cortado nao parte um emoji ao meio", Array.from((s.titulo || "").slice(-4), (c) => c.codePointAt(0).toString(16)));
+  }
+
+  r = await mestre.post("/api/campanhas", { nome: "Mesa quieta", sistema: "generico" });
+  const quieta = r.d.id;
+  await mestre.post(`/api/c/${quieta}/rolagens`, { formula: "1d6", publica: true, rotulo: "antiga 1" });
+  await mestre.post(`/api/c/${quieta}/rolagens`, { formula: "1d6", publica: true, rotulo: "antiga 2" });
+  const t0 = Date.now();
+  for (let feitas = 0; feitas < 2001; feitas += 25)
+    await Promise.all(Array.from({ length: Math.min(25, 2001 - feitas) }, () => mestre.post(`/api/c/${cm}/rolagens`, { formula: "1d4", publica: true }))); // NOSONAR
+  await mestre.post(`/api/c/${quieta}/rolagens`, { formula: "1d6", publica: true, rotulo: "nova" });
+  r = await mestre.get(`/api/c/${quieta}/rolagens`);
+  ok(r.s === 200 && r.d?.length === 3, "rolar muito em outra campanha nao apaga o historico desta (" + (Date.now() - t0) + " ms)", r.d?.map((x) => x.rotulo));
+  r = await mestre.get(`/api/c/${cm}/rolagens`);
+  ok(r.s === 200 && r.d?.length === 60, "a campanha que rolou muito continua mostrando as ultimas", r.d?.length);
+  await mestre.del(`/api/campanhas/${quieta}`);
+}
+
+console.log("\n=== IA (com um servidor falso no lugar da Anthropic) ===");
+if (!process.env.IA_FALSA) console.log("  (pulada: rode com IA_FALSA=porta e a api com IA_ENDPOINT=http://127.0.0.1:porta/v1/messages)");
+else {
+  const { createServer } = await import("node:http");
+  const CHAVE_IA = "sk-teste-falsa";
+  const pedidos = [];
+  const responde = (res, s, corpo) => { res.writeHead(s, { "content-type": "application/json" }); res.end(JSON.stringify(corpo)); };
+  const falsa = createServer((req, res) => {
+    let bruto = "";
+    req.on("data", (c) => { bruto += c; });
+    req.on("end", () => {
+      const corpo = JSON.parse(bruto || "{}");
+      pedidos.push({ cab: req.headers, corpo });
+      if (req.headers["x-api-key"] !== CHAVE_IA) return responde(res, 401, { error: { message: "chave invalida" } });
+      const m = corpo.messages?.[0]?.content;
+      const texto = typeof m === "string" ? m : (m || []).map((b) => b.text || "").join(" ");
+      if (/erro500/.test(texto)) return responde(res, 500, { error: { message: "sobrecarga" } });
+      if (/recuse/.test(texto)) return responde(res, 200, { stop_reason: "refusal", content: [] });
+      if (/grande/.test(texto)) return responde(res, 200, { stop_reason: "max_tokens", content: [] });
+      if (/ficha de personagem/.test(corpo.system || "")) {
+        if (/lixo/.test(texto)) return responde(res, 200, { stop_reason: "end_turn", content: [{ type: "text", text: "nao sei montar" }] });
+        return responde(res, 200, { stop_reason: "end_turn", content: [{ type: "text", text: "```json\n{\"nome\":\"Thorin\",\"campos\":[{\"sec\":\"Atributos\",\"rot\":\"FOR\",\"tipo\":\"num\",\"val\":\"16\"}]}\n```" }] });
+      }
+      return responde(res, 200, { stop_reason: "end_turn", content: [{ type: "text", text: "  A regra esta no livro (Livro p.1).  " }] });
+    });
+  });
+  await new Promise((ok2) => falsa.listen(Number(process.env.IA_FALSA), "0.0.0.0", ok2));
+  try {
+    const pergunta = (p, corpo) => p.post(`/api/c/${cid}/ia`, corpo);
+    let r = await pergunta(jogador, { pergunta: "oi" });
+    ok(r.s === 503 && /disponível/.test(r.d?.erro || ""), "sem a chave, a IA responde que nao esta disponivel", r);
+    r = await jogador.post(`/api/c/${cid}/fichas/importar`, { texto: "FOR 16" });
+    ok(r.s === 503, "sem a chave, importar ficha tambem responde que nao esta disponivel", r.s);
+    r = await jogador.put("/api/admin/config", { iaApiKey: "x" });
+    ok(r.s === 403, "jogador nao grava a chave da IA", r.s);
+    await mestre.put("/api/admin/config", { iaApiKey: "  " + CHAVE_IA + "  ", iaModelo: "" });
+    r = await mestre.get("/api/admin/config");
+    ok(r.d?.iaConfigurada === true && !JSON.stringify(r.d).includes(CHAVE_IA), "a chave gravada liga a IA e nunca volta ao navegador", r.d);
+    ok(r.d?.iaModelo === "claude-sonnet-5-5", "modelo em branco volta ao padrao", r.d?.iaModelo);
+
+    let usadas = 0;
+    r = await pergunta(jogador, { pergunta: "Como funciona o ataque?", sistema: " Sistema X ", campanha: " Mesa ", trechos: [{ livro: "Livro", pagina: 1, secao: "Combate", texto: "Ataque rola 1d20." }, { livro: "Vazio", pagina: 2, texto: "  " }] });
+    usadas++;
+    let ultimo = pedidos.at(-1);
+    ok(r.s === 200 && r.d?.texto === "A regra esta no livro (Livro p.1).", "a resposta da IA chega ao jogador sem espacos sobrando", r.d);
+    ok(ultimo.cab["x-api-key"] === CHAVE_IA && ultimo.cab["anthropic-version"] && ultimo.corpo.model === "claude-sonnet-5-5", "o pedido leva a chave sem espacos, a versao e o modelo", { m: ultimo.corpo.model, v: ultimo.cab["anthropic-version"] });
+    ok(/JOGADOR/.test(ultimo.corpo.system) && /Sistema X, na campanha Mesa\./.test(ultimo.corpo.system), "a instrucao avisa que quem pergunta e jogador, com o sistema e a campanha", ultimo.corpo.system.slice(0, 160));
+    ok(/### Livro p\.1 - Combate/.test(ultimo.corpo.system) && !/Vazio/.test(ultimo.corpo.system), "os trechos dos livros vao junto, sem o trecho vazio", ultimo.corpo.system.slice(-120));
+    ok(ultimo.corpo.output_config?.effort === "low" && ultimo.corpo.fallbacks === "default" && /fallback/.test(ultimo.cab["anthropic-beta"] || ""), "a pergunta pede esforco baixo e o modelo reserva", { o: ultimo.corpo.output_config, b: ultimo.cab["anthropic-beta"] });
+    r = await pergunta(mestre, { pergunta: "E o segredo do vilao?" });
+    ultimo = pedidos.at(-1);
+    ok(r.s === 200 && !/JOGADOR/.test(ultimo.corpo.system), "pergunta do mestre nao leva a trava de jogador", ultimo.corpo.system.slice(-120));
+    r = await pergunta(jogador, { pergunta: "   " });
+    usadas++;
+    ok(r.s === 400, "pergunta vazia e recusada", r);
+    r = await pergunta(jogador, { pergunta: "x".repeat(4001) });
+    usadas++;
+    ok(r.s === 400 && /comprida/.test(r.d?.erro || ""), "pergunta comprida demais e recusada", r.d);
+    r = await pergunta(jogador, { pergunta: "recuse isto" });
+    usadas++;
+    ok(r.s === 502 && /não quis responder/.test(r.d?.erro || ""), "recusa da IA vira um aviso claro", r.d);
+    r = await pergunta(jogador, { pergunta: "erro500" });
+    usadas++;
+    ok(r.s === 502 && /500: sobrecarga/.test(r.d?.erro || ""), "erro da Anthropic chega com o codigo e a mensagem", r.d);
+    r = await pergunta(jogador, { pergunta: "resposta grande" });
+    usadas++;
+    ok(r.s === 502 && /grande demais/.test(r.d?.erro || ""), "resposta cortada por tamanho vira aviso", r.d);
+    r = await pergunta(anonimo, { pergunta: "oi" });
+    ok(r.s === 401, "anonimo nao pergunta a IA", r.s);
+
+    r = await jogador.post(`/api/c/${cid}/fichas/importar`, { texto: "FOR 16" });
+    ultimo = pedidos.at(-1);
+    ok(r.s === 200 && r.d?.nome === "Thorin" && r.d?.campos?.[0]?.rot === "FOR", "importar ficha devolve os campos que a IA montou", r.d);
+    ok(ultimo.corpo.output_config?.effort === "medium" && ultimo.corpo.max_tokens === 16000, "a ficha pede esforco medio e mais espaco", { o: ultimo.corpo.output_config, t: ultimo.corpo.max_tokens });
+    r = await jogador.post(`/api/c/${cid}/fichas/importar`, { texto: "lixo" });
+    ok(r.s === 502 && /não devolveu/.test(r.d?.erro || ""), "resposta sem ficha vira aviso", r.d);
+    r = await jogador.post(`/api/c/${cid}/fichas/importar`, { texto: "  " });
+    ok(r.s === 400 && /nada para ler/.test(r.d?.erro || ""), "ficha sem texto nem imagem e recusada", r.d);
+    r = await jogador.post(`/api/c/${cid}/fichas/importar`, { texto: "", imagens: ["nao e base64!"] });
+    ok(r.s === 400, "imagem de pagina que nao e base64 e recusada", r.d);
+    r = await jogador.post(`/api/c/${cid}/fichas/importar`, { texto: "FOR 16", imagens: ["QUJD", "QUJD", "QUJD", "QUJD", "QUJD", "QUJD"] });
+    ultimo = pedidos.at(-1);
+    ok(r.s === 200 && ultimo.corpo.messages[0].content.filter((b) => b.type === "image").length === 4, "no maximo quatro paginas vao para a IA", ultimo.corpo.messages[0].content.length);
+
+    let freado = null;
+    for (let i = usadas; i < 61 && !freado; i++) {
+      r = await pergunta(jogador, { pergunta: "pergunta " + i }); // NOSONAR
+      if (r.s === 429) freado = { i, depois: r.h.get("retry-after") };
+    }
+    ok(freado?.i === 60 && Number(freado.depois) > 0, "a 61a pergunta da hora e freada, com Retry-After", freado);
+    r = await pergunta(mestre, { pergunta: "outra conta" });
+    ok(r.s === 200, "o freio de uma conta nao segura a outra", r.s);
+  } finally {
+    await mestre.put("/api/admin/config", { iaApiKey: "" });
+    await new Promise((ok2) => falsa.close(ok2));
+  }
+}
+
+console.log("\n=== seguranca (regressao) ===");
+{
+  const HTML = Buffer.from("<html><script>alert(1)</script></html>");
+  const SVG = Buffer.from('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+  let r = await mestre.post(`/api/c/${cid}/midia/img`, null, { form: forma("arquivo", HTML, "pagina.html", "text/html") });
+  ok(r.s === 400, "S-01: imagem com extensao de pagina (.html) e recusada", r.s);
+  r = await mestre.post(`/api/c/${cid}/midia/img`, null, { form: forma("arquivo", Buffer.from("alert(1)"), "x.js", "image/png") });
+  ok(r.s === 400, "S-01: imagem com extensao de script (.js) e recusada", r.s);
+  r = await mestre.post(`/api/c/${cid}/midia/img`, null, { form: forma("arquivo", HTML, "falsa.png", "image/png") });
+  ok(r.s === 400, "S-01: .png que nao e PNG e recusado", r.s);
+  r = await mestre.post(`/api/c/${cid}/midia/audio`, null, { form: forma("arquivo", HTML, "faixa.html", "text/html") });
+  ok(r.s === 400, "S-01: audio com extensao de pagina e recusado", r.s);
+  r = await mestre.post(`/api/c/${cid}/midia/audio`, null, { form: forma("arquivo", HTML, "faixa.mp3", "audio/mpeg") });
+  ok(r.s === 400, "S-01: .mp3 que nao e audio e recusado", r.s);
+  r = await mestre.post(`/api/c/${cid}/midia/pdf`, null, { form: forma("arquivo", HTML, "livro.pdf", "application/pdf", { abrev: "FK" }) });
+  ok(r.s === 400, "S-01: .pdf que nao e PDF e recusado", r.s);
+  r = await mestre.post(`/api/c/${cid}/midia/img`, null, { form: forma("arquivo", SVG, "desenho.svg", "image/svg+xml", { nome: "desenho" }) });
+  ok(r.s === 200 && r.d?.arquivo === "img/desenho.svg", "SVG continua aceito como imagem", r.d);
+  r = await jogador.get(`/midia/c${cid}/img/desenho.svg`);
+  const cspSvg = r.h.get("content-security-policy") || "";
+  ok(r.s === 200 && /image\/svg\+xml/.test(r.tipo) && /sandbox/.test(cspSvg) && /default-src 'none'/.test(cspSvg),
+     "S-01: a midia sai com CSP em sandbox (script de SVG aberto direto nao roda)", { t: r.tipo, cspSvg });
+  ok(r.h.get("x-content-type-options") === "nosniff", "S-01: a midia sai com nosniff", r.h.get("x-content-type-options"));
+  r = await mestre.post("/api/campanhas", { nome: "Pacote hostil", sistema: "generico" });
+  const hostil = r.d.id;
+  const zipHostil = zipSimples([["img/pagina.html", HTML], ["img/fundo.png", PNG], ["img/falsa.png", HTML], ["img/.oculta.png", PNG]]);
+  r = await mestre.req("POST", `/api/c/${hostil}/pacote`, undefined, { form: forma("arquivo", zipHostil, "p.zip", "application/zip") });
+  ok(r.s === 200, "S-01: pacote com arquivo que nao e imagem ainda importa o resto", r.d);
+  r = await mestre.get(`/midia/c${hostil}/img/pagina.html`);
+  ok(r.s === 404, "S-01: a pagina do pacote nao foi gravada", r.s);
+  r = await mestre.get(`/midia/c${hostil}/img/falsa.png`);
+  ok(r.s === 404, "S-01: nem a imagem falsa", r.s);
+  r = await mestre.get(`/midia/c${hostil}/img/.oculta.png`);
+  ok(r.s === 403 || r.s === 404, "S-01: nem o arquivo de nome oculto", r.s);
+  r = await mestre.get(`/midia/c${hostil}/img/fundo.png`);
+  ok(r.s === 200 && /image\/png/.test(r.tipo), "S-01: a imagem de verdade do pacote entrou", r.s);
+
+  r = await mestre.req("POST", `/api/c/${cid}/pacote`, undefined, { form: forma("arquivo", zipSimples([["img/sala secreta.png", pngGrande(64, 64)]]), "p.zip", "application/zip") });
+  ok(r.s === 200, "S-02: imagem com espaco no nome entra pelo pacote", r.d);
+  r = await mestre.post(`/api/c/${cid}/mapas`, { nome: "Sala secreta", imagem: "img/sala secreta.png" });
+  ok(r.s === 200, "S-02: ela vira a imagem de um mapa", r.d);
+  r = await jogador.get(`/midia/c${cid}/img/sala%20secreta.png`);
+  ok(r.s === 403, "S-02: o jogador nao baixa a imagem do mapa pelo caminho", r.s);
+  r = await jogador.get(`/midia/c${cid}/img/sala+secreta.png`);
+  ok(r.s !== 200, "S-02: nem trocando o espaco por +", { s: r.s, t: r.tipo });
+  r = await jogador.get(`/midia/c${cid}/img/%2Emini/sala%20secreta.png.jpg`);
+  ok(r.s !== 200, "S-02: nem pela pasta das miniaturas", r.s);
+  r = await jogador.get(`/midia/c${cid}/pdf/pasta/LV.pdf`);
+  ok(r.s !== 200, "S-02: PDF so sai pelo caminho exato que foi conferido", r.s);
+}
+
+{
+  const novaConta = async (login, admin = false) => {
+    const r = await mestre.post("/api/admin/usuarios", { login, nome: login, senha: SENHA, admin });
+    const p = new Pessoa(login);
+    return { id: r.d?.id, p };
+  };
+  const cookieDe = (r, nome) => r.h.getSetCookie().find((c) => c.startsWith(nome + "=")) || "";
+
+  const criaCom = (login, senha) => mestre.post("/api/admin/usuarios", { login, nome: login, senha, admin: false });
+  let rs = await criaCom("seg-curta", "Ab#1xy9");
+  ok(rs.s === 400 && /8 caracteres/.test(JSON.stringify(rs.d)), "S-18: senha de 7 caracteres e recusada, mesmo com letra, numero e simbolo", rs.d);
+  rs = await criaCom("seg-comum", "Password1");
+  ok(rs.s === 400 && /comum/.test(JSON.stringify(rs.d)), "S-18: senha comum e recusada sem diferenca de maiusculas", rs.d);
+  rs = await criaCom("seg-longa", "dragão".repeat(13));
+  ok(rs.s === 400 && /longa demais/.test(JSON.stringify(rs.d)), "S-18: senha acima de 72 bytes e recusada com mensagem, sem erro 500", rs.d);
+  const frase = "cavalo correto bateria grampo";
+  rs = await criaCom("seg-frase", frase);
+  ok(rs.s === 200 && !!rs.d?.id, "S-18: frase longa sem numero nem simbolo e aceita", rs.d);
+  const sf = new Pessoa("seg-frase");
+  ok((await sf.entrar("seg-frase", frase)).s === 200, "S-18: e a conta entra com a frase");
+  const rt = await mestre.put("/api/admin/usuarios/" + rs.d?.id, { senha: "12345678" });
+  ok(rt.s === 400 && /comum/.test(JSON.stringify(rt.d)), "S-18: a administracao tambem nao troca a senha por uma comum", rt.d);
+
+  const s3 = await novaConta("seg-cookie");
+  let r = await s3.p.entrar("seg-cookie", SENHA);
+  ok(r.s === 200 && cookieDe(r, "GRIMORIO") && !/;\s*secure/i.test(cookieDe(r, "GRIMORIO")), "S-03: em http o cookie da sessao nao leva Secure", cookieDe(r, "GRIMORIO"));
+  const s3b = new Pessoa("seg-cookie");
+  await s3b.get("/api/ping", { cab: { "X-Forwarded-Proto": "https" } });
+  r = await s3b.req("POST", "/api/login", { login: "seg-cookie", senha: SENHA }, { urlenc: true, cab: { "X-Forwarded-Proto": "https" } });
+  ok(r.s === 200 && /;\s*secure/i.test(cookieDe(r, "GRIMORIO")), "S-03: atras do https o cookie da sessao leva Secure", cookieDe(r, "GRIMORIO"));
+
+  const s4 = await novaConta("seg-freio");
+  const bruto = new Pessoa("bruto");
+  await bruto.ping();
+  const codigos = [];
+  for (let i = 0; i < 6; i++) {
+    const x = await bruto.req("POST", "/api/login", { login: "seg-freio", senha: "errada#" + i }, { urlenc: true, cab: { "X-Forwarded-For": "203.0.113." + (i + 10) } }); // NOSONAR
+    codigos.push(x.s);
+  }
+  ok(codigos[5] === 429, "S-04: trocar o X-Forwarded-For nao escapa do freio de login", codigos);
+  await mestre.put(`/api/admin/usuarios/${s4.id}`, { ativo: false });
+
+  const s6 = await novaConta("seg-sessoes");
+  const a = new Pessoa("a"), b = new Pessoa("b");
+  await a.entrar("seg-sessoes", SENHA);
+  await b.entrar("seg-sessoes", SENHA);
+  r = await a.put("/api/perfil", { senhaAtual: SENHA, senhaNova: "Outra#Senha7" });
+  ok(r.s === 200, "S-06: troca a senha numa sessao", r.d);
+  r = await a.get("/api/sessao");
+  ok(r.s === 200, "S-06: quem trocou continua dentro", r.s);
+  r = await b.get("/api/sessao");
+  ok(r.s === 401 && r.d?.codigo === "sessao-encerrada", "S-06: a outra sessao cai no pedido seguinte", { s: r.s, d: r.d });
+  await b.entrar("seg-sessoes", "Outra#Senha7");
+  await mestre.put(`/api/admin/usuarios/${s6.id}`, { senha: "Mais#Uma8" });
+  r = await b.get("/api/sessao");
+  ok(r.s === 401, "S-06: a senha trocada pela administracao tambem derruba a sessao", r.s);
+
+  const s8 = await novaConta("seg-suporte");
+  await s8.p.entrar("seg-suporte", SENHA);
+  const sup = [];
+  for (let i = 0; i < 10; i++) sup.push(await s8.p.post("/api/suporte", { assunto: "limite", mensagem: "teste do limite " + i })); // NOSONAR
+  ok(sup.slice(0, 8).every((x) => x.s === 200) && sup.slice(8).every((x) => x.s === 400), "o suporte recusa a partir da 9a mensagem na hora", sup.map((x) => x.s));
+
+  const enorme = Buffer.alloc(81 * 1024 * 1024);
+  PNG.copy(enorme);
+  r = await mestre.post(`/api/c/${cid}/midia/img`, null, { form: forma("arquivo", enorme, "enorme.png", "image/png") });
+  ok(r.s === 400, "S-09: imagem acima do teto e recusada antes de ir para a memoria", r.s);
+
+  await mestre.put("/api/admin/config", { smtpHost: "192.0.2.1", smtpPorta: "587", smtpRemetente: "grimorio@exemplo.com" });
+  const tempo = async (conta) => { const t0 = Date.now(); const x = await anonimo.post("/api/publico/senha/esqueci", { conta }); return { s: x.s, ms: Date.now() - t0 }; };
+  await anonimo.ping();
+  const comEmail = await tempo("jogador"), semConta = await tempo("ninguem-mesmo");
+  ok(comEmail.s === 200 && semConta.s === 200 && comEmail.ms < 2000, "S-12: esqueci a senha responde na hora mesmo com o e-mail saindo", { comEmail, semConta });
+  await mestre.put("/api/admin/config", { smtpHost: "", smtpRemetente: "" });
+
+  if (process.env.SMTP_FALSO) {
+    const cartas = [];
+    const smtp = servidorTcp((c) => {
+      let buf = "", dados = false, auth = "", espera = false, carta = { para: [], texto: "" };
+      const diz = (l) => c.write(l + "\r\n");
+      const linha = (l) => {
+        if (dados) {
+          if (l !== ".") { carta.texto += l + "\n"; return; }
+          dados = false; cartas.push({ ...carta, auth }); carta = { para: [], texto: "" }; diz("250 ok"); return;
+        }
+        if (espera) { auth = Buffer.from(l, "base64").toString("utf8"); espera = false; diz("235 ok"); return; }
+        const cmd = l.slice(0, 4).toUpperCase(), arg = l.split(" ")[2];
+        if (cmd === "EHLO") { diz("250-falso"); diz("250 AUTH PLAIN"); }
+        else if (cmd === "AUTH" && arg) { auth = Buffer.from(arg, "base64").toString("utf8"); diz("235 ok"); }
+        else if (cmd === "AUTH") { espera = true; diz("334 "); }
+        else if (cmd === "RCPT") { carta.para.push(l); diz("250 ok"); }
+        else if (cmd === "DATA") { dados = true; diz("354 pode mandar"); }
+        else if (cmd === "QUIT") { diz("221 tchau"); c.end(); }
+        else diz("250 ok");
+      };
+      diz("220 falso");
+      c.on("data", (b) => {
+        buf += b.toString("utf8");
+        for (let i = buf.indexOf("\r\n"); i >= 0; i = buf.indexOf("\r\n")) { linha(buf.slice(0, i)); buf = buf.slice(i + 2); }
+      });
+      c.on("error", () => {});
+    });
+    await new Promise((f) => smtp.listen(Number(process.env.SMTP_FALSO), "127.0.0.1", f));
+    const legivel = (t) => t.replace(/=\n/g, "").replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCodePoint(Number.parseInt(h, 16)));
+    const chega = async (n) => { for (let i = 0; i < 50 && cartas.length < n; i++) await new Promise((f) => setTimeout(f, 200)); return cartas[n - 1]; };
+    const SENHA_SMTP = "smtp-falso#" + Date.now();
+    await mestre.put("/api/admin/config", { smtpHost: "127.0.0.1", smtpPorta: process.env.SMTP_FALSO, smtpUsuario: "grim",
+      smtpSenha: SENHA_SMTP, smtpRemetente: "grimorio@exemplo.com", suporteEmail: "suporte@exemplo.com" });
+    r = await mestre.post("/api/admin/suporte/teste", {});
+    let carta = await chega(1);
+    ok(r.s === 200 && carta?.para.some((p) => p.includes("suporte@exemplo.com")) && /suporte do Grim/.test(legivel(carta?.texto || "")),
+       "P-02: o e-mail de teste sai pelo SMTP e chega ao destino do suporte", { s: r.s, para: carta?.para });
+    ok((carta?.auth || "").split("\0").slice(-2).join("|") === "grim|" + SENHA_SMTP, "P-02: o SMTP recebe o usuario e a senha gravados (a senha guardada cifrada volta inteira)", carta?.auth?.length);
+    await anonimo.post("/api/publico/senha/esqueci", { conta: "jogador" });
+    carta = await chega(2);
+    ok(/\/login\?redefinir=[\w-]{20,}/.test(legivel(carta?.texto || "")) && carta?.para.some((p) => /jogador@exemplo\.com/i.test(p)),
+       "P-02: esqueci a senha manda o link de redefinicao para o e-mail da conta", { para: carta?.para });
+    await mestre.put("/api/admin/config", { smtpHost: "", smtpUsuario: "", smtpRemetente: "", suporteEmail: "" });
+    smtp.close();
+  }
+
+  r = await mestre.get("/api/ping");
+  ok(/^[0-9a-f-]{8,64}$/i.test(r.h.get("x-request-id") || ""), "S-13: toda resposta da api leva o id do pedido", r.h.get("x-request-id"));
+
+  const base32 = (s) => {
+    const AL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    let bits = "", out = [];
+    for (const ch of s.split("=")[0]) bits += AL.indexOf(ch).toString(2).padStart(5, "0");
+    for (let i = 0; i + 8 <= bits.length; i += 8) out.push(Number.parseInt(bits.slice(i, i + 8), 2));
+    return Buffer.from(out);
+  };
+  const totp = (seg, passo) => {
+    const m = Buffer.alloc(8); m.writeBigUInt64BE(BigInt(passo));
+    const h = createHmac("sha1", base32(seg)).update(m).digest();
+    const o = h[h.length - 1] & 15;
+    return String(((h.readUInt32BE(o) & 0x7fffffff) % 1000000)).padStart(6, "0");
+  };
+  const s11 = await novaConta("seg-admin", true);
+  await s11.p.entrar("seg-admin", SENHA);
+  r = await s11.p.post("/api/admin/duas-etapas/iniciar", {});
+  const seg = r.d?.segredo || "";
+  ok(r.s === 200 && /^[A-Z2-7]{32}$/.test(seg) && (r.d?.uri || "").startsWith("otpauth://totp/") && /<svg/.test(r.d?.qr || ""), "S-11: a administracao gera o segredo e o QR", { s: r.s, uri: r.d?.uri });
+  r = await jogador.post("/api/admin/duas-etapas/iniciar", {});
+  ok(r.s === 403, "S-11: quem nao administra nao liga as duas etapas", r.s);
+  if (seg) {
+    const resto = 30 - (Math.floor(Date.now() / 1000) % 30);
+    if (resto < 8) await new Promise((f) => setTimeout(f, resto * 1000 + 300));
+    const agora = Math.floor(Date.now() / 1000 / 30);
+    r = await s11.p.post("/api/admin/duas-etapas/confirmar", { codigo: totp(seg, agora + 5) });
+    ok(r.s === 400, "S-11: codigo fora da janela nao liga", r.s);
+    r = await s11.p.post("/api/admin/duas-etapas/confirmar", { codigo: totp(seg, agora - 1) });
+    ok(r.s === 200, "S-11: o codigo certo liga as duas etapas", r.d);
+    r = await s11.p.get("/api/sessao");
+    ok(r.d?.duasEtapas === true, "S-11: a sessao diz que estao ligadas", r.d?.duasEtapas);
+    const outra = new Pessoa("seg-admin-2");
+    r = await outra.entrar("seg-admin", SENHA);
+    ok(r.s === 401 && r.d?.codigo === "duas-etapas", "S-11: so a senha nao entra: pede o codigo", { s: r.s, d: r.d });
+    r = await outra.entrar("seg-admin", "errada#9");
+    ok(r.s === 401 && r.d?.codigo !== "duas-etapas", "S-11: senha errada nao revela que a conta tem duas etapas", r.d);
+    r = await outra.req("POST", "/api/login", { login: "seg-admin", senha: SENHA, codigo: "000000" === totp(seg, agora) ? "111111" : "000000" }, { urlenc: true });
+    ok(r.s === 401 && r.d?.codigo === "codigo-errado", "S-11: codigo errado nao entra", r.d);
+    r = await outra.req("POST", "/api/login", { login: "seg-admin", senha: SENHA, codigo: totp(seg, agora) }, { urlenc: true });
+    ok(r.s === 200, "S-11: senha e codigo certos entram", r.s);
+    const terceira = new Pessoa("seg-admin-3");
+    await terceira.ping();
+    r = await terceira.req("POST", "/api/login", { login: "seg-admin", senha: SENHA, codigo: totp(seg, agora) }, { urlenc: true });
+    ok(r.s === 401, "S-11: o mesmo codigo nao vale duas vezes", r.s);
+    r = await s11.p.post("/api/admin/duas-etapas/desligar", { senha: "errada#9", codigo: totp(seg, agora + 1) });
+    ok(r.s === 403, "S-11: desligar pede a senha certa", r.s);
+    r = await s11.p.post("/api/admin/duas-etapas/desligar", { senha: SENHA, codigo: totp(seg, agora + 1) });
+    ok(r.s === 200, "S-11: senha e codigo desligam", r.d);
+    r = await terceira.entrar("seg-admin", SENHA);
+    ok(r.s === 200, "S-11: desligadas, a senha basta de novo", r.s);
+  }
+  const s19 = await novaConta("seg-cifra", true);
+  await s19.p.entrar("seg-cifra", SENHA);
+  const seg19 = (await s19.p.post("/api/admin/duas-etapas/iniciar", {})).d?.segredo || "";
+  r = await s19.p.post("/api/admin/duas-etapas/confirmar", { codigo: totp(seg19, Math.floor(Date.now() / 1000 / 30)) });
+  ok(r.s === 200, "S-19: uma conta fica com as duas etapas ligadas (o CI confere o segredo cifrado no banco)", r.d);
+  for (const c of [s3, s6, s8, s11, s19]) if (c.id) await mestre.put(`/api/admin/usuarios/${c.id}`, { ativo: false }); // NOSONAR
 }
 
 console.log("\n=== sair ===");

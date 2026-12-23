@@ -23,4 +23,11 @@ public interface MapaHistoricoRepo extends JpaRepository<MapaHistorico, Long> {
     @Query("update MapaHistorico h set h.elementoId = :novo where h.mapaId = :mapa and h.elementoId = :antigo")
     void trocaElemento(@Param("mapa") Long mapa, @Param("antigo") long antigo, @Param("novo") long novo);
     void deleteByCampanhaId(Long campanhaId);
+
+    @Query("select h.seq from MapaHistorico h where h.mapaId = :mapa order by h.seq desc, h.id desc")
+    List<Long> seqsDoMaisNovo(@Param("mapa") Long mapa, Pageable p);
+
+    @Modifying
+    @Query("delete from MapaHistorico h where h.mapaId = :mapa and h.seq < :seq")
+    int apagaAntesDe(@Param("mapa") Long mapa, @Param("seq") long seq);
 }

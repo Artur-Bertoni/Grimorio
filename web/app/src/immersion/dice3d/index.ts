@@ -1,8 +1,9 @@
-import type { Rolagem } from '../../core/dice'
-import { dados3dLigado } from '../prefs'
+import type { Rolagem } from '@/features/dice/dice'
+import { dados3dLigado } from '@/immersion/prefs'
 import { dadosDaRolagem } from './parse'
 
-export type OpcoesDado3D = { escudo?: boolean }
+export type OpcoesDado3D = { escudo?: boolean; extremo?: number }
+export type PontoDoDado = { x: number; y: number }
 
 let carregando: Promise<typeof import('./scene')> | null = null
 
@@ -24,14 +25,20 @@ export function preCarregaDado3D(): void {
   if (temDado3D()) void cena().catch(() => undefined)
 }
 
-export async function rolaEm3D(r: Rolagem, o: OpcoesDado3D = {}): Promise<void> {
-  if (!temDado3D()) return
+export async function rolaEm3D(r: Rolagem, o: OpcoesDado3D = {}): Promise<PontoDoDado | null> {
+  if (!temDado3D()) return null
   const dados = dadosDaRolagem(r.formula, r.detalhe)
-  if (!dados.length) return
+  if (!dados.length) return null
   try {
     const m = await cena()
-    await Promise.race([m.rola(dados, o), new Promise<void>((ok) => { setTimeout(ok, 6000) })])
+    return await Promise.race([
+      m.rola(dados, { ...o, extremo: r.extremo }),
+      new Promise<null>((ok) => {
+        setTimeout(() => ok(null), 6000)
+      }),
+    ])
   } catch {
     carregando = null
+    return null
   }
 }

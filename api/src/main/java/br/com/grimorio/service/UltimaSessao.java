@@ -8,6 +8,8 @@ import tools.jackson.databind.node.ObjectNode;
 public final class UltimaSessao {
     private static final ObjectMapper JSON = JsonMapper.builder().build();
     private static final int MAX_TITULO = 120;
+    private static final String NUMERO = "numero";
+    private static final String TITULO = "titulo";
 
     private UltimaSessao() { }
 
@@ -19,11 +21,11 @@ public final class UltimaSessao {
         JsonNode proxima = null;
         for (JsonNode s : raiz.path("sessoes")) {
             boolean encerrada = "encerrada".equals(s.path("status").asString(""));
-            if (encerrada && (ultima == null || s.path("numero").asInt() >= ultima.path("numero").asInt())) ultima = s;
+            if (encerrada && (ultima == null || s.path(NUMERO).asInt() >= ultima.path(NUMERO).asInt())) ultima = s;
             if (!encerrada && proxima == null) proxima = s;
         }
-        if (ultima != null) return monta("ultima", rotulo, ultima.path("numero").asInt(), ultima.path("titulo").asString(""));
-        if (proxima != null) return monta("proxima", rotulo, proxima.path("numero").asInt(), proxima.path("titulo").asString(""));
+        if (ultima != null) return monta("ultima", rotulo, ultima.path(NUMERO).asInt(), ultima.path(TITULO).asString(""));
+        if (proxima != null) return monta("proxima", rotulo, proxima.path(NUMERO).asInt(), proxima.path(TITULO).asString(""));
         return "";
     }
 
@@ -35,7 +37,7 @@ public final class UltimaSessao {
         for (JsonNode r : raiz.path("resumos")) {
             if (ultima == null || r.path("n").asInt() >= ultima.path("n").asInt()) ultima = r;
         }
-        return ultima == null ? "" : monta("ultima", rotulo, ultima.path("n").asInt(), ultima.path("titulo").asString(""));
+        return ultima == null ? "" : monta("ultima", rotulo, ultima.path("n").asInt(), ultima.path(TITULO).asString(""));
     }
 
     private static JsonNode le(String conteudo) {
@@ -43,7 +45,7 @@ public final class UltimaSessao {
         try {
             JsonNode n = JSON.readTree(conteudo);
             return n != null && n.isObject() ? n : null;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException _) {
             return null;
         }
     }
@@ -53,12 +55,12 @@ public final class UltimaSessao {
         o.put("tipo", tipo);
         o.put("rotulo", corta(rotulo, 40));
         o.put("n", n);
-        o.put("titulo", corta(titulo, MAX_TITULO));
+        o.put(TITULO, corta(titulo, MAX_TITULO));
         return JSON.writeValueAsString(o);
     }
 
     private static String corta(String s, int max) {
         String t = s == null ? "" : s.strip();
-        return t.length() <= max ? t : t.substring(0, max - 1) + "…";
+        return CorteDeTexto.comReticencias(t, max);
     }
 }

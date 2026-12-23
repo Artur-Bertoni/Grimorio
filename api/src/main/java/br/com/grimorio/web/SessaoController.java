@@ -2,6 +2,8 @@ package br.com.grimorio.web;
 
 import br.com.grimorio.model.Campanha;
 import br.com.grimorio.model.Usuario;
+import br.com.grimorio.security.Auditoria;
+import br.com.grimorio.security.ContaDoPedido;
 import br.com.grimorio.security.Freio;
 import br.com.grimorio.service.CampanhaService;
 import br.com.grimorio.service.ConfigService;
@@ -30,6 +32,7 @@ public class SessaoController {
     private static final int CADASTROS_POR_HORA = 10;
     private static final int VISITAS_POR_HORA = 120;
     private static final String LOGIN = "login";
+    private static final String CODIGO = "codigo";
 
     private final Freio freio;
     private final ReentrantLock primeiraConta = new ReentrantLock();
@@ -85,6 +88,7 @@ public class SessaoController {
         m.put("email", u.getEmail());
         m.put("toursVistos", UsuarioService.toursVistos(u));
         m.put("admin", u.isAdmin());
+        if (u.isAdmin()) m.put("duasEtapas", u.temDuasEtapas());
         m.put("campanhas", campanhas.minhas(u.getId()));
         m.putAll(config.publico());
         return m;
@@ -99,15 +103,24 @@ public class SessaoController {
     }
 
     @PutMapping("/perfil")
-    public ResponseEntity<Object> perfil(@RequestBody MeuPerfil p) {
+    public ResponseEntity<Object> perfil(@RequestBody MeuPerfil p, HttpServletRequest req) {
         Usuario u = atual.usuario();
         boolean querSenha = p.senhaNova != null && !p.senhaNova.isBlank();
         if (querSenha && !usuarios.conferirSenha(u.getId(), p.senhaAtual))
             return ResponseEntity.status(403).body(Map.of("erro", "a senha atual não confere"));
+        String emailAntes = u.getEmail() == null ? "" : u.getEmail();
+        boolean trocaEmail = p.email != null && !p.email.trim().equalsIgnoreCase(emailAntes);
+        if (trocaEmail && !querSenha && !usuarios.conferirSenha(u.getId(), p.senhaAtual))
+            return ResponseEntity.status(403).body(Map.of("erro", "para trocar o e-mail, confirme a senha atual", CODIGO, "senha-atual"));
         if (p.nome != null && !p.nome.isBlank()) usuarios.renomear(u.getId(), p.nome);
         if (p.email != null) usuarios.definirEmail(u.getId(), p.email);
+        if (trocaEmail) Auditoria.evento("email-trocado", u.getId(), "");
         if (p.tourVisto != null) usuarios.marcarTour(u.getId(), p.tourVisto);
-        if (querSenha) usuarios.trocarSenha(u.getId(), p.senhaNova);
+        if (querSenha) {
+            usuarios.trocarSenha(u.getId(), p.senhaNova);
+            ContaDoPedido.lembraSenha(req, usuarios.porId(u.getId()).getSenhaHash());
+            Auditoria.evento("senha-trocada", u.getId(), "");
+        }
         Usuario d = usuarios.porId(u.getId());
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("id", d.getId());
@@ -130,10 +143,10 @@ public class SessaoController {
     public ResponseEntity<Object> registrar(@RequestBody NovoCadastro c, HttpServletRequest req) {
         if (freio.excedeu("cadastro:" + req.getRemoteAddr(), CADASTROS_POR_HORA, Duration.ofHours(1)))
             return ResponseEntity.status(429).body(Map.of("erro", "cadastros demais deste endereço; tente mais tarde",
-                    "codigo", "muitas-tentativas"));
+                    CODIGO, "muitas-tentativas"));
         if (!c.aceite)
             return ResponseEntity.badRequest().body(Map.of("erro", "para criar a conta, aceite os termos de uso e a política de privacidade",
-                    "codigo", "aceite"));
+                    CODIGO, "aceite"));
         boolean temConvite = c.convite != null && !c.convite.isBlank();
         Usuario u;
         primeiraConta.lock();

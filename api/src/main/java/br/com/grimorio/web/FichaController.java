@@ -1,10 +1,12 @@
 package br.com.grimorio.web;
 
+import br.com.grimorio.service.CorteDeTexto;
 import br.com.grimorio.model.Ficha;
 import br.com.grimorio.model.Papel;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.repo.FichaRepo;
 import br.com.grimorio.repo.UsuarioRepo;
+import br.com.grimorio.security.Freio;
 import br.com.grimorio.service.CampanhaService;
 import br.com.grimorio.service.IaService;
 import br.com.grimorio.service.map.MapaFichas;
@@ -17,13 +19,16 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 
 @RestController
 @RequestMapping("/api/c/{cid}/fichas")
 public class FichaController {
-    private static final int MAX_POR_PESSOA = 30, MAX_JSON = 400_000;
+    private static final int MAX_POR_PESSOA = 30;
+    private static final int MAX_JSON = 400_000;
+    private static final int IMPORTACOES_POR_HORA = 20;
 
     private final FichaRepo fichas;
     private final UsuarioRepo usuarios;
@@ -33,9 +38,11 @@ public class FichaController {
     private final MapaService mapas;
     private final MapaFichas tokens;
     private final MidiaService midia;
+    private final Freio freio;
 
     public FichaController(FichaRepo fichas, UsuarioRepo usuarios, CampanhaService camp, IaService ia, Atual atual, // NOSONAR
-                           MapaService mapas, MapaFichas tokens, MidiaService midia) {
+                           MapaService mapas, MapaFichas tokens, MidiaService midia, Freio freio) {
+        this.freio = freio;
         this.mapas = mapas;
         this.tokens = tokens;
         this.midia = midia;
@@ -46,8 +53,15 @@ public class FichaController {
         this.atual = atual;
     }
 
-    public static class Corpo { public String nome; public String json; }
-    public static class CorpoTexto { public String texto; public List<String> imagens; }
+    public static class Corpo {
+        public String nome;
+        public String json;
+    }
+
+    public static class CorpoTexto {
+        public String texto;
+        public List<String> imagens;
+    }
 
     @GetMapping
     public List<Map<String, Object>> listar(@PathVariable Long cid) {
@@ -72,7 +86,7 @@ public class FichaController {
     }
 
     @PostMapping("/{id}/imagem")
-    public ResponseEntity<?> imagem(@PathVariable Long cid, @PathVariable Long id, @RequestParam MultipartFile arquivo) throws IOException {
+    public ResponseEntity<Object> imagem(@PathVariable Long cid, @PathVariable Long id, @RequestParam MultipartFile arquivo) throws IOException {
         Ficha f = minhaOuDoMestre(cid, id);
         if (f == null) return ResponseEntity.notFound().build();
         String ext = extensaoDeImagem(arquivo);
@@ -84,7 +98,7 @@ public class FichaController {
     public static class CorpoDono { public Long usuario; }
 
     @PutMapping("/{id}/dono")
-    public ResponseEntity<?> dono(@PathVariable Long cid, @PathVariable Long id, @RequestBody CorpoDono c) {
+    public ResponseEntity<Object> dono(@PathVariable Long cid, @PathVariable Long id, @RequestBody CorpoDono c) {
         Long uid = atual.id();
         camp.exigeMestre(cid, uid);
         Ficha f = fichas.findById(id).filter(x -> Objects.equals(x.getCampanhaId(), cid)).orElse(null);
@@ -131,7 +145,7 @@ public class FichaController {
     }
 
     @PostMapping
-    public ResponseEntity<?> criar(@PathVariable Long cid, @RequestBody Corpo c) {
+    public ResponseEntity<Object> criar(@PathVariable Long cid, @RequestBody Corpo c) {
         Usuario u = atual.usuario();
         camp.exigeMembro(cid, u.getId());
         if (fichas.countByCampanhaIdAndUsuarioId(cid, u.getId()) >= MAX_POR_PESSOA)
@@ -145,7 +159,7 @@ public class FichaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> gravar(@PathVariable Long cid, @PathVariable Long id, @RequestBody Corpo c) {
+    public ResponseEntity<Object> gravar(@PathVariable Long cid, @PathVariable Long id, @RequestBody Corpo c) {
         Ficha f = minhaOuDoMestre(cid, id);
         if (f == null) return ResponseEntity.notFound().build();
         aplica(f, c);
@@ -157,7 +171,7 @@ public class FichaController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> apagar(@PathVariable Long cid, @PathVariable Long id) {
+    public ResponseEntity<Object> apagar(@PathVariable Long cid, @PathVariable Long id) {
         Ficha f = minhaOuDoMestre(cid, id);
         if (f == null) return ResponseEntity.notFound().build();
         fichas.delete(f);
@@ -165,10 +179,12 @@ public class FichaController {
     }
 
     @PostMapping("/importar")
-    public ResponseEntity<?> importar(@PathVariable Long cid, @RequestBody CorpoTexto c) {
+    public ResponseEntity<Object> importar(@PathVariable Long cid, @RequestBody CorpoTexto c) {
         camp.exigeMembro(cid, atual.id());
         if (!ia.configurada())
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("erro", "a IA não está disponível agora"));
+        ResponseEntity<Object> freado = freio.recusaSeExcedeu("ia-ficha:" + atual.id(), IMPORTACOES_POR_HORA, Duration.ofHours(1));
+        if (freado != null) return freado;
         try {
             return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(ia.estruturarFicha(c.texto, c.imagens));
         } catch (IllegalArgumentException e) {
@@ -202,7 +218,7 @@ public class FichaController {
     private static void aplica(Ficha f, Corpo c) {
         String nome = c.nome == null ? "" : c.nome.trim();
         if (nome.isEmpty()) nome = "Sem nome";
-        f.setNome(nome.length() > 120 ? nome.substring(0, 120) : nome);
+        f.setNome(CorteDeTexto.corta(nome, 120));
         String j = c.json == null || c.json.isBlank() ? "{}" : c.json;
         if (j.length() > MAX_JSON) throw new IllegalArgumentException("ficha grande demais");
         f.setConteudo(j);

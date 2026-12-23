@@ -6,6 +6,7 @@ import br.com.grimorio.model.Rolagem;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.repo.CampanhaRepo;
 import br.com.grimorio.repo.RolagemRepo;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,8 +19,10 @@ import java.util.regex.Pattern;
 public class RolagemService {
     private static final Pattern TERMO = Pattern.compile(
             "([+-]?)(?:(\\d{0,2})d(\\d{1,4})(?:(kh|kl|dh|dl)(\\d{1,2}))?|(\\d{1,4}))");
-    private static final int MAX_TERMOS = 8, MAX_DADOS = 100;
-    private static final long GUARDA = 2000;
+    private static final Pattern ESPACO_ENTRE_NUMEROS = Pattern.compile("\\d\\s+\\d");
+    private static final int MAX_TERMOS = 8;
+    private static final int MAX_DADOS = 100;
+    private static final int GUARDA = 2000;
 
     private final RolagemRepo rolagens;
     private final CampanhaRepo campanhas;
@@ -34,72 +37,116 @@ public class RolagemService {
 
     public record Resultado(String formula, String detalhe, int total, int lados, int extremo) { }
 
+    private static final class Conta {
+        final StringBuilder norma = new StringBuilder();
+        final StringBuilder det = new StringBuilder();
+        int termos;
+        int dados;
+        int total;
+        int tipos;
+        int lados;
+        boolean todosMax = true;
+        boolean todosUm = true;
+        boolean teveDado;
+    }
+
     public Resultado sortear(String bruta) {
-        if (bruta != null && bruta.matches(".*\\d\\s+\\d.*")) throw new IllegalArgumentException("falta + ou - entre as partes");
-        String f = bruta == null ? "" : bruta.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
-        if (f.isEmpty()) throw new IllegalArgumentException("escreva a rolagem, por exemplo 2d6+3");
-        if (f.length() > 60) throw new IllegalArgumentException("rolagem comprida demais");
+        String f = formulaLimpa(bruta);
         Matcher m = TERMO.matcher(f);
-        StringBuilder norma = new StringBuilder(), det = new StringBuilder();
-        int pos = 0, termos = 0, dadosTotal = 0, total = 0, tipos = 0, lados = 0;
-        boolean todosMax = true, todosUm = true, teveDado = false;
+        Conta c = new Conta();
+        int pos = 0;
         while (pos < f.length()) {
             m.region(pos, f.length());
             if (!m.lookingAt() || m.end() == pos) throw new IllegalArgumentException("não entendi a rolagem perto de \"" + f.substring(pos) + "\"");
             if (pos > 0 && m.group(1).isEmpty()) throw new IllegalArgumentException("falta + ou - entre as partes");
-            if (++termos > MAX_TERMOS) throw new IllegalArgumentException("partes demais numa rolagem só");
+            if (++c.termos > MAX_TERMOS) throw new IllegalArgumentException("partes demais numa rolagem só");
             int sinal = "-".equals(m.group(1)) ? -1 : 1;
-            String op = pos == 0 ? (sinal < 0 ? "-" : "") : (sinal < 0 ? " - " : " + ");
-            String opN = pos == 0 ? (sinal < 0 ? "-" : "") : (sinal < 0 ? "-" : "+");
+            String op = operador(pos == 0, sinal, " - ", " + ");
+            String opN = operador(pos == 0, sinal, "-", "+");
             if (m.group(6) != null) {
                 int n = Integer.parseInt(m.group(6));
-                total += sinal * n;
-                norma.append(opN).append(n);
-                det.append(op).append(n);
+                c.total += sinal * n;
+                c.norma.append(opN).append(n);
+                c.det.append(op).append(n);
             } else {
-                int qtd = m.group(2).isEmpty() ? 1 : Integer.parseInt(m.group(2));
-                int l = Integer.parseInt(m.group(3));
-                if (qtd < 1 || qtd > 50) throw new IllegalArgumentException("de 1 a 50 dados por parte");
-                if (l < 2 || l > 1000) throw new IllegalArgumentException("dado de 2 a 1000 lados");
-                if ((dadosTotal += qtd) > MAX_DADOS) throw new IllegalArgumentException("dados demais numa rolagem só");
-                int[] v = new int[qtd];
-                for (int i = 0; i < qtd; i++) v[i] = 1 + sorte.nextInt(l);
-                boolean[] fora = new boolean[qtd];
-                String mod = m.group(4);
-                if (mod != null) {
-                    int k = Integer.parseInt(m.group(5));
-                    if (k < 1 || k >= qtd && mod.startsWith("d") || k > qtd)
-                        throw new IllegalArgumentException("não dá para manter ou descartar " + k + " de " + qtd);
-                    int tirar = mod.startsWith("k") ? qtd - k : k;
-                    boolean tiraMenores = mod.equals("kh") || mod.equals("dl");
-                    Integer[] ordem = new Integer[qtd];
-                    for (int i = 0; i < qtd; i++) ordem[i] = i;
-                    Arrays.sort(ordem, (a, b) -> tiraMenores ? v[a] - v[b] : v[b] - v[a]);
-                    for (int i = 0; i < tirar; i++) fora[ordem[i]] = true;
-                }
-                int soma = 0;
-                StringBuilder lista = new StringBuilder("[");
-                for (int i = 0; i < qtd; i++) {
-                    if (i > 0) lista.append(", ");
-                    if (fora[i]) { lista.append('(').append(v[i]).append(')'); continue; }
-                    lista.append(v[i]);
-                    soma += v[i];
-                    if (v[i] != l) todosMax = false;
-                    if (v[i] != 1) todosUm = false;
-                }
-                lista.append(']');
-                total += sinal * soma;
-                teveDado = true;
-                if (lados != l) { tipos++; lados = l; }
-                norma.append(opN).append(qtd).append('d').append(l);
-                if (mod != null) norma.append(mod).append(m.group(5));
-                det.append(op).append(lista);
+                dados(c, m, sinal, op, opN);
             }
             pos = m.end();
         }
-        if (!teveDado) throw new IllegalArgumentException("a rolagem precisa de pelo menos um dado, como d20");
-        int extremo = todosMax ? 1 : todosUm ? -1 : 0;
-        return new Resultado(norma.toString(), det.toString(), total, tipos == 1 ? lados : 0, extremo);
+        if (!c.teveDado) throw new IllegalArgumentException("a rolagem precisa de pelo menos um dado, como d20");
+        return new Resultado(c.norma.toString(), c.det.toString(), c.total, c.tipos == 1 ? c.lados : 0, extremo(c));
+    }
+
+    private static String formulaLimpa(String bruta) {
+        if (bruta != null && ESPACO_ENTRE_NUMEROS.matcher(bruta).find()) throw new IllegalArgumentException("falta + ou - entre as partes");
+        String f = bruta == null ? "" : bruta.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
+        if (f.isEmpty()) throw new IllegalArgumentException("escreva a rolagem, por exemplo 2d6+3");
+        if (f.length() > 60) throw new IllegalArgumentException("rolagem comprida demais");
+        return f;
+    }
+
+    private static String operador(boolean primeiro, int sinal, String menos, String mais) {
+        if (primeiro) return sinal < 0 ? "-" : "";
+        return sinal < 0 ? menos : mais;
+    }
+
+    private static int extremo(Conta c) {
+        if (c.todosMax) return 1;
+        return c.todosUm ? -1 : 0;
+    }
+
+    private void dados(Conta c, Matcher m, int sinal, String op, String opN) {
+        int qtd = m.group(2).isEmpty() ? 1 : Integer.parseInt(m.group(2));
+        int l = Integer.parseInt(m.group(3));
+        if (qtd < 1 || qtd > 50) throw new IllegalArgumentException("de 1 a 50 dados por parte");
+        if (l < 2 || l > 1000) throw new IllegalArgumentException("dado de 2 a 1000 lados");
+        c.dados += qtd;
+        if (c.dados > MAX_DADOS) throw new IllegalArgumentException("dados demais numa rolagem só");
+        int[] v = new int[qtd];
+        for (int i = 0; i < qtd; i++) v[i] = 1 + sorte.nextInt(l);
+        String mod = m.group(4);
+        boolean[] fora = mod == null ? new boolean[qtd] : descartados(v, mod, Integer.parseInt(m.group(5)));
+        StringBuilder lista = new StringBuilder("[");
+        c.total += sinal * mantidos(c, v, fora, l, lista);
+        lista.append(']');
+        c.teveDado = true;
+        if (c.lados != l) {
+            c.tipos++;
+            c.lados = l;
+        }
+        c.norma.append(opN).append(qtd).append('d').append(l);
+        if (mod != null) c.norma.append(mod).append(m.group(5));
+        c.det.append(op).append(lista);
+    }
+
+    private static boolean[] descartados(int[] v, String mod, int k) {
+        int qtd = v.length;
+        if (k < 1 || (k >= qtd && mod.startsWith("d")) || k > qtd)
+            throw new IllegalArgumentException("não dá para manter ou descartar " + k + " de " + qtd);
+        int tirar = mod.startsWith("k") ? qtd - k : k;
+        boolean tiraMenores = mod.equals("kh") || mod.equals("dl");
+        Integer[] ordem = new Integer[qtd];
+        for (int i = 0; i < qtd; i++) ordem[i] = i;
+        Arrays.sort(ordem, (a, b) -> tiraMenores ? v[a] - v[b] : v[b] - v[a]);
+        boolean[] fora = new boolean[qtd];
+        for (int i = 0; i < tirar; i++) fora[ordem[i]] = true;
+        return fora;
+    }
+
+    private static int mantidos(Conta c, int[] v, boolean[] fora, int l, StringBuilder lista) {
+        int soma = 0;
+        for (int i = 0; i < v.length; i++) {
+            if (i > 0) lista.append(", ");
+            if (fora[i]) {
+                lista.append('(').append(v[i]).append(')');
+                continue;
+            }
+            lista.append(v[i]);
+            soma += v[i];
+            if (v[i] != l) c.todosMax = false;
+            if (v[i] != 1) c.todosUm = false;
+        }
+        return soma;
     }
 
     @Transactional
@@ -121,7 +168,8 @@ public class RolagemService {
                 .filter(p -> p.isPedido() && Objects.equals(p.getCampanhaId(), cid)).isPresent())
             r.setPedidoId(pedidoId);
         rolagens.save(r);
-        if (r.getId() > GUARDA) rolagens.apagarAntigas(cid, r.getId() - GUARDA);
+        List<Long> corte = rolagens.idsDaCampanha(cid, PageRequest.of(GUARDA, 1));
+        if (!corte.isEmpty()) rolagens.apagarAntigas(cid, corte.getFirst() + 1);
         return mapa(r, u.getId());
     }
 
@@ -159,7 +207,7 @@ public class RolagemService {
         return r;
     }
 
-    private static String corta(String s, int n) { return s.length() > n ? s.substring(0, n) : s; }
+    private static String corta(String s, int n) { return CorteDeTexto.corta(s, n); }
 
     private static Map<String, Object> mapa(Rolagem r, Long uid) {
         Map<String, Object> m = new LinkedHashMap<>();

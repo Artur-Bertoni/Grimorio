@@ -1,6 +1,6 @@
 # Imersão: como funciona e como estender
 
-Cada um dos 11 temas é um mundo: tem paleta (`theme/themes.ts`), estilo (`styles.css`) e, desde 16/12/2026, um
+Cada um dos 15 temas é um mundo: tem paleta (`theme/themes.ts`), estilo (`styles.css`) e, desde 16/12/2026, um
 **manifesto de imersão** com ambiente vivo, assinatura de movimento, transições, reações aos eventos do jogo, sons,
 cursor e palavras próprias. O contrato completo (o que cada parte pode fazer, os limites de orçamento e a lista de
 conferência) está em [CONTRACT.md](CONTRACT.md). Este arquivo é o mapa.
@@ -28,9 +28,9 @@ web/app/src/immersion/
                   extras (o Dossiê tem red-string.ts e board.ts, o quadro de pistas sobre a tela)
 ```
 
-Fora da pasta: `core/player.ts` (quem toca a trilha do mundo e a troca pelas faixas), `motion/level.ts` (os quatro níveis), `motion/sounds.ts` (as receitas de som do tema),
-`styles/world.css` (o CSS comum: palco, véu de tela, dados 3D, prólogo, prévia), `layers/prologue.tsx`
-(Escolha seu mundo), `screens/settings/system/Bestiary.tsx` (Bestiário de Efeitos) e `scripts/ui-test/bestiary.mjs`.
+Fora da pasta: `features/soundtrack/player.ts` (quem toca a trilha do mundo e a troca pelas faixas), `motion/level.ts` (os quatro níveis), `motion/sounds.ts` (as receitas de som do tema),
+`styles/world.css` (o CSS comum: palco, véu de tela, dados 3D, prólogo, prévia), `immersion/prologue.tsx`
+(Escolha seu mundo), `features/settings/system/Bestiary.tsx` (Bestiário de Efeitos) e `scripts/ui-test/bestiary.mjs`.
 
 ## Os quatro níveis
 
@@ -44,7 +44,7 @@ preferência fina desliga uma parte sem mudar o nível. Quando a máquina não a
 1. A paleta entra em `TEMAS` (`theme/themes.ts`), como sempre (contraste testado em `quality`).
 2. Crie `immersion/themes/{pasta}/` com pelo menos `index.ts` (o `Manifesto`, `export default`) e `ambient.ts`
    (o `Ambiente`, `export default`). Copie a pasta de um tema parecido e troque.
-3. Registre o id em `PASTAS`, `TEMAS` e `AMBIENTES` de `registry.ts`, e em `IdTema` (`types.ts`). Se o ambiente
+3. Registre o id em `TEMAS` e `AMBIENTES` de `registry.ts`, e em `IdTema` (`types.ts`). Se o ambiente
    deve aparecer nas páginas públicas, também em `site.ts`.
 4. `soundscape.ts` (a `Paisagem`, `export default`) e a linha do tema em `PAISAGENS` (`soundscape.ts`). Som baixo e
    contínuo; o que se repete vai em `p.vez` com intervalo sorteado.

@@ -1,16 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { lojaNav, useRota } from '../app/navigation'
-import { formatarRota } from '../app/routes'
-import { Logo } from '../components/Logo'
-import { useGuia } from '../core/guide'
-import { lojaApp, useApp } from '../core/state'
-import { useLoja } from '../core/store'
-import { edicaoAberta } from '../edit/inline'
-import { focar, focaveis } from '../layers/focus'
-import { lojaCamadas } from '../layers/layers'
-import { abrePrologo, prologoVisto } from '../layers/prologue'
-import { som, somLigado } from '../motion/sounds'
+import { lojaNav, useRota } from '@/shared/navigation/navigation'
+import { formatarRota } from '@/shared/navigation/routes'
+import { Logo } from '@/shared/ui/Logo'
+import { useGuia } from '@/shared/state/guide'
+import { lojaApp, useApp } from '@/shared/state/state'
+import { useLoja } from '@/shared/state/store'
+import { edicaoAberta } from '@/shared/edit/inline'
+import { focar, focaveis } from '@/shared/layers/focus'
+import { lojaCamadas } from '@/shared/layers/layers'
+import { abrePrologo, prologoVisto } from '@/immersion/prologue'
+import { som, somLigado } from '@/motion/sounds'
 import { abrirGuia, guiaDaTela, guiaInicial, guiaVisto } from './guides'
 import { musicaGrava, musicaQuer } from './music'
 import { fecharTour, lojaTour, quadroMostra, type Passo, type TourAberto } from './state'
@@ -18,8 +18,18 @@ import { fecharTour, lojaTour, quadroMostra, type Passo, type TourAberto } from 
 /* ---------- O CARTAO ---------- */
 
 const NOTA = (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 12.5V3.2l7-1.4v9" /><circle cx="4.2" cy="12.6" r="1.9" /><circle cx="11.2" cy="10.9" r="1.9" />
+  <svg
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M6 12.5V3.2l7-1.4v9" />
+    <circle cx="4.2" cy="12.6" r="1.9" />
+    <circle cx="11.2" cy="10.9" r="1.9" />
   </svg>
 )
 
@@ -196,9 +206,13 @@ function Cartao({ t }: Readonly<{ t: TourAberto }>) {
     >
       <div ref={foco} className="tourfoco" />
       <div ref={card} className={'tourcard' + (passo.logo ? ' comlogo' : '')}>
-        <div className="tourlogo"><Logo /></div>
+        <div className="tourlogo">
+          <Logo />
+        </div>
         <div className="tourtop">
-          <span className="tourn" aria-live="polite">{t.nome} · {i + 1} de {t.passos.length}</span>
+          <span className="tourn" aria-live="polite">
+            {t.nome} · {i + 1} de {t.passos.length}
+          </span>
           <span className="tourtopd">
             <button
               type="button"
@@ -212,15 +226,23 @@ function Cartao({ t }: Readonly<{ t: TourAberto }>) {
             >
               {NOTA}
             </button>
-            <button type="button" className="tbtn" data-t="pula" onClick={() => fecharTour()}>Pular o guia</button>
+            <button type="button" className="tbtn" data-t="pula" onClick={() => fecharTour()}>
+              Pular o guia
+            </button>
           </span>
         </div>
-        <h2 className="tourtit" id="tourTit">{passo.t}</h2>
+        <h2 className="tourtit" id="tourTit">
+          {passo.t}
+        </h2>
         <p id="tourTx">{passo.x}</p>
         <Pontos total={t.passos.length} atual={i} />
         <div className="tourft">
-          <button type="button" className="btn sec m" data-t="volta" disabled={i === 0} onClick={() => anda(-1)}>‹ Voltar</button>
-          <button ref={vai} type="button" className="btn m" data-t="vai" onClick={() => anda(1)}>{ultimo ? 'Concluir' : 'Próximo ›'}</button>
+          <button type="button" className="btn sec m" data-t="volta" disabled={i === 0} onClick={() => anda(-1)}>
+            ‹ Voltar
+          </button>
+          <button ref={vai} type="button" className="btn m" data-t="vai" onClick={() => anda(1)}>
+            {ultimo ? 'Concluir' : 'Próximo ›'}
+          </button>
         </div>
       </div>
     </div>
@@ -244,7 +266,9 @@ function useGuiasSozinhos(): void {
       if (st.atual || Date.now() < st.pausaAte || lojaCamadas.get().lista.length || edicaoAberta()) return
       const ini = guiaInicial(papel)
       if (!prologoVisto()) {
-        void abrePrologo().then(() => { if (!guiaVisto(ini) && lojaApp.get().cid === cid) void abrirGuia(ini) })
+        void abrePrologo().then(() => {
+          if (!guiaVisto(ini) && lojaApp.get().cid === cid) void abrirGuia(ini)
+        })
         return
       }
       if (!guiaVisto(ini)) {

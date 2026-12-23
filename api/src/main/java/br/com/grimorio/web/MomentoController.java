@@ -1,5 +1,6 @@
 package br.com.grimorio.web;
 
+import br.com.grimorio.service.CorteDeTexto;
 import br.com.grimorio.service.CampanhaEventos;
 import br.com.grimorio.service.CampanhaService;
 import org.springframework.http.ResponseEntity;
@@ -55,6 +56,6 @@ public class MomentoController {
     private static String corta(String s, int max) {
         if (s == null) return "";
         String t = s.strip();
-        return t.length() > max ? t.substring(0, max) : t;
+        return CorteDeTexto.corta(t, max);
     }
 }

@@ -153,6 +153,13 @@ async function reguaEDesfazer(mid) {
   await tecla('Escape');
   await maisDoMapa(/Novo/);
   ok(/turno/i.test(await pg.locator('.toast').last().innerText().catch(() => '')), 'Novo turno avisa na tela');
+  const livre = await pg.evaluate(() => {
+    const b = document.querySelector('#mpMais').getBoundingClientRect();
+    const alvo = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+    const t = document.querySelector('.toasts .toast')?.getBoundingClientRect();
+    return { livre: !!alvo?.closest('#mpMais'), abaixo: !t || t.top >= document.querySelector('.mpbar').getBoundingClientRect().bottom - 1 };
+  });
+  ok(livre.livre && livre.abaixo, 'o aviso fica abaixo da barra do mapa e nao cobre o Mais: ' + JSON.stringify(livre));
   await tecla('Escape');
   await mp(() => { globalThis.__mapa.MP.sel = null; globalThis.__mapa.MP.multi = []; });
 }
@@ -264,6 +271,7 @@ async function barraEEnquadre(mid) {
   ok((await estado(1, mid)).mapa.regras.clima === 'neve', 'o clima escolhido fica gravado no mapa');
   await pg.locator('#mpClima').selectOption('nenhum');
   await espera(700);
+  for (const x of await pg.locator('.toasts .tx').all()) await x.click({ timeout: 1000 }).catch(() => undefined); // NOSONAR
   const leva = pg.waitForRequest((r) => r.url().endsWith('/mapas/' + mid + '/leva') && r.method() === 'POST', { timeout: 4000 }).catch(() => null);
   await maisDoMapa(/Levar todos/);
   ok(!!(await leva), 'Levar todos ate aqui manda a vista do mestre para o servidor');

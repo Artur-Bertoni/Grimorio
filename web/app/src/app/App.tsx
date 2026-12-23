@@ -1,40 +1,64 @@
-import { Carregando } from '../components/loading'
-import { PalcoDeEventos } from '../immersion/EventStage'
-import { PreviaDoTema } from '../components/theme-preview'
-import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Cabeca } from '../components/page'
-import { ligaAoVivo } from '../core/live'
-import { entraNaCampanha, saiDaCampanha, useApp, useVocab, type Papel } from '../core/state'
-import { ESTREITA, useMedia } from '../core/viewport'
-import { Rolagens } from '../layers/dice'
-import { Camadas } from '../layers/LayerHost'
-import { Momentos } from '../layers/moments'
-import { AvisoDeNovidades } from '../layers/news-notice'
-import { Despertar } from '../layers/wakeup'
-import { aviso } from '../layers/layers'
-import { focar } from '../layers/focus'
-import { fechaEdicao } from '../edit/inline'
-import { Campanhas } from '../screens/CampaignList'
-import { TelaPendente } from '../screens/PendingScreen'
-import { temaAtivo, trocarTema } from '../theme/apply'
-import { Guias } from '../tour/Tour'
-import { useTema } from '../theme/preference'
-import { navega, useNav, useRota } from './navigation'
-import { Troca } from './stage'
+import { Carregando } from '@/shared/ui/loading'
+import { PalcoDeEventos } from '@/immersion/EventStage'
+import { PreviaDoTema } from '@/theme/theme-preview'
 import {
-  abaDaRota, abasDaCampanha, chaveDaTela, comparaRotas, formatarRota, TELAS_DO_JOGADOR, type Aba, type Direcao, type Rota,
-} from './routes'
+  Component,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { Cabeca } from '@/shared/ui/page'
+import { ligaAoVivo } from '@/shared/state/live'
+import { entraNaCampanha, saiDaCampanha, useApp, useVocab, type Papel } from '@/shared/state/state'
+import { ESTREITA, useMedia } from '@/shared/lib/viewport'
+import { Rolagens } from '@/features/dice/dice-window'
+import { Camadas } from '@/shared/layers/LayerHost'
+import { Momentos } from '@/immersion/moment-effects'
+import { AvisoDeNovidades } from '@/shared/layers/news-notice'
+import { Despertar } from '@/shared/layers/wakeup'
+import { aviso } from '@/shared/layers/layers'
+import { focar } from '@/shared/layers/focus'
+import { fechaEdicao } from '@/shared/edit/inline'
+import { Campanhas } from '@/features/campaigns/CampaignList'
+import { TelaPendente } from '@/features/campaigns/PendingScreen'
+import { temaAtivo, trocarTema } from '@/theme/apply'
+import { Guias } from '@/tour/Tour'
+import { useTema } from '@/theme/preference'
+import { navega, useNav, useRota } from '@/shared/navigation/navigation'
+import { Troca } from '@/shared/ui/stage'
+import {
+  abaDaRota,
+  abasDaCampanha,
+  chaveDaTela,
+  comparaRotas,
+  formatarRota,
+  TELAS_DO_JOGADOR,
+  type Aba,
+  type Direcao,
+  type Rota,
+} from '@/shared/navigation/routes'
 import { preCarregaTelas, preguicosa } from './lazy'
 import { Topo } from './TopBar'
 
-const TelaCampanha = preguicosa(async () => ({ default: (await import('../screens/CampaignHome')).TelaCampanha }))
-const TelaElenco = preguicosa(async () => ({ default: (await import('../screens/Cast')).TelaElenco }))
-const TelaBiblioteca = preguicosa(async () => ({ default: (await import('../screens/Library')).TelaBiblioteca }))
-const Configuracoes = preguicosa(async () => ({ default: (await import('../screens/settings/Settings')).Configuracoes }))
-const TelaSessoes = preguicosa(async () => ({ default: (await import('../screens/Sessions')).TelaSessoes }))
-const TelaMesa = preguicosa(async () => ({ default: (await import('../screens/Table')).TelaMesa }))
-const TelaSessao = preguicosa(async () => ({ default: (await import('../screens/Session')).TelaSessao }))
-const TelaMapa = preguicosa(async () => ({ default: (await import('../screens/Map')).TelaMapa }))
+const TelaCampanha = preguicosa(async () => ({
+  default: (await import('@/features/campaigns/CampaignHome')).TelaCampanha,
+}))
+const TelaElenco = preguicosa(async () => ({ default: (await import('@/features/cast/Cast')).TelaElenco }))
+const TelaBiblioteca = preguicosa(async () => ({
+  default: (await import('@/features/library/Library')).TelaBiblioteca,
+}))
+const Configuracoes = preguicosa(async () => ({
+  default: (await import('@/features/settings/Settings')).Configuracoes,
+}))
+const TelaSessoes = preguicosa(async () => ({ default: (await import('@/features/sessions/Sessions')).TelaSessoes }))
+const TelaMesa = preguicosa(async () => ({ default: (await import('@/features/table/Table')).TelaMesa }))
+const TelaSessao = preguicosa(async () => ({ default: (await import('@/features/sessions/Session')).TelaSessao }))
+const TelaMapa = preguicosa(async () => ({ default: (await import('@/features/map/Map')).TelaMapa }))
 
 const NENHUMA: Direcao = { tipo: 'nenhuma' }
 
@@ -49,12 +73,18 @@ type RotaCampanha = Extract<Rota, { tela: 'campanha' }>
 
 function telaDoMestre(r: RotaCampanha): ReactNode {
   switch (r.view) {
-    case 'home': return <TelaCampanha cid={r.cid} />
-    case 'sessoes': return <TelaSessoes cid={r.cid} />
-    case 'sessao': return <TelaSessao cid={r.cid} sub={r.sub} extra={r.extra} />
-    case 'elenco': return <TelaElenco cid={r.cid} sub={r.sub} />
-    case 'biblioteca': return <TelaBiblioteca cid={r.cid} sub={r.sub} />
-    default: return null
+    case 'home':
+      return <TelaCampanha cid={r.cid} />
+    case 'sessoes':
+      return <TelaSessoes cid={r.cid} />
+    case 'sessao':
+      return <TelaSessao cid={r.cid} sub={r.sub} extra={r.extra} />
+    case 'elenco':
+      return <TelaElenco cid={r.cid} sub={r.sub} />
+    case 'biblioteca':
+      return <TelaBiblioteca cid={r.cid} sub={r.sub} />
+    default:
+      return null
   }
 }
 
@@ -70,7 +100,11 @@ function TelaDeErro({ texto }: Readonly<{ texto: string }>) {
     <>
       <Cabeca eyebrow="Grimório" titulo="Não deu para abrir" />
       <p className="lead">{texto || 'Algo deu errado.'}</p>
-      <div className="linha"><button type="button" className="btn" onClick={() => location.reload()}>Tentar de novo</button></div>
+      <div className="linha">
+        <button type="button" className="btn" onClick={() => location.reload()}>
+          Tentar de novo
+        </button>
+      </div>
     </>
   )
 }
@@ -126,7 +160,9 @@ function useDeslize(ativo: boolean, troca: (sinal: 1 | -1) => void): void {
       if (getSelection()?.toString()) return
       troca(dx < 0 ? 1 : -1)
     }
-    const cancela = () => { ini = null }
+    const cancela = () => {
+      ini = null
+    }
     view.addEventListener('touchstart', comeca, { passive: true })
     view.addEventListener('touchend', termina, { passive: true })
     view.addEventListener('touchcancel', cancela, { passive: true })
@@ -154,19 +190,40 @@ function rolaPara(y: number): void {
 
 function Rodape() {
   const rota = useRota()
-  const suporte: Rota = rota.tela === 'campanha'
-    ? { tela: 'campanha', cid: rota.cid, view: 'ajustes', sub: 'suporte', extra: '' }
-    : { tela: 'configuracoes', sub: 'suporte' }
+  const suporte: Rota =
+    rota.tela === 'campanha'
+      ? { tela: 'campanha', cid: rota.cid, view: 'ajustes', sub: 'suporte', extra: '' }
+      : { tela: 'configuracoes', sub: 'suporte' }
   return (
     <footer className="rodape" id="rodape">
       <nav className="rdlinks" aria-label="Rodapé">
-        <a href={formatarRota(suporte)} onClick={(e) => { e.preventDefault(); navega(suporte) }}>Suporte</a>
-        <a href="/guias/" target="_blank" rel="noopener">Guias</a>
-        <a href="/sobre" target="_blank" rel="noopener">Sobre</a>
-        <a href="/novidades" target="_blank" rel="noopener">Novidades</a>
-        <a href="/sobre#apoie" target="_blank" rel="noopener">Apoie o Grimório</a>
-        <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a>
-        <a href="/termos" target="_blank" rel="noopener">Termos de uso</a>
+        <a
+          href={formatarRota(suporte)}
+          onClick={(e) => {
+            e.preventDefault()
+            navega(suporte)
+          }}
+        >
+          Suporte
+        </a>
+        <a href="/guias/" target="_blank" rel="noopener">
+          Guias
+        </a>
+        <a href="/sobre" target="_blank" rel="noopener">
+          Sobre
+        </a>
+        <a href="/novidades" target="_blank" rel="noopener">
+          Novidades
+        </a>
+        <a href="/sobre#apoie" target="_blank" rel="noopener">
+          Apoie o Grimório
+        </a>
+        <a href="/privacidade" target="_blank" rel="noopener">
+          Privacidade
+        </a>
+        <a href="/termos" target="_blank" rel="noopener">
+          Termos de uso
+        </a>
       </nav>
     </footer>
   )
@@ -204,11 +261,13 @@ export function App() {
       return
     }
     if (cid === rota.cid) return
-    entraNaCampanha(rota.cid).then((ok) => {
-      if (ok) return
-      aviso('Essa campanha não está na sua lista.', 'aviso')
-      navega({ tela: 'campanhas' }, { substitui: true })
-    }).catch(() => undefined)
+    entraNaCampanha(rota.cid)
+      .then((ok) => {
+        if (ok) return
+        aviso('Essa campanha não está na sua lista.', 'aviso')
+        navega({ tela: 'campanhas' }, { substitui: true })
+      })
+      .catch(() => undefined)
   }, [fase, rota, cid])
 
   useEffect(() => {
@@ -232,7 +291,10 @@ export function App() {
   const primeira = useRef(true)
   useLayoutEffect(() => {
     fechaEdicao(false)
-    if (primeira.current) { primeira.current = false; return }
+    if (primeira.current) {
+      primeira.current = false
+      return
+    }
     queueMicrotask(() => {
       if (document.querySelector('#layer .ov')) return
       focar(document.querySelector('#view .tela:not([aria-hidden]) h1'))
@@ -252,11 +314,14 @@ export function App() {
     document.title = [titulo, daRota?.nome, 'Grimório'].filter(Boolean).join(' · ')
   }, [titulo, daRota?.nome])
 
-  const trocaDeAba = useCallback((sinal: 1 | -1) => {
-    if (efetiva.tela !== 'campanha') return
-    const alvo = abas[abaDaRota(efetiva, abas) + sinal]
-    if (alvo) navega({ tela: 'campanha', cid: efetiva.cid, view: alvo.view, sub: alvo.sub, extra: '' })
-  }, [efetiva, abas])
+  const trocaDeAba = useCallback(
+    (sinal: 1 | -1) => {
+      if (efetiva.tela !== 'campanha') return
+      const alvo = abas[abaDaRota(efetiva, abas) + sinal]
+      if (alvo) navega({ tela: 'campanha', cid: efetiva.cid, view: alvo.view, sub: alvo.sub, extra: '' })
+    },
+    [efetiva, abas],
+  )
   useDeslize(dentro && estreita, trocaDeAba)
 
   function conteudo(): ReactNode {
@@ -269,16 +334,31 @@ export function App() {
   return (
     <>
       <div id="fundo">
-        <a className="pular" href="#view" onClick={(e) => { e.preventDefault(); focar(document.getElementById('view')) }}>
+        <a
+          className="pular"
+          href="#view"
+          onClick={(e) => {
+            e.preventDefault()
+            focar(document.getElementById('view'))
+          }}
+        >
           Pular para o conteúdo
         </a>
         <div className="atmo" aria-hidden="true">
-          <i className="luz" /><i className="nev" /><i className="po" /><i className="po b" /><i className="marca" /><i className="marca f" /><i className="grao" />
+          <i className="luz" />
+          <i className="nev" />
+          <i className="po" />
+          <i className="po b" />
+          <i className="marca" />
+          <i className="marca f" />
+          <i className="grao" />
         </div>
         <Topo />
         <main id="view" tabIndex={-1}>
           <Troca chave={palco.chave} dir={palco.dir}>
-            <Guarda><Suspense fallback={<Carregando />}>{conteudo()}</Suspense></Guarda>
+            <Guarda>
+              <Suspense fallback={<Carregando />}>{conteudo()}</Suspense>
+            </Guarda>
           </Troca>
         </main>
         <Rodape />

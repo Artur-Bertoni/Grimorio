@@ -8,6 +8,7 @@ const API = process.env.API_URL ?? 'http://localhost:8080'
 const SITE = fileURLToPath(new URL('../site', import.meta.url))
 const AMBIENTE_DO_SITE = fileURLToPath(new URL('./src/immersion/site.ts', import.meta.url))
 const INDICE = fileURLToPath(new URL('./index.html', import.meta.url))
+const SRC = fileURLToPath(new URL('./src', import.meta.url))
 const NOVIDADES = join(SITE, 'updates')
 
 function paginasDoSite(): Plugin {
@@ -32,13 +33,21 @@ function novidades(): Plugin {
     load(id) {
       if (id !== RESOLVIDO) return undefined
       this.addWatchFile(NOVIDADES)
-      const arquivos = existsSync(NOVIDADES) ? readdirSync(NOVIDADES).filter((a) => a.endsWith('.md')).sort((a, b) => a.localeCompare(b)) : []
+      const arquivos = existsSync(NOVIDADES)
+        ? readdirSync(NOVIDADES)
+            .filter((a) => a.endsWith('.md'))
+            .sort((a, b) => a.localeCompare(b))
+        : []
       const ultimo = arquivos.at(-1)
       if (!ultimo) return 'export const ULTIMA_NOVIDADE = null'
       const texto = readFileSync(join(NOVIDADES, ultimo), 'utf8')
       const linhas = texto.split(/\r?\n/)
-      const campo = (k: string) => (linhas.find((l) => l.startsWith(k + ':'))?.slice(k.length + 1) ?? '').trim().replace(/^(["'])(.*)\1$/, '$2')
-      return 'export const ULTIMA_NOVIDADE = ' + JSON.stringify({ id: ultimo.slice(0, -3), titulo: campo('titulo'), data: campo('data') })
+      const campo = (k: string) =>
+        (linhas.find((l) => l.startsWith(k + ':'))?.slice(k.length + 1) ?? '').trim().replace(/^(["'])(.*)\1$/, '$2')
+      return (
+        'export const ULTIMA_NOVIDADE = ' +
+        JSON.stringify({ id: ultimo.slice(0, -3), titulo: campo('titulo'), data: campo('data') })
+      )
     },
   }
 }
@@ -49,7 +58,8 @@ function primeiroQuadroComOApp(): Plugin {
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
-      handler: (html) => html.replace(/<script type="module"(?![^>]*blocking)/, '<script type="module" blocking="render"'),
+      handler: (html) =>
+        html.replace(/<script type="module"(?![^>]*blocking)/, '<script type="module" blocking="render"'),
     },
   }
 }
@@ -58,6 +68,7 @@ export default defineConfig(({ command }) => ({
   base: command === 'build' ? '/app/' : '/',
   plugins: [react(), paginasDoSite(), novidades(), primeiroQuadroComOApp()],
   publicDir: command === 'serve' ? SITE : false,
+  resolve: { alias: { '@': SRC } },
   server: {
     port: 5173,
     strictPort: true,
@@ -68,7 +79,7 @@ export default defineConfig(({ command }) => ({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    sourcemap: 'hidden',
     rolldownOptions: {
       input: { index: INDICE, ambiente: AMBIENTE_DO_SITE },
       output: {

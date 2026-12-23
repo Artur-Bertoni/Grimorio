@@ -1,4 +1,4 @@
-import type { Cinema, DadosEvento, KitEfeitos } from '../../types'
+import type { Cinema, DadosEvento, KitEfeitos } from '@/immersion/types'
 
 type Roteiro = { classe: string; linhas: string[]; titulo: string; sub?: string; barra?: boolean; fator?: number }
 
@@ -21,10 +21,14 @@ function cena(palco: HTMLElement, kit: KitEfeitos, r: Roteiro): Cinema {
   const relogios: ReturnType<typeof setTimeout>[] = []
   r.linhas.forEach((t, i) => {
     const l = poe(term, 'p', 'nxlinha', t)
-    anims.push(l.animate(
-      [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
-      { duration: 220, delay: 80 + i * 170, easing: `steps(${Math.max(4, t.length)}, end)`, fill: 'backwards' },
-    ))
+    anims.push(
+      l.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], {
+        duration: 220,
+        delay: 80 + i * 170,
+        easing: `steps(${Math.max(4, t.length)}, end)`,
+        fill: 'backwards',
+      }),
+    )
   })
   const corpo = poe(raiz, 'div', 'nxcorpo')
   if (r.sub) poe(corpo, 'span', 'nxsub', r.sub)
@@ -33,19 +37,30 @@ function cena(palco: HTMLElement, kit: KitEfeitos, r: Roteiro): Cinema {
   if (r.barra) {
     const barra = poe(corpo, 'i', 'nxbarra')
     const valor = poe(barra, 'i', 'nxvalor')
-    anims.push(valor.animate(
-      [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
-      { duration: Math.round(total * 0.45), delay: Math.round(total * 0.25), easing: 'steps(10, end)', fill: 'both' },
-    ))
+    anims.push(
+      valor.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+        duration: Math.round(total * 0.45),
+        delay: Math.round(total * 0.25),
+        easing: 'steps(10, end)',
+        fill: 'both',
+      }),
+    )
   }
-  relogios.push(setTimeout(() => {
-    tit.style.visibility = ''
-    kit.revela(tit, 'embaralha').catch(() => undefined)
-  }, 200 + r.linhas.length * 170))
+  relogios.push(
+    setTimeout(
+      () => {
+        tit.style.visibility = ''
+        kit.revela(tit, 'embaralha').catch(() => undefined)
+      },
+      200 + r.linhas.length * 170,
+    ),
+  )
 
   let feito = false
   let resolve: () => void = () => undefined
-  const fim = new Promise<void>((ok) => { resolve = ok })
+  const fim = new Promise<void>((ok) => {
+    resolve = ok
+  })
   const encerra = () => {
     if (feito) return
     feito = true
@@ -54,18 +69,20 @@ function cena(palco: HTMLElement, kit: KitEfeitos, r: Roteiro): Cinema {
     raiz.remove()
     resolve()
   }
-  relogios.push(setTimeout(() => {
-    const a = raiz.animate(
-      [
-        { opacity: 1, clipPath: 'inset(0 0 0 0)' },
-        { offset: 0.6, opacity: 1, clipPath: 'inset(49% 0 49% 0)' },
-        { opacity: 0, clipPath: 'inset(50% 50% 50% 50%)' },
-      ],
-      { duration: 280, easing: 'linear', fill: 'forwards' },
-    )
-    anims.push(a)
-    a.finished.then(encerra, encerra)
-  }, total - 280))
+  relogios.push(
+    setTimeout(() => {
+      const a = raiz.animate(
+        [
+          { opacity: 1, clipPath: 'inset(0 0 0 0)' },
+          { offset: 0.6, opacity: 1, clipPath: 'inset(49% 0 49% 0)' },
+          { opacity: 0, clipPath: 'inset(50% 50% 50% 50%)' },
+        ],
+        { duration: 280, easing: 'linear', fill: 'forwards' },
+      )
+      anims.push(a)
+      a.finished.then(encerra, encerra)
+    }, total - 280),
+  )
   return { fim, pula: encerra }
 }
 

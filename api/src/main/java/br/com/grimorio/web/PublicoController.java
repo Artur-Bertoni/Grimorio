@@ -6,6 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import br.com.grimorio.config.AppProps;
+import br.com.grimorio.model.Usuario;
+import br.com.grimorio.security.Auditoria;
 import br.com.grimorio.security.Freio;
 import br.com.grimorio.service.GuiaService;
 import br.com.grimorio.service.SuporteService;
@@ -83,12 +85,13 @@ public class PublicoController {
         String chave = p.conta == null ? "" : p.conta.trim().toLowerCase(Locale.ROOT);
         if (!email.envioConfigurado() || chave.isEmpty()
                 || freio.excedeu("esqueci:" + chave, PEDIDOS_POR_HORA, Duration.ofHours(1))) return r;
-        usuarios.pedirRedefinicao(chave).ifPresent(par -> {
-            String base = props.urlPublicaResolvida();
-            if (base.isEmpty()) {
-                log.warn("Link de redefinicao montado pelo endereco do pedido: defina URL_PUBLICA para nao depender do cabecalho Host");
-                base = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
-            }
+        String urlPublica = props.urlPublicaResolvida();
+        if (urlPublica.isEmpty()) {
+            log.warn("Link de redefinicao montado pelo endereco do pedido: defina URL_PUBLICA para nao depender do cabecalho Host");
+            urlPublica = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
+        }
+        String base = urlPublica;
+        Thread.ofVirtual().name("redefinicao").start(() -> usuarios.pedirRedefinicao(chave).ifPresent(par -> {
             String link = UriComponentsBuilder.fromUriString(base)
                     .path("/login").queryParam("redefinir", par.getValue()).toUriString();
             try {
@@ -101,7 +104,7 @@ public class PublicoController {
             } catch (Exception e) {
                 log.warn("E-mail de redefinicao nao saiu para a conta {}: {}", par.getKey().getId(), e.toString());
             }
-        });
+        }));
         return r;
     }
 
@@ -112,7 +115,9 @@ public class PublicoController {
 
     @PostMapping("/senha/redefinir")
     public Map<String, Object> redefinir(@RequestBody Redefinir p) {
-        String login = usuarios.redefinir(p.token, p.senha).getLogin();
+        Usuario u = usuarios.redefinir(p.token, p.senha);
+        Auditoria.evento("senha-redefinida", u.getId(), "");
+        String login = u.getLogin();
         return Map.of("ok", true, "login", login);
     }
 }

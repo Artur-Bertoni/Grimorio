@@ -1,7 +1,13 @@
-import type { Paisagem } from '../../soundscape'
+import type { Paisagem } from '@/immersion/soundscape'
 
 const sangue: Paisagem = (p) => {
-  p.zumbido({ freqs: [55, 55.7], vol: 0.06, tipo: 'sawtooth', corte: 180, onda: { taxa: 0.05, prof: 0.08, alvo: 'freq' } })
+  p.zumbido({
+    freqs: [55, 55.7],
+    vol: 0.06,
+    tipo: 'sawtooth',
+    corte: 180,
+    onda: { taxa: 0.05, prof: 0.08, alvo: 'freq' },
+  })
   p.ruido({ cor: 'marrom', vol: 0.07, filtro: 'lowpass', freq: 120, onda: { taxa: 0.05, prof: 0.5 } })
   p.vez({
     cada: [1.4, 1.5],

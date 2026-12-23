@@ -1,5 +1,5 @@
-import { MANIFESTO_PADRAO } from '../../default'
-import type { Manifesto, Rotulos, SkinDado } from '../../types'
+import { MANIFESTO_PADRAO } from '@/immersion/default'
+import type { Manifesto, Rotulos, SkinDado } from '@/immersion/types'
 import ambiente from './ambient'
 import cursor from './cursor'
 import { descida, olho } from './cinema'
@@ -87,27 +87,67 @@ const manifesto: Manifesto = {
   sons,
   eventos: {
     ...MANIFESTO_PADRAO.eventos,
-    'dado:critico': { som: 'max', flash: { cor: 'blood2', forca: 0.45 }, rajada: ESPOROS, banner: (d) => ({ titulo: ROTULOS.critico, sub: valor(d.valor), ms: 1600 }) },
-    'dado:falha': { som: 'min', flash: { cor: 'blood-dim', forca: 0.5 }, tremor: 5, rajada: BOLHAS, banner: (d) => ({ titulo: ROTULOS.falha, sub: valor(d.valor), ms: 1600 }) },
+    'dado:critico': {
+      som: 'max',
+      flash: { cor: 'blood2', forca: 0.45 },
+      rajada: ESPOROS,
+      banner: (d) => ({ titulo: ROTULOS.critico, sub: valor(d.valor), ms: 1600 }),
+    },
+    'dado:falha': {
+      som: 'min',
+      flash: { cor: 'blood-dim', forca: 0.5 },
+      tremor: 5,
+      rajada: BOLHAS,
+      banner: (d) => ({ titulo: ROTULOS.falha, sub: valor(d.valor), ms: 1600 }),
+    },
     'sessao:inicio': {
       som: 'capitulo',
       banner: (d) => ({ titulo: d.titulo ?? '', sub: d.numero ?? '', classe: 'capitulo', ms: 1600 }),
       cinema: (palco, d, kit) => descida(palco, d, kit),
     },
     'combate:inicio': {
-      som: 'combate', clima: 'combate', flash: { cor: 'blood', forca: 0.3 }, tremor: 4, abafa: 2600,
+      som: 'combate',
+      clima: 'combate',
+      flash: { cor: 'blood', forca: 0.3 },
+      tremor: 4,
+      abafa: 2600,
       banner: () => ({ titulo: ROTULOS.combate, ms: 1800 }),
       cinema: (palco, _d, kit) => olho(palco, ROTULOS.combate, kit),
     },
-    'combate:fim': { som: 'vitoria', clima: 'normal', rajada: CURA, banner: () => ({ titulo: ROTULOS.vitoria, ms: 1800 }) },
+    'combate:fim': {
+      som: 'vitoria',
+      clima: 'normal',
+      rajada: CURA,
+      banner: () => ({ titulo: ROTULOS.vitoria, ms: 1800 }),
+    },
     dano: { som: 'dano', flash: { cor: 'blood-dim', forca: 0.4 }, tremor: 4, rajada: { ...BOLHAS, n: 12 } },
     cura: { som: 'cura', flash: { cor: 'ok', forca: 0.22 }, rajada: CURA },
     buff: { som: 'cura', rajada: { ...ESPOROS, n: 18, cores: ['blood2', 'ok'] } },
     debuff: { som: 'dano', rajada: LODO },
-    nivel: { som: 'nivel', flash: { cor: 'blood2', forca: 0.35 }, rajada: { ...ESPOROS, n: 80, gravidade: -90 }, onde: 'base', banner: (d) => ({ titulo: ROTULOS.nivel, sub: d.quem ?? '', ms: 2600 }) },
-    queda: { som: 'queda', clima: 'luto', abafa: 4000, banner: (d) => ({ titulo: d.quem ?? ROTULOS.queda, sub: d.texto ?? '', solene: true, ms: 3600 }) },
-    descanso: { som: 'descanso', clima: 'descanso', rajada: { ...BOLHAS, n: 10, velocidade: [20, 60] }, onde: 'base', banner: () => ({ titulo: ROTULOS.descanso, ms: 2600 }) },
-    mensagem: { som: 'mensagem', banner: (d) => (d.texto ? { titulo: d.texto, sub: ROTULOS.mensagem, classe: 'mensagem', ms: 7000 } : null) },
+    nivel: {
+      som: 'nivel',
+      flash: { cor: 'blood2', forca: 0.35 },
+      rajada: { ...ESPOROS, n: 80, gravidade: -90 },
+      onde: 'base',
+      banner: (d) => ({ titulo: ROTULOS.nivel, sub: d.quem ?? '', ms: 2600 }),
+    },
+    queda: {
+      som: 'queda',
+      clima: 'luto',
+      abafa: 4000,
+      banner: (d) => ({ titulo: d.quem ?? ROTULOS.queda, sub: d.texto ?? '', solene: true, ms: 3600 }),
+    },
+    descanso: {
+      som: 'descanso',
+      clima: 'descanso',
+      rajada: { ...BOLHAS, n: 10, velocidade: [20, 60] },
+      onde: 'base',
+      banner: () => ({ titulo: ROTULOS.descanso, ms: 2600 }),
+    },
+    mensagem: {
+      som: 'mensagem',
+      banner: (d) => (d.texto ? { titulo: d.texto, sub: ROTULOS.mensagem, classe: 'mensagem', ms: 7000 } : null),
+    },
     revela: { som: 'revela', rajada: { ...ESPOROS, n: 14 } },
     ping: { som: 'ping' },
     turno: { som: 'vez' },
@@ -136,9 +176,28 @@ const manifesto: Manifesto = {
   ],
   prologo: 'Desça devagar: lá embaixo, algo já sabe o seu nome.',
   dado,
+  quique: {
+    n: 9,
+    forma: 'bolha',
+    cores: ['fg2', 'gold'],
+    velocidade: [40, 120],
+    vida: [0.6, 1.1],
+    tamanho: [2, 5],
+    gravidade: -120,
+    espalha: 1.6,
+  },
   mapa: {
     nevoa: { forma: 'escuridao', tinta: 'bg', alfa: 1, velocidade: 0.5, borda: 1.4 },
-    poeira: { n: 10, forma: 'bolha', cores: ['blood2', 'fg3'], velocidade: [20, 60], vida: [0.6, 1.1], tamanho: [1.5, 3.5], gravidade: -80, arrasto: 2.5 },
+    poeira: {
+      n: 10,
+      forma: 'bolha',
+      cores: ['blood2', 'fg3'],
+      velocidade: [20, 60],
+      vida: [0.6, 1.1],
+      tamanho: [1.5, 3.5],
+      gravidade: -80,
+      arrasto: 2.5,
+    },
     rastro: { cor: 'blood2', largura: 3, ms: 900 },
     ping: { cor: 'blood2', aneis: 4, ms: 2000 },
     aura: { cor: 'blood2', pulso: 2.6 },

@@ -41,6 +41,7 @@ export default defineRailway(() => {
       DATABASE_URL: preserve(),
       DB_HOST: preserve(),
       DB_PORT: preserve(),
+      CHAVE_CONFIG: preserve(),
       PORT: "8080",
       URL_PUBLICA: `https://${DOMINIO}`,
       S3_ENDPOINT: ref(arquivos, "ENDPOINT"),

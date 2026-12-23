@@ -1,210 +1,850 @@
 /* =============== TEMA PERGAMINHO =============== */
 
 /* ---------- materia: tinta, cera e papel ---------- */
-html[data-tema="pergaminho"]{
-  --faixa:linear-gradient(90deg,transparent,var(--line2) 12%,var(--blood) 50%,var(--line2) 88%,transparent);
-  --pgm-cera:color-mix(in srgb,var(--blood) 62%,var(--fg));
-  --pgm-selo:radial-gradient(closest-side,transparent 0 58%,var(--pgm-cera) 60% 68%,transparent 70%),radial-gradient(circle at 35% 30%,var(--blood2),var(--blood) 70%);
-  --pgm-forma-selo:47% 53% 50% 50%/52% 48% 53% 47%;
-  --pgm-borda:radial-gradient(130% 115% at 50% 50%,transparent 66%,color-mix(in srgb,var(--warn) 9%,transparent) 90%,color-mix(in srgb,var(--fg) 11%,transparent) 100%);
-  --pgm-borda-doc:radial-gradient(140% 120% at 50% 50%,transparent 74%,color-mix(in srgb,var(--warn) 5%,transparent) 100%);
-  --pgm-manchas:radial-gradient(1.4rem 1rem at 94% 8%,color-mix(in srgb,var(--warn) 9%,transparent),transparent),radial-gradient(1rem .8rem at 6% 94%,color-mix(in srgb,var(--line2) 16%,transparent),transparent);
-  --pgm-mancha:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 4c13 1 18 11 29 14s17 13 14 27 5 21-6 31-20 14-33 14-24-4-33-13S4 61 8 47 6 22 19 15 37 3 50 4z'/%3E%3C/svg%3E");
-  --pgm-pincel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C14 2.4 36 2 56 2.6S90 2.4 99 3.4C92 6 70 6.6 50 6.2S12 6.6 1 5z'/%3E%3C/svg%3E");
-  --pgm-floreio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24'%3E%3Cpath d='M6 14C26 4 46 22 70 12S96 4 100 12s4 10 30 2 44-6 64 0' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M100 5l4 7-4 7-4-7z'/%3E%3C/svg%3E");
-  --pgm-pena:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg transform='matrix(1 0 0 -1 0 32)'%3E%3Cpath d='M9.5 7.5C17 4 27 10 30 30 22.5 27 11.5 21 7.5 9.5Z' fill-opacity='.7'/%3E%3Cpath d='M4 4 29 29M13 10.5l-2.5 4M17 13l-3 4.5M21 16.5l-3 5M24.5 20.5l-2.5 5' stroke='black' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M1.5 1.5 7.5 4.6 4.6 7.5Z'/%3E%3C/g%3E%3C/svg%3E");
-  --pgm-rabisco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 24' preserveAspectRatio='none'%3E%3Cpath d='M2 16c5-9 9-9 10-2s5 7 9-3 7-6 9 2 5 8 9-1 7-8 11 0 4 6 8 0 5-8 9-2 4 8 9 0 7-6 11 2 4 6 9-1 7-5 12 1 5 4 10-3 6-6 9 0 5 5 9-2' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --pgm-rolo-vazio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cg fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 8h76a6 6 0 0 1 0 12H22a6 6 0 0 1 0-12zM26 20v42M94 20v42M22 62h76a6 6 0 0 1 0 12H22a6 6 0 0 1 0-12z'/%3E%3Cpath d='M38 34h44M38 44h30' stroke-dasharray='3 5' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E");
-  --pgm-rasgo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H3L5.5 9 2 19 6 31 2.5 43 5 55 2 67 6 79 3 90 4.5 100H0Z'/%3E%3C/svg%3E")}
+html[data-tema='pergaminho'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 2.5H2.5V30' stroke='%234e4234' stroke-width='1.6'/%3E%3Cpath d='M30 6H6V30' stroke='%234e4234' stroke-width='0.8'/%3E%3Cpath d='M7.5 2 10 6.5 7.5 11 5 6.5Z' fill='%23893427'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 2.5H2.5V30' stroke='%234e4234' stroke-width='1.6'/%3E%3Cpath d='M30 6H6V30' stroke='%234e4234' stroke-width='0.8'/%3E%3Cpath d='M7.5 2 10 6.5 7.5 11 5 6.5Z' fill='%23893427'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 2.5H2.5V30' stroke='%234e4234' stroke-width='1.6'/%3E%3Cpath d='M30 6H6V30' stroke='%234e4234' stroke-width='0.8'/%3E%3Cpath d='M7.5 2 10 6.5 7.5 11 5 6.5Z' fill='%23893427'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 2.5H2.5V30' stroke='%234e4234' stroke-width='1.6'/%3E%3Cpath d='M30 6H6V30' stroke='%234e4234' stroke-width='0.8'/%3E%3Cpath d='M7.5 2 10 6.5 7.5 11 5 6.5Z' fill='%23893427'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 2.5H30' stroke='%234e4234' stroke-width='1.6'/%3E%3Cpath d='M0 6H30' stroke='%234e4234' stroke-width='0.8'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 2.5H30' stroke='%234e4234' stroke-width='1.6'/%3E%3Cpath d='M0 6H30' stroke='%234e4234' stroke-width='0.8'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 2.5H30' stroke='%234e4234' stroke-width='1.6'/%3E%3Cpath d='M0 6H30' stroke='%234e4234' stroke-width='0.8'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 2.5H30' stroke='%234e4234' stroke-width='1.6'/%3E%3Cpath d='M0 6H30' stroke='%234e4234' stroke-width='0.8'/%3E%3C/g%3E%3C/svg%3E");
+  --mundo-faixa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 2H40M0 6H40' stroke='black' stroke-width='1'/%3E%3Cpath d='M20 1 22 4 20 7 18 4Z'/%3E%3C/svg%3E");
+  --mundo-cena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='200' viewBox='0 0 1200 200'%3E%3Cpath d='M0 200L0 134.4C100 134.4 100 123.8 200 123.8C300 123.8 300 149 400 149C500 149 500 167.1 600 167.1C700 167.1 700 127.6 800 127.6C900 127.6 900 120.7 1000 120.7C1100 120.7 1100 134.4 1200 134.4L1200 200Z'/%3E%3Cpath d='M820 200V92H824.4V97H828.8V92H833.2V97H837.6V92H842V97V200ZM846 200V112H849.5V117H853.1V112H856.6V117H860.2V112H863.7V117H867.2V112H870.8V117H874.3V112H877.8V117H881.4V112H884.9V117H888.5V112H892V117V200ZM896 200V84H900V89H904V84H908V89H912V84H916V89V200ZM900 200V84L906 52.8L912 84V200ZM300 200V120H306V200Z M303 118 270 96 274 92 303 112 332 92 336 96Z M303 118 290 150 294 152 303 126 312 152 316 150Z'/%3E%3C/svg%3E");
+  --faixa: linear-gradient(90deg, transparent, var(--line2) 12%, var(--blood) 50%, var(--line2) 88%, transparent);
+  --pgm-cera: color-mix(in srgb, var(--blood) 62%, var(--fg));
+  --pgm-selo:
+    radial-gradient(closest-side, transparent 0 58%, var(--pgm-cera) 60% 68%, transparent 70%),
+    radial-gradient(circle at 35% 30%, var(--blood2), var(--blood) 70%);
+  --pgm-forma-selo: 47% 53% 50% 50%/52% 48% 53% 47%;
+  --pgm-borda: radial-gradient(
+    130% 115% at 50% 50%,
+    transparent 66%,
+    color-mix(in srgb, var(--warn) 9%, transparent) 90%,
+    color-mix(in srgb, var(--fg) 11%, transparent) 100%
+  );
+  --pgm-borda-doc: radial-gradient(
+    140% 120% at 50% 50%,
+    transparent 74%,
+    color-mix(in srgb, var(--warn) 5%, transparent) 100%
+  );
+  --pgm-manchas:
+    radial-gradient(1.4rem 1rem at 94% 8%, color-mix(in srgb, var(--warn) 9%, transparent), transparent),
+    radial-gradient(1rem 0.8rem at 6% 94%, color-mix(in srgb, var(--line2) 16%, transparent), transparent);
+  --pgm-mancha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 4c13 1 18 11 29 14s17 13 14 27 5 21-6 31-20 14-33 14-24-4-33-13S4 61 8 47 6 22 19 15 37 3 50 4z'/%3E%3C/svg%3E");
+  --pgm-pincel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C14 2.4 36 2 56 2.6S90 2.4 99 3.4C92 6 70 6.6 50 6.2S12 6.6 1 5z'/%3E%3C/svg%3E");
+  --pgm-floreio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24'%3E%3Cpath d='M6 14C26 4 46 22 70 12S96 4 100 12s4 10 30 2 44-6 64 0' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M100 5l4 7-4 7-4-7z'/%3E%3C/svg%3E");
+  --pgm-pena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg transform='matrix(1 0 0 -1 0 32)'%3E%3Cpath d='M9.5 7.5C17 4 27 10 30 30 22.5 27 11.5 21 7.5 9.5Z' fill-opacity='.7'/%3E%3Cpath d='M4 4 29 29M13 10.5l-2.5 4M17 13l-3 4.5M21 16.5l-3 5M24.5 20.5l-2.5 5' stroke='black' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M1.5 1.5 7.5 4.6 4.6 7.5Z'/%3E%3C/g%3E%3C/svg%3E");
+  --pgm-rabisco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 24' preserveAspectRatio='none'%3E%3Cpath d='M2 16c5-9 9-9 10-2s5 7 9-3 7-6 9 2 5 8 9-1 7-8 11 0 4 6 8 0 5-8 9-2 4 8 9 0 7-6 11 2 4 6 9-1 7-5 12 1 5 4 10-3 6-6 9 0 5 5 9-2' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --pgm-rolo-vazio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cg fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 8h76a6 6 0 0 1 0 12H22a6 6 0 0 1 0-12zM26 20v42M94 20v42M22 62h76a6 6 0 0 1 0 12H22a6 6 0 0 1 0-12z'/%3E%3Cpath d='M38 34h44M38 44h30' stroke-dasharray='3 5' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E");
+  --pgm-rasgo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H3L5.5 9 2 19 6 31 2.5 43 5 55 2 67 6 79 3 90 4.5 100H0Z'/%3E%3C/svg%3E");
+}
+html[data-tema='pergaminho'][data-esquema='dark'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 2.5H2.5V30' stroke='%23cabeaf' stroke-width='1.6'/%3E%3Cpath d='M30 6H6V30' stroke='%23cabeaf' stroke-width='0.8'/%3E%3Cpath d='M7.5 2 10 6.5 7.5 11 5 6.5Z' fill='%23d98578'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 2.5H2.5V30' stroke='%23cabeaf' stroke-width='1.6'/%3E%3Cpath d='M30 6H6V30' stroke='%23cabeaf' stroke-width='0.8'/%3E%3Cpath d='M7.5 2 10 6.5 7.5 11 5 6.5Z' fill='%23d98578'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 2.5H2.5V30' stroke='%23cabeaf' stroke-width='1.6'/%3E%3Cpath d='M30 6H6V30' stroke='%23cabeaf' stroke-width='0.8'/%3E%3Cpath d='M7.5 2 10 6.5 7.5 11 5 6.5Z' fill='%23d98578'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 2.5H2.5V30' stroke='%23cabeaf' stroke-width='1.6'/%3E%3Cpath d='M30 6H6V30' stroke='%23cabeaf' stroke-width='0.8'/%3E%3Cpath d='M7.5 2 10 6.5 7.5 11 5 6.5Z' fill='%23d98578'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 2.5H30' stroke='%23cabeaf' stroke-width='1.6'/%3E%3Cpath d='M0 6H30' stroke='%23cabeaf' stroke-width='0.8'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 2.5H30' stroke='%23cabeaf' stroke-width='1.6'/%3E%3Cpath d='M0 6H30' stroke='%23cabeaf' stroke-width='0.8'/%3E%3C/g%3E%3Cg transform='translate(0 60) rotate(-90)'%3E%3Cpath d='M0 2.5H30' stroke='%23cabeaf' stroke-width='1.6'/%3E%3Cpath d='M0 6H30' stroke='%23cabeaf' stroke-width='0.8'/%3E%3C/g%3E%3Cg transform='translate(90 60) scale(-1 1) rotate(-90)'%3E%3Cpath d='M0 2.5H30' stroke='%23cabeaf' stroke-width='1.6'/%3E%3Cpath d='M0 6H30' stroke='%23cabeaf' stroke-width='0.8'/%3E%3C/g%3E%3C/svg%3E");
+}
 
 /* ---------- blocos de papel ---------- */
-html[data-tema="pergaminho"] :is(.ccard,.cad,.pc,.evcard,.qcard,.post){background-image:var(--pgm-borda),var(--pgm-manchas)}
-html[data-tema="pergaminho"] :is(.seccols>.sec-wrap,.caixa,.sbody>.blk){background-image:var(--faixa),var(--pgm-borda),var(--pgm-manchas);
-  background-size:100% 3px,100% 100%,100% 100%,100% 100%;background-position:top,center,center,center;background-repeat:no-repeat}
-html[data-tema="pergaminho"] :is(.ccard,.cad,.pc,.evcard):hover{border-color:var(--line2);
-  box-shadow:var(--e2),0 .125rem 0 color-mix(in srgb,var(--fg) 8%,transparent)}
-html[data-tema="pergaminho"]:is([data-int="epico"],[data-int="equilibrado"]) :is(.ccard,.cad,.pc,.evcard):hover{rotate:-.35deg}
-html[data-tema="pergaminho"] h1.page{text-shadow:.02em .04em 0 color-mix(in srgb,var(--fg) 12%,transparent)}
+html[data-tema='pergaminho'] :is(.ccard, .cad, .pc, .evcard, .qcard, .post) {
+  background-image: var(--pgm-borda), var(--pgm-manchas);
+}
+html[data-tema='pergaminho'] :is(.seccols > .sec-wrap, .caixa, .sbody > .blk) {
+  background-image: var(--faixa), var(--pgm-borda), var(--pgm-manchas);
+  background-size:
+    100% 3px,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  background-position: top, center, center, center;
+  background-repeat: no-repeat;
+}
+html[data-tema='pergaminho'] :is(.ccard, .cad, .pc, .evcard):hover {
+  border-color: var(--line2);
+  box-shadow:
+    var(--e2),
+    0 0.125rem 0 color-mix(in srgb, var(--fg) 8%, transparent);
+}
+html[data-tema='pergaminho']:is([data-int='epico'], [data-int='equilibrado']) :is(.ccard, .cad, .pc, .evcard):hover {
+  rotate: -0.35deg;
+}
+html[data-tema='pergaminho'] h1.page {
+  text-shadow: 0.02em 0.04em 0 color-mix(in srgb, var(--fg) 12%, transparent);
+}
 
 /* ---------- janela: o pergaminho ---------- */
-html[data-tema="pergaminho"] .ov>.sheet{background-image:var(--pgm-borda),var(--pgm-manchas);box-shadow:var(--e3),0 0 0 1px var(--line2)}
-html[data-tema="pergaminho"] .ov>.sheet:is(.pdfsheet,.fichasheet,.cenasheet,.cheiosheet,.pgsheet){background-image:var(--pgm-borda-doc)}
-html[data-tema="pergaminho"] .shead{background-image:var(--faixa),linear-gradient(color-mix(in srgb,var(--warn) 8%,transparent),transparent);
-  background-size:100% 2px,100% 100%;background-position:top,top;background-repeat:no-repeat}
+html[data-tema='pergaminho'] .ov > .sheet {
+  background-image: var(--pgm-borda), var(--pgm-manchas);
+  box-shadow:
+    var(--e3),
+    0 0 0 1px var(--line2);
+}
+html[data-tema='pergaminho'] .ov > .sheet:is(.pdfsheet, .fichasheet, .cenasheet, .cheiosheet, .pgsheet) {
+  background-image: var(--pgm-borda-doc);
+}
+html[data-tema='pergaminho'] .shead {
+  background-image: var(--faixa), linear-gradient(color-mix(in srgb, var(--warn) 8%, transparent), transparent);
+  background-size:
+    100% 2px,
+    100% 100%;
+  background-position: top, top;
+  background-repeat: no-repeat;
+}
 
 /* ---------- botoes: mancha de tinta e cera ---------- */
-html[data-tema="pergaminho"] :is(.btn.sec,.btn.fant,.ibtn,.tbtn):not([aria-busy="true"]){position:relative;isolation:isolate}
-html[data-tema="pergaminho"] :is(.btn.sec,.btn.fant,.ibtn,.tbtn):not([aria-busy="true"])::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:var(--fg);mix-blend-mode:multiply;opacity:0;transform:scale(.3) rotate(-14deg);
-  -webkit-mask:var(--pgm-mancha) center/100% 100% no-repeat;mask:var(--pgm-mancha) center/100% 100% no-repeat;
-  transition:opacity var(--mo-micro) var(--mo-entra),transform var(--mo-micro) var(--mo-entra)}
-html[data-tema="pergaminho"] :is(.btn.sec,.btn.fant,.ibtn,.tbtn):not([aria-busy="true"]):hover::before{opacity:.1;transform:none}
-html[data-tema="pergaminho"]:is([data-int="minimo"],[data-int="desligado"]) :is(.btn.sec,.btn.fant,.ibtn,.tbtn)::before{transform:none;transition:none}
-html[data-tema="pergaminho"] .btn:not(.sec):not(.dang):not(.fant):active{box-shadow:inset 0 .125rem .375rem color-mix(in srgb,var(--fg) 45%,transparent)}
+html[data-tema='pergaminho'] :is(.btn.sec, .btn.fant, .ibtn, .tbtn):not([aria-busy='true']) {
+  position: relative;
+  isolation: isolate;
+}
+html[data-tema='pergaminho'] :is(.btn.sec, .btn.fant, .ibtn, .tbtn):not([aria-busy='true'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--fg);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transform: scale(0.3) rotate(-14deg);
+  -webkit-mask: var(--pgm-mancha) center/100% 100% no-repeat;
+  mask: var(--pgm-mancha) center/100% 100% no-repeat;
+  transition:
+    opacity var(--mo-micro) var(--mo-entra),
+    transform var(--mo-micro) var(--mo-entra);
+}
+html[data-tema='pergaminho'] :is(.btn.sec, .btn.fant, .ibtn, .tbtn):not([aria-busy='true']):hover::before {
+  opacity: 0.1;
+  transform: none;
+}
+html[data-tema='pergaminho']:is([data-int='minimo'], [data-int='desligado'])
+  :is(.btn.sec, .btn.fant, .ibtn, .tbtn)::before {
+  transform: none;
+  transition: none;
+}
+html[data-tema='pergaminho'] .btn:not(.sec):not(.dang):not(.fant):active {
+  box-shadow: inset 0 0.125rem 0.375rem color-mix(in srgb, var(--fg) 45%, transparent);
+}
 
 /* ---------- foco e links ---------- */
-html[data-tema="pergaminho"] :focus-visible{outline:2px solid var(--blood);outline-offset:2px}
-html[data-tema="pergaminho"] :is(main,.sheet) a:not([class]){text-decoration-color:color-mix(in srgb,var(--fg) 40%,transparent);
-  transition:text-decoration-color var(--mo-micro) var(--mo-entra)}
-html[data-tema="pergaminho"] :is(main,.sheet) a:not([class]):hover{text-decoration-color:var(--blood)}
+html[data-tema='pergaminho'] :focus-visible {
+  outline: 2px solid var(--blood);
+  outline-offset: 2px;
+}
+html[data-tema='pergaminho'] :is(main, .sheet) a:not([class]) {
+  text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent);
+  transition: text-decoration-color var(--mo-micro) var(--mo-entra);
+}
+html[data-tema='pergaminho'] :is(main, .sheet) a:not([class]):hover {
+  text-decoration-color: var(--blood);
+}
 
 /* ---------- abas: traco de pena ---------- */
-html[data-tema="pergaminho"] :is(.tab,.abas-site a)::after{height:.25rem;bottom:.125rem;background:var(--fg2);
-  -webkit-mask:var(--pgm-pincel) center/100% 100% no-repeat;mask:var(--pgm-pincel) center/100% 100% no-repeat;transition-duration:var(--mo-micro)}
-html[data-tema="pergaminho"] .tabtraco{height:.3125rem;background:var(--blood);box-shadow:none;
-  -webkit-mask:var(--pgm-pincel) center/100% 100% no-repeat;mask:var(--pgm-pincel) center/100% 100% no-repeat}
+html[data-tema='pergaminho'] :is(.tab, .abas-site a)::after {
+  height: 0.25rem;
+  bottom: 0.125rem;
+  background: var(--fg2);
+  -webkit-mask: var(--pgm-pincel) center/100% 100% no-repeat;
+  mask: var(--pgm-pincel) center/100% 100% no-repeat;
+  transition-duration: var(--mo-micro);
+}
+html[data-tema='pergaminho'] .tabtraco {
+  height: 0.3125rem;
+  background: var(--blood);
+  box-shadow: none;
+  -webkit-mask: var(--pgm-pincel) center/100% 100% no-repeat;
+  mask: var(--pgm-pincel) center/100% 100% no-repeat;
+}
 
 /* ---------- tinta que seca ---------- */
-html[data-tema="pergaminho"] .evtit{transition:text-shadow .9s var(--mo-sai)}
-html[data-tema="pergaminho"] .rv-tinta.rv-andando{text-shadow:.015em .03em .02em color-mix(in srgb,var(--fg) 35%,transparent)}
+html[data-tema='pergaminho'] .evtit {
+  transition: text-shadow 0.9s var(--mo-sai);
+}
+html[data-tema='pergaminho'] .rv-tinta.rv-andando {
+  text-shadow: 0.015em 0.03em 0.02em color-mix(in srgb, var(--fg) 35%, transparent);
+}
 
 /* ---------- cortina: a pagina que vira ---------- */
-html[data-tema="pergaminho"] #veuTela{position:fixed;inset:0;z-index:var(--z-frente);pointer-events:none;opacity:0;mix-blend-mode:multiply;
-  background-repeat:no-repeat;background-size:300% 300%;
-  background-image:linear-gradient(135deg,transparent 47.6%,color-mix(in srgb,var(--fg) 14%,transparent) 48.6%,var(--bg3) 49.2%,var(--bg4) 50%,color-mix(in srgb,var(--fg) 7%,transparent) 51%,transparent 52%)}
-html[data-tema="pergaminho"] #veuTela[data-dobra="esq"]{background-image:linear-gradient(225deg,transparent 47.6%,color-mix(in srgb,var(--fg) 14%,transparent) 48.6%,var(--bg3) 49.2%,var(--bg4) 50%,color-mix(in srgb,var(--fg) 7%,transparent) 51%,transparent 52%)}
-html[data-tema="pergaminho"] #veuTela[data-dobra="dentro"]{background-size:100% 300%;
-  background-image:linear-gradient(180deg,transparent 47.6%,color-mix(in srgb,var(--fg) 14%,transparent) 48.6%,var(--bg3) 49.2%,var(--bg4) 50%,color-mix(in srgb,var(--fg) 7%,transparent) 51%,transparent 52%)}
+html[data-tema='pergaminho'] #veuTela {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-frente);
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: multiply;
+  background-repeat: no-repeat;
+  background-size: 300% 300%;
+  background-image: linear-gradient(
+    135deg,
+    transparent 47.6%,
+    color-mix(in srgb, var(--fg) 14%, transparent) 48.6%,
+    var(--bg3) 49.2%,
+    var(--bg4) 50%,
+    color-mix(in srgb, var(--fg) 7%, transparent) 51%,
+    transparent 52%
+  );
+}
+html[data-tema='pergaminho'] #veuTela[data-dobra='esq'] {
+  background-image: linear-gradient(
+    225deg,
+    transparent 47.6%,
+    color-mix(in srgb, var(--fg) 14%, transparent) 48.6%,
+    var(--bg3) 49.2%,
+    var(--bg4) 50%,
+    color-mix(in srgb, var(--fg) 7%, transparent) 51%,
+    transparent 52%
+  );
+}
+html[data-tema='pergaminho'] #veuTela[data-dobra='dentro'] {
+  background-size: 100% 300%;
+  background-image: linear-gradient(
+    180deg,
+    transparent 47.6%,
+    color-mix(in srgb, var(--fg) 14%, transparent) 48.6%,
+    var(--bg3) 49.2%,
+    var(--bg4) 50%,
+    color-mix(in srgb, var(--fg) 7%, transparent) 51%,
+    transparent 52%
+  );
+}
 
 /* ---------- clima ---------- */
-html[data-tema="pergaminho"] .atmo::after{background:radial-gradient(ellipse at center,transparent 42%,color-mix(in srgb,var(--blood) 20%,transparent) 95%,color-mix(in srgb,var(--fg) 28%,transparent) 125%)}
-html[data-tema="pergaminho"][data-clima="descanso"] .atmo::after{background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--warn) 16%,transparent),transparent 70%)}
-html[data-tema="pergaminho"][data-clima="luto"] .atmo::after{opacity:1;background:radial-gradient(ellipse at center,transparent 50%,color-mix(in srgb,var(--fg) 22%,transparent) 120%)}
+html[data-tema='pergaminho'] .atmo::after {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 42%,
+    color-mix(in srgb, var(--blood) 20%, transparent) 95%,
+    color-mix(in srgb, var(--fg) 28%, transparent) 125%
+  );
+}
+html[data-tema='pergaminho'][data-clima='descanso'] .atmo::after {
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--warn) 16%, transparent), transparent 70%);
+}
+html[data-tema='pergaminho'][data-clima='luto'] .atmo::after {
+  opacity: 1;
+  background: radial-gradient(ellipse at center, transparent 50%, color-mix(in srgb, var(--fg) 22%, transparent) 120%);
+}
 
 /* ---------- faixa de evento ---------- */
-html[data-tema="pergaminho"] .evfaixa{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 94%,transparent) 14% 86%,transparent)}
-html[data-tema="pergaminho"] .evfaixa .evtit{color:var(--fg);text-shadow:.02em .04em 0 color-mix(in srgb,var(--fg) 12%,transparent)}
-html[data-tema="pergaminho"] .evfaixa .evsub{color:var(--blood);font-style:italic}
-html[data-tema="pergaminho"] .evfaixa .evorn{width:min(18rem,60vw);height:1.25rem;background:var(--fg2);
-  -webkit-mask:var(--pgm-floreio) center/contain no-repeat;mask:var(--pgm-floreio) center/contain no-repeat;
-  animation:pgm-floreio var(--mo-painel) .25s var(--mo-entra) both}
-@keyframes pgm-floreio{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
-html[data-tema="pergaminho"] .evfaixa[data-evento="dado:critico"] .evtit{color:var(--gold)}
-html[data-tema="pergaminho"] .evfaixa[data-evento="dado:critico"] .evorn{background:var(--gold)}
-html[data-tema="pergaminho"] .evfaixa[data-evento="dado:falha"] .evcorpo{background:radial-gradient(closest-side,color-mix(in srgb,var(--fg) 7%,transparent),transparent)}
-html[data-tema="pergaminho"] .evfaixa:is([data-evento="dado:falha"],[data-evento="combate:inicio"]) .evtit{color:var(--blood)}
-html[data-tema="pergaminho"] .evfaixa[data-evento="combate:inicio"] .evorn{background:var(--blood)}
-html[data-tema="pergaminho"] .evfaixa.solene .evorn{width:min(10rem,40vw);height:.1875rem;background:var(--fg);-webkit-mask:none;mask:none}
-html[data-tema="pergaminho"] .evfaixa.capitulo .evcorpo{padding:var(--s-6) var(--s-8);background-color:var(--bg);background-image:var(--pgm-borda),var(--pgm-manchas);
-  border-block:.625rem solid color-mix(in srgb,var(--warn) 55%,var(--fg));border-radius:var(--r-xs);box-shadow:var(--e3);
-  animation:pgm-desenrola var(--evms,1.6s) var(--mo-entra) both}
-@keyframes pgm-desenrola{0%{opacity:0;clip-path:inset(46% 0 46% 0)}6%{opacity:1}30%{clip-path:inset(0 0 0 0)}86%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 0)}}
-html[data-tema="pergaminho"] .evfaixa.mensagem{position:relative;background-color:var(--bg);background-image:var(--pgm-borda),var(--pgm-manchas);border-color:var(--line2);rotate:-.6deg}
-html[data-tema="pergaminho"] .evfaixa.mensagem .evorn{display:block;position:absolute;top:-.625rem;right:-.625rem;width:1.75rem;height:1.75rem;
-  border-radius:var(--pgm-forma-selo);background:var(--pgm-selo);box-shadow:0 .125rem .25rem var(--sh);-webkit-mask:none;mask:none;animation:none}
+html[data-tema='pergaminho'] .evfaixa {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bg) 94%, transparent) 14% 86%, transparent);
+}
+html[data-tema='pergaminho'] .evfaixa .evtit {
+  color: var(--fg);
+  text-shadow: 0.02em 0.04em 0 color-mix(in srgb, var(--fg) 12%, transparent);
+}
+html[data-tema='pergaminho'] .evfaixa .evsub {
+  color: var(--blood);
+  font-style: italic;
+}
+html[data-tema='pergaminho'] .evfaixa .evorn {
+  width: min(18rem, 60vw);
+  height: 1.25rem;
+  background: var(--fg2);
+  -webkit-mask: var(--pgm-floreio) center/contain no-repeat;
+  mask: var(--pgm-floreio) center/contain no-repeat;
+  animation: pgm-floreio var(--mo-painel) 0.25s var(--mo-entra) both;
+}
+@keyframes pgm-floreio {
+  from {
+    clip-path: inset(0 50% 0 50%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+html[data-tema='pergaminho'] .evfaixa[data-evento='dado:critico'] .evtit {
+  color: var(--gold);
+}
+html[data-tema='pergaminho'] .evfaixa[data-evento='dado:critico'] .evorn {
+  background: var(--gold);
+}
+html[data-tema='pergaminho'] .evfaixa[data-evento='dado:falha'] .evcorpo {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fg) 7%, transparent), transparent);
+}
+html[data-tema='pergaminho'] .evfaixa:is([data-evento='dado:falha'], [data-evento='combate:inicio']) .evtit {
+  color: var(--blood);
+}
+html[data-tema='pergaminho'] .evfaixa[data-evento='combate:inicio'] .evorn {
+  background: var(--blood);
+}
+html[data-tema='pergaminho'] .evfaixa.solene .evorn {
+  width: min(10rem, 40vw);
+  height: 0.1875rem;
+  background: var(--fg);
+  -webkit-mask: none;
+  mask: none;
+}
+html[data-tema='pergaminho'] .evfaixa.capitulo .evcorpo {
+  padding: var(--s-6) var(--s-8);
+  background-color: var(--bg);
+  background-image: var(--pgm-borda), var(--pgm-manchas);
+  border-block: 0.625rem solid color-mix(in srgb, var(--warn) 55%, var(--fg));
+  border-radius: var(--r-xs);
+  box-shadow: var(--e3);
+  animation: pgm-desenrola var(--evms, 1.6s) var(--mo-entra) both;
+}
+@keyframes pgm-desenrola {
+  0% {
+    opacity: 0;
+    clip-path: inset(46% 0 46% 0);
+  }
+  6% {
+    opacity: 1;
+  }
+  30% {
+    clip-path: inset(0 0 0 0);
+  }
+  86% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+html[data-tema='pergaminho'] .evfaixa.mensagem {
+  position: relative;
+  background-color: var(--bg);
+  background-image: var(--pgm-borda), var(--pgm-manchas);
+  border-color: var(--line2);
+  rotate: -0.6deg;
+}
+html[data-tema='pergaminho'] .evfaixa.mensagem .evorn {
+  display: block;
+  position: absolute;
+  top: -0.625rem;
+  right: -0.625rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--pgm-forma-selo);
+  background: var(--pgm-selo);
+  box-shadow: 0 0.125rem 0.25rem var(--sh);
+  -webkit-mask: none;
+  mask: none;
+  animation: none;
+}
 
 /* ---------- cinematica ---------- */
-html[data-tema="pergaminho"] .evcena.pgm-palco{display:grid;place-items:center}
-html[data-tema="pergaminho"] .pgm-veu{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--bg) 70%,transparent) 30%,color-mix(in srgb,var(--fg) 35%,transparent) 120%)}
-html[data-tema="pergaminho"] .pgm-rolo{position:relative;display:flex;flex-direction:column;width:min(46rem,92vw);pointer-events:none}
-html[data-tema="pergaminho"] .pgm-vara{position:relative;z-index:1;display:block;height:.875rem;margin-inline:-.75rem;border-radius:var(--r-pill);
-  background:linear-gradient(color-mix(in srgb,var(--warn) 65%,var(--bg)),color-mix(in srgb,var(--warn) 60%,var(--fg)) 70%);box-shadow:0 .25rem .5rem -.125rem var(--sh)}
-html[data-tema="pergaminho"] .pgm-folha{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:var(--s-6) var(--s-6) var(--s-7);
-  background-color:var(--bg);background-image:var(--pgm-borda),var(--pgm-manchas);box-shadow:var(--e3)}
-html[data-tema="pergaminho"] .pgm-num{font-family:var(--ui);font-size:var(--fs-3);letter-spacing:.4em;text-transform:uppercase;color:var(--blood);padding-left:.4em}
-html[data-tema="pergaminho"] .pgm-nivel .pgm-num{color:var(--gold)}
-html[data-tema="pergaminho"] .pgm-linha{position:relative;width:100%}
-html[data-tema="pergaminho"] .pgm-escrita{display:block;width:100%;height:auto;overflow:visible}
-html[data-tema="pergaminho"] .pgm-escrita text{font-family:var(--disp);font-weight:var(--fw-titulo)}
-html[data-tema="pergaminho"] .pgm-traco{fill:none;stroke:var(--fg);stroke-width:1.4;stroke-dasharray:1600;stroke-linejoin:round}
-html[data-tema="pergaminho"] .pgm-tinta{fill:var(--fg)}
-html[data-tema="pergaminho"] .pgm-pena{position:absolute;left:0;top:calc(69% - 2.9rem);width:3rem;height:3rem;background:var(--fg2);
-  -webkit-mask:var(--pgm-pena) center/contain no-repeat;mask:var(--pgm-pena) center/contain no-repeat}
-html[data-tema="pergaminho"] .pgm-floreio{display:block;width:min(16rem,60%);height:1.25rem;background:var(--fg2);
-  -webkit-mask:var(--pgm-floreio) center/contain no-repeat;mask:var(--pgm-floreio) center/contain no-repeat}
-html[data-tema="pergaminho"] .pgm-texto{margin:0;max-width:36rem;text-align:center;font-family:var(--body);font-size:var(--fs-4);line-height:var(--lh-texto);color:var(--fg2)}
-html[data-tema="pergaminho"] .pgm-selo{position:absolute;right:var(--s-5);bottom:calc(var(--s-5) * -1);width:4rem;height:4rem;border-radius:var(--pgm-forma-selo);
-  background:linear-gradient(var(--pgm-cera),var(--pgm-cera)) center/2px 34% no-repeat,linear-gradient(var(--pgm-cera),var(--pgm-cera)) center/34% 2px no-repeat,var(--pgm-selo);
-  box-shadow:0 .25rem .5rem var(--sh),inset 0 -.1875rem .375rem color-mix(in srgb,var(--fg) 35%,transparent)}
+html[data-tema='pergaminho'] .evcena.pgm-palco {
+  display: grid;
+  place-items: center;
+}
+html[data-tema='pergaminho'] .pgm-veu {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--bg) 70%, transparent) 30%,
+    color-mix(in srgb, var(--fg) 35%, transparent) 120%
+  );
+}
+html[data-tema='pergaminho'] .pgm-rolo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(46rem, 92vw);
+  pointer-events: none;
+}
+html[data-tema='pergaminho'] .pgm-vara {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 0.875rem;
+  margin-inline: -0.75rem;
+  border-radius: var(--r-pill);
+  background: linear-gradient(
+    color-mix(in srgb, var(--warn) 65%, var(--bg)),
+    color-mix(in srgb, var(--warn) 60%, var(--fg)) 70%
+  );
+  box-shadow: 0 0.25rem 0.5rem -0.125rem var(--sh);
+}
+html[data-tema='pergaminho'] .pgm-folha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-6) var(--s-6) var(--s-7);
+  background-color: var(--bg);
+  background-image: var(--pgm-borda), var(--pgm-manchas);
+  box-shadow: var(--e3);
+}
+html[data-tema='pergaminho'] .pgm-num {
+  font-family: var(--ui);
+  font-size: var(--fs-3);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--blood);
+  padding-left: 0.4em;
+}
+html[data-tema='pergaminho'] .pgm-nivel .pgm-num {
+  color: var(--gold);
+}
+html[data-tema='pergaminho'] .pgm-linha {
+  position: relative;
+  width: 100%;
+}
+html[data-tema='pergaminho'] .pgm-escrita {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+html[data-tema='pergaminho'] .pgm-escrita text {
+  font-family: var(--disp);
+  font-weight: var(--fw-titulo);
+}
+html[data-tema='pergaminho'] .pgm-traco {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.4;
+  stroke-dasharray: 1600;
+  stroke-linejoin: round;
+}
+html[data-tema='pergaminho'] .pgm-tinta {
+  fill: var(--fg);
+}
+html[data-tema='pergaminho'] .pgm-pena {
+  position: absolute;
+  left: 0;
+  top: calc(69% - 2.9rem);
+  width: 3rem;
+  height: 3rem;
+  background: var(--fg2);
+  -webkit-mask: var(--pgm-pena) center/contain no-repeat;
+  mask: var(--pgm-pena) center/contain no-repeat;
+}
+html[data-tema='pergaminho'] .pgm-floreio {
+  display: block;
+  width: min(16rem, 60%);
+  height: 1.25rem;
+  background: var(--fg2);
+  -webkit-mask: var(--pgm-floreio) center/contain no-repeat;
+  mask: var(--pgm-floreio) center/contain no-repeat;
+}
+html[data-tema='pergaminho'] .pgm-texto {
+  margin: 0;
+  max-width: 36rem;
+  text-align: center;
+  font-family: var(--body);
+  font-size: var(--fs-4);
+  line-height: var(--lh-texto);
+  color: var(--fg2);
+}
+html[data-tema='pergaminho'] .pgm-selo {
+  position: absolute;
+  right: var(--s-5);
+  bottom: calc(var(--s-5) * -1);
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--pgm-forma-selo);
+  background:
+    linear-gradient(var(--pgm-cera), var(--pgm-cera)) center/2px 34% no-repeat,
+    linear-gradient(var(--pgm-cera), var(--pgm-cera)) center/34% 2px no-repeat,
+    var(--pgm-selo);
+  box-shadow:
+    0 0.25rem 0.5rem var(--sh),
+    inset 0 -0.1875rem 0.375rem color-mix(in srgb, var(--fg) 35%, transparent);
+}
 
 /* ---------- carregando: a pena escreve ---------- */
-html[data-tema="pergaminho"] .carrega-tema[data-materia="pergaminho"] .ctfig{position:relative;width:9rem;height:4rem;border:0;border-radius:0;animation:none}
-html[data-tema="pergaminho"] .carrega-tema[data-materia="pergaminho"] .ctfig>i{position:absolute;display:block}
-html[data-tema="pergaminho"] .carrega-tema[data-materia="pergaminho"] .ctfig>i:nth-child(1){left:0;right:0;bottom:.5rem;height:1.25rem;background:var(--fg2);
-  -webkit-mask:var(--pgm-rabisco) center/100% 100% no-repeat;mask:var(--pgm-rabisco) center/100% 100% no-repeat;animation:pgm-escreve 2.6s var(--mo-entra) infinite}
-html[data-tema="pergaminho"] .carrega-tema[data-materia="pergaminho"] .ctfig>i:nth-child(2){left:0;bottom:.75rem;width:2.5rem;height:2.5rem;background:var(--fg);
-  -webkit-mask:var(--pgm-pena) center/contain no-repeat;mask:var(--pgm-pena) center/contain no-repeat;animation:pgm-pena-anda 2.6s var(--mo-entra) infinite}
-html[data-tema="pergaminho"] .carrega-tema[data-materia="pergaminho"] .ctfig>i:nth-child(3){right:0;bottom:.375rem;width:.5rem;height:.5rem;border-radius:var(--pgm-forma-selo);
-  background:var(--blood);animation:pgm-pinga 2.6s ease-out infinite}
-@keyframes pgm-escreve{0%{clip-path:inset(0 100% 0 0);opacity:1}70%{clip-path:inset(0 0 0 0);opacity:1}90%{opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
-@keyframes pgm-pena-anda{0%{transform:translate(0,0) rotate(0)}12%{transform:translate(.9rem,-.2rem) rotate(-4deg)}24%{transform:translate(2rem,.1rem) rotate(3deg)}
-  36%{transform:translate(3.1rem,-.2rem) rotate(-4deg)}48%{transform:translate(4.2rem,.1rem) rotate(3deg)}60%{transform:translate(5.4rem,-.15rem) rotate(-3deg)}
-  70%{transform:translate(6.4rem,0) rotate(0)}85%{transform:translate(6.6rem,-.6rem) rotate(-10deg)}100%{transform:translate(0,-.3rem) rotate(0)}}
-@keyframes pgm-pinga{0%,72%{opacity:0;transform:scale(.4)}80%{opacity:1;transform:none}100%{opacity:0;transform:none}}
-html[data-tema="pergaminho"]:is([data-int="minimo"],[data-int="desligado"]) .carrega-tema[data-materia="pergaminho"] .ctfig>i{animation:none}
-html[data-tema="pergaminho"]:is([data-int="minimo"],[data-int="desligado"]) .carrega-tema[data-materia="pergaminho"] .ctfig>i:nth-child(2){transform:translate(6.4rem,0)}
+html[data-tema='pergaminho'] .carrega-tema[data-materia='pergaminho'] .ctfig {
+  position: relative;
+  width: 9rem;
+  height: 4rem;
+  border: 0;
+  border-radius: 0;
+  animation: none;
+}
+html[data-tema='pergaminho'] .carrega-tema[data-materia='pergaminho'] .ctfig > i {
+  position: absolute;
+  display: block;
+}
+html[data-tema='pergaminho'] .carrega-tema[data-materia='pergaminho'] .ctfig > i:nth-child(1) {
+  left: 0;
+  right: 0;
+  bottom: 0.5rem;
+  height: 1.25rem;
+  background: var(--fg2);
+  -webkit-mask: var(--pgm-rabisco) center/100% 100% no-repeat;
+  mask: var(--pgm-rabisco) center/100% 100% no-repeat;
+  animation: pgm-escreve 2.6s var(--mo-entra) infinite;
+}
+html[data-tema='pergaminho'] .carrega-tema[data-materia='pergaminho'] .ctfig > i:nth-child(2) {
+  left: 0;
+  bottom: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--fg);
+  -webkit-mask: var(--pgm-pena) center/contain no-repeat;
+  mask: var(--pgm-pena) center/contain no-repeat;
+  animation: pgm-pena-anda 2.6s var(--mo-entra) infinite;
+}
+html[data-tema='pergaminho'] .carrega-tema[data-materia='pergaminho'] .ctfig > i:nth-child(3) {
+  right: 0;
+  bottom: 0.375rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--pgm-forma-selo);
+  background: var(--blood);
+  animation: pgm-pinga 2.6s ease-out infinite;
+}
+@keyframes pgm-escreve {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 1;
+  }
+  70% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
+@keyframes pgm-pena-anda {
+  0% {
+    transform: translate(0, 0) rotate(0);
+  }
+  12% {
+    transform: translate(0.9rem, -0.2rem) rotate(-4deg);
+  }
+  24% {
+    transform: translate(2rem, 0.1rem) rotate(3deg);
+  }
+  36% {
+    transform: translate(3.1rem, -0.2rem) rotate(-4deg);
+  }
+  48% {
+    transform: translate(4.2rem, 0.1rem) rotate(3deg);
+  }
+  60% {
+    transform: translate(5.4rem, -0.15rem) rotate(-3deg);
+  }
+  70% {
+    transform: translate(6.4rem, 0) rotate(0);
+  }
+  85% {
+    transform: translate(6.6rem, -0.6rem) rotate(-10deg);
+  }
+  100% {
+    transform: translate(0, -0.3rem) rotate(0);
+  }
+}
+@keyframes pgm-pinga {
+  0%,
+  72% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+html[data-tema='pergaminho']:is([data-int='minimo'], [data-int='desligado'])
+  .carrega-tema[data-materia='pergaminho']
+  .ctfig
+  > i {
+  animation: none;
+}
+html[data-tema='pergaminho']:is([data-int='minimo'], [data-int='desligado'])
+  .carrega-tema[data-materia='pergaminho']
+  .ctfig
+  > i:nth-child(2) {
+  transform: translate(6.4rem, 0);
+}
 
 /* ---------- lista vazia: o rolo em branco ---------- */
-html[data-tema="pergaminho"] .empty[data-materia="pergaminho"] .vzfig{display:block;position:relative;width:6rem;height:4rem;margin:0 auto var(--s-3)}
-html[data-tema="pergaminho"] .empty[data-materia="pergaminho"] .vzfig>i{position:absolute;display:block}
-html[data-tema="pergaminho"] .empty[data-materia="pergaminho"] .vzfig>i:nth-child(1){inset:0;background:var(--fg3);opacity:.75;
-  -webkit-mask:var(--pgm-rolo-vazio) center/contain no-repeat;mask:var(--pgm-rolo-vazio) center/contain no-repeat}
-html[data-tema="pergaminho"] .empty[data-materia="pergaminho"] .vzfig>i:nth-child(2){right:.375rem;bottom:0;width:1.25rem;height:1.25rem;
-  border-radius:var(--pgm-forma-selo);background:var(--pgm-selo);box-shadow:0 1px 2px var(--sh);rotate:-12deg}
+html[data-tema='pergaminho'] .empty[data-materia='pergaminho'] .vzfig {
+  display: block;
+  position: relative;
+  width: 6rem;
+  height: 4rem;
+  margin: 0 auto var(--s-3);
+}
+html[data-tema='pergaminho'] .empty[data-materia='pergaminho'] .vzfig > i {
+  position: absolute;
+  display: block;
+}
+html[data-tema='pergaminho'] .empty[data-materia='pergaminho'] .vzfig > i:nth-child(1) {
+  inset: 0;
+  background: var(--fg3);
+  opacity: 0.75;
+  -webkit-mask: var(--pgm-rolo-vazio) center/contain no-repeat;
+  mask: var(--pgm-rolo-vazio) center/contain no-repeat;
+}
+html[data-tema='pergaminho'] .empty[data-materia='pergaminho'] .vzfig > i:nth-child(2) {
+  right: 0.375rem;
+  bottom: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--pgm-forma-selo);
+  background: var(--pgm-selo);
+  box-shadow: 0 1px 2px var(--sh);
+  rotate: -12deg;
+}
 
 /* ---------- ficha ---------- */
-html[data-tema="pergaminho"] .fxtrilho{height:.75rem;border-radius:var(--r-xs);background:var(--bg3);
-  box-shadow:inset 0 1px 2px color-mix(in srgb,var(--fg) 22%,transparent),inset 0 0 0 1px var(--line2)}
-html[data-tema="pergaminho"] .fxtrilho>.valor{background:linear-gradient(180deg,color-mix(in srgb,var(--blood) 82%,var(--fg)),var(--blood) 55%,color-mix(in srgb,var(--blood) 75%,var(--fg)));
-  -webkit-mask:linear-gradient(var(--fg),var(--fg)) left/calc(100% - .375rem) 100% no-repeat,var(--pgm-rasgo) right/.375rem 100% no-repeat;
-  mask:linear-gradient(var(--fg),var(--fg)) left/calc(100% - .375rem) 100% no-repeat,var(--pgm-rasgo) right/.375rem 100% no-repeat}
-html[data-tema="pergaminho"] .fxtrilho>.rastro{background:color-mix(in srgb,var(--blood) 28%,transparent)}
-html[data-tema="pergaminho"] .fxtrilho.dano>.valor{animation:pgm-borrao .5s var(--mo-enfase)}
-@keyframes pgm-borrao{from{filter:saturate(1.5) brightness(.7)}}
-html[data-tema="pergaminho"] .fxcond .cond[aria-pressed="true"]{background:color-mix(in srgb,var(--blood) 12%,var(--bg2));border-color:var(--blood);color:var(--fg)}
-html[data-tema="pergaminho"] .fxcond .cond .condico{border-radius:var(--pgm-forma-selo)}
-html[data-tema="pergaminho"] .fxcond .cond[aria-pressed="true"] .condico{background:var(--pgm-selo);box-shadow:0 1px 2px var(--sh)}
-html[data-tema="pergaminho"] .fxinv{gap:0}
-html[data-tema="pergaminho"] .fxinv .inv{border:0;border-bottom:1px dashed var(--line2);border-radius:0;background:transparent;font-family:var(--body)}
-html[data-tema="pergaminho"] .fxinv .inv .invqtd{font-family:var(--disp);font-style:italic;color:var(--blood)}
-html[data-tema="pergaminho"] .fxinv .inv.arrastando{background:var(--bg2);border-radius:var(--r-xs);box-shadow:var(--e2);rotate:-1.2deg}
-html[data-tema="pergaminho"]:is([data-int="epico"],[data-int="equilibrado"]) .fxinv .inv{transition:rotate var(--mo-micro) var(--mo-enfase)}
+html[data-tema='pergaminho'] .fxtrilho {
+  height: 0.75rem;
+  border-radius: var(--r-xs);
+  background: var(--bg3);
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--fg) 22%, transparent),
+    inset 0 0 0 1px var(--line2);
+}
+html[data-tema='pergaminho'] .fxtrilho > .valor {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--blood) 82%, var(--fg)),
+    var(--blood) 55%,
+    color-mix(in srgb, var(--blood) 75%, var(--fg))
+  );
+  -webkit-mask:
+    linear-gradient(var(--fg), var(--fg)) left/calc(100% - 0.375rem) 100% no-repeat,
+    var(--pgm-rasgo) right/.375rem 100% no-repeat;
+  mask:
+    linear-gradient(var(--fg), var(--fg)) left/calc(100% - 0.375rem) 100% no-repeat,
+    var(--pgm-rasgo) right/.375rem 100% no-repeat;
+}
+html[data-tema='pergaminho'] .fxtrilho > .rastro {
+  background: color-mix(in srgb, var(--blood) 28%, transparent);
+}
+html[data-tema='pergaminho'] .fxtrilho.dano > .valor {
+  animation: pgm-borrao 0.5s var(--mo-enfase);
+}
+@keyframes pgm-borrao {
+  from {
+    filter: saturate(1.5) brightness(0.7);
+  }
+}
+html[data-tema='pergaminho'] .fxcond .cond[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--blood) 12%, var(--bg2));
+  border-color: var(--blood);
+  color: var(--fg);
+}
+html[data-tema='pergaminho'] .fxcond .cond .condico {
+  border-radius: var(--pgm-forma-selo);
+}
+html[data-tema='pergaminho'] .fxcond .cond[aria-pressed='true'] .condico {
+  background: var(--pgm-selo);
+  box-shadow: 0 1px 2px var(--sh);
+}
+html[data-tema='pergaminho'] .fxinv {
+  gap: 0;
+}
+html[data-tema='pergaminho'] .fxinv .inv {
+  border: 0;
+  border-bottom: 1px dashed var(--line2);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--body);
+}
+html[data-tema='pergaminho'] .fxinv .inv .invqtd {
+  font-family: var(--disp);
+  font-style: italic;
+  color: var(--blood);
+}
+html[data-tema='pergaminho'] .fxinv .inv.arrastando {
+  background: var(--bg2);
+  border-radius: var(--r-xs);
+  box-shadow: var(--e2);
+  rotate: -1.2deg;
+}
+html[data-tema='pergaminho']:is([data-int='epico'], [data-int='equilibrado']) .fxinv .inv {
+  transition: rotate var(--mo-micro) var(--mo-enfase);
+}
 
 /* ---------- gravou: o selo de cera ---------- */
-html[data-tema="pergaminho"] .savest.salvo .svico{scale:1.3;border-radius:var(--pgm-forma-selo);background:var(--pgm-selo);
-  box-shadow:0 1px 2px var(--sh),inset 0 -1px 2px color-mix(in srgb,var(--fg) 35%,transparent)}
-html[data-tema="pergaminho"] .savest.salvo .svico svg{width:.5625rem;height:.5625rem;color:var(--sobre-blood)}
-html[data-tema="pergaminho"]:is([data-int="epico"],[data-int="equilibrado"]) .savest.salvo .svico{animation:pgm-carimba var(--mo-base) var(--mo-enfase) both}
-@keyframes pgm-carimba{0%{transform:scale(2) rotate(-25deg);opacity:0}70%{transform:scale(.9) rotate(-6deg);opacity:1}100%{transform:rotate(-8deg);opacity:1}}
+html[data-tema='pergaminho'] .savest.salvo .svico {
+  scale: 1.3;
+  border-radius: var(--pgm-forma-selo);
+  background: var(--pgm-selo);
+  box-shadow:
+    0 1px 2px var(--sh),
+    inset 0 -1px 2px color-mix(in srgb, var(--fg) 35%, transparent);
+}
+html[data-tema='pergaminho'] .savest.salvo .svico svg {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  color: var(--sobre-blood);
+}
+html[data-tema='pergaminho']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico {
+  animation: pgm-carimba var(--mo-base) var(--mo-enfase) both;
+}
+@keyframes pgm-carimba {
+  0% {
+    transform: scale(2) rotate(-25deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.9) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-8deg);
+    opacity: 1;
+  }
+}
 
 /* ---------- aviso: o bilhete ---------- */
-html[data-tema="pergaminho"] .toasts>.toast{background-color:var(--bg2);background-image:var(--pgm-borda);border-color:var(--line2)}
-html[data-tema="pergaminho"] .toast .tico{border-radius:var(--pgm-forma-selo);box-shadow:0 1px 2px var(--sh)}
-html[data-tema="pergaminho"] .toast:is(.ok,.aviso) .tico{color:var(--bg)}
+html[data-tema='pergaminho'] .toasts > .toast {
+  background-color: var(--bg2);
+  background-image: var(--pgm-borda);
+  border-color: var(--line2);
+}
+html[data-tema='pergaminho'] .toast .tico {
+  border-radius: var(--pgm-forma-selo);
+  box-shadow: 0 1px 2px var(--sh);
+}
+html[data-tema='pergaminho'] .toast:is(.ok, .aviso) .tico {
+  color: var(--bg);
+}
 
 /* ---------- movimento reduzido ---------- */
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="pergaminho"] .evfaixa .evorn{animation:none}
-  html[data-tema="pergaminho"] .evfaixa.capitulo .evcorpo{animation:none}
-  html[data-tema="pergaminho"] .carrega-tema[data-materia="pergaminho"] .ctfig>i:nth-child(1){animation:none}
-  html[data-tema="pergaminho"] .carrega-tema[data-materia="pergaminho"] .ctfig>i:nth-child(2){animation:none;transform:translate(6.4rem,0)}
-  html[data-tema="pergaminho"] .carrega-tema[data-materia="pergaminho"] .ctfig>i:nth-child(3){animation:none}
-  html[data-tema="pergaminho"] .fxtrilho.dano>.valor{animation:none}
-  html[data-tema="pergaminho"]:is([data-int="epico"],[data-int="equilibrado"]) .savest.salvo .svico{animation:none}
-  html[data-tema="pergaminho"] :is(.btn.sec,.btn.fant,.ibtn,.tbtn):not([aria-busy="true"])::before{transition:none;transform:none}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='pergaminho'] .evfaixa .evorn {
+    animation: none;
+  }
+  html[data-tema='pergaminho'] .evfaixa.capitulo .evcorpo {
+    animation: none;
+  }
+  html[data-tema='pergaminho'] .carrega-tema[data-materia='pergaminho'] .ctfig > i:nth-child(1) {
+    animation: none;
+  }
+  html[data-tema='pergaminho'] .carrega-tema[data-materia='pergaminho'] .ctfig > i:nth-child(2) {
+    animation: none;
+    transform: translate(6.4rem, 0);
+  }
+  html[data-tema='pergaminho'] .carrega-tema[data-materia='pergaminho'] .ctfig > i:nth-child(3) {
+    animation: none;
+  }
+  html[data-tema='pergaminho'] .fxtrilho.dano > .valor {
+    animation: none;
+  }
+  html[data-tema='pergaminho']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico {
+    animation: none;
+  }
+  html[data-tema='pergaminho'] :is(.btn.sec, .btn.fant, .ibtn, .tbtn):not([aria-busy='true'])::before {
+    transition: none;
+    transform: none;
+  }
 }
 
 /* ---------- ponta da tarefa: pena ---------- */
-html[data-tema="pergaminho"] .tarefaponta::before{content:"";width:.7rem;height:1.4rem;transform:translate(-15%,-95%) rotate(28deg);transform-origin:50% 100%;background:var(--fg2);
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20'%3E%3Cpath d='M5 20L2 12C1 7 3 2 9 0C9 6 8 10 7 13z'/%3E%3C/svg%3E") center/contain no-repeat}
-html[data-tema="pergaminho"] .tarefaponta::after{content:"";width:.3rem;height:.3rem;border-radius:50%;transform:translate(-50%,-50%);background:var(--fg)}
-html[data-tema="pergaminho"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:pgescreve .9s ease-in-out infinite alternate}
-@keyframes pgescreve{from{transform:translate(-15%,-95%) rotate(24deg)}to{transform:translate(-15%,-95%) rotate(34deg)}}
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="pergaminho"]:is([data-int="epico"],[data-int="equilibrado"]) .tarefaponta::before{animation:none}
+html[data-tema='pergaminho'] .tarefaponta::before {
+  content: '';
+  width: 0.7rem;
+  height: 1.4rem;
+  transform: translate(-15%, -95%) rotate(28deg);
+  transform-origin: 50% 100%;
+  background: var(--fg2);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20'%3E%3Cpath d='M5 20L2 12C1 7 3 2 9 0C9 6 8 10 7 13z'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+html[data-tema='pergaminho'] .tarefaponta::after {
+  content: '';
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--fg);
+}
+html[data-tema='pergaminho']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::before {
+  animation: pgescreve 0.9s ease-in-out infinite alternate;
+}
+@keyframes pgescreve {
+  from {
+    transform: translate(-15%, -95%) rotate(24deg);
+  }
+  to {
+    transform: translate(-15%, -95%) rotate(34deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='pergaminho']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::before {
+    animation: none;
+  }
 }
 
 /* ---------- aviso: tinta correndo ---------- */
-html[data-tema="pergaminho"] .toast .tamb::after{content:"";left:var(--s-4);right:var(--s-4);bottom:.3rem;height:2px;border-radius:var(--r-pill);background:var(--blood);
-  transform-origin:0 50%;animation:pgavtinta 4.5s ease-in-out infinite}
-html[data-tema="pergaminho"] .toast .tamb>i{width:.3rem;height:.3rem;border-radius:50%;background:var(--blood);opacity:0;animation:pgavborrao 4.5s ease-out infinite}
-html[data-tema="pergaminho"] .toast .tamb>i:nth-child(1){right:22%;bottom:.15rem;animation-delay:1.2s}
-html[data-tema="pergaminho"] .toast .tamb>i:nth-child(2){right:12%;bottom:.45rem;animation-delay:1.5s}
-html[data-tema="pergaminho"] .toast .tamb>i:nth-child(3){right:30%;bottom:.05rem;animation-delay:1.8s}
-@keyframes pgavtinta{0%{transform:scaleX(0);opacity:.7}45%{transform:scaleX(1);opacity:.7}80%{transform:scaleX(1);opacity:0}100%{transform:scaleX(1);opacity:0}}
-@keyframes pgavborrao{0%,20%{opacity:0;transform:scale(.2)}35%{opacity:.6;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.3)}}
-@media (prefers-reduced-motion:reduce){
-  html[data-tema="pergaminho"] .toast .tamb::after{animation:none;opacity:.5}
-  html[data-tema="pergaminho"] .toast .tamb>i{animation:none}
+html[data-tema='pergaminho'] .toast .tamb::after {
+  content: '';
+  left: var(--s-4);
+  right: var(--s-4);
+  bottom: 0.3rem;
+  height: 2px;
+  border-radius: var(--r-pill);
+  background: var(--blood);
+  transform-origin: 0 50%;
+  animation: pgavtinta 4.5s ease-in-out infinite;
+}
+html[data-tema='pergaminho'] .toast .tamb > i {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--blood);
+  opacity: 0;
+  animation: pgavborrao 4.5s ease-out infinite;
+}
+html[data-tema='pergaminho'] .toast .tamb > i:nth-child(1) {
+  right: 22%;
+  bottom: 0.15rem;
+  animation-delay: 1.2s;
+}
+html[data-tema='pergaminho'] .toast .tamb > i:nth-child(2) {
+  right: 12%;
+  bottom: 0.45rem;
+  animation-delay: 1.5s;
+}
+html[data-tema='pergaminho'] .toast .tamb > i:nth-child(3) {
+  right: 30%;
+  bottom: 0.05rem;
+  animation-delay: 1.8s;
+}
+@keyframes pgavtinta {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.7;
+  }
+  45% {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+  80% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes pgavborrao {
+  0%,
+  20% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  35% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='pergaminho'] .toast .tamb::after {
+    animation: none;
+    opacity: 0.5;
+  }
+  html[data-tema='pergaminho'] .toast .tamb > i {
+    animation: none;
+  }
 }

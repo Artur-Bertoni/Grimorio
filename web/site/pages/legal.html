@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Grimório</title>
-<meta name="description" content="Política de privacidade e termos de uso do Grimório.">
+{{$termos := eq .OriginalReq.URL.Path "/termos"}}
+<title>{{if $termos}}Termos de uso do Grimório, o painel de mesa de RPG{{else}}Política de privacidade do Grimório, painel de mesa de RPG{{end}}</title>
+<meta name="description" content="{{if $termos}}Os termos de uso do Grimório, o painel de mesa de RPG: o que vale para a sua conta, para as suas campanhas e para o material que você envia para a mesa.{{else}}A política de privacidade do Grimório, o painel de mesa de RPG: que dados da sua conta e das campanhas ele guarda, para quê, e quais são os seus direitos.{{end}}">
+<link rel="canonical" href="{{env "URL_PUBLICA"}}{{if $termos}}/termos{{else}}/privacidade{{end}}">
 <meta name="theme-color" content="#130d0f">
 <link rel="icon" href="/images/favicon.ico" sizes="48x48">
 <link rel="icon" href="/images/icon.svg" type="image/svg+xml">
@@ -20,9 +22,9 @@
 {{include "/components/site-header.html" ""}}
 <main id="conteudo" class="artigo larg">
   <p class="eyebrow">Grimório</p>
-  <h1 id="tit">Privacidade</h1>
+  <h1 id="tit">{{if $termos}}Termos de uso{{else}}Privacidade{{end}}</h1>
   <div class="texto" id="texto" aria-live="polite"><p>Carregando…</p></div>
-  <p class="mais"><a id="outro" href="/termos">Termos de uso</a></p>
+  <p class="mais">{{if $termos}}<a id="outro" href="/privacidade">Privacidade</a>{{else}}<a id="outro" href="/termos">Termos de uso</a>{{end}}</p>
 </main>
 {{include "/components/site-footer.html"}}
 <script src="/js/site-legal.js"></script>

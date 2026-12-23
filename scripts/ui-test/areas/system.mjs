@@ -108,7 +108,14 @@ async function campanhasEContas() {
   await confirma();
   ok((await pg.locator('#sisCa tbody tr').count()) === 0 && /apagada/i.test(await ultimoAviso()), 'apagar a campanha sem mestre, confirmado, tira ela da lista');
 
+  await pg.route('**/api/admin/usuarios', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{"erro":"fora"}' }));
   await secao('contas');
+  const tenta = pg.locator('#view .errocarga').getByRole('button', { name: 'Tentar de novo' });
+  await tenta.waitFor({ timeout: 5000 }).catch(() => undefined);
+  ok(await tenta.isVisible().catch(() => false), 'a lista que nao carregou oferece tentar de novo');
+  await pg.unroute('**/api/admin/usuarios');
+  await tenta.click({ timeout: 3000 }).catch(() => undefined);
+  await pg.locator('#sisUs tbody tr').first().waitFor({ timeout: 5000 }).catch(() => undefined);
   await foto('73-sistema-contas');
   ok((await pg.locator('#sisUs tbody tr').count()) === 3 && /desativada/i.test(await pg.locator('#sisUs').innerText()), 'a lista de contas mostra o acesso de cada uma');
   ok((await pg.locator('#sisUs [data-sisadm="1"]').count()) === 0 && (await pg.locator('#sisUs [data-sisadm="2"]').count()) === 1, 'ninguem tira o proprio acesso de administracao');

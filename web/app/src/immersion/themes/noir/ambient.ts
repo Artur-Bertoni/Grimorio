@@ -1,4 +1,4 @@
-import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '../../types'
+import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
 
 /* ---------- RITMO DO CLIMA ---------- */
 
@@ -28,7 +28,11 @@ function folha(w: number, h: number): HTMLCanvasElement {
   return cv
 }
 
-function pintada(w: number, h: number, pinta: (g: CanvasRenderingContext2D, cv: HTMLCanvasElement) => void): HTMLCanvasElement {
+function pintada(
+  w: number,
+  h: number,
+  pinta: (g: CanvasRenderingContext2D, cv: HTMLCanvasElement) => void,
+): HTMLCanvasElement {
   const cv = folha(w, h)
   const g = cv.getContext('2d')
   if (g) pinta(g, cv)
@@ -81,7 +85,14 @@ function persiana(c: ContextoAmbiente, w: number, h: number): HTMLCanvasElement 
   return pintada(w * k, h * k, (g, cv) => pintaPersiana(g, cv, c, w, h, k))
 }
 
-function pintaPersiana(g: CanvasRenderingContext2D, cv: HTMLCanvasElement, c: ContextoAmbiente, w: number, h: number, k: number): void {
+function pintaPersiana(
+  g: CanvasRenderingContext2D,
+  cv: HTMLCanvasElement,
+  c: ContextoAmbiente,
+  w: number,
+  h: number,
+  k: number,
+): void {
   const diag = Math.hypot(w, h)
   const largura = diag * 0.5
   const altura = diag * 0.6

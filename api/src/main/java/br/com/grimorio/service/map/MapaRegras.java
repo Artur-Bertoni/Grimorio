@@ -1,5 +1,6 @@
 package br.com.grimorio.service.map;
 
+import br.com.grimorio.service.CorteDeTexto;
 import br.com.grimorio.model.Mapa;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -75,7 +76,7 @@ final class MapaRegras {
 
     static String corta(String s, int n) {
         if (s == null) return "";
-        return s.length() > n ? s.substring(0, n) : s;
+        return CorteDeTexto.corta(s, n);
     }
 
     static Map<String, Object> grid(Map<String, Object> in) {

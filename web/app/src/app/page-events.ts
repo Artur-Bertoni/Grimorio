@@ -1,5 +1,5 @@
-import { mensagemDeErro } from '../core/api'
-import { aviso } from '../layers/layers'
+import { mensagemDeErro } from '@/shared/lib/api'
+import { aviso } from '@/shared/layers/layers'
 
 /* ---------- CONEXAO ---------- */
 
@@ -25,7 +25,8 @@ function acordaFundo(): void {
 }
 
 function ligaFundo(): void {
-  for (const ev of ['pointermove', 'keydown', 'scroll', 'touchstart']) addEventListener(ev, acordaFundo, { passive: true, capture: true })
+  for (const ev of ['pointermove', 'keydown', 'scroll', 'touchstart'])
+    addEventListener(ev, acordaFundo, { passive: true, capture: true })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) document.documentElement.classList.add('quieto')
     else acordaFundo()
@@ -36,10 +37,14 @@ function ligaFundo(): void {
 /* ---------- DETALHES QUE ABREM ---------- */
 
 function ligaDetalhes(): void {
-  document.addEventListener('click', (e) => {
-    const s = e.target instanceof Element ? e.target.closest('summary') : null
-    s?.parentElement?.classList.add('abriu')
-  }, true)
+  document.addEventListener(
+    'click',
+    (e) => {
+      const s = e.target instanceof Element ? e.target.closest('summary') : null
+      s?.parentElement?.classList.add('abriu')
+    },
+    true,
+  )
 }
 
 /* ---------- ERROS SEM DONO ---------- */

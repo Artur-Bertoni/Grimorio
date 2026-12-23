@@ -26,7 +26,7 @@ mapa em PixiJS · páginas públicas em HTML e JS puro, montadas pelo Caddy.
 **Para todos**
 - Dados com fórmulas (`2d6+3`, `2d20kh1`, `4d6dl1`), abertos ou só para o mestre.
 - Mudanças na mesa, rolagens e mapa em tempo real.
-- 11 temas em 5 estilos, com movimento completo, suave ou desligado.
+- 15 temas em 6 estilos, com movimento completo, suave ou desligado.
 - Guias por aba, atalhos de teclado e layout para celular.
 - Recuperação de senha por e-mail, suporte pela tela e painel de administração.
 
@@ -44,6 +44,9 @@ Sem `DATABASE_URL` a api usa H2 em `api/dados`.
 
 - **O app** (`web/app`) se desenvolve no Vite: a tela muda sozinha a cada arquivo salvo, e `/api` e `/midia` vão
   para a api (outro endereço com `API_URL=http://…`). `npm run build` confere os tipos e gera `web/app/dist`.
+- **Antes de enviar**: `npm run check` em `web/app` roda tipos, testes de unidade, lint, formato e ciclos de import, como o CI. O lint e o
+  Prettier moram em `scripts/lint` (`npm install` lá uma vez). Os scripts e as convenções estão em
+  [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 - **O site inteiro** (as páginas públicas, o login e o app construído, pelo mesmo Caddy de produção) sobe pelo compose,
   em http://localhost:8000, depois de construir o app:
 
@@ -110,13 +113,19 @@ troque no painel primeiro e só depois no `railway.ts`.
 > $env:_ = "$env:APPDATA\npm\node_modules\@railway\cli\bin\railway.exe"
 > ```
 
-O domínio e os valores de `DATABASE_URL`, `DB_HOST` e `DB_PORT` ficam no painel.
+O domínio e os valores de `DATABASE_URL`, `DB_HOST`, `DB_PORT` e `CHAVE_CONFIG` ficam no painel. A `CHAVE_CONFIG` se cria
+uma vez, antes do primeiro deploy da api que a pede, e se guarda também fora do Railway:
+
+```bash
+railway variables -s API --set "CHAVE_CONFIG=$(openssl rand -base64 32)"
+```
 
 ### Subindo do zero
 
 1. Railway › **New Project › Empty Project**, com o nome `Grimório` e o GitHub conectado.
 2. **New › Database › Add PostgreSQL**, com o nome `Postgres`.
-3. `railway link` e `railway config apply`. Na api, `DATABASE_URL` vale `${{Postgres.DATABASE_URL}}`.
+3. `railway link` e `railway config apply`. Na api, `DATABASE_URL` vale `${{Postgres.DATABASE_URL}}`, e a
+   `CHAVE_CONFIG` se cria como acima.
 4. No `WEB`: **Settings › Networking › Generate Domain**, porta **8080**. Com outro domínio, troque
    `DOMINIO` no `railway.ts` e aplique de novo.
 
@@ -146,6 +155,7 @@ Da `API`:
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_KEY`, `S3_SECRET` | — | o bucket. Sem elas, a pasta `dados/objetos` |
 | `S3_REGIAO`, `S3_PATH_STYLE` | `auto`, `false` | para outro S3 |
 | `CACHE_ARQUIVOS_MB` | `1024` | tamanho do cache de arquivos |
+| `CHAVE_CONFIG` | — | 32 bytes em base64 que cifram os segredos de Configurações › Sistema e o das duas etapas. Obrigatória no Railway |
 
 Do `WEB`:
 
@@ -193,7 +203,9 @@ Config       ajustes do servidor
 
 ## Testes
 
-Dois testes de ponta a ponta, os dois rodados no CI a cada push na `main`.
+Dois testes de ponta a ponta, os dois rodados no CI a cada push na `main`, junto com os guardas do app (`npm run check`,
+que inclui os testes de unidade do Vitest: `npm run test:unit` em `web/app`), a auditoria de acessibilidade
+(`scripts/ui-test/design-audit.mjs`, em modo curto) e a varredura de segurança.
 
 ### API (`scripts/api-test/test.mjs`)
 
@@ -207,6 +219,9 @@ docker run -d --name grim-web -p 8124:8080 -e API_URL=host.docker.internal:8123 
   -e URL_PUBLICA=http://localhost:8124 grimorio-web
 BASE=http://127.0.0.1:8124 node scripts/api-test/test.mjs
 ```
+
+Com a api na mesma máquina, `IA_FALSA=8125` (com `IA_ENDPOINT=http://127.0.0.1:8125/v1/messages` no jar), `SMTP_FALSO=8127`
+e `MIDIA_LOCAL=pasta-vazia/dados/midia` ligam as seções da IA, do e-mail e do volume, como no CI.
 
 No Git Bash do Windows, rode `export MSYS_NO_PATHCONV=1` antes do `docker run`. Se a imagem não construir na
 máquina (um antivírus que inspeciona HTTPS barra o `npm` dentro do Docker), o compose faz o papel do `WEB` com o
@@ -242,7 +257,7 @@ node test.mjs               # AREAS=map,site roda só essas partes
 
 O roteiro passa por todas as telas do mestre e do jogador, pelo mapa, pelos guias, pelas páginas públicas
 e pela troca entre elas e o app, pelo layout de 600 a 1440px e no celular, pelas janelas, pelo Voltar e pelo
-F5, e confere o contraste dos 11 temas. O stub lê a campanha de `test-campaign.json` e gera as imagens
+F5, e confere o contraste dos 15 temas. O stub lê a campanha de `test-campaign.json` e gera as imagens
 na hora.
 
 Depois de mexer em layout, rode com `FOTOS=` e olhe as capturas.
@@ -265,10 +280,13 @@ web/                      o site: Dockerfile, config/Caddyfile, app/ e site/
 config/                   docker-compose.yaml (o site e um Postgres opcional na máquina)
 scripts/api-test/         teste de API
 scripts/ui-test/          teste de tela
-scripts/tools/            utilitários (pix.mjs)
+scripts/lint/             ESLint e Prettier do app
+scripts/tools/            utilitários (pix.mjs, cycles.mjs)
+docs/                     arquitetura, como contribuir, ADRs e os relatórios de execução
 ```
 
-Para quem mexe no código: [.claude/CLAUDE.md](.claude/CLAUDE.md).
+Para quem mexe no código: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) e
+[.claude/CLAUDE.md](.claude/CLAUDE.md).
 
 ## Licença
 

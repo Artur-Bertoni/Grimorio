@@ -98,7 +98,7 @@ export default async function areaCasca() {
   ok((await pg.locator('.ajgrade.so-lista').count()) === 1, 'abre como lista de secoes');
   await pg.locator('[data-aj="aparencia"]').click();
   await espera(800);
-  ok(await pg.locator('#ajVolta').isVisible() && (await pg.locator('.temacard').count()) === 11, 'a secao abre na tela inteira, com voltar');
+  ok(await pg.locator('#ajVolta').isVisible() && (await pg.locator('.temacard').count()) === 15, 'a secao abre na tela inteira, com voltar');
   await pg.locator('#ajVolta').click();
   await espera(800);
   ok((await pg.locator('.ajgrade.so-lista').count()) === 1, 'voltar leva a lista');

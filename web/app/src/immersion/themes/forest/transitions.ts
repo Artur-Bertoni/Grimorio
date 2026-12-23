@@ -1,8 +1,17 @@
-import type { ContextoJanela, ContextoTransicao, TransicaoAviso, TransicaoJanela, TransicaoTela, Travessia } from '../../types'
+import type {
+  ContextoJanela,
+  ContextoTransicao,
+  TransicaoAviso,
+  TransicaoJanela,
+  TransicaoTela,
+  Travessia,
+} from '@/immersion/types'
 
 /* ---------- FORMAS ---------- */
 
-const RECORTE = [0.9, 1.08, 0.86, 1.04, 0.95, 1.1, 0.88, 1.02, 0.92, 1.07, 0.85, 1.05, 0.97, 1.09, 0.87, 1.03, 0.93, 1.06]
+const RECORTE = [
+  0.9, 1.08, 0.86, 1.04, 0.95, 1.1, 0.88, 1.02, 0.92, 1.07, 0.85, 1.05, 0.97, 1.09, 0.87, 1.03, 0.93, 1.06,
+]
 
 export function clareira(r: number, cx = 50, cy = 50): string {
   const pontos: string[] = []
@@ -44,7 +53,10 @@ export const tela: TransicaoTela = {
     const de = deslocaTela(c)
     if (!de) return null
     return el.animate(
-      [{ opacity: 0, transform: de }, { opacity: 1, transform: 'none' }],
+      [
+        { opacity: 0, transform: de },
+        { opacity: 1, transform: 'none' },
+      ],
       { duration: c.ms(c.mov.painel * 0.85), delay: c.atraso, easing: css(c.mov.entra), fill: 'backwards' },
     )
   },
@@ -54,7 +66,10 @@ export const tela: TransicaoTela = {
     if (d.tipo === 'lado') para = `translate3d(${-d.sinal * 14}px, 0, 0)`
     else if (d.tipo === 'dentro') para = 'translate3d(0, -8px, 0) scale(.99)'
     return el.animate(
-      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: para }],
+      [
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: para },
+      ],
       { duration: c.ms(c.mov.painel * 0.55), easing: css(c.mov.sai), fill: 'forwards' },
     )
   },
@@ -115,13 +130,19 @@ export const janela: TransicaoJanela = {
     const dur = c.ms(c.mov.base * 0.75)
     if (c.documento) {
       return caixa.animate(
-        [{ opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 10px)' }, { opacity: 0, clipPath: 'inset(0% 40% 0% 40% round 10px)' }],
+        [
+          { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 10px)' },
+          { opacity: 0, clipPath: 'inset(0% 40% 0% 40% round 10px)' },
+        ],
         { duration: dur, easing: css(c.mov.sai), fill: 'forwards' },
       )
     }
     const ponto = origemNaCaixa(caixa, c.origem)
     return caixa.animate(
-      [{ opacity: 1, transform: 'none', transformOrigin: ponto }, { opacity: 0, transform: 'scale(.9) rotate(-1deg)', transformOrigin: ponto }],
+      [
+        { opacity: 1, transform: 'none', transformOrigin: ponto },
+        { opacity: 0, transform: 'scale(.9) rotate(-1deg)', transformOrigin: ponto },
+      ],
       { duration: dur, easing: css(c.mov.sai), fill: 'forwards' },
     )
   },
@@ -133,9 +154,25 @@ export const aviso: TransicaoAviso = {
   entra(el, c) {
     return el.animate(
       [
-        { opacity: 0, transform: 'scale(.35) rotate(-10deg)', clipPath: 'circle(0% at 1.5rem 50%)', transformOrigin: '1.5rem 50%' },
-        { opacity: 1, transform: 'scale(.9) rotate(3deg)', clipPath: 'circle(45% at 1.5rem 50%)', transformOrigin: '1.5rem 50%', offset: 0.45 },
-        { transform: 'scale(1.03) rotate(-1deg)', clipPath: 'circle(110% at 1.5rem 50%)', transformOrigin: '1.5rem 50%', offset: 0.8 },
+        {
+          opacity: 0,
+          transform: 'scale(.35) rotate(-10deg)',
+          clipPath: 'circle(0% at 1.5rem 50%)',
+          transformOrigin: '1.5rem 50%',
+        },
+        {
+          opacity: 1,
+          transform: 'scale(.9) rotate(3deg)',
+          clipPath: 'circle(45% at 1.5rem 50%)',
+          transformOrigin: '1.5rem 50%',
+          offset: 0.45,
+        },
+        {
+          transform: 'scale(1.03) rotate(-1deg)',
+          clipPath: 'circle(110% at 1.5rem 50%)',
+          transformOrigin: '1.5rem 50%',
+          offset: 0.8,
+        },
         { opacity: 1, transform: 'none', clipPath: 'circle(160% at 1.5rem 50%)', transformOrigin: '1.5rem 50%' },
       ],
       { duration: c.ms(c.mov.base * 1.6), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' },

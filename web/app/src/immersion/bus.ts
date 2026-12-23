@@ -22,7 +22,7 @@ export function emite(e: EventoJogo, d: DadosEvento = {}): void {
 
 export function ouve(fn: Ouvinte): () => void {
   ouvintes.add(fn)
-  return () => { ouvintes.delete(fn) }
+  return () => {
+    ouvintes.delete(fn)
+  }
 }
-
-export const imersao = { emit: emite, on: ouve }

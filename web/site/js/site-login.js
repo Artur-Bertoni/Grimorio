@@ -1,6 +1,5 @@
 (function(){
   "use strict";
-
   function pareceEmail(em){
     var a=em.indexOf("@");
     if(a<1||em.includes("@",a+1)||/\s/.test(em))return false;
@@ -27,12 +26,14 @@
     c.addEventListener("input",function(){ if(c.getAttribute("aria-invalid"))erroCampo(c.id,""); }); });
 
   function faltaNaSenha(s){
-    var r={tam:s.length>=6,letra:/\p{L}/u.test(s),num:/\d/.test(s),esp:/[^\p{L}\d\s]/u.test(s)};
+    var lg=$("login").value.trim().toLowerCase();
+    var r={tam:Array.from(s).length>=8,login:!!s.trim()&&s.trim().toLowerCase()!==lg};
     Array.prototype.forEach.call(regras.children,function(li){ var ok=!!r[li.dataset.r];
       li.classList.toggle("ok",ok); li.querySelector(".sr").textContent=ok?" (atendida)":" (falta)"; });
-    return Array.prototype.filter.call(regras.children,function(li){ return !li.classList.contains("ok"); })
-      .map(function(li){ return li.firstChild.textContent; });
+    var frase={tam:"ter 8 caracteres ou mais",login:"ser diferente do login"};
+    return Object.keys(frase).filter(function(k){ return !r[k]; }).map(function(k){ return frase[k]; });
   }
+  $("login").addEventListener("input",function(){ if(modo==="criar"&&!regras.hidden)faltaNaSenha(senhaEl.value); });
   senhaEl.addEventListener("input",function(){
     if(modo!=="criar")return;
     regras.hidden=!senhaEl.value&&regras.hidden;
@@ -46,6 +47,7 @@
     var criar=(modo==="criar");
     b.textContent=criar?"Criar conta":"Entrar";
     campoNome.hidden=!criar;
+    if(criar)$("campoCodigo").hidden=true;
     $("nome").required=criar;
     senhaEl.setAttribute("autocomplete",criar?"new-password":"current-password");
     alt.textContent=criar?"Já tenho conta":"Criar uma conta";
@@ -58,11 +60,13 @@
     if(!criar){ regras.hidden=true; regras.classList.remove("falta"); }
     else if(senhaEl.value){ regras.hidden=false; faltaNaSenha(senhaEl.value); }
   }
+  $("login").addEventListener("input",function(){ if(!$("campoCodigo").hidden){ $("campoCodigo").hidden=true; erroCampo("codigo",""); } });
   alt.onclick=function(){ modo=(modo==="criar")?"entrar":"criar"; limpaErros(f); pinta(); $("login").focus(); };
 
   var DESPERTA={floresta:"A floresta desperta",pergaminho:"Soprando a poeira das páginas",taverna:"Abrindo as portas da taverna",sangue:"O coração volta a bater",
     abismo:"Subindo das profundezas",veu:"O véu se ergue",luar:"A lua se levanta",noir:"Acendendo as luzes do escritório",dossie:"Destrancando os arquivos",
-    cinza:"Religando os sistemas",neon:"Religando a rede"};
+    cinza:"Religando os sistemas",neon:"Religando a rede",
+    dragao:"O dragão abre um olho",ouro:"Destrancando o cofre",maldicao:"A maldição desperta",vapor:"Pondo as caldeiras para ferver"};
   var acordado=null, lento=false, pedindo=false, mostrouEm=0;
   function despertar(){ var d=$("desp"), mostra=lento&&pedindo;
     if(mostra===!d.hidden)return;
@@ -110,7 +114,7 @@
       var falta=faltaNaSenha(senha);
       if(falta.length){
         regras.hidden=false; regras.classList.remove("falta"); regras.getBoundingClientRect(); regras.classList.add("falta");
-        avisa("A senha ainda precisa de: "+falta.join(", ")+".","Senha fraca"); erroCampo("senha","A senha ainda não atende às regras abaixo."); return; }
+        avisa("A senha precisa "+falta.join(" e ")+".","Senha fraca"); erroCampo("senha","A senha ainda não atende às regras abaixo."); return; }
       var em=$("email").value.trim();
       if(em&&!pareceEmail(em)){ erroCampo("email","Esse e-mail parece errado."); return; }
       if(!$("aceite").checked){ erroCampo("aceite","Para criar a conta, aceite os termos de uso e a política de privacidade."); return; }
@@ -143,6 +147,10 @@
   function recusouLogin(r){
     return r.json().catch(function(){return {};}).then(function(j){
       b.disabled=false; pinta(); guardaAcordou("");
+      if(j&&(j.codigo==="duas-etapas"||j.codigo==="codigo-errado")){
+        $("campoCodigo").hidden=false; $("codigo").value="";
+        if(j.codigo==="codigo-errado"){ erroCampo("codigo",frase(j.erro)); treme($("codigo")); }
+        $("codigo").focus(); return; }
       senhaEl.value="";
       if(document.activeElement===senhaEl)senhaEl.blur();
       erroCampo("senha",frase(j?.erro||"login ou senha inválidos"));
@@ -151,6 +159,7 @@
   function entrar(login,senha,email){
     var body=new URLSearchParams();
     body.set("login",login); body.set("senha",senha);
+    if(!$("campoCodigo").hidden)body.set("codigo",$("codigo").value.replace(/\s/g,""));
     acorda(true).then(function(){ return fetch("/api/login",{method:"POST",credentials:"same-origin",headers:cabecalho(false),body:body.toString()}); })
       .then(function(r){
         if(!r.ok)return recusouLogin(r);
@@ -181,7 +190,7 @@
   $("fRed").onsubmit=function(e){ e.preventDefault(); limpaErros($("fRed"));
     var s1=$("redSenha").value, s2=$("redSenha2").value;
     var falta=faltaNaSenha(s1);
-    if(falta.length){ erroCampo("redSenha","A senha ainda precisa de: "+falta.join(", ")+"."); return; }
+    if(falta.length){ erroCampo("redSenha","A senha precisa "+falta.join(" e ")+"."); return; }
     if(s1!==s2){ erroCampo("redSenha2","As duas senhas não são iguais."); return; }
     $("redB").disabled=true;
     acorda(true).then(function(){

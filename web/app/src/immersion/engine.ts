@@ -1,14 +1,31 @@
-import { lerLocal, gravarLocal } from '../core/store'
-import { avisoAcao } from '../layers/layers'
-import { abaixo, intensidadeAgora, intensidadeEscolhida, limitaIntensidade, sugereIntensidade } from '../motion/level'
+import { lerLocal, gravarLocal } from '@/shared/state/store'
+import { avisoAcao } from '@/shared/layers/layers'
+import { abaixo, intensidadeAgora, intensidadeEscolhida, limitaIntensidade, sugereIntensidade } from '@/motion/level'
 import { corDoToken, esquemaClaro } from './colors'
 import { carregaAmbiente, ehTema, lojaManifesto } from './registry'
 import { aoMudarImersao, densidade } from './prefs'
-import type { Ambiente, Clima, ContextoAmbiente, FabricaPintor, Mouse, Origem, Particula, PintorAmbiente, Rajada, TokenCor } from './types'
+import type {
+  Ambiente,
+  Clima,
+  ContextoAmbiente,
+  FabricaPintor,
+  Mouse,
+  Origem,
+  Particula,
+  PintorAmbiente,
+  Rajada,
+  TokenCor,
+} from './types'
 
 /* ---------- CAMADAS ---------- */
 
-type Camada = { cv: HTMLCanvasElement; ctx: CanvasRenderingContext2D; pintor: PintorAmbiente | null; w: number; h: number }
+type Camada = {
+  cv: HTMLCanvasElement
+  ctx: CanvasRenderingContext2D
+  pintor: PintorAmbiente | null
+  w: number
+  h: number
+}
 
 const mouse: Mouse = { x: -1, y: -1, ativo: false }
 let clima: Clima = 'normal'
@@ -17,6 +34,7 @@ let frente: Camada | null = null
 let efeitos: Camada | null = null
 let ambiente: Ambiente | null = null
 let temaDoAmbiente = ''
+let esquemaDoAmbiente = ''
 let quadro = 0
 let antes = 0
 let t0 = 0
@@ -46,7 +64,7 @@ function mede(c: Camada): void {
   c.pintor?.redimensiona?.(w, h)
 }
 
-export function contextoDe(ctx: CanvasRenderingContext2D, w: number, h: number, d = densidade()): ContextoAmbiente {
+function contextoDe(ctx: CanvasRenderingContext2D, w: number, h: number, d = densidade()): ContextoAmbiente {
   return {
     ctx,
     w,
@@ -138,8 +156,17 @@ export function rajada(r: Rajada, onde: Origem = 'centro'): void {
     vivas.push({
       r,
       p: {
-        x, y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, vida, total: vida, tam: entre(r.tamanho, [2, 4]),
-        giro: (Math.random() - 0.5) * 8, ang: Math.random() * Math.PI * 2, cor: cores[i % cores.length] ?? 'white', semente: Math.random(),
+        x,
+        y,
+        vx: Math.cos(ang) * v,
+        vy: Math.sin(ang) * v,
+        vida,
+        total: vida,
+        tam: entre(r.tamanho, [2, 4]),
+        giro: (Math.random() - 0.5) * 8,
+        ang: Math.random() * Math.PI * 2,
+        cor: cores[i % cores.length] ?? 'white',
+        semente: Math.random(),
       },
     })
   }
@@ -167,7 +194,13 @@ function halo(cor: string): HTMLCanvasElement {
   return h
 }
 
-export function desenhaParticula(c: CanvasRenderingContext2D, p: Particula, forma: Rajada['forma'], f: number, brilho = false): void {
+function desenhaParticula(
+  c: CanvasRenderingContext2D,
+  p: Particula,
+  forma: Rajada['forma'],
+  f: number,
+  brilho = false,
+): void {
   c.globalAlpha = Math.max(0, Math.min(1, f * 1.4))
   c.fillStyle = p.cor
   c.strokeStyle = p.cor
@@ -369,10 +402,6 @@ function aparelhoFraco(): boolean {
 
 /* ---------- PARTIDA ---------- */
 
-export function climaAgora(): Clima {
-  return clima
-}
-
 export function mudaClima(c: Clima): void {
   clima = c
   document.documentElement.dataset.clima = c
@@ -394,27 +423,45 @@ export function iniciaMotor(): void {
   efeitos = cria('ambEfeitos', 'amb amb-efeitos', document.body)
   const id = lojaManifesto.get().id || document.documentElement.dataset.tema || ''
   void trocaAmbiente(id)
-  lojaManifesto.assina(() => { void trocaAmbiente(lojaManifesto.get().id) })
+  lojaManifesto.assina(() => {
+    void trocaAmbiente(lojaManifesto.get().id)
+  })
+  esquemaDoAmbiente = document.documentElement.dataset.esquema ?? ''
   new MutationObserver(() => {
     const t = document.documentElement.dataset.tema ?? ''
+    const e = document.documentElement.dataset.esquema ?? ''
     if (t !== temaDoAmbiente) void trocaAmbiente(t)
+    else if (e !== esquemaDoAmbiente) remonta()
+    esquemaDoAmbiente = e
     const q = document.documentElement.classList.contains('quieto')
     if (q !== parado) {
       parado = q
       agenda()
     }
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema', 'class'] })
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema', 'data-esquema', 'class'] })
   aoMudarImersao(() => {
     const vivo = document.documentElement.classList.contains('amb-vivo')
     if (vivo !== ativo() || ativo()) remonta()
   })
-  addEventListener('resize', () => { for (const c of [fundo, frente, efeitos]) if (c) mede(c) }, { passive: true })
-  addEventListener('pointermove', (e) => {
-    mouse.x = e.clientX
-    mouse.y = e.clientY
-    mouse.ativo = e.pointerType === 'mouse'
-  }, { passive: true })
-  document.addEventListener('pointerleave', () => { mouse.ativo = false })
+  addEventListener(
+    'resize',
+    () => {
+      for (const c of [fundo, frente, efeitos]) if (c) mede(c)
+    },
+    { passive: true },
+  )
+  addEventListener(
+    'pointermove',
+    (e) => {
+      mouse.x = e.clientX
+      mouse.y = e.clientY
+      mouse.ativo = e.pointerType === 'mouse'
+    },
+    { passive: true },
+  )
+  document.addEventListener('pointerleave', () => {
+    mouse.ativo = false
+  })
   document.addEventListener('visibilitychange', () => {
     antes = 0
     ultimoQuadro = 0

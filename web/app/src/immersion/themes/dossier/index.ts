@@ -1,5 +1,14 @@
-import { MANIFESTO_PADRAO } from '../../default'
-import type { ContextoJanela, ContextoTransicao, Curva, Manifesto, Movimento, Particula, Rajada, Rotulos } from '../../types'
+import { MANIFESTO_PADRAO } from '@/immersion/default'
+import type {
+  ContextoJanela,
+  ContextoTransicao,
+  Curva,
+  Manifesto,
+  Movimento,
+  Particula,
+  Rajada,
+  Rotulos,
+} from '@/immersion/types'
 import ambiente from './ambient'
 import { cenaCarimbo, cenaPasta } from './cinema'
 import sons from './sounds'
@@ -31,11 +40,14 @@ function entraTela(el: HTMLElement, c: ContextoTransicao): Animation {
   else if (d.tipo === 'dentro') de = 'translateY(22px) rotate(-.7deg) scale(.99)'
   else if (d.tipo === 'fora') de = 'translateY(-12px) rotate(.5deg)'
   const dentro = d.tipo === 'dentro'
-  return el.animate([
-    { transform: de, opacity: 0, clipPath: dentro ? 'inset(-3rem -3rem 30% -3rem)' : 'inset(-3rem)' },
-    { transform: `rotate(${torto()})`, opacity: 1, offset: 0.72 },
-    { transform: 'none', opacity: 1, clipPath: 'inset(-3rem)' },
-  ], { duration: c.ms(c.mov.painel), delay: c.atraso, easing: bz(c.mov.entra), fill: 'backwards' })
+  return el.animate(
+    [
+      { transform: de, opacity: 0, clipPath: dentro ? 'inset(-3rem -3rem 30% -3rem)' : 'inset(-3rem)' },
+      { transform: `rotate(${torto()})`, opacity: 1, offset: 0.72 },
+      { transform: 'none', opacity: 1, clipPath: 'inset(-3rem)' },
+    ],
+    { duration: c.ms(c.mov.painel), delay: c.atraso, easing: bz(c.mov.entra), fill: 'backwards' },
+  )
 }
 
 function saiTela(el: HTMLElement, c: ContextoTransicao): Animation {
@@ -43,26 +55,40 @@ function saiTela(el: HTMLElement, c: ContextoTransicao): Animation {
   let para = 'translateY(14px) rotate(.4deg)'
   if (d.tipo === 'lado') para = `translateX(${-d.sinal * 18}px) rotate(${-d.sinal * 0.4}deg)`
   else if (d.tipo === 'dentro') para = 'translateY(-6px) scale(.995)'
-  return el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: para }], { duration: c.ms(c.mov.painel * 0.6), easing: bz(c.mov.sai), fill: 'forwards' })
+  return el.animate(
+    [
+      { opacity: 1, transform: 'none' },
+      { opacity: 0, transform: para },
+    ],
+    { duration: c.ms(c.mov.painel * 0.6), easing: bz(c.mov.sai), fill: 'forwards' },
+  )
 }
 
 function cortina(veu: HTMLElement, c: ContextoTransicao): Animation[] {
   if (c.intensidade !== 'epico' || c.dir.tipo !== 'dentro') return []
-  return [veu.animate([
-    { opacity: 0, transform: 'perspective(1800px) rotateY(0deg)' },
-    { opacity: 0.94, transform: 'perspective(1800px) rotateY(0deg)', offset: 0.22 },
-    { opacity: 0.85, transform: 'perspective(1800px) rotateY(-60deg)', offset: 0.65 },
-    { opacity: 0, transform: 'perspective(1800px) rotateY(-88deg)' },
-  ], { duration: Math.min(560, c.ms(c.mov.painel * 1.3)), easing: 'cubic-bezier(.45,0,.55,1)', fill: 'none' })]
+  return [
+    veu.animate(
+      [
+        { opacity: 0, transform: 'perspective(1800px) rotateY(0deg)' },
+        { opacity: 0.94, transform: 'perspective(1800px) rotateY(0deg)', offset: 0.22 },
+        { opacity: 0.85, transform: 'perspective(1800px) rotateY(-60deg)', offset: 0.65 },
+        { opacity: 0, transform: 'perspective(1800px) rotateY(-88deg)' },
+      ],
+      { duration: Math.min(560, c.ms(c.mov.painel * 1.3)), easing: 'cubic-bezier(.45,0,.55,1)', fill: 'none' },
+    ),
+  ]
 }
 
 function entraJanela(caixa: HTMLElement, c: ContextoJanela): Animation {
   if (c.documento) {
-    return caixa.animate([
-      { transform: 'translateY(2.5rem) rotate(-1.4deg)', clipPath: 'inset(-3rem -3rem 100% -3rem)', opacity: 0.6 },
-      { transform: 'translateY(-3px) rotate(.5deg)', clipPath: 'inset(-3rem)', opacity: 1, offset: 0.68 },
-      { transform: 'none', clipPath: 'inset(-3rem)', opacity: 1 },
-    ], { duration: c.ms(c.mov.painel), easing: bz(c.mov.entra), fill: 'backwards' })
+    return caixa.animate(
+      [
+        { transform: 'translateY(2.5rem) rotate(-1.4deg)', clipPath: 'inset(-3rem -3rem 100% -3rem)', opacity: 0.6 },
+        { transform: 'translateY(-3px) rotate(.5deg)', clipPath: 'inset(-3rem)', opacity: 1, offset: 0.68 },
+        { transform: 'none', clipPath: 'inset(-3rem)', opacity: 1 },
+      ],
+      { duration: c.ms(c.mov.painel), easing: bz(c.mov.entra), fill: 'backwards' },
+    )
   }
   let dx = 0
   let dy = 16
@@ -71,24 +97,36 @@ function entraJanela(caixa: HTMLElement, c: ContextoJanela): Animation {
     dx = (c.origem.left + c.origem.width / 2 - (f.left + f.width / 2)) * 0.22
     dy = (c.origem.top + c.origem.height / 2 - (f.top + f.height / 2)) * 0.22
   }
-  return caixa.animate([
-    { transform: `translate(${dx}px, ${dy}px) rotate(-2.2deg) scale(.96)`, opacity: 0 },
-    { transform: `rotate(${torto()})`, opacity: 1, offset: 0.7 },
-    { transform: 'none', opacity: 1 },
-  ], { duration: c.ms(c.mov.base * 1.15), easing: bz(c.mov.entra), fill: 'backwards' })
+  return caixa.animate(
+    [
+      { transform: `translate(${dx}px, ${dy}px) rotate(-2.2deg) scale(.96)`, opacity: 0 },
+      { transform: `rotate(${torto()})`, opacity: 1, offset: 0.7 },
+      { transform: 'none', opacity: 1 },
+    ],
+    { duration: c.ms(c.mov.base * 1.15), easing: bz(c.mov.entra), fill: 'backwards' },
+  )
 }
 
 function saiJanela(caixa: HTMLElement, c: ContextoJanela): Animation {
   const para = c.documento ? 'translateY(1.5rem) rotate(.8deg)' : 'translateY(10px) rotate(-1deg) scale(.98)'
-  return caixa.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: para }], { duration: c.ms(c.mov.base * 0.7), easing: bz(c.mov.sai), fill: 'forwards' })
+  return caixa.animate(
+    [
+      { opacity: 1, transform: 'none' },
+      { opacity: 0, transform: para },
+    ],
+    { duration: c.ms(c.mov.base * 0.7), easing: bz(c.mov.sai), fill: 'forwards' },
+  )
 }
 
 function entraAviso(el: HTMLElement, c: ContextoTransicao): Animation {
-  return el.animate([
-    { transform: 'translateY(1rem) rotate(-1.2deg)', clipPath: 'inset(-2rem -2rem 100% -2rem)' },
-    { transform: 'rotate(.6deg)', clipPath: 'inset(-2rem)', offset: 0.75 },
-    { transform: 'none', clipPath: 'inset(-2rem)' },
-  ], { duration: c.ms(c.mov.base), easing: bz(c.mov.entra), fill: 'backwards' })
+  return el.animate(
+    [
+      { transform: 'translateY(1rem) rotate(-1.2deg)', clipPath: 'inset(-2rem -2rem 100% -2rem)' },
+      { transform: 'rotate(.6deg)', clipPath: 'inset(-2rem)', offset: 0.75 },
+      { transform: 'none', clipPath: 'inset(-2rem)' },
+    ],
+    { duration: c.ms(c.mov.base), easing: bz(c.mov.entra), fill: 'backwards' },
+  )
 }
 
 /* ---------- PARTICULAS ---------- */
@@ -124,10 +162,39 @@ function visto(ctx: CanvasRenderingContext2D, p: Particula, f: number): void {
   ctx.stroke()
 }
 
-const TINTA_AZUL: Rajada = { n: 16, forma: 'ponto', cores: ['gold', 'gold2'], velocidade: [80, 260], vida: [0.35, 0.8], tamanho: [1, 2.6], gravidade: 340, arrasto: 2.6 }
+const TINTA_AZUL: Rajada = {
+  n: 16,
+  forma: 'ponto',
+  cores: ['gold', 'gold2'],
+  velocidade: [80, 260],
+  vida: [0.35, 0.8],
+  tamanho: [1, 2.6],
+  gravidade: 340,
+  arrasto: 2.6,
+}
 const TINTA: Rajada = { ...TINTA_AZUL, cores: ['blood', 'blood2'] }
-const PAPEIS: Rajada = { n: 22, forma: 'papel', cores: ['bg2', 'bg3', 'bg2'], velocidade: [140, 340], vida: [1.3, 2.2], tamanho: [4, 7], gravidade: 170, arrasto: 1.9, desenha: papelSolto }
-const VISTOS: Rajada = { n: 10, forma: 'traco', cores: ['ok'], velocidade: [40, 120], vida: [0.8, 1.4], tamanho: [3, 5], gravidade: -60, arrasto: 1.6, desenha: visto }
+const PAPEIS: Rajada = {
+  n: 22,
+  forma: 'papel',
+  cores: ['bg2', 'bg3', 'bg2'],
+  velocidade: [140, 340],
+  vida: [1.3, 2.2],
+  tamanho: [4, 7],
+  gravidade: 170,
+  arrasto: 1.9,
+  desenha: papelSolto,
+}
+const VISTOS: Rajada = {
+  n: 10,
+  forma: 'traco',
+  cores: ['ok'],
+  velocidade: [40, 120],
+  vida: [0.8, 1.4],
+  tamanho: [3, 5],
+  gravidade: -60,
+  arrasto: 1.6,
+  desenha: visto,
+}
 
 /* ---------- PALAVRAS ---------- */
 
@@ -178,12 +245,17 @@ const manifesto: Manifesto = {
     ...MANIFESTO_PADRAO.eventos,
     'dado:rolou': { som: 'cai' },
     'dado:critico': {
-      som: 'max', flash: { cor: 'fg', forca: 0.16 }, rajada: TINTA_AZUL,
+      som: 'max',
+      flash: { cor: 'fg', forca: 0.16 },
+      rajada: TINTA_AZUL,
       banner: (d) => ({ titulo: rotulos.critico, sub: comValor('Crítico', d.valor), ms: 1500 }),
       cinema: cenaCarimbo('critico', rotulos.critico, 'Crítico', TINTA_AZUL),
     },
     'dado:falha': {
-      som: 'min', flash: { cor: 'blood', forca: 0.28 }, tremor: 4, rajada: TINTA,
+      som: 'min',
+      flash: { cor: 'blood', forca: 0.28 },
+      tremor: 4,
+      rajada: TINTA,
       banner: (d) => ({ titulo: rotulos.falha, sub: comValor('Falha', d.valor), ms: 1500 }),
       cinema: cenaCarimbo('falha', rotulos.falha, 'Falha', TINTA),
     },
@@ -192,16 +264,54 @@ const manifesto: Manifesto = {
       banner: (d) => ({ titulo: d.titulo ?? '', sub: d.numero ?? '', classe: 'capitulo', ms: 1600 }),
       cinema: cenaPasta('Confidencial'),
     },
-    'combate:inicio': { som: 'combate', clima: 'combate', flash: { cor: 'blood', forca: 0.3 }, tremor: 4, abafa: 2400, banner: () => ({ titulo: rotulos.combate, sub: 'Combate', ms: 1800 }) },
-    'combate:fim': { som: 'vitoria', clima: 'normal', rajada: PAPEIS, onde: 'topo', banner: () => ({ titulo: rotulos.vitoria, sub: 'Fim do combate', ms: 1700 }) },
+    'combate:inicio': {
+      som: 'combate',
+      clima: 'combate',
+      flash: { cor: 'blood', forca: 0.3 },
+      tremor: 4,
+      abafa: 2400,
+      banner: () => ({ titulo: rotulos.combate, sub: 'Combate', ms: 1800 }),
+    },
+    'combate:fim': {
+      som: 'vitoria',
+      clima: 'normal',
+      rajada: PAPEIS,
+      onde: 'topo',
+      banner: () => ({ titulo: rotulos.vitoria, sub: 'Fim do combate', ms: 1700 }),
+    },
     dano: { som: 'dano', flash: { cor: 'blood', forca: 0.28 }, tremor: 4 },
     cura: { som: 'cura', rajada: VISTOS },
     buff: { som: 'cura', rajada: { ...VISTOS, n: 7, cores: ['gold', 'ok'] } },
     debuff: { som: 'dano', rajada: { ...TINTA, n: 10, gravidade: 200, cores: ['blood2', 'fg3'] } },
-    nivel: { som: 'nivel', rajada: { ...PAPEIS, n: 34, direcao: -Math.PI / 2, espalha: 1.3, gravidade: 260 }, onde: 'base', banner: (d) => ({ titulo: rotulos.nivel, sub: d.quem ?? 'Subiu de nível', ms: 2600 }) },
-    queda: { som: 'queda', clima: 'luto', abafa: 4000, banner: (d) => ({ titulo: d.quem || rotulos.queda, sub: d.texto || 'Caso encerrado', solene: true, ms: 3600 }) },
-    descanso: { som: 'descanso', clima: 'descanso', banner: () => ({ titulo: rotulos.descanso, sub: 'Descanso', ms: 2600 }) },
-    mensagem: { som: 'mensagem', banner: (d) => (d.texto ? { titulo: d.texto, sub: d.quem ? rotulos.mensagem + ' · ' + d.quem : rotulos.mensagem, classe: 'mensagem', ms: 8000 } : null) },
+    nivel: {
+      som: 'nivel',
+      rajada: { ...PAPEIS, n: 34, direcao: -Math.PI / 2, espalha: 1.3, gravidade: 260 },
+      onde: 'base',
+      banner: (d) => ({ titulo: rotulos.nivel, sub: d.quem ?? 'Subiu de nível', ms: 2600 }),
+    },
+    queda: {
+      som: 'queda',
+      clima: 'luto',
+      abafa: 4000,
+      banner: (d) => ({ titulo: d.quem || rotulos.queda, sub: d.texto || 'Caso encerrado', solene: true, ms: 3600 }),
+    },
+    descanso: {
+      som: 'descanso',
+      clima: 'descanso',
+      banner: () => ({ titulo: rotulos.descanso, sub: 'Descanso', ms: 2600 }),
+    },
+    mensagem: {
+      som: 'mensagem',
+      banner: (d) =>
+        d.texto
+          ? {
+              titulo: d.texto,
+              sub: d.quem ? rotulos.mensagem + ' · ' + d.quem : rotulos.mensagem,
+              classe: 'mensagem',
+              ms: 8000,
+            }
+          : null,
+    },
     revela: { som: 'revela' },
     ping: { som: 'ping' },
     turno: { som: 'vez' },
@@ -247,9 +357,9 @@ const manifesto: Manifesto = {
       let s = 7
       for (let i = 0; i < 70; i++) {
         s = (s * 16807) % 2147483647
-        const x = (s % 1000) / 1000 * w
+        const x = ((s % 1000) / 1000) * w
         s = (s * 16807) % 2147483647
-        const y = (s % 1000) / 1000 * h
+        const y = ((s % 1000) / 1000) * h
         ctx.beginPath()
         ctx.moveTo(x, y)
         ctx.lineTo(x + 6 + (i % 5), y + (i % 3) - 1)
@@ -262,9 +372,29 @@ const manifesto: Manifesto = {
       ctx.stroke()
     },
   },
+  quique: {
+    n: 8,
+    forma: 'papel',
+    cores: ['fg3', 'line2'],
+    velocidade: [60, 150],
+    vida: [0.5, 0.9],
+    tamanho: [3, 5],
+    gravidade: 260,
+    arrasto: 1.4,
+    espalha: 2.6,
+  },
   mapa: {
     nevoa: { forma: 'nevoa', tinta: 'bg4', alfa: 0.97, velocidade: 0.6, borda: 0.6 },
-    poeira: { n: 8, forma: 'papel', cores: ['bg2', 'line'], velocidade: [30, 90], vida: [0.4, 0.8], tamanho: [1.5, 3], gravidade: 90, arrasto: 3 },
+    poeira: {
+      n: 8,
+      forma: 'papel',
+      cores: ['bg2', 'line'],
+      velocidade: [30, 90],
+      vida: [0.4, 0.8],
+      tamanho: [1.5, 3],
+      gravidade: 90,
+      arrasto: 3,
+    },
     rastro: { cor: 'blood2', largura: 2, ms: 700 },
     ping: { cor: 'blood2', aneis: 2, ms: 1200 },
     aura: { cor: 'blood2', pulso: 1.2 },

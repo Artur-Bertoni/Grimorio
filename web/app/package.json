@@ -6,8 +6,17 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "check": "tsc -b",
-    "preview": "vite preview"
+    "start": "vite preview",
+    "typecheck": "tsc -b",
+    "lint": "cd ../.. && node scripts/lint/node_modules/eslint/bin/eslint.js -c scripts/lint/eslint.config.mjs --max-warnings 6 web/app/src web/app/vite.config.ts web/app/vitest.config.ts web/site/js scripts",
+    "lint:fix": "cd ../.. && node scripts/lint/node_modules/eslint/bin/eslint.js -c scripts/lint/eslint.config.mjs --max-warnings 6 web/app/src web/app/vite.config.ts web/app/vitest.config.ts web/site/js scripts --fix",
+    "format": "node ../../scripts/lint/node_modules/prettier/bin/prettier.cjs --config .prettierrc.json --write \"src/**/*.{ts,tsx,css}\" \"*.ts\" \"../site/css/*.css\"",
+    "format:check": "node ../../scripts/lint/node_modules/prettier/bin/prettier.cjs --config .prettierrc.json --check \"src/**/*.{ts,tsx,css}\" \"*.ts\" \"../site/css/*.css\"",
+    "cycles": "node ../../scripts/tools/cycles.mjs src",
+    "check": "npm run typecheck && npm run test:unit && npm run lint && npm run format:check && npm run cycles",
+    "test:unit": "vitest run",
+    "test": "npm run test:e2e",
+    "test:e2e": "npm --prefix ../../scripts/ui-test test"
   },
   "dependencies": {
     "cannon-es": "^0.20.0",
@@ -25,6 +34,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

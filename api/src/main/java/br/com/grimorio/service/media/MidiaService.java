@@ -1,5 +1,6 @@
 package br.com.grimorio.service.media;
 
+import br.com.grimorio.service.CorteDeTexto;
 import br.com.grimorio.model.Midia;
 import br.com.grimorio.repo.MidiaRepo;
 import br.com.grimorio.service.IndiceService;
@@ -132,6 +133,7 @@ public class MidiaService {
         if (!ab.matches("[A-Z0-9]{2,10}"))
             throw new IllegalArgumentException("a abreviação deve ter de 2 a 10 letras ou números");
         if (arquivo == null || arquivo.isEmpty()) throw new IllegalArgumentException("arquivo vazio");
+        try (InputStream in = arquivo.getInputStream()) { TipoDeArquivo.conferePdf(in); }
         prepararPastas(campanhaId);
         ArmazenamentoMidia.Gravado g = volume.gravar(arquivo);
         volume.apagarLegado(campanhaId, "pdf/" + ab + ".pdf");
@@ -213,6 +215,7 @@ public class MidiaService {
         String original = arquivo.getOriginalFilename() == null ? "faixa.mp3" : arquivo.getOriginalFilename();
         String nomeFinal = nome == null || nome.isBlank() ? semExtensao(original) : nome.trim();
         String ext = extensao(original).isEmpty() ? "mp3" : extensao(original);
+        try (InputStream in = arquivo.getInputStream()) { TipoDeArquivo.confereAudio("faixa." + ext, in); }
 
         String rel = "audio/" + slug(cat) + "/" + slug(nomeFinal) + "." + ext;
         ArmazenamentoMidia.Gravado g = volume.gravar(arquivo);
@@ -247,6 +250,7 @@ public class MidiaService {
         String base = nome == null || nome.isBlank() ? semExtensao(original) : nome.trim();
         String ext = extensao(original).isEmpty() ? "webp" : extensao(original);
         String arq = slug(base) + "." + ext;
+        if (arquivo.getSize() > TipoDeArquivo.MAX_IMAGEM) throw new IllegalArgumentException("a imagem passa de 80 MB");
         return gravaImagem(campanhaId, arq, arquivo.getInputStream().readAllBytes());
     }
 
@@ -256,6 +260,9 @@ public class MidiaService {
     }
 
     private Midia gravaImagem(Long campanhaId, String nomeArquivo, byte[] bytes) throws IOException {
+        if (nomeArquivo == null || nomeArquivo.isBlank() || nomeArquivo.startsWith(".") || nomeArquivo.contains("/")
+                || nomeArquivo.contains("\\")) throw new IllegalArgumentException("nome de imagem inválido");
+        TipoDeArquivo.confereImagem(nomeArquivo, bytes);
         prepararPastas(campanhaId);
         String rel = "img/" + nomeArquivo;
         ArmazenamentoMidia.Gravado g = volume.gravar(bytes);
@@ -361,7 +368,7 @@ public class MidiaService {
         repo.save(m);
     }
 
-    private static String corta(String s, int max) { return s.length() > max ? s.substring(0, max) : s; }
+    private static String corta(String s, int max) { return CorteDeTexto.corta(s, max); }
 
     @Transactional(rollbackFor = IOException.class)
     public void remover(Long campanhaId, Long id) throws IOException {

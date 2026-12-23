@@ -332,6 +332,6 @@ public class ModeloService {
     }
 
     private static String corta(String s, int max) {
-        return s.length() > max ? s.substring(0, max) : s;
+        return CorteDeTexto.corta(s, max);
     }
 }

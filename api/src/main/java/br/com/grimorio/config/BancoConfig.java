@@ -41,6 +41,8 @@ public class BancoConfig {
             log.info("Banco: PostgreSQL em {}", pg.jdbc);
 
         } else {
+            if (primeiro(env, "RAILWAY_ENVIRONMENT", "RAILWAY_ENVIRONMENT_NAME") != null)
+                throw new IllegalStateException("DATABASE_URL ausente no Railway: a api não sobe com um banco vazio");
             Path dir = Paths.get(props.getMidiaDir()).toAbsolutePath().normalize().resolveSibling("banco");
             Files.createDirectories(dir);
             cfg.setJdbcUrl("jdbc:h2:file:" + dir.resolve("grimorio")

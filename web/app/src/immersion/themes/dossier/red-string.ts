@@ -4,7 +4,14 @@ export type CoresBarbante = { linha: string; sombra: string; alfinete: string; r
 
 /* ---------- BARBANTE ENTRE ALFINETES ---------- */
 
-export function desenhaBarbante(ctx: CanvasRenderingContext2D, a: Alfinete, b: Alfinete, cores: CoresBarbante, folga = 0.08, largura = 1.4): void {
+export function desenhaBarbante(
+  ctx: CanvasRenderingContext2D,
+  a: Alfinete,
+  b: Alfinete,
+  cores: CoresBarbante,
+  folga = 0.08,
+  largura = 1.4,
+): void {
   const mx = (a.x + b.x) / 2
   const dist = Math.hypot(b.x - a.x, b.y - a.y)
   const my = (a.y + b.y) / 2 + dist * folga
@@ -38,7 +45,13 @@ export function desenhaAlfinete(ctx: CanvasRenderingContext2D, p: Alfinete, core
   ctx.fill()
 }
 
-export function desenhaQuadroDePistas(ctx: CanvasRenderingContext2D, pontos: readonly Alfinete[], ligacoes: readonly (readonly [number, number])[], cores: CoresBarbante, raio = 4): void {
+export function desenhaQuadroDePistas(
+  ctx: CanvasRenderingContext2D,
+  pontos: readonly Alfinete[],
+  ligacoes: readonly (readonly [number, number])[],
+  cores: CoresBarbante,
+  raio = 4,
+): void {
   for (const [i, j] of ligacoes) {
     const a = pontos[i]
     const b = pontos[j]

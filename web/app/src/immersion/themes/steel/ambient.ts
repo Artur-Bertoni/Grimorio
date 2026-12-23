@@ -1,10 +1,17 @@
-import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '../../types'
+import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
 
 /* ---------- TIPOS ---------- */
 
 type Grao = { x: number; y: number; vx: number; vy: number; tam: number; fase: number; giro: number; vivo: boolean }
 
-type Led = { x: number; y: number; cor: number; periodo: number; acesos: readonly (readonly [number, number])[]; desloca: number }
+type Led = {
+  x: number
+  y: number
+  cor: number
+  periodo: number
+  acesos: readonly (readonly [number, number])[]
+  desloca: number
+}
 
 type Ritmo = { velocidade: number; fracao: number; brilho: number; alerta: number }
 
@@ -17,14 +24,25 @@ const RITMO: Record<Clima, Ritmo> = {
 
 const PADROES: readonly { periodo: number; acesos: readonly (readonly [number, number])[] }[] = [
   { periodo: 2.6, acesos: [[0, 0.22]] },
-  { periodo: 3.4, acesos: [[0, 0.14], [0.42, 0.56]] },
+  {
+    periodo: 3.4,
+    acesos: [
+      [0, 0.14],
+      [0.42, 0.56],
+    ],
+  },
   { periodo: 1.8, acesos: [[0, 0.9]] },
   { periodo: 4.2, acesos: [[0, 0.3]] },
   { periodo: 5, acesos: [[0, 2.6]] },
 ]
 
 const CORES_LED: TokenCor[] = ['ok', 'blood2', 'warn', 'fg2']
-const CANTOS = [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const
+const CANTOS = [
+  [-1, -1],
+  [1, -1],
+  [-1, 1],
+  [1, 1],
+] as const
 const ALERTA = 1
 const AVISO = 2
 
@@ -140,7 +158,12 @@ function desenhaPlaca(g: CanvasRenderingContext2D, c: ContextoAmbiente, w: numbe
   g.strokeStyle = c.cor('blood2', 0.32)
   g.lineWidth = 1.5
   g.beginPath()
-  for (const [x, y, sx, sy] of [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]] as const) {
+  for (const [x, y, sx, sy] of [
+    [m, m, 1, 1],
+    [w - m, m, -1, 1],
+    [m, h - m, 1, -1],
+    [w - m, h - m, -1, -1],
+  ] as const) {
     g.moveTo(x, y + sy * l)
     g.lineTo(x, y)
     g.lineTo(x + sx * l, y)
@@ -175,7 +198,14 @@ function criaPintor(c: ContextoAmbiente, escala: number): PintorAmbiente {
   const nLeds = epico ? 10 : 6
   for (let i = 0; i < nLeds; i++) {
     const p = PADROES[i % PADROES.length] ?? { periodo: 3, acesos: [[0, 0.2]] }
-    leds.push({ x: 0, y: 0, cor: i % CORES_LED.length, periodo: p.periodo, acesos: p.acesos, desloca: (i * 0.37) % p.periodo })
+    leds.push({
+      x: 0,
+      y: 0,
+      cor: i % CORES_LED.length,
+      periodo: p.periodo,
+      acesos: p.acesos,
+      desloca: (i * 0.37) % p.periodo,
+    })
   }
 
   let alertaK = 0
