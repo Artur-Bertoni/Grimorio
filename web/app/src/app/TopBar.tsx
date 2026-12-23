@@ -142,7 +142,7 @@ function Tocando() {
         title={nome + ' · abrir a trilha sonora'}
         onClick={(e) => abreTrilha(e.currentTarget)}
       >
-        {nome}
+        <span className="nbtx">{nome}</span>
       </button>
       <button
         type="button"
@@ -229,8 +229,8 @@ export function Topo() {
           <span className="sr-only">Grimório, página inicial</span>
         </a>
         {dentro ? <AbasDaCampanha cid={rota.cid} /> : <AbasDoSite />}
-        {dentro && <Tocando />}
         <div className="acts">
+          {dentro && <Tocando />}
           <SalvoStatus />
           {dentro && (
             <>

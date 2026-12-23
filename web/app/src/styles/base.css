@@ -147,7 +147,8 @@ header.top {
   border-bottom: 1px solid var(--line);
 }
 .topin {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: var(--s-3);
   padding-block: var(--s-2);
@@ -156,10 +157,11 @@ header.top {
   padding-right: max(var(--gut), env(safe-area-inset-right, 0px));
 }
 .brand {
+  grid-column: 1;
+  justify-self: start;
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  flex: 0 1 auto;
   min-width: 0;
   max-width: 18rem;
   cursor: pointer;
@@ -196,10 +198,9 @@ header.top {
   color: var(--blood2);
 }
 nav.tabs {
+  grid-column: 2;
   display: flex;
   gap: var(--s-1);
-  flex: 0 0 auto;
-  margin-left: auto;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -231,11 +232,10 @@ body.fora nav.tabs {
   display: none;
 }
 body.fora .abas-site {
+  grid-column: 2;
   display: flex;
   align-items: center;
   gap: var(--s-1);
-  margin-left: auto;
-  flex: 0 0 auto;
   min-width: 0;
   font-family: var(--ui);
   font-weight: var(--fw-enfase);
@@ -259,6 +259,27 @@ body.fora .abas-site {
 }
 body.partida-config #abaCampanhas {
   color: var(--fg2);
+}
+.topin > .brand {
+  flex-wrap: wrap;
+  row-gap: var(--s-6);
+  height: 2.25rem;
+  min-width: 2.25rem;
+  max-width: min(18rem, 100%);
+  overflow: clip;
+  overflow-clip-margin: var(--s-2);
+}
+.topin > nav.tabs,
+body.fora .topin > .abas-site {
+  min-width: max-content;
+}
+.topin > .acts {
+  grid-column: 3;
+  justify-self: end;
+  min-width: auto;
+}
+.acts > .nowbar {
+  margin-right: var(--s-2);
 }
 .acts .ibtn {
   min-height: var(--alvo);
@@ -289,7 +310,6 @@ body.partida-config #abaCampanhas {
     gap: var(--s-2);
   }
   .brand {
-    flex: 1 1 auto;
     max-width: none;
   }
   nav.tabs {
@@ -364,11 +384,12 @@ body.partida-config #abaCampanhas {
   #btnMais {
     display: inline-flex;
   }
-  .acts {
-    flex: 0 0 auto;
-  }
   .acts .savest {
     order: -1;
+  }
+  .acts > .nowbar {
+    order: -2;
+    margin-right: var(--s-1);
   }
   body.fora #btnAjustes {
     display: inline-flex;
@@ -378,13 +399,9 @@ body.partida-config #abaCampanhas {
   }
 }
 @media (max-width: 600px) {
-  body.fora .topin {
-    flex-wrap: wrap;
-  }
   body.fora .abas-site {
-    order: 3;
-    flex: 1 1 100%;
-    margin-left: 0;
+    grid-column: 1 / -1;
+    grid-row: 2;
     justify-content: space-between;
     gap: 0;
     border-top: 1px solid var(--line);
@@ -449,9 +466,19 @@ body.partida-config #abaCampanhas {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex: 1 1 auto;
   max-width: 11.25rem;
   min-width: 0;
   text-align: left;
+}
+.nowbar .nbtx {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .nowbar .nbname:hover {
   color: var(--gold);
@@ -505,6 +532,22 @@ body.partida-config #abaCampanhas {
   }
   .topin:has(.nowbar) .brtx {
     display: none;
+  }
+  .topin:has(.nowbar) .savest .svtx {
+    min-width: 0;
+  }
+  .topin:has(.nowbar) .savest.vazio {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .topin:has(.nowbar) .acts .ibtn {
+    width: 2.5rem;
+  }
+  .acts > .nowbar {
+    margin-right: var(--s-1);
   }
 }
 @media (max-width: 900px) {

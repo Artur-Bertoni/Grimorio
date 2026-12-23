@@ -305,7 +305,9 @@ Os nomes curtos abaixo (`shared/state/guide.ts`, `styles/tokens.css`) são relat
   ramo de `IconeAba` em `shared/ui/icons.tsx`.
 - **Com uma faixa tocando (`#nowbar`) o topo cede espaço numa ordem** (`styles/base.css`): primeiro o nome da faixa
   (reticências; a faixa encolhe antes de tudo), depois o rótulo de Trilha e o `/` da busca; até 1280px também o Repetir
-  (que fica na janela da trilha) e a palavra "Grimório", que some inteira e nunca corta no meio (fica o d20). Peça nova
+  (que fica na janela da trilha), a palavra "Grimório", que some inteira e nunca corta no meio (fica o d20), a largura
+  guardada do "Salvo" e os botões, que passam de 44 a 40px. O nome da faixa não conta no tamanho mínimo do topo
+  (`contain: inline-size` no `.nbname`). Peça nova
   no topo se confere com a trilha tocando, de 900 a 1440px.
 - **Lista que pode crescer sem limite é paginada**: `usePaginacao(nome, lista, porPagina, rotulo)`
   (`shared/ui/pagination.tsx`) devolve `{itens, ini, pagina, nav}`, e o `nav` vai depois da lista. Índice que aponta
@@ -598,8 +600,11 @@ cookie de lembrar no modelo (`.Cookie`): com ele, Início é `/inicio` (o `/` de
 aparece a engrenagem (`/#/configuracoes`); sem ele, Campanhas leva ao login e aparece o Entrar. A logo do app leva a `/inicio`
 (decisão do dono, 02/12/2026), e a lista de campanhas fica na aba Campanhas. **O topo é um só** (decisão do dono, 03/12/2026):
 nas páginas públicas, na lista de campanhas e dentro de uma campanha ele tem a mesma faixa, largura (a tela toda), altura, marca
-(sempre "Grimório"; o nome da campanha fica no sobretítulo de cada página), abas à direita com o traço embaixo da atual e
-botões sem borda, com a engrenagem por último e só ícone. Só as abas mudam: fora de uma campanha, `AbasDoSite` em
+(sempre "Grimório"; o nome da campanha fica no sobretítulo de cada página), abas no meio com o traço embaixo da atual e
+botões sem borda à direita, com a engrenagem por último e só ícone. **As abas ficam no centro da tela** (decisão do dono,
+23/12/2026): o topo é uma grade `1fr auto 1fr` (`.topin` no app, `.topo` no site), marca na primeira coluna, abas na do
+meio (nunca encolhem: `min-width: max-content`) e as ações na última (no app a faixa tocando mora dentro de `.acts`). Sem
+espaço para as duas laterais iguais, as abas saem do centro em vez de cobrir a marca ou as ações. Só as abas mudam: fora de uma campanha, `AbasDoSite` em
 `app/TopBar.tsx` (com `body.fora`, em `styles/base.css`) mostra as cinco do site, e Campanhas troca de tela sem recarregar.
 Entre as páginas e o app o topo fica parado (ver "Troca entre documentos"). O site não carrega os tokens do app:
 `css/site.css` repete os valores de `base.css`, `skin.css` e `controls.css`, então mudança no topo vai nos dois, e aba nova
