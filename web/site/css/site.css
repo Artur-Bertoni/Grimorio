@@ -176,15 +176,17 @@ a:hover {
   letter-spacing: 0.1em;
   white-space: nowrap;
 }
-.marca img {
+.marca .sigil {
   width: 2.25rem;
   height: 2.25rem;
+  flex: 0 0 auto;
+  overflow: visible;
   transition:
     transform 0.7s var(--ease),
     filter var(--dur-3);
   filter: drop-shadow(0 0.125rem 0.25rem var(--sombra));
 }
-.marca:hover img {
+.marca:hover .sigil {
   transform: rotate(-14deg) scale(1.14);
   filter: drop-shadow(0 0 0.5rem color-mix(in srgb, var(--blood2) 70%, transparent));
 }
@@ -940,7 +942,7 @@ html[data-fx='off'] * {
 @view-transition {
   navigation: auto;
 }
-html[data-fx='on'] .marca img {
+html[data-fx='on'] .marca .sigil {
   view-transition-name: d20;
 }
 ::view-transition-group(*) {

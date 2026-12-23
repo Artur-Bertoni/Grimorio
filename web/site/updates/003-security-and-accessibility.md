@@ -14,6 +14,7 @@ topicos: Temas, Dados, Conta
 - [adicionado] *Vapor* traz um estilo novo, *Steampunk*, com letras de placa de metal, rebites nos cartões e engrenagens nos enfeites.
 - [alterado] Na [*Aparência*](/#/configuracoes/aparencia) e na escolha do primeiro mundo, os grupos *Fantasia* e *Mistério* passaram a se chamar *Fantasia medieval* e *Magia e mistério*.
 - [alterado] Em [*Configurações › Imersão*](/#/configuracoes/movimento), o nível escolhido vale de novo na hora, mesmo depois do aviso "Deixei a imersão mais leve…": antes o *Épico* piscava e não ficava.
+- [alterado] O dado da logo, no topo de *Início*, *Guias*, [*Novidades*](/novidades) e *Sobre* e na página de "página não encontrada", passou a ter as cores do tema escolhido, como já tinha em *Campanhas*.
 - [alterado] Nos temas Sangue, Aço, Pergaminho, Noir e Dossiê, a cor de perigo (o texto de *Remover*, *Encerrar* e dos avisos de erro) ficou um pouco mais forte, para ler bem também sobre o fundo dos botões.
 
 ### Dados

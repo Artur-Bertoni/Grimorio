@@ -50,7 +50,7 @@ async function inicio(pg) {
   ok(html.revela && html.fx === 'on', 'a pagina inicial liga a revelacao', html);
   ok(await pg.locator('.heroi h1').evaluate((h) => getComputedStyle(h).animationName) === 'monta', 'o topo da pagina se monta ao abrir');
   ok(await pg.locator('.faixa-topo .abas a[aria-current]').innerText() === 'Início' && await pg.locator('.faixa-topo .entrar').isVisible(), 'o topo mostra a aba Inicio e o Entrar');
-  ok(await pg.locator('.marca img').evaluate((i) => i.complete && i.naturalWidth > 0), 'a logo do topo carrega');
+  ok(await pg.locator('.marca .sigil polygon').first().evaluate((p) => { const s = document.createElement('i'); s.style.color = 'var(--blood)'; document.body.append(s); const cor = getComputedStyle(s).color; s.remove(); return getComputedStyle(p).fill === cor; }), 'a logo do topo veste as cores do tema');
   const ultima = pg.locator('.perguntas>details').last();
   ok(await ultima.evaluate((d) => !d.classList.contains('visto') && getComputedStyle(d).opacity === '0'), 'o que esta mais abaixo espera a rolagem');
   await pausa(900, pg);
@@ -189,7 +189,7 @@ async function semMovimento() {
   const v = await s.pg.evaluate(() => ({
     fx: document.documentElement.dataset.fx,
     sobe: getComputedStyle(document.documentElement).getPropertyValue('--sobe').trim(),
-    d20: getComputedStyle(document.querySelector('.marca img')).viewTransitionName,
+    d20: getComputedStyle(document.querySelector('.marca .sigil')).viewTransitionName,
   }));
   ok(v.fx === 'suave' && v.sobe === '0' && v.d20 === 'none', 'no suave, so esmaece: nada sobe e a logo nao voa', v);
   await s.ctx.close();

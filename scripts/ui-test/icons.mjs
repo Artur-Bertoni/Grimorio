@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,17 +25,27 @@ await pg.goto(B + '/login');
 await pg.evaluate(() => localStorage.setItem('grim_tema', 'sangue'));
 await pg.goto(B + '/');
 await pg.locator('#brandHome .sigil').waitFor();
-const { svg, cores } = await pg.evaluate(() => {
+const { svg, bruto, cores } = await pg.evaluate(() => {
   const css = getComputedStyle(document.documentElement);
   const cor = (k) => css.getPropertyValue('--' + k).trim() || '#888';
   const logo = document.querySelector('#brandHome .sigil').cloneNode(true);
   logo.removeAttribute('class');
   return {
+    bruto: logo.outerHTML,
     svg: logo.outerHTML.replaceAll(/var\(--([a-z0-9-]+)\)/g, (_, k) => cor(k)),
     cores: Object.fromEntries(['bg', 'fg', 'fg2', 'gold', 'blood', 'blood2', 'blood-dim'].map((k) => [k, cor(k)])),
   };
 });
-writeFileSync(join(DEST, 'icon.svg'), svg.includes('xmlns=') ? svg : svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+const comXmlns = (s) => (s.includes('xmlns=') ? s : s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+writeFileSync(join(DEST, 'icon.svg'), comXmlns(svg));
+if (!process.env.DESTINO) {
+  const vivo = comXmlns(bruto);
+  writeFileSync(join(STATIC, 'components', 'site-logo.html'), vivo.replace('<svg ', () => '<svg class="{{index .Args 0}}" ') + '\n');
+  for (const p of ['404.html', '500.html']) {
+    const arq = join(STATIC, 'pages', p);
+    writeFileSync(arq, readFileSync(arq, 'utf8').replace(/(<div class="dado"[^>]*>)<svg[\s\S]*?<\/svg>/, (_, div) => div + vivo));
+  }
+}
 
 async function png(arquivo, w, h, html) {
   await pg.setViewportSize({ width: w, height: h });
