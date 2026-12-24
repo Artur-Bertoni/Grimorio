@@ -211,6 +211,7 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
             rotulo="E-mail"
             tipo="email"
             auto="email"
+            sensivel
             valor={email}
             dica="Para recuperar a senha e receber os pedidos de entrada nas suas campanhas abertas. Ninguém da mesa vê."
             erro={erros.cnEmail}
@@ -223,6 +224,7 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
               className="fc fc-p"
               rotulo="Senha atual"
               tipo="password"
+              sensivel
               auto="current-password"
               valor={senhaEmail}
               erro={erros.cnEmailSenha}
@@ -263,6 +265,7 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
               className="fc fc-p"
               rotulo="Senha atual"
               tipo="password"
+              sensivel
               auto="current-password"
               valor={atual}
               erro={erros.cnAtual}
@@ -274,6 +277,7 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
             className="fc fc-p"
             rotulo="Senha nova"
             tipo="password"
+            sensivel
             auto="new-password"
             valor={nova}
             dica={DICA_SENHA}
@@ -285,6 +289,7 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
             className="fc fc-p"
             rotulo="Repita a nova"
             tipo="password"
+            sensivel
             auto="new-password"
             valor={repete}
             erro={erros.cnNova2}

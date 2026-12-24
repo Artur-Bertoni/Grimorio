@@ -35,8 +35,12 @@ export type Sessao = {
   discord?: { nome: string } | null
   semSenha?: boolean
   discordDisponivel?: boolean
-  google?: { nome: string } | null
+  google?: { nome: string; email?: string } | null
   googleDisponivel?: boolean
+  mostraWhatsapp?: boolean
+  mostraDiscord?: boolean
+  mostraGoogle?: boolean
+  perfilTema?: string
   admin: boolean
   duasEtapas?: boolean
   iaConfigurada?: boolean

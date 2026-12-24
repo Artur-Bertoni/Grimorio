@@ -83,6 +83,21 @@ public class Usuario {
     @Column(name = "google_nome", length = 100)
     private String googleNome;
 
+    @Column(name = "google_email", length = 254)
+    private String googleEmail;
+
+    @Column(name = "mostra_whatsapp", nullable = false, columnDefinition = "boolean not null default true")
+    private boolean mostraWhatsapp = true;
+
+    @Column(name = "mostra_discord", nullable = false, columnDefinition = "boolean not null default true")
+    private boolean mostraDiscord = true;
+
+    @Column(name = "mostra_google", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean mostraGoogle = false;
+
+    @Column(name = "perfil_tema", length = 40)
+    private String perfilTema;
+
     @Column(name = "sem_senha", nullable = false, columnDefinition = "boolean not null default false")
     private boolean semSenha = false;
 
@@ -102,6 +117,16 @@ public class Usuario {
     public void setGoogleId(String v) { this.googleId = v; }
     public String getGoogleNome() { return googleNome; }
     public void setGoogleNome(String v) { this.googleNome = v; }
+    public String getGoogleEmail() { return googleEmail; }
+    public void setGoogleEmail(String v) { this.googleEmail = v; }
+    public boolean isMostraWhatsapp() { return mostraWhatsapp; }
+    public void setMostraWhatsapp(boolean v) { this.mostraWhatsapp = v; }
+    public boolean isMostraDiscord() { return mostraDiscord; }
+    public void setMostraDiscord(boolean v) { this.mostraDiscord = v; }
+    public boolean isMostraGoogle() { return mostraGoogle; }
+    public void setMostraGoogle(boolean v) { this.mostraGoogle = v; }
+    public String getPerfilTema() { return perfilTema; }
+    public void setPerfilTema(String v) { this.perfilTema = v; }
     public boolean isSemSenha() { return semSenha; }
     public void setSemSenha(boolean v) { this.semSenha = v; }
     public String getFoto() { return foto; }

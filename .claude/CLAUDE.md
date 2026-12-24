@@ -22,7 +22,9 @@ quebrou em produção.
   de um dia anterior, ela vira a de hoje (data atual, itens novos somados), em vez de nascer outra.
 - Dourado é do botão primário; nada mais usa o dourado como fundo.
 - **O app é React + Motion em TypeScript, com build pelo Vite** (12/12/2026), em `web/app/`. As páginas públicas
-  continuam sem build (modelos do Caddy, HTML e JS puro em `web/site/`). Biblioteca nova no app se combina antes.
+  continuam sem build (modelos do Caddy, HTML e JS puro em `web/site/`). Biblioteca nova no app se combina antes
+  (as que entraram: `libphonenumber-js` e `country-flag-icons`, no campo do WhatsApp, em 24/12/2026; as bandeiras são
+  arquivos à parte, nunca embutidas no JS, por `assetsInlineLimit` no `vite.config.ts`).
 - **A CSP não tem `unsafe-eval`** (12/12/2026; só o petite-vue do app antigo precisava). O PixiJS entra pelo
   `pixi.js/unsafe-eval` (o módulo que dispensa o eval) e o pdf.js 6 não usa eval. Biblioteca que precise de eval ou de
   worker criado por `blob:` não entra.
@@ -121,8 +123,8 @@ api/src/main/java/br/com/grimorio/
   repo/       um repositório Spring Data por entidade
   service/    CampanhaService, DocumentoService (e UltimaSessao), IndiceService, PacoteService,
               ModeloService, UsuarioService, ConfigService, IaService, RolagemService,
-              SuporteService, GuiaService, MetricaService, CanalSse, CampanhaEventos e
-              TrilhaDaMesa (a faixa que o mestre toca para a mesa, na memória)
+              SuporteService, ModelosDeEmail (monta os e-mails), GuiaService, MetricaService, CanalSse,
+              CampanhaEventos e TrilhaDaMesa (a faixa que o mestre toca para a mesa, na memória)
   service/map/    o mapa. MapaService é a porta e onde se confere quem pede (mestre ou jogador);
               o resto mora ao lado: MapaBase (a trava de cada mapa, permissões, JSON de saída),
               MapaAvisos (o que sai pelo SSE e para quem), MapaEventos, MapaMovimento, MapaDesfazer,
@@ -140,6 +142,7 @@ api/src/main/java/br/com/grimorio/
   web/        um controller por área, todos sob /api; MidiaArquivoController serve /midia
 api/src/main/resources/application.yml
 api/src/main/resources/seguranca/senhas-comuns.txt   as senhas comuns que o cadastro recusa (SecLists, MIT; a licença vai no topo)
+api/src/main/resources/emails/   os modelos HTML dos e-mails (base.html e um arquivo por e-mail, ver "Suporte")
 api/src/main/resources/db/changelog/   changelog.yaml (a lista, em ordem) e sql/ (as migrações do Liquibase)
 
 web/app/      o app: index.html, vite.config.ts, package.json e src/
@@ -180,9 +183,11 @@ web/app/      o app: index.html, vite.config.ts, package.json e src/
                    (a conversa, de amigo e de grupo), group-window (novo grupo e os detalhes), profile-window (com o
                    *Contatar*), photo (recorta a foto em 320px), PendingNotice (os pedidos no canto, na entrada) e push
     support/       support e storage-full
-    settings/      Configurações, uma seção por arquivo (Profile e Divulgation entram na Conta e na campanha);
-                   system/ é o grupo Sistema, só para quem administra
-  src/theme/       themes.ts (TEMAS e ESTILOS), apply.ts (aplicar e trocar o tema), preference.ts
+    settings/      Configurações, uma seção por arquivo (Profile e Divulgation entram na Conta e na campanha;
+                   phone-field é o WhatsApp com a bandeira e a máscara, sob demanda); system/ é o grupo Sistema,
+                   só para quem administra
+  src/theme/       themes.ts (TEMAS e ESTILOS), apply.ts (aplicar e trocar o tema), preference.ts, scoped.ts (o tema de um
+                   pedaço da tela só, como o do perfil)
   src/immersion/   a imersão: o manifesto de cada tema (themes/{pasta}/), o motor do ambiente, os eventos do jogo e as
                    reações, os Momentos do mestre, as preferências, os dados em 3D (dice3d/) e o ambiente do site (site.ts)
   src/motion/      level.ts (os quatro níveis), tokens.ts (durações, curvas, molas), sounds, vibration, Counter
@@ -265,7 +270,9 @@ Os nomes curtos abaixo (`shared/state/guide.ts`, `styles/tokens.css`) são relat
   interruptor** (`<label className="sw"><input type="checkbox" role="switch">`); caixa de marcar fica para
   escolher vários itens de uma lista. Os dois têm o desenho do site (nunca o do navegador) e, ligados,
   clareiam em `--fg2`, sem dourado. Página de Configurações com várias partes tem um primário no máximo:
-  o "salvar" de cada parte é `.btn.sec.m`.
+  o "salvar" de cada parte é `.btn.sec.m`. **Dado sensível que já foi salvo** (telefone, e-mail, senha) volta preenchido:
+  `Campo` com `sensivel` (`shared/ui/page.tsx`) mostra o valor embaçado e um olho ao lado que o revela (na senha, o olho
+  troca o `type`); `antes` põe um controle à esquerda do campo, dentro do mesmo grupo (a bandeira do telefone).
 - **O primário é preenchido** (`.btn`: fundo dourado, texto `--sobre-gold`) e há no máximo um por
   região. Alternância ligada (`.ibtn.on`, `aria-pressed`) usa fundo `--bg4`, nunca dourado, para
   não competir com o primário. Ação destrutiva numa barra é `.tbtn.d.encerra` (texto, sem borda).
@@ -443,7 +450,9 @@ para quem administra, 19/12/2026): TOTP de 6 dígitos (`DuasEtapasService`, `usu
 impede usar o mesmo código duas vezes), ligada em Configurações › Conta (`/api/admin/duas-etapas/iniciar|confirmar|desligar`;
 desligar pede senha e código). No login, `LoginComDuasEtapas` (o único provedor de autenticação) responde 401
 `duas-etapas` quando falta o código e `codigo-errado` quando ele não confere; o login (`js/site-login.js`) mostra o
-campo do código. O QR é SVG gerado no servidor pelo ZXing (`com.google.zxing:core`). **Aceite**: o cadastro exige marcar "li e aceito os termos e a privacidade" (`aceite: true` em `/api/registrar`; sem ele, 400
+campo do código. O QR é SVG gerado no servidor pelo ZXing (`com.google.zxing:core`); com `URL_PUBLICA` em https, o
+endereço `otpauth` leva `image=` com o ícone do site, que só alguns aplicativos mostram (o Google Authenticator e o da
+Microsoft mostram as iniciais), e só quem liga as duas etapas de novo ganha o endereço novo. **Aceite**: o cadastro exige marcar "li e aceito os termos e a privacidade" (`aceite: true` em `/api/registrar`; sem ele, 400
 `codigo: "aceite"`) e grava `usuario.termos_aceitos_em`, a prova do aceite; conta criada pela Administração fica sem data.
 **Não há banner de cookies de propósito**: os três cookies (sessão, `GRIMORIO_LEMBRAR`, `XSRF-TOKEN`) são necessários e o guia
 de cookies da ANPD dispensa consentimento para eles. Cookie, script ou serviço de terceiros novo (análise, anúncio, pagamento)
@@ -507,7 +516,12 @@ públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a ú
   senha. **O e-mail do Google entra na conta** (decisão do dono, 23/12/2026), só se o Google o dá por verificado: a conta sem
   e-mail passa a usá-lo, já confirmado; a que tem o mesmo e-mail o confirma; a que tem outro continua com o dela. Google
   sem conta ligada cujo e-mail já é de outra conta não cria conta nem entra nela (`?google=email-em-uso`: entre com a senha
-  e ligue o Google), para ninguém tomar conta alheia por um e-mail não confirmado. O Google não aparece no perfil. O
+  e ligue o Google), para ninguém tomar conta alheia por um e-mail não confirmado. **O que o perfil mostra** (migração
+  `011-profile-display.sql`, pedido do dono, 24/12/2026): `usuario.mostra_whatsapp`, `mostra_discord` (ligados de saída) e
+  `mostra_google` (desligado), um interruptor cada em Configurações › Conta; o do Google põe no *Contatar* o e-mail da conta
+  Google (`google_email`, gravado ao ligar e atualizado a cada entrada por ele, mesmo diferente do e-mail da conta).
+  `perfil_tema` é o tema com que os outros veem o perfil (a janela e a prévia ao lado do formulário, por `theme/scoped.ts`:
+  `peleLocal` monta as cores do tema no esquema de quem olha, `vestePele` as põe no elemento); vazio, vale o de quem abre. O
   Client ID e o Client Secret de cada um ficam em Configurações › Sistema › Integrações (`discord.clientId`,
   `discord.segredo`, `google.clientId`, `google.segredo`, os segredos em `SEGREDOS`), que mostra o endereço de volta a
   cadastrar. Os endereços dos provedores vêm de `DISCORD_URL` e `GOOGLE_URL` (só o teste os troca; `GOOGLE_URL` vazia é o
@@ -526,6 +540,17 @@ sempre e enviada por SMTP quando ele está configurado em Configurações › Si
 `config`; a senha nunca volta para o navegador). O destino padrão é `grimorio.suporte-email`.
 A biblioteca de e-mail entra direto (`jakarta.mail` + `angus-mail`), sem o starter, com
 versão fixa no `pom.xml`.
+
+**Todo e-mail sai de um modelo HTML** (pedido do dono, 24/12/2026) em `api/src/main/resources/emails/`: `base.html` (a moldura,
+com a logo `{site}/images/icon-192.png`, o título e o rodapé) e um arquivo por e-mail (`confirmar-email`, `redefinir-senha`,
+`pedido-de-entrada`, `suporte`, `teste`), cujo `<title>` é o assunto. `ModelosDeEmail.monta(nome, dados)` preenche: `{{x}}`
+escapado (quebra de linha vira `<br>`), `{{{x}}}` cru (só para o que o próprio servidor monta) e `{{#x}}…{{/x}}` some quando
+`x` está vazio. Valor inserido nunca é relido como modelo. A versão em texto sai do próprio HTML, e o envio leva as duas
+(`multipart/alternative` no SMTP, `html` e `text` no Resend e no Brevo). E-mail novo é um arquivo na pasta e uma chamada a
+`SuporteService.enviarModelo(para, nome, dados)`. Os modelos são HTML de e-mail: tabela, estilo inline e cor em hex (não há
+token nem folha de estilo), largura até 600px. O endereço do site é `URL_PUBLICA`; sem ela, o de quem pediu (a logo e o
+rodapé somem se nenhum dos dois existe). O avatar do remetente na caixa de entrada (o "G" do Outlook) não sai do e-mail:
+depende do provedor (BIMI e afins).
 
 **Mapa (tabletop)**: fora do guia e da mesa, em três tabelas (`mapa`, `mapa_elemento` com `tipo`
 TOKEN/DESENHO/PAREDE/FOG, `mapa_historico`, que guarda os 500 registros mais novos de cada mapa: `MapaBase.registra` poda

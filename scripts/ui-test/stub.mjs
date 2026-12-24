@@ -149,7 +149,7 @@ function zera() {
         locais: [{ id: 'l9', nome: 'Pensao', img: 'img/npc-1.png', desc: 'Onde todos dormem.' }], resumos: [{ n: 1, titulo: 'O começo', data: '01/01/2026', texto: 'Aconteceu muita coisa.' }],
         ev: [], npcs: [{ id: 'n9', nome: 'Liberado', img: 'img/npc-1.png', desc: 'Um rosto conhecido.' }], at: 1 }), versao: 1 },
     },
-    perfil: { id: 1, login: 'mestre', nome: 'Mestre de teste', admin: true, iaConfigurada: false, emailConfirmado: false, envioEmail: false, foto: null, bio: '', sistemas: [], perfilTodas: false, telefone: '', discord: null, semSenha: false, discordDisponivel: true, google: null, googleDisponivel: true },
+    perfil: { id: 1, login: 'mestre', nome: 'Mestre de teste', admin: true, iaConfigurada: false, emailConfirmado: false, envioEmail: false, foto: null, bio: '', sistemas: [], perfilTodas: false, telefone: '', discord: null, semSenha: false, discordDisponivel: true, google: null, googleDisponivel: true, mostraWhatsapp: true, mostraDiscord: true, mostraGoogle: false, perfilTema: '' },
     senha: 'segredo123',
     imgs: Object.keys(IMGS).sort((a, b) => a.localeCompare(b)),
     docs: [{ id: 50, abrev: 'LB', nome: 'Livro de regras', paginas: 120, tamanho: 1048576, publico: false }],
@@ -823,6 +823,8 @@ function mudaPerfil(c) {
     if (t && !/^\+?\d{8,15}$/.test(t)) return envia(c.res, 400, { erro: 'o telefone precisa do DDD e só de números, como +55 11 91234-5678' });
     ST.perfil.telefone = !t ? '' : t.startsWith('+') ? t : '+55' + t;
   }
+  for (const k of ['mostraWhatsapp', 'mostraDiscord', 'mostraGoogle']) if (b[k] != null) ST.perfil[k] = !!b[k];
+  if (b.perfilTema != null) ST.perfil.perfilTema = String(b.perfilTema);
   if (b.tourVisto) ST.perfil.toursVistos = [...new Set([...(ST.perfil.toursVistos || []), b.tourVisto])];
   envia(c.res, 200, { ...ST.perfil, senhaTrocada: !!b.senhaNova });
 }
@@ -930,7 +932,7 @@ function perfilDoStub(c) {
   const campanhas = eu ? CAMPS.map(x => ({ id: x.id, nome: x.nome, sistema: x.sistema || '', papel: x.papel, publica: !!x.publica, comum: false }))
     : [{ id: 1, nome: 'Campanha de teste', sistema: 'Sistema de teste', papel: 'JOGADOR', publica: false, comum: true }];
   envia(c.res, 200, { id: p.id, nome: p.nome, login: p.login, foto: p.foto || null, bio: eu ? ST.perfil.bio : 'Gosto de mistério e de mesas longas.',
-    sistemas: eu ? ST.perfil.sistemas : ['Sistema de teste'], eu, todas: eu ? ST.perfil.perfilTodas : false, campanhas, amizade, desde: Date.now() - 3e10,
+    sistemas: eu ? ST.perfil.sistemas : ['Sistema de teste'], eu, todas: eu ? ST.perfil.perfilTodas : false, campanhas, amizade, desde: Date.now() - 3e10, tema: eu ? ST.perfil.perfilTema || undefined : 'floresta',
     ...(amizade === 'amigo' ? { contato: { whatsapp: '5511912345678', discord: '123456789012345678', discordNome: 'jogadora' } } : {}) });
 }
 function pedeAmizadeStub(c) {
@@ -1073,7 +1075,7 @@ const ROTAS = {
     [/^\/api\/grupos\/(\d+)\/foto$/, c => envia(c.res, 200, IMGS['pc-2.png'], 'image/png')],
     ['/api/publico/discord', c => envia(c.res, 200, { ligado: !!ST.perfil.discordDisponivel })],
     ['/api/publico/google', c => envia(c.res, 200, { ligado: !!ST.perfil.googleDisponivel })],
-    ['/api/google/ligar', c => { ST.perfil.google = { nome: 'Mestre no Google' }; c.res.writeHead(302, { Location: '/?google=ligado#/configuracoes/conta' }); c.res.end(); }],
+    ['/api/google/ligar', c => { ST.perfil.google = { nome: 'Mestre no Google', email: 'mestre@gmail.example' }; c.res.writeHead(302, { Location: '/?google=ligado#/configuracoes/conta' }); c.res.end(); }],
     ['/api/discord/ligar', c => { ST.perfil.discord = { nome: 'Mestre no Discord' }; c.res.writeHead(302, { Location: '/?discord=ligado#/configuracoes/conta' }); c.res.end(); }],
     [/^\/api\/usuarios\/(\d+)\/foto$/, c => envia(c.res, 200, IMGS['pc-2.png'], 'image/png')],
     [/^\/api\/conversas\/(\d+)$/, conversaStub],

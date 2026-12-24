@@ -5,12 +5,17 @@ import { aviso } from '@/shared/layers/layers'
 import { recarregaSessao, useApp } from '@/shared/state/state'
 import { Avatar } from '@/shared/ui/avatar'
 import { reduzFoto } from '@/features/social/photo'
-import { CartaoDoPerfil } from '@/features/social/profile-window'
+import { CartaoDoPerfil, Contatar, temContato, useVestePele, type Contato } from '@/features/social/profile-window'
+import { TEMAS } from '@/theme/themes'
 
 const BIO_MAX = 600
 const SISTEMAS_MAX = 12
 
-export type RascunhoDoPerfil = { bio: string; sistemas: string[]; todas: boolean }
+export type RascunhoDoPerfil = { bio: string; sistemas: string[]; todas: boolean; tema: string }
+
+const LISTA_DE_TEMAS = Object.entries(TEMAS)
+  .map(([id, t]) => ({ id, nome: t.nome }))
+  .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 
 export function usePerfilProprio() {
   const eu = useApp((e) => e.eu)
@@ -18,15 +23,29 @@ export function usePerfilProprio() {
     bio: eu?.bio ?? '',
     sistemas: eu?.sistemas ?? [],
     todas: eu?.perfilTodas ?? false,
+    tema: eu?.perfilTema ?? '',
   }))
   return { eu, r, setR }
 }
 
+function contatoProprio(eu: NonNullable<ReturnType<typeof usePerfilProprio>['eu']>): Contato {
+  const c: Contato = {}
+  if (eu.telefone && eu.mostraWhatsapp !== false) c.whatsapp = eu.telefone.replace('+', '')
+  if (eu.discord && eu.mostraDiscord !== false) {
+    c.discord = 'eu'
+    c.discordNome = eu.discord.nome
+  }
+  if (eu.google?.email && eu.mostraGoogle) c.email = eu.google.email
+  return c
+}
+
 export function PreviaDoPerfil({ r }: Readonly<{ r: RascunhoDoPerfil }>) {
   const eu = useApp((e) => e.eu)
+  const ref = useVestePele<HTMLDivElement>(r.tema || undefined)
   if (!eu) return null
+  const contato = contatoProprio(eu)
   return (
-    <div className="perfiljan colcartao">
+    <div className="perfiljan colcartao" ref={ref}>
       <CartaoDoPerfil
         p={{
           id: eu.id,
@@ -37,6 +56,7 @@ export function PreviaDoPerfil({ r }: Readonly<{ r: RascunhoDoPerfil }>) {
           sistemas: r.sistemas,
         }}
       />
+      {temContato(contato) && <Contatar c={contato} previa />}
     </div>
   )
 }
@@ -89,7 +109,10 @@ export function PerfilDaConta({
 
   function salva(): void {
     setOcupado('perfil')
-    api('/api/perfil', { method: 'PUT', body: { bio: r.bio, sistemas: r.sistemas, perfilTodas: r.todas } })
+    api('/api/perfil', {
+      method: 'PUT',
+      body: { bio: r.bio, sistemas: r.sistemas, perfilTodas: r.todas, perfilTema: r.tema },
+    })
       .then(() => recarregaSessao())
       .then(() => aviso('Perfil salvo', 'ok'))
       .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
@@ -184,6 +207,31 @@ export function PerfilDaConta({
             Pôr
           </button>
         </div>
+      </div>
+      <div className="fc">
+        <label className="flb" htmlFor="cnTema">
+          Tema do perfil
+        </label>
+        <select
+          id="cnTema"
+          className="inp"
+          value={r.tema}
+          aria-describedby="cnTemaD"
+          onChange={(e) => {
+            const tema = e.target.value
+            setR((x) => ({ ...x, tema }))
+          }}
+        >
+          <option value="">O de quem abre o perfil</option>
+          {LISTA_DE_TEMAS.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.nome}
+            </option>
+          ))}
+        </select>
+        <span className="dica" id="cnTemaD">
+          As cores com que os outros veem o seu perfil.
+        </span>
       </div>
       <label className="sw">
         <input

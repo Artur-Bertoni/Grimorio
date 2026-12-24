@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useId, type ReactNode, type Ref } from 'react'
+import { useId, useState, type ReactNode, type Ref } from 'react'
 import { useNivel } from '@/motion/level'
 import { BotaoGuia } from './guide-button'
+import { IconeOlho } from './icons'
 import { CURVA, DUR, duracao } from '@/motion/tokens'
 
 type PropsCabeca = { eyebrow: string; titulo: string; children?: ReactNode }
@@ -38,6 +39,24 @@ type PropsCampo = {
   className?: string
   id?: string
   max?: number
+  sensivel?: boolean
+  modo?: 'tel' | 'email' | 'text' | 'numeric'
+  antes?: ReactNode
+}
+
+function BotaoOlho({ rotulo, visto, troca }: Readonly<{ rotulo: string; visto: boolean; troca: () => void }>) {
+  return (
+    <button
+      type="button"
+      className="ibtn ico olho"
+      aria-pressed={visto}
+      title={visto ? 'Esconder' : 'Mostrar'}
+      onClick={troca}
+    >
+      <IconeOlho aberto={!visto} />
+      <span className="sr-only">Mostrar {rotulo.toLowerCase()}</span>
+    </button>
+  )
 }
 
 export function Campo({
@@ -55,13 +74,43 @@ export function Campo({
   className,
   id: idFixo,
   max,
+  sensivel,
+  modo,
+  antes,
 }: Readonly<PropsCampo>) {
   const gerado = useId()
+  const [visto, setVisto] = useState(false)
   const id = idFixo ?? gerado
   const descr = [dica ? id + '-d' : '', erro ? id + '-e' : ''].filter(Boolean).join(' ') || undefined
+  const grupo = !!(sensivel || antes)
+  const senha = tipo === 'password'
+  const entrada = (
+    <input
+      ref={campoRef}
+      id={idFixo}
+      className="inp"
+      type={senha && visto ? 'text' : tipo}
+      inputMode={modo}
+      autoComplete={auto ?? 'off'}
+      maxLength={max}
+      value={valor}
+      placeholder={placeholder}
+      aria-labelledby={grupo ? id + '-r' : undefined}
+      aria-required={obrig || undefined}
+      aria-invalid={erro ? true : undefined}
+      aria-describedby={descr}
+      onChange={(e) => muda(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && aoEnter) {
+          e.preventDefault()
+          aoEnter()
+        }
+      }}
+    />
+  )
   return (
     <label className={className}>
-      <span className="frotx">
+      <span className="frotx" id={grupo ? id + '-r' : undefined}>
         {rotulo}
         {obrig && (
           <span className="obrig" aria-hidden="true">
@@ -69,26 +118,15 @@ export function Campo({
           </span>
         )}
       </span>
-      <input
-        ref={campoRef}
-        id={idFixo}
-        className="inp"
-        type={tipo}
-        autoComplete={auto ?? 'off'}
-        maxLength={max}
-        value={valor}
-        placeholder={placeholder}
-        aria-required={obrig || undefined}
-        aria-invalid={erro ? true : undefined}
-        aria-describedby={descr}
-        onChange={(e) => muda(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && aoEnter) {
-            e.preventDefault()
-            aoEnter()
-          }
-        }}
-      />
+      {grupo ? (
+        <span className="inpgrupo" data-oculto={sensivel && !senha && !visto ? '' : undefined}>
+          {antes}
+          {entrada}
+          {sensivel && <BotaoOlho rotulo={rotulo} visto={visto} troca={() => setVisto((v) => !v)} />}
+        </span>
+      ) : (
+        entrada
+      )}
       {dica && (
         <span className="dica" id={id + '-d'}>
           {dica}

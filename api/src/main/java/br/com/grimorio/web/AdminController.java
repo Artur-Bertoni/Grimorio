@@ -208,7 +208,7 @@ public class AdminController {
     }
 
     private void gravarEmail(Map<String, String> body) {
-        for (String[] k : new String[][]{{"suporteEmail", SuporteService.DESTINO}, {"smtpHost", SuporteService.SMTP_HOST},
+        for (String[] k : new String[][]{{"suporteEmail", SuporteService.CHAVE_DO_DESTINO}, {"smtpHost", SuporteService.SMTP_HOST},
                 {"smtpPorta", SuporteService.SMTP_PORTA}, {"smtpUsuario", SuporteService.SMTP_USUARIO},
                 {"smtpRemetente", SuporteService.SMTP_REMETENTE}}) {
             if (body.containsKey(k[0])) config.set(k[1], aparado(body.get(k[0])));

@@ -184,6 +184,7 @@ public class EntradaExternaController {
         }
         if (!u.isAtivo()) return vai(PAGINA_LOGIN + p + "=desativada");
         if (u.temDuasEtapas()) return vai(PAGINA_LOGIN + p + "=duas-etapas");
+        usuarios.atualizarFora(p, u.getId(), id.nome(), id.email());
         login.entra(u, p, req, res);
         return vai(destino);
     }

@@ -1,5 +1,6 @@
 package br.com.grimorio.service;
 
+import br.com.grimorio.config.AppProps;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.repo.UsuarioRepo;
 import com.google.zxing.BarcodeFormat;
@@ -32,10 +33,12 @@ public class DuasEtapasService {
 
     private final UsuarioRepo usuarios;
     private final CifraDeConfig cifra;
+    private final AppProps props;
     private final SecureRandom sorte = new SecureRandom();
     private final Clock relogio = Clock.systemUTC();
 
-    public DuasEtapasService(UsuarioRepo usuarios, CifraDeConfig cifra) {
+    public DuasEtapasService(UsuarioRepo usuarios, CifraDeConfig cifra, AppProps props) {
+        this.props = props;
         this.usuarios = usuarios;
         this.cifra = cifra;
     }
@@ -58,6 +61,12 @@ public class DuasEtapasService {
         return n;
     }
 
+    private String imagem() {
+        String b = props.urlPublicaResolvida();
+        if (b == null || !b.startsWith("https://")) return "";
+        return "&image=" + UriUtils.encodeQueryParam(br.com.grimorio.service.social.EntradaExterna.semBarraNoFim(b) + "/images/icon-512-maskable.png", StandardCharsets.UTF_8);
+    }
+
     public record Preparo(String segredo, String uri, String qr) { }
 
     public Preparo preparar(String login) {
@@ -66,7 +75,7 @@ public class DuasEtapasService {
         String segredo = base32(b);
         String rotulo = UriUtils.encodePathSegment(EMISSOR + ":" + login, StandardCharsets.UTF_8);
         String uri = "otpauth://totp/" + rotulo + "?secret=" + segredo + "&issuer="
-                + UriUtils.encodeQueryParam(EMISSOR, StandardCharsets.UTF_8) + "&digits=6&period=" + PERIODO;
+                + UriUtils.encodeQueryParam(EMISSOR, StandardCharsets.UTF_8) + "&digits=6&period=" + PERIODO + imagem();
         return new Preparo(segredo, uri, qrSvg(uri));
     }
 

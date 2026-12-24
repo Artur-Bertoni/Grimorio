@@ -3,6 +3,7 @@ package br.com.grimorio.web;
 import br.com.grimorio.service.SuporteService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
 import java.util.Map;
@@ -18,7 +19,12 @@ public class SuporteController {
         this.atual = atual;
     }
 
-    public static class Corpo { public String assunto; public String mensagem; public String contato; public String contexto; }
+    public static class Corpo {
+        public String assunto;
+        public String mensagem;
+        public String contato;
+        public String contexto;
+    }
 
     @PostMapping("/suporte")
     public Map<String, Object> abrir(@RequestBody Corpo c) {
@@ -39,11 +45,11 @@ public class SuporteController {
     }
 
     @PostMapping("/admin/suporte/teste")
-    public ResponseEntity<?> testar() {
+    public ResponseEntity<Map<String, Object>> testar() {
         try {
-            suporte.testar();
+            suporte.testar(ServletUriComponentsBuilder.fromCurrentContextPath().toUriString());
             return ResponseEntity.ok(Map.of("ok", true, "para", suporte.destino()));
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             return ResponseEntity.status(502).body(Map.of("erro", "o e-mail não saiu: " + suporte.explicar(e)));
         }
     }

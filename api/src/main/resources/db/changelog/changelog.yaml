@@ -44,3 +44,5 @@ databaseChangeLog:
       file: db/changelog/sql/009-contact-and-discord.sql
   - include:
       file: db/changelog/sql/010-google-login.sql
+  - include:
+      file: db/changelog/sql/011-profile-display.sql

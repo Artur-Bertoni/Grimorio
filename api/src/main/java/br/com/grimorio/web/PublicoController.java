@@ -110,12 +110,8 @@ public class PublicoController {
             String link = UriComponentsBuilder.fromUriString(base)
                     .path("/login").queryParam("redefinir", par.getValue()).toUriString();
             try {
-                email.enviarPara(par.getKey().getEmail(), "[Grimório] Redefinir a senha",
-                        "Olá, " + par.getKey().getNome() + ".\n\n"
-                        + "Alguém pediu para redefinir a senha da conta \"" + par.getKey().getLogin() + "\" neste Grimório.\n"
-                        + "Para escolher uma senha nova, abra o link abaixo. Ele vale por uma hora e só funciona uma vez.\n\n"
-                        + link + "\n\n"
-                        + "Se não foi você, ignore este e-mail: a senha atual continua valendo.\n");
+                email.enviarModelo(par.getKey().getEmail(), "redefinir-senha", Map.of(
+                        "nome", par.getKey().nomeVisivel(), "login", par.getKey().getLogin(), "link", link, "site", base));
             } catch (Exception e) {
                 log.warn("E-mail de redefinicao nao saiu para a conta {}: {}", par.getKey().getId(), e.toString());
             }

@@ -202,7 +202,7 @@ Do `WEB`:
 | `API_URL` | onde está a api (`grimorio.railway.internal:8080` no Railway, `host.docker.internal:8080` no compose) |
 | `URL_PUBLICA` | domínio público do site |
 
-E-mail, chave da IA e textos legais se configuram em Configurações › Sistema.
+E-mail, chave da IA, Discord e Google se configuram em Configurações › Sistema › Integrações. Os textos legais moram em `web/site/texts/` e os modelos dos e-mails em `api/src/main/resources/emails/`.
 
 ## Modelo de dados
 

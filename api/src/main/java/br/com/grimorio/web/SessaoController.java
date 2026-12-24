@@ -27,6 +27,7 @@ import java.util.concurrent.locks.ReentrantLock;
 @RestController
 @RequestMapping("/api")
 public class SessaoController {
+    private static final String CHAVE_EMAIL = "email";
     private final Atual atual;
     private final ConfigService config;
     private final UsuarioService usuarios;
@@ -93,7 +94,7 @@ public class SessaoController {
         m.put("id", u.getId());
         m.put(LOGIN, u.getLogin());
         m.put("nome", u.getNome());
-        m.put("email", u.getEmail());
+        m.put(CHAVE_EMAIL, u.getEmail());
         m.put("emailConfirmado", u.isEmailConfirmado());
         m.put("envioEmail", email.envioConfigurado());
         m.put("foto", PerfilService.versao(u));
@@ -101,8 +102,12 @@ public class SessaoController {
         m.put("sistemas", u.listaDeSistemas());
         m.put("perfilTodas", u.isPerfilTodas());
         m.put("telefone", u.getTelefone() == null ? "" : u.getTelefone());
-        m.put("discord", ligadoA(u.getDiscordId(), u.getDiscordNome()));
-        m.put("google", ligadoA(u.getGoogleId(), u.getGoogleNome()));
+        m.put("discord", ligadoA(u.getDiscordId(), u.getDiscordNome(), null));
+        m.put("google", ligadoA(u.getGoogleId(), u.getGoogleNome(), u.getGoogleEmail()));
+        m.put("mostraWhatsapp", u.isMostraWhatsapp());
+        m.put("mostraDiscord", u.isMostraDiscord());
+        m.put("mostraGoogle", u.isMostraGoogle());
+        m.put("perfilTema", u.getPerfilTema() == null ? "" : u.getPerfilTema());
         m.put("semSenha", u.isSemSenha());
         m.put("toursVistos", UsuarioService.toursVistos(u));
         m.put("admin", u.isAdmin());
@@ -112,9 +117,12 @@ public class SessaoController {
         return m;
     }
 
-    private static Map<String, Object> ligadoA(String externo, String nome) {
+    private static Map<String, Object> ligadoA(String externo, String nome, String email) {
         if (externo == null) return null; // NOSONAR
-        return Map.of("nome", nome == null ? "" : nome);
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("nome", nome == null ? "" : nome);
+        if (email != null) m.put(CHAVE_EMAIL, email);
+        return m;
     }
 
     private boolean confereSenha(Usuario u, String senhaAtual) {
@@ -124,6 +132,8 @@ public class SessaoController {
     private void gravaPerfil(Long uid, MeuPerfil p) {
         if (p.bio != null || p.sistemas != null || p.perfilTodas != null) usuarios.definirPerfil(uid, p.bio, p.sistemas, p.perfilTodas);
         if (p.telefone != null) usuarios.definirTelefone(uid, p.telefone);
+        if (p.mostraWhatsapp != null || p.mostraDiscord != null || p.mostraGoogle != null || p.perfilTema != null)
+            usuarios.definirExibicao(uid, p.mostraWhatsapp, p.mostraDiscord, p.mostraGoogle, p.perfilTema);
         if (p.tourVisto != null) usuarios.marcarTour(uid, p.tourVisto);
     }
 
@@ -137,6 +147,10 @@ public class SessaoController {
         public java.util.List<String> sistemas;
         public Boolean perfilTodas;
         public String telefone;
+        public Boolean mostraWhatsapp;
+        public Boolean mostraDiscord;
+        public Boolean mostraGoogle;
+        public String perfilTema;
     }
 
     @PutMapping("/perfil")
@@ -166,7 +180,7 @@ public class SessaoController {
         r.put("id", d.getId());
         r.put(LOGIN, d.getLogin());
         r.put("nome", d.getNome());
-        r.put("email", d.getEmail());
+        r.put(CHAVE_EMAIL, d.getEmail());
         r.put("emailConfirmado", d.isEmailConfirmado());
         r.put("telefone", d.getTelefone() == null ? "" : d.getTelefone());
         r.put("semSenha", d.isSemSenha());

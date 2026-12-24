@@ -235,6 +235,22 @@ public class UsuarioService implements UserDetailsService {
     }
 
     @Transactional
+    public void definirExibicao(Long id, Boolean whatsapp, Boolean discord, Boolean google, String tema) {
+        Usuario u = buscar(id);
+        if (whatsapp != null) u.setMostraWhatsapp(whatsapp);
+        if (discord != null) u.setMostraDiscord(discord);
+        if (google != null) u.setMostraGoogle(google);
+        if (tema != null) {
+            String t = tema.strip();
+            if (!t.isEmpty() && !TEMA.matcher(t).matches()) throw new IllegalArgumentException("tema desconhecido");
+            u.setPerfilTema(t.isEmpty() ? null : t);
+        }
+        repo.save(u);
+    }
+
+    private static final java.util.regex.Pattern TEMA = java.util.regex.Pattern.compile("[a-z][a-z0-9-]{0,39}");
+
+    @Transactional
     public void definirTelefone(Long id, String telefone) {
         Usuario u = buscar(id);
         u.setTelefone(telefoneValido(telefone));
@@ -253,13 +269,16 @@ public class UsuarioService implements UserDetailsService {
         };
     }
 
-    private static void poeFora(Usuario u, String provedor, String externo, String nome) {
+    private static void poeFora(Usuario u, String provedor, String externo, String nome, String email) {
         if (DISCORD.equals(provedor)) {
             u.setDiscordId(externo);
             u.setDiscordNome(externo == null ? null : CorteDeTexto.corta(nome, 64));
         } else if (GOOGLE.equals(provedor)) {
             u.setGoogleId(externo);
             u.setGoogleNome(externo == null ? null : CorteDeTexto.corta(nome, 100));
+            boolean valido = externo != null && email != null && email.length() <= 200 && EMAIL.matcher(email).matches();
+            u.setGoogleEmail(valido ? email : null);
+            if (externo == null) u.setMostraGoogle(false);
         } else {
             throw new IllegalArgumentException("entrada desconhecida");
         }
@@ -280,8 +299,17 @@ public class UsuarioService implements UserDetailsService {
     public void ligarFora(String provedor, Long id, String externo, String nome, String email) {
         Usuario u = buscar(id);
         achaPorFora(provedor, externo).filter(o -> !o.getId().equals(id)).ifPresent(o -> { throw new JaLigada(); });
-        poeFora(u, provedor, externo, nome);
+        poeFora(u, provedor, externo, nome, email);
         aproveitaEmail(u, email);
+        repo.save(u);
+    }
+
+    @Transactional
+    public void atualizarFora(String provedor, Long id, String nome, String email) {
+        Usuario u = buscar(id);
+        String externo = DISCORD.equals(provedor) ? u.getDiscordId() : u.getGoogleId();
+        if (externo == null) return;
+        poeFora(u, provedor, externo, nome, email);
         repo.save(u);
     }
 
@@ -289,7 +317,7 @@ public class UsuarioService implements UserDetailsService {
     public void desligarFora(String provedor, Long id) {
         Usuario u = buscar(id);
         if (u.isSemSenha()) throw new IllegalArgumentException("crie uma senha antes, para não perder o acesso à conta");
-        poeFora(u, provedor, null, null);
+        poeFora(u, provedor, null, null, null);
         repo.save(u);
     }
 
@@ -299,7 +327,7 @@ public class UsuarioService implements UserDetailsService {
         byte[] b = new byte[24];
         sorte.nextBytes(b);
         Usuario u = nova(login, nome, java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(b), admin, Instant.now());
-        poeFora(u, provedor, externo, nome);
+        poeFora(u, provedor, externo, nome, email);
         u.setSemSenha(true);
         u = repo.save(u);
         aproveitaEmail(u, email);

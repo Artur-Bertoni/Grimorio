@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { janela } from '@/shared/layers/layers'
 import { confirmar } from '@/shared/layers/confirm'
@@ -7,6 +7,8 @@ import { lojaApp } from '@/shared/state/state'
 import { Avatar, type Pessoa } from '@/shared/ui/avatar'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
+import { IconeEmail, LogoDiscord, LogoWhatsapp } from '@/shared/ui/icons'
+import { peleLocal, vestePele } from '@/theme/scoped'
 import { aceitaAmizade, bloqueia, desbloqueia, desfazAmizade, pedeAmizade } from './social-state'
 
 /* ---------- PERFIL ---------- */
@@ -28,8 +30,11 @@ export type Perfil = Pessoa & {
   campanhas: CampanhaDoPerfil[]
   amizade: 'eu' | 'amigo' | 'enviado' | 'recebido' | 'nenhuma' | 'bloqueado'
   desde: number
-  contato?: { whatsapp?: string; discord?: string; discordNome?: string }
+  contato?: Contato
+  tema?: string
 }
+
+export type Contato = { whatsapp?: string; discord?: string; discordNome?: string; email?: string }
 
 const ANO = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
 
@@ -202,32 +207,75 @@ function Acoes({ p, recarrega, fechar }: Readonly<{ p: Perfil; recarrega: () => 
   )
 }
 
-function Contatar({ c }: Readonly<{ c: NonNullable<Perfil['contato']> }>) {
+export function temContato(c: Contato | undefined): c is Contato {
+  return !!(c && (c.whatsapp || c.discord || c.email))
+}
+
+function ItemDeContato({
+  href,
+  previa,
+  externo,
+  title,
+  children,
+}: Readonly<{ href: string; previa?: boolean; externo?: boolean; title?: string; children: ReactNode }>) {
+  if (previa) return <span className="btn sec m fora-btn">{children}</span>
   return (
-    <section className="perfilsec" aria-labelledby="pfContato" id="pfContatar">
-      <h3 className="flb" id="pfContato">
+    <a
+      className="btn sec m fora-btn"
+      href={href}
+      title={title}
+      target={externo ? '_blank' : undefined}
+      rel={externo ? 'noopener noreferrer' : undefined}
+    >
+      {children}
+    </a>
+  )
+}
+
+export function Contatar({ c, previa }: Readonly<{ c: Contato; previa?: boolean }>) {
+  const t = previa ? 'pvContato' : 'pfContato'
+  return (
+    <section className="perfilsec" aria-labelledby={t} id={previa ? undefined : 'pfContatar'}>
+      <h3 className="flb" id={t}>
         Contatar
       </h3>
       <div className="linha">
         {c.whatsapp && (
-          <a className="btn sec m" href={'https://wa.me/' + c.whatsapp} target="_blank" rel="noopener noreferrer">
+          <ItemDeContato href={'https://wa.me/' + c.whatsapp} previa={previa} externo>
+            <LogoWhatsapp />
             WhatsApp
-          </a>
+          </ItemDeContato>
         )}
         {c.discord && (
-          <a
-            className="btn sec m"
+          <ItemDeContato
             href={'https://discord.com/users/' + c.discord}
-            target="_blank"
-            rel="noopener noreferrer"
+            previa={previa}
+            externo
             title={c.discordNome || undefined}
           >
+            <LogoDiscord />
             Discord
-          </a>
+          </ItemDeContato>
+        )}
+        {c.email && (
+          <ItemDeContato href={'mailto:' + c.email} previa={previa} title={c.email}>
+            <IconeEmail />
+            E-mail
+          </ItemDeContato>
         )}
       </div>
     </section>
   )
+}
+
+export function useVestePele<T extends HTMLElement>(tema: string | undefined, acima?: string) {
+  const ref = useRef<T>(null)
+  useEffect(() => {
+    const el = ref.current && acima ? ref.current.closest<HTMLElement>(acima) : ref.current
+    if (!el) return
+    return vestePele(el, peleLocal(tema))
+  }, [tema, acima])
+  return ref
 }
 
 function CorpoPerfil({ id, fechar }: Readonly<{ id: number; fechar: () => void }>) {
@@ -240,13 +288,14 @@ function CorpoPerfil({ id, fechar }: Readonly<{ id: number; fechar: () => void }
       .catch((e: unknown) => setErro(mensagemDeErro(e)))
   }, [id])
   useEffect(carrega, [carrega])
+  const ref = useVestePele<HTMLDivElement>(p?.tema, '.sheet')
 
   if (erro) return <ErroAoCarregar texto={erro} tentar={carrega} />
   if (!p) return <CarregandoLista linhas={4} rotulo="Carregando o perfil" />
   return (
-    <div className="perfiljan">
+    <div className="perfiljan" ref={ref}>
       <CartaoDoPerfil p={p} acoes={<Acoes p={p} recarrega={carrega} fechar={fechar} />} />
-      {p.contato && (p.contato.whatsapp || p.contato.discord) && <Contatar c={p.contato} />}
+      {temContato(p.contato) && <Contatar c={p.contato} />}
       <section className="perfilsec" aria-labelledby="pfCamps">
         <h3 className="flb" id="pfCamps">
           Campanhas

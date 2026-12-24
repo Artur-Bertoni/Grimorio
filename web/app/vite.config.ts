@@ -80,6 +80,7 @@ export default defineConfig(({ command }) => ({
   build: {
     outDir: 'dist',
     sourcemap: 'hidden',
+    assetsInlineLimit: (arquivo: string) => (/[\\/]country-flag-icons[\\/]/.test(arquivo) ? false : undefined),
     rolldownOptions: {
       input: { index: INDICE, ambiente: AMBIENTE_DO_SITE },
       output: {

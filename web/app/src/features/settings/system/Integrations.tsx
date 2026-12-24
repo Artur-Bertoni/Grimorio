@@ -4,6 +4,7 @@ import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { lojaApp } from '@/shared/state/state'
 import { aviso } from '@/shared/layers/layers'
+import { LogoDiscord, LogoGoogle } from '@/shared/ui/icons'
 import { MASCARA, falhou } from './common'
 
 type Config = {
@@ -174,7 +175,8 @@ function EntradaDeFora({ c, f }: Readonly<{ c: Config; f: Fora }>) {
   const t = 'sis' + f.rotulo + 'T'
   return (
     <section className="fld sis-sec" aria-labelledby={t}>
-      <h3 className="flb" id={t}>
+      <h3 className="flb fora-tit" id={t}>
+        {f.p === 'google' ? <LogoGoogle /> : <LogoDiscord />}
         {f.rotulo}
       </h3>
       <p className="sm muted m0">

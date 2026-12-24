@@ -4,9 +4,19 @@ import br.com.grimorio.config.AppProps;
 import br.com.grimorio.model.Chamado;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.repo.ChamadoRepo;
-import jakarta.mail.*;
+import jakarta.mail.Authenticator;
+import jakarta.mail.Message;
+import jakarta.mail.MessagingException;
+import jakarta.mail.PasswordAuthentication;
+import jakarta.mail.Session;
+import jakarta.mail.Transport;
+import java.io.IOException;
 import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
+import br.com.grimorio.service.ModelosDeEmail.Carta;
+import br.com.grimorio.service.social.EntradaExterna;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -30,9 +40,16 @@ import java.util.*;
 @Service
 public class SuporteService {
     private static final Logger log = LoggerFactory.getLogger(SuporteService.class);
-    public static final String SMTP_HOST = "smtp.host", SMTP_PORTA = "smtp.porta", SMTP_USUARIO = "smtp.usuario",
-            SMTP_SENHA = "smtp.senha", SMTP_REMETENTE = "smtp.remetente", DESTINO = "suporte.email",
-            EMAIL_PROVEDOR = "email.provedor", EMAIL_CHAVE = "email.apiKey";
+    public static final String SMTP_HOST = "smtp.host";
+    public static final String SMTP_PORTA = "smtp.porta";
+    public static final String SMTP_USUARIO = "smtp.usuario";
+    public static final String SMTP_SENHA = "smtp.senha";
+    public static final String SMTP_REMETENTE = "smtp.remetente";
+    public static final String CHAVE_DO_DESTINO = "suporte.email";
+    public static final String EMAIL_PROVEDOR = "email.provedor";
+    public static final String EMAIL_CHAVE = "email.apiKey";
+    private static final String UTF8 = "UTF-8";
+    private static final String EMAIL = "email";
     public static final Set<String> PROVEDORES = Set.of("smtp", "brevo", "resend");
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final ObjectMapper om = JsonMapper.builder().build();
@@ -42,14 +59,16 @@ public class SuporteService {
     private final ChamadoRepo chamados;
     private final ConfigService config;
     private final AppProps props;
+    private final ModelosDeEmail modelos;
 
-    public SuporteService(ChamadoRepo chamados, ConfigService config, AppProps props) {
+    public SuporteService(ChamadoRepo chamados, ConfigService config, AppProps props, ModelosDeEmail modelos) {
         this.chamados = chamados;
         this.config = config;
         this.props = props;
+        this.modelos = modelos;
     }
 
-    public String destino() { return config.get(DESTINO, props.getSuporteEmail()); }
+    public String destino() { return config.get(CHAVE_DO_DESTINO, props.getSuporteEmail()); }
     public String provedor() {
         String p = config.get(EMAIL_PROVEDOR, "smtp").trim().toLowerCase();
         return PROVEDORES.contains(p) ? p : "smtp";
@@ -59,12 +78,13 @@ public class SuporteService {
     }
 
     public Map<String, Object> abrir(Usuario u, String assunto, String mensagem, String contato, String contexto) {
-        String a = limpa(assunto, 120), msg = mensagem == null ? "" : mensagem.trim();
+        String a = limpa(assunto, 120);
+        String msg = mensagem == null ? "" : mensagem.trim();
         if (a.isEmpty()) a = "Sem assunto";
         if (msg.length() < 5) throw new IllegalArgumentException("escreva um pouco mais sobre o que aconteceu");
         msg = CorteDeTexto.corta(msg, 10000);
         String ct = limpa(contato, 200);
-        if (!ct.isEmpty() && !ct.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))
+        if (!ct.isEmpty() && !pareceEmail(ct))
             throw new IllegalArgumentException("o e-mail para resposta parece errado");
         if (chamados.countByUsuarioIdAndCriadoEmAfter(u.getId(), Instant.now().minus(Duration.ofHours(1))) >= POR_HORA)
             throw new IllegalArgumentException("muitas mensagens em pouco tempo; tente de novo daqui a pouco");
@@ -84,9 +104,9 @@ public class SuporteService {
             motivo = "o envio de e-mail não está configurado";
         } else {
             try {
-                enviar(destino(), c.getContato(), "[Grimório] " + a, corpo(c));
+                enviar(destino(), c.getContato(), carta(c));
                 c.setEnviado(true);
-            } catch (Exception e) {
+            } catch (RuntimeException e) {
                 log.warn("Chamado {} gravado, mas o e-mail nao saiu: {}", c.getId(), e.toString());
                 motivo = "o e-mail não saiu agora";
                 c.setErro(limpa(explica(e), 300));
@@ -125,25 +145,27 @@ public class SuporteService {
         c.setResolvido(resolvido);
     }
 
-    public void enviarPara(String para, String assunto, String corpo) throws Exception {
+    public void enviarModelo(String para, String modelo, Map<String, String> dados) {
         if (!envioConfigurado()) throw new IllegalStateException("o envio de e-mail não está configurado");
-        enviar(para, null, assunto, corpo);
+        enviar(para, null, modelos.monta(modelo, dados));
     }
 
-    public void testar() throws Exception {
+    public void testar(String siteDoPedido) {
         if (!envioConfigurado()) throw new IllegalStateException(provedor().equals("smtp")
                 ? "preencha o servidor SMTP primeiro" : "cole a chave do provedor primeiro");
-        enviar(destino(), null, "[Grimório] teste do e-mail de suporte",
-                "Se esta mensagem chegou, o contato com o suporte do Grimório está funcionando.");
+        enviar(destino(), null, modelos.monta("teste", Map.of("site", siteDoPedido == null ? "" : siteDoPedido)));
     }
 
-    private String corpo(Chamado c) {
-        return "Mensagem enviada pelo Grimório em " + QUANDO.format(c.getCriadoEm()) + "\n\n"
-                + "De: " + c.getAutorNome() + " (login " + c.getAutorLogin() + ")\n"
-                + "Responder para: " + (c.getContato() == null ? "não informou e-mail" : c.getContato()) + "\n"
-                + "Assunto: " + c.getAssunto() + "\n"
-                + (c.getContexto() == null || c.getContexto().isBlank() ? "" : "Onde: " + c.getContexto() + "\n")
-                + "\n" + c.getMensagem() + "\n";
+    private Carta carta(Chamado c) {
+        Map<String, String> d = new HashMap<>();
+        d.put("assunto", c.getAssunto());
+        d.put("quando", QUANDO.format(c.getCriadoEm()));
+        d.put("autor", c.getAutorNome());
+        d.put("login", c.getAutorLogin());
+        d.put("contato", c.getContato() == null ? "não informou e-mail" : c.getContato());
+        d.put("onde", c.getContexto() == null ? "" : c.getContexto());
+        d.put("mensagem", c.getMensagem());
+        return modelos.monta("suporte", d);
     }
 
     public String explicar(Throwable e) { return explica(e); }
@@ -157,60 +179,80 @@ public class SuporteService {
         return m;
     }
 
-    private void enviar(String para, String responderPara, String assunto, String corpo) throws Exception {
-        switch (provedor()) {
-            case "brevo" -> enviarBrevo(para, responderPara, assunto, corpo);
-            case "resend" -> enviarResend(para, responderPara, assunto, corpo);
-            default -> enviarSmtp(para, responderPara, assunto, corpo);
+    private void enviar(String para, String responderPara, Carta c) {
+        try {
+            switch (provedor()) {
+                case "brevo" -> enviarBrevo(para, responderPara, c);
+                case "resend" -> enviarResend(para, responderPara, c);
+                default -> enviarSmtp(para, responderPara, c);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw falha(e);
+        } catch (IOException | MessagingException e) {
+            throw falha(e);
         }
+    }
+
+    private static IllegalStateException falha(Exception e) {
+        return new IllegalStateException(e.getMessage() == null ? e.toString() : e.getMessage(), e);
     }
 
     private String base(String padrao) {
         String b = props.getEmailApiBase();
-        return b == null || b.isBlank() ? padrao : b.replaceAll("/+$", "");
+        return b == null || b.isBlank() ? padrao : EntradaExterna.semBarraNoFim(b);
     }
 
-    private void enviarResend(String para, String responderPara, String assunto, String corpo) throws Exception {
+    private void enviarResend(String para, String responderPara, Carta c) throws IOException, InterruptedException {
         String de = config.get(SMTP_REMETENTE, "").trim();
         ObjectNode j = om.createObjectNode();
         j.put("from", de.isEmpty() ? "Grimório <onboarding@resend.dev>" : de);
         j.putArray("to").add(para);
-        j.put("subject", assunto);
-        j.put("text", corpo);
+        j.put("subject", c.assunto());
+        j.put("text", c.texto());
+        j.put("html", c.html());
         if (responderPara != null && !responderPara.isBlank()) j.put("reply_to", responderPara);
         postJson(base("https://api.resend.com") + "/emails", "Authorization", "Bearer " + config.get(EMAIL_CHAVE, "").trim(), j);
     }
 
-    private void enviarBrevo(String para, String responderPara, String assunto, String corpo) throws Exception {
+    private void enviarBrevo(String para, String responderPara, Carta c) throws IOException, InterruptedException {
         String de = config.get(SMTP_REMETENTE, "").trim();
         if (de.isEmpty()) throw new IllegalStateException("o Brevo exige um remetente verificado: preencha o campo Remetente");
         ObjectNode j = om.createObjectNode();
-        j.putObject("sender").put("email", de.replaceAll(".*<(.+)>.*", "$1")).put("name", "Grimório");
-        j.putArray("to").addObject().put("email", para);
-        if (responderPara != null && !responderPara.isBlank()) j.putObject("replyTo").put("email", responderPara);
-        j.put("subject", assunto);
-        j.put("textContent", corpo);
+        j.putObject("sender").put(EMAIL, enderecoDe(de)).put("name", "Grimório");
+        j.putArray("to").addObject().put(EMAIL, para);
+        if (responderPara != null && !responderPara.isBlank()) j.putObject("replyTo").put(EMAIL, responderPara);
+        j.put("subject", c.assunto());
+        j.put("textContent", c.texto());
+        j.put("htmlContent", c.html());
         postJson(base("https://api.brevo.com") + "/v3/smtp/email", "api-key", config.get(EMAIL_CHAVE, "").trim(), j);
     }
 
-    private void postJson(String url, String cabecalho, String valor, ObjectNode corpo) throws Exception {
+    private void postJson(String url, String cabecalho, String valor, ObjectNode corpo) throws IOException, InterruptedException {
         HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20))
                 .header("Content-Type", "application/json").header("Accept", "application/json")
                 .header(cabecalho, valor)
                 .POST(HttpRequest.BodyPublishers.ofString(om.writeValueAsString(corpo), StandardCharsets.UTF_8)).build();
         HttpResponse<String> r = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        if (r.statusCode() / 100 != 2) {
-            String detalhe = r.body();
-            try { JsonNode n = om.readTree(r.body()); detalhe = n.path("message").asString(n.path("error").asString(r.body())); } catch (Exception ignore) { }
-            throw new IllegalStateException("o provedor respondeu " + r.statusCode() + ": " + limpa(detalhe, 200));
+        if (r.statusCode() / 100 != 2)
+            throw new IllegalStateException("o provedor respondeu " + r.statusCode() + ": " + limpa(detalheDo(r.body()), 200));
+    }
+
+    private String detalheDo(String corpo) {
+        try {
+            JsonNode n = om.readTree(corpo);
+            return n.path("message").asString(n.path("error").asString(corpo));
+        } catch (Exception _) {
+            return corpo;
         }
     }
 
-    private void enviarSmtp(String para, String responderPara, String assunto, String corpo) throws Exception {
+    private void enviarSmtp(String para, String responderPara, Carta c) throws MessagingException {
         String host = config.get(SMTP_HOST, "").trim();
         int porta;
-        try { porta = Integer.parseInt(config.get(SMTP_PORTA, "587").trim()); } catch (NumberFormatException e) { porta = 587; }
-        String usuario = config.get(SMTP_USUARIO, "").trim(), senha = config.get(SMTP_SENHA, "");
+        try { porta = Integer.parseInt(config.get(SMTP_PORTA, "587").trim()); } catch (NumberFormatException _) { porta = 587; }
+        String usuario = config.get(SMTP_USUARIO, "").trim();
+        String senha = config.get(SMTP_SENHA, "");
         String de = config.get(SMTP_REMETENTE, usuario).trim();
         if (de.isEmpty()) de = para;
         Properties p = new Properties();
@@ -231,9 +273,29 @@ public class SuporteService {
         m.setFrom(new InternetAddress(de));
         m.setRecipients(Message.RecipientType.TO, InternetAddress.parse(para));
         if (responderPara != null && !responderPara.isBlank()) m.setReplyTo(InternetAddress.parse(responderPara));
-        m.setSubject(assunto, "UTF-8");
-        m.setText(corpo, "UTF-8");
+        m.setSubject(c.assunto(), UTF8);
+        MimeBodyPart texto = new MimeBodyPart();
+        texto.setText(c.texto(), UTF8);
+        MimeBodyPart html = new MimeBodyPart();
+        html.setText(c.html(), UTF8, "html");
+        MimeMultipart partes = new MimeMultipart("alternative");
+        partes.addBodyPart(texto);
+        partes.addBodyPart(html);
+        m.setContent(partes);
         Transport.send(m);
+    }
+
+    private static boolean pareceEmail(String s) {
+        int arroba = s.indexOf('@');
+        int ponto = s.lastIndexOf('.');
+        return arroba > 0 && arroba == s.lastIndexOf('@') && ponto > arroba + 1 && ponto < s.length() - 1
+                && s.chars().noneMatch(Character::isWhitespace);
+    }
+
+    private static String enderecoDe(String remetente) {
+        int ini = remetente.indexOf('<');
+        int fim = remetente.lastIndexOf('>');
+        return ini >= 0 && fim > ini + 1 ? remetente.substring(ini + 1, fim).trim() : remetente;
     }
 
     private static String limpa(String s, int max) {

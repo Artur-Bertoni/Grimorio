@@ -202,22 +202,29 @@ public class PerfilService {
         m.put("campanhas", campanhasDoPerfil(eu, u));
         m.put("amizade", Objects.equals(eu, alvo) ? "eu" : relacao(eu, alvo));
         m.put("desde", u.getCriadoEm().toEpochMilli());
+        if (u.getPerfilTema() != null) m.put("tema", u.getPerfilTema());
         Map<String, Object> contato = contato(eu, u);
         if (!contato.isEmpty()) m.put("contato", contato);
         return m;
     }
 
+    private static boolean temContato(Usuario u) {
+        return (u.isMostraWhatsapp() && u.getTelefone() != null) || (u.isMostraDiscord() && u.getDiscordId() != null)
+                || (u.isMostraGoogle() && u.getGoogleEmail() != null);
+    }
+
     private Map<String, Object> contato(Long eu, Usuario u) {
-        if (u.getTelefone() == null && u.getDiscordId() == null) return Map.of();
+        if (!temContato(u)) return Map.of();
         boolean perto = Objects.equals(eu, u.getId())
                 || (!bloqueios.algumEntre(eu, u.getId()) && (amizades.entre(eu, u.getId()).stream().anyMatch(Amizade::aceita) || dividemMesa(eu, u.getId())));
         if (!perto) return Map.of();
         Map<String, Object> c = new LinkedHashMap<>();
-        if (u.getTelefone() != null) c.put("whatsapp", u.getTelefone().replace("+", ""));
-        if (u.getDiscordId() != null) {
+        if (u.isMostraWhatsapp() && u.getTelefone() != null) c.put("whatsapp", u.getTelefone().replace("+", ""));
+        if (u.isMostraDiscord() && u.getDiscordId() != null) {
             c.put("discord", u.getDiscordId());
             c.put("discordNome", u.getDiscordNome() == null ? "" : u.getDiscordNome());
         }
+        if (u.isMostraGoogle() && u.getGoogleEmail() != null) c.put("email", u.getGoogleEmail());
         return c;
     }
 

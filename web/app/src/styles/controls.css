@@ -504,6 +504,23 @@ fieldset.fchips {
 .inp.m {
   padding: var(--s-1) var(--s-2);
 }
+.inpgrupo {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.inpgrupo > .inp {
+  min-width: 0;
+}
+.inpgrupo[data-oculto] > .inp:not(:focus) {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 var(--s-2) var(--fg);
+}
+.inpgrupo > .olho[aria-pressed='true'] {
+  background: var(--bg4);
+}
 textarea.inp,
 .form textarea {
   resize: vertical;
@@ -1325,8 +1342,9 @@ body:has(.mpbar) .toasts {
     inset: -6px;
   }
   .inp,
-  .form input,
-  .form select {
+  .form input:not([type='checkbox']),
+  .form select,
+  label.sw {
     min-height: var(--alvo);
   }
 }

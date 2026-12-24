@@ -60,6 +60,9 @@ export default async function areaSocial() {
   ok(await perfil.locator('.perfilcamp').count() > 0, 'o perfil mostra as campanhas');
   ok(await espere(perfil.locator('#pfContatar a[href="https://wa.me/5511912345678"]')), 'o perfil do amigo tem Contatar pelo WhatsApp');
   ok(await perfil.locator('#pfContatar a[href^="https://discord.com/users/"]').count() === 1, 'e pelo Discord');
+  ok(await perfil.locator('#pfContatar .fora-btn svg').count() === 2, 'cada contato traz a logo do app');
+  const pele = await pg.locator('.sheet.perfilsheet').evaluate((el) => ({ classe: el.classList.contains('pele-propria'), bg: el.style.getPropertyValue('--bg2') }));
+  ok(pele.classe && !!pele.bg, 'o perfil abre com o tema que a pessoa escolheu', pele);
   await foto('social-perfil');
   await fecha();
 
@@ -125,15 +128,46 @@ export default async function areaSocial() {
   ok(s.bio === 'Mestro há dez anos.' && s.sistemas?.[0] === 'Sistema de teste', 'o perfil e gravado', s);
   await foto('social-conta');
 
+  titulo('social: tema do perfil');
+  await pg.locator('#cnTema').selectOption('noir');
+  const prev = pg.locator('.colprevia .colcartao');
+  ok(await prev.evaluate((el) => el.classList.contains('pele-propria') && !!el.style.getPropertyValue('--bg2')), 'a previa veste o tema escolhido para o perfil');
+  await pg.locator('#cnPerfilOk').click();
+  await espera(800);
+  ok((await (await ctx.request.get(B + '/api/sessao')).json()).perfilTema === 'noir', 'o tema do perfil e gravado');
+
   titulo('social: contato e Discord na conta');
+  ok(await espere(pg.locator('#cnPais img.bandeira')), 'o WhatsApp tem a bandeira do pais');
+  await pg.locator('#cnPais').click();
+  const paises = janela('País do número');
+  await paises.locator('input[type="search"]').fill('brasil');
+  ok(await espere(paises.locator('.paisitem', { hasText: '+55' })), 'a busca acha o pais pelo nome');
+  await paises.locator('.paisitem', { hasText: '+55' }).first().click();
+  ok(await espere(pg.locator('#cnPais', { hasText: '+55' })), 'escolher o pais troca o codigo');
   await pg.locator('#cnTel').fill('12');
   await pg.locator('#cnTelOk').click();
   ok(await espere(pg.locator('#cnTel[aria-invalid="true"]')), 'telefone curto demais mostra o erro no campo');
-  await pg.locator('#cnTel').fill('11 91234-5678');
+  await pg.locator('#cnTel').fill('11912345678');
+  ok(await pg.locator('#cnTel').inputValue() === '(11) 91234-5678', 'o numero ganha a mascara do pais', await pg.locator('#cnTel').inputValue());
   await pg.locator('#cnTelOk').click();
   await espera(800);
   const s2 = await (await ctx.request.get(B + '/api/sessao')).json();
   ok(s2.telefone === '+5511912345678', 'o WhatsApp e gravado com o codigo do pais', s2.telefone);
+  await vaiPara('#/configuracoes/privacidade');
+  await vaiPara('#/configuracoes/conta');
+  ok(await espere(pg.locator('#cnTel')) && (await pg.locator('#cnTel').inputValue()) === '(11) 91234-5678', 'ao voltar a Conta, o WhatsApp continua no campo');
+  const grupoTel = pg.locator('.inpgrupo:has(#cnTel)');
+  ok(await grupoTel.evaluate((el) => el.hasAttribute('data-oculto')), 'o WhatsApp aparece embacado');
+  await grupoTel.locator('.olho').click();
+  ok(!(await grupoTel.evaluate((el) => el.hasAttribute('data-oculto'))) && (await grupoTel.locator('.olho').getAttribute('aria-pressed')) === 'true', 'o olho mostra o numero');
+  ok(await pg.locator('.inpgrupo:has(#cnEmail)[data-oculto]').count() === 1, 'o e-mail tambem fica embacado');
+  ok(await espere(pg.locator('#cnMostraTel')), 'com WhatsApp, aparece a escolha de mostrar no perfil');
+  await pg.locator('#cnMostraTel').click();
+  await espera(800);
+  ok((await (await ctx.request.get(B + '/api/sessao')).json()).mostraWhatsapp === false, 'desligar tira o WhatsApp do perfil');
+  await pg.locator('#cnMostraTel').click();
+  await espera(800);
+  ok(await espere(pg.locator('.colprevia #pvContato')), 'a previa mostra o Contatar');
   ok(await espere(pg.locator('#cnDiscordLiga')), 'aparece Ligar o Discord');
   await pg.locator('#cnDiscordLiga').click();
   ok(await espere(pg.locator('.toast', { hasText: 'Discord ligado' }), 6000), 'na volta do Discord, avisa que ligou');
@@ -145,6 +179,11 @@ export default async function areaSocial() {
   await pg.locator('#cnGoogleLiga').click();
   ok(await espere(pg.locator('.toast', { hasText: 'Google ligado' }), 6000), 'na volta do Google, avisa que ligou');
   ok(await espere(pg.locator('#cnGoogle', { hasText: 'Mestre no Google' })), 'ligado, mostra a conta do Google');
+  ok(await pg.locator('#cnGoogleT svg').count() === 1, 'a parte do Google traz a logo');
+  await pg.locator('#cnMostraGoogle').click();
+  await espera(800);
+  ok((await (await ctx.request.get(B + '/api/sessao')).json()).mostraGoogle === true, 'ligar mostra o e-mail do Google no perfil');
+  ok(await espere(pg.locator('.colprevia .fora-btn', { hasText: 'E-mail' })), 'a previa ganha o contato por e-mail');
   ok(!(await pg.evaluate(() => location.search)).includes('google'), 'o aviso do Google sai do endereco');
   await pg.locator('#cnGoogleSai').click();
   ok(await espere(pg.locator('#cnGoogleLiga')), 'desligar o Google volta ao Ligar');
@@ -188,6 +227,7 @@ export default async function areaSocial() {
   ok(await espere(pg.locator('#aviso:not([hidden])', { hasText: 'cancelou' })), 'a volta cancelada avisa');
   ok(!(await pg.evaluate(() => location.search)).includes('discord'), 'o aviso sai do endereco');
   ok(await espere(pg.locator('#dcBloco #gg:not([hidden])')), 'o login oferece entrar com o Google');
+  ok(await pg.locator('#gg svg.marca').count() === 1 && await pg.locator('#dc svg.marca').count() === 1, 'os botoes de entrar trazem as logos');
 
   titulo('social: entrar com o Google');
   await pg.goto(B + '/login?google=email-em-uso');

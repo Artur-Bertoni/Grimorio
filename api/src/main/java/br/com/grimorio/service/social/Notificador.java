@@ -42,12 +42,9 @@ public class Notificador {
         String para = mestre.getEmail();
         Thread.ofVirtual().name("email-pedido").start(() -> {
             try {
-                email.enviarPara(para, "[Grimório] " + titulo,
-                        "Olá, " + mestre.nomeVisivel() + ".\n\n"
-                        + quem.nomeVisivel() + " (login " + quem.getLogin() + ") pediu para entrar na campanha \"" + c.getNome() + "\".\n"
-                        + (mensagem == null || mensagem.isBlank() ? "" : "\nMensagem:\n" + mensagem + "\n")
-                        + "\nPara aceitar ou recusar, abra:\n" + link + "\n\n"
-                        + "Você recebe este e-mail porque a campanha está aberta no Descobrir. Para parar, deixe-a privada em Configurações.\n");
+                email.enviarModelo(para, "pedido-de-entrada", Map.of(
+                        "nome", mestre.nomeVisivel(), "quem", quem.nomeVisivel(), "login", quem.getLogin(),
+                        "campanha", c.getNome(), "mensagem", mensagem == null ? "" : mensagem.strip(), "link", link));
             } catch (Exception e) {
                 log.warn("E-mail de pedido de entrada nao saiu para a conta {}: {}", mestre.getId(), e.toString());
             }
@@ -103,11 +100,8 @@ public class Notificador {
         String para = u.getEmail();
         Thread.ofVirtual().name("email-confirmacao").start(() -> {
             try {
-                email.enviarPara(para, "[Grimório] Confirme o seu e-mail",
-                        "Olá, " + u.nomeVisivel() + ".\n\n"
-                        + "Para confirmar este e-mail na conta \"" + u.getLogin() + "\" do Grimório, abra o link abaixo. Ele vale por dois dias.\n\n"
-                        + link + "\n\n"
-                        + "Se não foi você, ignore este e-mail.\n");
+                email.enviarModelo(para, "confirmar-email", Map.of(
+                        "nome", u.nomeVisivel(), "login", u.getLogin(), "link", link, "site", b));
             } catch (Exception e) {
                 log.warn("E-mail de confirmacao nao saiu para a conta {}: {}", u.getId(), e.toString());
             }
