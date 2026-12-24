@@ -358,6 +358,7 @@ async function jogador() {
   ok((await pg.locator('.mpitem .chip', { hasText: /^Seu$/ }).count()) === 1 && !(await pg.locator('#mpPainel').innerText()).includes('Emboscada'), 'o token dele aparece como seu e o escondido nao chega');
   await foto('64-mapa-jogador');
   await pg.waitForFunction(() => globalThis.__mapa && !globalThis.__mapa.camera().novo, null, { timeout: 8000 }).catch(() => undefined);
+  await pg.waitForFunction(() => globalThis.__mapa?.modo() === 'sse', null, { timeout: 8000 }).catch(() => undefined);
   const z0 = await mp(() => globalThis.__mapa.camera().z);
   await ctx.request.post(B + '/__mapa-leva/3');
   const foi = await pg.waitForFunction(() => Math.abs(globalThis.__mapa.camera().z - 2) < 0.05, null, { timeout: 5000 }).then(() => true, () => false);

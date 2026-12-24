@@ -1250,7 +1250,8 @@ isso `/api/admin` e `/midia` davam 500 e o app compilava e subia normal).
 **CI** (`.github/workflows/tests.yml`): a cada push na `main` o teste de API roda pela imagem do web
 contra H2 e contra Postgres (container de serviço), falha se o boot deixar erro de DDL no log ou se a api subir com a
 configuração pela metade, e o teste de tela roda no Chrome do runner, depois de construir o app. O job `varredura` roda
-gitleaks (histórico inteiro), osv-scanner (falha com nota 7 ou mais) e semgrep (`p/default`, falha com ERROR, com o
+gitleaks (histórico inteiro; falso positivo, como um id inventado num teste, entra pela digital em `.github/gitleaksignore`,
+porque o histórico não muda), osv-scanner (falha com nota 7 ou mais) e semgrep (`p/default`, falha com ERROR, com o
 `web/Dockerfile`; o da api fica fora porque a imagem começa como root de propósito, e o passo `Containers sem root` do job
 da api confere o processo dos dois). Ação e imagem do CI se fixam por SHA ou digest, com a
 versão num comentário; trocar de versão é trocar os dois. O teste de API tem a seção `seguranca (regressao)`: correção

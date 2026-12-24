@@ -941,6 +941,9 @@ a.usoir {
 .sis-sec > .addrow {
   margin-top: var(--s-2);
 }
+.sis-sec code {
+  overflow-wrap: anywhere;
+}
 .sis-sub {
   display: block;
   font-size: var(--fs-2);

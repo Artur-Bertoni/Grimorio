@@ -224,7 +224,8 @@ async function paginaDeNovidades(pg) {
   await espera(200, pg);
   const filtradas = await lista();
   ok(filtradas[0].escondido && !filtradas[1].escondido && filtradas[1].aberto, 'filtrar mostra so as do topico, com a primeira aberta', filtradas.map((i) => ({ e: i.escondido, a: i.aberto })));
-  ok((await pg.locator('#nvConta').innerText()).startsWith('1 atualiza'), 'e diz quantas sobraram');
+  const sobram = itens.filter((i) => i.topicos.includes(daSegunda)).length;
+  ok((await pg.locator('#nvConta').innerText()).startsWith(sobram + ' atualiza'), 'e diz quantas sobraram', { daSegunda, sobram });
   ok(filtradas[1].foco.length === 1 && filtradas[1].foco[0] === daSegunda, 'e destaca a secao do topico', filtradas[1].foco);
   await foto('67b-novidades-filtro', pg);
   await filtro.selectOption('');

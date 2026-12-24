@@ -27,7 +27,7 @@ function vale(a: Atalho, e: KeyboardEvent): boolean {
 }
 
 function aoTeclar(e: KeyboardEvent): void {
-  if (tourAberto() || e.defaultPrevented || e.isComposing) return
+  if (typeof e.key !== 'string' || !e.key || tourAberto() || e.defaultPrevented || e.isComposing) return
   const a = ATALHOS.findLast((x) => vale(x, e))
   if (!a) return
   e.preventDefault()
