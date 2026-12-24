@@ -24,11 +24,9 @@ import { Contas } from './system/Accounts'
 import { Bestiario } from './system/Bestiary'
 import { CampanhasDoSistema } from './system/Campaigns'
 import { Integracoes } from './system/Integrations'
-import { TextosLegais } from './system/LegalTexts'
 import { VisaoGeral } from './system/Overview'
 import { GuiasDoSite } from './system/SiteGuides'
 import { MensagensDeSuporte } from './system/SupportInbox'
-import { Apoiadores } from './system/Supporters'
 import { Modelos } from './system/Templates'
 import { Uso } from './system/Usage'
 
@@ -75,8 +73,6 @@ function secoesDoSistema(Vm: Vocab['Vm']): Secao[] {
     { id: 'artigos', rotulo: 'Guias do site', grupo: 'sistema', corpo: () => <GuiasDoSite /> },
     { id: 'chamados', rotulo: 'Mensagens de suporte', grupo: 'sistema', corpo: () => <MensagensDeSuporte /> },
     { id: 'integracoes', rotulo: 'IA e e-mail', grupo: 'sistema', corpo: () => <Integracoes /> },
-    { id: 'textos', rotulo: 'Textos legais', grupo: 'sistema', corpo: () => <TextosLegais /> },
-    { id: 'apoiadores', rotulo: 'Apoiadores', grupo: 'sistema', corpo: () => <Apoiadores /> },
     { id: 'uso', rotulo: 'Uso', grupo: 'sistema', corpo: (c) => <Uso cid={c.cid} mestre={c.mestre} /> },
     { id: 'bestiario', rotulo: 'Bestiário de efeitos', grupo: 'sistema', corpo: () => <Bestiario /> },
   ]

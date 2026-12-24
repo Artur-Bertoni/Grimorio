@@ -22,6 +22,8 @@ import { aviso } from '@/shared/layers/layers'
 import { tarefaLonga } from '@/shared/layers/task'
 import { ESTILOS, TEMAS } from '@/theme/themes'
 import { Capa } from '@/features/campaigns/CampaignList'
+import { ColunaComPrevia } from './column-preview'
+import { Divulgacao, PreviaDoDescobrir, rascunhoDe } from './Divulgation'
 
 function Identificacao({ cid }: Readonly<{ cid: number }>) {
   const { V } = useVocab()
@@ -289,13 +291,16 @@ function ZonaDeRisco({ cid }: Readonly<{ cid: number }>) {
 }
 
 export function OpcoesDaCampanha({ cid }: Readonly<{ cid: number }>) {
+  const c = useApp((e) => e.campanhas.find((x) => x.id === cid))
+  const [r, setR] = useState(() => rascunhoDe(c))
   return (
-    <>
+    <ColunaComPrevia rotulo="Como aparece no Descobrir" previa={<PreviaDoDescobrir cid={cid} r={r} />}>
       <Identificacao cid={cid} />
       <CapaDaCampanha cid={cid} />
+      <Divulgacao cid={cid} r={r} setR={setR} />
       <TemaSugerido />
       <Pacote cid={cid} />
       <ZonaDeRisco cid={cid} />
-    </>
+    </ColunaComPrevia>
   )
 }

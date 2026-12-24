@@ -10,6 +10,7 @@ import { IniciativaPublica } from '@/features/sessions/initiative'
 import { Cabeca } from '@/shared/ui/page'
 import { usePaginacao } from '@/shared/ui/pagination'
 import { SubNav, useDirecaoSub } from '@/shared/ui/subnav'
+import { Jogadores } from './Players'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { lojaGuia, mudaCampanha, useGuia } from '@/shared/state/guide'
 import { IMG } from '@/shared/lib/media'
@@ -827,6 +828,7 @@ function Secao({ k, cid, mestre }: Readonly<{ k: string; cid: number; mestre: bo
   if (k === 'fichas') return <FichasDaMesa cid={cid} mestre={mestre} />
   if (k === 'notas') return <Notas cid={cid} />
   if (k === 'mural') return <Mural cid={cid} mestre={mestre} />
+  if (k === 'jogadores') return <Jogadores cid={cid} />
   return <Resumos mestre={mestre} />
 }
 

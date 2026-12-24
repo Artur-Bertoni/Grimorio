@@ -12,6 +12,8 @@ public interface CampanhaRepo extends JpaRepository<Campanha, Long> {
     List<Campanha> findByIdInOrderByNomeAsc(List<Long> ids);
     List<Campanha> findAllByOrderByNomeAsc();
     long countByDonoId(Long donoId);
+    boolean existsByDonoIdAndPublicaTrueAndArquivadaFalse(Long donoId);
+    List<Campanha> findByPublicaTrueAndArquivadaFalse();
 
     @Modifying
     @Query("update Campanha c set c.sessaoGuia = :v where c.id = :id")

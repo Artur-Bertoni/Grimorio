@@ -94,6 +94,9 @@
   min-height: var(--ctl-m);
   padding: 0 var(--s-3);
 }
+a.btn {
+  text-decoration: none;
+}
 .ibtn,
 .x,
 .cvtools button {

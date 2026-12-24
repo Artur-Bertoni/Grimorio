@@ -29,6 +29,16 @@ public class Atual {
         return usuarios.porLogin(a.getName());
     }
 
+    public java.util.Optional<Usuario> talvez() {
+        Authentication a = SecurityContextHolder.getContext().getAuthentication();
+        if (a == null || !a.isAuthenticated() || a instanceof AnonymousAuthenticationToken) return java.util.Optional.empty();
+        try {
+            return java.util.Optional.of(usuario());
+        } catch (RuntimeException _) {
+            return java.util.Optional.empty();
+        }
+    }
+
     public Long id() {
         return usuario().getId();
     }

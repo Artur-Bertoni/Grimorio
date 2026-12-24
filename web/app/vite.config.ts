@@ -9,7 +9,7 @@ const SITE = fileURLToPath(new URL('../site', import.meta.url))
 const AMBIENTE_DO_SITE = fileURLToPath(new URL('./src/immersion/site.ts', import.meta.url))
 const INDICE = fileURLToPath(new URL('./index.html', import.meta.url))
 const SRC = fileURLToPath(new URL('./src', import.meta.url))
-const NOVIDADES = join(SITE, 'updates')
+const NOVIDADES = join(SITE, 'texts', 'updates')
 
 function paginasDoSite(): Plugin {
   return {

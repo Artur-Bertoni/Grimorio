@@ -1,0 +1,755 @@
+/* ---------- AVATAR ---------- */
+.avatar {
+  --av: 2.5rem;
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--av);
+  height: var(--av);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, var(--blood-dim), var(--bg4) 78%);
+  border: 1px solid var(--borda-bloco);
+  color: var(--fg);
+  font-family: var(--disp);
+  font-weight: var(--fw-titulo);
+  font-size: calc(var(--av) * 0.42);
+  line-height: 1;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.avatar.p {
+  --av: 1.75rem;
+}
+.avatar.g {
+  --av: 4.5rem;
+}
+.avatar.online::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: var(--ok);
+  border: 2px solid var(--bg2);
+}
+
+/* ---------- ETIQUETAS ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- BOTÃO DE AMIGOS ---------- */
+#btnAmigos .lbl {
+  display: none;
+}
+.acts #btnAmigos {
+  position: relative;
+  padding: 0;
+  width: var(--alvo);
+}
+.ibadge {
+  position: absolute;
+  top: var(--s-1);
+  right: var(--s-1);
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 var(--s-1);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--blood);
+  color: var(--sobre-blood);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-enfase);
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* ---------- BARRA LATERAL ---------- */
+.ov.ov-lateral {
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+.ov.ov-lateral > .sheet.lateral {
+  margin: 0;
+  width: min(25rem, 100vw);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  border-width: 0 0 0 1px;
+}
+.sheet.lateral .sbody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+.scllista {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  padding: var(--s-4);
+}
+.sclme {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-3);
+  text-align: left;
+  color: inherit;
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+}
+.sclme:hover {
+  border-color: var(--gold);
+}
+.scltx,
+.sclnome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.scltx b,
+.sclnome b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sclver {
+  color: var(--fg2);
+}
+.scladd .linha {
+  flex-wrap: nowrap;
+}
+.scladd .inp {
+  flex: 1;
+  min-width: 0;
+}
+.sclul {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.scllin {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--alvo);
+  padding: var(--s-1);
+  border-radius: var(--rb);
+}
+.scllin:hover {
+  background: var(--bg3);
+}
+.sclfoto {
+  display: grid;
+  place-items: center;
+  min-width: var(--alvo);
+  min-height: var(--alvo);
+  padding: 0;
+  border-radius: 50%;
+}
+.scllin .sclnome {
+  flex: 1;
+  align-items: flex-start;
+  text-align: left;
+  color: inherit;
+  padding: var(--s-1) var(--s-2);
+  min-height: var(--alvo);
+  justify-content: center;
+  border-radius: var(--r-xs);
+}
+.scllin button.sclnome {
+  position: relative;
+  padding-right: var(--s-6);
+}
+.sclbadge {
+  position: absolute;
+  right: var(--s-2);
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 var(--s-1);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--blood);
+  color: var(--sobre-blood);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-enfase);
+}
+.sclacs {
+  display: flex;
+  gap: var(--s-1);
+  flex: 0 0 auto;
+}
+.sclbloq summary {
+  min-height: var(--alvo);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--fg2);
+  font-size: var(--fs-3);
+}
+
+/* ---------- CHAT ---------- */
+.sclchat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sclchcab {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+.sclchnome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sclantes {
+  align-self: center;
+  margin: var(--s-2) 0 0;
+}
+.sclmsgs {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  list-style: none;
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.sclvazio {
+  margin: auto;
+}
+.sclmsg {
+  max-width: 85%;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  border-bottom-left-radius: var(--r-xs);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: var(--fs-3);
+  line-height: var(--lh-ui);
+}
+.sclmsg.minha {
+  align-self: flex-end;
+  background: var(--bg4);
+  border-color: var(--borda-bloco);
+  border-bottom-left-radius: var(--rb);
+  border-bottom-right-radius: var(--r-xs);
+}
+.sclhora {
+  align-self: flex-end;
+  color: var(--fg2);
+  font-size: var(--fs-1);
+}
+.sclcompor {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4) max(var(--s-3), env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+}
+.sclcompor .inp {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  max-height: 8rem;
+}
+
+/* ---------- PERFIL ---------- */
+.sheet.perfilsheet {
+  max-width: 36rem;
+}
+.perfiljan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.perfilcab {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+}
+.perfilid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.perfilnome {
+  font-family: var(--disp);
+  font-size: var(--fs-6);
+  letter-spacing: var(--tr-fino);
+  color: var(--gold);
+  line-height: var(--lh-titulo);
+  overflow-wrap: anywhere;
+}
+.perfilbio {
+  grid-column: 1 / -1;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: var(--lh-texto);
+}
+.perfilsis {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.perfilsis .chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.perfilacoes {
+  grid-column: 1 / -1;
+}
+.perfilcamps {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--s-2);
+}
+.perfilcamp {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  text-align: left;
+  color: inherit;
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+}
+.perfilcamp:hover {
+  border-color: var(--gold);
+}
+.perfilcamp b {
+  font-family: var(--disp);
+  color: var(--gold);
+}
+
+/* ---------- JOGADORES DA MESA ---------- */
+.jogadores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s-3);
+}
+.jogcard {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  color: inherit;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--rc);
+  transition: border-color var(--dur-1);
+}
+.jogcard:hover {
+  border-color: var(--gold);
+}
+.jogtx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.jogtx b {
+  font-family: var(--disp);
+  font-size: var(--fs-4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jogtx .chips {
+  margin-top: var(--s-1);
+}
+
+/* ---------- DESCOBRIR ---------- */
+.dcfiltros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+.dcfiltros .inp {
+  flex: 1 1 18rem;
+  max-width: 32rem;
+}
+.dcfiltros + .campgrid {
+  margin-top: var(--s-5);
+}
+.dccard.dcfora .ccimg {
+  opacity: 0.5;
+}
+.dccard .dcres {
+  color: var(--fg2);
+  font-size: var(--fs-3);
+  line-height: var(--lh-ui);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.dccard .dcmini {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding-top: var(--s-2);
+  color: var(--fg2);
+}
+.sheet.dcsheet {
+  max-width: 46rem;
+}
+.dcjan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+.dcjan .ccimg {
+  border-radius: var(--rb);
+  border: 1px solid var(--line);
+}
+.dcinfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.dcinfo .chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dcnome {
+  margin: 0;
+  font-family: var(--disp);
+  font-size: var(--fs-6);
+  color: var(--gold);
+  line-height: var(--lh-titulo);
+}
+.dcresumo {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: var(--lh-texto);
+}
+.dcmestre {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  align-self: flex-start;
+  min-height: var(--alvo);
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  text-align: left;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+}
+.dcmestre:hover {
+  border-color: var(--gold);
+}
+.dcmestre > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 600px) {
+  .dcjan {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- AVISOS DE PEDIDOS ---------- */
+.pdavisos {
+  position: fixed;
+  z-index: var(--z-toast);
+  top: calc(var(--hh) + var(--s-3));
+  right: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  pointer-events: none;
+}
+body:has(.novaviso:not(.pdaviso)) .pdavisos {
+  top: calc(var(--hh) + 7rem);
+}
+.pdavisos .novaviso {
+  position: static;
+  pointer-events: auto;
+}
+.pdcorpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-2);
+}
+.pdfoto {
+  display: grid;
+  place-items: center;
+  min-width: var(--alvo);
+  min-height: var(--alvo);
+  padding: 0;
+  border-radius: 50%;
+}
+.pdmsg {
+  color: var(--fg2);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+.pdaviso .linha {
+  margin-top: var(--s-1);
+}
+body:has(.pdaviso) .toasts {
+  top: calc(var(--hh, 3.5rem) + 10rem);
+}
+@media (max-width: 600px) {
+  .pdavisos {
+    right: var(--s-3);
+    left: var(--s-3);
+    top: calc(var(--hh) + var(--s-2));
+    align-items: flex-end;
+  }
+}
+
+/* ---------- COLUNA COM PRÉVIA (CONTA E CAMPANHA) ---------- */
+.colprev {
+  display: grid;
+  grid-template-columns: minmax(0, 42rem) minmax(20rem, 1fr);
+  gap: var(--s-6) var(--s-8);
+  align-items: start;
+}
+.colcoluna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  min-width: 0;
+}
+.colcoluna > .fld {
+  margin: 0;
+}
+.colprevia {
+  position: sticky;
+  top: calc(var(--hh) + var(--s-4));
+  justify-self: center;
+  width: min(100%, 26rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.colcartao {
+  padding: var(--s-5);
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--rc);
+  box-shadow: var(--e1);
+}
+.colprevia .ccard {
+  pointer-events: none;
+}
+@media (max-width: 1280px) {
+  .colprev {
+    grid-template-columns: minmax(0, 42rem);
+  }
+  .colprevia {
+    position: static;
+    grid-row: 1;
+    justify-self: start;
+  }
+}
+
+/* ---------- PERFIL NA CONTA ---------- */
+.pffoto {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+.pfsis {
+  list-style: none;
+  margin: 0 0 var(--s-2);
+  padding: 0;
+}
+.pfsis .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding-right: 0;
+}
+.chipx {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border-radius: 50%;
+  color: inherit;
+  font-size: var(--fs-3);
+  line-height: 1;
+}
+.chipx::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+}
+.chipx:hover {
+  background: var(--bg4);
+}
+.linha.nowrap {
+  flex-wrap: nowrap;
+}
+.linha.nowrap .inp {
+  flex: 1;
+  min-width: 0;
+}
+.cnconfirma {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* ---------- PEDIDOS NA MESA E CONVITES ---------- */
+.pdlinha {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.pdtx {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* ---------- GRUPOS ---------- */
+.sclgrcab {
+  justify-content: space-between;
+  align-items: center;
+}
+.sclgrcab .flb {
+  margin: 0;
+}
+.sclautor {
+  font-size: var(--fs-1);
+  font-weight: var(--fw-enfase);
+  color: var(--fg2);
+}
+.grpjan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.grpsec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.grpsec .flb,
+.grpescolha .flb {
+  margin: 0;
+}
+.grpsec .linha {
+  align-items: flex-end;
+}
+.grpescolha {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.grpescolha .sclul {
+  max-height: 18rem;
+  overflow: auto;
+}
+.grpquem {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 1;
+  min-height: var(--alvo);
+  cursor: pointer;
+}
+.grpquem .sclnome {
+  flex: 1;
+}
+.grpadd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  align-items: flex-start;
+}
+.fimjan {
+  justify-content: flex-end;
+}
+
+/* ---------- CONTATO ---------- */
+.cndiscord {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}

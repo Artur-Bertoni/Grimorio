@@ -53,6 +53,75 @@ public class Usuario {
     @Column(name = "totp_passo")
     private Long totpPasso;
 
+    @Column(length = 64)
+    private String foto;
+
+    @Column(length = 1000)
+    private String bio;
+
+    @Column(length = 1000)
+    private String sistemas;
+
+    @Column(name = "perfil_todas", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean perfilTodas = false;
+
+    @Column(name = "email_confirmado", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean emailConfirmado = false;
+
+    @Column(length = 20)
+    private String telefone;
+
+    @Column(name = "discord_id", length = 32)
+    private String discordId;
+
+    @Column(name = "discord_nome", length = 64)
+    private String discordNome;
+
+    @Column(name = "google_id", length = 64)
+    private String googleId;
+
+    @Column(name = "google_nome", length = 100)
+    private String googleNome;
+
+    @Column(name = "sem_senha", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean semSenha = false;
+
+    @Column(name = "email_token_hash", length = 64)
+    private String emailTokenHash;
+
+    @Column(name = "email_token_ate")
+    private Instant emailTokenAte;
+
+    public String getTelefone() { return telefone; }
+    public void setTelefone(String v) { this.telefone = v; }
+    public String getDiscordId() { return discordId; }
+    public void setDiscordId(String v) { this.discordId = v; }
+    public String getDiscordNome() { return discordNome; }
+    public void setDiscordNome(String v) { this.discordNome = v; }
+    public String getGoogleId() { return googleId; }
+    public void setGoogleId(String v) { this.googleId = v; }
+    public String getGoogleNome() { return googleNome; }
+    public void setGoogleNome(String v) { this.googleNome = v; }
+    public boolean isSemSenha() { return semSenha; }
+    public void setSemSenha(boolean v) { this.semSenha = v; }
+    public String getFoto() { return foto; }
+    public void setFoto(String foto) { this.foto = foto; }
+    public String getBio() { return bio; }
+    public void setBio(String bio) { this.bio = bio; }
+    public String getSistemas() { return sistemas; }
+    public void setSistemas(String sistemas) { this.sistemas = sistemas; }
+    public boolean isPerfilTodas() { return perfilTodas; }
+    public void setPerfilTodas(boolean v) { this.perfilTodas = v; }
+    public boolean isEmailConfirmado() { return emailConfirmado; }
+    public void setEmailConfirmado(boolean v) { this.emailConfirmado = v; }
+    public String getEmailTokenHash() { return emailTokenHash; }
+    public void setEmailTokenHash(String v) { this.emailTokenHash = v; }
+    public Instant getEmailTokenAte() { return emailTokenAte; }
+    public void setEmailTokenAte(Instant v) { this.emailTokenAte = v; }
+    public String nomeVisivel() { return nome == null || nome.isBlank() ? login : nome; }
+    public java.util.List<String> listaDeSistemas() {
+        return sistemas == null || sistemas.isBlank() ? java.util.List.of() : java.util.List.of(sistemas.split("\n"));
+    }
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getLogin() { return login; }

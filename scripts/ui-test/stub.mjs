@@ -113,10 +113,30 @@ function mapasIniciais() {
             { id: 303, tipo: 'TOKEN', camada: 'personagens', dono: 0, visivel: false, bloqueado: false, ordem: 2, dados: { x: 105, y: 105, tam: 2, rot: 0, nome: 'Emboscada', img: '', npcId: 'n1' } }] }],
   };
 }
+function socialInicial() {
+  const jogadora = { id: 2, nome: 'Jogadora', login: 'jogadora', foto: null };
+  const rubia = { id: 5, nome: 'Rúbia', login: 'rubia', foto: 'f5' };
+  return {
+    amigos: [{ ...jogadora, naoLidas: 1, online: true }],
+    recebidos: [], enviados: [], bloqueados: [],
+    conversas: { 2: [{ id: 1, de: 2, texto: 'Oi! Sábado tem sessão?', em: Date.now() - 36e5, lida: false }] },
+    pendencias: { pedidos: [], decididos: [], amizades: [] },
+    grupos: [{ id: 51, nome: 'Mesa de sábado', foto: null, dono: 1, membros: 2, naoLidas: 1, ultima: Date.now() - 18e5 }],
+    grupoPessoas: { 51: [1, 2] },
+    grupoMsgs: { 51: [{ id: 1, de: 2, nome: 'Jogadora', texto: 'Quem leva os dados?', em: Date.now() - 18e5 }] },
+    pedidos: { 1: [{ id: 41, usuario: { id: 6, nome: 'Tomé', login: 'tome', foto: null }, mensagem: 'Jogo há dois anos e adoro investigação.', em: Date.now() - 72e5 }] },
+    publicas: [
+      { id: 11, nome: 'A Torre de Cinzas', sistema: 'Sistema de teste', resumo: 'Uma torre que some ao amanhecer e um mapa que muda sozinho.', frequencia: 'Sábados à noite', capa: false, tema: 'grimorio', vagas: 5, jogadores: 2, lotada: false, mestre: rubia, situacao: '' },
+      { id: 12, nome: 'Lua Cheia', sistema: 'Outro sistema', resumo: 'Lobisomens numa vila pequena.', frequencia: 'Quinzenal', capa: false, tema: 'luar', vagas: 3, jogadores: 3, lotada: true, mestre: rubia, situacao: '' },
+    ],
+  };
+}
+const CONTA_SSE = new Set();
+
 function zera() {
   ROLAGENS = {}; FICHAS = {}; TRILHA = {}; mapasIniciais();
   for (let i = CAMPS.length - 1; i >= 0; i--) if (CAMPS[i].criada) CAMPS.splice(i, 1);
-  for (const c of CAMPS) { c.capa = ''; c.rolagensAbertas = true; }
+  for (const c of CAMPS) { c.capa = ''; c.rolagensAbertas = true; if (c.papel === 'MESTRE') Object.assign(c, { publica: false, vagas: 0, resumoPublico: '', frequencia: '', escondeLotada: false, jogadores: 1 }); }
   const mesaVazia = () => ({ json: JSON.stringify({ resumos: [], ev: [], npcs: [], locais: [], at: 0 }), versao: 1 });
   ST = {
     guia: {
@@ -129,7 +149,7 @@ function zera() {
         locais: [{ id: 'l9', nome: 'Pensao', img: 'img/npc-1.png', desc: 'Onde todos dormem.' }], resumos: [{ n: 1, titulo: 'O começo', data: '01/01/2026', texto: 'Aconteceu muita coisa.' }],
         ev: [], npcs: [{ id: 'n9', nome: 'Liberado', img: 'img/npc-1.png', desc: 'Um rosto conhecido.' }], at: 1 }), versao: 1 },
     },
-    perfil: { id: 1, login: 'mestre', nome: 'Mestre de teste', admin: true, iaConfigurada: false },
+    perfil: { id: 1, login: 'mestre', nome: 'Mestre de teste', admin: true, iaConfigurada: false, emailConfirmado: false, envioEmail: false, foto: null, bio: '', sistemas: [], perfilTodas: false, telefone: '', discord: null, semSenha: false, discordDisponivel: true, google: null, googleDisponivel: true },
     senha: 'segredo123',
     imgs: Object.keys(IMGS).sort((a, b) => a.localeCompare(b)),
     docs: [{ id: 50, abrev: 'LB', nome: 'Livro de regras', paginas: 120, tamanho: 1048576, publico: false }],
@@ -137,8 +157,7 @@ function zera() {
              { id: 61, chave: 'luta', nome: 'Luta', cat: 'Combate', tamanho: 3145728 }],
     membros: [{ usuarioId: 1, nome: 'Mestre de teste', login: 'mestre', papel: 'MESTRE', dono: true },
               { usuarioId: 2, nome: 'Jogadora', login: 'jogadora', papel: 'JOGADOR', dono: false }],
-    convites: [], mural: [], notas: '', seq: 100, suporte: [], cheio: false,
-    textos: { apoiadores: 'Fulana de Tal' },
+    convites: [], mural: [], notas: '', seq: 100, suporte: [], cheio: false, social: socialInicial(),
     guias: [{ slug: 'como-preparar-uma-sessao', titulo: 'Como preparar uma sessão', descricao: 'Do roteiro à mesa.', atualizado: '2026-12-02', rascunho: false, tamanho: 4096, enviadoEm: '2026-12-02T10:00:00Z' }],
     admCamps: [
       { id: 1, nome: 'Campanha de teste', sistema: 'd20 genérico', mestres: ['Mestre de teste'], dono: 'Mestre de teste', jogadores: 1, arquivos: 12, bytes: 9e8, conectados: 1, criadaEm: Date.now() - 864e6, acessadaEm: Date.now() - 36e5, arquivada: false },
@@ -689,7 +708,7 @@ const USUARIOS = [
   { id: 1, login: 'mestre', nome: 'Mestre de teste', admin: true, ativo: true, campanhas: 2 },
   { id: 2, login: 'jogadora', nome: 'Jogadora de teste', admin: false, ativo: true, campanhas: 1 },
   { id: 3, login: 'antiga', nome: 'Conta antiga', admin: false, ativo: false, campanhas: 0 }];
-const CONFIG_ADMIN = { iaConfigurada: true, iaModelo: '', emailProvedor: 'smtp', smtpHost: 'smtp.exemplo.com', smtpPorta: '587', smtpSenhaSalva: true, emailChaveSalva: false, emailConfigurado: true };
+const CONFIG_ADMIN = { iaConfigurada: true, iaModelo: '', emailProvedor: 'smtp', smtpHost: 'smtp.exemplo.com', smtpPorta: '587', smtpSenhaSalva: true, emailChaveSalva: false, emailConfigurado: true, discordId: '', discordSegredoSalvo: false, discordVolta: 'http://127.0.0.1:8099/api/publico/discord/volta', googleId: '', googleSegredoSalvo: false, googleVolta: 'http://127.0.0.1:8099/api/publico/google/volta' };
 const ROLAGEM_BASE = { minha: false, formula: '1d20', lados: 20, extremo: 0, publica: true, pedidoId: null };
 
 /* ---------- rotas da campanha ---------- */
@@ -731,11 +750,6 @@ function entraNoStub(c) {
   if (f.get('login') === 'duas' && f.get('codigo') !== '123456') return nega(c.res, 401, 'código errado ou vencido', 'codigo-errado');
   c.res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Set-Cookie': ['XSRF-TOKEN=t0; Path=/', 'GRIMORIO_LEMBRAR=teste; Path=/'] });
   c.res.end('{}');
-}
-function textoPublico(c) {
-  const k = c.m[1], t = ST.textos[k] || '';
-  if (t || k === 'apoiadores') return envia(c.res, 200, { chave: k, texto: t, padrao: false });
-  envia(c.res, 200, { chave: k, texto: 'Texto padrão de ' + k + '.', padrao: true });
 }
 function levaDeTeste(c) {
   const mp = (MAPAS[c.m[1]] || []).find(x => x.ativo);
@@ -801,6 +815,14 @@ function mudaPerfil(c) {
   if (b.nome) ST.perfil.nome = b.nome;
   if (b.email != null) ST.perfil.email = b.email;
   if (b.senhaNova) ST.senha = b.senhaNova;
+  if (b.bio != null) ST.perfil.bio = String(b.bio).trim();
+  if (Array.isArray(b.sistemas)) ST.perfil.sistemas = b.sistemas;
+  if (b.perfilTodas != null) ST.perfil.perfilTodas = !!b.perfilTodas;
+  if (b.telefone != null) {
+    const t = String(b.telefone).replace(/[\s().-]/g, '');
+    if (t && !/^\+?\d{8,15}$/.test(t)) return envia(c.res, 400, { erro: 'o telefone precisa do DDD e só de números, como +55 11 91234-5678' });
+    ST.perfil.telefone = !t ? '' : t.startsWith('+') ? t : '+55' + t;
+  }
   if (b.tourVisto) ST.perfil.toursVistos = [...new Set([...(ST.perfil.toursVistos || []), b.tourVisto])];
   envia(c.res, 200, { ...ST.perfil, senhaTrocada: !!b.senhaNova });
 }
@@ -877,6 +899,162 @@ function imagemDaMidia(c) {
   else envia(c.res, 404, 'nao achei', 'text/plain');
 }
 
+/* ---------- social ---------- */
+
+function avisaConta(x) {
+  for (const r of CONTA_SSE) r.write('event: conta\ndata: ' + JSON.stringify(x) + '\n\n');
+}
+function eventosDaConta(c) {
+  c.res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
+  CONTA_SSE.add(c.res);
+  c.req.on('close', () => CONTA_SSE.delete(c.res));
+  c.res.write(': ola\n\n');
+}
+function pessoaDoStub(id) {
+  const so = ST.social;
+  const todos = [...so.amigos, ...so.recebidos, ...so.enviados, ...so.publicas.map(x => x.mestre), ...Object.values(so.pedidos).flat().map(p => p.usuario),
+    ...ST.membros.map(m => ({ id: m.usuarioId, nome: m.nome, login: m.login, foto: m.foto || null }))];
+  if (id === ST.perfil.id) return { id, nome: ST.perfil.nome, login: ST.perfil.login, foto: ST.perfil.foto };
+  return todos.find(p => p.id === id);
+}
+function perfilDoStub(c) {
+  const id = Number(c.m[1]), so = ST.social, p = pessoaDoStub(id);
+  if (!p) return envia(c.res, 404, { erro: NAO_ACHEI });
+  const eu = id === ST.perfil.id;
+  let amizade = 'nenhuma';
+  if (eu) amizade = 'eu';
+  else if (so.amigos.some(x => x.id === id)) amizade = 'amigo';
+  else if (so.enviados.some(x => x.id === id)) amizade = 'enviado';
+  else if (so.recebidos.some(x => x.id === id)) amizade = 'recebido';
+  else if (so.bloqueados.some(x => x.id === id)) amizade = 'bloqueado';
+  const campanhas = eu ? CAMPS.map(x => ({ id: x.id, nome: x.nome, sistema: x.sistema || '', papel: x.papel, publica: !!x.publica, comum: false }))
+    : [{ id: 1, nome: 'Campanha de teste', sistema: 'Sistema de teste', papel: 'JOGADOR', publica: false, comum: true }];
+  envia(c.res, 200, { id: p.id, nome: p.nome, login: p.login, foto: p.foto || null, bio: eu ? ST.perfil.bio : 'Gosto de mistério e de mesas longas.',
+    sistemas: eu ? ST.perfil.sistemas : ['Sistema de teste'], eu, todas: eu ? ST.perfil.perfilTodas : false, campanhas, amizade, desde: Date.now() - 3e10,
+    ...(amizade === 'amigo' ? { contato: { whatsapp: '5511912345678', discord: '123456789012345678', discordNome: 'jogadora' } } : {}) });
+}
+function pedeAmizadeStub(c) {
+  const so = ST.social, login = String(c.b.login || '').trim().toLowerCase();
+  const alvo = c.b.id ? pessoaDoStub(Number(c.b.id)) : [...so.publicas.map(x => x.mestre), ...ST.membros.map(m => ({ id: m.usuarioId, nome: m.nome, login: m.login }))].find(p => p.login === login);
+  if (!alvo || alvo.id === ST.perfil.id) return envia(c.res, 404, { erro: 'não achei ninguém com esse login' });
+  if (so.amigos.some(x => x.id === alvo.id)) return envia(c.res, 400, { erro: 'vocês já são amigos' });
+  so.enviados = [...so.enviados.filter(x => x.id !== alvo.id), { id: alvo.id, nome: alvo.nome, login: alvo.login, foto: alvo.foto || null }];
+  envia(c.res, 200, { situacao: 'enviado' });
+}
+function aceitaAmizadeStub(c) {
+  const so = ST.social, id = Number(c.m[1]), p = so.recebidos.find(x => x.id === id);
+  if (!p) return envia(c.res, 404, { erro: NAO_ACHEI });
+  so.recebidos = so.recebidos.filter(x => x.id !== id);
+  so.amigos.push({ ...p, naoLidas: 0, online: false });
+  ok(c.res);
+}
+function tiraAmizadeStub(c) {
+  const so = ST.social, id = Number(c.m[1]);
+  for (const k of ['amigos', 'recebidos', 'enviados']) so[k] = so[k].filter(x => x.id !== id);
+  sem(c.res);
+}
+function bloqueiaStub(c) {
+  const so = ST.social, id = Number(c.m[1]), p = pessoaDoStub(id);
+  for (const k of ['amigos', 'recebidos', 'enviados']) so[k] = so[k].filter(x => x.id !== id);
+  if (p) so.bloqueados.push({ id: p.id, nome: p.nome, login: p.login, foto: p.foto || null });
+  ok(c.res);
+}
+function conversaStub(c) {
+  const l = ST.social.conversas[c.m[1]] || [];
+  for (const m of l) if (m.de !== ST.perfil.id) m.lida = true;
+  const a = ST.social.amigos.find(x => x.id === Number(c.m[1]));
+  if (a) a.naoLidas = 0;
+  envia(c.res, 200, { mensagens: [...l].reverse(), mais: false });
+}
+function mandaMensagemStub(c) {
+  const id = Number(c.m[1]);
+  if (!ST.social.amigos.some(x => x.id === id)) return envia(c.res, 400, { erro: 'só dá para conversar com amigos' });
+  const texto = String(c.b.texto || '').trim();
+  if (!texto) return envia(c.res, 400, { erro: 'escreva uma mensagem' });
+  const m = { id: ++ST.seq, de: ST.perfil.id, texto, em: Date.now(), lida: false };
+  (ST.social.conversas[id] ??= []).push(m);
+  envia(c.res, 200, m);
+}
+function publicaStub(c) {
+  const p = ST.social.publicas.find(x => x.id === Number(c.m[1]));
+  if (!p) return envia(c.res, 404, { erro: NAO_ACHEI });
+  envia(c.res, 200, p);
+}
+function pedeEntradaStub(c) {
+  const p = ST.social.publicas.find(x => x.id === Number(c.m[1]));
+  if (!p) return envia(c.res, 404, { erro: NAO_ACHEI });
+  if (p.lotada) return envia(c.res, 400, { erro: 'a campanha está sem vagas' });
+  p.situacao = c.M === 'DELETE' ? '' : 'pedido';
+  ST.ultPedido = { cid: p.id, mensagem: c.b.mensagem || '' };
+  if (c.M === 'DELETE') return sem(c.res);
+  envia(c.res, 200, { ok: true, situacao: 'pedido' });
+}
+function decidePedidoStub(c) {
+  const cid = c.m[1], l = ST.social.pedidos[cid] || [], p = l.find(x => x.id === Number(c.m[2]));
+  if (!mestreEm(cid)) return envia(c.res, 403, { codigo: 'proibido' });
+  if (!p) return envia(c.res, 404, { erro: NAO_ACHEI });
+  ST.social.pedidos[cid] = l.filter(x => x !== p);
+  if (c.m[3] === 'aceitar') ST.membros.push({ usuarioId: p.usuario.id, nome: p.usuario.nome, login: p.usuario.login, papel: 'JOGADOR', dono: false });
+  ok(c.res);
+}
+function divulgaStub(c) {
+  const camp = CAMPS.find(x => x.id === Number(c.m[1]));
+  if (!camp || camp.papel !== 'MESTRE') return envia(c.res, 403, { codigo: 'proibido' });
+  if (c.b.publica && !ST.perfil.email) return envia(c.res, 400, { erro: 'ponha um e-mail na sua conta antes de abrir a campanha', codigo: 'email-necessario' });
+  if (c.b.publica && !String(c.b.resumo || '').trim()) return envia(c.res, 400, { erro: 'escreva um resumo antes de abrir a campanha' });
+  Object.assign(camp, { publica: !!c.b.publica, vagas: Number(c.b.vagas) || 0, resumoPublico: c.b.resumo || '', frequencia: c.b.frequencia || '', escondeLotada: !!c.b.escondeLotada });
+  ST.ultDivulgacao = c.b;
+  ok(c.res);
+}
+
+/* ---------- grupos ---------- */
+
+function grupoDoStub(c) {
+  const g = ST.social.grupos.find(x => x.id === Number(c.m[1]));
+  if (!g) envia(c.res, 404, { erro: NAO_ACHEI });
+  return g;
+}
+function resumoDoGrupo(g) {
+  return { ...g, membros: ST.social.grupoPessoas[g.id].length };
+}
+function detalheDoGrupo(c) {
+  const g = grupoDoStub(c);
+  if (!g) return;
+  envia(c.res, 200, { ...resumoDoGrupo(g), pessoas: ST.social.grupoPessoas[g.id].map(pessoaDoStub).filter(Boolean) });
+}
+function candidatosDoStub() {
+  const ids = new Set([...ST.social.amigos.map(a => a.id), ...ST.membros.map(m => m.usuarioId)]);
+  ids.delete(ST.perfil.id);
+  return [...ids].map(pessoaDoStub).filter(Boolean).map(p => ({ id: p.id, nome: p.nome, login: p.login, foto: p.foto || null }));
+}
+function criaGrupoStub(c) {
+  const nome = String(c.b.nome || '').trim(), pessoas = (c.b.pessoas || []).map(Number);
+  if (!nome) return envia(c.res, 400, { erro: 'dê um nome ao grupo' });
+  if (!pessoas.length) return envia(c.res, 400, { erro: 'escolha quem entra no grupo' });
+  const g = { id: 100 + (++ST.seq), nome, foto: null, dono: ST.perfil.id, membros: 0, naoLidas: 0, ultima: Date.now() };
+  ST.social.grupos.unshift(g);
+  ST.social.grupoPessoas[g.id] = [ST.perfil.id, ...pessoas];
+  ST.social.grupoMsgs[g.id] = [];
+  envia(c.res, 200, resumoDoGrupo(g));
+}
+function mensagemNoGrupoStub(c) {
+  const g = grupoDoStub(c);
+  if (!g) return;
+  const texto = String(c.b.texto || '').trim();
+  if (!texto) return envia(c.res, 400, { erro: 'escreva a mensagem' });
+  const m = { id: 100 + (++ST.seq), de: ST.perfil.id, nome: ST.perfil.nome, texto, em: Date.now() };
+  ST.social.grupoMsgs[g.id].push(m);
+  g.ultima = m.em;
+  envia(c.res, 200, m);
+}
+function saiDoGrupoStub(c) {
+  const g = grupoDoStub(c);
+  if (!g) return;
+  ST.social.grupoPessoas[g.id] = ST.social.grupoPessoas[g.id].filter(x => x !== ST.perfil.id);
+  ST.social.grupos = ST.social.grupos.filter(x => x !== g);
+  ok(c.res);
+}
+
 /* ---------- tabelas de rotas ---------- */
 
 const ROTAS = {
@@ -884,6 +1062,29 @@ const ROTAS = {
     ['/api/ping', c => envia(c.res, 200, { ok: true, csrf: 't0' })],
     ['/api/sessao', c => envia(c.res, 200, { ...ST.perfil, campanhas: CAMPS })],
     ['/api/campanhas', c => envia(c.res, 200, CAMPS)],
+    ['/api/eu/eventos', eventosDaConta],
+    ['/api/eu/pendencias', c => { const p = ST.social.pendencias; envia(c.res, 200, p); }],
+    ['/api/amigos', c => { const so = ST.social; envia(c.res, 200, { amigos: so.amigos, recebidos: so.recebidos, enviados: so.enviados, bloqueados: so.bloqueados }); }],
+    [/^\/api\/usuarios\/(\d+)\/perfil$/, perfilDoStub],
+    ['/api/grupos', c => envia(c.res, 200, ST.social.grupos.map(resumoDoGrupo))],
+    ['/api/grupos/candidatos', c => envia(c.res, 200, candidatosDoStub())],
+    [/^\/api\/grupos\/(\d+)$/, detalheDoGrupo],
+    [/^\/api\/grupos\/(\d+)\/mensagens$/, c => { const g = grupoDoStub(c); if (g) { g.naoLidas = 0; envia(c.res, 200, { mensagens: ST.social.grupoMsgs[g.id], mais: false }); } }],
+    [/^\/api\/grupos\/(\d+)\/foto$/, c => envia(c.res, 200, IMGS['pc-2.png'], 'image/png')],
+    ['/api/publico/discord', c => envia(c.res, 200, { ligado: !!ST.perfil.discordDisponivel })],
+    ['/api/publico/google', c => envia(c.res, 200, { ligado: !!ST.perfil.googleDisponivel })],
+    ['/api/google/ligar', c => { ST.perfil.google = { nome: 'Mestre no Google' }; c.res.writeHead(302, { Location: '/?google=ligado#/configuracoes/conta' }); c.res.end(); }],
+    ['/api/discord/ligar', c => { ST.perfil.discord = { nome: 'Mestre no Discord' }; c.res.writeHead(302, { Location: '/?discord=ligado#/configuracoes/conta' }); c.res.end(); }],
+    [/^\/api\/usuarios\/(\d+)\/foto$/, c => envia(c.res, 200, IMGS['pc-2.png'], 'image/png')],
+    [/^\/api\/conversas\/(\d+)$/, conversaStub],
+    ['/api/descobrir', c => envia(c.res, 200, ST.social.publicas)],
+    [/^\/api\/descobrir\/(\d+)$/, publicaStub],
+    [/^\/api\/descobrir\/(\d+)\/capa$/, c => envia(c.res, 200, IMGS['pc-2.png'], 'image/png')],
+    [/^\/api\/campanhas\/(\d+)\/pedidos$/, c => (mestreEm(c.m[1]) ? envia(c.res, 200, ST.social.pedidos[c.m[1]] || []) : envia(c.res, 403, { codigo: 'proibido' }))],
+    ['/api/push/chave', c => envia(c.res, 200, { chave: 'BPg7b0yNsdKOXVX2hJ3m6HcpYnxQ0vV8Ah4yN6wYcJxKZrT3fJmA8uOQyYb5dV0v2Qx9cJ7nL1kR4sT6uW8eYzA', inscrito: false })],
+    ['/__ultpedido', c => envia(c.res, 200, ST.ultPedido || {})],
+    ['/api/publico/qr-do-site', c => envia(c.res, 200, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="white"/><path d="M0 0h2v2H0z"/></svg>', 'image/svg+xml')],
+    ['/__ultdivulgacao', c => envia(c.res, 200, ST.ultDivulgacao || {})],
     ['/api/modelos', c => envia(c.res, 200, [{ id: 'modeloteste1', nome: 'Modelo de teste', sistema: 'd20 genérico',
       descricao: 'Uma campanha pronta para experimentar.', temCapa: true, tamanho: 4096, criadoEm: Date.now() }])],
     ['/api/modelos/modeloteste1/capa', c => envia(c.res, 200, IMGS['pc-2.png'], 'image/png')],
@@ -920,11 +1121,25 @@ const ROTAS = {
     ['/__ficha-imagem.pdf', c => envia(c.res, 200, PDF_IMAGEM, 'application/pdf')],
     ['/__ultimport', c => envia(c.res, 200, ST.ultImport || {})],
     ['/__suporte', c => envia(c.res, 200, ST.suporte)],
-    [/^\/api\/publico\/texto\/(privacidade|termos|apoiadores)$/, textoPublico],
-    ['/__textos', c => envia(c.res, 200, ST.textos)],
     [/^\/midia\/c\d+\/img\/(.+)$/, imagemDaMidia],
   ],
   TESTE: [
+    [/^\/__pendencia\/(pedido|amizade|decidido)$/, c => {
+      const so = ST.social, quem = { id: 7, nome: 'Iara', login: 'iara', foto: null };
+      if (c.m[1] === 'pedido') { so.pendencias.pedidos.push({ id: ++ST.seq, campanhaId: 1, campanha: 'Campanha de teste', usuario: quem, mensagem: 'Posso entrar?' }); (so.pedidos[1] ??= []).push({ id: ST.seq, usuario: quem, mensagem: 'Posso entrar?', em: Date.now() }); }
+      else if (c.m[1] === 'amizade') { so.pendencias.amizades.push(quem); so.recebidos.push(quem); }
+      else so.pendencias.decididos.push({ id: ++ST.seq, campanhaId: 3, campanha: 'Onde eu jogo', aceito: true });
+      avisaConta({ tipo: c.m[1] === 'amizade' ? 'amizade' : c.m[1] });
+      ok(c.res);
+    }],
+    [/^\/__mensagem\/(\d+)$/, c => {
+      const m = { id: ++ST.seq, de: Number(c.m[1]), texto: 'Mensagem de teste', em: Date.now(), lida: false };
+      (ST.social.conversas[c.m[1]] ??= []).push(m);
+      const a = ST.social.amigos.find(x => x.id === Number(c.m[1]));
+      if (a) a.naoLidas++;
+      avisaConta({ tipo: 'mensagem', com: Number(c.m[1]), msg: m });
+      ok(c.res);
+    }],
     [/^\/__mapa-move-outro\/(\d+)$/, c => envia(c.res, 200, { x: moveDeOutro(c.m[1]) })],
     [/^\/__mapa-paredes\/(\d+)$/, paredesDeTeste],
     [/^\/__mapa-leva\/(\d+)$/, levaDeTeste],
@@ -938,7 +1153,6 @@ const ROTAS = {
   ],
   PUT: [
     ['/api/admin/config', c => { ST.ultConfig = c.b; ok(c.res); }],
-    [/^\/api\/admin\/textos\/(privacidade|termos|apoiadores)$/, c => { ST.textos[c.m[1]] = c.b.texto || ''; ok(c.res); }],
     [/^\/api\/admin\/suporte\/(\d+)$/, c => {
       const x = ST.suporte[Number(c.m[1]) - 1];
       if (!x) return envia(c.res, 404, {});
@@ -956,16 +1170,36 @@ const ROTAS = {
     [/^\/api\/c\/\d+\/midia\/(\d+)$/, mudaMidia],
     [/^\/api\/c\/\d+\/notas$/, c => { ST.notas = c.b.texto || ''; ok(c.res); }],
     ['/api/perfil', mudaPerfil],
+    [/^\/api\/grupos\/(\d+)$/, c => { const g = grupoDoStub(c); if (g) { g.nome = String(c.b.nome || '').trim() || g.nome; envia(c.res, 200, resumoDoGrupo(g)); } }],
+    [/^\/api\/grupos\/(\d+)\/dono$/, c => { const g = grupoDoStub(c); if (g) { g.dono = Number(c.b.id); ok(c.res); } }],
+    [/^\/api\/campanhas\/(\d+)\/divulgacao$/, divulgaStub],
     [/^\/api\/campanhas\/(\d+)$/, mudaCampanha],
   ],
   POST: [
     ['/api/login', entraNoStub],
+    ['/api/grupos', criaGrupoStub],
+    [/^\/api\/grupos\/(\d+)\/mensagens$/, mensagemNoGrupoStub],
+    [/^\/api\/grupos\/(\d+)\/lida$/, c => ok(c.res)],
+    [/^\/api\/grupos\/(\d+)\/sair$/, saiDoGrupoStub],
+    [/^\/api\/grupos\/(\d+)\/pessoas$/, c => { const g = grupoDoStub(c); if (g) { ST.social.grupoPessoas[g.id].push(...(c.b.pessoas || []).map(Number)); envia(c.res, 200, resumoDoGrupo(g)); } }],
+    [/^\/api\/grupos\/(\d+)\/foto$/, c => { const g = grupoDoStub(c); if (g) { g.foto = 'g' + (++ST.seq); envia(c.res, 200, { foto: g.foto }); } }],
     ['/api/admin/duas-etapas/iniciar', c => envia(c.res, 200, { segredo: 'JBSWY3DPEHPK3PXPJBSWY3DP', uri: 'otpauth://totp/Grim%C3%B3rio:mestre?secret=JBSWY3DPEHPK3PXPJBSWY3DP',
       qr: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="white"/><path d="M1 1h2v2h-2z"/></svg>' })],
     ['/api/admin/duas-etapas/confirmar', c => (c.b.codigo === '123456' ? (ST.perfil.duasEtapas = true, envia(c.res, 200, { ativa: true })) : nega(c.res, 400, 'código errado; confira o relógio do aparelho e tente de novo'))],
     ['/api/admin/duas-etapas/desligar', c => (c.b.codigo === '123456' && c.b.senha === ST.senha ? (ST.perfil.duasEtapas = false, envia(c.res, 200, { ativa: false })) : nega(c.res, 403, 'senha ou código errado', 'proibido'))],
     ['/api/admin/suporte/teste', c => envia(c.res, 200, { para: 'suporte@exemplo.com' })],
     ['/api/campanhas', criaCampanha],
+    ['/api/eu/pendencias/vistas', c => { ST.social.pendencias = { pedidos: [], decididos: [], amizades: [] }; ok(c.res); }],
+    ['/api/amigos', pedeAmizadeStub],
+    [/^\/api\/amigos\/(\d+)\/aceitar$/, aceitaAmizadeStub],
+    [/^\/api\/amigos\/(\d+)\/bloquear$/, bloqueiaStub],
+    [/^\/api\/conversas\/(\d+)\/lida$/, c => ok(c.res)],
+    [/^\/api\/conversas\/(\d+)$/, mandaMensagemStub],
+    [/^\/api\/descobrir\/(\d+)\/pedido$/, pedeEntradaStub],
+    [/^\/api\/campanhas\/(\d+)\/pedidos\/(\d+)\/(aceitar|recusar)$/, decidePedidoStub],
+    ['/api/perfil/foto', c => { ST.perfil.foto = 'f' + (++ST.seq); envia(c.res, 200, { foto: ST.perfil.foto }); }],
+    ['/api/perfil/email/confirmar', c => ok(c.res)],
+    ['/api/publico/email/confirmar', c => (c.b.token === 'certo' ? (ST.perfil.emailConfirmado = true, ok(c.res)) : envia(c.res, 400, { erro: 'esse link não vale mais' }))],
     [/^\/api\/c\/\d+\/midia\/(img|pdf|audio)$/, enviaMidia],
     [/^\/api\/c\/\d+\/midia\/\d+\/reindexar$/, c => envia(c.res, 200, { paginas: 120, comCapitulo: 80 })],
     [/^\/api\/c\/\d+\/midia\/reescanear$/, c => envia(c.res, 200, { pdfs: 0, audios: 0, imagens: 0 })],
@@ -1016,6 +1250,14 @@ const ROTAS = {
     [/^\/api\/c\/\d+\/midia\/(\d+)$/, apagaMidia],
     [/^\/api\/campanhas\/\d+\/convites\/(\d+)$/, c => { ST.convites = ST.convites.filter(x => x.id !== Number(c.m[1])); sem(c.res); }],
     [/^\/api\/c\/\d+\/mural\/(\d+)$/, c => { ST.mural = ST.mural.filter(x => x.id !== Number(c.m[1])); sem(c.res); }],
+    ['/api/perfil/foto', c => { ST.perfil.foto = null; ok(c.res); }],
+    ['/api/discord', c => { ST.perfil.discord = null; ok(c.res); }],
+    ['/api/google', c => { ST.perfil.google = null; ok(c.res); }],
+    [/^\/api\/grupos\/(\d+)\/foto$/, c => { const g = grupoDoStub(c); if (g) { g.foto = null; ok(c.res); } }],
+    [/^\/api\/grupos\/(\d+)\/pessoas\/(\d+)$/, c => { const g = grupoDoStub(c); if (g) { ST.social.grupoPessoas[g.id] = ST.social.grupoPessoas[g.id].filter(x => x !== Number(c.m[2])); ok(c.res); } }],
+    [/^\/api\/amigos\/(\d+)\/bloqueio$/, c => { ST.social.bloqueados = ST.social.bloqueados.filter(x => x.id !== Number(c.m[1])); sem(c.res); }],
+    [/^\/api\/amigos\/(\d+)$/, tiraAmizadeStub],
+    [/^\/api\/descobrir\/(\d+)\/pedido$/, pedeEntradaStub],
   ],
 };
 function casa(lista, c) {
@@ -1033,7 +1275,7 @@ function arquivoDoSite(c) {
     const ctx = { raiz: RAIZ, caminho: p, cookies: lerCookies(c.req.headers.cookie), env: { URL_PUBLICA: 'http://127.0.0.1:' + PORTA }, args: [], vars: {} };
     return envia(res, 200, montaModelo(PUBLICAS[p], ctx), 'text/html; charset=utf-8');
   }
-  if (/^\/(components\/site-|updates\/)/.test(p)) return envia(res, 404, 'nao achei', 'text/plain');
+  if (/^\/(components\/site-|texts\/)/.test(p)) return envia(res, 404, 'nao achei', 'text/plain');
   let rel = decodeURIComponent(p).replace(/^\/+/, '');
   let base = RAIZ;
   if (p === '/' || p === '') { base = APP; rel = 'index.html'; }

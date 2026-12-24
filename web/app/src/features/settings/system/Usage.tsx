@@ -15,7 +15,7 @@ type Metricas = {
   porDia?: Record<string, number>
   porEvento?: Record<string, number>
 }
-type Destino = View | 'campanhas'
+type Destino = View | 'campanhas' | 'descobrir'
 type ItemUso = { ev: string; rot: string; view?: Destino; url?: string; total: number; pc: number; ir: boolean }
 type GrupoUso = { titulo: string; campanha?: boolean; itens: ItemUso[]; aviso?: string }
 type Dia = { dia: string; total: number; pc: number }
@@ -46,6 +46,7 @@ function telasDeUso(): GrupoUso[] {
       titulo: 'No app',
       itens: [
         item('tela:campanhas', 'Lista de ' + vmin('campanhas'), { view: 'campanhas' }),
+        item('tela:descobrir', 'Descobrir ' + vmin('campanhas'), { view: 'descobrir' }),
         item('tela:configuracoes', 'Configurações', { view: 'ajustes' }),
       ],
     },
@@ -67,12 +68,13 @@ function telasDeUso(): GrupoUso[] {
 }
 
 function alcanca(it: ItemUso, c: Ctx): boolean {
-  if (it.url || it.view === 'campanhas' || it.view === 'ajustes') return true
+  if (it.url || it.view === 'campanhas' || it.view === 'descobrir' || it.view === 'ajustes') return true
   return c.cid !== null && !!it.view && (c.mestre || TELAS_DO_JOGADOR.has(it.view))
 }
 
 function vaiPara(it: ItemUso, c: Ctx): void {
   if (it.view === 'campanhas') navega({ tela: 'campanhas' })
+  else if (it.view === 'descobrir') navega({ tela: 'campanhas', sub: 'descobrir' })
   else if (it.view === 'ajustes')
     navega(
       c.cid === null

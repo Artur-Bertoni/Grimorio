@@ -15,7 +15,14 @@ public class ConfigService {
     public static final String IA_CHAVE = "ia.apiKey";
     public static final String IA_MODELO = "ia.modelo";
     public static final String LEMBRAR = "seguranca.lembrar";
-    static final Set<String> SEGREDOS = Set.of(IA_CHAVE, LEMBRAR, SuporteService.SMTP_SENHA, SuporteService.EMAIL_CHAVE);
+    public static final String PUSH_PRIVADA = "push.vapid.privada";
+    public static final String PUSH_PUBLICA = "push.vapid.publica";
+    public static final String DISCORD_ID = "discord.clientId";
+    public static final String DISCORD_SEGREDO = "discord.segredo";
+    public static final String GOOGLE_ID = "google.clientId";
+    public static final String GOOGLE_SEGREDO = "google.segredo";
+    static final Set<String> SEGREDOS = Set.of(IA_CHAVE, LEMBRAR, PUSH_PRIVADA, DISCORD_SEGREDO, GOOGLE_SEGREDO,
+            SuporteService.SMTP_SENHA, SuporteService.EMAIL_CHAVE);
 
     private final ConfigRepo repo;
     private final CifraDeConfig cifra;
@@ -66,6 +73,8 @@ public class ConfigService {
         String k = valor(IA_CHAVE, "");
         m.put("iaConfigurada", !k.isBlank());
         m.put("iaModelo", valor(IA_MODELO, IaService.MODELO_PADRAO));
+        m.put("discordDisponivel", !valor(DISCORD_ID, "").isBlank() && !valor(DISCORD_SEGREDO, "").isBlank());
+        m.put("googleDisponivel", !valor(GOOGLE_ID, "").isBlank() && !valor(GOOGLE_SEGREDO, "").isBlank());
         return m;
     }
 }

@@ -51,17 +51,19 @@ async function png(arquivo, w, h, html) {
   await pg.setViewportSize({ width: w, height: h });
   await pg.setContent(`<!doctype html><meta charset="utf-8"><body style="margin:0;width:${w}px;height:${h}px;overflow:hidden">${html}</body>`);
   await pg.waitForTimeout(150);
-  const buf = await pg.screenshot({ type: 'png', omitBackground: false, clip: { x: 0, y: 0, width: w, height: h } });
+  const buf = await pg.screenshot({ type: 'png', omitBackground: true, clip: { x: 0, y: 0, width: w, height: h } });
   if (arquivo) writeFileSync(join(DEST, arquivo), buf);
   return buf;
 }
 const quadrado = (lado, margem, fundo) => `<div style="width:${lado}px;height:${lado}px;display:grid;place-items:center;background:${fundo}">
   <div style="width:${lado - 2 * margem}px;height:${lado - 2 * margem}px">${svg.replace('<svg ', '<svg width="100%" height="100%" ')}</div></div>`;
 
-await png('icon-180.png', 180, 180, quadrado(180, 22, cores.bg));
-await png('icon-192.png', 192, 192, quadrado(192, 24, cores.bg));
-await png('icon-512.png', 512, 512, quadrado(512, 64, cores.bg));
-await png('icon-512-maskable.png', 512, 512, quadrado(512, 104, cores.bg));
+const brilho = `radial-gradient(circle at 50% 38%, ${cores['blood-dim']}, ${cores.bg} 72%)`;
+await png('icon-180.png', 180, 180, quadrado(180, 14, brilho));
+await png('icon-192.png', 192, 192, quadrado(192, 6, 'transparent'));
+await png('icon-512.png', 512, 512, quadrado(512, 16, 'transparent'));
+await png('icon-192-maskable.png', 192, 192, quadrado(192, 21, brilho));
+await png('icon-512-maskable.png', 512, 512, quadrado(512, 56, brilho));
 const ico16 = await png(null, 16, 16, quadrado(16, 0, 'transparent'));
 const ico32 = await png(null, 32, 32, quadrado(32, 1, 'transparent'));
 const ico48 = await png(null, 48, 48, quadrado(48, 2, 'transparent'));

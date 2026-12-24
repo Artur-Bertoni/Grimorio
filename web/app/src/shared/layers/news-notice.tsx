@@ -13,6 +13,11 @@ import { anunciar } from './layers'
 const ESPERA_AO_ABRIR = 1200
 
 const lojaMostra = criaLoja({ n: 0 })
+const lojaNaTela = criaLoja({ na: false })
+
+export function useNovidadeNaTela(): boolean {
+  return useLoja(lojaNaTela, (e) => e.na)
+}
 
 export function mostraNovidades(): void {
   lojaMostra.set((e) => ({ n: e.n + 1 }))
@@ -52,6 +57,10 @@ export function AvisoDeNovidades() {
     }, ESPERA_AO_ABRIR)
     return () => clearTimeout(t)
   }, [uid, pronto, guiaAberto])
+
+  useEffect(() => {
+    lojaNaTela.set({ na: mostra })
+  }, [mostra])
 
   const fecha = () => setMostra(false)
 

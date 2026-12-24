@@ -11,6 +11,12 @@ export type Campanha = {
   capa?: string | null
   sessao?: string | null
   rolagensAbertas?: boolean
+  publica?: boolean
+  vagas?: number
+  resumoPublico?: string
+  frequencia?: string
+  escondeLotada?: boolean
+  jogadores?: number
 }
 
 export type Sessao = {
@@ -19,6 +25,18 @@ export type Sessao = {
   login: string
   nome?: string | null
   email?: string | null
+  emailConfirmado?: boolean
+  envioEmail?: boolean
+  foto?: string | null
+  bio?: string
+  sistemas?: string[]
+  perfilTodas?: boolean
+  telefone?: string
+  discord?: { nome: string } | null
+  semSenha?: boolean
+  discordDisponivel?: boolean
+  google?: { nome: string } | null
+  googleDisponivel?: boolean
   admin: boolean
   duasEtapas?: boolean
   iaConfigurada?: boolean

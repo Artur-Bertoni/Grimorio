@@ -97,7 +97,7 @@
 		redir @iconeAntigo /images/icon-{re.icone.1} 301
 		@imagemAntiga path_regexp imagem ^/icons/(icon\.svg|preview\.png)$
 		redir @imagemAntiga /images/{re.imagem.1} 301
-		@interno path /components/site-* /updates/*
+		@interno path /components/site-* /texts/*
 		error @interno 404
 
 		@modelos path /pages/home.html /pages/about.html /pages/legal.html /pages/login.html /pages/guides.html /pages/guide.html /pages/news.html /meta/robots.txt /meta/sitemap.xml

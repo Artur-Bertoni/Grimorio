@@ -12,6 +12,10 @@ public interface MembroRepo extends JpaRepository<Membro, Long> {
 
     @Query("select m.usuarioId, count(m) from Membro m group by m.usuarioId")
     List<Object[]> campanhasPorUsuario();
+
+    @Query("select distinct o.usuarioId from Membro m, Membro o where m.usuarioId = :u and o.campanhaId = m.campanhaId and o.usuarioId <> :u")
+    List<Long> colegasDeMesa(@org.springframework.data.repository.query.Param("u") Long u);
+
     List<Membro> findByCampanhaIdOrderByPapelAscIdAsc(Long campanhaId);
     void deleteByCampanhaId(Long campanhaId);
     void deleteByUsuarioId(Long usuarioId);

@@ -15,6 +15,8 @@ public class AppProps {
     private String urlPublica = "";
 
     private String iaEndpoint = "https://api.anthropic.com/v1/messages";
+    private String discordUrl = "https://discord.com";
+    private String googleUrl = "";
 
     public String getUrlPublica() { return urlPublica; }
     public void setUrlPublica(String urlPublica) { this.urlPublica = urlPublica; }
@@ -35,6 +37,10 @@ public class AppProps {
     public void setEmailApiBase(String emailApiBase) { this.emailApiBase = emailApiBase; }
     public String getIaEndpoint() { return iaEndpoint; }
     public void setIaEndpoint(String iaEndpoint) { this.iaEndpoint = iaEndpoint; }
+    public String getDiscordUrl() { return discordUrl; }
+    public void setDiscordUrl(String discordUrl) { this.discordUrl = discordUrl; }
+    public String getGoogleUrl() { return googleUrl; }
+    public void setGoogleUrl(String googleUrl) { this.googleUrl = googleUrl; }
     public String getSuporteEmail() { return suporteEmail; }
     public void setSuporteEmail(String suporteEmail) { this.suporteEmail = suporteEmail; }
 }

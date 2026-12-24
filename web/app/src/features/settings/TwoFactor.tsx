@@ -4,6 +4,7 @@ import { api, mensagemDeErro } from '@/shared/lib/api'
 import { recarregaSessao, useApp } from '@/shared/state/state'
 import { focar } from '@/shared/layers/focus'
 import { aviso } from '@/shared/layers/layers'
+import { FormDaConta } from './account-form'
 
 type Preparo = { segredo: string; uri: string; qr: string }
 
@@ -88,7 +89,7 @@ export function DuasEtapas() {
 
   if (ligada) {
     return (
-      <section className="fld form" aria-labelledby="deT" data-monta>
+      <FormDaConta titulo="deT">
         <h3 className="flb" id="deT">
           Verificação em duas etapas
         </h3>
@@ -128,7 +129,7 @@ export function DuasEtapas() {
             Desligar as duas etapas
           </button>
         </div>
-      </section>
+      </FormDaConta>
     )
   }
 

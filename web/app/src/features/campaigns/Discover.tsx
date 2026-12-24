@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { api, mensagemDeErro } from '@/shared/lib/api'
+import { norm } from '@/shared/lib/text'
+import { useVocab } from '@/shared/state/state'
+import { paginaInicial } from '@/shared/state/pages'
+import { Vazio } from '@/shared/ui/empty'
+import { CarregandoLista } from '@/shared/ui/loading'
+import { ErroAoCarregar } from '@/shared/ui/load-error'
+import { usePaginacao } from '@/shared/ui/pagination'
+import { abreCampanhaPublica, CapaPublica, CorpoDoCartao, type CampanhaPublica } from './discover-window'
+
+const POR_PAGINA = 12
+
+function Cartao({ c, mudou }: Readonly<{ c: CampanhaPublica; mudou: () => void }>) {
+  return (
+    <button
+      type="button"
+      className={'ccard dccard' + (c.lotada ? ' dcfora' : '')}
+      data-monta
+      data-publica={c.id}
+      onClick={(e) => abreCampanhaPublica(c.id, e.currentTarget, mudou)}
+    >
+      <span className="sr-only">Ver </span>
+      <CorpoDoCartao c={c} capa={<CapaPublica c={c} />} />
+    </button>
+  )
+}
+
+export function Descobrir() {
+  const { vmin } = useVocab()
+  const [lista, setLista] = useState<CampanhaPublica[] | null>(null)
+  const [erro, setErro] = useState('')
+  const [busca, setBusca] = useState('')
+  const [sistema, setSistema] = useState('')
+
+  const carrega = useCallback(() => {
+    setErro('')
+    api<CampanhaPublica[]>('/api/descobrir')
+      .then(setLista)
+      .catch((e: unknown) => setErro(mensagemDeErro(e)))
+  }, [])
+  useEffect(carrega, [carrega])
+
+  const sistemas = useMemo(() => {
+    const m = new Map<string, string>()
+    for (const c of lista ?? []) if (c.sistema.trim()) m.set(norm(c.sistema), c.sistema.trim())
+    return [...m.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+  }, [lista])
+
+  const filtrada = useMemo(() => {
+    const q = norm(busca)
+    const s = norm(sistema)
+    return (lista ?? []).filter(
+      (c) =>
+        (!s || norm(c.sistema) === s) &&
+        (!q || norm(c.nome + ' ' + c.resumo + ' ' + c.sistema + ' ' + c.mestre.nome).includes(q)),
+    )
+  }, [lista, busca, sistema])
+
+  const pag = usePaginacao('descobrir', filtrada, POR_PAGINA, 'Páginas do Descobrir')
+
+  if (erro) return <ErroAoCarregar texto={erro} tentar={carrega} />
+  if (!lista) return <CarregandoLista linhas={4} rotulo={'Carregando as ' + vmin('campanhas')} />
+  if (!lista.length) {
+    return (
+      <Vazio chave="descobrir" monta>
+        Nenhuma {vmin('campanha')} aberta a novos {vmin('jogadores')} agora. Quem mestra pode abrir a sua em
+        Configurações › {vmin('campanha')} › Divulgação.
+      </Vazio>
+    )
+  }
+  return (
+    <>
+      <div className="dcfiltros" data-monta>
+        <label className="sr-only" htmlFor="dcBusca">
+          Procurar {vmin('campanhas')}
+        </label>
+        <input
+          id="dcBusca"
+          className="inp"
+          type="search"
+          value={busca}
+          placeholder={'Procurar por nome, ' + vmin('mestre') + ' ou tema'}
+          onChange={(e) => {
+            setBusca(e.target.value)
+            paginaInicial('descobrir')
+          }}
+        />
+        {sistemas.length > 1 && (
+          <fieldset className="fchips m0">
+            <legend className="sr-only">Sistema</legend>
+            <button
+              type="button"
+              className="fchip"
+              aria-pressed={!sistema}
+              onClick={() => {
+                setSistema('')
+                paginaInicial('descobrir')
+              }}
+            >
+              Todos
+            </button>
+            {sistemas.map((s) => (
+              <button
+                key={s}
+                type="button"
+                className="fchip"
+                aria-pressed={norm(sistema) === norm(s)}
+                onClick={() => {
+                  setSistema(s)
+                  paginaInicial('descobrir')
+                }}
+              >
+                {s}
+              </button>
+            ))}
+          </fieldset>
+        )}
+      </div>
+      {filtrada.length ? (
+        <div className="campgrid">
+          {pag.itens.map((c) => (
+            <Cartao key={c.id} c={c} mudou={carrega} />
+          ))}
+        </div>
+      ) : (
+        <p className="muted">Nada encontrado com esse filtro.</p>
+      )}
+      {pag.nav}
+    </>
+  )
+}

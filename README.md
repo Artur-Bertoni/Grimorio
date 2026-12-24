@@ -140,6 +140,43 @@ railway volume --service "API" files upload "Livro.pdf" /midia/c1/pdf/LB.pdf
 
 `c1` é o número da campanha e o nome do arquivo é a abreviação do livro.
 
+### Entrar com o Google e o Discord
+
+Os dois botões só aparecem no login depois que a administração cola o Client ID e o Client Secret de cada um em
+**Configurações › Sistema › Integrações**. Essa tela mostra o endereço de volta exato a cadastrar em cada provedor
+(em produção, `https://rpggrimorio.com.br/api/publico/google/volta` e `…/discord/volta`): ele precisa bater letra por
+letra, com `https` e sem barra no fim. Trocou o domínio, troque o endereço nos dois.
+
+**Google** ([console.cloud.google.com](https://console.cloud.google.com)):
+
+1. Crie um projeto (por exemplo, "Grimório").
+2. Em **Google Auth Platform** (ou APIs e serviços › Tela de permissão OAuth), clique em **Começar**: nome do app, e-mail
+   de suporte, público **Externo** e um e-mail de contato.
+3. Em **Branding**, preencha a página inicial (`https://rpggrimorio.com.br`), a política de privacidade (`/privacidade`),
+   os termos (`/termos`) e o domínio autorizado (`rpggrimorio.com.br`). Deixe sem logotipo: enviar um logotipo pede a
+   verificação da marca pelo Google, que leva dias.
+4. Em **Acesso a dados**, acrescente os escopos `openid`, `.../auth/userinfo.email` e `.../auth/userinfo.profile`. São
+   escopos básicos: não passam por revisão.
+5. Em **Público**, clique em **Publicar app** (de "Em teste" para "Em produção"). Em teste, só os usuários de teste
+   cadastrados ali conseguem entrar.
+6. Em **Clientes**, crie um cliente do tipo **Aplicativo da Web** e acrescente o endereço de volta em **URIs de
+   redirecionamento autorizados**. Copie o ID do cliente e a chave secreta na hora: o console pode não mostrar a chave de
+   novo.
+7. Cole os dois na parte **Google** de Integrações e clique em **Salvar**.
+
+**Discord** ([discord.com/developers/applications](https://discord.com/developers/applications)):
+
+1. **New Application**, com o nome "Grimório".
+2. Em **General Information**, preencha a política de privacidade e os termos (opcional, mas aparece para quem autoriza).
+3. Em **OAuth2**, copie o **Client ID**; em **Client Secret**, clique em **Reset Secret** e copie (ele só aparece uma vez).
+4. Ainda em **OAuth2 › Redirects**, acrescente o endereço de volta e clique em **Save Changes**. Bot e gerador de URL não
+   são usados.
+5. Cole os dois na parte **Discord** de Integrações e clique em **Salvar**.
+
+Para testar, saia da conta e abra `/login`: os botões **Entrar com o Google** e **Entrar com o Discord** aparecem embaixo.
+Quem já tem conta liga os dois em **Configurações › Conta**. Os segredos ficam cifrados com a `CHAVE_CONFIG`: trocar a
+variável apaga os dois, e é preciso colá-los de novo.
+
 ## Variáveis
 
 Da `API`:
@@ -220,8 +257,9 @@ docker run -d --name grim-web -p 8124:8080 -e API_URL=host.docker.internal:8123 
 BASE=http://127.0.0.1:8124 node scripts/api-test/test.mjs
 ```
 
-Com a api na mesma máquina, `IA_FALSA=8125` (com `IA_ENDPOINT=http://127.0.0.1:8125/v1/messages` no jar), `SMTP_FALSO=8127`
-e `MIDIA_LOCAL=pasta-vazia/dados/midia` ligam as seções da IA, do e-mail e do volume, como no CI.
+Com a api na mesma máquina, `IA_FALSA=8125` (com `IA_ENDPOINT=http://127.0.0.1:8125/v1/messages` no jar), `SMTP_FALSO=8127`,
+`DISCORD_FALSO=8128` e `GOOGLE_FALSO=8129` (com `DISCORD_URL=http://127.0.0.1:8128` e `GOOGLE_URL=http://127.0.0.1:8129` no jar)
+e `MIDIA_LOCAL=pasta-vazia/dados/midia` ligam as seções da IA, do e-mail, do Discord, do Google e do volume, como no CI.
 
 No Git Bash do Windows, rode `export MSYS_NO_PATHCONV=1` antes do `docker run`. Se a imagem não construir na
 máquina (um antivírus que inspeciona HTTPS barra o `npm` dentro do Docker), o compose faz o papel do `WEB` com o

@@ -67,6 +67,7 @@ function ligaMiniaturas(): void {
 function ligaErros(): void {
   addEventListener('error', (e) => {
     if (!e.message || e.message.startsWith('ResizeObserver loop')) return
+    if (!e.filename.startsWith(location.origin + '/')) return
     aviso('Algo falhou nesta tela. Se continuar, recarregue a página.', 'erro')
   })
   addEventListener('unhandledrejection', (e) => aviso(mensagemDeErro(e.reason), 'erro'))

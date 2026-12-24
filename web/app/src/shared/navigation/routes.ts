@@ -4,7 +4,7 @@ import type { Vocab } from '@/shared/lib/vocab'
 export type View = 'home' | 'sessoes' | 'sessao' | 'elenco' | 'biblioteca' | 'mesa' | 'mapa' | 'ajustes'
 
 export type Rota =
-  | { tela: 'campanhas' }
+  | { tela: 'campanhas'; sub?: string }
   | { tela: 'configuracoes'; sub: string }
   | { tela: 'campanha'; cid: number; view: View; sub: string; extra: string }
 
@@ -26,7 +26,7 @@ const TELA_DO_NOME: Record<string, View> = Object.fromEntries(Object.entries(NOM
 export const TELAS_DO_JOGADOR: ReadonlySet<View> = new Set(['mesa', 'mapa', 'ajustes'])
 
 export function nomeDaTela(r: Rota): string {
-  if (r.tela === 'campanhas') return 'campanhas'
+  if (r.tela === 'campanhas') return r.sub === 'descobrir' ? 'descobrir' : 'campanhas'
   if (r.tela === 'configuracoes') return 'configuracoes'
   return NOME_TELA[r.view]
 }
@@ -41,7 +41,8 @@ function parte(x: string): string {
 
 export function lerRota(hash: string): Rota | null {
   const p = hash.replace(/^#\/?/, '').split('/').map(parte)
-  if (p[0] === 'campanhas') return { tela: 'campanhas' }
+  if (p[0] === 'campanhas')
+    return p[1] === 'descobrir' ? { tela: 'campanhas', sub: 'descobrir' } : { tela: 'campanhas' }
   if (p[0] === 'configuracoes') return { tela: 'configuracoes', sub: p[1] ?? '' }
   if (p[0] !== 'c' || !p[1]) return null
   const cid = Number(p[1])
@@ -50,7 +51,7 @@ export function lerRota(hash: string): Rota | null {
 }
 
 export function formatarRota(r: Rota): string {
-  if (r.tela === 'campanhas') return '#/campanhas'
+  if (r.tela === 'campanhas') return '#/campanhas' + (r.sub === 'descobrir' ? '/descobrir' : '')
   if (r.tela === 'configuracoes') return '#/configuracoes' + (r.sub ? '/' + encodeURIComponent(r.sub) : '')
   const base = '#/c/' + r.cid + '/' + NOME_TELA[r.view]
   if (!r.sub) return base
@@ -69,6 +70,7 @@ export function secoesDoJogador(Vm: Vocab): [string, string][] {
     ['fichas', Vm('fichas')],
     ['notas', 'Minhas anotações'],
     ['mural', 'Mural'],
+    ['jogadores', Vm('jogadores')],
   ]
 }
 

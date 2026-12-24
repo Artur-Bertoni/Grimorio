@@ -97,7 +97,7 @@ async function trocaDePagina(pg) {
   }));
   ok(topo.nome === 'topo' && topo.adere, 'a privacidade tem o mesmo topo e entra na troca', topo);
   await pg.locator('#texto p').first().waitFor({ timeout: 4000 }).catch(() => {});
-  ok(/Texto padrão de privacidade/.test(await pg.locator('#texto').innerText()) && await pg.locator('#outro').innerText() === 'Termos de uso', 'o texto chega e o link leva aos termos');
+  ok(/Lei Geral de Proteção de Dados/.test(await pg.locator('#texto').innerText()) && await pg.locator('#outro').innerText() === 'Termos de uso', 'o texto sai do arquivo do repositorio e o link leva aos termos');
   ok((await pg.title()).startsWith('Política de privacidade do Grimório') && (await pg.locator('link[rel=canonical]').getAttribute('href')).endsWith('/privacidade'), 'a privacidade tem titulo e canonical proprios', await pg.title());
   await foto('62-privacidade-1366', pg);
 }
@@ -237,7 +237,7 @@ async function paginaDeNovidades(pg) {
   await espera(200, pg);
   const abertos = (await lista()).map((i) => i.aberto);
   ok(abertos[1] && abertos.filter(Boolean).length === 1, 'abrir outra fecha a que estava aberta', abertos);
-  const md = await pg.request.get(B + '/updates/001-immersion.md');
+  const md = await pg.request.get(B + '/texts/updates/001-immersion.md');
   ok(md.status() === 404, 'o arquivo da atualizacao nao sai pelo endereco', md.status());
   await pg.goto(B + '/pages/500.html');
   await espera(400, pg);

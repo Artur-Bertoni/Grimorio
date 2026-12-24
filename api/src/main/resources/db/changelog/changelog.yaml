@@ -34,3 +34,13 @@ databaseChangeLog:
       file: db/changelog/sql/004-admin-two-factor.sql
   - include:
       file: db/changelog/sql/005-two-factor-secret-size.sql
+  - include:
+      file: db/changelog/sql/006-social.sql
+  - include:
+      file: db/changelog/sql/007-texts-to-repository.sql
+  - include:
+      file: db/changelog/sql/008-chat-groups.sql
+  - include:
+      file: db/changelog/sql/009-contact-and-discord.sql
+  - include:
+      file: db/changelog/sql/010-google-login.sql

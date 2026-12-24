@@ -1,6 +1,7 @@
 package br.com.grimorio.web;
 
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicReference;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -9,12 +10,13 @@ import br.com.grimorio.config.AppProps;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.security.Auditoria;
 import br.com.grimorio.security.Freio;
+import br.com.grimorio.service.DuasEtapasService;
 import br.com.grimorio.service.GuiaService;
 import br.com.grimorio.service.SuporteService;
-import br.com.grimorio.service.TextosService;
 import br.com.grimorio.service.UsuarioService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,8 +34,12 @@ public class PublicoController {
     private static final Logger log = LoggerFactory.getLogger(PublicoController.class);
     private static final int PEDIDOS_POR_HORA = 5;
     private static final MediaType TEXTO = new MediaType("text", "plain", StandardCharsets.UTF_8);
+    private static final MediaType SVG = MediaType.valueOf("image/svg+xml");
 
-    private final TextosService textos;
+    private record Qr(String url, String svg) { }
+
+    private final AtomicReference<Qr> qrDoSite = new AtomicReference<>();
+
     private final UsuarioService usuarios;
     private final SuporteService email;
     private final Freio freio;
@@ -41,20 +47,14 @@ public class PublicoController {
     private final GuiaService guias;
     private final Atual atual;
 
-    public PublicoController(TextosService textos, UsuarioService usuarios, SuporteService email,
-                             Freio freio, AppProps props, GuiaService guias, Atual atual) {
-        this.textos = textos;
+    public PublicoController(UsuarioService usuarios, SuporteService email, Freio freio,
+                             AppProps props, GuiaService guias, Atual atual) {
         this.usuarios = usuarios;
         this.email = email;
         this.freio = freio;
         this.props = props;
         this.guias = guias;
         this.atual = atual;
-    }
-
-    @GetMapping("/texto/{chave}")
-    public Map<String, Object> texto(@PathVariable String chave) {
-        return textos.ler(chave);
     }
 
     @GetMapping("/guias")
@@ -67,6 +67,21 @@ public class PublicoController {
         return guias.textoParaPagina(slug, atual.adminSeLogado())
                 .map(t -> ResponseEntity.ok().contentType(TEXTO).body(t))
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/qr-do-site")
+    public ResponseEntity<String> qrDoSite() {
+        String url = props.urlPublicaResolvida();
+        if (url == null || url.isEmpty()) url = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
+        Qr q = qrDoSite.get();
+        if (q == null || !q.url().equals(url)) {
+            q = new Qr(url, DuasEtapasService.qrSvg(url));
+            qrDoSite.set(q);
+        }
+        return ResponseEntity.ok().contentType(SVG)
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(1)).cachePrivate())
+                .header("Content-Security-Policy", "default-src 'none'; sandbox")
+                .body(q.svg());
     }
 
     @GetMapping("/recuperacao")

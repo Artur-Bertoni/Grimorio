@@ -91,6 +91,7 @@ describe('abas', () => {
       'mesa:fichas',
       'mesa:notas',
       'mesa:mural',
+      'mesa:jogadores',
       'mapa',
     ])
     expect(jogador.find((a) => a.sub === 'notas')?.rotulo).toBe('Anotações')

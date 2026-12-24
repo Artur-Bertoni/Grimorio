@@ -3,7 +3,7 @@ WORKDIR /app
 COPY app/package.json app/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY app/ ./
-COPY site/updates /site/updates
+COPY site/texts/updates /site/texts/updates
 RUN npm run build && find dist -name "*.map" -delete
 
 FROM caddy:2-alpine

@@ -12,7 +12,18 @@ import { lojaTour, registraFechador, type Passo } from './state'
 /* ---------- CATALOGO ---------- */
 
 const GUIAS_MESTRE = ['m-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo']
-const GUIAS_JOGADOR = ['j-resumos', 'j-ev', 'j-quem', 'j-regras', 'j-fichas', 'j-notas', 'j-mural', 'j-mapa', 'j-topo']
+const GUIAS_JOGADOR = [
+  'j-resumos',
+  'j-ev',
+  'j-quem',
+  'j-regras',
+  'j-fichas',
+  'j-notas',
+  'j-mural',
+  'j-jogadores',
+  'j-mapa',
+  'j-topo',
+]
 
 type Voc = { Vm: Vocab; vmin: Vocab }
 
@@ -34,7 +45,7 @@ export function guiaInfo(id: string, v: Voc = vocabAgora()): InfoGuia {
     'm-biblioteca': ['Biblioteca', 'Livros em PDF, trilha sonora e imagens.'],
     'm-mesa': [Vm('mesa'), 'O que os ' + j + ' veem, resumos, fichas, mural e o resto.'],
     'm-mapa': [Vm('mapa'), vmin('tokens') + ', régua, desenhos, paredes, névoa e iniciativa.'],
-    'm-topo': ['Barra do topo', 'Busca, trilha, dados, rolagens, configurações e suporte.'],
+    'm-topo': ['Barra do topo', 'Busca, trilha, dados, rolagens, amigos, configurações e suporte.'],
     'j-resumos': ['Resumos', 'O que aconteceu em cada ' + vmin('sessao') + '.'],
     'j-ev': [Vm('evidencias'), 'O que o grupo encontrou.'],
     'j-quem': ['Quem é quem', 'As pessoas e os lugares conhecidos.'],
@@ -42,8 +53,9 @@ export function guiaInfo(id: string, v: Voc = vocabAgora()): InfoGuia {
     'j-fichas': [Vm('fichas'), 'Criar, importar e usar a ficha no jogo.'],
     'j-notas': ['Minhas anotações', 'O caderno que só a própria pessoa lê.'],
     'j-mural': ['Mural', 'Recados para a ' + vmin('mesa') + ' toda.'],
+    'j-jogadores': [Vm('jogadores'), 'Quem está na ' + vmin('mesa') + ' e o perfil de cada um.'],
     'j-mapa': [Vm('mapa'), 'Mover o ' + vmin('token') + ', medir e apontar.'],
-    'j-topo': ['Barra do topo', 'Busca, dados, rolagens, configurações e suporte.'],
+    'j-topo': ['Barra do topo', 'Busca, dados, rolagens, amigos, configurações e suporte.'],
   }
   const [nome, desc] = I[id] ?? [id, '']
   return { id, nome, desc }
@@ -262,6 +274,12 @@ function inicioJogador(c: Ctx): Passo[] {
       ir: vai(c, 'mesa', 'mural'),
       t: 'Mural',
       x: 'Recados que a ' + vmin('mesa') + ' toda vê, inclusive o ' + m + '.',
+    },
+    {
+      a: aba('jogadores'),
+      ir: vai(c, 'mesa', 'jogadores'),
+      t: Vm('jogadores'),
+      x: 'Quem joga com você. Clique numa pessoa para ver o perfil e chamar para ser amigo.',
     },
     {
       a: '.tabs [data-aba="mapa"]',
@@ -605,6 +623,12 @@ function guiaMesaMestre(c: Ctx): Passo[] {
     },
     { a: '#mNotas', ir: ir('notas'), t: 'Minhas anotações', x: 'Um caderno só seu.' },
     { a: '#mPost', ir: ir('mural'), t: 'Mural', x: 'Recados para a ' + c.vmin('mesa') + ' toda.' },
+    {
+      a: '#view [data-msec="jogadores"]',
+      ir: ir('jogadores'),
+      t: c.Vm('jogadores'),
+      x: 'Quem está na ' + c.vmin('mesa') + '. Clique numa pessoa para ver o perfil dela.',
+    },
   ]
 }
 
@@ -752,6 +776,12 @@ function guiaTopo(c: Ctx, mestre: boolean): Passo[] {
   L.push(
     {
       ir,
+      a: '#btnAmigos',
+      t: 'Amigos',
+      x: 'O seu perfil, os amigos, as conversas e os grupos. O número mostra mensagens e pedidos novos.',
+    },
+    {
+      ir,
       a: '#btnAjustes',
       t: 'Configurações',
       x: mestre
@@ -820,6 +850,15 @@ function guiaMesaJogador(c: Ctx, k: string): Passo[] {
       { a: aba('mural'), ir, t: 'Mural', x: 'Recados para a ' + vmin('mesa') + ' toda, inclusive o ' + m + '.' },
       { a: '#mPost', ir, t: 'Escrever', x: 'Escreva e publique.' },
       { a: '#mural', ir, t: 'Os recados', x: 'Você pode apagar os seus recados.' },
+    ],
+    jogadores: [
+      { a: aba('jogadores'), ir, t: Vm('jogadores'), x: 'Todo mundo da ' + vmin('mesa') + ', com a foto de cada um.' },
+      {
+        a: '#view .jogcard',
+        ir,
+        t: 'O perfil',
+        x: 'Clique numa pessoa para ver o perfil dela e as campanhas. Dali você pede amizade.',
+      },
     ],
   }
   return R[k] ?? []

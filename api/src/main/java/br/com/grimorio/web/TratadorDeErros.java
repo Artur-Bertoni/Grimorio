@@ -31,6 +31,16 @@ public class TratadorDeErros {
     private static final Logger log = LoggerFactory.getLogger(TratadorDeErros.class);
     private static final String CODIGO = "codigo";
 
+    @ExceptionHandler(br.com.grimorio.service.CampanhaService.PrecisaDeEmail.class)
+    public ResponseEntity<Object> semEmail(RuntimeException e) {
+        return ResponseEntity.badRequest().body(Map.of("erro", msg(e), CODIGO, "email-necessario"));
+    }
+
+    @ExceptionHandler(br.com.grimorio.service.social.PerfilService.NaoAchado.class)
+    public ResponseEntity<Object> semPerfil(RuntimeException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("erro", msg(e)));
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Object> ruim(IllegalArgumentException e) {
         return ResponseEntity.badRequest().body(Map.of("erro", msg(e)));

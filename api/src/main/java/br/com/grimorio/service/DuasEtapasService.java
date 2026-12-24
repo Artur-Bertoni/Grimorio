@@ -158,7 +158,7 @@ public class DuasEtapasService {
         return out.array();
     }
 
-    static String qrSvg(String texto) {
+    public static String qrSvg(String texto) {
         try {
             BitMatrix m = new QRCodeWriter().encode(texto, BarcodeFormat.QR_CODE, 0, 0,
                     Map.of(EncodeHintType.MARGIN, 2, EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M));

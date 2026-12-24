@@ -13,8 +13,10 @@ import map from './areas/map.mjs';
 import system from './areas/system.mjs';
 import guides from './areas/guides.mjs';
 import site from './areas/site.mjs';
+import social from './areas/social.mjs';
+import install from './areas/install.mjs';
 
-const AREAS = { quality, campaigns, campaignHome, cast, table, sheets, library, session, map, settings, system, guides, site, shell };
+const AREAS = { quality, campaigns, campaignHome, cast, table, sheets, library, session, map, settings, system, social, install, guides, site, shell };
 
 const so = (process.env.AREAS || '').split(',').filter(Boolean);
 for (const [nome, roda] of Object.entries(AREAS)) {

@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef, type MouseEvent } from 'react'
 import { Logo } from '@/shared/ui/Logo'
 import {
   IconeAba,
+  IconeAmigos,
   IconeBusca,
   IconeDados,
   IconeEngrenagem,
@@ -18,15 +19,24 @@ import {
 import { alternaPausa, alternaRepetir, parar, usePlayer } from '@/features/soundtrack/player'
 import { useAtalho } from '@/shared/lib/shortcuts'
 import { useApp, useVocab } from '@/shared/state/state'
-import { ESTREITA, useMedia } from '@/shared/lib/viewport'
+import { ESTREITA, NOTEBOOK, useMedia } from '@/shared/lib/viewport'
 import { abrirDados, alternaPainelRolagens, useRolagensAbertas } from '@/features/dice/dice-window'
 import { menu } from '@/shared/layers/layers'
 import { mola } from '@/motion/tokens'
 import { navega, useRota } from '@/shared/navigation/navigation'
 import { abaDaRota, abasDaCampanha, type Aba, type Rota } from '@/shared/navigation/routes'
 import { SalvoStatus } from './SaveStatus'
+import { contaDoSino, useSocial } from '@/features/social/social-state'
+import { abrePainelSocial } from '@/features/social/social-panel'
 
 const CABEM = 4
+const CABEM_NO_NOTEBOOK = 7
+
+function limiteDeAbas(total: number, estreita: boolean, notebook: boolean): number {
+  if (estreita) return CABEM
+  if (notebook) return CABEM_NO_NOTEBOOK
+  return total
+}
 
 function rotaDaAba(cid: number, a: Aba): Rota {
   return { tela: 'campanha', cid, view: a.view, sub: a.sub, extra: '' }
@@ -44,11 +54,13 @@ function AbasDaCampanha({ cid }: Readonly<{ cid: number }>) {
   const abas = useMemo(() => abasDaCampanha(papel, Vm), [papel, Vm])
   const atual = abaDaRota(rota, abas)
   const estreita = useMedia(ESTREITA)
-  const sobram = abas.length > CABEM + 1
-  const atualSobra = sobram && estreita && atual >= CABEM
+  const notebook = useMedia(NOTEBOOK)
+  const limite = limiteDeAbas(abas.length, estreita, notebook)
+  const sobram = abas.length > limite + 1
+  const atualSobra = sobram && atual >= limite
 
   function abreMais(e: MouseEvent<HTMLButtonElement>): void {
-    const resto = abas.slice(CABEM)
+    const resto = abas.slice(limite)
     menu(
       e.currentTarget,
       'Mais seções',
@@ -67,7 +79,7 @@ function AbasDaCampanha({ cid }: Readonly<{ cid: number }>) {
         <button
           key={a.id}
           type="button"
-          className={'tab' + (sobram && i >= CABEM ? ' sobra' : '')}
+          className={'tab' + (sobram && i >= limite ? ' sobra' : '')}
           data-aba={a.id}
           aria-current={i === atual ? 'page' : undefined}
           onClick={() => navega(rotaDaAba(cid, a))}
@@ -171,6 +183,30 @@ function Tocando() {
         </button>
       )}
     </fieldset>
+  )
+}
+
+function BotaoAmigos() {
+  const n = useSocial(contaDoSino)
+  const rotulo = 'Amigos' + (n ? ', ' + n + (n === 1 ? ' novidade' : ' novidades') : '')
+  return (
+    <button
+      type="button"
+      className="ibtn"
+      id="btnAmigos"
+      aria-label={rotulo}
+      aria-haspopup="dialog"
+      title="Amigos"
+      onClick={(e) => abrePainelSocial(e.currentTarget)}
+    >
+      <IconeAmigos />
+      <span className="lbl">Amigos</span>
+      {n > 0 && (
+        <span className="ibadge" aria-hidden="true">
+          {n > 9 ? '9+' : n}
+        </span>
+      )}
+    </button>
   )
 }
 
@@ -286,6 +322,7 @@ export function Topo() {
               </button>
             </>
           )}
+          <BotaoAmigos />
           <button
             type="button"
             className="ibtn"

@@ -6,7 +6,11 @@ import { recarregaSessao, useApp, useVocab } from '@/shared/state/state'
 import { confirmar } from '@/shared/layers/confirm'
 import { focar } from '@/shared/layers/focus'
 import { aviso } from '@/shared/layers/layers'
+import { ContatoDaConta, GoogleDaConta } from './Contact'
 import { DuasEtapas } from './TwoFactor'
+import { FormDaConta } from './account-form'
+import { ColunaComPrevia } from './column-preview'
+import { PerfilDaConta, PreviaDoPerfil, usePerfilProprio } from './Profile'
 
 export const DICA_SENHA = '8 caracteres ou mais. Uma frase fácil de lembrar funciona bem.'
 
@@ -49,6 +53,15 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
   const [repete, setRepete] = useState('')
   const [erros, setErros] = useState<Erros>({})
   const [ocupado, setOcupado] = useState('')
+  const perfil = usePerfilProprio()
+
+  function reenvia(): void {
+    setOcupado('confirma')
+    api('/api/perfil/email/confirmar', { method: 'POST' })
+      .then(() => aviso('Mandamos o link de novo. Confira a caixa de entrada.', 'ok'))
+      .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
+      .finally(() => setOcupado(''))
+  }
 
   function erro(id: string, msg: string): void {
     setErros({ [id]: msg })
@@ -56,6 +69,7 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
   }
 
   const trocaEmail = email.trim().toLowerCase() !== (eu?.email ?? '').toLowerCase()
+  const semSenha = eu?.semSenha === true
 
   async function grava(
     qual: string,
@@ -98,7 +112,7 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
       erro('cnEmail', 'Esse e-mail parece errado.')
       return
     }
-    if (trocaEmail && !senhaEmail) {
+    if (trocaEmail && !semSenha && !senhaEmail) {
       erro('cnEmailSenha', 'Escreva a senha atual.')
       return
     }
@@ -109,7 +123,7 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
 
   function trocaSenha(): void {
     const falta = faltaNaSenha(nova, eu?.login)
-    if (!atual) {
+    if (!semSenha && !atual) {
       erro('cnAtual', 'Escreva a senha atual.')
       return
     }
@@ -121,7 +135,12 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
       erro('cnNova2', 'As duas senhas novas não são iguais.')
       return
     }
-    grava('senha', { senhaAtual: atual, senhaNova: nova }, 'Senha trocada', 'cnAtual').catch(() => undefined)
+    grava(
+      'senha',
+      { senhaAtual: atual, senhaNova: nova },
+      semSenha ? 'Senha criada' : 'Senha trocada',
+      semSenha ? 'cnNova' : 'cnAtual',
+    ).catch(() => undefined)
   }
 
   async function saiDaCampanha(): Promise<void> {
@@ -156,20 +175,14 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
   )
 
   return (
-    <>
-      <section className="fld" aria-labelledby="cnLoginT" data-monta>
-        <h3 className="flb" id="cnLoginT">
-          Login
-        </h3>
-        <p className="lead m0">
-          <b className="dourado">{eu?.login ?? '?'}</b>
-        </p>
-        <p className="sm muted">O login não pode ser trocado.</p>
-      </section>
+    <ColunaComPrevia rotulo="Como os outros veem você" previa={<PreviaDoPerfil r={perfil.r} />}>
       <section className="fld form" aria-labelledby="cnNomeT" data-monta>
         <h3 className="flb" id="cnNomeT">
           Nome na mesa
         </h3>
+        <p className="sm muted m0" id="cnLogin">
+          Login <b className="dourado">{eu?.login ?? '?'}</b>, que não pode ser trocado.
+        </p>
         <div className="fgrid">
           <Campo
             id="cnNome"
@@ -184,9 +197,12 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
         </div>
         {botao('nome', 'Salvar o nome', salvaNome, 'cnNomeOk')}
       </section>
-      <section className="fld form" aria-labelledby="cnEmailT" data-monta>
+      <PerfilDaConta r={perfil.r} setR={perfil.setR} />
+      <ContatoDaConta />
+      <GoogleDaConta />
+      <FormDaConta titulo="cnEmailT">
         <h3 className="flb" id="cnEmailT">
-          E-mail de recuperação
+          E-mail
         </h3>
         <div className="fgrid">
           <Campo
@@ -196,12 +212,12 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
             tipo="email"
             auto="email"
             valor={email}
-            dica="Opcional, para recuperar a senha. Ninguém da mesa vê."
+            dica="Para recuperar a senha e receber os pedidos de entrada nas suas campanhas abertas. Ninguém da mesa vê."
             erro={erros.cnEmail}
             muda={setEmail}
             aoEnter={salvaEmail}
           />
-          {trocaEmail && (
+          {trocaEmail && !semSenha && (
             <Campo
               id="cnEmailSenha"
               className="fc fc-p"
@@ -215,23 +231,44 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
             />
           )}
         </div>
+        {eu?.email && !trocaEmail && eu.envioEmail && (
+          <p className="sm m0 cnconfirma" id="cnConfirma">
+            {eu.emailConfirmado ? (
+              <span className="chip g">confirmado</span>
+            ) : (
+              <>
+                <span className="chip">falta confirmar</span> Abra o link que mandamos para esse e-mail.{' '}
+                <button type="button" className="btn fant m" disabled={ocupado === 'confirma'} onClick={reenvia}>
+                  Mandar de novo
+                </button>
+              </>
+            )}
+          </p>
+        )}
         {botao('email', 'Salvar o e-mail', salvaEmail, 'cnEmailOk')}
-      </section>
-      <section className="fld form" aria-labelledby="cnSenhaT" data-monta>
+      </FormDaConta>
+      <FormDaConta titulo="cnSenhaT">
         <h3 className="flb" id="cnSenhaT">
-          Trocar a senha
+          {semSenha ? 'Criar uma senha' : 'Trocar a senha'}
         </h3>
+        {semSenha && (
+          <p className="sm muted m0" id="cnSemSenha">
+            Sua conta entra pelo Discord. Com uma senha, você também entra pelo login.
+          </p>
+        )}
         <div className="fgrid">
-          <Campo
-            id="cnAtual"
-            className="fc fc-p"
-            rotulo="Senha atual"
-            tipo="password"
-            auto="current-password"
-            valor={atual}
-            erro={erros.cnAtual}
-            muda={setAtual}
-          />
+          {!semSenha && (
+            <Campo
+              id="cnAtual"
+              className="fc fc-p"
+              rotulo="Senha atual"
+              tipo="password"
+              auto="current-password"
+              valor={atual}
+              erro={erros.cnAtual}
+              muda={setAtual}
+            />
+          )}
           <Campo
             id="cnNova"
             className="fc fc-p"
@@ -255,8 +292,8 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
             aoEnter={trocaSenha}
           />
         </div>
-        {botao('senha', 'Trocar a senha', trocaSenha, 'cnSenhaOk')}
-      </section>
+        {botao('senha', semSenha ? 'Criar a senha' : 'Trocar a senha', trocaSenha, 'cnSenhaOk')}
+      </FormDaConta>
       {eu?.admin && <DuasEtapas />}
       <div className="fld mt-4" data-monta>
         <span className="flb">Sair</span>
@@ -278,6 +315,6 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
           </button>
         </div>
       </div>
-    </>
+    </ColunaComPrevia>
   )
 }

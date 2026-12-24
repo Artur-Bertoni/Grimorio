@@ -23,11 +23,13 @@ public class ApagaCampanhaService {
     private final RolagemRepo rolagens;
     private final FichaRepo fichas;
     private final UsuarioRepo usuarios;
+    private final PedidoEntradaRepo pedidos;
 
     public ApagaCampanhaService(CampanhaService camp, MidiaService midia, MapaService mapas, // NOSONAR
                                 CampanhaRepo campanhas, DocumentoRepo documentos, AnotacaoRepo anotacoes,
                                 MuralRepo mural, MembroRepo membros, ConviteRepo convites,
-                                RolagemRepo rolagens, FichaRepo fichas, UsuarioRepo usuarios) {
+                                RolagemRepo rolagens, FichaRepo fichas, UsuarioRepo usuarios,
+                                PedidoEntradaRepo pedidos) {
         this.camp = camp;
         this.midia = midia;
         this.mapas = mapas;
@@ -40,6 +42,7 @@ public class ApagaCampanhaService {
         this.rolagens = rolagens;
         this.fichas = fichas;
         this.usuarios = usuarios;
+        this.pedidos = pedidos;
     }
 
     @Transactional(rollbackFor = IOException.class)
@@ -65,6 +68,7 @@ public class ApagaCampanhaService {
         fichas.deleteByCampanhaId(cid);
         mapas.apagarDaCampanha(cid);
         convites.deleteByCampanhaId(cid);
+        pedidos.deleteByCampanhaId(cid);
         membros.deleteByCampanhaId(cid);
         midia.apagarTudoDaCampanha(cid);
         campanhas.deleteById(cid);

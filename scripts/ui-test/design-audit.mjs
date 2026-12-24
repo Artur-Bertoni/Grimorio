@@ -14,18 +14,18 @@ const SO = process.env.ROTAS ? process.env.ROTAS.split(',') : null;
 if (FOTOS) mkdirSync(FOTOS, { recursive: true });
 
 const CONFIG = ['', 'aparencia', 'movimento', 'privacidade', 'conta', 'suporte', 'sobre', 'admin', 'contas', 'campanhas',
-  'modelos', 'artigos', 'chamados', 'integracoes', 'textos', 'apoiadores', 'uso', 'bestiario'];
+  'modelos', 'artigos', 'chamados', 'integracoes', 'uso', 'bestiario'];
 const ROTAS = [
   ['site-inicio', '/inicio'], ['site-sobre', '/sobre'], ['site-novidades', '/novidades'], ['site-privacidade', '/privacidade'],
   ['site-termos', '/termos'], ['site-login', '/login'], ['site-404', '/pages/404.html'],
-  ['campanhas', '/#/campanhas'],
+  ['campanhas', '/#/campanhas'], ['campanhas-descobrir', '/#/campanhas/descobrir'],
   ...CONFIG.map((s) => ['config' + (s ? '-' + s : ''), '/#/configuracoes' + (s ? '/' + s : '')]),
   ...['campanha', 'mesa', 'vocab', 'busca', 'guias'].map((s) => ['c1-config-' + s, '/#/c/1/configuracoes/' + s]),
   ['c1-campanha', '/#/c/1/campanha'], ['c1-sessoes', '/#/c/1/sessoes'], ['c1-sessao', '/#/c/1/sessao/s1'],
   ...['personagens', 'fichas', 'npcs', 'locais', 'pistas'].map((s) => ['c1-elenco-' + s, '/#/c/1/elenco/' + s]),
   ...['livros', 'trilha', 'imagens'].map((s) => ['c1-biblioteca-' + s, '/#/c/1/biblioteca/' + s]),
   ['c1-mesa', '/#/c/1/mesa'], ['c1-mapa', '/#/c/1/mapa'], ['c2-vazia', '/#/c/2/campanha'],
-  ...['resumos', 'ev', 'quem', 'regras', 'fichas', 'notas', 'mural'].map((s) => ['c3-mesa-' + s, '/#/c/3/mesa/' + s]),
+  ...['resumos', 'ev', 'quem', 'regras', 'fichas', 'notas', 'mural', 'jogadores'].map((s) => ['c3-mesa-' + s, '/#/c/3/mesa/' + s]),
   ['c3-mapa', '/#/c/3/mapa'],
 ].filter(([n]) => !SO || SO.includes(n));
 

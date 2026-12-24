@@ -11,13 +11,4 @@
         function(){ seleciona(el); avisa("Não consegui copiar sozinho: o texto ficou selecionado para você copiar."); });
     });
   });
-  var parte=document.getElementById("apoiadores"), lista=document.getElementById("listaApoiadores");
-  fetch("/api/publico/texto/apoiadores",{headers:{Accept:"application/json"}})
-    .then(function(r){ return r.ok?r.json():null; })
-    .then(function(j){
-      var nomes=((j?.texto)||"").split("\n").map(function(x){ return x.trim(); }).filter(Boolean);
-      nomes.forEach(function(n){ var li=document.createElement("li"); li.textContent=n; lista.appendChild(li); });
-      parte.hidden=!nomes.length;
-    })
-    .catch(function(){ /* ignorado */ });
 })();

@@ -83,6 +83,14 @@ public class CampanhaService {
             m.put("dono", Objects.equals(c.getDonoId(), usuarioId));
             m.put("papel", papeis.get(c.getId()).name());
             m.put("sessao", sessaoDoCartao(c, papeis.get(c.getId())));
+            m.put("publica", c.isPublica());
+            if (papeis.get(c.getId()) == Papel.MESTRE) {
+                m.put("vagas", c.getVagas());
+                m.put("resumoPublico", c.getResumoPublico() == null ? "" : c.getResumoPublico());
+                m.put("frequencia", c.getFrequencia() == null ? "" : c.getFrequencia());
+                m.put("escondeLotada", c.isEscondeLotada());
+                m.put("jogadores", membros.findByCampanhaIdOrderByPapelAscIdAsc(c.getId()).stream().filter(x -> x.getPapel() == Papel.JOGADOR).count());
+            }
             out.add(m);
         }
         return out;
@@ -116,6 +124,39 @@ public class CampanhaService {
 
     public record Edicao(String nome, String sistema, String descricao, String tema,
                          Boolean arquivada, String capa, Boolean rolagensAbertas) { }
+
+    public record Divulgacao(Boolean publica, Integer vagas, String resumo, String frequencia, Boolean escondeLotada) { }
+
+    public static class PrecisaDeEmail extends RuntimeException {
+        public PrecisaDeEmail() { super("para abrir a campanha no Descobrir, confirme um e-mail em Configurações › Conta"); }
+    }
+
+    @Transactional
+    public void divulgar(Long campanhaId, Long usuarioId, Divulgacao d, boolean emailValido) {
+        exigeMestre(campanhaId, usuarioId);
+        Campanha c = porId(campanhaId);
+        if (d.resumo() != null) {
+            String r = d.resumo().strip();
+            if (r.codePointCount(0, r.length()) > 1500) throw new IllegalArgumentException("o resumo passa de 1500 caracteres");
+            c.setResumoPublico(r.isEmpty() ? null : r);
+        }
+        if (d.frequencia() != null) {
+            String f = d.frequencia().strip();
+            c.setFrequencia(f.isEmpty() ? null : CorteDeTexto.corta(f, 120));
+        }
+        if (d.vagas() != null) c.setVagas(Math.clamp(d.vagas(), 0, 99));
+        if (d.escondeLotada() != null) c.setEscondeLotada(d.escondeLotada());
+        if (d.publica() != null) {
+            if (d.publica() && !c.isPublica()) {
+                if (!emailValido) throw new PrecisaDeEmail();
+                if (c.getResumoPublico() == null) throw new IllegalArgumentException("escreva um resumo antes de abrir a campanha");
+                if (c.getVagas() < 1) throw new IllegalArgumentException("diga quantas vagas a campanha tem");
+                if (c.isArquivada()) throw new IllegalArgumentException("uma campanha arquivada não aparece no Descobrir");
+            }
+            c.setPublica(d.publica());
+        }
+        campanhas.save(c);
+    }
 
     @Transactional
     public void editar(Long campanhaId, Long usuarioId, Edicao e) {
@@ -159,6 +200,7 @@ public class CampanhaService {
             x.put("nome", u.getNome());
             x.put("papel", m.getPapel().name());
             x.put("dono", Objects.equals(c.getDonoId(), u.getId()));
+            x.put("foto", br.com.grimorio.service.social.PerfilService.versao(u));
             out.add(x);
         }
         return out;

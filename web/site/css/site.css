@@ -884,7 +884,7 @@ footer {
 .cartao .nota {
   margin: var(--s-3) 0 0;
 }
-.apoiadores {
+.apoiadores ul {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;

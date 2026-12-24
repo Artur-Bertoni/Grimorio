@@ -1,0 +1,38 @@
+---
+titulo: Privacidade
+atualizado: 2026-12-23
+---
+
+Esta política explica quais dados pessoais o Grimório guarda, para quê e quais são os seus direitos pela Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). Quem responde pelos dados (a controladora) é a administração desta instalação do Grimório. Os dados não são vendidos nem usados para propaganda.
+
+O que é guardado da sua conta: o login, o nome que aparece para a mesa, a senha (só como hash, nunca em texto), a data em que você aceitou estes termos e, se você informar, um e-mail, usado para recuperar a senha e, se você abrir uma campanha no Descobrir, para avisar dos pedidos de entrada. Se você quiser, também uma foto, uma frase sobre você, os sistemas que conhece, um número de WhatsApp e a ligação com as suas contas do Discord e do Google. Também fica guardado o que você cria ou envia nas campanhas: guia, mesa, fichas, anotações, recados do mural, rolagens de dados, mapas e arquivos (imagens, PDFs, áudios), além dos seus amigos, das conversas com eles e dos grupos de conversa de que você participa, dos pedidos para entrar em campanhas e das mensagens que você manda ao suporte.
+
+Para quê e com que base legal: para criar e manter a sua conta e fazer as campanhas funcionarem, que é o serviço que você pediu (execução de contrato, art. 7º, V); e para proteger as contas, por exemplo limitando tentativas de senha errada (legítimo interesse, art. 7º, IX). Para esse limite, o endereço IP fica alguns minutos na memória do servidor e não é gravado.
+
+Perfil, amigos e conversas: o seu perfil (nome, login, foto, a frase, os sistemas e as campanhas) só aparece para quem divide uma mesa com você, para quem é seu amigo ou tem um pedido de amizade com você, para quem pediu para entrar numa campanha sua e, se você mestra uma campanha aberta no Descobrir, para quem tem conta. Nas campanhas do perfil, você escolhe em Configurações › Conta se aparecem todas ou só as abertas e as que a pessoa divide com você. Ninguém consegue listar as contas: um amigo se acha pelo login exato ou pelo perfil de quem joga com você, e a amizade só vale depois de aceita. As conversas são só entre as duas pessoas, ficam guardadas por um ano e depois são apagadas. Bloquear alguém desfaz a amizade e impede pedidos e mensagens dessa pessoa.
+
+Grupos de conversa: quem cria um grupo dá o nome e, se quiser, uma foto, e só pode chamar amigos e quem divide mesa com ele, até 20 pessoas. Todos do grupo veem o nome, a foto e as mensagens de todos. As mensagens ficam guardadas por um ano e depois são apagadas; quem sai do grupo deixa de recebê-las, e o grupo some, com as mensagens, quando a última pessoa sai.
+
+WhatsApp e Discord: o número e a conta do Discord, se você os informar em Configurações › Conta, só aparecem no seu perfil para os seus amigos e para quem divide mesa com você, no botão Contatar, que abre a conversa no WhatsApp ou o seu perfil no Discord. Ao ligar o Discord, você é levado ao site do Discord e autoriza o Grimório a ler só o identificador, o nome de usuário e o nome que aparece da sua conta de lá; nada é publicado no Discord, e o Grimório não guarda a chave de acesso. Quem liga o Discord também pode entrar no Grimório por ele. O que acontece dentro do WhatsApp e do Discord segue a política de privacidade deles.
+
+Google: se você ligar a conta do Google em Configurações › Conta ou entrar por ela, é levado ao site do Google e autoriza o Grimório a ler só o identificador, o nome e o e-mail da sua conta de lá. Se a sua conta no Grimório ainda não tem e-mail, ela passa a usar esse, já confirmado; se já tem um, ele continua. O e-mail não aparece para ninguém da mesa, nada é publicado no Google e o Grimório não guarda a chave de acesso. A ligação com o Google não aparece no seu perfil. O que acontece dentro do Google segue a política de privacidade dele.
+
+Campanhas abertas: quando quem mestra abre uma campanha no Descobrir, quem tem conta vê o nome, o sistema, a capa, o resumo escrito para isso, as vagas, a frequência e o nome e a foto de quem mestra. Nada do guia aparece ali. Um pedido de entrada leva o seu nome, a sua foto e a mensagem que você escrever, e chega a quem mestra por e-mail, no site e, se ligadas, por notificação.
+
+Notificações no aparelho: se você ligar em Configurações › Privacidade e acessibilidade, o navegador cria um endereço de entrega no serviço de notificações dele (do Google, da Mozilla, da Apple ou da Microsoft, conforme o navegador), e o Grimório guarda esse endereço para avisar de pedidos e mensagens. A notificação vai cifrada: o serviço entrega, mas não lê o conteúdo. Desligar apaga o endereço.
+
+Cookies: o Grimório usa só três, todos necessários para o site funcionar, e por isso não pede consentimento para eles: o de sessão (mantém você conectado enquanto usa), o de "manter conectado" (evita pedir a senha de novo por até 30 dias; é apagado quando você clica em Sair) e o de segurança contra envio forjado de formulários. Não há cookie de propaganda, de análise de terceiros nem rastreio entre sites. As preferências de aparência, som e atalhos ficam guardadas no próprio navegador e não são enviadas ao servidor.
+
+Contagem de uso: o servidor conta, de forma anônima e somada, quantas vezes cada tela do app e cada página do site foi aberta por dia, e quantos aparelhos usaram o Grimório no dia. Para não contar o mesmo aparelho duas vezes, o navegador guarda só a data da última contagem. Não se guarda quem abriu. Dá para desligar em Configurações › Privacidade e acessibilidade.
+
+Com quem os dados são compartilhados: com os prestadores que fazem o serviço funcionar, que só tratam os dados para isso. A hospedagem do servidor, do banco e dos arquivos é de um provedor de nuvem (hoje o Railway, com servidores nos Estados Unidos), o que é uma transferência internacional de dados. Se a administração configurar o envio de e-mail, o provedor de e-mail recebe o endereço e as mensagens enviadas a ele (recuperação de senha, confirmação do e-mail e avisos de pedidos de entrada). Se você ligar o Discord ou entrar por ele, o Discord fica sabendo que a sua conta de lá foi usada para entrar no Grimório; com o Google, é o mesmo. Se configurar a inteligência artificial, as perguntas feitas a ela e os trechos de livros usados como contexto vão ao provedor da IA para gerar a resposta. O que é do mestre nunca é mostrado aos jogadores, e o jogador só vê o que o mestre liberou.
+
+Apoio pelo Pix ou por plataforma de apoio: o pagamento acontece fora do Grimório, no seu banco ou na plataforma, que tem a própria política de privacidade. Quem recebe vê o nome que o banco ou a plataforma informa, usa só para registrar o apoio e não o liga à sua conta. O nome de quem apoia só aparece na lista de apoiadores da página Sobre se a pessoa autorizar, e sai dela quando pedir.
+
+Por quanto tempo: enquanto a sua conta existir. Quando você pede a remoção, os dados da conta são apagados; o que faz parte de campanhas de outras pessoas é tratado caso a caso, para não desmontar a mesa delas.
+
+Seus direitos (art. 18 da LGPD): confirmar se tratamos seus dados, ter acesso a eles, corrigir (o nome, o perfil, o WhatsApp, o Discord, o Google e o e-mail mudam em Configurações › Conta), pedir uma cópia, a anonimização ou a remoção, saber com quem eles são compartilhados e reclamar à Autoridade Nacional de Proteção de Dados (ANPD). Para qualquer pedido, use Configurações › Suporte; quem não consegue entrar na conta pode pedir a quem mestra a sua mesa que encaminhe.
+
+Crianças e adolescentes: quem tem menos de 18 anos deve usar o Grimório com o conhecimento do seu responsável, e menores de 12 anos só com o consentimento dele.
+
+Mudanças: se esta política mudar de forma importante, o Grimório avisa antes de a mudança valer.

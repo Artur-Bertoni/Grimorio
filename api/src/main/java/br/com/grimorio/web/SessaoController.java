@@ -8,7 +8,11 @@ import br.com.grimorio.security.Freio;
 import br.com.grimorio.service.CampanhaService;
 import br.com.grimorio.service.ConfigService;
 import br.com.grimorio.service.MetricaService;
+import br.com.grimorio.service.SuporteService;
 import br.com.grimorio.service.UsuarioService;
+import br.com.grimorio.service.social.Notificador;
+import br.com.grimorio.service.social.PerfilService;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -35,11 +39,15 @@ public class SessaoController {
     private static final String CODIGO = "codigo";
 
     private final Freio freio;
-    private final ReentrantLock primeiraConta = new ReentrantLock();
+    private final SuporteService email;
+    private final Notificador avisos;
+    static final ReentrantLock PRIMEIRA_CONTA = new ReentrantLock();
 
-    public SessaoController(Atual atual, ConfigService config, UsuarioService usuarios,
-                            CampanhaService campanhas, MetricaService metricas, Freio freio) {
+    public SessaoController(Atual atual, ConfigService config, UsuarioService usuarios, CampanhaService campanhas, // NOSONAR
+                            MetricaService metricas, Freio freio, SuporteService email, Notificador avisos) {
         this.freio = freio;
+        this.email = email;
+        this.avisos = avisos;
         this.atual = atual;
         this.config = config;
         this.usuarios = usuarios;
@@ -86,6 +94,16 @@ public class SessaoController {
         m.put(LOGIN, u.getLogin());
         m.put("nome", u.getNome());
         m.put("email", u.getEmail());
+        m.put("emailConfirmado", u.isEmailConfirmado());
+        m.put("envioEmail", email.envioConfigurado());
+        m.put("foto", PerfilService.versao(u));
+        m.put("bio", u.getBio() == null ? "" : u.getBio());
+        m.put("sistemas", u.listaDeSistemas());
+        m.put("perfilTodas", u.isPerfilTodas());
+        m.put("telefone", u.getTelefone() == null ? "" : u.getTelefone());
+        m.put("discord", ligadoA(u.getDiscordId(), u.getDiscordNome()));
+        m.put("google", ligadoA(u.getGoogleId(), u.getGoogleNome()));
+        m.put("semSenha", u.isSemSenha());
         m.put("toursVistos", UsuarioService.toursVistos(u));
         m.put("admin", u.isAdmin());
         if (u.isAdmin()) m.put("duasEtapas", u.temDuasEtapas());
@@ -94,28 +112,50 @@ public class SessaoController {
         return m;
     }
 
+    private static Map<String, Object> ligadoA(String externo, String nome) {
+        if (externo == null) return null; // NOSONAR
+        return Map.of("nome", nome == null ? "" : nome);
+    }
+
+    private boolean confereSenha(Usuario u, String senhaAtual) {
+        return u.isSemSenha() || usuarios.conferirSenha(u.getId(), senhaAtual);
+    }
+
+    private void gravaPerfil(Long uid, MeuPerfil p) {
+        if (p.bio != null || p.sistemas != null || p.perfilTodas != null) usuarios.definirPerfil(uid, p.bio, p.sistemas, p.perfilTodas);
+        if (p.telefone != null) usuarios.definirTelefone(uid, p.telefone);
+        if (p.tourVisto != null) usuarios.marcarTour(uid, p.tourVisto);
+    }
+
     public static class MeuPerfil {
         public String nome;
         public String senhaAtual;
         public String senhaNova;
         public String email;
         public String tourVisto;
+        public String bio;
+        public java.util.List<String> sistemas;
+        public Boolean perfilTodas;
+        public String telefone;
     }
 
     @PutMapping("/perfil")
     public ResponseEntity<Object> perfil(@RequestBody MeuPerfil p, HttpServletRequest req) {
         Usuario u = atual.usuario();
         boolean querSenha = p.senhaNova != null && !p.senhaNova.isBlank();
-        if (querSenha && !usuarios.conferirSenha(u.getId(), p.senhaAtual))
+        if (querSenha && !confereSenha(u, p.senhaAtual))
             return ResponseEntity.status(403).body(Map.of("erro", "a senha atual não confere"));
         String emailAntes = u.getEmail() == null ? "" : u.getEmail();
         boolean trocaEmail = p.email != null && !p.email.trim().equalsIgnoreCase(emailAntes);
-        if (trocaEmail && !querSenha && !usuarios.conferirSenha(u.getId(), p.senhaAtual))
+        if (trocaEmail && !querSenha && !confereSenha(u, p.senhaAtual))
             return ResponseEntity.status(403).body(Map.of("erro", "para trocar o e-mail, confirme a senha atual", CODIGO, "senha-atual"));
         if (p.nome != null && !p.nome.isBlank()) usuarios.renomear(u.getId(), p.nome);
         if (p.email != null) usuarios.definirEmail(u.getId(), p.email);
-        if (trocaEmail) Auditoria.evento("email-trocado", u.getId(), "");
-        if (p.tourVisto != null) usuarios.marcarTour(u.getId(), p.tourVisto);
+        if (trocaEmail) {
+            Auditoria.evento("email-trocado", u.getId(), "");
+            mandaConfirmacao(u.getId());
+        }
+        gravaPerfil(u.getId(), p);
         if (querSenha) {
             usuarios.trocarSenha(u.getId(), p.senhaNova);
             ContaDoPedido.lembraSenha(req, usuarios.porId(u.getId()).getSenhaHash());
@@ -127,8 +167,39 @@ public class SessaoController {
         r.put(LOGIN, d.getLogin());
         r.put("nome", d.getNome());
         r.put("email", d.getEmail());
+        r.put("emailConfirmado", d.isEmailConfirmado());
+        r.put("telefone", d.getTelefone() == null ? "" : d.getTelefone());
+        r.put("semSenha", d.isSemSenha());
         r.put("senhaTrocada", querSenha);
         return ResponseEntity.ok(r);
+    }
+
+    private void mandaConfirmacao(Long uid) {
+        if (!email.envioConfigurado()) return;
+        usuarios.tokenDeConfirmacao(uid).ifPresent(t -> avisos.confirmacaoDeEmail(usuarios.porId(uid), t,
+                ServletUriComponentsBuilder.fromCurrentContextPath().toUriString()));
+    }
+
+    @PostMapping("/perfil/email/confirmar")
+    public ResponseEntity<Object> reenviaConfirmacao() {
+        Usuario u = atual.usuario();
+        if (!email.envioConfigurado()) return ResponseEntity.badRequest().body(Map.of("erro", "o envio de e-mail não está configurado"));
+        if (u.getEmail() == null || u.getEmail().isBlank()) return ResponseEntity.badRequest().body(Map.of("erro", "escreva um e-mail primeiro"));
+        ResponseEntity<Object> freado = freio.recusaSeExcedeu("confirmar:" + u.getId(), 5, Duration.ofHours(1));
+        if (freado != null) return freado;
+        mandaConfirmacao(u.getId());
+        return ResponseEntity.ok(Map.of("ok", true));
+    }
+
+    public static class Confirmacao {
+        public String token;
+    }
+
+    @PostMapping("/publico/email/confirmar")
+    public Map<String, Object> confirma(@RequestBody Confirmacao c) {
+        Usuario u = usuarios.confirmarEmail(c.token);
+        Auditoria.evento("email-confirmado", u.getId(), "");
+        return Map.of("ok", true);
     }
 
     public static class NovoCadastro {
@@ -149,11 +220,11 @@ public class SessaoController {
                     CODIGO, "aceite"));
         boolean temConvite = c.convite != null && !c.convite.isBlank();
         Usuario u;
-        primeiraConta.lock();
+        PRIMEIRA_CONTA.lock();
         try {
             u = usuarios.criar(c.login, c.nome, c.senha, usuarios.quantos() == 0, Instant.now());
         } finally {
-            primeiraConta.unlock();
+            PRIMEIRA_CONTA.unlock();
         }
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("id", u.getId());

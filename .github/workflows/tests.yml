@@ -97,7 +97,7 @@ jobs:
             export S3_ENDPOINT=http://127.0.0.1:9090 S3_BUCKET=midia-teste S3_KEY=teste S3_SECRET=teste S3_REGIAO=us-east-1 S3_PATH_STYLE=true
           fi
           export CHAVE_CONFIG=$(openssl rand -base64 32)
-          PORT=8123 IA_ENDPOINT=http://127.0.0.1:8125/v1/messages nohup java -jar "$GITHUB_WORKSPACE/api/target/grimorio.jar" > "$RUNNER_TEMP/grimorio.log" 2>&1 &
+          PORT=8123 IA_ENDPOINT=http://127.0.0.1:8125/v1/messages DISCORD_URL=http://127.0.0.1:8128 GOOGLE_URL=http://127.0.0.1:8129 nohup java -jar "$GITHUB_WORKSPACE/api/target/grimorio.jar" > "$RUNNER_TEMP/grimorio.log" 2>&1 &
           for i in $(seq 1 90); do
             curl -sf http://127.0.0.1:8123/api/ping > /dev/null && exit 0
             sleep 1
@@ -114,7 +114,7 @@ jobs:
           done
           echo "o web nao subiu"; docker logs web; exit 1
       - name: Teste de API (pelo Caddy)
-        run: BASE=http://127.0.0.1:8124 IA_FALSA=8125 SMTP_FALSO=8127 MIDIA_LOCAL="$RUNNER_TEMP/servidor/dados/midia" node scripts/api-test/test.mjs
+        run: BASE=http://127.0.0.1:8124 IA_FALSA=8125 SMTP_FALSO=8127 DISCORD_FALSO=8128 GOOGLE_FALSO=8129 MIDIA_LOCAL="$RUNNER_TEMP/servidor/dados/midia" node scripts/api-test/test.mjs
       - name: Nenhum erro de esquema no boot
         run: |
           if grep -E "Error executing DDL|GenerationTarget encountered exception" "$RUNNER_TEMP/grimorio.log"; then exit 1; fi

@@ -39,10 +39,10 @@
     regras.hidden=!senhaEl.value&&regras.hidden;
     regras.classList.remove("falta"); faltaNaSenha(senhaEl.value); });
   var alt=$("alt"), hint=$("hint"), campoNome=$("campoNome");
-  var params=new URLSearchParams(location.search), convite=params.get("convite")||"", token=params.get("redefinir")||"";
+  var params=new URLSearchParams(location.search), convite=params.get("convite")||"", token=params.get("redefinir")||"", confirmar=params.get("confirmar")||"";
   var modo=params.has("criar")?"criar":"entrar", porEmail=false;
 
-  function mostra(qual){ f.hidden=qual!=="f"; $("fEsq").hidden=qual!=="esq"; $("fRed").hidden=qual!=="red"; }
+  function mostra(qual){ f.hidden=qual!=="f"; $("fEsq").hidden=qual!=="esq"; $("fRed").hidden=qual!=="red"; $("fDc").hidden=qual!=="dc"; }
   function pinta(){
     var criar=(modo==="criar");
     b.textContent=criar?"Criar conta":"Entrar";
@@ -203,6 +203,70 @@
         avisa("Senha trocada. Entre com a senha nova.","Pronto",true); }); })
       .catch(function(){ $("redB").disabled=false; avisa(FORA); }); };
 
+  function confirmaEmail(){
+    history.replaceState({},"",location.pathname);
+    acorda(true).then(function(){
+      return fetch("/api/publico/email/confirmar",{method:"POST",credentials:"same-origin",headers:cabecalho(true),body:JSON.stringify({token:confirmar})}); })
+      .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){
+        if(r.ok) avisa("E-mail confirmado. Os pedidos das suas campanhas abertas chegam nele.","Pronto",true);
+        else avisa(j?.erro||"esse link não vale mais. Peça outro em Configurações › Conta"); }); })
+      .catch(function(){ avisa(FORA); }); }
+
+  var FORAS={discord:{rot:"Discord",bt:"dc"},google:{rot:"Google",bt:"gg"}};
+  var foraAtual="discord";
+  function voltaDeFora(r){ return {
+    cancelado:["Você cancelou no "+r+". Nada mudou.","Tudo bem",true],
+    vencido:["O pedido ao "+r+" demorou demais. Tente de novo."],
+    erro:["O "+r+" não respondeu. Tente de novo em instantes."],
+    fora:["Entrar com o "+r+" não está disponível agora."],
+    muitas:["Tentativas demais. Espere um pouco e tente de novo."],
+    "duas-etapas":["Esta conta usa a verificação em duas etapas: entre com o login, a senha e o código."],
+    desativada:["Esta conta foi desativada."],
+    "email-em-uso":["Já existe uma conta com esse e-mail. Entre com a senha e ligue o "+r+" em Configurações › Conta."]
+  }; }
+  function foraLigado(p){
+    acorda().then(function(){ return fetch("/api/publico/"+p,{credentials:"same-origin"}); })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(!j?.ligado)return;
+        var b=$(FORAS[p].bt);
+        b.href="/api/publico/"+p+"/entrar"+(convite?"?convite="+encodeURIComponent(convite):"");
+        b.hidden=false; $("dcBloco").hidden=false; })
+      .catch(function(){ /* sem essa entrada */ });
+  }
+  function contaPorFora(p){
+    var r=FORAS[p].rot; foraAtual=p;
+    acorda(true).then(function(){ return fetch("/api/publico/"+p+"/novo",{credentials:"same-origin"}); })
+      .then(function(x){ if(!x.ok){ avisa("o tempo para criar a conta acabou. Entre com o "+r+" de novo."); return null; } return x.json(); })
+      .then(function(j){ if(!j)return;
+        mostra("dc");
+        $("dcTitulo").textContent="Criar a conta com o "+r;
+        $("dcTexto").textContent="Você entrou no "+r+" como "+j.nome+(j.email?" ("+j.email+")":"")+". Escolha o login da sua conta no Grimório.";
+        $("dcLogin").value=j.sugestao||""; $("dcLogin").focus(); })
+      .catch(function(){ avisa(FORA); });
+  }
+  $("dcVolta").onclick=function(){ limpaErros($("fDc")); mostra("f"); $("login").focus(); };
+  $("fDc").onsubmit=function(e){ e.preventDefault(); limpaErros($("fDc"));
+    var lg=$("dcLogin").value.trim();
+    if(lg.length<3||/\s/.test(lg)){ erroCampo("dcLogin","O login precisa de 3 caracteres ou mais e não pode ter espaço."); return; }
+    if(!$("dcAceite").checked){ erroCampo("dcAceite","Para criar a conta, aceite os termos de uso e a política de privacidade."); return; }
+    $("dcB").disabled=true; $("dcB").textContent="Criando…";
+    acorda(true).then(function(){ return fetch("/api/ping",{credentials:"same-origin"}); })
+      .then(function(){ return fetch("/api/publico/"+foraAtual+"/criar",{method:"POST",credentials:"same-origin",headers:cabecalho(true),
+        body:JSON.stringify({login:lg,aceite:true})}); })
+      .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){
+        if(r.ok){ location.href=destino(); return; }
+        $("dcB").disabled=false; $("dcB").textContent="Criar a conta";
+        if(r.status===410){ mostra("f"); avisa(j?.erro||"o tempo acabou"); return; }
+        erroCampo("dcLogin",frase(j?.erro||"não consegui criar a conta")); }); })
+      .catch(function(){ $("dcB").disabled=false; $("dcB").textContent="Criar a conta"; avisa(FORA); }); };
+
   pinta();
-  if(token){ mostra("red"); $("redSenha").focus(); } else $("login").focus();
+  foraLigado("google"); foraLigado("discord");
+  var voltaDc=null, deFora=null;
+  ["google","discord"].forEach(function(p){ var v=params.get(p); if(v){ voltaDc=v; deFora=p; params.delete(p); } });
+  if(voltaDc){ history.replaceState({},"",location.pathname+(params.toString()?"?"+params.toString():"")); }
+  if(confirmar) confirmaEmail();
+  if(voltaDc==="novo") contaPorFora(deFora);
+  else if(voltaDc){ var v=voltaDeFora(FORAS[deFora].rot)[voltaDc]; if(v) avisa(v[0],v[1],v[2]); }
+  if(token){ mostra("red"); $("redSenha").focus(); } else if(voltaDc!=="novo") $("login").focus();
 })();

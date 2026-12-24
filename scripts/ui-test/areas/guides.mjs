@@ -131,7 +131,7 @@ async function doJogador() {
   await assenta();
   ok(await tourAberto() && /guia inicial/i.test(await numero()), 'primeiro acesso do jogador abre o guia inicial do jogador');
   const tj = await andaTour();
-  ok(tj.faltas.length === 0 && tj.n >= 12 && tj.n <= 13, 'o guia inicial do jogador passa por cada aba: ' + relata(tj));
+  ok(tj.faltas.length === 0 && tj.n >= 13 && tj.n <= 14, 'o guia inicial do jogador passa por cada aba: ' + relata(tj));
   for (const id of GUIAS_JOGADOR) {
     await abreDaLista(3, id); // NOSONAR
     const r = await andaTour(); // NOSONAR

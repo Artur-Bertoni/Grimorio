@@ -190,7 +190,7 @@ console.log("\n=== publico e CSRF ===");
   r = await anonimo.get("/guias/");
   ok(r.s === 200 && /<h1>/.test(r.bruto.toString()), "/guias/ abre mesmo sem nenhum guia", r.s);
   const proibidos = [["/guias/nao-existe", "guia inexistente"], ["/pages/guide.html", "o modelo pedido direto"],
-                     ["/components/site-header.html", "pedaco de pagina"], ["/updates/001-immersion.md", "arquivo de novidade"]];
+                     ["/components/site-header.html", "pedaco de pagina"], ["/texts/updates/001-immersion.md", "arquivo de novidade"], ["/texts/privacy.md", "texto da privacidade"]];
   r = await anonimo.get("/apoie");
   ok(r.s === 301 && r.h.get("location") === "/sobre#apoie", "/apoie (o link da campanha do Apoia.se) leva a parte do apoio em /sobre", r.h.get("location"));
   r = await anonimo.get("/login;GRIMORIO=ABC123");
@@ -208,7 +208,7 @@ console.log("\n=== publico e CSRF ===");
     const pix = (r.bruto.toString().match(/id="pixCodigo">([^<]+)</) || [])[1] || "";
     ok(r.s === 200 && /^000201.*6304[0-9A-F]{4}$/.test(pix) && crc16(pix.slice(0, -4)) === pix.slice(-4),
        "/sobre mostra o Pix copia e cola com o CRC certo", pix.slice(-12));
-    ok(/<section[^>]*id="apoiadores"[^>]*hidden/.test(r.bruto.toString()), "/sobre traz a parte dos apoiadores escondida, para o script preencher");
+    ok(!/id="apoiadores"/.test(r.bruto.toString()) && !/\{\{/.test(r.bruto.toString()), "/sobre nao traz a parte dos apoiadores enquanto a lista do repositorio esta vazia");
   }
   const respostas = await Promise.all(proibidos.map(([c]) => anonimo.get(c)));
   proibidos.forEach(([c, por], i) => ok(respostas[i].s === 404, `${por} da 404`, `${c} -> ${respostas[i].s}`));
@@ -285,6 +285,22 @@ console.log("\n=== cadastro e login ===");
      "script das paginas publicas sai com utf-8 e pergunta se mudou", r.tipo + " " + r.h.get("cache-control"));
   r = await mestre.get("/css/site.css");
   ok(r.s === 200 && /utf-8/i.test(r.tipo), "css das paginas publicas sai com charset utf-8", r.tipo);
+  r = await anonimo.get("/manifest.webmanifest");
+  {
+    const m = JSON.parse(r.bruto.toString() || "{}");
+    const mask = (m.icons || []).filter((i) => i.purpose === "maskable");
+    ok(r.s === 200 && /manifest\+json/.test(r.tipo) && m.display === "standalone" && mask.length >= 1, "o manifesto permite instalar, com icone maskable", r.tipo);
+    const icones = await Promise.all((m.icons || []).map((i) => anonimo.get(i.src)));
+    ok(icones.length > 0 && icones.every((x) => x.s === 200 && /image\//.test(x.tipo)), "todos os icones do manifesto existem", icones.map((x) => x.s));
+  }
+  r = await anonimo.get("/api/publico/qr-do-site");
+  ok(r.s === 200 && /image\/svg\+xml/.test(r.tipo) && /<svg/.test(r.bruto.toString()) && /sandbox/.test(r.h.get("content-security-policy") || ""),
+     "o codigo QR do site sai como imagem, com a CSP em sandbox", r.tipo);
+  r = await anonimo.get("/sobre");
+  ok(/id="instalar"/.test(r.bruto.toString()) && /rel="manifest"/.test(r.bruto.toString()), "/sobre ensina a instalar e cita o manifesto", r.s);
+  r = await mestre.get("/sw.js");
+  ok(r.s === 200 && /javascript/.test(r.tipo) && /no-cache/.test(r.h.get("cache-control") || ""),
+     "o service worker sai da raiz e pergunta se mudou", r.tipo + " " + r.h.get("cache-control"));
   r = await mestre.get("/js/core.js");
   ok(r.s === 404, "o app antigo nao e mais servido", r.s);
 }
@@ -1591,29 +1607,19 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   r = await jogador.get(`/midia/c${camp}/img/../pdf/x.pdf?mini=1`);
   ok(r.s !== 200, "miniatura nao escapa da pasta img", r.s);
 
-  r = await anonimo.get("/api/publico/texto/privacidade");
-  ok(r.s === 200 && /cookie/i.test(r.d?.texto || "") && r.d?.padrao === true, "privacidade abre sem conta, com o texto padrao", r.d?.titulo);
   r = await anonimo.get("/privacidade");
   ok(r.s === 200 && /text\/html/.test(r.tipo), "/privacidade e uma pagina publica", r.s);
   ok(/class="faixa-topo"/.test(r.bruto.toString()) && !/\{\{/.test(r.bruto.toString()), "/privacidade sai montada, com o topo do site", r.s);
+  ok(/Lei Geral de Proteção de Dados/.test(r.bruto.toString()) && /<h1 id="tit">Privacidade<\/h1>/.test(r.bruto.toString()), "/privacidade traz o texto do arquivo do repositorio", r.s);
   ok(/<title>Política de privacidade do Grimório/.test(r.bruto.toString()) && /rel="canonical" href="[^"]*\/privacidade"/.test(r.bruto.toString()), "/privacidade tem titulo e canonical proprios", r.s);
   r = await anonimo.get("/termos");
   ok(r.s === 200 && /text\/html/.test(r.tipo), "/termos e uma pagina publica", r.s);
   ok(/<title>Termos de uso do Grimório/.test(r.bruto.toString()) && /<h1 id="tit">Termos de uso<\/h1>/.test(r.bruto.toString()) && /rel="canonical" href="[^"]*\/termos"/.test(r.bruto.toString()), "/termos tem titulo, h1 e canonical proprios", r.s);
-  r = await jogador.put("/api/admin/textos/termos", { texto: "invadido" });
-  ok(r.s === 403, "jogador nao muda os termos", r.s);
+  ok(/painel para mesas de RPG/.test(r.bruto.toString()), "/termos traz o texto do arquivo do repositorio", r.s);
+  r = await anonimo.get("/api/publico/texto/privacidade");
+  ok(r.s !== 200, "o texto nao sai mais pela api", r.s);
   r = await mestre.put("/api/admin/textos/termos", { texto: "Termos da mesa de teste." });
-  ok(r.s === 200 && r.d?.padrao === false, "admin grava os termos", r.d);
-  r = await anonimo.get("/api/publico/texto/termos");
-  ok(r.d?.texto === "Termos da mesa de teste.", "termos gravados aparecem para todos");
-  r = await anonimo.get("/api/publico/texto/apoiadores");
-  ok(r.s === 200 && r.d?.texto === "" && r.d?.padrao === true, "a lista de apoiadores comeca vazia (o /sobre esconde a parte)", r.d);
-  r = await jogador.put("/api/admin/textos/apoiadores", { texto: "Eu mesmo" });
-  ok(r.s === 403, "jogador nao se poe na lista de apoiadores", r.s);
-  r = await mestre.put("/api/admin/textos/apoiadores", { texto: "Fulana\nCiclano" });
-  ok(r.s === 200 && r.d?.texto === "Fulana\nCiclano", "admin grava a lista de apoiadores", r.d);
-  r = await anonimo.get("/api/publico/texto/segredo");
-  ok(r.s === 400, "texto desconhecido e recusado", r.s);
+  ok(r.s !== 200, "nem a administracao muda os termos pela api", r.s);
 
   await jogador.req("GET", "/nao-existe-esta-pagina", undefined, {});
   const html404 = await fetch(B + "/nao-existe-esta-pagina", { headers: { Accept: "text/html", Cookie: Object.entries(jogador.cookies).map(([k, v]) => k + "=" + v).join("; ") }, redirect: "manual" });
@@ -2052,6 +2058,24 @@ console.log("\n=== seguranca (regressao) ===");
     carta = await chega(2);
     ok(/\/login\?redefinir=[\w-]{20,}/.test(legivel(carta?.texto || "")) && carta?.para.some((p) => /jogador@exemplo\.com/i.test(p)),
        "P-02: esqueci a senha manda o link de redefinicao para o e-mail da conta", { para: carta?.para });
+    const sc = await novaConta("seg-confirma");
+    await sc.p.entrar("seg-confirma", SENHA);
+    await sc.p.ping();
+    r = await sc.p.put("/api/perfil", { email: "confirma@exemplo.com", senhaAtual: SENHA });
+    carta = await chega(3);
+    const tokenConf = (legivel(carta?.texto || "").match(/\/login\?confirmar=([\w-]{20,})/) || [])[1];
+    ok(r.s === 200 && !!tokenConf && carta?.para.some((p) => /confirma@exemplo\.com/i.test(p)), "o e-mail novo recebe o link de confirmacao", { s: r.s, para: carta?.para });
+    r = await sc.p.get("/api/sessao");
+    ok(r.d?.emailConfirmado === false && r.d?.envioEmail === true, "antes do link, o e-mail fica sem confirmar", r.d);
+    r = await anonimo.post("/api/publico/email/confirmar", { token: "token-que-nao-existe-0000000000" });
+    ok(r.s === 400, "link de confirmacao inventado e recusado", r.s);
+    r = await anonimo.post("/api/publico/email/confirmar", { token: tokenConf });
+    ok(r.s === 200, "o link confirma o e-mail", r.d);
+    r = await sc.p.get("/api/sessao");
+    ok(r.d?.emailConfirmado === true, "depois do link, o e-mail fica confirmado", r.d);
+    r = await anonimo.post("/api/publico/email/confirmar", { token: tokenConf });
+    ok(r.s === 400, "o link de confirmacao vale uma vez so", r.s);
+    if (sc.id) await mestre.put(`/api/admin/usuarios/${sc.id}`, { ativo: false });
     await mestre.put("/api/admin/config", { smtpHost: "", smtpUsuario: "", smtpRemetente: "", suporteEmail: "" });
     smtp.close();
   }
@@ -2115,6 +2139,417 @@ console.log("\n=== seguranca (regressao) ===");
   r = await s19.p.post("/api/admin/duas-etapas/confirmar", { codigo: totp(seg19, Math.floor(Date.now() / 1000 / 30)) });
   ok(r.s === 200, "S-19: uma conta fica com as duas etapas ligadas (o CI confere o segredo cifrado no banco)", r.d);
   for (const c of [s3, s6, s8, s11, s19]) if (c.id) await mestre.put(`/api/admin/usuarios/${c.id}`, { ativo: false }); // NOSONAR
+}
+
+async function discordFalso(ana, bia, dani) {
+  console.log("\n=== social: Discord (com um servidor falso no lugar do Discord) ===");
+  if (!process.env.DISCORD_FALSO) {
+    console.log("  (pulada: rode com DISCORD_FALSO=porta e a api com DISCORD_URL=http://127.0.0.1:porta)");
+    return;
+  }
+  const { createServer } = await import("node:http");
+  const contas = { "dc-ana": { id: "900000000000000001", username: "ana_dc", global_name: "Ana DC" },
+    "dc-novo": { id: "900000000000000002", username: "novo.dc", global_name: null } };
+  let ultimoForm = null;
+  const falso = createServer((req, res) => {
+    let corpo = "";
+    req.on("data", (c) => { corpo += c; });
+    req.on("end", () => {
+      const json = (s, d) => { res.writeHead(s, { "Content-Type": "application/json" }); res.end(JSON.stringify(d)); };
+      if (req.method === "POST" && req.url === "/api/oauth2/token") {
+        ultimoForm = new URLSearchParams(corpo);
+        const code = ultimoForm.get("code");
+        return contas[code] && ultimoForm.get("client_secret") === "segredo-dc" ? json(200, { access_token: "tok-" + code, token_type: "Bearer" }) : json(400, { error: "invalid_grant" });
+      }
+      if (req.method === "GET" && req.url === "/api/users/@me") {
+        const code = String(req.headers.authorization || "").replace("Bearer tok-", "");
+        return contas[code] ? json(200, contas[code]) : json(401, { message: "401" });
+      }
+      json(404, {});
+    });
+  });
+  await new Promise((ok2) => falso.listen(Number(process.env.DISCORD_FALSO), "0.0.0.0", ok2));
+  try {
+    let r = await mestre.put("/api/admin/config", { discordId: "123456", discordSegredo: "segredo-dc" });
+    ok(r.s === 200, "a administracao configura o Discord", r.d);
+    r = await mestre.get("/api/admin/config");
+    ok(r.d?.discordSegredoSalvo === true && !JSON.stringify(r.d).includes("segredo-dc"), "o segredo do Discord nao volta para a tela", r.d);
+    ok(/\/api\/publico\/discord\/volta$/.test(r.d?.discordVolta || ""), "a tela mostra o endereco de volta", r.d?.discordVolta);
+    r = await anonimo.get("/api/publico/discord");
+    ok(r.d?.ligado === true, "o login sabe que da para entrar com o Discord", r.d);
+    const estadoDe = (loc) => new URL(loc, "http://x").searchParams.get("state");
+
+    r = await ana.p.get("/api/discord/ligar");
+    const loc = r.h.get("location") || "";
+    ok(r.s === 302 && loc.includes("/oauth2/authorize") && loc.includes("scope=identify") && estadoDe(loc), "ligar leva ao Discord com um estado", loc);
+    const est = estadoDe(loc);
+    r = await ana.p.get("/api/publico/discord/volta?code=dc-ana&state=errado");
+    ok(/discord=vencido/.test(r.h.get("location") || ""), "estado errado e recusado", r.h.get("location"));
+    r = await ana.p.get("/api/publico/discord/volta?code=dc-ana&state=" + est);
+    ok(/discord=vencido/.test(r.h.get("location") || ""), "o estado vale uma vez so", r.h.get("location"));
+    r = await ana.p.get("/api/discord/ligar");
+    r = await ana.p.get("/api/publico/discord/volta?code=dc-ana&state=" + estadoDe(r.h.get("location")));
+    ok(r.s === 302 && /discord=ligado/.test(r.h.get("location") || ""), "a volta liga o Discord a conta", r.h.get("location"));
+    ok(ultimoForm?.get("redirect_uri")?.endsWith("/api/publico/discord/volta"), "a troca do codigo leva o endereco de volta", ultimoForm?.toString());
+    r = await ana.p.get("/api/sessao");
+    ok(r.d?.discord?.nome === "Ana DC", "a sessao mostra o Discord ligado", r.d?.discord);
+    r = await bia.p.get("/api/usuarios/" + ana.id + "/perfil");
+    ok(r.d?.contato?.discord === "900000000000000001", "a amiga ve o Discord no Contatar", r.d?.contato);
+    r = await dani.p.get("/api/usuarios/" + ana.id + "/perfil");
+    ok(!r.d?.contato, "quem nao e amigo nem divide mesa nao ve", r.d?.contato);
+
+    r = await bia.p.get("/api/discord/ligar");
+    r = await bia.p.get("/api/publico/discord/volta?code=dc-ana&state=" + estadoDe(r.h.get("location")));
+    ok(/discord=em-uso/.test(r.h.get("location") || ""), "o mesmo Discord nao liga em duas contas", r.h.get("location"));
+
+    const fora = new Pessoa("discord-fora");
+    r = await fora.get("/api/publico/discord/entrar");
+    r = await fora.get("/api/publico/discord/volta?code=dc-ana&state=" + estadoDe(r.h.get("location")));
+    ok(r.s === 302 && (r.h.get("location") || "") === "/", "entrar com o Discord ligado abre a conta", r.h.get("location"));
+    ok(!!fora.cookies.GRIMORIO_LEMBRAR, "e deixa a pessoa conectada", Object.keys(fora.cookies));
+    r = await fora.get("/api/sessao");
+    ok(r.s === 200 && r.d?.login === "soc-ana", "a sessao e da conta ligada", r.d?.login);
+
+    const nova = new Pessoa("discord-nova");
+    r = await nova.get("/api/publico/discord/entrar");
+    r = await nova.get("/api/publico/discord/volta?code=dc-novo&state=" + estadoDe(r.h.get("location")));
+    ok(/\/login\?discord=novo/.test(r.h.get("location") || ""), "Discord sem conta leva a criar uma", r.h.get("location"));
+    r = await nova.get("/api/sessao");
+    ok(r.s === 401, "antes de criar, nao ha sessao", r.s);
+    r = await nova.get("/api/publico/discord/novo");
+    ok(r.s === 200 && r.d?.sugestao === "novo.dc", "sugere o login pelo Discord", r.d);
+    await nova.ping();
+    r = await nova.post("/api/publico/discord/criar", { login: "novo.dc", aceite: false });
+    ok(r.s === 400 && r.d?.codigo === "aceite", "sem aceitar os termos, nao cria", r.d);
+    r = await nova.post("/api/publico/discord/criar", { login: "novo.dc", aceite: true });
+    ok(r.s === 200, "cria a conta pelo Discord", r.d);
+    r = await nova.get("/api/sessao");
+    ok(r.s === 200 && r.d?.login === "novo.dc" && r.d?.semSenha === true, "ja entra, numa conta sem senha", r.d);
+    r = await nova.del("/api/discord");
+    ok(r.s === 400, "sem senha, nao desliga o Discord", r.s);
+    r = await nova.put("/api/perfil", { senhaNova: "uma frase longa de teste 42" });
+    ok(r.s === 200, "cria a senha sem pedir a atual", r.d);
+    r = await nova.get("/api/sessao");
+    ok(r.d?.semSenha === false, "com senha, a conta deixa de ser so do Discord", r.d);
+    r = await nova.del("/api/discord");
+    ok(r.s === 200, "e pode desligar o Discord", r.s);
+    r = await anonimo.get("/api/publico/discord/novo");
+    ok(r.s === 404, "sem Discord pendente, nao ha conta para criar", r.s);
+    await mestre.put("/api/admin/config", { discordId: "" });
+  } finally {
+    falso.close();
+  }
+}
+
+async function googleFalso(ana, bia) {
+  console.log("\n=== social: Google (com um servidor falso no lugar do Google) ===");
+  if (!process.env.GOOGLE_FALSO) {
+    console.log("  (pulada: rode com GOOGLE_FALSO=porta e a api com GOOGLE_URL=http://127.0.0.1:porta)");
+    return;
+  }
+  const { createServer } = await import("node:http");
+  const contas = {
+    "gg-ana": { sub: "110000000000000000001", name: "Ana G", given_name: "Ana", email: "ana.google@exemplo.com", email_verified: true },
+    "gg-copia": { sub: "110000000000000000002", name: "Outra", email: "SOC-ANA@exemplo.com", email_verified: true },
+    "gg-bia": { sub: "110000000000000000005", name: "Bia G", email: "bia.google@exemplo.com", email_verified: true },
+    "gg-novo": { sub: "110000000000000000003", name: "Novo G", given_name: "Novo", email: "novo.g@exemplo.com", email_verified: true },
+    "gg-nv": { sub: "110000000000000000004", name: "Sem Verificar", given_name: "Sem", email: "nv@exemplo.com", email_verified: false },
+  };
+  let ultimoForm = null;
+  const falso = createServer((req, res) => {
+    let corpo = "";
+    req.on("data", (c) => { corpo += c; });
+    req.on("end", () => {
+      const json = (st, d) => { res.writeHead(st, { "Content-Type": "application/json" }); res.end(JSON.stringify(d)); };
+      if (req.method === "POST" && req.url === "/token") {
+        ultimoForm = new URLSearchParams(corpo);
+        const code = ultimoForm.get("code");
+        return contas[code] && ultimoForm.get("client_secret") === "segredo-g" ? json(200, { access_token: "tok-" + code, id_token: "x" }) : json(400, { error: "invalid_grant" });
+      }
+      if (req.method === "GET" && req.url === "/v1/userinfo") {
+        const code = String(req.headers.authorization || "").replace("Bearer tok-", "");
+        return contas[code] ? json(200, contas[code]) : json(401, { error: "invalid_token" });
+      }
+      json(404, {});
+    });
+  });
+  await new Promise((ok2) => falso.listen(Number(process.env.GOOGLE_FALSO), "0.0.0.0", ok2));
+  const estadoDe = (loc) => new URL(loc, "http://x").searchParams.get("state");
+  const volta = async (p, code, modo = "entrar") => {
+    const ida = await p.get(modo === "ligar" ? "/api/google/ligar" : "/api/publico/google/entrar");
+    return p.get("/api/publico/google/volta?code=" + code + "&state=" + estadoDe(ida.h.get("location")));
+  };
+  try {
+    let r = await mestre.put("/api/admin/config", { googleId: "cliente.apps.googleusercontent.com", googleSegredo: "segredo-g" });
+    ok(r.s === 200, "a administracao configura o Google", r.d);
+    r = await mestre.get("/api/admin/config");
+    ok(r.d?.googleSegredoSalvo === true && !JSON.stringify(r.d).includes("segredo-g"), "o segredo do Google nao volta para a tela", r.d);
+    ok(/\/api\/publico\/google\/volta$/.test(r.d?.googleVolta || ""), "a tela mostra o endereco de volta do Google", r.d?.googleVolta);
+    r = await anonimo.get("/api/publico/google");
+    ok(r.d?.ligado === true, "o login sabe que da para entrar com o Google", r.d);
+    r = await anonimo.get("/api/publico/facebook");
+    ok(r.s === 404, "entrada que nao existe da 404", r.s);
+
+    r = await ana.p.get("/api/google/ligar");
+    const loc = r.h.get("location") || "";
+    ok(r.s === 302 && loc.includes("/o/oauth2/v2/auth") && loc.includes("scope=openid+email+profile") && estadoDe(loc), "ligar leva ao Google com um estado", loc);
+    r = await ana.p.get("/api/publico/google/volta?code=gg-ana&state=errado");
+    ok(/google=vencido/.test(r.h.get("location") || ""), "estado errado e recusado", r.h.get("location"));
+    r = await ana.p.get("/api/publico/discord/volta?code=gg-ana&state=" + estadoDe(loc));
+    ok(/discord=vencido/.test(r.h.get("location") || ""), "o estado do Google nao vale na volta do Discord", r.h.get("location"));
+    r = await volta(ana.p, "gg-ana", "ligar");
+    ok(r.s === 302 && /google=ligado/.test(r.h.get("location") || ""), "a volta liga o Google a conta", r.h.get("location"));
+    ok(ultimoForm?.get("redirect_uri")?.endsWith("/api/publico/google/volta"), "a troca do codigo leva o endereco de volta", ultimoForm?.toString());
+    r = await ana.p.get("/api/sessao");
+    ok(r.d?.google?.nome === "Ana G", "a sessao mostra o Google ligado", r.d?.google);
+    ok(r.d?.email === "soc-ana@exemplo.com", "o e-mail que a conta ja tinha nao e trocado pelo do Google", r.d?.email);
+    r = await bia.p.get("/api/usuarios/" + ana.id + "/perfil");
+    ok(!JSON.stringify(r.d || {}).includes("ana.google"), "o e-mail do Google nao aparece no perfil", r.d?.contato);
+
+    r = await volta(bia.p, "gg-ana", "ligar");
+    ok(/google=em-uso/.test(r.h.get("location") || ""), "o mesmo Google nao liga em duas contas", r.h.get("location"));
+    r = await volta(bia.p, "gg-bia", "ligar");
+    r = await bia.p.get("/api/sessao");
+    ok(r.d?.email === "bia.google@exemplo.com" && r.d?.emailConfirmado === true, "a conta sem e-mail passa a usar o do Google, ja confirmado", r.d);
+
+    const fora = new Pessoa("google-fora");
+    r = await volta(fora, "gg-ana");
+    ok(r.s === 302 && (r.h.get("location") || "") === "/", "entrar com o Google ligado abre a conta", r.h.get("location"));
+    r = await fora.get("/api/sessao");
+    ok(r.s === 200 && r.d?.login === "soc-ana", "a sessao e da conta ligada", r.d?.login);
+
+    const copia = new Pessoa("google-copia");
+    r = await volta(copia, "gg-copia");
+    ok(/\/login\?google=email-em-uso/.test(r.h.get("location") || ""), "Google com o e-mail de outra conta nao cria conta nem entra nela", r.h.get("location"));
+    r = await copia.get("/api/publico/google/novo");
+    ok(r.s === 404, "e nao deixa conta pendente", r.s);
+
+    const nv = new Pessoa("google-nv");
+    r = await volta(nv, "gg-nv");
+    r = await nv.get("/api/publico/google/novo");
+    ok(r.s === 200 && r.d?.email === "" && r.d?.sugestao === "sem", "e-mail nao verificado pelo Google nao entra na conta", r.d);
+
+    const nova = new Pessoa("google-nova");
+    r = await volta(nova, "gg-novo");
+    ok(/\/login\?google=novo/.test(r.h.get("location") || ""), "Google sem conta leva a criar uma", r.h.get("location"));
+    r = await nova.get("/api/publico/google/novo");
+    ok(r.s === 200 && r.d?.sugestao === "novo.g" && r.d?.email === "novo.g@exemplo.com", "sugere o login pelo e-mail e mostra o e-mail", r.d);
+    await nova.ping();
+    r = await nova.post("/api/publico/google/criar", { login: "novo.g", aceite: true });
+    ok(r.s === 200, "cria a conta pelo Google", r.d);
+    r = await nova.get("/api/sessao");
+    ok(r.s === 200 && r.d?.login === "novo.g" && r.d?.semSenha === true && r.d?.email === "novo.g@exemplo.com" && r.d?.emailConfirmado === true,
+      "ja entra, numa conta sem senha e com o e-mail do Google", r.d);
+    r = await nova.del("/api/google");
+    ok(r.s === 400, "sem senha, nao desliga o Google", r.s);
+    r = await nova.put("/api/perfil", { senhaNova: "uma frase longa de teste 43" });
+    r = await nova.del("/api/google");
+    ok(r.s === 200, "com senha, desliga o Google", r.s);
+    r = await nova.get("/api/sessao");
+    ok(r.d?.google === null && r.d?.email === "novo.g@exemplo.com", "desligar o Google mantem o e-mail", r.d);
+    await mestre.put("/api/admin/config", { googleId: "" });
+    r = await anonimo.get("/api/publico/google");
+    ok(r.d?.ligado === false, "sem o Client ID, o login nao oferece o Google", r.d);
+  } finally {
+    falso.close();
+  }
+}
+
+console.log("\n=== social: perfil, amigos, conversa, descobrir e pedidos ===");
+{
+  const conta = async (login) => {
+    const c = await mestre.post("/api/admin/usuarios", { login, nome: login.toUpperCase(), senha: SENHA, admin: false });
+    const p = new Pessoa(login);
+    await p.entrar(login, SENHA);
+    await p.ping();
+    return { id: c.d?.id, p };
+  };
+  const ana = await conta("soc-ana"), bia = await conta("soc-bia"), caio = await conta("soc-caio");
+  let r = await ana.p.put("/api/perfil", { bio: "Mestra de terror", sistemas: ["Sistema A", "Sistema B", "sistema a"], perfilTodas: false });
+  ok(r.s === 200, "grava o perfil", r.d);
+  r = await ana.p.get("/api/sessao");
+  ok(r.d?.bio === "Mestra de terror" && r.d?.sistemas?.length === 2, "o perfil volta na sessao, sem sistema repetido", r.d);
+  r = await ana.p.put("/api/perfil", { bio: "x".repeat(700) });
+  ok(r.s === 400, "bio longa demais e recusada", r.s);
+  r = await bia.p.get(`/api/usuarios/${ana.id}/perfil`);
+  ok(r.s === 404, "quem nao divide nada com a pessoa nao ve o perfil (404)", r.s);
+  r = await bia.p.get(`/api/usuarios/${ana.id}/foto`);
+  ok(r.s === 404, "nem a foto", r.s);
+
+  r = await ana.p.post("/api/perfil/foto", null, { form: forma("arquivo", Buffer.from("nao sou imagem"), "foto.png", "image/png") });
+  ok(r.s === 400, "foto que nao e imagem e recusada", r.s);
+  r = await ana.p.post("/api/perfil/foto", null, { form: forma("arquivo", pngGrande(64, 64), "foto.png", "image/png") });
+  ok(r.s === 200 && /^[0-9a-f]{12}$/.test(r.d?.foto || ""), "troca a foto", r.d);
+  r = await ana.p.get(`/api/usuarios/${ana.id}/foto`);
+  ok(r.s === 200 && /image\/png/.test(r.tipo) && /sandbox/.test(r.h.get("content-security-policy") || ""), "a foto sai como imagem, com a CSP em sandbox", r.tipo);
+
+  r = await ana.p.post("/api/amigos", { login: "ninguem-com-esse-login" });
+  ok(r.s === 400 && /achei/.test(r.d?.erro || ""), "login que nao existe nao vira pedido", r.d);
+  r = await ana.p.post("/api/amigos", { login: "soc-bia" });
+  ok(r.s === 200 && r.d?.situacao === "enviado", "pede amizade pelo login", r.d);
+  r = await bia.p.get("/api/eu/pendencias");
+  ok(r.d?.amizades?.length === 1, "o pedido de amizade aparece nas pendencias", r.d);
+  await bia.p.post("/api/eu/pendencias/vistas", { amizades: r.d?.amizades?.map((x) => x.id) || [] });
+  r = await bia.p.get("/api/eu/pendencias");
+  ok(r.d?.amizades?.length === 0, "visto, o pedido sai das pendencias", r.d);
+  r = await bia.p.get(`/api/usuarios/${ana.id}/perfil`);
+  ok(r.s === 200 && r.d?.amizade === "recebido", "com um pedido entre as duas, o perfil abre", r.d);
+  r = await bia.p.post(`/api/conversas/${ana.id}`, { texto: "oi" });
+  ok(r.s === 400, "antes de aceitar, nao ha conversa", r.s);
+  r = await bia.p.post(`/api/amigos/${ana.id}/aceitar`);
+  ok(r.s === 200, "aceita a amizade", r.d);
+  r = await bia.p.post(`/api/conversas/${ana.id}`, { texto: "oi, ana" });
+  ok(r.s === 200 && r.d?.texto === "oi, ana", "manda mensagem a amiga", r.d);
+  r = await bia.p.post(`/api/conversas/${ana.id}`, { texto: "x".repeat(2001) });
+  ok(r.s === 400, "mensagem longa demais e recusada", r.s);
+  r = await ana.p.get("/api/amigos");
+  ok(r.d?.amigos?.[0]?.naoLidas === 1, "a mensagem conta como nao lida", r.d);
+  r = await ana.p.get(`/api/conversas/${bia.id}`);
+  ok(r.d?.mensagens?.length === 1, "a conversa traz a mensagem", r.d);
+  r = await ana.p.get("/api/amigos");
+  ok(r.d?.amigos?.[0]?.naoLidas === 0, "abrir a conversa marca como lida", r.d);
+  r = await caio.p.get(`/api/conversas/${ana.id}`);
+  ok(r.s === 400 || r.s === 404, "quem nao e amigo nao le a conversa", r.s);
+
+  r = await ana.p.post("/api/campanhas", { nome: "Cripta Aberta", sistema: "Sistema A" });
+  const cAb = r.d?.id;
+  r = await ana.p.put(`/api/campanhas/${cAb}/divulgacao`, { publica: true, resumo: "Uma cripta antiga", vagas: 1 });
+  ok(r.s === 400 && r.d?.codigo === "email-necessario", "sem e-mail, a campanha nao abre", r.d);
+  await ana.p.put("/api/perfil", { email: "soc-ana@exemplo.com", senhaAtual: SENHA });
+  r = await ana.p.put(`/api/campanhas/${cAb}/divulgacao`, { publica: true, resumo: "", vagas: 1 });
+  ok(r.s === 400, "sem resumo, a campanha nao abre", r.s);
+  r = await ana.p.put(`/api/campanhas/${cAb}/divulgacao`, { publica: true, resumo: "Uma cripta antiga", vagas: 1, frequencia: "Sábados" });
+  ok(r.s === 200, "com e-mail e resumo, a campanha abre", r.d);
+  r = await bia.p.put(`/api/campanhas/${cAb}/divulgacao`, { publica: false });
+  ok(r.s === 403 || r.s === 404, "so quem mestra muda a divulgacao", r.s);
+  r = await anonimo.get("/api/descobrir");
+  ok(r.s === 401, "o Descobrir pede conta", r.s);
+  r = await caio.p.get("/api/descobrir?q=cripta");
+  const aberta = (r.d || []).find((x) => x.id === cAb);
+  ok(aberta?.vagas === 1 && aberta?.jogadores === 0 && aberta?.mestre?.id === ana.id, "o Descobrir lista a campanha aberta", r.d);
+  ok(!JSON.stringify(r.d).includes("apresentacao") && !("guia" in (aberta || {})), "o Descobrir nao manda nada do guia");
+  r = await caio.p.get(`/api/usuarios/${ana.id}/perfil`);
+  ok(r.s === 200 && r.d?.campanhas?.some((x) => x.id === cAb), "quem mestra campanha aberta tem o perfil visivel, com ela", r.d);
+  r = await caio.p.get(`/api/descobrir/${cid}`);
+  ok(r.s === 404, "campanha fechada nao abre pelo Descobrir", r.s);
+  r = await caio.p.post(`/api/descobrir/${cAb}/pedido`, { mensagem: "posso?" });
+  ok(r.s === 200, "pede para entrar", r.d);
+  r = await caio.p.post(`/api/descobrir/${cAb}/pedido`, { mensagem: "posso?" });
+  ok(r.s === 400, "pedido repetido e recusado", r.s);
+  r = await caio.p.get(`/api/campanhas/${cAb}/pedidos`);
+  ok(r.s === 403 || r.s === 404, "quem pediu nao ve a lista de pedidos", r.s);
+  r = await ana.p.get(`/api/campanhas/${cAb}/pedidos`);
+  const ped = r.d?.[0];
+  ok(r.s === 200 && ped?.mensagem === "posso?" && ped?.usuario?.id === caio.id, "quem mestra ve o pedido com a mensagem", r.d);
+  r = await ana.p.get("/api/eu/pendencias");
+  ok(r.d?.pedidos?.some((x) => x.id === ped?.id), "o pedido aparece nas pendencias de quem mestra", r.d);
+  r = await caio.p.post(`/api/campanhas/${cAb}/pedidos/${ped?.id}/aceitar`);
+  ok(r.s === 403 || r.s === 404, "quem pediu nao aceita o proprio pedido", r.s);
+  r = await ana.p.post(`/api/campanhas/${cAb}/pedidos/${ped?.id}/aceitar`);
+  ok(r.s === 200, "quem mestra aceita", r.d);
+  r = await caio.p.get("/api/eu/pendencias");
+  ok(r.d?.decididos?.some((x) => x.campanhaId === cAb && x.aceito), "quem pediu fica sabendo", r.d);
+  r = await caio.p.get(`/api/campanhas/${cAb}/membros`);
+  ok(r.s === 200 && r.d?.some((m) => m.usuarioId === caio.id && m.papel === "JOGADOR"), "aceito, entra como jogador", r.d);
+  r = await caio.p.get(`/api/c/${cAb}/guia`);
+  ok(r.s === 403, "quem entrou pelo Descobrir nao le o guia", r.s);
+  r = await bia.p.get(`/api/descobrir/${cAb}`);
+  ok(r.d?.lotada === true, "sem vaga, a campanha fica lotada", r.d);
+  r = await bia.p.post(`/api/descobrir/${cAb}/pedido`, {});
+  ok(r.s === 400, "campanha lotada nao recebe pedido", r.s);
+
+  console.log("\n=== social: grupos de conversa ===");
+  r = await ana.p.get("/api/grupos/candidatos");
+  ok(r.s === 200 && [bia.id, caio.id].every((id) => r.d?.some((x) => x.id === id)), "entram amigos e quem divide mesa", r.d);
+  r = await bia.p.get("/api/grupos/candidatos");
+  ok(r.s === 200 && !r.d?.some((x) => x.id === caio.id), "quem nao e amigo nem divide mesa nao aparece", r.d);
+  r = await ana.p.post("/api/grupos", { nome: "  ", pessoas: [bia.id] });
+  ok(r.s === 400, "grupo sem nome e recusado", r.s);
+  r = await ana.p.post("/api/grupos", { nome: "Cripta", pessoas: [] });
+  ok(r.s === 400, "grupo sem ninguem e recusado", r.s);
+  r = await bia.p.post("/api/grupos", { nome: "Intruso", pessoas: [caio.id] });
+  ok(r.s === 400, "nao se poe no grupo quem nao e amigo nem divide mesa", r.s);
+  r = await ana.p.post("/api/grupos", { nome: "Cripta", pessoas: [bia.id, caio.id] });
+  const gid = r.d?.id;
+  ok(r.s === 200 && r.d?.membros === 3 && r.d?.dono === ana.id, "cria o grupo", r.d);
+  r = await caio.p.get("/api/grupos");
+  ok(r.d?.some((g) => g.id === gid), "o grupo aparece para quem entrou", r.d);
+  r = await mestre.get("/api/grupos/" + gid);
+  ok(r.s === 404, "quem esta fora nao ve o grupo (404)", r.s);
+  r = await mestre.post("/api/grupos/" + gid + "/mensagens", { texto: "oi" });
+  ok(r.s === 404, "nem manda mensagem nele", r.s);
+  r = await bia.p.post("/api/grupos/" + gid + "/mensagens", { texto: "quem leva os dados?" });
+  ok(r.s === 200 && r.d?.nome === "SOC-BIA", "manda mensagem no grupo, com o nome de quem escreveu", r.d);
+  r = await ana.p.get("/api/grupos");
+  ok(r.d?.find((g) => g.id === gid)?.naoLidas === 1, "a mensagem conta como nao lida", r.d);
+  r = await ana.p.get("/api/grupos/" + gid + "/mensagens");
+  ok(r.d?.mensagens?.length === 1 && r.d.mensagens[0].texto === "quem leva os dados?", "a conversa do grupo traz a mensagem", r.d);
+  r = await ana.p.get("/api/grupos");
+  ok(r.d?.find((g) => g.id === gid)?.naoLidas === 0, "abrir marca como lida", r.d);
+  r = await bia.p.put("/api/grupos/" + gid, { nome: "Golpe" });
+  ok(r.s === 400, "so quem administra renomeia", r.s);
+  r = await ana.p.put("/api/grupos/" + gid, { nome: "Cripta Velha" });
+  ok(r.s === 200 && r.d?.nome === "Cripta Velha", "quem administra renomeia", r.d);
+  r = await ana.p.post("/api/grupos/" + gid + "/foto", null, { form: forma("arquivo", pngGrande(48, 48), "g.png", "image/png") });
+  ok(r.s === 200 && /^[0-9a-f]{12}$/.test(r.d?.foto || ""), "poe a foto do grupo", r.d);
+  r = await caio.p.get("/api/grupos/" + gid + "/foto");
+  ok(r.s === 200 && /image\/png/.test(r.tipo) && /sandbox/.test(r.h.get("content-security-policy") || ""), "a foto sai para quem esta no grupo, com a CSP em sandbox", r.tipo);
+  r = await mestre.get("/api/grupos/" + gid + "/foto");
+  ok(r.s === 404, "e nao sai para quem esta fora", r.s);
+  r = await bia.p.del("/api/grupos/" + gid + "/pessoas/" + caio.id);
+  ok(r.s === 400, "so quem administra tira gente", r.s);
+  r = await ana.p.del("/api/grupos/" + gid + "/pessoas/" + caio.id);
+  ok(r.s === 200, "quem administra tira alguem", r.s);
+  r = await caio.p.get("/api/grupos/" + gid + "/mensagens");
+  ok(r.s === 404, "quem saiu nao le mais o grupo", r.s);
+  r = await ana.p.put("/api/grupos/" + gid + "/dono", { id: caio.id });
+  ok(r.s === 400, "a administracao so passa para quem esta no grupo", r.s);
+  r = await ana.p.put("/api/grupos/" + gid + "/dono", { id: bia.id });
+  ok(r.s === 200, "passa a administracao", r.s);
+  r = await ana.p.put("/api/grupos/" + gid, { nome: "De volta" });
+  ok(r.s === 400, "quem passou nao administra mais", r.s);
+  r = await bia.p.post("/api/grupos/" + gid + "/sair");
+  ok(r.s === 200, "quem administra pode sair", r.s);
+  r = await ana.p.get("/api/grupos/" + gid);
+  ok(r.s === 200 && r.d?.dono === ana.id && r.d?.pessoas?.length === 1, "a administracao passa a quem ficou", r.d);
+  await ana.p.post("/api/grupos/" + gid + "/sair");
+  r = await ana.p.get("/api/grupos/" + gid);
+  ok(r.s === 404, "saindo a ultima pessoa, o grupo some", r.s);
+
+  console.log("\n=== social: WhatsApp e Contatar ===");
+  r = await ana.p.put("/api/perfil", { telefone: "12" });
+  ok(r.s === 400, "telefone curto demais e recusado", r.s);
+  r = await ana.p.put("/api/perfil", { telefone: "(11) 91234-5678" });
+  ok(r.s === 200 && r.d?.telefone === "+5511912345678", "grava o WhatsApp com o codigo do pais", r.d);
+  r = await bia.p.get("/api/usuarios/" + ana.id + "/perfil");
+  ok(r.d?.contato?.whatsapp === "5511912345678", "a amiga ve o Contatar", r.d?.contato);
+  r = await caio.p.get("/api/usuarios/" + ana.id + "/perfil");
+  ok(r.d?.contato?.whatsapp === "5511912345678", "quem divide mesa tambem", r.d?.contato);
+  const dani = await conta("soc-dani");
+  r = await dani.p.get("/api/usuarios/" + ana.id + "/perfil");
+  ok(r.s === 200 && !r.d?.contato, "quem so ve o perfil pelo Descobrir nao ve o contato", r.d?.contato);
+  await discordFalso(ana, bia, dani);
+  await googleFalso(ana, bia);
+  if (dani.id) await mestre.put("/api/admin/usuarios/" + dani.id, { ativo: false });
+
+  r = await ana.p.get("/api/push/chave");
+  ok(r.s === 200 && (r.d?.chave || "").length > 80, "a chave publica das notificacoes sai", r.d);
+  for (const endpoint of ["https://exemplo.com/x", "http://fcm.googleapis.com/x", "https://127.0.0.1:8123/api/ping", "https://fcm.googleapis.com:8443/x", "https://a@fcm.googleapis.com/x"]) {
+    r = await ana.p.post("/api/push/inscricao", { endpoint, keys: { p256dh: "BAAA", auth: "AAAA" } });
+    ok(r.s === 400, "endereco de notificacao fora dos servicos conhecidos e recusado: " + endpoint, r.s);
+  }
+
+  r = await bia.p.post(`/api/amigos/${ana.id}/bloquear`);
+  ok(r.s === 200, "bloqueia", r.s);
+  r = await bia.p.get("/api/amigos");
+  ok(r.d?.bloqueados?.some((x) => x.id === ana.id) && !r.d?.amigos?.some((x) => x.id === ana.id), "bloquear desfaz a amizade", r.d);
+  r = await ana.p.post(`/api/conversas/${bia.id}`, { texto: "oi" });
+  ok(r.s === 400, "quem foi bloqueado nao manda mensagem", r.s);
+  r = await ana.p.post("/api/amigos", { login: "soc-bia" });
+  ok(r.s >= 400, "nem pede amizade de novo", r.s);
+  r = await ana.p.get(`/api/usuarios/${bia.id}/perfil`);
+  ok(r.s === 404, "nem ve o perfil de quem bloqueou", r.s);
+  for (const c of [ana, bia, caio]) if (c.id) await mestre.put(`/api/admin/usuarios/${c.id}`, { ativo: false }); // NOSONAR
 }
 
 console.log("\n=== sair ===");

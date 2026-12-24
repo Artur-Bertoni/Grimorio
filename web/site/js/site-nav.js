@@ -85,7 +85,7 @@
   function aplica(doc){
     r.classList.remove("revela");
     globalThis.SITE_NAVEGOU=true;
-    return cabeca(doc).then(function(){ corpo(doc); return scripts(doc); });
+    return cabeca(doc).then(function(){ corpo(doc); mostraInstalar(); return scripts(doc); });
   }
   function rola(u,rolagem){
     var id=u.hash?decodeURIComponent(u.hash.slice(1)):"", el=id&&document.getElementById(id);
@@ -136,6 +136,23 @@
       if(minha===vez)location.assign(u.href);
     }
   }
+
+  /* ---------- INSTALAR ---------- */
+
+  var pedido=null;
+  function mostraInstalar(){
+    document.querySelectorAll("[data-instalar]").forEach(function(el){ el.hidden=!pedido; });
+  }
+  addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); pedido=e; mostraInstalar(); });
+  addEventListener("appinstalled",function(){ pedido=null; mostraInstalar(); });
+  document.addEventListener("click",function(e){
+    var b=e.target instanceof Element?e.target.closest("[data-instalar] button"):null;
+    if(!b||!pedido)return;
+    var p=pedido;
+    pedido=null;
+    mostraInstalar();
+    p.prompt().then(function(){ return p.userChoice; }).catch(quieto);
+  });
 
   /* ---------- ESCUTAS ---------- */
 

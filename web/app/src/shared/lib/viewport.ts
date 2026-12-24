@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 export const CELULAR = '(max-width: 600px)'
 export const ESTREITA = '(max-width: 900px)'
+export const NOTEBOOK = '(max-width: 1280px)'
 
 function consulta(q: string): MediaQueryList | null {
   return globalThis.matchMedia?.(q) ?? null

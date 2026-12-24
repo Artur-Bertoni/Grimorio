@@ -51,12 +51,24 @@ function ehDocumento(c: CamadaJanela): boolean {
   return DOCUMENTO.test(c.o.classe ?? '')
 }
 
+function ehLateral(c: CamadaJanela): boolean {
+  return /\blateral\b/.test(c.o.classe ?? '')
+}
+
 function entradaDaJanela(caixa: HTMLElement, c: CamadaJanela, folha: boolean): void {
   const nivel = nivelAgora()
   if (nivel === 'desligado') return
-  if (!folha && entraJanela(caixa, c.origem ?? null, ehDocumento(c))) return
+  if (!folha && !ehLateral(c) && entraJanela(caixa, c.origem ?? null, ehDocumento(c))) return
   if (nivel === 'suave') {
     caixa.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(DUR.curta), fill: 'backwards' })
+    return
+  }
+  if (ehLateral(c)) {
+    caixa.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], {
+      duration: ms(DUR.tela),
+      easing: CURVA_CSS(CURVA.move),
+      fill: 'backwards',
+    })
     return
   }
   if (folha) {
@@ -99,6 +111,7 @@ function saidaDaJanela(caixa: HTMLElement, c: CamadaJanela, folha: boolean, y: n
     fill: 'forwards',
   }
   if (nivel === 'suave') return caixa.animate([{ opacity: 1 }, { opacity: 0 }], opcoes).finished
+  if (ehLateral(c)) return caixa.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], opcoes).finished
   const alvo = c.o.origem?.isConnected ? c.o.origem.getBoundingClientRect() : null
   const tematica = folha ? null : saiJanela(caixa, alvo, ehDocumento(c))
   if (tematica) return tematica
@@ -136,7 +149,7 @@ function Janela({ c, topo, atras }: Readonly<{ c: CamadaJanela; topo: boolean; a
   const caixa = useRef<HTMLDivElement>(null)
   const desceu = useRef<EventTarget | null>(null)
   const [presente, solta] = usePresence()
-  const folha = useMedia(CELULAR)
+  const folha = useMedia(CELULAR) && !ehLateral(c)
   const nivel = useNivel()
   const y = useMotionValue(0)
   const arraste = useDragControls()

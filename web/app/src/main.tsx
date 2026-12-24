@@ -12,6 +12,7 @@ import './styles/immersion.css'
 import './styles/moments.css'
 import './styles/world.css'
 import './styles/app.css'
+import './styles/social.css'
 import './styles/motion.css'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
@@ -25,6 +26,7 @@ import { atalho } from './shared/lib/shortcuts'
 import { emCampoDeTexto } from './shared/layers/focus'
 import { aviso, tiraAviso, ultimaAcao } from './shared/layers/layers'
 import { iniciaTrilhaDoMundo } from './features/soundtrack/player'
+import { ligaInstalacao } from './features/install/install'
 import { avisoArmazenamento } from './features/support/storage-full'
 import { iniciaImersao, ligaAmbiente } from './immersion'
 import { iniciaNivel } from './motion/level'
@@ -34,6 +36,7 @@ import { aplicarTema, temaAtivo } from './theme/apply'
 iniciaNivel()
 iniciaImersao()
 iniciaTrilhaDoMundo()
+ligaInstalacao()
 ligaEventosDaPagina()
 aoFaltarEspaco(avisoArmazenamento)
 atalho({

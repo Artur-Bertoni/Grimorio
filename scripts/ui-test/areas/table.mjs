@@ -8,7 +8,7 @@ export default async function areaMesa() {
 
   titulo('mesa do mestre: resumos no lugar');
   await vaiPara('#/c/1/mesa');
-  ok((await pg.locator('#view .mesanav button').count()) === 7, 'sete partes da mesa');
+  ok((await pg.locator('#view .mesanav button').count()) === 8, 'oito partes da mesa');
   ok((await pg.locator('#mLib').count()) === 1, 'o mestre tem o liberar conteudo');
   await pg.locator('#mAddRes').click();
   await espera(500);

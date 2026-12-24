@@ -9,7 +9,9 @@ import { inicial } from '@/shared/lib/text'
 import { escolherArquivos, upload } from '@/shared/lib/transfer'
 import { tarefaLonga } from '@/shared/layers/task'
 import { VOCAB_PADRAO } from '@/shared/lib/vocab'
-import { navega } from '@/shared/navigation/navigation'
+import { navega, useRota } from '@/shared/navigation/navigation'
+import { SubNav, useDirecaoSub } from '@/shared/ui/subnav'
+import { Descobrir } from './Discover'
 import { Troca } from '@/shared/ui/stage'
 import type { Direcao, Rota } from '@/shared/navigation/routes'
 import { aviso } from '@/shared/layers/layers'
@@ -423,7 +425,7 @@ function Esqueleto() {
   )
 }
 
-function Lista() {
+function Lista({ abas }: Readonly<{ abas: ReactNode }>) {
   const campanhas = useApp((e) => e.campanhas)
   const { vmin } = useVocab()
   const [pagina, setPagina] = useState(() => paginaGuardada)
@@ -442,7 +444,8 @@ function Lista() {
         <h1 className="page" tabIndex={-1}>
           Comece pela sua campanha
         </h1>
-        <p className="lead">Crie a sua ou entre numa com o convite de quem mestra.</p>
+        <p className="lead">Crie a sua, entre numa com o convite de quem mestra ou procure uma aberta em Descobrir.</p>
+        {abas}
         <div className="campforms">
           <div data-monta>
             <CriarCampanha aoCriar={vai} />
@@ -494,6 +497,7 @@ function Lista() {
           </button>
         </div>
       </Cabeca>
+      {abas}
       <div className="campforms">
         <Abre aberto={aberta === 'criar'}>
           <CriarCampanha aoCriar={vai} />
@@ -522,13 +526,54 @@ function Lista() {
   )
 }
 
-const PARADA: Direcao = { tipo: 'nenhuma' }
+const ABAS = ['minhas', 'descobrir'] as const
+
+function AbasDasCampanhas({ atual }: Readonly<{ atual: string }>) {
+  const { Vm } = useVocab()
+  return (
+    <div data-monta>
+      <SubNav
+        rotulo={Vm('campanhas')}
+        itens={[
+          { id: 'minhas', rotulo: 'Minhas ' + Vm('campanhas').toLowerCase() },
+          { id: 'descobrir', rotulo: 'Descobrir' },
+        ]}
+        atual={atual}
+        traco="traco-camp"
+        dado="camptab"
+        vai={(k) =>
+          navega(k === 'descobrir' ? { tela: 'campanhas', sub: 'descobrir' } : { tela: 'campanhas' }, {
+            manterRolagem: true,
+          })
+        }
+      />
+    </div>
+  )
+}
 
 export function Campanhas() {
   const carregando = useApp((e) => e.fase === 'carregando')
+  const { vmin } = useVocab()
+  const rota = useRota()
+  const atual = rota.tela === 'campanhas' && rota.sub === 'descobrir' ? 'descobrir' : 'minhas'
+  const dir = useDirecaoSub(ABAS, atual)
+  const abas = <AbasDasCampanhas atual={atual} />
+  if (atual === 'descobrir') {
+    return (
+      <>
+        <Cabeca eyebrow="Grimório" titulo={'Descobrir ' + vmin('campanhas')} />
+        {abas}
+        <Troca chave="descobrir" dir={dir} modo="parte">
+          <div>
+            <Descobrir />
+          </div>
+        </Troca>
+      </>
+    )
+  }
   return (
-    <Troca chave={carregando ? 'esqueleto' : 'lista'} dir={PARADA} modo="parte">
-      {carregando ? <Esqueleto /> : <Lista />}
+    <Troca chave={carregando ? 'esqueleto' : 'lista'} dir={dir} modo="parte">
+      {carregando ? <Esqueleto /> : <Lista abas={abas} />}
     </Troca>
   )
 }

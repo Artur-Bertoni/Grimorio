@@ -292,6 +292,12 @@ body.fora .topin > .abas-site {
   width: var(--alvo);
 }
 @media (max-width: 1280px) {
+  nav.tabs .tab.sobra {
+    display: none;
+  }
+  nav.tabs .tabmais {
+    display: inline-flex;
+  }
   .acts .ibtn .lbl {
     display: none;
   }

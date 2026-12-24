@@ -8,7 +8,12 @@ import java.util.List;
 import java.util.Locale;
 import java.nio.charset.StandardCharsets;
 import br.com.grimorio.model.Usuario;
+import br.com.grimorio.repo.AmizadeRepo;
+import br.com.grimorio.repo.BloqueioRepo;
 import br.com.grimorio.repo.MembroRepo;
+import br.com.grimorio.repo.MensagemChatRepo;
+import br.com.grimorio.repo.PedidoEntradaRepo;
+import br.com.grimorio.repo.PushInscricaoRepo;
 import br.com.grimorio.repo.UsuarioRepo;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,11 +29,17 @@ public class UsuarioService implements UserDetailsService {
     private final UsuarioRepo repo;
     private final PasswordEncoder enc;
     private final MembroRepo membros;
+    private final Social social;
 
-    public UsuarioService(UsuarioRepo repo, PasswordEncoder enc, MembroRepo membros) {
+    public record Social(PedidoEntradaRepo pedidos, AmizadeRepo amizades, BloqueioRepo bloqueios,
+                         MensagemChatRepo mensagens, PushInscricaoRepo push) { }
+
+    public UsuarioService(UsuarioRepo repo, PasswordEncoder enc, MembroRepo membros, PedidoEntradaRepo pedidos,
+                          AmizadeRepo amizades, BloqueioRepo bloqueios, MensagemChatRepo mensagens, PushInscricaoRepo push) {
         this.repo = repo;
         this.enc = enc;
         this.membros = membros;
+        this.social = new Social(pedidos, amizades, bloqueios, mensagens, push);
     }
 
     @Override
@@ -123,6 +134,7 @@ public class UsuarioService implements UserDetailsService {
         Usuario u = buscar(id);
         validaSenha(senha, u.getLogin());
         u.setSenhaHash(enc.encode(senha));
+        u.setSemSenha(false);
         repo.save(u);
     }
 
@@ -134,12 +146,193 @@ public class UsuarioService implements UserDetailsService {
     public void definirEmail(Long id, String email) {
         Usuario u = buscar(id);
         String e = email == null ? "" : email.trim();
-        if (e.isEmpty()) { u.setEmail(null); repo.save(u); return; }
+        if (e.isEmpty()) { u.setEmail(null); u.setEmailConfirmado(false); u.setEmailTokenHash(null); repo.save(u); return; }
         if (e.length() > 200 || !EMAIL.matcher(e).matches()) throw new IllegalArgumentException("esse e-mail parece errado");
         repo.findByEmailIgnoreCase(e).filter(o -> !o.getId().equals(id)).ifPresent(o -> {
             throw new IllegalArgumentException("esse e-mail já está em outra conta"); });
+        if (!e.equalsIgnoreCase(u.getEmail() == null ? "" : u.getEmail())) {
+            u.setEmailConfirmado(false);
+            u.setEmailTokenHash(null);
+            u.setEmailTokenAte(null);
+        }
         u.setEmail(e);
         repo.save(u);
+    }
+
+    private static final java.time.Duration VALIDADE_CONFIRMACAO = java.time.Duration.ofDays(2);
+
+    @Transactional
+    public java.util.Optional<String> tokenDeConfirmacao(Long id) {
+        Usuario u = buscar(id);
+        if (u.getEmail() == null || u.getEmail().isBlank() || u.isEmailConfirmado()) return java.util.Optional.empty();
+        byte[] b = new byte[32];
+        sorte.nextBytes(b);
+        String token = java.util.HexFormat.of().formatHex(b);
+        u.setEmailTokenHash(sha256(token));
+        u.setEmailTokenAte(java.time.Instant.now().plus(VALIDADE_CONFIRMACAO));
+        repo.save(u);
+        return java.util.Optional.of(token);
+    }
+
+    @Transactional
+    public Usuario confirmarEmail(String token) {
+        String t = token == null ? "" : token.trim();
+        Usuario u = t.isEmpty() ? null : repo.findByEmailTokenHash(sha256(t)).orElse(null);
+        if (u == null || u.getEmailTokenAte() == null || u.getEmailTokenAte().isBefore(java.time.Instant.now()))
+            throw new IllegalArgumentException("este link de confirmação venceu ou já foi usado; peça outro em Configurações › Conta");
+        u.setEmailConfirmado(true);
+        u.setEmailTokenHash(null);
+        u.setEmailTokenAte(null);
+        return repo.save(u);
+    }
+
+    public static boolean emailValido(Usuario u, boolean envioConfigurado) {
+        return u.getEmail() != null && !u.getEmail().isBlank() && (u.isEmailConfirmado() || !envioConfigurado);
+    }
+
+    public static final int BIO_MAX = 600;
+    public static final int SISTEMAS_MAX = 12;
+    public static final int SISTEMA_MAX = 40;
+
+    private static String sistemasValidos(java.util.List<String> sistemas) {
+        java.util.LinkedHashMap<String, String> unicos = new java.util.LinkedHashMap<>();
+        for (String x : sistemas) {
+            String t = x == null ? "" : x.replaceAll("\\s+", " ").strip();
+            if (!t.isEmpty()) unicos.putIfAbsent(t.toLowerCase(java.util.Locale.ROOT), CorteDeTexto.corta(t, SISTEMA_MAX));
+        }
+        if (unicos.size() > SISTEMAS_MAX) throw new IllegalArgumentException("escolha até " + SISTEMAS_MAX + " sistemas");
+        return unicos.isEmpty() ? null : String.join("\n", unicos.values());
+    }
+
+    @Transactional
+    public void definirPerfil(Long id, String bio, java.util.List<String> sistemas, Boolean perfilTodas) {
+        Usuario u = buscar(id);
+        if (bio != null) {
+            String b = bio.strip();
+            if (b.codePointCount(0, b.length()) > BIO_MAX) throw new IllegalArgumentException("a apresentação passa de " + BIO_MAX + " caracteres");
+            u.setBio(b.isEmpty() ? null : b);
+        }
+        if (sistemas != null) u.setSistemas(sistemasValidos(sistemas));
+        if (perfilTodas != null) u.setPerfilTodas(perfilTodas);
+        repo.save(u);
+    }
+
+    /* ---------- CONTATO E CONTAS DE FORA ---------- */
+
+    public static final String DISCORD = "discord";
+    public static final String GOOGLE = "google";
+
+    private static final java.util.regex.Pattern TELEFONE = java.util.regex.Pattern.compile("\\+?\\d{8,15}");
+
+    public static String telefoneValido(String telefone) {
+        String t = telefone == null ? "" : telefone.replaceAll("[\\s().-]", "");
+        if (t.isEmpty()) return null;
+        if (!TELEFONE.matcher(t).matches())
+            throw new IllegalArgumentException("o telefone precisa do DDD e só de números, como +55 11 91234-5678");
+        if (!t.startsWith("+")) t = "+55" + t;
+        if (t.length() > 16) throw new IllegalArgumentException("o telefone tem números demais");
+        return t;
+    }
+
+    @Transactional
+    public void definirTelefone(Long id, String telefone) {
+        Usuario u = buscar(id);
+        u.setTelefone(telefoneValido(telefone));
+        repo.save(u);
+    }
+
+    public static class JaLigada extends IllegalArgumentException {
+        public JaLigada() { super("essa conta de fora já está ligada a outra conta do Grimório"); }
+    }
+
+    private java.util.Optional<Usuario> achaPorFora(String provedor, String externo) {
+        return switch (provedor) {
+            case DISCORD -> repo.findByDiscordId(externo);
+            case GOOGLE -> repo.findByGoogleId(externo);
+            default -> throw new IllegalArgumentException("entrada desconhecida");
+        };
+    }
+
+    private static void poeFora(Usuario u, String provedor, String externo, String nome) {
+        if (DISCORD.equals(provedor)) {
+            u.setDiscordId(externo);
+            u.setDiscordNome(externo == null ? null : CorteDeTexto.corta(nome, 64));
+        } else if (GOOGLE.equals(provedor)) {
+            u.setGoogleId(externo);
+            u.setGoogleNome(externo == null ? null : CorteDeTexto.corta(nome, 100));
+        } else {
+            throw new IllegalArgumentException("entrada desconhecida");
+        }
+    }
+
+    private void aproveitaEmail(Usuario u, String email) {
+        if (email == null || email.isBlank() || email.length() > 200 || !EMAIL.matcher(email).matches()) return;
+        if (repo.findByEmailIgnoreCase(email).filter(o -> !o.getId().equals(u.getId())).isPresent()) return;
+        String atual = u.getEmail() == null ? "" : u.getEmail();
+        if (atual.isBlank()) u.setEmail(email);
+        else if (!atual.equalsIgnoreCase(email)) return;
+        u.setEmailConfirmado(true);
+        u.setEmailTokenHash(null);
+        u.setEmailTokenAte(null);
+    }
+
+    @Transactional
+    public void ligarFora(String provedor, Long id, String externo, String nome, String email) {
+        Usuario u = buscar(id);
+        achaPorFora(provedor, externo).filter(o -> !o.getId().equals(id)).ifPresent(o -> { throw new JaLigada(); });
+        poeFora(u, provedor, externo, nome);
+        aproveitaEmail(u, email);
+        repo.save(u);
+    }
+
+    @Transactional
+    public void desligarFora(String provedor, Long id) {
+        Usuario u = buscar(id);
+        if (u.isSemSenha()) throw new IllegalArgumentException("crie uma senha antes, para não perder o acesso à conta");
+        poeFora(u, provedor, null, null);
+        repo.save(u);
+    }
+
+    @Transactional
+    public Usuario criarPorFora(String provedor, String login, String externo, String nome, String email, boolean admin) {
+        if (achaPorFora(provedor, externo).isPresent()) throw new JaLigada();
+        byte[] b = new byte[24];
+        sorte.nextBytes(b);
+        Usuario u = nova(login, nome, java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(b), admin, Instant.now());
+        poeFora(u, provedor, externo, nome);
+        u.setSemSenha(true);
+        u = repo.save(u);
+        aproveitaEmail(u, email);
+        return repo.save(u);
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Optional<Usuario> porFora(String provedor, String externo) {
+        return achaPorFora(provedor, externo);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean emailEmUso(String email) {
+        return email != null && !email.isBlank() && repo.findByEmailIgnoreCase(email.trim()).isPresent();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean existeLogin(String login) {
+        return repo.existsByLoginIgnoreCase(login);
+    }
+
+    @Transactional
+    public String trocarFoto(Long id, String hash) {
+        Usuario u = buscar(id);
+        String antes = u.getFoto();
+        u.setFoto(hash);
+        repo.save(u);
+        return antes;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean fotoEmUso(String hash) {
+        return hash != null && repo.existsByFoto(hash);
     }
 
     @Transactional
@@ -182,7 +375,7 @@ public class UsuarioService implements UserDetailsService {
 
     @Transactional
     public void marcarTour(Long id, String tour) {
-        if (tour == null || !tour.matches("guia-(?:inicio|m|j)-[a-z]{1,12}|passos-\\d{1,12}|aviso-apoio|novidades-\\d{3,4}-[a-z0-9-]{1,40}")) return;
+        if (tour == null || !tour.matches("guia-(?:inicio|m|j)-[a-z]{1,12}|passos-\\d{1,12}|aviso-apoio|aviso-instalar|novidades-\\d{3,4}-[a-z0-9-]{1,40}")) return;
         Usuario u = buscar(id);
         java.util.Set<String> vistos = new java.util.TreeSet<>(toursVistos(u));
         if (tour.startsWith(NOVIDADES)) vistos.removeIf(v -> v.startsWith(NOVIDADES) && !v.equals(tour));
@@ -224,6 +417,11 @@ public class UsuarioService implements UserDetailsService {
         Usuario u = buscar(id);
         if (u.isAdmin()) throw new IllegalArgumentException("tire o administrador antes de remover");
         membros.deleteByUsuarioId(id);
+        social.pedidos().deleteByUsuarioId(id);
+        social.amizades().apagaDe(id);
+        social.bloqueios().apagaDe(id);
+        social.mensagens().apagaDe(id);
+        social.push().deleteByUsuarioId(id);
         repo.delete(u);
     }
 }

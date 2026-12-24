@@ -110,5 +110,5 @@ compilador. Se ele entrar, elas entram junto. `eslint-disable`, `@ts-ignore` e `
 
 Quem commita é o dono, na `main`.
 
-Mudança que a pessoa vê entra na nota do dia em `web/site/updates/` (uma por dia, no máximo). O formato está no
+Mudança que a pessoa vê entra na nota do dia em `web/site/texts/updates/` (uma por dia, no máximo). O formato está no
 `.claude/CLAUDE.md`, em "Novidades".

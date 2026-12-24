@@ -54,6 +54,8 @@ grimorio:
   suporte-email: ${SUPORTE_EMAIL:artur_b_santos@hotmail.com}
   url-publica: ${URL_PUBLICA:}
   ia-endpoint: ${IA_ENDPOINT:https://api.anthropic.com/v1/messages}
+  discord-url: ${DISCORD_URL:https://discord.com}
+  google-url: ${GOOGLE_URL:}
 
 logging:
   pattern:

@@ -20,6 +20,10 @@ import { Rolagens } from '@/features/dice/dice-window'
 import { Camadas } from '@/shared/layers/LayerHost'
 import { Momentos } from '@/immersion/moment-effects'
 import { AvisoDeNovidades } from '@/shared/layers/news-notice'
+import { AvisosDePedidos } from '@/features/social/PendingNotice'
+import { AvisoDeInstalar } from '@/features/install/InstallNotice'
+import { ligaConta } from '@/features/social/social-state'
+import { registraServico } from '@/features/social/push'
 import { Despertar } from '@/shared/layers/wakeup'
 import { aviso } from '@/shared/layers/layers'
 import { focar } from '@/shared/layers/focus'
@@ -177,7 +181,7 @@ function useDeslize(ativo: boolean, troca: (sinal: 1 | -1) => void): void {
 /* ---------- APP ---------- */
 
 function tituloDaTela(r: Rota, abas: Aba[], sessao: string): string {
-  if (r.tela === 'campanhas') return 'Suas campanhas'
+  if (r.tela === 'campanhas') return r.sub === 'descobrir' ? 'Descobrir' : 'Suas campanhas'
   if (r.tela === 'configuracoes' || r.view === 'ajustes') return 'Configurações'
   if (r.view === 'sessao') return sessao
   return abas[abaDaRota(r, abas)]?.rotulo ?? ''
@@ -236,6 +240,7 @@ export function App() {
   const cid = useApp((e) => e.cid)
   const mesa = useApp((e) => e.mesa)
   const campanhas = useApp((e) => e.campanhas)
+  const uid = useApp((e) => e.eu?.id ?? null)
   const { previa, n: versaoTema } = useTema()
   const { V, Vm } = useVocab()
   const estreita = useMedia(ESTREITA)
@@ -274,6 +279,12 @@ export function App() {
     if (cid === null) return
     return ligaAoVivo(cid)
   }, [cid])
+
+  useEffect(() => {
+    if (fase !== 'pronto' || uid === null) return
+    registraServico().catch(() => undefined)
+    return ligaConta(uid)
+  }, [fase, uid])
 
   useEffect(() => {
     if (fase === 'pronto') preCarregaTelas()
@@ -367,6 +378,8 @@ export function App() {
       <Camadas />
       <Despertar />
       <AvisoDeNovidades />
+      <AvisosDePedidos />
+      <AvisoDeInstalar />
       <Momentos />
       <PreviaDoTema />
       <PalcoDeEventos />

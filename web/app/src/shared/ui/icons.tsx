@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 
 const TRACOS: Record<string, ReactNode> = {
+  jogadores: (
+    <path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20m1-16.3a3.5 3.5 0 0 1 0 6.6m3 9.7v-1.5a4.5 4.5 0 0 0-3-4.2" />
+  ),
   home: (
     <path d="M4 19.5V8.8a1 1 0 0 1 .5-.9l7-4a1 1 0 0 1 1 0l7 4a1 1 0 0 1 .5.9v10.7a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z" />
   ),
@@ -96,6 +99,22 @@ export function IconeAba({ nome }: Readonly<{ nome: string }>) {
       aria-hidden="true"
     >
       {TRACOS[nome] ?? TRACOS.mural}
+    </svg>
+  )
+}
+
+export function IconeAmigos() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20m1-16.3a3.5 3.5 0 0 1 0 6.6m3 9.7v-1.5a4.5 4.5 0 0 0-3-4.2" />
     </svg>
   )
 }

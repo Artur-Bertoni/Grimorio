@@ -46,6 +46,31 @@ public class Campanha {
     @Column(name = "sessao_mesa", length = 400)
     private String sessaoMesa;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean publica = false;
+
+    @Column(nullable = false, columnDefinition = "integer not null default 0")
+    private int vagas = 0;
+
+    @Column(name = "resumo_publico", length = 2000)
+    private String resumoPublico;
+
+    @Column(length = 120)
+    private String frequencia;
+
+    @Column(name = "esconde_lotada", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean escondeLotada = false;
+
+    public boolean isPublica() { return publica; }
+    public void setPublica(boolean v) { this.publica = v; }
+    public int getVagas() { return vagas; }
+    public void setVagas(int v) { this.vagas = v; }
+    public String getResumoPublico() { return resumoPublico; }
+    public void setResumoPublico(String v) { this.resumoPublico = v; }
+    public String getFrequencia() { return frequencia; }
+    public void setFrequencia(String v) { this.frequencia = v; }
+    public boolean isEscondeLotada() { return escondeLotada; }
+    public void setEscondeLotada(boolean v) { this.escondeLotada = v; }
     public String getSessaoGuia() { return sessaoGuia; }
     public void setSessaoGuia(String v) { this.sessaoGuia = v; }
     public String getSessaoMesa() { return sessaoMesa; }

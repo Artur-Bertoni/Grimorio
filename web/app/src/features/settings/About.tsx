@@ -1,3 +1,4 @@
+import { abreInstalar } from '@/features/install/install-window'
 export function Sobre() {
   return (
     <>
@@ -13,6 +14,17 @@ export function Sobre() {
           <a className="btn m" href="/sobre#apoie" target="_blank" rel="noopener">
             Apoiar o Grimório
           </a>
+        </div>
+      </div>
+      <div className="fld mt-4" data-monta>
+        <span className="flb">Instalar o app</span>
+        <p className="sm muted">
+          Abra o Grimório direto da tela inicial do celular ou da barra de tarefas do computador.
+        </p>
+        <div className="addrow">
+          <button type="button" className="btn sec m" id="sbInstalar" onClick={(e) => abreInstalar(e.currentTarget)}>
+            Como instalar
+          </button>
         </div>
       </div>
       <div className="fld mt-4" data-monta>

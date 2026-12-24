@@ -8,6 +8,7 @@ import br.com.grimorio.repo.DocumentoRepo;
 import br.com.grimorio.repo.MembroRepo;
 import br.com.grimorio.repo.MidiaRepo;
 import br.com.grimorio.service.*;
+import br.com.grimorio.service.social.GrupoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,12 +35,19 @@ public class AdminController {
     private final List<CanalSse> canais;
     private final ApagaCampanhaService apagador;
     private final DocumentoRepo documentos;
+    private final GrupoService grupos;
+    private static final String DISCORD_ID = "discordId";
+    private static final String GOOGLE_ID = "googleId";
+    private final br.com.grimorio.config.AppProps props;
 
     public AdminController(UsuarioService usuarios, ConfigService config, IaService ia, // NOSONAR
                            CampanhaRepo campanhas, MembroRepo membros, SuporteService suporte,
                            MidiaRepo midias, List<CanalSse> canais, ApagaCampanhaService apagador,
-                           DocumentoRepo documentos) {
+                           DocumentoRepo documentos, GrupoService grupos,
+                           br.com.grimorio.config.AppProps props) {
         this.documentos = documentos;
+        this.grupos = grupos;
+        this.props = props;
         this.midias = midias;
         this.canais = canais;
         this.apagador = apagador;
@@ -95,6 +103,7 @@ public class AdminController {
     @DeleteMapping("/usuarios/{id}")
     public ResponseEntity<Void> remover(@PathVariable Long id) {
         usuarios.remover(id);
+        grupos.saiDeTodos(id);
         return ResponseEntity.noContent().build();
     }
 
@@ -174,6 +183,12 @@ public class AdminController {
         m.put("iaConfigurada", ia.configurada());
         m.put(IA_MODELO, config.get(ConfigService.IA_MODELO, IaService.MODELO_PADRAO));
         m.put(LIMITE_COFRE, config.get(AdminSistemaController.LIMITE_COFRE, ""));
+        m.put(DISCORD_ID, config.get(ConfigService.DISCORD_ID, ""));
+        m.put("discordSegredoSalvo", !config.get(ConfigService.DISCORD_SEGREDO, "").isBlank());
+        m.put("discordVolta", EntradaExternaController.enderecoDeVolta(props, UsuarioService.DISCORD));
+        m.put(GOOGLE_ID, config.get(ConfigService.GOOGLE_ID, ""));
+        m.put("googleSegredoSalvo", !config.get(ConfigService.GOOGLE_SEGREDO, "").isBlank());
+        m.put("googleVolta", EntradaExternaController.enderecoDeVolta(props, UsuarioService.GOOGLE));
         return m;
     }
 
@@ -182,6 +197,12 @@ public class AdminController {
         if (body.containsKey("iaApiKey")) config.set(ConfigService.IA_CHAVE, aparado(body.get("iaApiKey")));
         if (body.containsKey(IA_MODELO)) config.set(ConfigService.IA_MODELO, aparado(body.get(IA_MODELO)));
         gravarEmail(body);
+        if (body.containsKey(DISCORD_ID)) config.set(ConfigService.DISCORD_ID, aparado(body.get(DISCORD_ID)));
+        String segredo = body.get("discordSegredo");
+        if (segredo != null && !segredo.isBlank()) config.set(ConfigService.DISCORD_SEGREDO, segredo.trim());
+        if (body.containsKey(GOOGLE_ID)) config.set(ConfigService.GOOGLE_ID, aparado(body.get(GOOGLE_ID)));
+        String segredoG = body.get("googleSegredo");
+        if (segredoG != null && !segredoG.isBlank()) config.set(ConfigService.GOOGLE_SEGREDO, segredoG.trim());
         if (body.containsKey(LIMITE_COFRE)) config.set(AdminSistemaController.LIMITE_COFRE, limiteGb(body.get(LIMITE_COFRE)));
         return Map.of("ok", true);
     }
@@ -202,6 +223,7 @@ public class AdminController {
         String senha = body.get(SMTP_SENHA);
         if (senha != null && !senha.isEmpty()) config.set(SuporteService.SMTP_SENHA, senha);
     }
+
 
     private static String limiteGb(String s) {
         String v = aparado(s).replace(',', '.');

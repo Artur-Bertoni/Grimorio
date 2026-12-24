@@ -1,0 +1,46 @@
+package br.com.grimorio.model;
+
+import jakarta.persistence.*;
+import java.time.Instant;
+
+@Entity
+@Table(name = "mensagem_chat", indexes = {
+        @Index(name = "ix_chat_par", columnList = "de_id, para_id, id"),
+        @Index(name = "ix_chat_lida", columnList = "para_id, lida"),
+        @Index(name = "ix_chat_criado", columnList = "criado_em")})
+public class MensagemChat {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "de_id", nullable = false)
+    private Long deId;
+
+    @Column(name = "para_id", nullable = false)
+    private Long paraId;
+
+    @Column(nullable = false, length = 2000)
+    private String texto;
+
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean lida = false;
+
+    @Column(name = "criado_em", nullable = false)
+    private Instant criadoEm = Instant.now();
+
+    public MensagemChat() { }
+
+    public MensagemChat(Long deId, Long paraId, String texto) {
+        this.deId = deId;
+        this.paraId = paraId;
+        this.texto = texto;
+    }
+
+    public Long getId() { return id; }
+    public Long getDeId() { return deId; }
+    public Long getParaId() { return paraId; }
+    public String getTexto() { return texto; }
+    public boolean isLida() { return lida; }
+    public void setLida(boolean v) { this.lida = v; }
+    public Instant getCriadoEm() { return criadoEm; }
+}

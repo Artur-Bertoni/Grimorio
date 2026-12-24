@@ -16,7 +16,7 @@ quebrou em produção.
 - O nome das faixas da trilha sonora não muda (o guia e a mesa citam o caminho).
 - Mudança de comportamento (o que a tela faz, não só como fica) se pergunta ao dono antes.
 - **Uma nota nas Novidades por dia, no máximo, sempre em dia** (18/12/2026; em dia desde 19/12/2026): ao fim de cada
-  pedido que muda o que a pessoa vê, cria a nota do dia em `web/site/updates/` ou, se ela já existe, só a atualiza, para
+  pedido que muda o que a pessoa vê, cria a nota do dia em `web/site/texts/updates/` ou, se ela já existe, só a atualiza, para
   ela estar pronta quando o dono commitar; curta, em linguagem de quem usa e dizendo onde cada coisa está
   (ver "Novidades"). **Um commit leva uma nota só** (22/12/2026): se já há uma nota sem commit (`git status` mostra `??`),
   de um dia anterior, ela vira a de hoje (data atual, itens novos somados), em vez de nascer outra.
@@ -38,7 +38,22 @@ quebrou em produção.
   coluna no meio, larga (23/12/2026, pedido do dono: menos quebras de linha): `.novidades`, `.nvfiltro` e `.perguntas` em
   64rem, `.artigo` em 60rem, `.lead` e `.sub` em 56rem, e o `h1` do site em `--h1-larg` (por estilo, uns 19 a 23em, com
   `text-wrap: balance`). Em Configurações, cada parte (`.fld`) é uma célula da grade de `.ajbody .parte`; tabela, grade larga e o
-  que não é parte ocupam a linha toda. Tela nova: confira em 2560px que o espaço vira colunas.
+  que não é parte ocupam a linha toda. Tela nova: confira em 2560px que o espaço vira colunas. A exceção é Configurações ›
+  Conta e as Configurações da campanha (23/12/2026): uma coluna só, com a prévia ao lado (`ColunaComPrevia`, em
+  `features/settings/column-preview.tsx`): na Conta, o cartão do perfil como os outros o veem; na campanha, o cartão do Descobrir.
+- **Social** (23/12/2026): perfil (foto, bio, sistemas que conheço), amigos, conversa e campanhas abertas no Descobrir
+  (ver "Social" em "Modelo de dados"). Ninguém lista as contas: amigo se acha pelo login exato ou clicando em quem divide
+  mesa, e só vira amigo com o pedido aceito. A conversa é só texto, um a um, guardada por um ano, com Bloquear. O perfil
+  mostra as campanhas que a pessoa escolher (todas, ou só as abertas e as em comum). Tornar a campanha pública pede
+  e-mail, confirmado por link (sem SMTP, vale sem confirmar). O Descobrir é só para quem tem conta. **Grupos, contato e
+  Discord** (23/12/2026): grupo de conversa com nome e foto, de até 20 pessoas, administrado por quem criou (renomeia,
+  troca a foto, chama e tira gente, passa a administração; qualquer um sai), onde só entram amigos e quem divide mesa com
+  quem chama. WhatsApp e Discord no perfil, vistos só por amigos e quem divide mesa (o *Contatar*). O Discord liga por
+  OAuth, e quem ligou também entra por ele; conta nova pelo Discord vale (com o aceite dos termos). **Entrar com o Google**
+  (23/12/2026) vale do mesmo jeito, e o e-mail verificado do Google entra na conta (ver "Contato, Discord e Google").
+- **Textos fixos do site moram no repositório** (23/12/2026): privacidade, termos, apoiadores e as notas de Novidades são
+  `.md` em `web/site/texts/`, e só quem mexe no código os muda; não há tela para editá-los nem cópia no banco (a migração
+  `007-texts-to-repository.sql` apagou as chaves `texto.*` da `config`). Os guias públicos continuam no banco.
 - Pastas e arquivos têm nome em inglês, componente React inclusive (`TopBar.tsx`); identificadores, textos e rotas
   continuam em português (`function Topo`). Endereços públicos (`/sobre`, `/privacidade`, `/termos`, `/guias/…`,
   `/apoie`), o cookie `GRIMORIO_LEMBRAR` e as chaves `grim_*` do `localStorage` não mudam de nome.
@@ -106,7 +121,7 @@ api/src/main/java/br/com/grimorio/
   repo/       um repositório Spring Data por entidade
   service/    CampanhaService, DocumentoService (e UltimaSessao), IndiceService, PacoteService,
               ModeloService, UsuarioService, ConfigService, IaService, RolagemService,
-              SuporteService, TextosService, GuiaService, MetricaService, CanalSse, CampanhaEventos e
+              SuporteService, GuiaService, MetricaService, CanalSse, CampanhaEventos e
               TrilhaDaMesa (a faixa que o mestre toca para a mesa, na memória)
   service/map/    o mapa. MapaService é a porta e onde se confere quem pede (mestre ou jogador);
               o resto mora ao lado: MapaBase (a trava de cada mapa, permissões, JSON de saída),
@@ -118,6 +133,10 @@ api/src/main/java/br/com/grimorio/
   service/media/  MidiaService cataloga; gravar, ler e apagar o original é de ArmazenamentoMidia,
               pelo Cofre (CofreS3 no bucket, CofrePasta na máquina); ler o PDF para a busca é
               de IndexadorPdf, e as versões reduzidas de imagem são de Miniaturas.
+  service/social/ PerfilService (foto, bio e quem pode ver o perfil), AmizadeService (amigos, bloqueio e conversa),
+              DescobrirService (campanhas abertas, divulgação e pedidos de entrada), Notificador (o aviso de cada
+              coisa: SSE da conta, push e e-mail), ContaEventos (o SSE de cada conta), PushService (Web Push),
+              GrupoService (grupos de conversa) e EntradaExterna, a base do OAuth de DiscordService e GoogleService
   web/        um controller por área, todos sob /api; MidiaArquivoController serve /midia
 api/src/main/resources/application.yml
 api/src/main/resources/seguranca/senhas-comuns.txt   as senhas comuns que o cadastro recusa (SecLists, MIT; a licença vai no topo)
@@ -141,7 +160,7 @@ web/app/      o app: index.html, vite.config.ts, package.json e src/
     forms/         form.tsx (o formulário genérico) e image-picker
     edit/          inline.tsx, a edição no lugar
   src/features/    uma pasta por área, com a tela, as regras, as janelas e os formulários dela:
-    campaigns/     CampaignList, CampaignHome, PendingScreen, package
+    campaigns/     CampaignList, CampaignHome, PendingScreen, package, Discover e discover-window (o Descobrir)
     sessions/      Sessions, Session, session-state, session-list, summaries, scene, scene-window, session-board,
                    session-panel, initiative, session-forms
     cast/          Cast, cast-state, cast-forms, viewer
@@ -156,9 +175,13 @@ web/app/      o app: index.html, vite.config.ts, package.json e src/
                    pedaço próprio
     dice/          dice e dice-window
     soundtrack/    player e soundtrack (a janela)
-    table/         Table e release
+    table/         Table, Players (Mesa › Jogadores) e release
+    social/        social-state (amigos, grupos, conversas e o SSE da conta), social-panel (a barra lateral), chat-view
+                   (a conversa, de amigo e de grupo), group-window (novo grupo e os detalhes), profile-window (com o
+                   *Contatar*), photo (recorta a foto em 320px), PendingNotice (os pedidos no canto, na entrada) e push
     support/       support e storage-full
-    settings/      Configurações, uma seção por arquivo; system/ é o grupo Sistema, só para quem administra
+    settings/      Configurações, uma seção por arquivo (Profile e Divulgation entram na Conta e na campanha);
+                   system/ é o grupo Sistema, só para quem administra
   src/theme/       themes.ts (TEMAS e ESTILOS), apply.ts (aplicar e trocar o tema), preference.ts
   src/immersion/   a imersão: o manifesto de cada tema (themes/{pasta}/), o motor do ambiente, os eventos do jogo e as
                    reações, os Momentos do mestre, as preferências, os dados em 3D (dice3d/) e o ambiente do site (site.ts)
@@ -175,8 +198,10 @@ web/site/     as páginas públicas, sem build
                o nível de movimento e cuida da troca entre documentos; site-nav.js troca as páginas públicas no lugar
   images/      toda imagem: favicon e ícones (icon-*, gerados por scripts/ui-test/icons.mjs a partir do
                Logo.tsx), preview.png (a prévia do link), logo-* e pix-qr.png
-  updates/     as novidades, um .md por atualização (ver "Novidades")
+  texts/       os textos que só se mudam no repositório: privacy.md, terms.md, supporters.md e updates/ (as novidades,
+               um .md por atualização, ver "Novidades")
   meta/        manifest.webmanifest, robots.txt e sitemap.xml (os dois últimos são templates do Caddy)
+  sw.js        o service worker do push, na raiz para valer no site inteiro (o compose o monta à parte)
   vendor/      as fontes (fonts.css e os .woff2), que o app também usa
 ```
 
@@ -184,7 +209,7 @@ Os endereços públicos não são os caminhos dos arquivos: o Caddy reescreve `/
 `/app/index.html`; sem ele, `pages/home.html`), `/inicio`, `/sobre`, `/novidades`, `/privacidade`, `/termos`, `/login`, `/guias/`,
 `/guias/{nome}`, `/favicon.ico`, `/robots.txt`, `/sitemap.xml` e `/manifest.webmanifest` para os arquivos. `/app/` e o
 antigo `/pages/app.html` redirecionam para `/`; `/login.html` e o antigo `/pages/login.html`, para `/login`; o antigo
-`/icons/…`, para `/images/…`. `components/site-*` e `updates/*` dão 404 pelo endereço. Os templates do Caddy (`templates`) valem só
+`/icons/…`, para `/images/…`. `components/site-*` e `texts/*` dão 404 pelo endereço. Os templates do Caddy (`templates`) valem só
 nas páginas que a lista `@modelos` cita (o login, a privacidade e os termos inclusive).
 
 Os nomes curtos abaixo (`shared/state/guide.ts`, `styles/tokens.css`) são relativos a `web/app/src/`; os das páginas públicas
@@ -303,7 +328,7 @@ Os nomes curtos abaixo (`shared/state/guide.ts`, `styles/tokens.css`) são relat
   (`shared/ui/floating-panel.tsx`), com o botão "Posição e tamanho" como alternativa ao arraste.
 - **Abaixo de 900px as abas viram a barra de baixo** e Trilha, Dados, Rolagens e Configurações
   vão para o menu "Mais" (`#btnMais`). O jogador não tem aba "Mesa": as seções da mesa são as
-  abas dele; na barra de baixo cabem 4 e o resto vai para a aba "Mais". Ícone de aba novo é um
+  abas dele; na barra de baixo cabem 4 e o resto vai para a aba "Mais". Entre 901 e 1280px, com mais de oito abas (as do jogador), da oitava em diante elas vão para uma aba "Mais" no topo (`limiteDeAbas` em `app/TopBar.tsx`). Ícone de aba novo é um
   ramo de `IconeAba` em `shared/ui/icons.tsx`.
 - **Com uma faixa tocando (`#nowbar`) o topo cede espaço numa ordem** (`styles/base.css`): primeiro o nome da faixa
   (reticências; a faixa encolhe antes de tudo), depois o rótulo de Trilha e o `/` da busca; até 1280px também o Repetir
@@ -422,9 +447,10 @@ campo do código. O QR é SVG gerado no servidor pelo ZXing (`com.google.zxing:c
 `codigo: "aceite"`) e grava `usuario.termos_aceitos_em`, a prova do aceite; conta criada pela Administração fica sem data.
 **Não há banner de cookies de propósito**: os três cookies (sessão, `GRIMORIO_LEMBRAR`, `XSRF-TOKEN`) são necessários e o guia
 de cookies da ANPD dispensa consentimento para eles. Cookie, script ou serviço de terceiros novo (análise, anúncio, pagamento)
-muda isso e entra também no texto padrão de `TextosService`. **Privacidade e termos** são texto do administrador (`texto.*` na tabela
-`config`, Configurações › Sistema › Textos legais), com um padrão em `TextosService`, e abrem sem login em
-`/privacidade` e `/termos`, com o topo e o rodapé do site. **Uso** (`metrica`) é contagem anônima por dia e evento, sem pessoa
+muda isso e entra também em `texts/privacy.md`. **Privacidade e termos** moram no repositório (`web/site/texts/privacy.md` e
+`terms.md`, cabeçalho com `titulo` e `atualizado`, corpo em Markdown) e só se mudam pelo código: o Caddy os monta em
+`pages/legal.html` (`readFile`, `splitFrontMatter`, `markdown`) e eles abrem sem login em `/privacidade` e `/termos`, com o
+topo e o rodapé do site. **Uso** (`metrica`) é contagem anônima por dia e evento, sem pessoa
 nem campanha. **Conta cada entrada numa tela feita pela pessoa** (decisão do dono, 18/12/2026: o objetivo é saber as telas
 mais e menos usadas). Conta o clique e o Voltar/Avançar, inclusive voltar a uma tela já vista no dia (Mesa, Sessões, Mesa
 são duas na Mesa); não contam a mesma tela duas vezes seguidas, as trocas automáticas (`navega` com `substitui`, que o guia
@@ -438,6 +464,62 @@ públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a ú
 `PAGINAS_DO_SITE` em `MetricaService`, 120 por IP por hora). Quem quiser desliga em Configurações › Privacidade e acessibilidade
 (`grim_metricas=0`, que o site também respeita). Configurações › Uso mostra o catálogo de `telasDeUso()`
 (`features/settings/system/Usage.tsx`), zeradas inclusive, e cada nome leva à tela: tela ou página pública nova entra nos dois lugares.
+
+**Social** (migração `006-social.sql`): `amizade` (quem pediu, para quem, pendente ou aceita), `bloqueio`,
+`mensagem_chat`, `pedido_entrada` e `push_inscricao`, mais colunas em `usuario` (`foto`, `bio`, `sistemas`, `perfil_todas`,
+`email_confirmado` e o token da confirmação, guardado só como hash, por dois dias) e em `campanha` (`publica`, `vagas`,
+`resumo_publico`, `frequencia`, `esconde_lotada`).
+
+- **Perfil**: a foto (até 512 KB, WEBP, PNG ou JPG, conferida por `TipoDeArquivo`; a tela recorta e reduz a 320px antes de
+  enviar) mora no cofre como `perfil/{sha256}` e sai por `/api/usuarios/{id}/foto`, com a CSP em `sandbox`. Quem vê o perfil
+  é `PerfilService.podeVer`: a própria pessoa, quem divide mesa, o amigo, quem tem pedido entre as duas e, quando ela
+  mestra uma campanha aberta, qualquer conta; o bloqueio fecha. Fora disso, 404. Mesa › Jogadores e a barra lateral
+  abrem o perfil numa janela (`abrePerfil`, `features/social/profile-window.tsx`).
+- **Amigos e conversa** (`/api/amigos`, `/api/conversas/{id}`, `SocialController`): o botão ao lado da engrenagem
+  (`#btnAmigos`, com o número do que não foi lido) abre a barra lateral (`janela` com `classe: "lateral"`, que entra pela
+  direita e não vira folha no celular). Mensagem só entre amigos, sem bloqueio; a de mais de um ano sai na limpeza que
+  `AmizadeService` faz a cada 12 h. Freio: 30 pedidos de amizade por hora e 40 mensagens por minuto, por conta.
+- **Descobrir** (`/api/descobrir`, `DescobrirController`; a aba *Descobrir* em Campanhas, `#/campanhas/descobrir`): a
+  campanha aberta é a que o mestre publicou em Configurações da campanha › Divulgação (capa, resumo, sistema, vagas,
+  frequência e esconder quando lotar). O pedido de entrada leva uma mensagem opcional (20 por conta por dia); o mestre
+  aceita ou recusa no aviso do canto, no link do e-mail ou em Configurações › Mesa e convites, e aceitar põe a pessoa
+  como JOGADOR. Lotada, o botão vira "Sem vagas" e o servidor recusa.
+- **Grupos** (migração `008-chat-groups.sql`: `grupo`, `grupo_membro` com `lida_ate`, `mensagem_grupo`; `/api/grupos`,
+  `GrupoController`, `GrupoService`): até 20 pessoas (`MAX_MEMBROS`); quem entra é amigo ou divide mesa com quem chama, sem
+  bloqueio entre os dois (`/api/grupos/candidatos`). Só quem administra (`grupo.dono_id`) renomeia, troca a foto
+  (`grupo/{sha256}` no cofre, pelo mesmo `PerfilService.guardaImagem` da foto do perfil), chama, tira e passa a
+  administração. Quem administra e sai passa o grupo a quem está nele há mais tempo; sem ninguém, o grupo e as mensagens
+  somem. Mensagem e foto de grupo de que a pessoa não é parte respondem 404. O SSE da conta avisa `grupo` (mudou) e
+  `mensagem-grupo`; o push leva a marca `grupo-{id}`. Conta apagada pela Administração sai de todos (`saiDeTodos`, chamado
+  pelo `AdminController`: o `UsuarioService` não pode depender do `GrupoService`, que depende do `PerfilService`).
+- **Contato, Discord e Google** (migrações `009-contact-and-discord.sql`: `usuario.telefone`, `discord_id` único,
+  `discord_nome`, `sem_senha`; e `010-google-login.sql`: `google_id` único, `google_nome`): o WhatsApp é gravado com o código
+  do país (sem `+`, vale `+55`) e o perfil manda `contato` só para a própria pessoa, o amigo e quem divide mesa
+  (`PerfilService.contato`). **Entrar com** (pedido do dono, 23/12/2026): o Discord e o Google são OAuth atrás de uma base só,
+  `EntradaExterna` (`DiscordService`, escopo `identify`; `GoogleService`, escopos `openid email profile`, lendo a conta pelo
+  `userinfo`), e um controller só, `EntradaExternaController`, com o provedor no caminho (`{p:discord|google}`):
+  `/api/{p}/ligar` (com conta) e `/api/publico/{p}/entrar` levam ao provedor com um estado guardado na sessão, por provedor
+  (10 min, vale uma vez); a volta (`/api/publico/{p}/volta`) troca o código, liga a conta ou abre a sessão por `LoginDireto`
+  (com o cookie de lembrar, pelo bean `TokenBasedRememberMeServices` do `SecurityConfig`), e sem conta guarda a identidade
+  por 15 min para `/api/publico/{p}/criar` (login e aceite, na página de login). Os avisos voltam como `?{p}=código` (no login
+  ou em `/#/configuracoes/conta`). Conta com duas etapas não entra por eles. Conta criada assim nasce `sem_senha` (uma senha
+  sorteada que ninguém sabe): cria a senha sem a atual, troca o e-mail sem senha e só desliga o provedor depois de ter
+  senha. **O e-mail do Google entra na conta** (decisão do dono, 23/12/2026), só se o Google o dá por verificado: a conta sem
+  e-mail passa a usá-lo, já confirmado; a que tem o mesmo e-mail o confirma; a que tem outro continua com o dela. Google
+  sem conta ligada cujo e-mail já é de outra conta não cria conta nem entra nela (`?google=email-em-uso`: entre com a senha
+  e ligue o Google), para ninguém tomar conta alheia por um e-mail não confirmado. O Google não aparece no perfil. O
+  Client ID e o Client Secret de cada um ficam em Configurações › Sistema › Integrações (`discord.clientId`,
+  `discord.segredo`, `google.clientId`, `google.segredo`, os segredos em `SEGREDOS`), que mostra o endereço de volta a
+  cadastrar. Os endereços dos provedores vêm de `DISCORD_URL` e `GOOGLE_URL` (só o teste os troca; `GOOGLE_URL` vazia é o
+  Google de verdade). Provedor novo é uma classe que estende `EntradaExterna`, o nome dele no padrão do caminho e um ramo
+  em `UsuarioService.poeFora`/`achaPorFora`.
+- **Avisos da conta**: `Notificador` decide, para cada coisa, o evento `conta` pelo SSE da conta (`/api/eu/eventos`,
+  `ContaEventos`, com uma fila de envio por conexão, como o `CanalSse`), o push e, no pedido de entrada, o e-mail ao mestre. O que
+  ficou pendente (`/api/eu/pendencias`) aparece no canto na entrada seguinte (`AvisosDePedidos`) e é marcado visto.
+- **Push** (Configurações › Privacidade e acessibilidade › *Notificações*): Web Push sem biblioteca (VAPID ES256 e
+  `aes128gcm`, em `PushService`). O par de chaves nasce no primeiro uso, em `push.vapid.*` na `config` (a privada em
+  `SEGREDOS`). O endereço da inscrição só é aceito nos serviços de push conhecidos (`SERVICOS`, `SUFIXOS`), para a api não
+  virar ponte para outro endereço; até 10 inscrições por conta (a seguinte tira a mais velha), e a que o serviço dá por morta sai.
 
 **Suporte** (`/api/suporte`, Configurações › Suporte): a mensagem é gravada na tabela `chamado`
 sempre e enviada por SMTP quando ele está configurado em Configurações › Sistema (`smtp.*` na tabela
@@ -514,6 +596,10 @@ tela:
 - **Momentos** (`POST /api/c/{cid}/momentos`, `MomentoController`): só o MESTRE dispara (início de sessão, combate, fim
   do combate, descanso, nível, queda, mensagem); nada é gravado, sai só o evento `momento` pelo SSE da campanha. Com
   `para` (o id de alguém da mesa) a mensagem vai só para essa pessoa.
+- **Social**: o pedido de entrada e a divulgação são do MESTRE da campanha; quem pediu vê só o próprio pedido. O SSE
+  da conta diz só que algo chegou (com o id da conversa e a mensagem de quem escreveu para ela), nunca o de outra pessoa.
+  Perfil, foto e conversa de quem não pode ver respondem 404, como a ficha. O WhatsApp e o Discord só saem no perfil
+  para quem é amigo ou divide mesa, e o grupo só para quem está nele.
 - **CSP com `default-src 'self'`, sem `unsafe-eval`** (completa desde 22/12/2026): conexão, worker, áudio e fonte só do
   próprio site; imagem também de `https:` (o guia pode citar endereço externo, e `IMG()` o deixa passar), `data:` e `blob:`;
   estilo inline aceito (o login e as páginas de erro têm `<style>`). Recurso de outro site (fonte, script, API, moldura)
@@ -563,7 +649,7 @@ tela:
   token de redefinição da senha alheia.
 - A chave da API da Anthropic fica na tabela `config` e só o servidor usa. O navegador
   nunca a recebe, nem o do mestre.
-- **Segredo guardado no banco é cifrado** (22/12/2026): a chave da IA, a senha do SMTP, a chave da API de e-mail e a do
+- **Segredo guardado no banco é cifrado** (22/12/2026): a chave da IA, a senha do SMTP, a chave da API de e-mail, os segredos do Discord e do Google e a do
   "lembrar de mim" (`SEGREDOS` em `ConfigService`), mais o segredo das duas etapas (`DuasEtapasService`), passam por
   `CifraDeConfig` (AES-GCM, `cifra:v1:…`) com a chave da
   variável `CHAVE_CONFIG`; o boot cifra o que estiver em claro. No Railway a api não sobe sem ela; na máquina, sem ela,
@@ -616,11 +702,11 @@ funcionalidade que sair do app sai deles também.
 
 **Novidades** (`/novidades`, `pages/news.html`; pedido do dono, 18/12/2026): **no máximo uma nota por dia**, mantida
 em dia: ao fim de cada pedido que muda o que a pessoa vê, revisa-se a nota (ferramenta só da administração, teste e código
-não entram). **Antes de criar, confira se há nota sem commit** (`git status web/site/updates`): o trabalho que dura mais
+não entram). **Antes de criar, confira se há nota sem commit** (`git status web/site/texts/updates`): o trabalho que dura mais
 de um dia sobe num commit só, então a nota sem commit de um dia anterior é atualizada e passa a ter a data de hoje, nunca
 somada a uma segunda (decisão do dono, 22/12/2026). Sem nota sem commit nem nota com a data de hoje, cria um arquivo como
 um changeset do Liquibase,
-`web/site/updates/NNN-nome-em-ingles.md` (o número seguinte); com ela, mesmo que já tenha ido num commit anterior do dia, só
+`web/site/texts/updates/NNN-nome-em-ingles.md` (o número seguinte); com ela, mesmo que já tenha ido num commit anterior do dia, só
 a atualiza, ajustando título, itens e tópicos para o dia inteiro. O cabeçalho tem `titulo`, `data` (`AAAA-MM-DD`) e
 `topicos`, e o corpo é uma lista curta, em linguagem de quem usa (sem falar de servidor, código ou teste). Cada
 item diz onde a coisa está: aba, página, janela e botão pelo nome que a tela mostra, em itálico (`*Elenco › Fichas*`,
@@ -652,9 +738,8 @@ terceira encerrada (`aviso-apoio`, guardado como os guias). Doação voluntária
 que não libera nada no app (os termos dizem isso). O Pix copia e cola e o QR (`images/pix-qr.png`) são os do app do banco
 (`scripts/tools/pix.mjs` gera um código equivalente se a chave mudar; o teste de API confere o CRC); o QR aparece quando o arquivo existe, e o cartão do apoio mensal quando `$apoiase`, no topo da página, tiver o
 endereço. Só links: widget ou script de plataforma de pagamento muda a CSP e a política de privacidade.
-A parte "Quem apoia" (`#apoiadores`) vem escondida e `js/site-about.js` a preenche com a lista de Configurações › Sistema › Apoiadores
-(um nome por linha, gravada como os textos legais: `texto.apoiadores`, lida em `/api/publico/texto/apoiadores`). Só entra
-quem autorizou: a privacidade padrão diz isso.
+A parte "Quem apoia" (`#apoiadores`) sai de `web/site/texts/supporters.md` (um nome por item de lista, `- Fulana`), montada
+pelo Caddy em `pages/about.html`; com o arquivo sem nomes, a parte não aparece. Só entra quem autorizou: a privacidade diz isso.
 
 ## Armadilhas que já derrubaram produção
 
@@ -802,7 +887,9 @@ botão), `--gli` (glifo do ornamento, usado como máscara) e `--faixa` (a faixa 
 dos blocos). `--rc` e `--rb` podem ter quatro valores: só servem em `border-radius`
 inteiro. Tema novo é uma entrada em `TEMAS`; estilo novo é uma entrada em `ESTILOS`, um
 bloco em `styles.css` e, se a fonte for nova, os `.woff2` em `web/site/vendor/fonts` com a regra em
-`web/site/vendor/fonts.css` (o app e o site usam as mesmas).
+`web/site/vendor/fonts.css` (o app e o site usam as mesmas). Cada face leva o `unicode-range` do arquivo (latin ou
+latin-ext): sem ele o navegador baixava os dois, o latin-ext primeiro, e a troca tardia da letra fazia a página pular. Página
+que usa muito uma face que só aparece depois de montada (o itálico em Novidades) a pede com `<link rel="preload">`.
 
 Além do estilo, **cada tema tem um efeito próprio** (`styles/immersion.css`, por
 `html[data-tema="…"]`): o que acontece no bloco quando o mouse passa (sangue escorre,
@@ -954,6 +1041,17 @@ sem arquivo), que segue o som ligado (`grim_som`) e se cala no botão ♪ do car
 `aplicarTema()` refaz com as cores do tema (`logoTexto`). As imagens de `images/` (favicon, ícones, `icon.svg` e a
 prévia do link) saem dele por `node scripts/ui-test/icons.mjs`: mudou o desenho, gere de novo.
 
+**Instalar o app (PWA)** (pedido do dono, 23/12/2026): o manifesto (`meta/manifest.webmanifest`, citado em todas as páginas
+menos as de erro) e o `sw.js` deixam o navegador instalar. Os ícones comuns têm fundo transparente e o d20 quase do
+tamanho todo; os `maskable` levam o fundo do tema e o dado em 78%, dentro da área que o Android não corta. No app,
+`features/install/`: `ligaInstalacao()` (em `main.tsx`) guarda o `beforeinstallprompt`; `abreInstalar()` é a janela com o
+botão *Instalar agora* quando o navegador oferece, ou o passo a passo do aparelho e do navegador, e no computador o QR do
+endereço (`GET /api/publico/qr-do-site`, de `URL_PUBLICA` ou, sem ela, do endereço do pedido); `AvisoDeInstalar` aparece uma vez
+(`aviso-instalar`, guardado como os guias), depois do guia e do aviso de novidades, e nunca no app já instalado nem na
+conta que ainda não viu guia nenhum. O passo a passo fixo mora em Configurações › Sobre o Grimório e em `/sobre#instalar`
+(link *Instalar o app* no rodapé), onde o `site-nav.js` guarda o pedido do navegador entre as trocas de página e mostra
+o `[data-instalar]`. O teste de tela começa com o aviso visto; `novoContexto({instalar:true})` deixa aparecer.
+
 A tela de login não conhece os temas: ela lê `grim_pele` do `localStorage` (`js/site-theme.js`), que o app
 grava em `aplicarTema()` só fora de uma campanha, então o login veste o tema da pessoa, nunca o
 clima da última mesa aberta.
@@ -1069,7 +1167,7 @@ de LCP do `perf.mjs` não compara versões; repita e olhe as melhores.
 
 O roteiro é dividido em áreas (`areas/*.mjs`, na ordem de `AREAS` em `test.mjs`): `quality` (contraste dos 15 temas
 e cor só por token), `campaigns`, `campaignHome`, `cast`, `table`, `sheets`, `library`, `session`, `map`,
-`settings`, `system`, `guides`, `site` (páginas públicas, login e a troca entre documentos) e `shell` (endereço por
+`settings`, `system`, `social` (amigos, conversa, pedidos, Descobrir e Divulgação), `install` (o passo a passo, o aviso e o botão do site), `guides`, `site` (páginas públicas, login e a troca entre documentos) e `shell` (endereço por
 tela, Voltar e F5, rolagem, eventos da página, larguras de 600 a 1440px, celular, 320px e tela larga). `harness.mjs`
 tem o navegador e as ajudas (`ok`, `titulo`, `espera`, `pausa`, `vaiPara`, `aba`, `zera`, `foto`, `arrastar`,
 `novoContexto`).
@@ -1128,13 +1226,13 @@ são dele. Contra o jar sozinho essas conferências falham.
 
 ```bash
 mvn -f api/pom.xml -DskipTests package
-cd pasta-vazia && PORT=8123 IA_ENDPOINT=http://127.0.0.1:8125/v1/messages "$JAVA_HOME/bin/java" -jar /caminho/api/target/grimorio.jar &
+cd pasta-vazia && PORT=8123 IA_ENDPOINT=http://127.0.0.1:8125/v1/messages DISCORD_URL=http://127.0.0.1:8128 GOOGLE_URL=http://127.0.0.1:8129 "$JAVA_HOME/bin/java" -jar /caminho/api/target/grimorio.jar &
 docker build -t grimorio-web web
 docker run -d --name grim-web -p 8124:8080 -e API_URL=host.docker.internal:8123 \
   -e URL_PUBLICA=http://localhost:8124 grimorio-web
-BASE=http://127.0.0.1:8124 IA_FALSA=8125 SMTP_FALSO=8127 MIDIA_LOCAL=/caminho/pasta-vazia/dados/midia node scripts/api-test/test.mjs
+BASE=http://127.0.0.1:8124 IA_FALSA=8125 SMTP_FALSO=8127 DISCORD_FALSO=8128 GOOGLE_FALSO=8129 MIDIA_LOCAL=/caminho/pasta-vazia/dados/midia node scripts/api-test/test.mjs
 # IA_FALSA sobe no roteiro um servidor no lugar da Anthropic (a api só o usa com IA_ENDPOINT, que nunca vem da tela);
-# sem ela a seção da IA é pulada. SMTP_FALSO sobe um SMTP falso (suporte e "esqueci a senha"); MIDIA_LOCAL é a pasta de
+# sem ela a seção da IA é pulada. DISCORD_FALSO e GOOGLE_FALSO fazem o mesmo pelo Discord e pelo Google (com DISCORD_URL e GOOGLE_URL na api). SMTP_FALSO sobe um SMTP falso (suporte e "esqueci a senha"); MIDIA_LOCAL é a pasta de
 # mídia da api, onde o roteiro põe um arquivo para "Procurar arquivos novos" e "Liberar o volume" (os dois só com a api
 # na mesma máquina). Cobertura do Java: o agente do JaCoCo no java -jar (output=tcpserver) e "jacoco dump".
 # contra Postgres: DATABASE_URL=postgresql://postgres:pg@localhost:55432/grim (docker compose -f config/docker-compose.yaml --profile postgres up -d postgres)

@@ -23,6 +23,7 @@ import br.com.grimorio.service.media.ArmazenamentoMidia;
 import br.com.grimorio.service.media.CaminhoDeMidia;
 import br.com.grimorio.service.media.TipoDeArquivo;
 import br.com.grimorio.service.media.Miniaturas;
+import br.com.grimorio.service.social.DescobrirService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -36,10 +37,31 @@ public class MidiaArquivoController {
 
     private final ArmazenamentoMidia volume;
     private final MidiaRepo midias;
+    private final DescobrirService descobrir;
 
-    public MidiaArquivoController(ArmazenamentoMidia volume, MidiaRepo midias) {
+    public MidiaArquivoController(ArmazenamentoMidia volume, MidiaRepo midias, DescobrirService descobrir) {
         this.volume = volume;
         this.midias = midias;
+        this.descobrir = descobrir;
+    }
+
+    @GetMapping("/api/descobrir/{cid}/capa")
+    public void capaPublica(@PathVariable long cid, HttpServletRequest req, HttpServletResponse res) throws IOException {
+        res.setHeader("Content-Security-Policy", CSP_MIDIA);
+        String rel = descobrir.capaPublica(cid).getCapa();
+        Midia m = midias.findFirstByCampanhaIdAndArquivo(cid, rel).orElse(null);
+        if (m == null) {
+            naoAchei(res);
+            return;
+        }
+        if (reduzida(req, res, cid, rel, m, PRAZO_IMAGEM, true)) return;
+        ArmazenamentoMidia.Conteudo c = volume.conteudo(cid, rel, m.getHash());
+        String tipo = TipoDeArquivo.paraServir(rel);
+        if (c == null || tipo == null || tipo.contains("svg")) {
+            naoAchei(res);
+            return;
+        }
+        enviar(req, res, c, tipo, m.getHash() == null ? null : "\"" + m.getHash() + "\"", m.getEnviadoEm().toEpochMilli(), PRAZO_IMAGEM);
     }
 
     @GetMapping("/midia/c{cid}/**")
@@ -71,7 +93,11 @@ public class MidiaArquivoController {
 
     private boolean servirReduzida(HttpServletRequest req, HttpServletResponse res, long cid, String rel, Midia m,
                                    Duration prazo) throws IOException {
-        boolean mini = req.getParameter("mini") != null;
+        return reduzida(req, res, cid, rel, m, prazo, req.getParameter("mini") != null);
+    }
+
+    private boolean reduzida(HttpServletRequest req, HttpServletResponse res, long cid, String rel, Midia m,
+                             Duration prazo, boolean mini) throws IOException {
         if (!mini && req.getParameter("mapa") == null) return false;
         String relImg = rel.substring(4);
         long versao = m.getEnviadoEm().toEpochMilli();

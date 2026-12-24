@@ -19,6 +19,8 @@
 <link rel="icon" href="/images/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/vendor/fonts/spectral-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/vendor/fonts.css">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/site-theme.js"></script>
@@ -42,8 +44,8 @@
       <output class="nvconta" id="nvConta" for="nvTopico"></output>
     </div>
     <div class="novidades">
-    {{- range $i, $arq := reverse (sortAlpha (listFiles "/updates"))}}
-    {{- $n := readFile (print "/updates/" $arq) | splitFrontMatter}}{{$m := $n.Meta}}{{$d := $m.data}}{{if not (kindIs "string" $d)}}{{$d = date "2006-01-02" $d}}{{end}}
+    {{- range $i, $arq := reverse (sortAlpha (listFiles "/texts/updates"))}}
+    {{- $n := readFile (print "/texts/updates/" $arq) | splitFrontMatter}}{{$m := $n.Meta}}{{$d := $m.data}}{{if not (kindIs "string" $d)}}{{$d = date "2006-01-02" $d}}{{end}}
       <details class="novidade" name="novidades"{{if $m.topicos}} data-topicos="{{html $m.topicos}}"{{end}}{{if eq $i 0}} open{{end}}>
         <summary><h2 class="nvtitulo">{{html $m.titulo}}</h2>{{if $m.topicos}}<span class="nvtopicos">{{range $t := splitList "," $m.topicos}}<span class="nvtopico">{{html (trim $t)}}</span>{{end}}</span>{{end}}<time datetime="{{html $d}}">{{toDate "2006-01-02" $d | date "02/01/2006"}}</time></summary>
         <div class="texto">

@@ -20,6 +20,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
@@ -52,8 +53,17 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, UsuarioService usuarios, UsuarioRepo repoUsuarios,
-                                    ConfigService config, Freio freio) {
+    TokenBasedRememberMeServices lembrarDeMim(UsuarioService usuarios, ConfigService config) {
+        TokenBasedRememberMeServices s = new TokenBasedRememberMeServices(chaveDeLembrar(config), usuarios);
+        s.setAlwaysRemember(true);
+        s.setTokenValiditySeconds(LEMBRAR_SEG);
+        s.setCookieName(COOKIE_LEMBRAR);
+        return s;
+    }
+
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http, UsuarioRepo repoUsuarios, TokenBasedRememberMeServices lembrar,
+                                    Freio freio) {
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
         csrfHandler.setCsrfRequestAttributeName(null);
         FreioDeLogin freioLogin = new FreioDeLogin(freio);
@@ -62,11 +72,8 @@ public class SecurityConfig {
             .addFilterBefore(freioLogin, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(new ContaDoPedido(repoUsuarios), AuthorizationFilter.class)
             .rememberMe(r -> r
-                .key(chaveDeLembrar(config))
-                .userDetailsService(usuarios)
-                .alwaysRemember(true)
-                .tokenValiditySeconds(LEMBRAR_SEG)
-                .rememberMeCookieName(COOKIE_LEMBRAR))
+                .rememberMeServices(lembrar)
+                .key(lembrar.getKey()))
             .headers(h -> h
                 .referrerPolicy(rp -> rp.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.SAME_ORIGIN))
                 .permissionsPolicyHeader(pp -> pp.policy("camera=(), microphone=(), geolocation=(), payment=(), usb=()"))

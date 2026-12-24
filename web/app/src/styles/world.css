@@ -436,6 +436,17 @@ html[data-int='desligado'] .palco .evfaixa:not(.mensagem) {
 }
 
 /* ---------- bestiario e imersao nas configuracoes ---------- */
+.bstdesc {
+  margin: 0 0 var(--s-3);
+  max-width: 70ch;
+}
+.bestiario .fld > .fchips + .fchips {
+  margin-top: var(--s-3);
+}
+.bestiario .fld > .bstgrade + .fld,
+.bestiario .fld > .bstgrade ~ .bstgrade {
+  margin-top: var(--s-4);
+}
 .bstgrade {
   display: flex;
   flex-wrap: wrap;

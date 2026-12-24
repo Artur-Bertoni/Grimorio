@@ -11,22 +11,17 @@ const confirma = async () => {
   await espera(600);
 };
 
-async function menuEApoiadores() {
-  titulo('sistema: menu e apoiadores');
+async function menuDoSistema() {
+  titulo('sistema: menu');
   await pg.waitForTimeout(2500);
   await zera();
-  await vaiPara('#/c/1/configuracoes/apoiadores');
+  await vaiPara('#/c/1/configuracoes/uso');
   await pg.reload();
   await espera(1500);
   const grupos = await pg.locator('#view .ajmenu .ajgt').allInnerTexts();
   ok(grupos.length === 3 && /sistema/i.test(grupos[2] ?? ''), 'quem administra ve o grupo Sistema no menu', grupos.join(' | '));
   ok((await pg.locator('#view [data-aj="admin"]').count()) === 1 && (await pg.locator('#view [data-aj="uso"]').count()) === 1, 'as secoes do sistema aparecem no menu');
-  ok(await pg.locator('#apNomes').inputValue() === 'Fulana de Tal', 'Apoiadores mostra a lista gravada');
-  await pg.locator('#apNomes').fill('Fulana de Tal\nCiclano');
-  await pg.locator('#apOk').click();
-  await espera(600);
-  const textos = await (await ctx.request.get(B + '/__textos')).json();
-  ok(textos.apoiadores === 'Fulana de Tal\nCiclano', 'Apoiadores grava a lista de /sobre', textos);
+  ok((await pg.locator('#view [data-aj="textos"], #view [data-aj="apoiadores"]').count()) === 0, 'textos legais e apoiadores nao se editam pela tela');
 }
 
 async function visaoGeral() {
@@ -200,14 +195,14 @@ async function integracoesETextos() {
   await pg.locator('#smT').click();
   await espera(600);
   ok(/suporte@exemplo\.com/.test(await pg.locator('#smSt').innerText()), 'o e-mail de teste diz para onde foi');
-
-  await secao('textos');
-  await foto('78-sistema-textos');
-  ok(((await pg.locator('#txPriv').getAttribute('placeholder')) || '').length > 20 && await pg.locator('#txPriv').inputValue() === '', 'sem texto proprio, o padrao aparece de exemplo');
-  await pg.locator('#txTerm').fill('Termos de teste.');
-  await pg.locator('#txOk').click();
+  ok((await pg.locator('#ggVolta').innerText()).endsWith('/api/publico/google/volta') && (await pg.locator('#dcVolta').innerText()).endsWith('/api/publico/discord/volta'), 'Integracoes mostra o endereco de volta do Google e do Discord');
+  await pg.locator('#ggId').fill('cliente.apps.googleusercontent.com');
+  await pg.locator('#ggSegredo').fill('segredo-g');
+  await pg.locator('#ggSalva').click();
   await espera(600);
-  ok((await (await ctx.request.get(B + '/__textos')).json()).termos === 'Termos de teste.', 'os textos legais sao gravados');
+  uc = await ultConfig();
+  ok(uc.googleId === 'cliente.apps.googleusercontent.com' && uc.googleSegredo === 'segredo-g' && /ligado/i.test(await pg.locator('#ggEstado').innerText()), 'salvar o Google manda o Client ID e o segredo', uc);
+
 }
 
 async function telas() {
@@ -261,7 +256,7 @@ async function bestiario() {
 }
 
 export default async function areaSistema() {
-  await menuEApoiadores();
+  await menuDoSistema();
   await visaoGeral();
   await chamados();
   await campanhasEContas();

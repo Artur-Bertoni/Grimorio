@@ -18,6 +18,12 @@ type Config = {
   smtpSenhaSalva?: boolean
   emailChaveSalva?: boolean
   emailConfigurado?: boolean
+  discordId?: string
+  discordSegredoSalvo?: boolean
+  discordVolta?: string
+  googleId?: string
+  googleSegredoSalvo?: boolean
+  googleVolta?: string
 }
 
 const DICAS_EMAIL: Record<string, string> = {
@@ -122,6 +128,86 @@ function Ia({ c }: Readonly<{ c: Config }>) {
       </div>
       <p className="sm muted" id="iaKst">
         {salva ? 'Chave salva.' : 'Nenhuma chave salva.'}
+      </p>
+    </section>
+  )
+}
+
+type Fora = { p: 'discord' | 'google'; rotulo: string; sigla: string; numerico: boolean; como: string }
+
+const FORAS: Fora[] = [
+  {
+    p: 'discord',
+    rotulo: 'Discord',
+    sigla: 'dc',
+    numerico: true,
+    como: 'Em discord.com/developers › Applications, crie um app; em OAuth2, copie o Client ID e o Client Secret e acrescente este endereço em Redirects:',
+  },
+  {
+    p: 'google',
+    rotulo: 'Google',
+    sigla: 'gg',
+    numerico: false,
+    como: 'No Google Cloud Console, em APIs e serviços › Credenciais, crie um ID do cliente OAuth do tipo Aplicativo da Web e acrescente este endereço em URIs de redirecionamento autorizados:',
+  },
+]
+
+function EntradaDeFora({ c, f }: Readonly<{ c: Config; f: Fora }>) {
+  const salvo = !!c[`${f.p}SegredoSalvo`]
+  const [id, setId] = useState(c[`${f.p}Id`] ?? '')
+  const [chave, setChave] = useState(salvo ? MASCARA : '')
+  const [pronto, setPronto] = useState(!!c[`${f.p}Id`] && salvo)
+
+  async function grava(): Promise<void> {
+    const k = segredo(chave)
+    const corpo: Record<string, string> = { [f.p + 'Id']: id.trim() }
+    if (k !== null) corpo[f.p + 'Segredo'] = k
+    try {
+      await api('/api/admin/config', { method: 'PUT', body: corpo })
+      setPronto(!!id.trim() && (k === null ? salvo : !!k.trim()))
+      aviso(f.rotulo + ' salvo', 'ok')
+    } catch (e) {
+      falhou(e)
+    }
+  }
+
+  const t = 'sis' + f.rotulo + 'T'
+  return (
+    <section className="fld sis-sec" aria-labelledby={t}>
+      <h3 className="flb" id={t}>
+        {f.rotulo}
+      </h3>
+      <p className="sm muted m0">
+        Para entrar com o {f.rotulo} e ligar a conta a ele. {f.como}
+      </p>
+      <p className="sm m0">
+        <code id={f.sigla + 'Volta'}>{c[`${f.p}Volta`]}</code>
+      </p>
+      <div className="addrow">
+        <label className="rotulo cresce">
+          <span>Client ID</span>
+          <input
+            className="inp"
+            id={f.sigla + 'Id'}
+            inputMode={f.numerico ? 'numeric' : undefined}
+            value={id}
+            onChange={(e) => setId(e.target.value)}
+          />
+        </label>
+        <CampoSecreto id={f.sigla + 'Segredo'} rotulo="Client Secret" valor={chave} muda={setChave} />
+        <button
+          type="button"
+          className="btn sec m"
+          id={f.sigla + 'Salva'}
+          onClick={() => {
+            void grava()
+          }}
+        >
+          Salvar
+        </button>
+      </div>
+      <p className="sm muted" id={f.sigla + 'Estado'}>
+        {pronto ? 'Entrar com o ' + f.rotulo + ' está ligado.' : 'Desligado: falta o Client ID ou o Client Secret.'}
       </p>
     </section>
   )
@@ -323,6 +409,9 @@ export function Integracoes() {
         <div data-monta>
           <Ia c={c} />
           <Email c={c} />
+          {FORAS.map((f) => (
+            <EntradaDeFora key={f.p} c={c} f={f} />
+          ))}
         </div>
       )}
     </>

@@ -3,7 +3,10 @@ import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { usePaginacao } from '@/shared/ui/pagination'
 import { api, mensagemDeErro } from '@/shared/lib/api'
-import { lojaApp, useApp, useVocab } from '@/shared/state/state'
+import { lojaApp, recarregaSessao, useApp, useVocab } from '@/shared/state/state'
+import { Avatar, type Pessoa } from '@/shared/ui/avatar'
+import { abrePerfil } from '@/features/social/profile-window'
+import { ouvePendencias } from '@/features/social/social-state'
 import { confirmar } from '@/shared/layers/confirm'
 import { aviso } from '@/shared/layers/layers'
 
@@ -280,10 +283,91 @@ function Convites({ cid }: Readonly<{ cid: number }>) {
   )
 }
 
+type Pedido = { id: number; usuario: Pessoa; mensagem: string; em: number }
+
+const QUANDO = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
+
+function Pedidos({ cid, mudou }: Readonly<{ cid: number; mudou: () => void }>) {
+  const { vmin } = useVocab()
+  const [lista, setLista] = useState<Pedido[]>([])
+  const [ocupado, setOcupado] = useState(0)
+  const carrega = useCallback(() => {
+    api<Pedido[]>('/api/campanhas/' + cid + '/pedidos')
+      .then(setLista)
+      .catch(() => undefined)
+  }, [cid])
+  useEffect(carrega, [carrega])
+  useEffect(() => ouvePendencias(carrega), [carrega])
+
+  function decide(p: Pedido, aceitar: boolean): void {
+    setOcupado(p.id)
+    api('/api/campanhas/' + cid + '/pedidos/' + p.id + (aceitar ? '/aceitar' : '/recusar'), { method: 'POST' })
+      .then(() => {
+        aviso(aceitar ? p.usuario.nome + ' entrou na ' + vmin('mesa') : 'Pedido recusado', 'ok')
+        carrega()
+        if (aceitar) {
+          mudou()
+          recarregaSessao().catch(() => undefined)
+        }
+      })
+      .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
+      .finally(() => setOcupado(0))
+  }
+
+  if (!lista.length) return null
+  return (
+    <section className="fld" aria-labelledby="mbPedT" data-monta>
+      <h3 className="flb" id="mbPedT">
+        Pedidos para entrar ({lista.length})
+      </h3>
+      <ul className="sclul" id="mbPedidos">
+        {lista.map((p) => (
+          <li key={p.id} className="npcrow entre pdlinha">
+            <button
+              type="button"
+              className="pdfoto"
+              aria-label={'Perfil de ' + p.usuario.nome}
+              onClick={(e) => abrePerfil(p.usuario.id, e.currentTarget)}
+            >
+              <Avatar p={p.usuario} />
+            </button>
+            <div className="pdtx">
+              <b>{p.usuario.nome}</b> <span className="muted sm">{QUANDO.format(p.em)}</span>
+              {p.mensagem && <p className="pdmsg m0">“{p.mensagem}”</p>}
+            </div>
+            <div className="linha">
+              <button
+                type="button"
+                className="btn sec m"
+                data-aceita={p.id}
+                disabled={ocupado === p.id}
+                onClick={() => decide(p, true)}
+              >
+                Aceitar
+              </button>
+              <button
+                type="button"
+                className="btn fant m"
+                data-recusa={p.id}
+                disabled={ocupado === p.id}
+                onClick={() => decide(p, false)}
+              >
+                Recusar
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export function Membros({ cid }: Readonly<{ cid: number }>) {
+  const [versao, setVersao] = useState(0)
   return (
     <>
-      <Pessoas cid={cid} />
+      <Pedidos cid={cid} mudou={() => setVersao((v) => v + 1)} />
+      <Pessoas key={versao} cid={cid} />
       <Rolagens cid={cid} />
       <Convites cid={cid} />
     </>
