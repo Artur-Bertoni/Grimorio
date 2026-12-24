@@ -549,8 +549,12 @@ escapado (quebra de linha vira `<br>`), `{{{x}}}` cru (só para o que o próprio
 (`multipart/alternative` no SMTP, `html` e `text` no Resend e no Brevo). E-mail novo é um arquivo na pasta e uma chamada a
 `SuporteService.enviarModelo(para, nome, dados)`. Os modelos são HTML de e-mail: tabela, estilo inline e cor em hex (não há
 token nem folha de estilo), largura até 600px. O endereço do site é `URL_PUBLICA`; sem ela, o de quem pediu (a logo e o
-rodapé somem se nenhum dos dois existe). O avatar do remetente na caixa de entrada (o "G" do Outlook) não sai do e-mail:
-depende do provedor (BIMI e afins).
+rodapé somem se nenhum dos dois existe). O avatar do remetente na caixa de entrada não sai do e-mail: o Outlook mostra as
+iniciais do nome, e o BIMI (que só Gmail, Yahoo e Apple leem) pede certificado de marca pago. **O envio em produção**
+(24/12/2026) é pelo Resend, como `Grimório <nao-responda@rpggrimorio.com.br>`, com o domínio autenticado (DKIM em
+`resend._domainkey`, retorno em `send`) e o rastreio de cliques e aberturas desligado: o Brevo reescrevia os links, e o da
+senha passava pelo servidor dele. O que chega ao domínio (`contato@`, `nao-responda@`) o Email Routing do Cloudflare
+encaminha para o Gmail da administração.
 
 **Mapa (tabletop)**: fora do guia e da mesa, em três tabelas (`mapa`, `mapa_elemento` com `tipo`
 TOKEN/DESENHO/PAREDE/FOG, `mapa_historico`, que guarda os 500 registros mais novos de cada mapa: `MapaBase.registra` poda

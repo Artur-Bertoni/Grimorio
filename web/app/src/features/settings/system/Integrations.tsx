@@ -30,7 +30,7 @@ type Config = {
 const DICAS_EMAIL: Record<string, string> = {
   smtp: 'Gmail: smtp.gmail.com, porta 587, com senha de app. Se der "Couldn\'t connect", a hospedagem bloqueia SMTP: use Resend ou Brevo.',
   resend:
-    'resend.com › API Keys › Create API Key. Sem domínio próprio, deixe o remetente vazio e use no Resend o mesmo e-mail que recebe o suporte.',
+    'Em resend.com › Domains, adicione o domínio com o rastreio de cliques e aberturas desligado e crie no DNS os registros que ele mostrar. Depois, API Keys › Create API Key (Sending access) e, no remetente, Grimório <nao-responda@seu-domínio>. Sem domínio, deixe o remetente vazio: os e-mails só chegam ao endereço da conta do Resend.',
   brevo: 'brevo.com › SMTP e API › Chaves de API. Verifique o remetente em Remetentes e use o mesmo e-mail aqui.',
 }
 
