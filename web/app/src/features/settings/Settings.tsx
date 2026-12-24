@@ -72,7 +72,7 @@ function secoesDoSistema(Vm: Vocab['Vm']): Secao[] {
     { id: 'modelos', rotulo: 'Modelos de campanha', grupo: 'sistema', corpo: () => <Modelos /> },
     { id: 'artigos', rotulo: 'Guias do site', grupo: 'sistema', corpo: () => <GuiasDoSite /> },
     { id: 'chamados', rotulo: 'Mensagens de suporte', grupo: 'sistema', corpo: () => <MensagensDeSuporte /> },
-    { id: 'integracoes', rotulo: 'IA e e-mail', grupo: 'sistema', corpo: () => <Integracoes /> },
+    { id: 'integracoes', rotulo: 'Integrações', grupo: 'sistema', corpo: () => <Integracoes /> },
     { id: 'uso', rotulo: 'Uso', grupo: 'sistema', corpo: (c) => <Uso cid={c.cid} mestre={c.mestre} /> },
     { id: 'bestiario', rotulo: 'Bestiário de efeitos', grupo: 'sistema', corpo: () => <Bestiario /> },
   ]
