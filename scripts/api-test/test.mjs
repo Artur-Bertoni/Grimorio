@@ -2045,12 +2045,19 @@ console.log("\n=== seguranca (regressao) ===");
     });
     await new Promise((f) => smtp.listen(Number(process.env.SMTP_FALSO), "127.0.0.1", f));
     const legivel = (t) => t.replace(/=\n/g, "").replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCodePoint(Number.parseInt(h, 16)));
-    const chega = async (n) => { for (let i = 0; i < 50 && cartas.length < n; i++) await new Promise((f) => setTimeout(f, 200)); return cartas[n - 1]; };
+    const vistas = new Set();
+    const chega = async (casa) => {
+      for (let i = 0; i < 50; i++) {
+        const c = cartas.find((x) => !vistas.has(x) && casa(legivel(x.texto), x.para));
+        if (c) { vistas.add(c); return c; }
+        await new Promise((f) => setTimeout(f, 200));
+      }
+    };
     const SENHA_SMTP = "smtp-falso#" + Date.now();
     await mestre.put("/api/admin/config", { smtpHost: "127.0.0.1", smtpPorta: process.env.SMTP_FALSO, smtpUsuario: "grim",
       smtpSenha: SENHA_SMTP, smtpRemetente: "grimorio@exemplo.com", suporteEmail: "suporte@exemplo.com" });
     r = await mestre.post("/api/admin/suporte/teste", {});
-    let carta = await chega(1);
+    let carta = await chega((t, para) => para.some((p) => p.includes("suporte@exemplo.com")));
     ok(r.s === 200 && carta?.para.some((p) => p.includes("suporte@exemplo.com")) && /suporte do Grim/.test(legivel(carta?.texto || "")),
        "P-02: o e-mail de teste sai pelo SMTP e chega ao destino do suporte", { s: r.s, para: carta?.para });
     const cru = legivel(carta?.texto || "");
@@ -2058,14 +2065,14 @@ console.log("\n=== seguranca (regressao) ===");
     ok(/<!doctype html>/i.test(cru) && /\/images\/icon-192\.png/.test(cru) && /Grim/.test(cru), "o HTML vem do modelo, com a logo do Grimorio");
     ok((carta?.auth || "").split("\0").slice(-2).join("|") === "grim|" + SENHA_SMTP, "P-02: o SMTP recebe o usuario e a senha gravados (a senha guardada cifrada volta inteira)", carta?.auth?.length);
     await anonimo.post("/api/publico/senha/esqueci", { conta: "jogador" });
-    carta = await chega(2);
+    carta = await chega((t) => /\/login\?redefinir=/.test(t));
     ok(/\/login\?redefinir=[\w-]{20,}/.test(legivel(carta?.texto || "")) && carta?.para.some((p) => /jogador@exemplo\.com/i.test(p)),
        "P-02: esqueci a senha manda o link de redefinicao para o e-mail da conta", { para: carta?.para });
     const sc = await novaConta("seg-confirma");
     await sc.p.entrar("seg-confirma", SENHA);
     await sc.p.ping();
     r = await sc.p.put("/api/perfil", { email: "confirma@exemplo.com", senhaAtual: SENHA });
-    carta = await chega(3);
+    carta = await chega((t) => /\/login\?confirmar=/.test(t));
     const tokenConf = (legivel(carta?.texto || "").match(/\/login\?confirmar=([\w-]{20,})/) || [])[1];
     ok(r.s === 200 && !!tokenConf && carta?.para.some((p) => /confirma@exemplo\.com/i.test(p)), "o e-mail novo recebe o link de confirmacao", { s: r.s, para: carta?.para });
     r = await sc.p.get("/api/sessao");
