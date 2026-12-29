@@ -386,8 +386,14 @@ public class MapaService {
     }
 
     private void exigeSolto(MapaElemento x, Mapa m, CorpoElemento c) {
-        boolean soDestranca = Boolean.FALSE.equals(c.bloqueado) && x.isBloqueado();
-        if (base().trancado(x, m) && !(soDestranca && !base().camadaTrancada(x, m))) throw new IllegalStateException(MSG_TRANCADO);
+        boolean presoPeloMapa = !soMexeNaPorta(x, c) && base().presoPeloMapa(x, m);
+        boolean soDestranca = Boolean.FALSE.equals(c.bloqueado) && x.isBloqueado() && !base().camadaTrancada(x, m);
+        if (presoPeloMapa || (base().trancadoPorSi(x, m) && !soDestranca)) throw new IllegalStateException(MSG_TRANCADO);
+    }
+
+    private static boolean soMexeNaPorta(MapaElemento x, CorpoElemento c) {
+        return x.getTipo() == MapaElemento.Tipo.PAREDE && c.camada == null
+                && (c.dados == null || Set.of(MapaRegras.K_ABERTA).containsAll(c.dados.keySet()));
     }
 
     private MapaFeito removeUm(Mapa m, MapaElemento x, long uid, boolean sobeSeq) {
@@ -643,7 +649,7 @@ public class MapaService {
             JsonNode v = antes.get(k);
             if (v != null && v.isString()) in.putIfAbsent(k, v.asString());
         }
-        for (String k : List.of(MapaRegras.K_FOG_MEMORIA, MapaRegras.K_FOG_VER, MapaRegras.K_VISAO_PADRAO)) {
+        for (String k : List.of(MapaRegras.K_FOG_MEMORIA, MapaRegras.K_FOG_VER, MapaRegras.K_VISAO_PADRAO, MapaRegras.K_TRANCA_TUDO)) {
             JsonNode v = antes.get(k);
             if (v != null && !in.containsKey(k)) in.put(k, v.isBoolean() ? v.asBoolean() : v.asDouble());
         }

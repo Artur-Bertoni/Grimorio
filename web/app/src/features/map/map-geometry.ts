@@ -22,6 +22,7 @@ export type Regras = {
   quem?: string
   limite?: string
   trancadas?: string[]
+  trancaTudo?: boolean
   encaixe?: boolean
   fog?: string
   fogMemoria?: boolean

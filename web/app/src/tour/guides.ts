@@ -715,6 +715,16 @@ function guiaMapaMestre(c: Ctx): Passo[] {
       t: 'Selecionar',
       x: 'Arraste para pegar vários itens. As ações aparecem no painel.',
     },
+    {
+      a: '#mpRapido',
+      opc: true,
+      ir,
+      t: 'Ações rápidas',
+      x:
+        'Clique em algo do ' +
+        mp +
+        ' e as ações dele aparecem ao lado: dano e cura, efeitos, mostrar ou esconder, abrir e trancar portas.',
+    },
     { a: '[data-mpf="ping"]', ir, t: 'Apontar', x: 'Clique num ponto para todos verem onde você quer chamar atenção.' },
     { a: '#mpRegua', ir, t: 'Régua', x: 'Meça em linha reta ou pelo caminho.' },
     { a: '#mpArea', ir, t: 'Áreas', x: 'Cone, círculo, linha ou explosão.' },
@@ -736,6 +746,12 @@ function guiaMapaMestre(c: Ctx): Passo[] {
       ir,
       t: 'Pincel de névoa',
       x: 'Pinte para revelar ou cobrir. O tamanho e o formato aparecem no painel.',
+    },
+    {
+      a: '#mpTranca',
+      ir,
+      t: 'Trancar tudo',
+      x: 'O cadeado prende paredes, portas, desenhos e objetos de uma vez. Personagens e névoa continuam livres, e as portas ainda abrem pelo painel.',
     },
     { a: '#mpDesfaz', ir, t: 'Desfazer', x: 'Ctrl+Z desfaz a sua última ação.' },
     {

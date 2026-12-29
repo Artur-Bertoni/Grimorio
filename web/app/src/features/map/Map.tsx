@@ -14,7 +14,6 @@ import { FORMAS_DESENHO, type Ferramenta } from './map-options'
 import {
   abrir,
   alternaSegueVez,
-  alvoDasVariantes,
   camera,
   desenha,
   encaixando,
@@ -25,22 +24,24 @@ import {
   mudou,
   ordenados,
   pincelada,
+  presoPeloMapa,
+  regras,
   segueVez,
   selecao,
   selecionados,
   selecionaIds,
   sincroniza,
   useMapa,
-  variantesDe,
 } from './map-state'
 import { usaConexao } from './map-live'
-import { acaoSelecao, ativa, desfaz, leva, novoTurno, salvaRegras, trocaVariante } from './map-actions'
+import { acaoSelecao, alternaTrancaTudo, ativa, desfaz, leva, novoTurno, salvaRegras } from './map-actions'
 import { iniDe, iniOrdem, lojaSessao, mudaIni, txt, useSessaoUi } from '@/features/sessions/session-state'
 import { atalho } from '@/shared/lib/shortcuts'
 import { CELULAR, useMedia } from '@/shared/lib/viewport'
 import { useApp, useVocab, vocabAgora } from '@/shared/state/state'
 import { criaLoja, useLoja } from '@/shared/state/store'
-import { IMG } from '@/shared/lib/media'
+import { AcoesRapidas, IconeCadeado } from './quick-actions'
+import { sessaoDoMapa } from './quick-state'
 import { abreHistorico, editaElemento, editaMeuToken, mostraAtalhos, novaMarca, novoToken } from './map-forms'
 import { emCampoDeTexto } from '@/shared/layers/focus'
 import { aviso, menu } from '@/shared/layers/layers'
@@ -101,16 +102,6 @@ function escolhe(f: Ferramenta): void {
 }
 
 /* ---------- SESSAO E CENA ---------- */
-
-function sessaoDoMapa(g: Guia | null): SessaoGuia | null {
-  if (!g) return null
-  return (
-    g.sessoes.find((s) => iniDe(s).lista.length > 0) ??
-    g.sessoes.find((s) => s.status !== 'encerrada') ??
-    g.sessoes.at(-1) ??
-    null
-  )
-}
 
 function cenaLigada(g: Guia | null, cenaId: string | undefined): { sid: string; id: string; rotulo: string } | null {
   if (!g || !cenaId) return null
@@ -352,7 +343,7 @@ function ligaAtalhos(): () => void {
     () => {
       selecionaIds(
         ordenados()
-          .filter((e) => !pincelada(e))
+          .filter((e) => !pincelada(e) && !presoPeloMapa(e))
           .map((e) => e.id),
       )
       desenha()
@@ -555,6 +546,27 @@ function BotaoFerr({
 
 /* ---------- FERRAMENTAS ---------- */
 
+function BotaoTranca() {
+  const on = !!regras().trancaTudo
+  return (
+    <button
+      type="button"
+      id="mpTranca"
+      className={on ? 'on' : ''}
+      aria-pressed={on}
+      title={
+        on
+          ? 'Destrancar paredes, portas, desenhos e objetos'
+          : 'Trancar paredes, portas, desenhos e objetos: só os personagens se movem'
+      }
+      aria-label="Trancar os elementos do mapa"
+      onClick={alternaTrancaTudo}
+    >
+      <IconeCadeado fechado={on} />
+    </button>
+  )
+}
+
 function Ferramentas() {
   const { vmin } = useVocab()
   useMapa((e) => e.v)
@@ -580,6 +592,7 @@ function Ferramentas() {
       >
         {ICONES.desfaz}
       </button>
+      {mestre && <BotaoTranca />}
       <span className="cvsep" aria-hidden="true" />
       <button type="button" data-mpz="+" title="Aproximar (+)" aria-label="Aproximar" onClick={() => zoom(1.25)}>
         +
@@ -703,32 +716,6 @@ function Desenho() {
   )
 }
 
-function Variantes() {
-  useMapa((e) => e.v)
-  const t = alvoDasVariantes()
-  if (!t) return null
-  const vars = variantesDe(t)
-  const atual = t.dados.variante || vars[0]?.id
-  return (
-    <fieldset className="mpvars" aria-label={'Variações de ' + (t.dados.nome ?? '')}>
-      {vars.map((v) => (
-        <button
-          key={v.id}
-          type="button"
-          className={v.id === atual ? 'mpvar on' : 'mpvar'}
-          data-mpvar={v.id}
-          aria-pressed={v.id === atual}
-          title={v.nome || ''}
-          aria-label={v.nome || 'Variação'}
-          onClick={() => trocaVariante(t, v.id)}
-        >
-          <img src={IMG(v.img, 'mini')} alt="" draggable={false} />
-        </button>
-      ))}
-    </fieldset>
-  )
-}
-
 /* ---------- QUADRO ---------- */
 
 function textoDoCanvas(): string {
@@ -806,8 +793,8 @@ function Quadro({ novoMapa }: Readonly<{ novoMapa: (origem: Element) => void }>)
       </aside>
       <Ferramentas />
       <Desenho />
-      <div className="mpvarsbox" id="mpVarsBox" hidden>
-        <Variantes />
+      <div className="mprapido" id="mpRapido" hidden>
+        <AcoesRapidas />
       </div>
     </div>
   )

@@ -528,20 +528,67 @@ fieldset.mpregmodo {
   border-radius: var(--r);
 }
 
-.mpvarsbox {
+.mprapido {
   position: absolute;
   z-index: var(--z-elevado);
-  transform: translate(-50%, calc(-100% - var(--s-2)));
+  max-width: min(26rem, calc(100% - 4.5rem));
   pointer-events: auto;
 }
-.mpvars {
-  display: flex;
+.mprcaixa {
+  display: grid;
   gap: var(--s-1);
+  min-width: 0;
+  margin: 0;
   padding: var(--s-1);
   background: var(--bg2);
   border: 1px solid var(--line2);
   border-radius: var(--rb);
   box-shadow: var(--e2);
+}
+.mprlinha,
+.mprvida,
+.mprefeitos,
+.mpvars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mprvida input {
+  width: 3.25rem;
+  text-align: center;
+}
+.mprvida output {
+  padding: 0 var(--s-1);
+  font-size: var(--fs-2);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg2);
+}
+.mprefeitos {
+  padding-top: var(--s-1);
+  border-top: 1px solid var(--line);
+}
+.mprponto {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--r-pill);
+  background: var(--fg3);
+}
+[data-cor='ouro'] > .mprponto {
+  background: var(--gold);
+}
+[data-cor='sangue'] > .mprponto {
+  background: var(--blood2);
+}
+[data-cor='ok'] > .mprponto {
+  background: var(--ok);
+}
+[data-cor='aviso'] > .mprponto {
+  background: var(--warn);
 }
 .mpvar {
   width: 2.5rem;

@@ -20,6 +20,7 @@ import {
   caixaDoEl,
   camera,
   desenha,
+  ehPorta,
   ehSel,
   encaixando,
   fogModo,
@@ -32,6 +33,7 @@ import {
   oculto,
   ordenados,
   pincelada,
+  presoPeloMapa,
   raio,
   selecao,
   selecionados,
@@ -147,7 +149,8 @@ function elementoEm(x: number, y: number): Elemento | null {
   const z = camera().z
   for (let i = l.length - 1; i >= 0; i--) {
     const e = l[i]
-    if (!e || (e.tipo === 'FOG' && fogModo() === 'nenhum') || pincelada(e)) continue
+    if (!e || (e.tipo === 'FOG' && fogModo() === 'nenhum') || pincelada(e) || (presoPeloMapa(e) && !ehPorta(e)))
+      continue
     let acerta: boolean
     if (e.tipo === 'TOKEN') acerta = !oculto(e) && acertaToken(e, x, y, lado())
     else if (e.tipo === 'PAREDE') acerta = acertaParede(e, x, y, z)
@@ -524,7 +527,7 @@ function terminaCaixa(a: ArrasteDe<'s'>, cancelou: boolean): void {
   }
   const ids = ordenados()
     .filter((e) => {
-      if (pincelada(e)) return false
+      if (pincelada(e) || presoPeloMapa(e)) return false
       const b = caixaDoEl(e)
       return b.x1 >= r.x0 && b.x0 <= r.x1 && b.y1 >= r.y0 && b.y0 <= r.y1
     })
@@ -604,7 +607,7 @@ export function ligaEntrada(motor: MotorMapa, cv: HTMLCanvasElement, acoes: Acoe
           moveu: false,
         }
       }
-      avisaUmaVez('Está trancado: destranque para mexer.')
+      if (!ehPorta(el)) avisaUmaVez('Está trancado: destranque para mexer.')
       return fundo(e)
     }
     if (MP.ferramenta === 'selecionar' || aditivo) {

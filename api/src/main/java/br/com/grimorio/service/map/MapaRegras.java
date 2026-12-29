@@ -36,7 +36,8 @@ final class MapaRegras {
     private static final String K_VIDA_CAMPO = "vidaCampo";
     private static final String K_PREENCH = "preench";
     private static final String K_ROTULO = "rotulo";
-    private static final String K_ABERTA = "aberta";
+    static final String K_ABERTA = "aberta";
+    static final String K_TRANCA_TUDO = "trancaTudo";
     private static final String K_REVELA = "revela";
     private static final String QUADRADO = "quadrado";
     private static final String K_PONTA = "ponta";
@@ -98,6 +99,7 @@ final class MapaRegras {
         r.put(K_LIMITE, escolha(in, K_LIMITE, LIMITES, AVISO));
         r.put(K_ENCAIXE, in == null || !in.containsKey(K_ENCAIXE) || bool(in, K_ENCAIXE));
         r.put("trancadas", trancadas(in));
+        r.put(K_TRANCA_TUDO, in != null && bool(in, K_TRANCA_TUDO));
         r.put("fog", escolha(in, "fog", FOGS, NENHUM));
         r.put(K_FOG_MEMORIA, in != null && bool(in, K_FOG_MEMORIA));
         r.put(K_FOG_VER, Math.round(num(in, K_FOG_VER, 0, 0, 1000000)));

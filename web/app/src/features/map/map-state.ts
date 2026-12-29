@@ -222,11 +222,24 @@ export function camadaTrancada(id: string): boolean {
 }
 
 export function trancado(e: Elemento): boolean {
+  return trancadoPorSi(e) || presoPeloMapa(e)
+}
+
+export function trancadoPorSi(e: Elemento): boolean {
   return !!e.bloqueado || camadaTrancada(camadaDe(e))
 }
 
+export function ehPorta(e: Elemento): boolean {
+  return e.tipo === 'PAREDE' && e.dados.kind === 'porta'
+}
+
+export function presoPeloMapa(e: Elemento): boolean {
+  if (!regras().trancaTudo || e.tipo === 'FOG') return false
+  return e.tipo !== 'TOKEN' || !['personagens', 'npcs'].includes(camadaDe(e))
+}
+
 export function movivel(e: Elemento): boolean {
-  return gm() ? !trancado(e) : !!e.podeMover && !camadaTrancada(camadaDe(e))
+  return gm() ? !trancado(e) : !!e.podeMover && !camadaTrancada(camadaDe(e)) && !presoPeloMapa(e)
 }
 
 export function ordenados(): Elemento[] {
@@ -597,9 +610,10 @@ export function variantesDe(e: Elemento | null): { id: string; nome?: string; im
   return Array.isArray(e?.dados.vars) ? (e.dados.vars ?? []) : []
 }
 
-export function alvoDasVariantes(): Elemento | null {
-  if (MP.multi.length || MP.sel == null || MP.arrastando) return null
+export function alvoRapido(): Elemento | null {
+  if (MP.multi.length || MP.sel == null || MP.arrastando || MP.segurando) return null
+  if (MP.ferramenta !== 'mover' && MP.ferramenta !== 'selecionar') return null
   const e = el(MP.sel)
-  if (e?.tipo !== 'TOKEN' || oculto(e) || variantesDe(e).length < 2 || !(gm() || e.meu)) return null
-  return e
+  if (!e || oculto(e)) return null
+  return gm() || (e.tipo === 'TOKEN' && e.meu) ? e : null
 }

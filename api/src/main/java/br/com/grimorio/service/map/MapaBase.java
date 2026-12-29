@@ -45,6 +45,8 @@ class MapaBase {
     static final String K_VINCULO = "vinculo";
     static final String K_TRANCADAS = "trancadas";
 
+    private static final Set<String> CAMADAS_DE_PERSONAGEM = Set.of("personagens", "npcs");
+
     static final int HISTORICO_MAX = 500;
     private static final int PODA_A_CADA = 50;
     private static final Set<String> DADOS_DO_JOGADOR = Set.of("x", "y", "tam", "rot", "nome", "img", K_MARCAS);
@@ -133,7 +135,17 @@ class MapaBase {
     }
 
     boolean trancado(MapaElemento e, Mapa m) {
+        return trancadoPorSi(e, m) || presoPeloMapa(e, m);
+    }
+
+    boolean trancadoPorSi(MapaElemento e, Mapa m) {
         return e.isBloqueado() || camadaTrancada(e, m);
+    }
+
+    boolean presoPeloMapa(MapaElemento e, Mapa m) {
+        boolean livre = e.getTipo() == MapaElemento.Tipo.FOG
+                || (e.getTipo() == MapaElemento.Tipo.TOKEN && CAMADAS_DE_PERSONAGEM.contains(e.getCamada()));
+        return !livre && ler(m.getRegras()).path(MapaRegras.K_TRANCA_TUDO).asBoolean(false);
     }
 
     boolean camadaTrancada(MapaElemento e, Mapa m) {

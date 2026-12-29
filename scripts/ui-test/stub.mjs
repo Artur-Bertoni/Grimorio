@@ -238,7 +238,10 @@ const segCruza = (a, b, c, d) => {
 const mestreEm = cid => CAMPS.find(x => x.id === Number(cid))?.papel !== 'JOGADOR';
 const mapaJson = (m, mestre) => { const { els, hist, ...r } = m; if (!mestre) { delete r.cenaId; delete r.imagem; } return r; };
 const camadaTrancada = (m, e) => (m.regras.trancadas || []).includes(e.camada);
-const trancado = (m, e) => !!e.bloqueado || camadaTrancada(m, e);
+const trancadoPorSi = (m, e) => !!e.bloqueado || camadaTrancada(m, e);
+const presoPeloMapa = (m, e) => !!m.regras.trancaTudo && e.tipo !== 'FOG' && (e.tipo !== 'TOKEN' || !['personagens', 'npcs'].includes(e.camada));
+const trancado = (m, e) => trancadoPorSi(m, e) || presoPeloMapa(m, e);
+const soPorta = (e, b) => e.tipo === 'PAREDE' && Object.keys(b.dados || {}).every((k) => k === 'aberta') && !b.camada;
 const destranca = (m, e, bloqueado) => bloqueado === false && e.bloqueado && !camadaTrancada(m, e);
 const podeMover = (m, e, mestre) => mestre ? !trancado(m, e) : (e.tipo === 'TOKEN' && e.visivel && !trancado(m, e) && (e.dono === ST.perfil.id || e.dados.livre || m.regras.quem === 'todos'));
 const portaAberta = w => w.dados.kind === 'porta' && w.dados.aberta;
@@ -579,7 +582,8 @@ function criaElemento(c) {
 }
 function mestreMuda(c, e, d) {
   const { mp, b } = c;
-  if (trancado(mp, e) && !destranca(mp, e, b.bloqueado)) { nega(c.res, 409, TRANCADO); return false; }
+  const livre = soPorta(e, b) && !trancadoPorSi(mp, e);
+  if (!livre && trancado(mp, e) && !destranca(mp, e, b.bloqueado)) { nega(c.res, 409, TRANCADO); return false; }
   const resto = { ...d };
   delete resto.variante; delete resto.vars;
   Object.assign(e.dados, resto);

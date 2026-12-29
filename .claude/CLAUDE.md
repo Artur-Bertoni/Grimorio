@@ -712,6 +712,15 @@ decisão do dono, 28/12/2026), o Painel (só ícone), a engrenagem e o ⋯ (`#mp
 levar a visão, seguir a vez e atalhos). "Novo token" (`#mpToken`) mora no alto da lista de Tokens do painel, e "Novo mapa"
 no alto da de Mapas. As sanfonas fechadas ficam em `grim_mapa_abertas`. Ferramenta nova no mapa ganha um modo ali, ou cai
 no geral.
+**O cadeado da barra da esquerda** (`#mpTranca`, só do mestre, 29/12/2026) é a regra `trancaTudo` do mapa: prende paredes,
+portas, desenhos e tokens fora das camadas Personagens e NPCs, sem mexer no `bloqueado` de cada um. A névoa fica de fora
+(decisão do dono). O clique no mapa passa pelo que está preso (`presoPeloMapa`), e o servidor recusa mover, editar e
+remover; abrir, fechar, trancar e destrancar porta continua valendo (e a porta segue clicável).
+**Ações rápidas** (`#mpRapido`, `quick-actions.tsx` e `quick-state.ts`, pedido do dono, 29/12/2026): com um só elemento
+selecionado (`alvoRapido`), uma barra aparece ao lado dele; o motor a posiciona (`posicionaAcoes`) e ela some no arraste.
+Token: variações, dano e cura (cliques seguidos viram uma gravação), Efeitos (as marcas), olho, cadeado, ficha, lápis e ⋯
+(iniciativa, duplicar, ordem, remover). Porta: abrir e trancar (o `bloqueado`; trancada, não abre). O jogador a vê só no
+próprio token. A lista de efeitos é da campanha (`efeitos` na mesa, editável por *Editar a lista*; sem ela, `EFEITOS_PADRAO`).
 **Moldes de mapa** (o catálogo em `features/map/map-templates.ts`, a planta, a pintura e cada gerador em
 `features/map/templates/`, galeria em `features/map/map-templates-gallery.tsx`): "Novo mapa" abre uma galeria de geradores (masmorra, taverna, nave…). Cada
 um monta uma planta em casas com semente (a prévia, o "Gerar outro" e o mapa criado saem iguais); as paredes saem das

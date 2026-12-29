@@ -91,6 +91,21 @@ describe('camadas', () => {
   })
 })
 
+describe('trancar tudo', () => {
+  it('prende tudo menos personagens, NPCs e névoa', () => {
+    MP.mapa = mapa(1, { regras: { trancaTudo: true } })
+    const parede: Elemento = { id: 7, tipo: 'PAREDE', camada: 'cenario', dados: {} }
+    expect(movivel(parede)).toBe(false)
+    expect(movivel({ ...parede, tipo: 'DESENHO', camada: 'personagens' })).toBe(false)
+    expect(movivel({ ...parede, tipo: 'FOG' })).toBe(true)
+    expect(movivel(token(2, 'objetos'))).toBe(false)
+    expect(movivel(token(1, 'npcs'))).toBe(true)
+    expect(movivel(token(3, 'personagens'))).toBe(true)
+    MP.mapa = mapa(1, { regras: { trancaTudo: false } })
+    expect(movivel(parede)).toBe(true)
+  })
+})
+
 describe('mapa ativo e endereço', () => {
   it('o mestre marca qual mapa está ativo sem recarregar', () => {
     MP.lista = [mapa(1, { ativo: true }), mapa(2)]

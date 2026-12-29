@@ -12,9 +12,11 @@ import {
   marcaAtivo,
   nomeDoTipo,
   podaSel,
+  presoPeloMapa,
   regras,
   repinta,
   rota,
+  selecao,
   selecionados,
   selecionaIds,
   sincroniza,
@@ -181,7 +183,7 @@ function itensDaAcao(k: string, els: Elemento[], valor?: string): ItemLote[] {
 
 export function acaoSelecao(k: string, valor?: string): void {
   const todos = selecionados()
-  const els = todos.filter((e) => !camadaTrancada(camadaDe(e)))
+  const els = todos.filter((e) => !camadaTrancada(camadaDe(e)) && !presoPeloMapa(e))
   if (!todos.length) return
   if (k === 'remover') {
     removeSelecao(els, todos.length - els.length)
@@ -441,6 +443,22 @@ export function trancaCamada(id: string): void {
   if (i >= 0) t.splice(i, 1)
   else t.push(id)
   quieto(salvaRegras({ trancadas: t }))
+}
+
+export function alternaTrancaTudo(): void {
+  const tranca = !regras().trancaTudo
+  salvaRegras({ trancaTudo: tranca })
+    .then(() => {
+      selecionaIds(
+        selecao().filter((id) => {
+          const e = MP.els.find((x) => x.id === id)
+          return !!e && !presoPeloMapa(e)
+        }),
+      )
+      repinta()
+      aviso(tranca ? 'Trancado: só os personagens se movem' : 'Elementos do mapa destrancados', 'ok')
+    })
+    .catch(() => undefined)
 }
 
 /* ---------- ROTA DO JOGADOR ---------- */

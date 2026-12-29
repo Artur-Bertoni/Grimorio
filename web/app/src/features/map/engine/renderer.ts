@@ -18,7 +18,8 @@ import {
 } from '@/features/map/map-geometry'
 import { CAMADAS, PING_MS, type Camera } from '@/features/map/map-options'
 import {
-  alvoDasVariantes,
+  alvoRapido,
+  caixaDoEl,
   aoDesenhar,
   aoLevar,
   camera,
@@ -39,7 +40,7 @@ import {
   rotaDoMapa,
   segueVez,
   tiraLevaGuardada,
-  trancado,
+  trancadoPorSi,
 } from '@/features/map/map-state'
 import { nivelAgora } from '@/motion/level'
 import { paleta, corDoDesenho, type Cor, type Paleta } from './colors'
@@ -836,7 +837,7 @@ export class MotorMapa {
       }
       this.marcas(kp, e, x, y, R)
     }
-    if (gm() && trancado(e)) cadeado({ ...k, g }, -R, -R)
+    if (gm() && trancadoPorSi(e)) cadeado({ ...k, g }, -R, -R)
     if (gm() && e.visivel === false) olhoFechado({ ...k, g }, R - 14 / z, -R)
   }
 
@@ -1002,22 +1003,35 @@ export class MotorMapa {
     }
   }
 
-  /* ---------- VARIACOES ---------- */
+  /* ---------- ACOES RAPIDAS ---------- */
 
-  private posicionaVariantes(v: Camera): void {
-    const box = this.wrap.querySelector<HTMLElement>('#mpVarsBox')
-    if (!box) return
-    const tk = alvoDasVariantes()
-    if (!tk) {
-      box.hidden = true
-      return
+  private caixaNaTela(e: Elemento, v: Camera): Caixa {
+    let b = caixaDoEl(e)
+    if (e.tipo === 'TOKEN') {
+      const [x, y] = posNaTela(e)
+      const r = raio(e)
+      b = { x0: x - r, y0: y - r, x1: x + r, y1: y + r }
     }
-    const [px, py] = posNaTela(tk)
-    const x = px * v.z + v.x
-    const y = (py - raio(tk)) * v.z + v.y
-    box.hidden = x < 0 || y < 0 || x > this.w || y > this.h
-    box.style.left = x + 'px'
-    box.style.top = y + 'px'
+    return { x0: b.x0 * v.z + v.x, y0: b.y0 * v.z + v.y, x1: b.x1 * v.z + v.x, y1: b.y1 * v.z + v.y }
+  }
+
+  private posicionaAcoes(v: Camera): void {
+    const box = this.wrap.querySelector<HTMLElement>('#mpRapido')
+    if (!box) return
+    const e = alvoRapido()
+    const b = e && this.caixaNaTela(e, v)
+    box.hidden = !b || b.x1 < 0 || b.y1 < 0 || b.x0 > this.w || b.y0 > this.h
+    if (!b || box.hidden) return
+    const w = box.offsetWidth
+    const h = box.offsetHeight
+    const folga = 10
+    const topo = this.wrap.querySelector<HTMLElement>('.mpdesenho')?.offsetHeight ?? 0
+    const minX = this.larguraDasFerramentas()
+    const maxX = Math.max(minX, this.w - this.larguraDoPainel() - w - folga)
+    const acima = b.y0 - h - folga
+    const y = acima < topo + folga * 2 ? b.y1 + folga : acima
+    box.style.left = Math.round(Math.min(maxX, Math.max(minX, (b.x0 + b.x1 - w) / 2))) + 'px'
+    box.style.top = Math.round(Math.max(folga, Math.min(this.h - h - folga, y))) + 'px'
   }
 
   /* ---------- QUADRO ---------- */
@@ -1122,7 +1136,7 @@ export class MotorMapa {
       const fx = this.fxTema.anima(dt, v.z) || areas
       if (this.fxTema.esmagando()) this.sujo = true
       this.limpaTextos()
-      this.posicionaVariantes(v)
+      this.posicionaAcoes(v)
       vivo = mexeu || desliza || dissolve || pings || fx || !!this.zoomAlvo || !!this.vistaAlvo || !!this.inerciaV
     }
     this.clima.redimensiona(this.w, this.h, p)

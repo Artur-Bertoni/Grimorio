@@ -1,4 +1,4 @@
-import { ok, titulo, espera, foto, pg, ctx, B, vaiPara, zera } from '../harness.mjs';
+import { ok, titulo, espera, foto, pg, ctx, B, vaiPara, zera, pausa } from '../harness.mjs';
 
 const estado = async (cid, mid) => (await ctx.request.get(B + '/api/c/' + cid + '/mapas/' + mid)).json();
 const lista = async (cid) => (await ctx.request.get(B + '/api/c/' + cid + '/mapas')).json();
@@ -265,6 +265,30 @@ async function desenhos(mid) {
   await espera(900);
   await fechaAjustes();
 
+  const cadeado = pg.locator('#mpTranca');
+  const antesDaTranca = (await estado(1, mid)).elementos;
+  const selecionados = () => mp(() => { const m = globalThis.__mapa.MP; return m.multi.length ? m.multi : [m.sel].filter((x) => x != null); });
+  await cadeado.click();
+  await espera(900);
+  ok(await cadeado.getAttribute('aria-pressed') === 'true' && (await estado(1, mid)).mapa.regras.trancaTudo === true, 'o cadeado da barra tranca os elementos, gravado no mapa');
+  await foto('61-mapa-trancado');
+  await cliqueMundo([850, 630]);
+  ok(!(await selecionados()).includes(idLinha), 'trancado, clicar num desenho nao o seleciona');
+  await pg.keyboard.press('Control+a');
+  await espera(200);
+  await pg.keyboard.press('Delete');
+  await espera(900);
+  const semToken = (l) => l.filter((e) => e.tipo === 'PAREDE' || e.tipo === 'DESENHO').length;
+  ok(semToken((await estado(1, mid)).elementos) === semToken(antesDaTranca), 'nem Ctrl+A e Delete tiram paredes e desenhos');
+  if ((await estado(1, mid)).elementos.length < antesDaTranca.length) {
+    await pg.keyboard.press('Control+z');
+    await espera(1000);
+  }
+  await tecla('Escape');
+  await cadeado.click();
+  await espera(900);
+  ok(await cadeado.getAttribute('aria-pressed') === 'false' && !(await estado(1, mid)).mapa.regras.trancaTudo, 'e o mesmo cadeado solta tudo');
+
   await pg.locator('#mpCanvas').click({ position: { x: 5, y: 5 } });
   await tecla('a');
   ok(await ferramenta() === 'a-cone', 'a tecla A liga o molde de area (cone, de saida)');
@@ -286,6 +310,73 @@ async function desenhos(mid) {
   await pg.keyboard.press('Control+z');
   await espera(1000);
   ok((await estado(1, mid)).elementos.length === total, 'um Ctrl+Z traz de volta tudo o que saiu junto');
+}
+
+async function acoesRapidas(mid) {
+  titulo('mapa: acoes rapidas ao clicar (mestre)');
+  const manda = (metodo, caminho, corpo) => pg.evaluate(async ([m, c, b]) => {
+    const r = await fetch('/api/c/1/mapas/' + c, { method: m, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+    return r.json();
+  }, [metodo, caminho, corpo]);
+  const alvo = await manda('POST', mid + '/elementos', { tipo: 'TOKEN', dados: { x: 1015, y: 805, tam: 1, nome: 'Orc', vida: 10, vidaMax: 10 } });
+  const porta = await manda('POST', mid + '/elementos', { tipo: 'PAREDE', dados: { kind: 'porta', pts: [[700, 1000], [840, 1000]] } });
+  await pg.reload();
+  await pg.locator('#mpCanvas').waitFor();
+  await espera(1500);
+  const barra = pg.locator('#mpRapido');
+  const acao = (id) => barra.locator('[data-mpr="' + id + '"]');
+  const doServidor = async (id) => (await estado(1, mid)).elementos.find((e) => e.id === id);
+  await cliqueMundo([1015, 805]);
+  await acao('dano').waitFor();
+  const [cx, cb] = await Promise.all([barra.boundingBox(), pg.locator('#mpCanvas').boundingBox()]);
+  const pos = await mp(() => globalThis.__mapa.tela(1015, 805));
+  ok(!!cx && !!pos && cx.x >= cb.x && cx.y >= cb.y && Math.abs(cx.y + cx.height - pos.y) < 160, 'clicar no token abre as acoes ao lado dele', { cx, pos });
+  await acao('quanto').fill('3');
+  await acao('dano').click();
+  await acao('dano').click();
+  await acao('cura').click();
+  await pausa(700);
+  await espera(600);
+  ok((await doServidor(alvo.id)).dados.vida === 7, 'dano e cura seguidos gravam a conta certa');
+  await acao('efeitos').click();
+  await barra.locator('[data-mpefeito]').first().click();
+  await espera(700);
+  const nomeEf = await barra.locator('[data-mpefeito]').first().getAttribute('data-mpefeito');
+  ok((await doServidor(alvo.id)).dados.marcas?.[0]?.t === nomeEf, 'um clique poe o efeito no token');
+  await foto('61b-mapa-acoes');
+  await barra.locator('[data-mpefeito]').first().click();
+  await espera(700);
+  ok(!(await doServidor(alvo.id)).dados.marcas?.length, 'e outro tira');
+  await acao('lista').click();
+  await pg.locator('.ov').waitFor();
+  await espera(400);
+  await pg.locator('.ov input[type="text"], .ov input:not([type])').first().fill('Amaldicoado');
+  await salvar();
+  await espera(900);
+  ok(await barra.locator('[data-mpefeito="Amaldicoado"]').count() === 1, 'a lista de efeitos se edita pela tela');
+  await acao('visivel').click();
+  await espera(700);
+  ok((await doServidor(alvo.id)).visivel === false, 'o olho esconde o token dos jogadores');
+
+  await pg.locator('#mpTranca').click();
+  await espera(900);
+  await cliqueMundo([770, 1000]);
+  await acao('porta').waitFor();
+  await acao('porta').click();
+  await espera(700);
+  ok((await doServidor(porta.id)).dados.aberta === true, 'com o cadeado do mapa fechado, clicar na porta ainda a abre');
+  await acao('trancar').click();
+  await espera(700);
+  ok((await doServidor(porta.id)).bloqueado === true && await acao('porta').isDisabled(), 'trancar a porta impede abrir e fechar');
+  await foto('61c-mapa-porta');
+  await acao('trancar').click();
+  await espera(700);
+  await pg.locator('#mpTranca').click();
+  await espera(900);
+  for (const id of [alvo.id, porta.id]) await manda('PUT', mid + '/elementos', { itens: [{ id, remover: true }] });
+  await pg.reload();
+  await pg.locator('#mpCanvas').waitFor();
+  await espera(1200);
 }
 
 async function barraEEnquadre(mid) {
@@ -480,6 +571,7 @@ export default async function areaMapa() {
   const mid = await criarEMexer();
   await reguaEDesfazer(mid);
   await desenhos(mid);
+  await acoesRapidas(mid);
   await barraEEnquadre(mid);
   await ocupaATela(mid);
   await vaiPara('#/c/1/mapa/' + mid);

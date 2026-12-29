@@ -23,7 +23,7 @@ import {
   type Pt,
 } from '@/features/map/map-geometry'
 import { type Medida } from '@/features/map/map-options'
-import { ehSel, gm, MP, trancado } from '@/features/map/map-state'
+import { ehSel, gm, MP, trancadoPorSi } from '@/features/map/map-state'
 import { corDoDesenho, type Cor, type Paleta } from './colors'
 
 export type OpcoesTexto = { px: number; cor: Cor; fonte: string; peso?: string; alfa?: number }
@@ -104,7 +104,9 @@ export function cadeado(k: Pincel, x: number, y: number): void {
   const u = 1 / z
   g.rect(x, y, 14 * u, 14 * u).fill({ color: p.fundo.n })
   g.rect(x + 3 * u, y + 7 * u, 8 * u, 5 * u).fill({ color: p.texto.n })
-  g.arc(x + 7 * u, y + 6 * u, 2.5 * u, Math.PI, 0).stroke({ width: 1.5 * u, color: p.texto.n })
+  g.moveTo(x + 4.5 * u, y + 6 * u)
+    .arc(x + 7 * u, y + 6 * u, 2.5 * u, Math.PI, 0)
+    .stroke({ width: 1.5 * u, color: p.texto.n })
 }
 
 export function olhoFechado(k: Pincel, x: number, y: number): void {
@@ -213,7 +215,7 @@ export function desenho(k: Pincel, e: Elemento, T: number): void {
   const ty = d.forma === 'marca' ? pt(p, 0)[1] + 10 / z : (b.y0 + b.y1) / 2 - 6 / z
   rotulo(k, 'd' + e.id, d.rotulo ?? '', (b.x0 + b.x1) / 2, ty, { topo: d.forma === 'marca' })
   if (ehSel(e.id)) selecaoTracejada(k, b, 3)
-  if (gm() && trancado(e)) cadeado(k, b.x0 - 3 / z, b.y0 - 3 / z)
+  if (gm() && trancadoPorSi(e)) cadeado(k, b.x0 - 3 / z, b.y0 - 3 / z)
 }
 
 /* ---------- PAREDE E NEVOA ---------- */
@@ -237,7 +239,7 @@ export function parede(k: Pincel, e: Elemento, T: number): void {
     for (const q of p) g.rect(q[0] - 3 / z, q[1] - 3 / z, 6 / z, 6 / z).fill({ color: k.p.ouro.n })
     selecaoTracejada(k, b, 4)
   }
-  if (trancado(e)) cadeado(k, b.x0 - 4 / z, b.y0 - 4 / z)
+  if (trancadoPorSi(e)) cadeado(k, b.x0 - 4 / z, b.y0 - 4 / z)
 }
 
 export function formaDeNevoa(k: Pincel, e: Elemento, T: number, fogLigada: boolean): void {
@@ -262,7 +264,7 @@ export function formaDeNevoa(k: Pincel, e: Elemento, T: number, fogLigada: boole
     if (d.forma === 'traco')
       for (const q of poligonosDoTraco(d)) caminho(g, q, true).stroke({ width: 1 / z, color: k.p.ouro.n, alpha: 0.5 })
   }
-  if (trancado(e)) {
+  if (trancadoPorSi(e)) {
     const b = caixaDe(e, T)
     cadeado(k, b.x0 - 3 / z, b.y0 - 3 / z)
   }
