@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as TeclaReact } from 'react'
 import { navega } from '@/shared/navigation/navigation'
+import { rotaDeConfiguracoes } from '@/shared/navigation/routes'
 import { mensagemDeErro } from '@/shared/lib/api'
 import { useGuia } from '@/shared/state/guide'
 import { carregaCatalogo, lojaBiblioteca, refDoc, useBiblioteca } from '@/shared/state/catalog'
@@ -33,6 +34,8 @@ import { criaLoja, useLoja } from '@/shared/state/store'
 import { janela, mudaJanela } from '@/shared/layers/layers'
 import { abrirFicha } from '@/features/sheets/sheet'
 import { abrirItem } from '@/features/cast/viewer'
+import { comandosDe, filtraComandos, type Comando } from '@/shared/lib/commands'
+import { ligaComandosDoGrimorio } from './commands'
 
 /* ---------- MARCA ---------- */
 
@@ -85,12 +88,14 @@ type PropsItem = {
   trecho: string
   q: string
   faz: () => void
+  cmd?: string
 }
 
-function ItemBusca({ i, sel, marca, fonte, classe, titulo, sub, trecho, q, faz }: Readonly<PropsItem>) {
+function ItemBusca({ i, sel, marca, fonte, classe, titulo, sub, trecho, q, faz, cmd }: Readonly<PropsItem>) {
   return (
     <button
       type="button"
+      data-cmd={cmd}
       className={'rit' + (i === sel ? ' sel' : '')}
       aria-current={i === sel ? 'true' : undefined}
       onPointerOver={() => marca(i)}
@@ -190,7 +195,79 @@ function contaLivros(ix: Indice | null, n: number): string {
   return String(n) + (n >= 50 ? '+' : '')
 }
 
-function Resultados({
+type PropsComandos = {
+  titulo: string
+  lista: Comando[]
+  base: number
+  sel: number
+  marca: (i: number) => void
+  fazDe: (i: number) => () => void
+  q: string
+}
+
+function Comandos({ titulo, lista, base, sel, marca, fazDe, q }: Readonly<PropsComandos>) {
+  if (!lista.length) return null
+  return (
+    <div className="grp" data-grp={titulo === 'Ações' ? 'acoes' : 'telas'}>
+      <div className="grph">
+        <span>{titulo}</span>
+      </div>
+      {lista.map((c, i) => (
+        <ItemBusca
+          key={c.id}
+          i={base + i}
+          sel={sel}
+          marca={marca}
+          fonte={c.grupo === 'acao' ? 'Ação' : 'Ir para'}
+          classe="cmd"
+          titulo={c.rotulo}
+          sub={c.dica ?? ''}
+          trecho=""
+          q={q}
+          faz={fazDe(base + i)}
+          cmd={c.id}
+        />
+      ))}
+    </div>
+  )
+}
+
+function Dica({
+  q,
+  ix,
+  dentro,
+  comandos,
+}: Readonly<{ q: string; ix: Indice | null; dentro: boolean; comandos: number }>) {
+  if (!dentro) {
+    if (comandos) return null
+    return <p className="empty">{q ? 'Nada encontrado.' : 'Digite o nome de uma ação ou de uma tela.'}</p>
+  }
+  const paginas = ix?.pages.length ?? 0
+  return (
+    <p className="empty">
+      Digite ao menos 2 letras para buscar na campanha{paginas ? ' e em ' + paginas + ' páginas dos livros' : ''}, ou o
+      nome de uma ação ou tela.
+    </p>
+  )
+}
+
+function Resultados(p: Readonly<PropsResultados & { acoes: Comando[]; telas: Comando[]; dentro: boolean }>) {
+  const { q, sel, marca, fazDe, acoes, telas } = p
+  const comuns = { sel, marca, fazDe, q }
+  return (
+    <>
+      <Comandos titulo="Ações" lista={acoes} base={0} {...comuns} />
+      <Comandos titulo="Telas" lista={telas} base={acoes.length} {...comuns} />
+      {!p.dentro || q.length < 2 ? (
+        <Dica q={q} ix={p.ix} dentro={p.dentro} comandos={acoes.length + telas.length} />
+      ) : (
+        <Conteudo {...p} base={acoes.length + telas.length} />
+      )}
+    </>
+  )
+}
+
+function Conteudo({
   q,
   ix,
   sel,
@@ -202,17 +279,13 @@ function Resultados({
   total,
   livros,
   filtrado,
-}: Readonly<PropsResultados>) {
-  if (q.length < 2) {
-    const paginas = ix?.pages.length ?? 0
-    return (
-      <p className="empty">
-        Digite ao menos 2 letras para buscar na campanha{paginas ? ' e em ' + paginas + ' páginas dos livros' : ''}.
-      </p>
-    )
-  }
-  if (ix && !ref.length && !camp.length && !livros.length) return <p className="empty">Nada encontrado.</p>
-  const baseCamp = ref.length
+  base,
+  acoes,
+  telas,
+}: Readonly<PropsResultados & { base: number; acoes: Comando[]; telas: Comando[] }>) {
+  if (ix && !ref.length && !camp.length && !livros.length)
+    return acoes.length || telas.length ? null : <p className="empty">Nada encontrado.</p>
+  const baseCamp = base + ref.length
   const baseLivros = baseCamp + camp.length
   return (
     <>
@@ -224,7 +297,7 @@ function Resultados({
           {ref.map((r, i) => (
             <ItemBusca
               key={'r' + i}
-              i={i}
+              i={base + i}
               sel={sel}
               marca={marca}
               fonte="Regra"
@@ -233,7 +306,7 @@ function Resultados({
               sub="resumo de mesa"
               trecho={r.x}
               q={q}
-              faz={fazDe(i)}
+              faz={fazDe(base + i)}
             />
           ))}
         </div>
@@ -294,6 +367,9 @@ function Resultados({
 function Busca({ fechar }: Readonly<{ fechar: () => void }>) {
   const mestre = useApp((e) => e.papel === 'MESTRE')
   const cid = useApp((e) => e.cid)
+  const admin = useApp((e) => !!e.eu?.admin)
+  const dentro = cid !== null
+  const iaLigada = useApp((e) => !!e.eu?.iaConfigurada)
   const mesa = useApp((e) => e.mesaBruta)
   const guia = useGuia((e) => e.guia)
   const fichas = useFichas((e) => e.lista)
@@ -339,17 +415,28 @@ function Busca({ fechar }: Readonly<{ fechar: () => void }>) {
   const assuntos = useMemo(() => assuntosDaBusca(dados), [dados])
   const fcValido = assuntos.some((a) => a.id === fc) ? fc : 'tudo'
   const fdValido = fd === 'todos' || ix?.docs.some((d) => d.id === fd) ? fd : 'todos'
-  const curta = q.length < 2
+  const curta = q.length < 2 || !dentro
+  const cmds = useMemo(
+    () => filtraComandos(comandosDe({ cid, mestre: cid !== null && mestre, admin }, q), q, 10),
+    [cid, mestre, admin, q],
+  )
   const ref = useMemo(() => (curta ? [] : buscaReferencia(q, dados)), [q, curta, dados])
   const camp = useMemo(() => (curta ? [] : buscaCampanha(q, { guia, mesa, fichas })), [q, curta, guia, mesa, fichas])
   const livros = useMemo(
     () => (curta ? [] : buscaNosLivros(ix, q, fdValido, fcValido, dados)),
     [ix, q, curta, fdValido, fcValido, dados],
   )
+  const porGrupo = ref.length + camp.length + livros.length ? 3 : 5
+  const acoes = cmds.filter((c) => c.grupo === 'acao').slice(0, porGrupo)
+  const telas = cmds.filter((c) => c.grupo === 'tela').slice(0, porGrupo)
 
   const assinatura = q + '|' + fdValido + '|' + fcValido + '|' + (ix ? 1 : 0)
-  const [selDe, setSelDe] = useState({ k: assinatura, i: 0 })
-  const sel = selDe.k === assinatura ? selDe.i : 0
+  const nComandos = acoes.length + telas.length
+  const temConteudo = ref.length + camp.length + livros.length > 0
+  let selPadrao = temConteudo ? nComandos : 0
+  if (!q) selPadrao = -1
+  const [selDe, setSelDe] = useState({ k: assinatura, i: selPadrao })
+  const sel = selDe.k === assinatura ? selDe.i : selPadrao
   const rola = useRef(false)
 
   const itens: Item[] = []
@@ -359,6 +446,7 @@ function Busca({ fechar }: Readonly<{ fechar: () => void }>) {
   }
   const vistosRef = ref.slice(0, 4)
   const vistosCamp = camp.slice(0, 14)
+  for (const c of [...acoes, ...telas]) itens.push({ chave: 'k' + c.id, faz: abre(c.faz) })
   vistosRef.forEach((_, i) => itens.push({ chave: 'r' + i, faz: abre(() => rotaDaCampanha('mesa', 'regras')) }))
   vistosCamp.forEach((x, i) => itens.push({ chave: 'c' + i, faz: abre(() => vaiPara(x.alvo)) }))
   livros.forEach((x) => itens.push({ chave: 'l' + x.ab + x.p, faz: abre(() => abreResultado(x.ab, x.p, q)) }))
@@ -379,9 +467,10 @@ function Busca({ fechar }: Readonly<{ fechar: () => void }>) {
       e.preventDefault()
       const d = e.key === 'ArrowDown' ? 1 : -1
       rola.current = true
-      setSelDe({ k: assinatura, i: (sel + d + itens.length) % itens.length })
+      const de = sel < 0 && d < 0 ? 0 : sel
+      setSelDe({ k: assinatura, i: (de + d + itens.length) % itens.length })
     } else if (e.key === 'Enter' && e.target === campo.current) {
-      const it = itens[Math.max(sel, 0)]
+      const it = sel >= 0 ? itens[sel] : undefined
       if (it) {
         e.preventDefault()
         it.faz()
@@ -423,6 +512,9 @@ function Busca({ fechar }: Readonly<{ fechar: () => void }>) {
     total: camp.length,
     livros,
     filtrado: fdValido !== 'todos' || fcValido !== 'tudo',
+    acoes,
+    telas,
+    dentro,
   }
 
   return (
@@ -447,8 +539,8 @@ function Busca({ fechar }: Readonly<{ fechar: () => void }>) {
           ref={campo}
           id="bq"
           type="search"
-          aria-label="Buscar na campanha e nos livros"
-          placeholder="uma regra, um nome, uma cena, um item…"
+          aria-label={dentro ? 'Buscar na campanha, nos livros, ações e telas' : 'Buscar ações e telas'}
+          placeholder={dentro ? 'uma regra, um nome, uma ação, uma tela…' : 'uma ação ou uma tela…'}
           autoComplete="off"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
@@ -461,12 +553,18 @@ function Busca({ fechar }: Readonly<{ fechar: () => void }>) {
         </span>
       </div>
       <div className="askrow">
-        <button type="button" className="btn sec" id="askAI" hidden={texto.trim().length < 2} onClick={perguntar}>
+        <button
+          type="button"
+          className="btn sec"
+          id="askAI"
+          hidden={!dentro || !iaLigada || texto.trim().length < 2}
+          onClick={perguntar}
+        >
           {iaPergunta()}
         </button>
       </div>
       <div id="bf">
-        <Filtros ix={ix} assuntos={assuntos} fd={fdValido} fc={fcValido} poeFd={poeFd} poeFc={poeFc} />
+        {dentro && <Filtros ix={ix} assuntos={assuntos} fd={fdValido} fc={fcValido} poeFd={poeFd} poeFc={poeFc} />}
       </div>
       <div className="res" id="br" ref={caixa}>
         <Resultados {...props} />
@@ -476,6 +574,7 @@ function Busca({ fechar }: Readonly<{ fechar: () => void }>) {
 }
 
 export function abrirBusca(origem?: Element | null): void {
+  ligaComandosDoGrimorio()
   janela('Buscar', (fechar) => <Busca fechar={fechar} />, { larga: true, origem })
 }
 
@@ -667,7 +766,7 @@ function RespostaIa({
               id="aiCfg"
               onClick={() => {
                 fechar()
-                navega({ tela: 'configuracoes', sub: 'integracoes' })
+                navega(rotaDeConfiguracoes(lojaApp.get().cid, 'integracoes'))
               }}
             >
               Configurar a chave da API

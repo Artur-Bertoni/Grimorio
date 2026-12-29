@@ -7,7 +7,6 @@ a.brand {
   position: relative;
   isolation: isolate;
 }
-h1.page[tabindex='-1']:focus:not(:focus-visible),
 main[tabindex='-1']:focus:not(:focus-visible) {
   outline: none;
 }
@@ -133,19 +132,6 @@ html[data-estilo='ficcao'] .tabtraco {
 }
 
 /* ---------- MOVIMENTO (amostra) ---------- */
-.nivel-demo {
-  display: flex;
-  gap: var(--s-2);
-  margin-top: var(--s-3);
-}
-.nivel-demo i {
-  display: block;
-  width: 3rem;
-  height: 2rem;
-  border-radius: var(--rb);
-  background: var(--bg3);
-  border: 1px solid var(--line2);
-}
 
 /* ---------- JANELAS ---------- */
 .ov,
@@ -767,6 +753,15 @@ html:is([data-int='epico'], [data-int='equilibrado']) .desptexto {
 .vitbloco .fld input {
   width: 100%;
 }
+.vitlinha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.vitlinha > .sw {
+  margin-right: auto;
+}
 .vitchips,
 .vitbtns {
   display: flex;
@@ -888,4 +883,120 @@ html:is([data-int='epico'], [data-int='equilibrado']) .desptexto {
   .inscel {
     flex-direction: column;
   }
+}
+
+/* ---------- PREVIA DO NIVEL DE IMERSAO ---------- */
+.nivel-previa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+  max-width: 34rem;
+}
+.npbloco {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  border: 1px solid var(--borda-bloco);
+  border-radius: var(--rc);
+  background: var(--bg2);
+}
+.nptoast {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line2);
+  border-radius: var(--rb);
+  background: var(--bg3);
+  box-shadow: var(--e2);
+  font-size: var(--fs-2);
+  animation: npToast var(--dur-3) var(--ease-mola, var(--ease)) both;
+}
+.nptdot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--r-pill);
+  background: var(--ok);
+}
+.npdado {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--gold);
+}
+.npdado svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: npDado calc(var(--dur-3) * 3) var(--ease) both;
+}
+.npdado b {
+  position: relative;
+  font-family: var(--disp);
+  font-size: var(--fs-3);
+  color: var(--fg);
+}
+@keyframes npToast {
+  from {
+    opacity: 0;
+    translate: 1.5rem 0;
+  }
+}
+@keyframes npDado {
+  from {
+    rotate: -540deg;
+    scale: 0.4;
+  }
+}
+html[data-int='epico'] .npdado svg {
+  animation-duration: calc(var(--dur-3) * 5);
+}
+html[data-int='minimo'] :is(.nptoast, .npdado svg) {
+  animation: npEsmaece var(--dur-2) ease both;
+}
+html[data-int='desligado'] :is(.nptoast, .npdado svg) {
+  animation: none;
+}
+@keyframes npEsmaece {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nptoast,
+  .npdado svg {
+    animation: npEsmaece var(--dur-2) ease both;
+  }
+}
+@media (max-width: 600px) {
+  .nivel-previa {
+    grid-template-columns: 1fr auto;
+  }
+  .npbloco {
+    grid-column: 1/-1;
+  }
+}
+
+/* ---------- NOVO ACEITE DOS TERMOS ---------- */
+.termosnovos {
+  display: grid;
+  gap: var(--s-4);
+}
+.termosnovos p {
+  margin: 0;
+}
+.termoslinks {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.termosnovos .linha.fim {
+  justify-content: flex-end;
 }

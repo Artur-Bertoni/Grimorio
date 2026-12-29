@@ -12,9 +12,10 @@ import { IMG } from '@/shared/lib/media'
 import { abrirRef, refLivro } from '@/features/library/refs'
 import { useApp, useVocab } from '@/shared/state/state'
 import { LAPIS } from '@/shared/edit/inline'
+import { BotaoMais } from '@/shared/ui/item-menu'
 import { editarElenco } from './cast-forms'
 import { abrirFichaPorId } from '@/features/sheets/sheet'
-import { abrirFichasP, abrirItem, ChipLiberar } from './viewer'
+import { abrirFichasP, abrirItem, OlhoLiberar } from './viewer'
 import { carregaFichas, useFichas } from '@/features/sheets/sheets'
 import { FichasDaMesa } from '@/features/sheets/SheetList'
 
@@ -69,35 +70,26 @@ function CartaoPersonagem({ p }: Readonly<{ p: ItemElenco }>) {
         {txt(p.etiquetas) && <span className="termos">{txt(p.etiquetas)}</span>}
         {txt(p.notas) && <span className="termos sectxt">{txt(p.notas)}</span>}
         <div className="row">
-          {fichaId > 0 && cid !== null && (
-            <button
-              type="button"
-              className="chip g btn"
-              data-elficha={fichaId}
-              aria-label={'Abrir a ' + vmin('ficha') + ' de ' + p.nome}
-              onClick={(e) => {
-                abrirFichaPorId(cid, fichaId, e.currentTarget).catch(() => undefined)
-              }}
-            >
-              Abrir a {vmin('ficha')}
-            </button>
-          )}
-          {ref && (
-            <button type="button" className="chip g btn" data-doc={ref} onClick={() => abrirRef(ref)}>
-              {refLivro(ref)}
-            </button>
-          )}
-          {fichas.length > 0 && (
-            <button
-              type="button"
-              className="chip btn"
-              data-fichas={p.id}
-              onClick={(e) => abrirFichasP(p, Vm('fichas'), e.currentTarget)}
-            >
-              {vmin('fichas')} ({fichas.length})
-            </button>
-          )}
-          <BotaoEditar tp="personagens" x={p} className="empurra" />
+          <span className="cresce" />
+          <BotaoMais
+            nome={p.nome}
+            data-elmais={p.id}
+            acoes={[
+              fichaId > 0 &&
+                cid !== null && {
+                  rotulo: 'Abrir a ' + vmin('ficha'),
+                  faz: (a) => {
+                    abrirFichaPorId(cid, fichaId, a.closest('article')).catch(() => undefined)
+                  },
+                },
+              !!ref && { rotulo: 'Abrir no livro', dica: refLivro(ref), faz: () => abrirRef(ref) },
+              fichas.length > 0 && {
+                rotulo: Vm('fichas') + ' em imagem (' + fichas.length + ')',
+                faz: (a) => abrirFichasP(p, Vm('fichas'), a.closest('article')),
+              },
+            ]}
+          />
+          <BotaoEditar tp="personagens" x={p} />
         </div>
       </div>
     </article>
@@ -135,7 +127,7 @@ function CartaoItem({ tp, x }: Readonly<{ tp: TipoElenco; x: ItemElenco }>) {
         </b>
         {texto && <p>{texto}</p>}
         <div className="ct2">
-          <ChipLiberar tp={tp} x={x} />
+          <OlhoLiberar tp={tp} x={x} />
           <span className="cresce" />
           <BotaoEditar tp={tp} x={x} />
         </div>
@@ -147,12 +139,12 @@ function CartaoItem({ tp, x }: Readonly<{ tp: TipoElenco; x: ItemElenco }>) {
 /* ---------- PAGINA ---------- */
 
 function Parte({ tp, lista }: Readonly<{ tp: TipoElenco; lista: ItemElenco[] }>) {
-  const { V, vmin } = useVocab()
+  const { Vm, vmin } = useVocab()
   const pg = usePaginacao('elenco:' + tp, lista, POR_PAGINA, 'Páginas de ' + vmin(EL[tp].vocs))
   if (!lista.length) {
     return (
       <Vazio chave="elenco" monta>
-        Nada aqui ainda. Use “+ {V(EL[tp].voc).toLowerCase()}” para criar o primeiro.
+        Nada aqui ainda. Use “+ {Vm(EL[tp].voc)}” para criar o primeiro.
       </Vazio>
     )
   }
@@ -181,7 +173,7 @@ const PARTES_DO_ELENCO: readonly string[] = ['personagens', FICHAS, 'npcs', 'loc
 
 function Elenco({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
   const guia = useGuiaDaTela()
-  const { V, Vm, vmin } = useVocab()
+  const { Vm, vmin } = useVocab()
   const nome = useApp((e) => e.campanhas.find((c) => c.id === cid)?.nome ?? '')
   const nFichas = useFichas((e) => (e.cid === cid && e.carregado ? e.lista.length : null))
   const parte = sub === FICHAS || ehTipoElenco(sub) ? sub : 'personagens'
@@ -198,20 +190,7 @@ function Elenco({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
 
   return (
     <>
-      <Cabeca eyebrow={nome} titulo="Elenco">
-        {tp && (
-          <button
-            type="button"
-            className="btn"
-            id="elNovo"
-            onClick={(e) => {
-              editarElenco(tp, null, { origem: e.currentTarget }).catch(() => undefined)
-            }}
-          >
-            + {V(EL[tp].voc).toLowerCase()}
-          </button>
-        )}
-      </Cabeca>
+      <Cabeca eyebrow={nome} titulo="Elenco" />
       <p className="lead mt-2 mb-3" data-monta>
         Cadastre uma vez e use em qualquer {vmin('sessao')}.
       </p>
@@ -226,7 +205,25 @@ function Elenco({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
         />
       </div>
       <Troca chave={parte} dir={dir} modo="parte">
-        {tp ? <Parte tp={tp} lista={guia.elenco[tp]} /> : <FichasDaMesa cid={cid} mestre />}
+        {tp ? (
+          <>
+            <div className="addrow mb-4">
+              <button
+                type="button"
+                className="btn"
+                id="elNovo"
+                onClick={(e) => {
+                  editarElenco(tp, null, { origem: e.currentTarget }).catch(() => undefined)
+                }}
+              >
+                + {Vm(EL[tp].voc)}
+              </button>
+            </div>
+            <Parte tp={tp} lista={guia.elenco[tp]} />
+          </>
+        ) : (
+          <FichasDaMesa cid={cid} mestre />
+        )}
       </Troca>
     </>
   )

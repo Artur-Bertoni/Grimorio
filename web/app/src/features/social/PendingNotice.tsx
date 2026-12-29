@@ -6,10 +6,12 @@ import { navega } from '@/shared/navigation/navigation'
 import { recarregaSessao, useApp } from '@/shared/state/state'
 import { useLoja } from '@/shared/state/store'
 import { Avatar, type Pessoa } from '@/shared/ui/avatar'
+import { IconeFechar } from '@/shared/ui/icons'
 import { useNivel } from '@/motion/level'
 import { desloca, DUR, transicao } from '@/motion/tokens'
 import { som } from '@/motion/sounds'
 import { lojaTour } from '@/tour/state'
+import { mostraQuandoLivre, respondeNaEntrada, soltaAVez } from '@/shared/layers/notice-queue'
 import { abrePerfil } from './profile-window'
 import { aceitaAmizade, desfazAmizade, ouvePendencias } from './social-state'
 
@@ -21,7 +23,7 @@ type Pendencias = { pedidos: PedidoVisto[]; decididos: Decidido[]; amizades: Pes
 
 type Cartao = { mostra?: boolean } & (
   | { k: string; tipo: 'pedido'; x: PedidoVisto }
-  | { k: string; tipo: 'amizade'; x: Pessoa }
+  | { k: string; tipo: 'amizade'; x: Pessoa & { nota?: string } }
   | { k: string; tipo: 'decidido'; x: Decidido }
 )
 
@@ -58,8 +60,19 @@ export function mostraPendencia(tipo: 'pedido' | 'amizade' | 'decidido'): void {
     poeDeMostra?.({ k, mostra: true, tipo, x: { id: 0, campanhaId: 0, campanha: 'A Cripta Esquecida', aceito: true } })
 }
 
-async function busca(): Promise<Cartao[]> {
-  if (buscando) return []
+function marcaVistas(p: Pendencias): void {
+  api('/api/eu/pendencias/vistas', {
+    method: 'POST',
+    body: {
+      pedidos: p.pedidos.map((x) => x.id),
+      decididos: p.decididos.map((x) => x.id),
+      amizades: p.amizades.map((x) => x.id),
+    },
+  }).catch(() => undefined)
+}
+
+async function busca(): Promise<{ l: Cartao[]; marca: () => void }> {
+  if (buscando) return { l: [], marca: () => undefined }
   buscando = true
   try {
     const p = await api<Pendencias>('/api/eu/pendencias')
@@ -68,17 +81,7 @@ async function busca(): Promise<Cartao[]> {
       ...p.amizades.map((x): Cartao => ({ k: 'a' + x.id, tipo: 'amizade', x })),
       ...p.decididos.map((x): Cartao => ({ k: 'd' + x.id, tipo: 'decidido', x })),
     ]
-    if (l.length) {
-      await api('/api/eu/pendencias/vistas', {
-        method: 'POST',
-        body: {
-          pedidos: p.pedidos.map((x) => x.id),
-          decididos: p.decididos.map((x) => x.id),
-          amizades: p.amizades.map((x) => x.id),
-        },
-      })
-    }
-    return l
+    return { l, marca: () => marcaVistas(p) }
   } finally {
     buscando = false
   }
@@ -141,6 +144,7 @@ function Conteudo({ c, tira }: Readonly<{ c: Cartao; tira: () => void }>) {
         </button>
         <span className="nvtx">
           <b>{x.nome} quer ser seu amigo</b>
+          {x.nota && <span className="sclnotatxt">{'“' + x.nota + '”'}</span>}
           <span className="linha">
             <button type="button" className="btn m" onClick={() => void aceitaAmizade(x.id).then(tira)}>
               Aceitar
@@ -168,7 +172,7 @@ function Conteudo({ c, tira }: Readonly<{ c: Cartao; tira: () => void }>) {
             className="btn m"
             onClick={() => {
               tira()
-              navega({ tela: 'campanha', cid: x.campanhaId, view: 'mesa', sub: 'resumos', extra: '' })
+              navega({ tela: 'campanha', cid: x.campanhaId, view: 'diario', sub: '', extra: '' })
             }}
           >
             Abrir a campanha
@@ -241,18 +245,29 @@ export function AvisosDePedidos() {
     const t = setTimeout(
       () => {
         busca()
-          .then((novos) => {
-            if (!novos.length) return
-            som('pedido')
-            anunciar(novos.length === 1 ? 'Você tem um aviso novo' : 'Você tem ' + novos.length + ' avisos novos')
-            setCartoes((l) => juntaCartoes(novos, l))
+          .then(({ l: novos, marca }) => {
+            const poe = () => {
+              marca()
+              som('pedido')
+              anunciar(novos.length === 1 ? 'Você tem um aviso novo' : 'Você tem ' + novos.length + ' avisos novos')
+              setCartoes((l) => juntaCartoes(novos, l))
+            }
+            if (!vez) respondeNaEntrada(uid, 'pedidos', novos.length ? poe : null)
+            else if (novos.length) mostraQuandoLivre(uid, 'pedidos', poe)
           })
-          .catch(() => undefined)
+          .catch(() => {
+            if (!vez) respondeNaEntrada(uid, 'pedidos', null)
+          })
       },
       vez ? 300 : ESPERA_AO_ABRIR,
     )
     return () => clearTimeout(t)
   }, [uid, pronto, guiaAberto, vez])
+
+  const vazio = cartoes.length === 0
+  useEffect(() => {
+    if (vazio) soltaAVez('pedidos')
+  }, [vazio])
 
   const tira = (k: string) => setCartoes((l) => l.filter((x) => x.k !== k))
 
@@ -281,7 +296,7 @@ export function AvisosDePedidos() {
               title="Fechar"
               onClick={() => tira(c.k)}
             >
-              ✕
+              <IconeFechar />
             </button>
           </motion.aside>
         ))}

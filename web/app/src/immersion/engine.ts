@@ -329,7 +329,7 @@ function agenda(): void {
 
 function passo(t: number): void {
   quadro = 0
-  if (document.hidden) return
+  if (document.hidden || document.documentElement.classList.contains('pausado')) return
   const dt = Math.min(0.05, antes ? (t - antes) / 1000 : 0.016)
   if (antes && t - antes < 15) {
     agenda()
@@ -405,6 +405,12 @@ function aparelhoFraco(): boolean {
 export function mudaClima(c: Clima): void {
   clima = c
   document.documentElement.dataset.clima = c
+}
+
+export function acordaMotor(): void {
+  antes = 0
+  ultimoQuadro = 0
+  agenda()
 }
 
 export function iniciaMotor(): void {

@@ -81,7 +81,7 @@ function d20(): V3[] {
 
 const VERTICES: Record<number, () => V3[]> = { 4: d4, 6: d6, 8: d8, 10: d10, 12: d12, 20: d20 }
 
-export const LADOS_3D = new Set(Object.keys(VERTICES).map(Number))
+export const LADOS_3D = new Set([2, ...Object.keys(VERTICES).map(Number)])
 
 /* ---------- FACES PELO FECHO CONVEXO ---------- */
 

@@ -1,3 +1,4 @@
+import { marcaQuadro } from '@/shared/ui/board'
 import { Vazio } from '@/shared/ui/empty'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
@@ -5,7 +6,8 @@ import { navega } from '@/shared/navigation/navigation'
 import { BotaoGuia } from '@/shared/ui/guide-button'
 import { ComGuia, EsqueletoLista } from '@/shared/ui/guide-gate'
 import { IniciativaMestre, IniciativaPublica } from '@/features/sessions/initiative'
-import { PainelDoMapa } from './map-panel'
+import { abreAjustesDoMapa, PainelDoMapa } from './map-panel'
+import { IconeEngrenagem } from '@/shared/ui/icons'
 import { lojaGuia, useGuia, type Guia, type SessaoGuia } from '@/shared/state/guide'
 import type { Elemento } from './map-geometry'
 import { FORMAS_DESENHO, type Ferramenta } from './map-options'
@@ -35,18 +37,11 @@ import { usaConexao } from './map-live'
 import { acaoSelecao, ativa, desfaz, leva, novoTurno, salvaRegras, trocaVariante } from './map-actions'
 import { iniDe, iniOrdem, lojaSessao, mudaIni, txt, useSessaoUi } from '@/features/sessions/session-state'
 import { atalho } from '@/shared/lib/shortcuts'
+import { CELULAR, useMedia } from '@/shared/lib/viewport'
 import { useApp, useVocab, vocabAgora } from '@/shared/state/state'
 import { criaLoja, useLoja } from '@/shared/state/store'
 import { IMG } from '@/shared/lib/media'
-import {
-  abreHistorico,
-  editaElemento,
-  editaMapa,
-  editaMeuToken,
-  mostraAtalhos,
-  novaMarca,
-  novoToken,
-} from './map-forms'
+import { abreHistorico, editaElemento, editaMeuToken, mostraAtalhos, novaMarca, novoToken } from './map-forms'
 import { emCampoDeTexto } from '@/shared/layers/focus'
 import { aviso, menu } from '@/shared/layers/layers'
 import { abrirMoldes } from './map-templates-gallery'
@@ -154,7 +149,9 @@ function levaTodos(): void {
     .catch(() => undefined)
 }
 
-function menuMais(ancora: HTMLElement): void {
+type DaBarra = { celular: boolean; ini: { aberta: boolean } | null }
+
+function menuMais(ancora: HTMLElement, barra: DaBarra): void {
   const { vmin } = vocabAgora()
   const mestre = gm()
   const itens = [
@@ -165,11 +162,16 @@ function menuMais(ancora: HTMLElement): void {
     },
   ]
   if (mestre) {
-    itens.unshift({
-      valor: 'encaixe',
-      rotulo: encaixando() ? 'Encaixar na grade: ligado' : 'Encaixar na grade: desligado',
-      dica: 'Segure Alt para inverter',
-    })
+    itens.unshift(
+      { valor: 'token', rotulo: 'Novo ' + vmin('token'), dica: 'Avulso, de uma ' + vmin('ficha') + ' ou do elenco' },
+      {
+        valor: 'encaixe',
+        rotulo: encaixando() ? 'Encaixar na grade: ligado' : 'Encaixar na grade: desligado',
+        dica: 'Segure Alt para inverter',
+      },
+    )
+    if (barra.celular)
+      itens.unshift({ valor: 'ajustes', rotulo: 'Ajustes do ' + vmin('mapa'), dica: 'Grade, névoa, clima e camadas' })
     itens.push({ valor: 'turno', rotulo: 'Novo ' + vmin('turno'), dica: 'Zera o deslocamento gasto de todos' })
     if (MP.mapa?.ativo)
       itens.push({
@@ -178,6 +180,12 @@ function menuMais(ancora: HTMLElement): void {
         dica: 'A tela dos ' + vmin('jogadores') + ' vai para onde você está olhando',
       })
   }
+  if (barra.celular && barra.ini)
+    itens.unshift({
+      valor: 'ini',
+      rotulo: barra.ini.aberta ? 'Esconder a iniciativa' : 'Mostrar a iniciativa',
+      dica: 'A ordem da vez',
+    })
   itens.push(
     {
       valor: 'segue',
@@ -187,7 +195,10 @@ function menuMais(ancora: HTMLElement): void {
     { valor: 'atalhos', rotulo: 'Atalhos e gestos', dica: 'Tecla ?' },
   )
   menu(ancora, 'Mais ações do ' + vmin('mapa'), itens, (v) => {
-    if (v === 'encaixe') trocaEncaixe()
+    if (v === 'ini') lojaSessao.set((e) => ({ ...e, ini: !e.ini }))
+    else if (v === 'ajustes') abreAjustesDoMapa(ancora)
+    else if (v === 'token') novoToken(ancora, centroDaTela())
+    else if (v === 'encaixe') trocaEncaixe()
     else if (v === 'hist') abreHistorico(ancora)
     else if (v === 'turno') novoTurnoDaTela()
     else if (v === 'leva') levaTodos()
@@ -495,13 +506,6 @@ const ICONES: Record<string, ReactNode> = {
       <path d="M10 2.5v11" />
     </Svg>
   ),
-  editar: (
-    <Svg>
-      <path d="M2.5 4.5h6M12 4.5h1.5M2.5 11.5h1.5M7.5 11.5h6" />
-      <circle cx="10" cy="4.5" r="1.6" />
-      <circle cx="5.7" cy="11.5" r="1.6" />
-    </Svg>
-  ),
   cena: (
     <Svg>
       <path d="M3 2.5h7l3 3v8H3z" />
@@ -654,7 +658,7 @@ function Desenho() {
           />
           <BotaoFerr
             f="fog"
-            titulo="Névoa: desenhe uma área para revelar ou cobrir (N). As opções estão no painel."
+            titulo="Névoa: desenhe uma área para revelar ou cobrir (N). A forma fica no painel; o tipo de névoa, nos ajustes."
             rotulo="Névoa"
           />
           <span className="cvsep" aria-hidden="true" />
@@ -794,7 +798,11 @@ function Quadro({ novoMapa }: Readonly<{ novoMapa: (origem: Element) => void }>)
   return (
     <div className="cvwrap mpwrap" id="mpWrap" ref={wrap}>
       <aside className="mppainel" id="mpPainel" aria-label={'Painel do ' + vmin('mapa')} hidden={!painel}>
-        <PainelDoMapa novoMapa={novoMapa} centraliza={centraliza} />
+        <PainelDoMapa
+          novoMapa={novoMapa}
+          novoToken={(origem) => novoToken(origem, centroDaTela())}
+          centraliza={centraliza}
+        />
       </aside>
       <Ferramentas />
       <Desenho />
@@ -840,15 +848,12 @@ function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }
   const mestre = gm()
   const cena = mestre ? cenaLigada(guia, m?.cenaId) : null
   const iniAberta = !!s && (iniUi || iniDe(s).lista.length > 0)
+  const celular = useMedia(CELULAR)
   return (
     <div className="boardbar mpbar" data-monta ref={barra}>
       <h1 tabIndex={-1}>{m ? m.nome : Vm('mapa')}</h1>
       <BotaoGuia />
-      {m && mestre && (
-        <span className={'chip' + (m.ativo ? ' ok' : '')}>
-          {m.ativo ? 'Os ' + vmin('jogadores') + ' veem' : 'Só você vê'}
-        </span>
-      )}
+      {m?.ativo && mestre && <span className="chip ok">{'Os ' + vmin('jogadores') + ' veem'}</span>}
       {m && cena && (
         <button
           type="button"
@@ -863,7 +868,7 @@ function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }
       <span className="esp" />
       {m && (
         <div className="bbacoes">
-          {s && (
+          {s && !celular && (
             <button
               type="button"
               className={'ibtn' + (iniAberta ? ' on' : '')}
@@ -876,26 +881,16 @@ function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }
           )}
           <button
             type="button"
-            className={'ibtn' + (painel ? ' on' : '')}
+            className={'ibtn ico' + (painel ? ' on' : '')}
             id="mpPainelBtn"
             aria-pressed={painel}
             aria-controls="mpPainel"
+            title="Painel"
+            aria-label="Painel"
             onClick={() => lojaTela.set((e) => ({ ...e, painel: !e.painel }))}
           >
-            {ICONES.painel} Painel
+            {ICONES.painel}
           </button>
-          {mestre && (
-            <button
-              type="button"
-              className="btn sec m"
-              id="mpToken"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              onClick={(e) => novoToken(e.currentTarget, centroDaTela())}
-            >
-              + {Vm('token')}
-            </button>
-          )}
           {mestre && (
             <button
               type="button"
@@ -905,19 +900,25 @@ function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }
                 ativa(m.id, !m.ativo).catch(() => undefined)
               }}
             >
-              {m.ativo ? 'Parar de mostrar' : 'Mostrar aos ' + vmin('jogadores')}
+              {m.ativo ? (
+                'Parar de mostrar'
+              ) : (
+                <span>
+                  Mostrar<span className="mpaos"> aos {vmin('jogadores')}</span>
+                </span>
+              )}
             </button>
           )}
-          {mestre && (
+          {mestre && !celular && (
             <button
               type="button"
               className="ibtn ico"
-              id="mpEd"
-              title={'Editar o ' + vmin('mapa')}
-              aria-label={'Editar o ' + vmin('mapa')}
-              onClick={(e) => editaMapa(e.currentTarget)}
+              id="mpAjustes"
+              title={'Ajustes do ' + vmin('mapa') + ': grade, névoa, clima e camadas'}
+              aria-label={'Ajustes do ' + vmin('mapa')}
+              onClick={(e) => abreAjustesDoMapa(e.currentTarget)}
             >
-              {ICONES.editar}
+              <IconeEngrenagem />
             </button>
           )}
           <button
@@ -928,11 +929,15 @@ function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }
             aria-expanded="false"
             title={
               mestre
-                ? 'Mais: encaixar na grade, histórico, novo ' + vmin('turno') + ', seguir a vez e atalhos'
+                ? 'Mais: novo ' +
+                  vmin('token') +
+                  ', encaixar na grade, histórico, novo ' +
+                  vmin('turno') +
+                  ', seguir a vez e atalhos'
                 : 'Mais: histórico, seguir a vez e atalhos'
             }
             aria-label={'Mais ações do ' + vmin('mapa')}
-            onClick={(e) => menuMais(e.currentTarget)}
+            onClick={(e) => menuMais(e.currentTarget, { celular, ini: s ? { aberta: iniAberta } : null })}
           >
             {ICONES.mais}
           </button>
@@ -1020,14 +1025,7 @@ function Mapa({ cid, sub, guia }: Readonly<{ cid: number; sub: string; guia: Gui
     }
   }, [])
 
-  useEffect(() => {
-    document.body.classList.add('board')
-    document.getElementById('view')?.classList.add('board')
-    return () => {
-      document.body.classList.remove('board')
-      document.getElementById('view')?.classList.remove('board')
-    }
-  }, [])
+  useEffect(() => marcaQuadro(), [])
 
   useEffect(
     () => () => {

@@ -10,6 +10,7 @@ import {
 } from 'cannon-es'
 import {
   BufferGeometry,
+  CylinderGeometry,
   CanvasTexture,
   DirectionalLight,
   EdgesGeometry,
@@ -17,12 +18,14 @@ import {
   HemisphereLight,
   LineBasicMaterial,
   LineSegments,
+  Matrix4,
   Mesh,
   MeshStandardMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   Plane,
   PlaneGeometry,
+  Quaternion,
   Raycaster,
   Scene,
   ShadowMaterial,
@@ -36,11 +39,13 @@ import { rajada } from '@/immersion/engine'
 import { manifestoAgora } from '@/immersion/registry'
 import type { SkinDado } from '@/immersion/types'
 import type { OpcoesDado3D } from './index'
-import type { Dado3D } from './parse'
+import { filmeDaMoeda, medidasDaMoeda } from './coin'
+import { rotuloDaCasa, valorReal, type Dado3D } from './parse'
 import { centro, formaDo, vetor, type Poliedro, type V3 } from './shapes'
 
 type Arena = { x0: number; x1: number; z0: number; z1: number; lado: number }
-type Peca = { dado: Dado3D; forma: Poliedro; corpo: Body; malha: Mesh | null; materiais: MeshStandardMaterial[] }
+type Visivel = { dado: Dado3D; malha: Mesh | null; materiais: MeshStandardMaterial[] }
+type Peca = Visivel & { forma: Poliedro; corpo: Body }
 type Rodada = { cancela: () => void }
 type Quique = { n: number; i: number; forca: number }
 export type PontoNaTela = { x: number; y: number }
@@ -230,7 +235,10 @@ function rotulosDasFaces(p: Peca): string[][] {
   const nums = p.forma.faces.map((_, i) => i + 1)
   const onde = nums.indexOf(valor)
   if (onde >= 0 && topo >= 0) [nums[topo], nums[onde]] = [nums[onde]!, nums[topo]!]
-  return nums.map((n) => [lados >= 8 && (n === 6 || n === 9) ? n + '.' : String(n)])
+  return nums.map((n) => {
+    const t = rotuloDaCasa(p.dado.casa, n)
+    return [lados >= 8 && (t === '6' || t === '9') ? t + '.' : t]
+  })
 }
 
 function rotulosDoD4(p: Peca, ys: number[]): string[][] {
@@ -240,6 +248,67 @@ function rotulosDoD4(p: Peca, ys: number[]): string[][] {
   const resto = [1, 2, 3, 4].filter((n) => n !== p.dado.valor)
   const doVertice = p.forma.vertices.map((_, i) => (i === pico ? p.dado.valor : (resto.shift() ?? 1)))
   return p.forma.faces.map((f) => f.map((v) => String(doVertice[v])))
+}
+
+/* ---------- O RESULTADO DE FRENTE PARA A TELA ---------- */
+
+const APRESENTA = 20
+
+function eixosDoTopo(p: Peca): { n: V3; w: V3 } | null {
+  const ys = alturas(p)
+  if (p.dado.lados === 4) {
+    const baixo = ys.indexOf(Math.min(...ys))
+    const naBase = new Set(p.forma.faces[baixo] ?? [])
+    const pico = p.forma.vertices.find((_, i) => !naBase.has(i))
+    return pico ? { n: vetor.unit(pico), w: [0, 0, 0] } : null
+  }
+  const topo = ys.indexOf(Math.max(...ys))
+  const ids = p.forma.faces[topo]
+  const n = p.forma.normais[topo]
+  if (!ids || !n) return null
+  return { n, w: uvDaFace(p.forma.vertices, ids, n).w }
+}
+
+function voltadaParaACamera(p: Peca, q0: Quaternion, pos: Vector3, cam: PerspectiveCamera): Quaternion | null {
+  const eixos = eixosDoTopo(p)
+  if (!eixos) return null
+  const para = new Vector3().subVectors(cam.position, pos).normalize()
+  const n = new Vector3(...eixos.n)
+  if (p.dado.lados === 4) return new Quaternion().setFromUnitVectors(n.applyQuaternion(q0), para).multiply(q0)
+  const w = new Vector3(...eixos.w)
+  const u = new Vector3().crossVectors(w, n)
+  const cima = new Vector3().setFromMatrixColumn(cam.matrixWorld, 1)
+  cima.addScaledVector(para, -cima.dot(para)).normalize()
+  const lado = new Vector3().crossVectors(cima, para)
+  const local = new Matrix4().makeBasis(u, w, n)
+  const mundo = new Matrix4().makeBasis(lado, cima, para)
+  return new Quaternion().setFromRotationMatrix(mundo.multiply(local.transpose()))
+}
+
+function apresenta(quadros: Float32Array[], pecas: Peca[], cam: PerspectiveCamera, s: number): void {
+  const ultimo = quadros.at(-1)
+  if (!ultimo || !pecas.length) return
+  const alvos = pecas.map((p, i) => {
+    const k = i * 7
+    const pos = new Vector3(ultimo[k], ultimo[k + 1], ultimo[k + 2])
+    const q0 = new Quaternion(ultimo[k + 3], ultimo[k + 4], ultimo[k + 5], ultimo[k + 6])
+    const sobe = new Vector3(pos.x, Math.max(pos.y, s * (p.dado.lados === 4 ? 1.25 : 1) * 1.04), pos.z)
+    return { q0, pos, sobe, q1: voltadaParaACamera(p, q0, sobe, cam) }
+  })
+  const q = new Quaternion()
+  const v = new Vector3()
+  for (let f = 1; f <= APRESENTA; f++) {
+    const x = f / APRESENTA
+    const t = x * x * (3 - 2 * x)
+    const quadro = new Float32Array(ultimo)
+    alvos.forEach((a, i) => {
+      if (!a.q1) return
+      v.lerpVectors(a.pos, a.sobe, t)
+      q.slerpQuaternions(a.q0, a.q1, t)
+      quadro.set([v.x, v.y, v.z, q.x, q.y, q.z, q.w], i * 7)
+    })
+    quadros.push(quadro)
+  }
 }
 
 /* ---------- DESENHO ---------- */
@@ -330,7 +399,8 @@ function texturaDaFace(lados: number, rotulos: string[], uv: [number, number][],
   const ctx = cv.getContext('2d')
   if (ctx) {
     fundoDaFace(ctx, t, p)
-    const px = t * (TAMANHO_DO_NUMERO[lados] ?? 0.3)
+    const longo = lados === 10 && (rotulos[0]?.length ?? 0) > 1
+    const px = t * (TAMANHO_DO_NUMERO[lados] ?? 0.3) * (longo ? 0.78 : 1)
     if (lados === 4) {
       rotulos.forEach((r, i) => {
         const [s, v] = uv[i]!
@@ -372,6 +442,41 @@ function malhaDa(pc: Peca, s: number, p: Pincel): Mesh {
     )
     malha.add(aresta)
   }
+  return malha
+}
+
+function texturaDaMoeda(rotulo: string, p: Pincel): CanvasTexture {
+  const t = 128
+  const cv = document.createElement('canvas')
+  cv.width = t
+  cv.height = t
+  const ctx = cv.getContext('2d')
+  if (ctx) {
+    fundoDaFace(ctx, t, p)
+    ctx.beginPath()
+    ctx.arc(t / 2, t / 2, t * 0.42, 0, Math.PI * 2)
+    ctx.lineWidth = t * 0.035
+    ctx.strokeStyle = corDoToken(p.skin.numero, 0.55)
+    ctx.stroke()
+    escreve(ctx, rotulo, t / 2, t / 2, 0, t * 0.46, p)
+  }
+  const tex = new CanvasTexture(cv)
+  tex.colorSpace = SRGBColorSpace
+  tex.anisotropy = 4
+  return tex
+}
+
+function malhaDaMoeda(v: Visivel, s: number, p: Pincel): Mesh {
+  const { raio, espessura } = medidasDaMoeda(s)
+  const geo = new CylinderGeometry(raio, raio, espessura, 48, 1)
+  const base = { roughness: p.skin.rugosidade, metalness: Math.max(0.35, p.skin.metal) }
+  v.materiais = [
+    new MeshStandardMaterial({ ...base, color: numeroDoToken(p.skin.corpo2 ?? p.skin.corpo) }),
+    new MeshStandardMaterial({ ...base, map: texturaDaMoeda('1', p) }),
+    new MeshStandardMaterial({ ...base, map: texturaDaMoeda('2', p) }),
+  ]
+  const malha = new Mesh(geo, v.materiais)
+  malha.castShadow = true
   return malha
 }
 
@@ -428,8 +533,10 @@ async function fonteDoDado(skin: SkinDado): Promise<string> {
   return f
 }
 
-function destaca(pc: Peca): void {
-  const { lados, valor, fora } = pc.dado
+function destaca(pc: Visivel): void {
+  const { fora } = pc.dado
+  const { lados, valor } = valorReal(pc.dado)
+  if (lados === 2 && !fora) return
   for (const m of pc.materiais) {
     if (fora) {
       m.transparent = true
@@ -468,8 +575,16 @@ export async function rola(dados: Dado3D[], o: OpcoesDado3D): Promise<PontoNaTel
   cam.updateMatrixWorld()
   const arena = arenaDa(cam)
   const { w, m, chao } = mundo(arena)
-  const pecas = lanca(w, m, arena, dados)
-  const { quadros, quiques } = simula(w, pecas, arena.lado, chao)
+  const pecas = lanca(
+    w,
+    m,
+    arena,
+    dados.filter((d) => d.lados !== 2),
+  )
+  const moedas: Visivel[] = dados.filter((d) => d.lados === 2).map((dado) => ({ dado, malha: null, materiais: [] }))
+  const simulado = pecas.length ? simula(w, pecas, arena.lado, chao) : null
+  if (simulado) apresenta(simulado.quadros, pecas, cam, arena.lado)
+  const filme = juntaAsMoedas(simulado, moedas, arena)
   const cena = new Scene()
   luzes(cena, arena, skin, claro)
   if (o.escudo) escudo(cena, arena)
@@ -478,7 +593,45 @@ export async function rola(dados: Dado3D[], o: OpcoesDado3D): Promise<PontoNaTel
     pc.malha = malhaDa(pc, arena.lado, pincel)
     cena.add(pc.malha)
   }
-  return roda(r, cv, cena, cam, pecas, { quadros, quiques, extremo: o.extremo ?? 0 })
+  for (const mo of moedas) {
+    mo.malha = malhaDaMoeda(mo, arena.lado, pincel)
+    cena.add(mo.malha)
+  }
+  return roda(r, cv, cena, cam, [...pecas, ...moedas], { ...filme, extremo: o.extremo ?? 0 })
+}
+
+function juntaAsMoedas(
+  dados: { quadros: Float32Array[]; quiques: Quique[] } | null,
+  moedas: Visivel[],
+  a: Arena,
+): { quadros: Float32Array[]; quiques: Quique[] } {
+  if (!moedas.length) return dados ?? { quadros: [], quiques: [] }
+  const s = a.lado
+  const nd = dados?.quadros[0] ? dados.quadros[0].length / 7 : 0
+  const quiques = [...(dados?.quiques ?? [])]
+  const filmes = moedas.map((mo, j) => {
+    const f = filmeDaMoeda({
+      de: [a.x1 - s * (1.6 + j * 2.2), s * 3, a.z1 - s * 1.8],
+      para: [a.x0 + (a.x1 - a.x0) * sorte(0.38, 0.58) - j * s * 2.6, a.z0 + (a.z1 - a.z0) * sorte(0.45, 0.62)],
+      lado: s,
+      valor: mo.dado.valor,
+      voltas: sorte(6, 9),
+      giro: sorte(0, 6.3),
+    })
+    for (const q of f.quiques) quiques.push({ n: q.n, i: nd + j, forca: q.forca })
+    return f.quadros
+  })
+  const total = Math.max(dados?.quadros.length ?? 0, ...filmes.map((f) => f.length))
+  const quadros: Float32Array[] = []
+  for (let n = 0; n < total; n++) {
+    const q = new Float32Array((nd + moedas.length) * 7)
+    const d = dados?.quadros[Math.min(n, dados.quadros.length - 1)]
+    if (d) q.set(d, 0)
+    filmes.forEach((f, j) => q.set(f[Math.min(n, f.length - 1)]!, (nd + j) * 7))
+    quadros.push(q)
+  }
+  quiques.sort((x, y) => x.n - y.n)
+  return { quadros, quiques }
 }
 
 const projecao = new Vector3()
@@ -496,14 +649,14 @@ function quica(cam: PerspectiveCamera, q: Quique, quadro: Float32Array): void {
   rajada({ ...efeito, n: Math.max(3, Math.round(efeito.n * (0.4 + q.forca))) }, p)
 }
 
-function decisiva(pecas: Peca[], extremo: number): Peca | undefined {
+function decisiva(pecas: Visivel[], extremo: number): Visivel | undefined {
   const dentro = pecas.filter((p) => !p.dado.fora)
-  if (extremo > 0) return dentro.find((p) => p.dado.valor === p.dado.lados) ?? dentro[0]
-  if (extremo < 0) return dentro.find((p) => p.dado.valor === 1) ?? dentro[0]
+  if (extremo > 0) return dentro.find((p) => valorReal(p.dado).valor === valorReal(p.dado).lados) ?? dentro[0]
+  if (extremo < 0) return dentro.find((p) => valorReal(p.dado).valor === 1) ?? dentro[0]
   return dentro[0]
 }
 
-function poe(pecas: Peca[], q: Float32Array): void {
+function poe(pecas: Visivel[], q: Float32Array): void {
   pecas.forEach((pc, i) => {
     const k = i * 7
     pc.malha?.position.set(q[k]!, q[k + 1]!, q[k + 2]!)
@@ -518,7 +671,7 @@ function roda(
   cv: HTMLCanvasElement,
   cena: Scene,
   cam: PerspectiveCamera,
-  pecas: Peca[],
+  pecas: Visivel[],
   { quadros, quiques, extremo }: Filme,
 ): Promise<PontoNaTela | null> {
   return new Promise<PontoNaTela | null>((assentou) => {

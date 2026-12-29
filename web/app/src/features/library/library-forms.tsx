@@ -28,7 +28,7 @@ export function TextoLivros() {
         </span>{' '}
         e abrem direto na página. PDF escaneado abre, mas não entra na busca.
       </p>
-      <p>Livro novo fica só para você. Depois, marque “{vmin('jogadores')} veem” nos que a mesa pode consultar.</p>
+      <p>Livro novo fica só para você. Depois, abra o olho dos que a {vmin('mesa')} pode consultar.</p>
     </>
   )
 }

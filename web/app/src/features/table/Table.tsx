@@ -3,7 +3,14 @@ import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { navega } from '@/shared/navigation/navigation'
-import { secoesDoJogador, type Direcao } from '@/shared/navigation/routes'
+import {
+  rotuloDaVisao,
+  secaoDaTela,
+  secoesDaTela,
+  secoesDaVisao,
+  type Direcao,
+  type ViewDoJogador,
+} from '@/shared/navigation/routes'
 import { Troca } from '@/shared/ui/stage'
 import { ComGuia, EsqueletoLista } from '@/shared/ui/guide-gate'
 import { IniciativaPublica } from '@/features/sessions/initiative'
@@ -11,9 +18,11 @@ import { Cabeca } from '@/shared/ui/page'
 import { usePaginacao } from '@/shared/ui/pagination'
 import { SubNav, useDirecaoSub } from '@/shared/ui/subnav'
 import { Jogadores } from './Players'
+import { PassosDoJogador } from './player-steps'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { lojaGuia, mudaCampanha, useGuia } from '@/shared/state/guide'
 import { IMG } from '@/shared/lib/media'
+import type { Vocab } from '@/shared/lib/vocab'
 import { paginaInicial } from '@/shared/state/pages'
 import { lojaApp, publicaCampanhaNaMesa, salvarMesa, useApp, useVocab } from '@/shared/state/state'
 import { gravarLocal, lerLocal } from '@/shared/state/store'
@@ -280,7 +289,7 @@ function Resumos({ mestre }: Readonly<{ mestre: boolean }>) {
       {mestre && (
         <div className="addrow mb-3" data-monta>
           <button type="button" className="btn sec" id="mAddRes" onClick={() => novo()}>
-            + resumo de {vmin('sessao')}
+            + Resumo de {vmin('sessao')}
           </button>
         </div>
       )}
@@ -572,10 +581,15 @@ function Consulta({ mestre, lista }: Readonly<{ mestre: boolean; lista: Grupo[] 
           )}
         </p>
       )}
-      {!lista.length && !ed && (
+      {!lista.length && !ed && mestre && (
         <p className="empty" data-monta>
-          Nada aqui ainda.{mestre && ' Use o lápis para escrever o resumo de regras da sua ' + vmin('mesa') + '.'}
+          Nada aqui ainda. Use o lápis para escrever o resumo de regras da sua {vmin('mesa')}.
         </p>
+      )}
+      {!lista.length && !mestre && (
+        <Vazio chave="consulta" monta>
+          Quando o {vmin('mestre')} escrever o resumo de regras, ele aparece aqui.
+        </Vazio>
       )}
       {corpo}
       {ed && <FimEdicao adds={[{ rot: 'grupo', faz: poeGrupo }]} />}
@@ -829,36 +843,44 @@ function Secao({ k, cid, mestre }: Readonly<{ k: string; cid: number; mestre: bo
   if (k === 'notas') return <Notas cid={cid} />
   if (k === 'mural') return <Mural cid={cid} mestre={mestre} />
   if (k === 'jogadores') return <Jogadores cid={cid} />
-  return <Resumos mestre={mestre} />
+  if (mestre) return <Resumos mestre />
+  return (
+    <>
+      <PassosDoJogador cid={cid} />
+      <Resumos mestre={false} />
+    </>
+  )
 }
 
 function MesaDoMestre({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
   const { Vm, vmin } = useVocab()
   const nome = useApp((e) => e.campanhas.find((c) => c.id === cid)?.nome ?? '')
-  const secoes = secoesDoJogador(Vm)
+  const secoes = secoesDaVisao(Vm)
   const ids = secoes.map(([id]) => id)
   const atual = ids.includes(sub) ? sub : 'resumos'
   const dir = useDirecaoSub(ids, atual)
+  const mostrar = 'Mostrar aos ' + vmin('jogadores')
 
   return (
     <>
-      <Cabeca eyebrow={nome} titulo={Vm('mesa')} />
+      <Cabeca eyebrow={nome} titulo={rotuloDaVisao(vmin)} />
       <IniciativaPublica />
       <div className="gmstrip" data-monta>
-        <b>Visão do {vmin('mestre')}.</b> Isto é exatamente o que os {vmin('jogadores')} veem. Use{' '}
+        <span>
+          {atual === 'notas' ? 'Só você vê estas anotações.' : 'Isto é o que os ' + vmin('jogadores') + ' veem.'}
+        </span>
         <button
           type="button"
           className="btn sec m"
           id="mLib"
-          onClick={(e) => abrirLiberar({ titulo: 'Liberar para a ' + vmin('mesa'), origem: e.currentTarget })}
+          onClick={(e) => abrirLiberar({ titulo: mostrar, origem: e.currentTarget })}
         >
-          Liberar conteúdo
-        </button>{' '}
-        para escolher o que aparece aqui.
+          {mostrar}
+        </button>
       </div>
       <div data-monta>
         <SubNav
-          rotulo={'Partes da ' + vmin('mesa')}
+          rotulo={'Partes da ' + rotuloDaVisao(vmin).toLowerCase()}
           itens={secoes.map(([id, rotulo]) => ({ id, rotulo }))}
           atual={atual}
           traco="traco-mesa"
@@ -875,20 +897,59 @@ function MesaDoMestre({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
   )
 }
 
-function MesaDoJogador({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
+function tituloDaTela(view: ViewDoJogador, Vm: Vocab): string {
+  if (view === 'personagem') return Vm('meuPersonagem')
+  if (view === 'consulta') return Vm('consulta')
+  return view === 'diario' ? 'Diário' : 'Descobertas'
+}
+
+function PartesDoJogador({ cid, view, sub }: Readonly<{ cid: number; view: ViewDoJogador; sub: string }>) {
   const { Vm } = useVocab()
+  const secoes = secoesDaTela(view, Vm)
+  const ids = secoes.map(([id]) => id)
+  const atual = secaoDaTela(view, sub)
+  const dir = useDirecaoSub(ids, atual)
+  if (secoes.length < 2)
+    return (
+      <div className="mesabody mt-4">
+        <Secao k={atual} cid={cid} mestre={false} />
+      </div>
+    )
+  return (
+    <>
+      <div data-monta>
+        <SubNav
+          rotulo={'Partes de ' + tituloDaTela(view, Vm)}
+          itens={secoes.map(([id, rotulo]) => ({ id, rotulo }))}
+          atual={atual}
+          traco={'traco-' + view}
+          dado="msec"
+          vai={(k) =>
+            navega({ tela: 'campanha', cid, view, sub: k === ids[0] ? '' : k, extra: '' }, { manterRolagem: true })
+          }
+        />
+      </div>
+      <Troca chave={atual} dir={dir} modo="parte">
+        <div className="mesabody">
+          <Secao k={atual} cid={cid} mestre={false} />
+        </div>
+      </Troca>
+    </>
+  )
+}
+
+export function TelaDoJogador({ cid, view, sub }: Readonly<{ cid: number; view: ViewDoJogador; sub: string }>) {
   const nome = useApp((e) => e.campanhas.find((c) => c.id === cid)?.nome ?? '')
   const pronta = useApp((e) => e.cid === cid && e.mesaBruta !== null)
-  const titulo = secoesDoJogador(Vm).find(([k]) => k === sub)?.[1] ?? Vm('mesa')
+  const { Vm } = useVocab()
+  const titulo = tituloDaTela(view, Vm)
   return (
     <Troca chave={pronta ? 'pronta' : 'esqueleto'} dir={PARADA} modo="parte">
       {pronta ? (
         <>
           <Cabeca eyebrow={nome} titulo={titulo} />
           <IniciativaPublica />
-          <div className="mesabody mt-4">
-            <Secao k={sub} cid={cid} mestre={false} />
-          </div>
+          <PartesDoJogador cid={cid} view={view} sub={sub} />
         </>
       ) : (
         <EsqueletoLista titulo={titulo} />
@@ -897,11 +958,10 @@ function MesaDoJogador({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
   )
 }
 
-export function TelaMesa({ cid, sub, mestre }: Readonly<{ cid: number; sub: string; mestre: boolean }>) {
-  const { Vm } = useVocab()
-  if (!mestre) return <MesaDoJogador cid={cid} sub={sub} />
+export function TelaMesa({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
+  const { vmin } = useVocab()
   return (
-    <ComGuia cid={cid} esqueleto={<EsqueletoLista titulo={Vm('mesa')} />}>
+    <ComGuia cid={cid} esqueleto={<EsqueletoLista titulo={rotuloDaVisao(vmin)} />}>
       <MesaDoMestre cid={cid} sub={sub} />
     </ComGuia>
   )

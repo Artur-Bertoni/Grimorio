@@ -31,15 +31,15 @@ const PUBLICOS = {
   cast: ['Cast.tsx', 'cast-state.ts', 'cast-forms.tsx', 'viewer.tsx'],
   dice: ['dice.ts', 'dice-window.tsx'],
   library: ['Library.tsx', 'BookIndex.tsx', 'open-book.ts', 'pdf.ts', 'refs.ts', 'search.ts', 'search-window.tsx'],
-  map: ['Map.tsx', 'map-turn.ts'],
+  map: ['Map.tsx', 'map-turn.ts', 'map-templates-gallery.tsx'],
   sessions: ['Sessions.tsx', 'Session.tsx', 'session-state.ts', 'session-list.ts', 'session-forms.tsx', 'summaries.ts', 'initiative.tsx', 'scene-window.tsx'],
   settings: ['Settings.tsx'],
   sheets: ['SheetList.tsx', 'sheets.ts', 'sheet.tsx'],
   install: ['install.ts', 'install-window.tsx', 'InstallNotice.tsx'],
-  social: ['social-state.ts', 'profile-window.tsx', 'social-panel.tsx', 'push.ts', 'PendingNotice.tsx', 'photo.ts'],
+  social: ['social-state.ts', 'profile-window.tsx', 'social-panel.tsx', 'push.ts', 'PendingNotice.tsx', 'photo.ts', 'achievements.tsx'],
   soundtrack: ['player.ts', 'soundtrack.tsx'],
   support: ['support.tsx', 'storage-full.tsx'],
-  table: ['Table.tsx', 'release.tsx'],
+  table: ['Table.tsx', 'release.tsx', 'add-players.tsx'],
 }
 
 const areaPublica = Object.entries(PUBLICOS).map(([area, arquivos]) => ({

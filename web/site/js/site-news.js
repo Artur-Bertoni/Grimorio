@@ -2,6 +2,12 @@
   "use strict";
   var caixa=document.querySelector(".nvfiltro"), sel=document.getElementById("nvTopico"), conta=document.getElementById("nvConta");
   var itens=Array.prototype.slice.call(document.querySelectorAll("details.novidade"));
+  Array.prototype.forEach.call(document.querySelectorAll(".novidade .texto li"),function(li){
+    var a=li.querySelector("a[href]");
+    if(!a)return;
+    li.classList.add("nvir");
+    li.addEventListener("click",function(e){ if(!e.target.closest("a"))a.click(); });
+  });
   if(!caixa||!sel||!itens.length)return;
   function topicos(d){ return (d.dataset.topicos||"").split(",").map(function(t){ return t.trim(); }).filter(Boolean); }
   var todos=[];

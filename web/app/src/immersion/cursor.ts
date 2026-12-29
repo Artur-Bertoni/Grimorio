@@ -9,6 +9,7 @@ export const CURSORES: Record<IdTema, () => Promise<{ default: CursorTema }>> = 
   sangue: () => import('./themes/blood/cursor'),
   dossie: () => import('./themes/dossier/cursor'),
   neon: () => import('./themes/neon/cursor'),
+  alien: () => import('./themes/alien/cursor'),
   abismo: () => import('./themes/abyss/cursor'),
   veu: () => import('./themes/veil/cursor'),
   luar: () => import('./themes/moonlight/cursor'),

@@ -73,8 +73,8 @@ public class SocialController {
     }
 
     @GetMapping("/usuarios/{id}/perfil")
-    public Map<String, Object> perfil(@PathVariable Long id) {
-        return perfis.perfil(atual.id(), id);
+    public Map<String, Object> perfil(@PathVariable Long id, @RequestParam(defaultValue = "false") boolean comoOutros) {
+        return perfis.perfil(atual.id(), id, comoOutros);
     }
 
     /* ---------- AMIGOS ---------- */
@@ -87,6 +87,7 @@ public class SocialController {
     public static class PedidoDeAmizade {
         public String login;
         public Long id;
+        public String nota;
     }
 
     @PostMapping("/amigos")
@@ -94,7 +95,15 @@ public class SocialController {
         Usuario eu = atual.usuario();
         ResponseEntity<Object> freado = freio.recusaSeExcedeu("amizade:" + eu.getId(), 30, HORA);
         if (freado != null) return freado;
-        return ResponseEntity.ok(Map.of("situacao", amizades.pedir(eu, p.login, p.id)));
+        return ResponseEntity.ok(Map.of("situacao", amizades.pedir(eu, p.login, p.id, p.nota)));
+    }
+
+    @GetMapping("/usuarios/busca")
+    public ResponseEntity<Object> busca(@RequestParam String q) {
+        Usuario eu = atual.usuario();
+        ResponseEntity<Object> freado = freio.recusaSeExcedeu("busca-conta:" + eu.getId(), 120, HORA);
+        if (freado != null) return freado;
+        return ResponseEntity.ok(Map.of("contas", amizades.busca(eu.getId(), q)));
     }
 
     @PostMapping("/amigos/{id}/aceitar")

@@ -4,6 +4,7 @@ import type { ItemElenco } from '@/shared/state/guide'
 import { IMG } from '@/shared/lib/media'
 import { useApp, useVocab } from '@/shared/state/state'
 import { LAPIS } from '@/shared/edit/inline'
+import { IconeOlho } from '@/shared/ui/icons'
 import { aviso, janela } from '@/shared/layers/layers'
 
 /* ---------- TELA CHEIA ---------- */
@@ -32,38 +33,43 @@ export function projetar(src: string, legenda = '', o: { origem?: Element | null
 function BotaoLiberar({ tp, x, id }: Readonly<{ tp: TipoElenco; x: ItemElenco; id?: string }>) {
   const { vmin } = useVocab()
   const on = useApp((e) => jaLib(tp, x, e.mesaBruta))
+  const j = vmin('jogadores')
   return (
     <button
       type="button"
       id={id}
       className={'btn sec libbtn' + (on ? ' on' : '')}
       aria-pressed={on}
-      onClick={() => aviso(alternaLib(tp, x) ? 'Liberado para a ' + vmin('mesa') : 'Tirado da ' + vmin('mesa'), 'ok')}
+      title={on ? 'Os ' + j + ' veem. Clique para esconder.' : 'Só você vê. Clique para mostrar.'}
+      onClick={() => aviso(alternaLib(tp, x) ? 'Os ' + j + ' veem ' + x.nome : x.nome + ' escondido dos ' + j, 'ok')}
     >
-      {on ? '✓ Liberado para a ' + vmin('mesa') : 'Liberar para a ' + vmin('mesa')}
+      <IconeOlho aberto={on} />
+      Mostrar aos {j}
     </button>
   )
 }
 
-export function ChipLiberar({ tp, x }: Readonly<{ tp: TipoElenco; x: ItemElenco }>) {
+export function OlhoLiberar({ tp, x }: Readonly<{ tp: TipoElenco; x: ItemElenco }>) {
   const { vmin } = useVocab()
   const on = useApp((e) => jaLib(tp, x, e.mesaBruta))
-  const titulo = on
-    ? 'Os ' + vmin('jogadores') + ' veem. Clique para tirar.'
-    : 'Os ' + vmin('jogadores') + ' não veem. Clique para liberar.'
+  const j = vmin('jogadores')
+  const titulo = on ? 'Os ' + j + ' veem. Clique para esconder.' : 'Só você vê. Clique para mostrar.'
   return (
     <button
       type="button"
-      className={'chip btn' + (on ? ' g' : '')}
+      className={'ibtn ico olholib' + (on ? ' on' : '')}
       data-ellib={x.id}
+      data-tp={tp}
       aria-pressed={on}
+      aria-label={'Mostrar aos ' + j + ': ' + x.nome}
       title={titulo}
       onClick={(e) => {
         e.stopPropagation()
-        aviso(alternaLib(tp, x) ? 'Liberado para a ' + vmin('mesa') : 'Tirado da ' + vmin('mesa'), 'ok')
+        aviso(alternaLib(tp, x) ? 'Os ' + j + ' veem ' + x.nome : x.nome + ' escondido dos ' + j, 'ok')
       }}
+      onKeyDown={(e) => e.stopPropagation()}
     >
-      {on ? '✓ na ' + vmin('mesa') : 'liberar'}
+      <IconeOlho aberto={on} />
     </button>
   )
 }
@@ -80,7 +86,8 @@ function CorpoItem({
 }: Readonly<{ tp: TipoElenco; x: ItemElenco; o: OpcoesItem; fechar: () => void }>) {
   const { vmin } = useVocab()
   const img = typeof x.img === 'string' ? x.img : ''
-  const texto = String((tp === 'pistas' ? x.texto : x.desc) ?? '')
+  const bruto = tp === 'pistas' ? x.texto : x.desc
+  const texto = typeof bruto === 'string' || typeof bruto === 'number' ? String(bruto) : ''
   const segredo = typeof x.segredo === 'string' ? x.segredo : ''
   const mostra = (e: { currentTarget: Element }) => projetar(img, x.nome, { origem: e.currentTarget })
   return (

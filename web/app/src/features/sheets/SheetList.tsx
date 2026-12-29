@@ -1,7 +1,8 @@
 import { Vazio } from '@/shared/ui/empty'
 import { CarregandoLista } from '@/shared/ui/loading'
-import { useEffect, useState, type MouseEvent } from 'react'
-import { IconeBusca } from '@/shared/ui/icons'
+import { useEffect, useState } from 'react'
+import { IconeBusca, IconeEngrenagem } from '@/shared/ui/icons'
+import { BotaoMais } from '@/shared/ui/item-menu'
 import { usePaginacao } from '@/shared/ui/pagination'
 import { mensagemDeErro } from '@/shared/lib/api'
 import { paginaFinal, paginaInicial } from '@/shared/state/pages'
@@ -9,6 +10,7 @@ import { importaFichaDoPdf } from './sheet-import'
 import {
   campoLimpo,
   carregaFichas,
+  apagaFicha,
   conteudoDe,
   criaFicha,
   FICHA_TIPOS,
@@ -22,33 +24,59 @@ import { lojaApp, salvarMesa, useApp, useVocab } from '@/shared/state/state'
 import { inicial, norm } from '@/shared/lib/text'
 import { escolherArquivos } from '@/shared/lib/transfer'
 import { formulario } from '@/shared/forms/form'
-import { aviso } from '@/shared/layers/layers'
-import { abrirFicha } from './sheet'
+import { aviso, menu } from '@/shared/layers/layers'
+import { confirmar } from '@/shared/layers/confirm'
+import { abrirFicha, usarComoModelo } from './sheet'
 import { tarefaLonga } from '@/shared/layers/task'
+import { DonoDaFicha } from './sheet-owner'
 
 const VAZIA: FichaResumo[] = []
 
 let buscaGuardada = ''
 
-function Cartao({ f, mestre }: Readonly<{ f: FichaResumo; mestre: boolean }>) {
+async function apagar(cid: number, f: FichaResumo): Promise<void> {
+  const sim = await confirmar('Não dá para desfazer.', {
+    titulo: 'Apagar “' + f.nome + '”?',
+    sim: 'Apagar a ficha',
+    perigo: true,
+  })
+  if (!sim) return
+  try {
+    await apagaFicha(cid, f.id)
+    aviso('Ficha apagada', 'ok')
+  } catch (e) {
+    aviso(mensagemDeErro(e), 'erro')
+  }
+}
+
+function Cartao({ cid, f, mestre }: Readonly<{ cid: number; f: FichaResumo; mestre: boolean }>) {
   const c = conteudoDe(f)
   const img = iconeDe(f, c)
   const barras = c.campos.filter((x) => x.tipo === 'barra' && x.max).slice(0, 2)
-  const dono = mestre && !f.minha && f.dono ? 'de ' + f.dono + ' · ' : ''
+  const dono = mestre && !f.minha && f.dono ? f.dono : ''
   return (
-    <button
-      type="button"
-      className="cad fxcard"
-      data-ficha={f.id}
-      onClick={(e) => abrirFicha(f, { origem: e.currentTarget })}
-    >
+    <article className="cad fxcard">
       <span className="fxlava" aria-hidden="true">
         {img ? <img src={img} alt="" loading="lazy" /> : inicial(f.nome)}
       </span>
       <div className="cb">
-        <b>{f.nome}</b>
+        <b>
+          <button
+            type="button"
+            className="cadabre"
+            data-ficha={f.id}
+            onClick={(e) => abrirFicha(f, { origem: e.currentTarget.closest('article') })}
+          >
+            {f.nome}
+          </button>
+        </b>
         <p>
-          {dono}
+          {dono && (
+            <>
+              <DonoDaFicha f={f} />
+              {' · '}
+            </>
+          )}
           {c.campos.length} campos
         </p>
         {barras.length > 0 && (
@@ -61,16 +89,35 @@ function Cartao({ f, mestre }: Readonly<{ f: FichaResumo; mestre: boolean }>) {
           </div>
         )}
       </div>
-    </button>
+      <BotaoMais
+        nome={f.nome}
+        className="fxmais"
+        data-fxmais={f.id}
+        acoes={[
+          {
+            rotulo: 'Editar',
+            dica: mestre ? 'Nome, ícone e quem joga' : 'Nome e ícone',
+            faz: (a) => abrirFicha(f, { editar: true, origem: a.closest('article') }),
+          },
+          mestre && {
+            rotulo: 'Usar como modelo',
+            dica: 'Os campos dela viram os das próximas',
+            faz: () => usarComoModelo(f.id),
+          },
+          { rotulo: 'Apagar', perigo: true, faz: () => void apagar(cid, f) },
+        ]}
+      />
+    </article>
   )
 }
 
 function Grupo({
+  cid,
   k,
   titulo,
   lista,
   mestre,
-}: Readonly<{ k: string; titulo: string; lista: FichaResumo[]; mestre: boolean }>) {
+}: Readonly<{ cid: number; k: string; titulo: string; lista: FichaResumo[]; mestre: boolean }>) {
   const { vmin } = useVocab()
   const pg = usePaginacao(
     'fichas:' + k,
@@ -88,7 +135,7 @@ function Grupo({
       )}
       <div className="cadgrid">
         {pg.itens.map((f) => (
-          <Cartao key={f.id} f={f} mestre={mestre} />
+          <Cartao key={f.id} cid={cid} f={f} mestre={mestre} />
         ))}
       </div>
       {pg.nav}
@@ -96,7 +143,7 @@ function Grupo({
   )
 }
 
-function editarModelo(): void {
+function editarModelo(origem?: Element | null): void {
   const mesa = lojaApp.get().mesaBruta
   formulario(
     'Modelo da ficha',
@@ -131,6 +178,7 @@ function editarModelo(): void {
         salvarMesa({ fichaFormula: String(w.formula ?? '').trim(), fichaModelo: campos })
         aviso('Modelo salvo. Vale para as próximas fichas.', 'ok')
       },
+      origem,
     },
   )
 }
@@ -153,8 +201,7 @@ export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: bo
     ;['pj', 'npc', 'minhas'].forEach((k) => paginaInicial('fichas:' + k))
   }
 
-  async function nova(e: MouseEvent<HTMLButtonElement>): Promise<void> {
-    const origem = e.currentTarget
+  async function nova(origem: HTMLElement): Promise<void> {
     setCriando(true)
     try {
       const f = await criaFicha(
@@ -181,6 +228,26 @@ export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: bo
     h.fim(r.msg, r.tipo, null, f ? () => abrirFicha(f, { editar: true }) : undefined)
   }
 
+  function escolheCriar(ancora: HTMLElement): void {
+    const itens = [
+      { valor: 'branco', rotulo: 'Em branco', dica: 'Com os campos do modelo' },
+      { valor: 'pdf', rotulo: 'De um PDF', dica: 'Funciona melhor com ' + vmin('ficha') + ' preenchível' },
+    ]
+    if (mestre)
+      itens.push({ valor: 'livros', rotulo: 'Pelos livros', dica: 'Monta os campos pelo que os livros trazem' })
+    menu(
+      ancora,
+      'Criar ' + vmin('ficha'),
+      itens,
+      (v) => {
+        if (v === 'branco') void nova(ancora)
+        else if (v === 'pdf') void importa()
+        else import('./sheets-from-books-window').then((m) => m.abrirFichaLivros()).catch(() => undefined)
+      },
+      { alinha: 'esquerda' },
+    )
+  }
+
   const q = norm(busca.trim())
   const achadas = q ? lista.filter((f) => norm(f.nome).includes(q)) : lista
   const grupos: { k: string; titulo: string; lista: FichaResumo[] }[] = []
@@ -198,82 +265,63 @@ export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: bo
   else if (!lista.length)
     corpo = <Vazio chave="fichas">Nenhuma {vmin('ficha')} ainda. Crie uma ou importe um PDF.</Vazio>
   else if (!achadas.length) corpo = <p className="empty">Nenhuma {vmin('ficha')} com esse nome.</p>
-  else corpo = grupos.map((g) => <Grupo key={g.k} k={g.k} titulo={g.titulo} lista={g.lista} mestre={mestre} />)
+  else
+    corpo = grupos.map((g) => <Grupo key={g.k} cid={cid} k={g.k} titulo={g.titulo} lista={g.lista} mestre={mestre} />)
 
   return (
     <>
       <p className="lead" data-monta>
         {mestre
-          ? 'Você vê as ' +
-            vmin('fichas') +
-            ' de todo mundo. Cada ' +
-            vmin('jogador') +
-            ' vê só as dele. Abra uma ' +
-            vmin('ficha') +
-            ' para entregá-la a alguém da ' +
-            vmin('mesa') +
-            ' e pôr o ' +
-            vmin('token') +
-            ' no ' +
-            vmin('mapa') +
-            '.'
+          ? 'Você vê as ' + vmin('fichas') + ' de todo mundo. Cada ' + vmin('jogador') + ' vê só as dele.'
           : 'Só você e o ' + vmin('mestre') + ' veem as suas ' + vmin('fichas') + '.'}
       </p>
-      <div className="addrow" data-monta>
+      <div className="addrow fxbarra" data-monta>
         <button
           type="button"
           className="btn"
           id="fxNova"
           disabled={criando}
           aria-busy={criando || undefined}
-          onClick={(e) => {
-            void nova(e)
-          }}
+          aria-haspopup="menu"
+          aria-expanded="false"
+          onClick={(e) => escolheCriar(e.currentTarget)}
         >
           + {Vm('ficha')}
+          <svg
+            className="seta"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            aria-hidden="true"
+          >
+            <path d="M4 6l4 4 4-4" />
+          </svg>
         </button>
-        <button
-          type="button"
-          className="btn sec"
-          id="fxPdf"
-          onClick={() => {
-            void importa()
-          }}
-        >
-          Importar de PDF
-        </button>
-        {mestre && (
-          <button type="button" className="btn sec" id="fxModelo" onClick={editarModelo}>
-            Modelo da {vmin('ficha')}
-          </button>
-        )}
+        <div className="sfield fxbusca">
+          <IconeBusca />
+          <input
+            id="fxBusca"
+            type="search"
+            value={busca}
+            placeholder={'Buscar ' + vmin('ficha') + ' pelo nome'}
+            aria-label={'Buscar ' + vmin('ficha') + ' pelo nome'}
+            autoComplete="off"
+            onChange={(e) => procura(e.target.value)}
+          />
+        </div>
         {mestre && (
           <button
             type="button"
-            className="btn sec"
-            id="fxLivros"
-            onClick={() => {
-              import('./sheets-from-books-window').then((m) => m.abrirFichaLivros()).catch(() => undefined)
-            }}
+            className="edb ico"
+            id="fxModelo"
+            title={'Modelo da ' + vmin('ficha')}
+            aria-label={'Modelo da ' + vmin('ficha')}
+            onClick={(e) => editarModelo(e.currentTarget)}
           >
-            Montar pelos livros
+            <IconeEngrenagem />
           </button>
         )}
-      </div>
-      <p className="sm muted m0 mt-2" data-monta>
-        O PDF funciona melhor com ficha preenchível.
-      </p>
-      <div className="sfield fxbusca mt-4" data-monta>
-        <IconeBusca />
-        <input
-          id="fxBusca"
-          type="search"
-          value={busca}
-          placeholder={'Buscar ' + vmin('ficha') + ' pelo nome'}
-          aria-label={'Buscar ' + vmin('ficha') + ' pelo nome'}
-          autoComplete="off"
-          onChange={(e) => procura(e.target.value)}
-        />
       </div>
       <div id="fxList" className="mt-4">
         {corpo}

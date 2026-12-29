@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { FundoDoMundo, useVestePele } from '@/features/social/profile-window'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { norm } from '@/shared/lib/text'
 import { useVocab } from '@/shared/state/state'
@@ -7,19 +8,33 @@ import { Vazio } from '@/shared/ui/empty'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { usePaginacao } from '@/shared/ui/pagination'
-import { abreCampanhaPublica, CapaPublica, CorpoDoCartao, type CampanhaPublica } from './discover-window'
+import {
+  abreCampanhaPublica,
+  CapaPublica,
+  CorpoDoCartao,
+  tomaFocoDoDescobrir,
+  type CampanhaPublica,
+} from './discover-window'
 
 const POR_PAGINA = 12
 
 function Cartao({ c, mudou }: Readonly<{ c: CampanhaPublica; mudou: () => void }>) {
+  const ref = useVestePele<HTMLButtonElement>(c.tema)
+  const [vivo, setVivo] = useState(false)
   return (
     <button
+      ref={ref}
       type="button"
+      onPointerEnter={() => setVivo(true)}
+      onPointerLeave={() => setVivo(false)}
+      onFocus={() => setVivo(true)}
+      onBlur={() => setVivo(false)}
       className={'ccard dccard' + (c.lotada ? ' dcfora' : '')}
       data-monta
       data-publica={c.id}
       onClick={(e) => abreCampanhaPublica(c.id, e.currentTarget, mudou)}
     >
+      <FundoDoMundo tema={c.tema} vivo={vivo} />
       <span className="sr-only">Ver </span>
       <CorpoDoCartao c={c} capa={<CapaPublica c={c} />} />
     </button>
@@ -32,6 +47,7 @@ export function Descobrir() {
   const [erro, setErro] = useState('')
   const [busca, setBusca] = useState('')
   const [sistema, setSistema] = useState('')
+  const [foco, setFoco] = useState<number | null>(tomaFocoDoDescobrir)
 
   const carrega = useCallback(() => {
     setErro('')
@@ -50,12 +66,13 @@ export function Descobrir() {
   const filtrada = useMemo(() => {
     const q = norm(busca)
     const s = norm(sistema)
+    if (foco !== null) return (lista ?? []).filter((c) => c.id === foco)
     return (lista ?? []).filter(
       (c) =>
         (!s || norm(c.sistema) === s) &&
         (!q || norm(c.nome + ' ' + c.resumo + ' ' + c.sistema + ' ' + c.mestre.nome).includes(q)),
     )
-  }, [lista, busca, sistema])
+  }, [lista, busca, sistema, foco])
 
   const pag = usePaginacao('descobrir', filtrada, POR_PAGINA, 'Páginas do Descobrir')
 
@@ -64,9 +81,31 @@ export function Descobrir() {
   if (!lista.length) {
     return (
       <Vazio chave="descobrir" monta>
-        Nenhuma {vmin('campanha')} aberta a novos {vmin('jogadores')} agora. Quem mestra pode abrir a sua em
-        Configurações › {vmin('campanha')} › Divulgação.
+        Nenhuma {vmin('campanha')} aberta a novos {vmin('jogadores')} agora. Quem mestra pode abrir a sua nas
+        Configurações da {vmin('campanha')}, em Divulgação.
       </Vazio>
+    )
+  }
+  if (foco !== null) {
+    const achada = filtrada[0]
+    return (
+      <>
+        <div className="dcfoco linha" data-monta>
+          <span className="muted">
+            {achada
+              ? 'Mostrando só ' + achada.nome + '.'
+              : 'Esta ' + vmin('campanha') + ' não está no Descobrir agora.'}
+          </span>
+          <button type="button" className="btn sec m" id="dcTodas" onClick={() => setFoco(null)}>
+            Ver todas
+          </button>
+        </div>
+        {achada && (
+          <div className="campgrid">
+            <Cartao c={achada} mudou={carrega} />
+          </div>
+        )}
+      </>
     )
   }
   return (

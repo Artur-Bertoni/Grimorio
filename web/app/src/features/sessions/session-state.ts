@@ -5,6 +5,7 @@ import { CORES_T, novaSessao } from './session-list'
 import { salvarMesa } from '@/shared/state/state'
 import { criaLoja, useLoja } from '@/shared/state/store'
 import type { Vocab } from '@/shared/lib/vocab'
+import { ESTREITA } from '@/shared/lib/viewport'
 
 /* ---------- TIPOS ---------- */
 
@@ -94,11 +95,15 @@ export function cenaDe(s: SessaoGuia | null, cid: string): CenaGuia | null {
 
 type EstadoSessao = { ini: boolean; aberta: string; rbox: string; painel: boolean; escolheu: boolean }
 
+export function painelFechadoDeSaida(): boolean {
+  return globalThis.matchMedia?.(ESTREITA).matches ?? false
+}
+
 export const lojaSessao = criaLoja<EstadoSessao>({
   ini: false,
   aberta: '',
   rbox: 'obrig',
-  painel: true,
+  painel: !painelFechadoDeSaida(),
   escolheu: false,
 })
 

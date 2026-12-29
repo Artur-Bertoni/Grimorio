@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { janela } from '@/shared/layers/layers'
-import { navega } from '@/shared/navigation/navigation'
+import { api } from '@/shared/lib/api'
 import { useApp } from '@/shared/state/state'
 import { Avatar, type Pessoa } from '@/shared/ui/avatar'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { Chat } from './chat-view'
+import { CartaoDoConvite } from './invite-card'
 import { abreDetalhesDoGrupo, abreNovoGrupo } from './group-window'
 import { abrePerfil } from './profile-window'
 import {
@@ -15,6 +16,7 @@ import {
   carregaGrupos,
   enviaNoGrupo,
   urlDoGrupo,
+  type ConviteNaConversa,
   aceitaAmizade,
   carregaAmigos,
   carregaAnteriores,
@@ -29,68 +31,147 @@ import {
 
 /* ---------- LISTA ---------- */
 
-function EuNoTopo({ fechar }: Readonly<{ fechar: () => void }>) {
+function EuNoTopo() {
   const eu = useApp((e) => e.eu)
   if (!eu) return null
   return (
-    <button
-      type="button"
-      className="sclme"
-      id="sclEu"
-      onClick={() => {
-        fechar()
-        navega({ tela: 'configuracoes', sub: 'conta' })
-      }}
-    >
+    <button type="button" className="sclme" id="sclEu" onClick={(e) => abrePerfil(eu.id, e.currentTarget)}>
       <Avatar p={{ id: eu.id, nome: eu.nome || eu.login, foto: eu.foto }} tam="g" />
       <span className="scltx">
         <b>{eu.nome || eu.login}</b>
         <span className="muted sm">@{eu.login}</span>
-        <span className="sm sclver">Editar o perfil ›</span>
+        <span className="sm sclver">Ver o seu perfil ›</span>
       </span>
     </button>
   )
 }
 
+type Achada = Pessoa & { exato?: boolean }
+
 function Adicionar() {
   const [login, setLogin] = useState('')
+  const [achadas, setAchadas] = useState<Achada[] | null>(null)
+  const [escolhida, setEscolhida] = useState<Achada | null>(null)
+  const [nota, setNota] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  const termo = login.trim()
+
+  useEffect(() => {
+    setEscolhida(null)
+    if (termo.length < 3) {
+      setAchadas(null)
+      return
+    }
+    let vivo = true
+    const t = setTimeout(() => {
+      api<{ contas: Achada[] }>('/api/usuarios/busca?q=' + encodeURIComponent(termo))
+        .then((r) => {
+          if (vivo) setAchadas(r.contas)
+        })
+        .catch(() => {
+          if (vivo) setAchadas([])
+        })
+    }, 300)
+    return () => {
+      vivo = false
+      clearTimeout(t)
+    }
+  }, [termo])
+
   function envia(): void {
-    const l = login.trim()
-    if (!l || ocupado) return
+    if (!escolhida || ocupado) return
     setOcupado(true)
-    pedeAmizade({ login: l })
+    pedeAmizade({ id: escolhida.id, nota: nota.trim() || undefined })
       .then((ok) => {
-        if (ok) setLogin('')
+        if (!ok) return
+        setLogin('')
+        setNota('')
+        setEscolhida(null)
+        setAchadas(null)
       })
       .catch(() => undefined)
       .finally(() => setOcupado(false))
   }
+
   return (
     <form
       className="scladd"
       onSubmit={(e) => {
         e.preventDefault()
-        envia()
+        if (escolhida) envia()
+        else {
+          const exata = achadas?.find((x) => x.exato)
+          if (exata) setEscolhida(exata)
+        }
       }}
     >
       <label className="flb" htmlFor="sclLogin">
         Adicionar pelo login
       </label>
-      <div className="linha">
-        <input
-          id="sclLogin"
-          className="inp"
-          value={login}
-          autoComplete="off"
-          spellCheck={false}
-          placeholder="login exato"
-          onChange={(e) => setLogin(e.target.value)}
-        />
-        <button type="submit" className="btn sec m" disabled={ocupado || !login.trim()}>
-          Adicionar
-        </button>
-      </div>
+      <input
+        id="sclLogin"
+        className="inp"
+        value={login}
+        autoComplete="off"
+        spellCheck={false}
+        placeholder="login de quem você quer adicionar"
+        aria-describedby="sclAchadasD"
+        onChange={(e) => setLogin(e.target.value)}
+      />
+      <p className="sr-only" id="sclAchadasD">
+        Escreva 3 letras ou mais para ver as contas mais parecidas.
+      </p>
+      {achadas !== null && (
+        <ul className="sclul sclachadas" aria-label="Contas encontradas" aria-live="polite">
+          {achadas.length === 0 && <li className="muted sm">Nenhuma conta com esse login.</li>}
+          {achadas.map((p) => (
+            <li key={p.id} className={'scllin' + (escolhida?.id === p.id ? ' escolhida' : '')}>
+              <Avatar p={p} />
+              <span className="sclnome">
+                <b>{p.nome}</b>
+                <span className="muted sm">@{p.login}</span>
+              </span>
+              {escolhida?.id !== p.id && (
+                <button
+                  type="button"
+                  className="btn sec m"
+                  data-achada={p.id}
+                  onClick={() => {
+                    setNota('')
+                    setEscolhida(p)
+                  }}
+                >
+                  Adicionar
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {escolhida && (
+        <div className="sclnota">
+          <label className="flb" htmlFor="sclNota">
+            {'Uma nota para ' + escolhida.nome + ' (opcional)'}
+          </label>
+          <textarea
+            id="sclNota"
+            className="inp"
+            rows={2}
+            maxLength={300}
+            value={nota}
+            placeholder="Ex.: sou o mestre da mesa de sábado"
+            onChange={(e) => setNota(e.target.value)}
+          />
+          <div className="linha">
+            <button type="submit" className="btn m" id="sclEnvia" disabled={ocupado}>
+              Enviar o pedido
+            </button>
+            <button type="button" className="btn fant m" onClick={() => setEscolhida(null)}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
     </form>
   )
 }
@@ -100,7 +181,8 @@ function Linha({
   children,
   abre,
   rotulo,
-}: Readonly<{ p: Pessoa & Partial<Amigo>; children?: ReactNode; abre?: () => void; rotulo?: string }>) {
+  nota,
+}: Readonly<{ p: Pessoa & Partial<Amigo>; children?: ReactNode; abre?: () => void; rotulo?: string; nota?: string }>) {
   return (
     <li className="scllin">
       <button
@@ -126,6 +208,7 @@ function Linha({
         <span className="sclnome">
           <b>{p.nome}</b>
           <span className="muted sm">@{p.login}</span>
+          {nota && <span className="sclnotatxt">{'“' + nota + '”'}</span>}
         </span>
       )}
       {children}
@@ -177,11 +260,11 @@ function Grupos() {
   )
 }
 
-function Lista({ fechar }: Readonly<{ fechar: () => void }>) {
-  const { carregado, erro, amigos, recebidos, enviados, bloqueados } = useSocial((e) => e)
+function Lista() {
+  const { carregado, erro, amigos, outras, recebidos, enviados, bloqueados } = useSocial((e) => e)
   return (
     <div className="scllista">
-      <EuNoTopo fechar={fechar} />
+      <EuNoTopo />
       <Adicionar />
       {erro && !carregado && <ErroAoCarregar texto={erro} tentar={() => void carregaAmigos()} />}
       {!carregado && !erro && <CarregandoLista linhas={3} rotulo="Carregando os amigos" />}
@@ -192,7 +275,7 @@ function Lista({ fechar }: Readonly<{ fechar: () => void }>) {
           </h3>
           <ul className="sclul">
             {recebidos.map((p) => (
-              <Linha key={p.id} p={p}>
+              <Linha key={p.id} p={p} nota={p.nota}>
                 <span className="sclacs">
                   <button type="button" className="btn m" onClick={() => void aceitaAmizade(p.id)}>
                     Aceitar
@@ -229,6 +312,18 @@ function Lista({ fechar }: Readonly<{ fechar: () => void }>) {
           ) : (
             <p className="muted sm">Adicione alguém pelo login ou pelo perfil de quem joga com você.</p>
           )}
+        </section>
+      )}
+      {carregado && outras.length > 0 && (
+        <section aria-labelledby="sclOut">
+          <h3 className="flb" id="sclOut">
+            Outras conversas
+          </h3>
+          <ul className="sclul">
+            {outras.map((a) => (
+              <Linha key={a.id} p={a} abre={() => void abreConversa(a.id)} />
+            ))}
+          </ul>
         </section>
       )}
       {carregado && <Grupos />}
@@ -273,7 +368,7 @@ function Lista({ fechar }: Readonly<{ fechar: () => void }>) {
 /* ---------- CONVERSA ---------- */
 
 function Conversa({ uid }: Readonly<{ uid: number }>) {
-  const amigo = useSocial((e) => e.amigos.find((a) => a.id === uid))
+  const amigo = useSocial((e) => e.amigos.find((a) => a.id === uid) ?? e.outras.find((a) => a.id === uid))
   const c = useSocial((e) => e.conversas[uid])
   const eu = useApp((e) => e.eu?.id)
   const nome = amigo?.nome ?? 'Conversa'
@@ -287,6 +382,9 @@ function Conversa({ uid }: Readonly<{ uid: number }>) {
       enviar={(t) => enviaMensagem(uid, t)}
       anteriores={() => void carregaAnteriores(uid)}
       tentar={() => void abreConversa(uid)}
+      podeEscrever={c?.podeEscrever ?? true}
+      semEscrever="Vocês poderão conversar quando dividirem uma mesa ou forem amigos."
+      especial={(m, minha) => (m.convite ? <CartaoDoConvite c={m.convite as ConviteNaConversa} minha={minha} /> : null)}
       cabeca={
         <>
           <button type="button" className="backb" id="sclVolta" onClick={() => void abreConversa(null)}>
@@ -300,7 +398,7 @@ function Conversa({ uid }: Readonly<{ uid: number }>) {
               title="Ver o perfil"
               onClick={(e) => abrePerfil(uid, e.currentTarget)}
             >
-              <Avatar p={amigo} online={amigo.online} />
+              <Avatar p={amigo} online={'online' in amigo && amigo.online} />
             </button>
           )}
           <b className="sclchnome">{nome}</b>
@@ -350,7 +448,7 @@ function ConversaDoGrupo({ gid }: Readonly<{ gid: number }>) {
   )
 }
 
-function Painel({ fechar }: Readonly<{ fechar: () => void }>) {
+function Painel() {
   const aberta = useSocial((e) => e.aberta)
   const grupo = useSocial((e) => e.grupoAberto)
   useEffect(() => {
@@ -359,10 +457,10 @@ function Painel({ fechar }: Readonly<{ fechar: () => void }>) {
     return () => lojaSocial.set({ aberta: null, grupoAberto: null })
   }, [])
   if (grupo !== null) return <ConversaDoGrupo gid={grupo} />
-  return aberta === null ? <Lista fechar={fechar} /> : <Conversa uid={aberta} />
+  return aberta === null ? <Lista /> : <Conversa uid={aberta} />
 }
 
 export function abrePainelSocial(origem: Element | null, comAmigo: number | null = null): void {
   void abreConversa(comAmigo)
-  janela('Amigos', (fechar) => <Painel fechar={fechar} />, { origem, classe: 'lateral', fundo: 'ov-lateral' })
+  janela('Amigos', () => <Painel />, { origem, classe: 'lateral', fundo: 'ov-lateral' })
 }

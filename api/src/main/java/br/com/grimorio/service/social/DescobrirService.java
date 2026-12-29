@@ -7,6 +7,8 @@ import br.com.grimorio.model.PedidoEntrada;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.repo.BloqueioRepo;
 import br.com.grimorio.repo.CampanhaRepo;
+import br.com.grimorio.repo.ConviteRepo;
+import br.com.grimorio.repo.MensagemChatRepo;
 import br.com.grimorio.repo.MembroRepo;
 import br.com.grimorio.repo.PedidoEntradaRepo;
 import br.com.grimorio.repo.UsuarioRepo;
@@ -32,7 +34,6 @@ import java.util.Set;
 public class DescobrirService {
     public static final int MENSAGEM_MAX = 500;
     private static final int PEDIDOS_POR_DIA = 20;
-    private static final String NAO_ACHEI = "campanha não encontrada";
 
     private final CampanhaRepo campanhas;
     private final MembroRepo membros;
@@ -41,9 +42,16 @@ public class DescobrirService {
     private final BloqueioRepo bloqueios;
     private final CampanhaService camp;
     private final Notificador avisos;
+    private final ConviteRepo convites;
+    private final MensagemChatRepo mensagens;
+    private final AmizadeService amizade;
 
     public DescobrirService(CampanhaRepo campanhas, MembroRepo membros, PedidoEntradaRepo pedidos, UsuarioRepo usuarios,
-                            BloqueioRepo bloqueios, CampanhaService camp, Notificador avisos) {
+                            BloqueioRepo bloqueios, CampanhaService camp, Notificador avisos, ConviteRepo convites,
+                            MensagemChatRepo mensagens, AmizadeService amizade) {
+        this.convites = convites;
+        this.mensagens = mensagens;
+        this.amizade = amizade;
         this.campanhas = campanhas;
         this.membros = membros;
         this.pedidos = pedidos;
@@ -92,26 +100,78 @@ public class DescobrirService {
     }
 
     @Transactional(readOnly = true)
-    public Map<String, Object> detalhe(Long eu, Long cid) {
-        Campanha c = publica(cid);
+    public Map<String, Object> detalhe(Long eu, Long cid, String k) {
+        Campanha c = acessivel(eu, cid, k);
         Usuario dono = usuarios.findById(c.getDonoId()).filter(Usuario::isAtivo).orElseThrow(PerfilService.NaoAchado::new);
         if (bloqueios.findByQuemIdAndAlvoId(c.getDonoId(), eu).isPresent()) throw new PerfilService.NaoAchado();
         int j = jogadores(membros.findByCampanhaIdOrderByPapelAscIdAsc(cid));
         boolean membro = membros.findByCampanhaIdAndUsuarioId(cid, eu).isPresent();
         boolean pedi = pedidos.findFirstByCampanhaIdAndUsuarioIdAndEstado(cid, eu, PedidoEntrada.PENDENTE).isPresent();
-        return cartao(c, dono, j, membro, pedi);
+        Map<String, Object> m = cartao(c, dono, j, membro, pedi);
+        m.put("convidado", !membro && convidado(eu, cid));
+        return m;
     }
 
-    private Campanha publica(Long cid) {
-        Campanha c = campanhas.findById(cid).orElseThrow(() -> new IllegalArgumentException(NAO_ACHEI));
-        if (!c.isPublica() || c.isArquivada()) throw new PerfilService.NaoAchado();
-        return c;
-    }
-
-    public Campanha capaPublica(Long cid) {
-        Campanha c = publica(cid);
+    public Campanha capaPublica(Long eu, Long cid, String k) {
+        Campanha c = acessivel(eu, cid, k);
         if (c.getCapa() == null || c.getCapa().isBlank()) throw new PerfilService.NaoAchado();
         return c;
+    }
+
+    private Campanha acessivel(Long eu, Long cid, String k) {
+        Campanha c = campanhas.findById(cid).orElseThrow(PerfilService.NaoAchado::new);
+        if (c.isArquivada()) throw new PerfilService.NaoAchado();
+        if (c.isPublica() || membros.findByCampanhaIdAndUsuarioId(cid, eu).isPresent()) return c;
+        if (k != null && !k.isBlank() && convites.findByToken(k.strip()).filter(x -> Objects.equals(x.getCampanhaId(), cid)).isPresent()) return c;
+        if (convidado(eu, cid)) return c;
+        throw new PerfilService.NaoAchado();
+    }
+
+    private boolean convidado(Long eu, Long cid) {
+        for (Long de : mensagens.quemConvidou(eu, cid))
+            if (membros.findByCampanhaIdAndUsuarioId(cid, de).filter(m -> m.getPapel() == Papel.MESTRE).isPresent()) return true;
+        return false;
+    }
+
+    /* ---------- CONVITES ---------- */
+
+    @Transactional
+    public Map<String, Object> convidar(Usuario eu, Long cid, Long id, String login) {
+        camp.exigeMestre(cid, eu.getId());
+        Campanha c = camp.porId(cid);
+        Usuario alvo = (id != null ? usuarios.findById(id) : usuarios.findByLoginIgnoreCase(login == null ? "" : login.strip()))
+                .filter(Usuario::isAtivo).orElseThrow(() -> new IllegalArgumentException("não achei essa conta"));
+        if (Objects.equals(alvo.getId(), eu.getId())) throw new IllegalArgumentException("você já está nesta campanha");
+        if (bloqueios.algumEntre(eu.getId(), alvo.getId())) throw new IllegalArgumentException("não achei essa conta");
+        if (membros.findByCampanhaIdAndUsuarioId(cid, alvo.getId()).isPresent())
+            throw new IllegalArgumentException(alvo.getNome() + " já está nesta campanha");
+        Map<String, Object> m = amizade.enviaConvite(eu, alvo, c);
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("ok", true);
+        r.put("para", PerfilService.cartao(alvo));
+        r.put("mensagem", m);
+        return r;
+    }
+
+    @Transactional
+    public Map<String, Object> entrar(Long eu, Long cid) {
+        Campanha c = campanhas.findById(cid).filter(x -> !x.isArquivada()).orElseThrow(PerfilService.NaoAchado::new);
+        if (membros.findByCampanhaIdAndUsuarioId(cid, eu).isEmpty()) {
+            if (!convidado(eu, cid)) throw new PerfilService.NaoAchado();
+            membros.save(new Membro(cid, eu, Papel.JOGADOR));
+            pedidos.findFirstByCampanhaIdAndUsuarioIdAndEstado(cid, eu, PedidoEntrada.PENDENTE).ifPresent(pedidos::delete);
+        }
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("id", c.getId());
+        r.put("nome", c.getNome());
+        return r;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> campanhaDoLink(String token) {
+        Long cid = convites.findByToken(token == null ? "" : token.strip()).map(x -> x.getCampanhaId())
+                .orElseThrow(() -> new IllegalArgumentException("esse link de convite não vale mais"));
+        return Map.of("campanhaId", cid);
     }
 
     private static Map<String, Object> cartao(Campanha c, Usuario dono, int jogadores, boolean membro, boolean pedi) {
@@ -122,7 +182,7 @@ public class DescobrirService {
         m.put("resumo", c.getResumoPublico() == null ? "" : c.getResumoPublico());
         m.put("frequencia", c.getFrequencia() == null ? "" : c.getFrequencia());
         m.put("capa", c.getCapa() != null && !c.getCapa().isBlank());
-        m.put("tema", c.getTema());
+        m.put("tema", c.temaDaDivulgacao());
         m.put("vagas", c.getVagas());
         m.put("jogadores", jogadores);
         m.put("lotada", lotada(c, jogadores));
@@ -142,8 +202,8 @@ public class DescobrirService {
     /* ---------- PEDIDOS ---------- */
 
     @Transactional
-    public Map<String, Object> pedir(Usuario eu, Long cid, String mensagem) {
-        Campanha c = publica(cid);
+    public Map<String, Object> pedir(Usuario eu, Long cid, String mensagem, String k) {
+        Campanha c = acessivel(eu.getId(), cid, k);
         if (membros.findByCampanhaIdAndUsuarioId(cid, eu.getId()).isPresent())
             throw new IllegalArgumentException("você já está nesta campanha");
         if (bloqueios.algumEntre(eu.getId(), c.getDonoId())) throw new PerfilService.NaoAchado();

@@ -29,7 +29,7 @@ export default async function areaQualidade() {
     if (cr(v['sobre-blood'], v.blood) < 4.5) ruins.push(id + ' sobre-blood');
     for (const f of ['bg', 'bg2']) if (cr(v['campo-borda'], v[f]) < 3) ruins.push(id + ' campo-borda/' + f);
   }
-  ok(Object.keys(T).length === 15, 'quinze temas');
+  ok(Object.keys(T).length === 16, 'dezesseis temas');
   ok(Object.values(T).every((t) => t.alt && Object.keys(t.alt).length === Object.keys(t.v).length), 'cada tema tem a outra paleta, claro ou escuro, com os mesmos tokens');
   ok(ruins.length === 0, 'texto 4,5:1 (o de perigo inclusive sobre o fundo tingido do botao) e borda de campo 3:1 nos ' + Object.keys(T).length + ' temas, claros e escuros' + (ruins.length ? ': ' + ruins.join(', ') : ''));
 

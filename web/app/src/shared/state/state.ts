@@ -52,31 +52,18 @@ export async function recarregaSessao(): Promise<Sessao> {
   return eu
 }
 
-type Partida = { convidou: number | null; aviso: string }
+type Partida = { convite: string | null; aviso: string }
 
 export async function carregaSessao(): Promise<Partida> {
   try {
     await esperaAcordar(recarregaSessao)
     const convite = parametro('convite')
-    if (!convite) {
-      lojaApp.set({ fase: 'pronto' })
-      return { convidou: null, aviso: '' }
-    }
-    limpaParametros()
-    try {
-      const c = await api<{ id: number; nome: string }>('/api/convites/' + encodeURIComponent(convite), {
-        method: 'POST',
-      })
-      await recarregaSessao()
-      lojaApp.set({ fase: 'pronto' })
-      return { convidou: c.id, aviso: 'Você entrou em ' + c.nome }
-    } catch (e) {
-      lojaApp.set({ fase: 'pronto' })
-      return { convidou: null, aviso: mensagemDeErro(e) || 'convite inválido' }
-    }
+    if (convite) limpaParametros()
+    lojaApp.set({ fase: 'pronto' })
+    return { convite: convite || null, aviso: '' }
   } catch (e) {
     lojaApp.set({ fase: 'erro', erro: mensagemDeErro(e) })
-    return { convidou: null, aviso: '' }
+    return { convite: null, aviso: '' }
   }
 }
 

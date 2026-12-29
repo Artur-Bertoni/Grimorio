@@ -494,6 +494,9 @@ html[data-int='desligado'] .palco .evfaixa:not(.mensagem) {
 .empty .vzfig {
   display: none;
 }
+.empty[data-materia]:has(> .vzfig)::before {
+  display: none;
+}
 
 /* ---------- dados em 3D ---------- */
 #dados3d {
@@ -625,6 +628,53 @@ html.imx-sem-tremor .fxtrilho.dano {
 }
 @media (prefers-reduced-motion: reduce) {
   .tarefaponta {
+    transition: none;
+  }
+}
+
+/* ---------- O MUNDO DO TEMA NO FUNDO DOS CARTOES ---------- */
+.fundomundo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.fundomundo .minimundo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.perfiljan,
+.dcjan,
+.dccard {
+  position: relative;
+  isolation: isolate;
+}
+:is(.perfiljan, .dcjan, .dccard) > :not(.fundomundo, .sr-only) {
+  position: relative;
+  z-index: 1;
+}
+:is(.perfiljan, .dcjan) > .fundomundo {
+  inset: calc(var(--s-4) * -1);
+  -webkit-mask: linear-gradient(to bottom, black 0%, black 30%, transparent 80%);
+  mask: linear-gradient(to bottom, black 0%, black 30%, transparent 80%);
+  opacity: 0.8;
+}
+.dccard > .fundomundo {
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease);
+}
+.dccard:is(:hover, :focus-visible, .vivo) > .fundomundo {
+  opacity: 0.9;
+}
+html:is([data-int='minimo'], [data-int='desligado']) .fundomundo {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dccard > .fundomundo {
     transition: none;
   }
 }

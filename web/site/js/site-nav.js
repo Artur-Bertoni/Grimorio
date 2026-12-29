@@ -64,7 +64,7 @@
     });
     Array.prototype.slice.call(document.body.attributes).forEach(function(a){ document.body.removeAttribute(a.name); });
     Array.prototype.forEach.call(doc.body.attributes,function(a){ document.body.setAttribute(a.name,a.value); });
-    var ficam=Array.prototype.filter.call(document.body.children,function(el){ return el.matches(".ambsite"); });
+    var ficam=Array.prototype.filter.call(document.body.children,function(el){ return el.matches(".ambsite,[data-fica]"); });
     var novos=Array.prototype.map.call(doc.body.childNodes,function(n){ return document.importNode(n,true); });
     document.body.replaceChildren(...ficam,...novos);
   }

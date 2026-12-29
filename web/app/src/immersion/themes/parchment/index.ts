@@ -380,10 +380,10 @@ const manifesto: Manifesto = {
     'Cada bloco tem sua própria pena: clique no lápis e escreva no lugar.',
     'Apagou algo sem querer? Ctrl+Z desfaz enquanto a tinta não secou.',
     'Arraste pelas três barrinhas para reordenar cenas, seções e itens.',
-    'O botão ? ao lado de cada título abre o guia daquela aba.',
+    'O botão ? ao lado de cada título abre o tour daquela aba.',
     'O mestre escolhe o que a mesa vê: segredos ficam no guia dele.',
     'Na aba Mapa, a névoa se desfaz conforme a visão dos tokens.',
-    'Em Configurações › Movimento você escolhe entre Completo, Suave e Desligado.',
+    'Em Configurações › Imersão você escolhe entre Épico, Equilibrado, Mínimo e Desligado.',
   ],
   vazio: [
     'Esta página ainda está em branco.',

@@ -29,6 +29,9 @@ public class Usuario {
     @Column(nullable = false, columnDefinition = "boolean not null default true")
     private boolean ativo = true;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean apoiador = false;
+
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm = Instant.now();
 
@@ -98,6 +101,9 @@ public class Usuario {
     @Column(name = "perfil_tema", length = 40)
     private String perfilTema;
 
+    @Column(name = "notificacoes_fora", nullable = false, length = 400, columnDefinition = "varchar(400) not null default ''")
+    private String notificacoesFora = "";
+
     @Column(name = "sem_senha", nullable = false, columnDefinition = "boolean not null default false")
     private boolean semSenha = false;
 
@@ -123,6 +129,11 @@ public class Usuario {
     public void setMostraWhatsapp(boolean v) { this.mostraWhatsapp = v; }
     public boolean isMostraDiscord() { return mostraDiscord; }
     public void setMostraDiscord(boolean v) { this.mostraDiscord = v; }
+    public String getNotificacoesFora() { return notificacoesFora == null ? "" : notificacoesFora; }
+    public void setNotificacoesFora(String v) { this.notificacoesFora = v == null ? "" : v; }
+    public boolean querNotificacao(String chave) {
+        return !java.util.Arrays.asList(getNotificacoesFora().split(",")).contains(chave);
+    }
     public boolean isMostraGoogle() { return mostraGoogle; }
     public void setMostraGoogle(boolean v) { this.mostraGoogle = v; }
     public String getPerfilTema() { return perfilTema; }
@@ -160,6 +171,8 @@ public class Usuario {
     public boolean isAdmin() { return admin; }
     public void setAdmin(boolean admin) { this.admin = admin; }
     public boolean isAtivo() { return ativo; }
+    public boolean isApoiador() { return apoiador; }
+    public void setApoiador(boolean v) { this.apoiador = v; }
     public void setAtivo(boolean ativo) { this.ativo = ativo; }
     public Instant getCriadoEm() { return criadoEm; }
     public void setCriadoEm(Instant criadoEm) { this.criadoEm = criadoEm; }

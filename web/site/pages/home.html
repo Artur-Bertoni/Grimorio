@@ -34,6 +34,7 @@
   "offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}
 ]}
 </script>
+<link rel="stylesheet" href="/app/estilo.css">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/site-theme.js"></script>
 <script type="module" src="/app/ambiente.js"></script>
@@ -82,17 +83,19 @@
     <ol class="passos">
       <li><h3>Crie a sua conta</h3><p>Só login e senha.</p></li>
       <li><h3>Abra uma campanha</h3><p>Comece do zero ou de um modelo e troque o vocabulário pelo do seu sistema.</p></li>
-      <li><h3>Convide a mesa</h3><p>Mande o link de convite. Quem entrar cai direto na campanha, como jogador ou como mestre.</p></li>
+      <li><h3>Convide a mesa</h3><p>Chame amigos ou mande um link. O convite chega na conversa, e quem abre o link pede para entrar.</p></li>
     </ol>
   </section>
 
-  <section class="larg" aria-labelledby="t-guias" id="parteGuias" hidden>
+  {{- $guias := include "/components/site-guides.html"}}
+  {{- if regexMatch "\t" $guias}}
+  <section class="larg" aria-labelledby="t-guias" id="parteGuias">
     <h2 id="t-guias">Guias para mestres</h2>
     <p class="sub">Como preparar sessões, organizar a campanha e conduzir a mesa, em qualquer sistema.</p>
-    <ul class="guias" id="listaGuias"></ul>
-    <template id="t-guia"><li><a href="/guias/"><h3>Guia</h3><p></p></a></li></template>
+    {{include "/components/site-guide-list.html" $guias 3 ""}}
     <p class="mais"><a href="/guias/">Ver todos os guias</a></p>
   </section>
+  {{- end}}
 
   <section class="larg" aria-labelledby="t-perguntas">
     <h2 id="t-perguntas">Perguntas frequentes</h2>

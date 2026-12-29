@@ -219,7 +219,7 @@ const manifesto: Manifesto = {
     'Remover não pergunta: você tem sete segundos para desfazer.',
     'No mapa, R abre a régua e I deixa um sinal de luz para a mesa.',
     'Na ficha, Shift com + ou − move a barra de cinco em cinco.',
-    'O ? ao lado do título de cada aba acende o caminho com um guia.',
+    'O ? ao lado do título de cada aba acende o caminho com um tour.',
     'Na sessão, Momentos chama um descanso para toda a mesa, e a lua corre suas fases.',
     'Configurações › Imersão escolhe entre Épico, Equilibrado, Mínimo e Desligado.',
     'Arraste pelas três barrinhas para mudar a ordem das coisas.',

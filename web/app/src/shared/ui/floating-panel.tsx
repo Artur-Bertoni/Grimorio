@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { gravarLocal, lerLocal } from '@/shared/state/store'
 import { anunciar, menu } from '@/shared/layers/layers'
+import { IconeFechar } from './icons'
 import { ALCA } from './sortable'
 
 export type Geo = { x: number; y: number; w: number; h: number }
@@ -170,7 +171,7 @@ export function PainelSolto({ id, prefixo, classe, rotulo, chave, cabeca, fechar
           </svg>
         </button>
         <button type="button" className="x" id={prefixo + 'X'} aria-label="Fechar o painel" onClick={fechar}>
-          ✕
+          <IconeFechar />
         </button>
       </div>
       {children}

@@ -120,13 +120,16 @@ function mdInline(s) {
 function markdown(texto) {
   const saida = [];
   let lista = null;
+  let tipoLista = 'ul';
   let par = [];
   const fechaPar = () => {
     if (par.length) saida.push('<p>' + mdInline(par.join(' ')) + '</p>');
     par = [];
   };
   const fechaLista = () => {
-    if (lista) saida.push('<ul>\n' + lista.map((l) => '<li>' + mdInline(l) + '</li>').join('\n') + '\n</ul>');
+    if (lista) {
+      saida.push(`<${tipoLista}>\n` + lista.map((l) => '<li>' + mdInline(l) + '</li>').join('\n') + `\n</${tipoLista}>`);
+    }
     lista = null;
   };
   for (const linha of String(texto).split('\n')) {
@@ -135,10 +138,13 @@ function markdown(texto) {
     if (!t) {
       fechaPar();
       fechaLista();
-    } else if (t.startsWith('- ') || t.startsWith('* ')) {
+    } else if (t.startsWith('- ') || t.startsWith('* ') || /^\d+\. /.test(t)) {
       fechaPar();
+      const tipo = /^\d/.test(t) ? 'ol' : 'ul';
+      if (lista && tipo !== tipoLista) fechaLista();
+      tipoLista = tipo;
       lista = lista ?? [];
-      lista.push(t.slice(2).trim());
+      lista.push(t.slice(t.indexOf(' ') + 1).trim());
     } else if (nivel >= 2 && nivel <= 4) {
       fechaPar();
       fechaLista();
@@ -166,6 +172,18 @@ function frente(texto) {
   return { Meta, Body: linhas.slice(fim + 1).join('\n') };
 }
 
+export class ErroHttp extends Error {
+  constructor(status) {
+    super('httpError ' + status);
+    this.status = status;
+  }
+}
+
+function regex(padrao) {
+  const m = /^\(\?([a-z]+)\)/.exec(padrao);
+  return m ? new RegExp(padrao.slice(m[0].length), m[1]) : new RegExp(padrao);
+}
+
 const FUNCOES = {
   eq: (a, b) => a === b,
   ne: (a, b) => a !== b,
@@ -182,6 +200,14 @@ const FUNCOES = {
   reverse: (l) => [...l].reverse(),
   sortAlpha: (l) => [...l].map(String).sort((a, b) => a.localeCompare(b)),
   hasSuffix: (suf, s) => String(s).endsWith(suf),
+  hasPrefix: (pre, s) => String(s).startsWith(pre),
+  trimPrefix: (pre, s) => (String(s).startsWith(pre) ? String(s).slice(pre.length) : String(s)),
+  trimSuffix: (suf, s) => (String(s).endsWith(suf) ? String(s).slice(0, -suf.length) : String(s)),
+  toString: (v) => (v === undefined || v === null ? '<nil>' : String(v)),
+  list: (...v) => v,
+  regexMatch: (padrao, s) => regex(padrao).test(String(s)),
+  toJson: (v) => JSON.stringify(v ?? null),
+  httpError: (status) => { throw new ErroHttp(status); },
   trim: (s) => String(s ?? '').trim(),
   regexReplaceAll: (padrao, s, troca) => String(s).replace(new RegExp(padrao, 'g'), troca.replaceAll('${', '$').replaceAll('}', '')),
   kindIs: (tipo, v) => (tipo === 'string' ? typeof v === 'string' : typeof v === tipo),
@@ -193,8 +219,12 @@ const FUNCOES = {
   env: function (k) { return this.env[k] ?? ''; },
   '.Cookie': function (k) { return this.cookies[k] ?? ''; },
   fileExists: function (arq) { return existsSync(join(this.raiz, arq)); },
-  listFiles: function (pasta) { return readdirSync(join(this.raiz, pasta)).sort().reverse(); },
-  readFile: function (arq) { return readFileSync(join(this.raiz, arq), 'utf8'); },
+  listFiles: function (pasta) {
+    const dir = pasta.replace(/\/+$/, '') + '/';
+    const virtuais = Object.keys(this.virtuais ?? {}).filter((a) => a.startsWith(dir) && !a.slice(dir.length).includes('/')).map((a) => a.slice(dir.length));
+    return readdirSync(join(this.raiz, pasta)).concat(virtuais).sort().reverse();
+  },
+  readFile: function (arq) { return this.virtuais?.[arq] ?? readFileSync(join(this.raiz, arq), 'utf8'); },
   include: function (arq, ...a) { return montaModelo(arq, { ...this, args: a, vars: {} }); },
 };
 

@@ -25,7 +25,14 @@ public class LoginComDuasEtapas extends DaoAuthenticationProvider {
     }
 
     public static class CodigoNecessario extends BadCredentialsException {
-        public CodigoNecessario() { super("falta o código das duas etapas"); }
+        private final Long uid;
+
+        public CodigoNecessario(Long uid) {
+            super("falta o código das duas etapas");
+            this.uid = uid;
+        }
+
+        public Long uid() { return uid; }
     }
 
     public static class CodigoErrado extends BadCredentialsException {
@@ -60,7 +67,7 @@ public class LoginComDuasEtapas extends DaoAuthenticationProvider {
                 .orElseThrow(() -> new BadCredentialsException("conta não encontrada"));
         if (!u.temDuasEtapas()) return;
         String codigo = pedido.getDetails() instanceof Detalhes d ? d.codigo() : null;
-        if (codigo == null || codigo.isBlank()) throw new CodigoNecessario();
+        if (codigo == null || codigo.isBlank()) throw new CodigoNecessario(u.getId());
         if (!duasEtapas.confere(u.getId(), codigo)) {
             Auditoria.evento("duas-etapas-errou", u.getId(), "");
             throw new CodigoErrado();

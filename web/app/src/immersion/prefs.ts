@@ -3,7 +3,7 @@ import { intensidadeAgora, lojaNivel } from '@/motion/level'
 import { cursorPermitido } from './cursor'
 import type { Intensidade } from './types'
 
-export type Chave = 'particulas' | 'cursor' | 'tremor' | 'flashes' | 'cinemas' | 'dados'
+export type Chave = 'particulas' | 'cursor' | 'tremor' | 'flashes' | 'cinemas' | 'dados' | 'murmurio'
 
 type Preferencias = Record<Chave, boolean>
 
@@ -16,9 +16,18 @@ export const ROTULOS: Record<Chave, string> = {
   flashes: 'Clarões',
   cinemas: 'Cenas de momentos',
   dados: 'Dados em 3D',
+  murmurio: 'Murmúrio nos grandes momentos',
 }
 
-const PADRAO: Preferencias = { particulas: true, cursor: true, tremor: true, flashes: true, cinemas: true, dados: true }
+const PADRAO: Preferencias = {
+  particulas: true,
+  cursor: true,
+  tremor: true,
+  flashes: true,
+  cinemas: true,
+  dados: true,
+  murmurio: true,
+}
 
 function le(): Preferencias {
   try {
@@ -76,6 +85,10 @@ export function cinemaLigado(i: Intensidade = intensidadeAgora()): boolean {
 
 export function dados3dLigado(i: Intensidade = intensidadeAgora()): boolean {
   return lojaPrefs.get().dados && (i === 'epico' || i === 'equilibrado')
+}
+
+export function murmurioLigado(): boolean {
+  return lojaPrefs.get().murmurio
 }
 
 export function cursorLigado(i: Intensidade = intensidadeAgora()): boolean {

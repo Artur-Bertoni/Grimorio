@@ -454,12 +454,6 @@ h1.page::after {
     transform: scale(0.94);
   }
 }
-@keyframes toastin {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 0.75rem);
-  }
-}
 .abriu[open] > .sbody,
 .abriu[open] > .rbody {
   animation: desce var(--dur-3) var(--ease);

@@ -1,28 +1,31 @@
-import { useRef, type KeyboardEvent as EventoTecla, type ReactNode } from 'react'
-import { alternaLib, EL, jaLib, type TipoElenco } from '@/features/cast/cast-state'
+import { useRef, type ReactNode } from 'react'
+import { EL, type TipoElenco } from '@/features/cast/cast-state'
 import { useGuia, type ItemElenco, type SessaoGuia } from '@/shared/state/guide'
 import { IMG } from '@/shared/lib/media'
 import { caminho, grava } from '@/shared/lib/paths'
 import { lojaSessao, mudaSessao, obrigatorios, sessaoAgora, txt, useSessaoUi } from './session-state'
-import { useApp, useVocab } from '@/shared/state/state'
+import { useVocab } from '@/shared/state/state'
+import { corta } from '@/shared/lib/text'
 import { FimEdicao, ICONE_TIRAR, Lapis, teclaDeLista, teclaDoBloco, TextoNl, useBloco } from '@/shared/edit/inline'
 import { editarElenco } from '@/features/cast/cast-forms'
 import { adicionarNaSessao, tiraDaSessao } from './session-forms'
-import { aviso } from '@/shared/layers/layers'
-import { abrirItem } from '@/features/cast/viewer'
+import { abrirItem, OlhoLiberar } from '@/features/cast/viewer'
 
 /* ---------- CAIXA ---------- */
 
-function Caixa({
-  k,
-  titulo,
-  aberta,
-  children,
-}: Readonly<{ k: string; titulo: ReactNode; aberta?: boolean; children: ReactNode }>) {
+type PropsCaixa = {
+  k: string
+  titulo: ReactNode
+  aberta?: boolean
+  vazia: boolean
+  children: ReactNode
+}
+
+function Caixa({ k, titulo, aberta, vazia, children }: Readonly<PropsCaixa>) {
   const atual = useSessaoUi((e) => e.rbox)
   const open = aberta || atual === k
   return (
-    <details className="rbox" data-rb={k} open={open}>
+    <details className={'rbox' + (vazia ? ' vazia' : '')} data-rb={k} open={open}>
       <summary
         onClick={(e) => {
           e.preventDefault()
@@ -134,11 +137,13 @@ function muda(sid: string) {
 
 /* ---------- PARTES ---------- */
 
-function Obrigatorios({ s, vai }: Readonly<{ s: SessaoGuia; vai: (cid: string, origem: Element) => void }>) {
+type PropsParte = { s: SessaoGuia }
+
+function Obrigatorios({ s, vai }: Readonly<PropsParte & { vai: (cid: string, origem: Element) => void }>) {
   const { vmin } = useVocab()
   const lista = obrigatorios(s)
   return (
-    <Caixa k="obrig" titulo="Não pode faltar">
+    <Caixa k="obrig" titulo="Não pode faltar" vazia={!lista.length}>
       <div className="rbody">
         {lista.length ? (
           <ul>
@@ -167,14 +172,14 @@ function Obrigatorios({ s, vai }: Readonly<{ s: SessaoGuia; vai: (cid: string, o
   )
 }
 
-function Fixos({ s }: Readonly<{ s: SessaoGuia }>) {
+function Fixos({ s }: Readonly<PropsParte>) {
   const raiz = useRef<HTMLDivElement>(null)
   const { k, ed } = useCaixaEd(s.id, 'fixos', raiz)
   const fixos = s.eventosFixos as { intro?: string; lista?: unknown[] }
   const lista = textos(fixos.lista)
   const m = muda(s.id)
   return (
-    <Caixa k="fixos" titulo="Eventos fixos" aberta={ed}>
+    <Caixa k="fixos" titulo="Eventos fixos" aberta={ed} vazia={!lista.length && !fixos.intro}>
       <div // NOSONAR
         className="rbody"
         ref={raiz}
@@ -217,7 +222,7 @@ function Fixos({ s }: Readonly<{ s: SessaoGuia }>) {
   )
 }
 
-function Prep({ s }: Readonly<{ s: SessaoGuia }>) {
+function Prep({ s }: Readonly<PropsParte>) {
   const raiz = useRef<HTMLDivElement>(null)
   const { k, ed } = useCaixaEd(s.id, 'prep', raiz)
   const prep = s.prep as { terPronto?: unknown[]; mecanicas?: unknown[] }
@@ -225,7 +230,7 @@ function Prep({ s }: Readonly<{ s: SessaoGuia }>) {
   const mec = textos(prep.mecanicas)
   const m = muda(s.id)
   return (
-    <Caixa k="prep" titulo="Preparação" aberta={ed}>
+    <Caixa k="prep" titulo="Preparação" aberta={ed} vazia={!ter.length && !mec.length}>
       <div // NOSONAR
         className="rbody"
         ref={raiz}
@@ -283,13 +288,13 @@ function Prep({ s }: Readonly<{ s: SessaoGuia }>) {
   )
 }
 
-function Notas({ s }: Readonly<{ s: SessaoGuia }>) {
+function Notas({ s }: Readonly<PropsParte>) {
   const { vmin } = useVocab()
   const raiz = useRef<HTMLDivElement>(null)
   const { k, ed } = useCaixaEd(s.id, 'notas', raiz)
   const plantado = txt(s.plantado)
   return (
-    <Caixa k="notas" titulo={'Notas da ' + vmin('sessao')} aberta={ed}>
+    <Caixa k="notas" titulo={'Notas da ' + vmin('sessao')} aberta={ed} vazia={!plantado.trim()}>
       <div // NOSONAR
         className="rbody"
         ref={raiz}
@@ -321,20 +326,15 @@ function Notas({ s }: Readonly<{ s: SessaoGuia }>) {
   )
 }
 
-function corta(t: string, n: number): string {
-  return t.length > n ? t.slice(0, n) + '…' : t
-}
-
 function LinhaElenco({
   sid,
   tp,
   x,
   mestre,
 }: Readonly<{ sid: string; tp: TipoElenco; x: ItemElenco; mestre: boolean }>) {
-  const { vmin } = useVocab()
-  const on = useApp((e) => jaLib(tp, x, e.mesaBruta))
   const img = typeof x.img === 'string' ? x.img : ''
-  const texto = corta(txt(tp === 'pistas' ? x.texto : x.desc), 110)
+  const inteiro = txt(tp === 'pistas' ? x.texto : x.desc)
+  const texto = inteiro.length > 110 ? corta(inteiro, 110) + '…' : inteiro
   function abre(alvo: Element): void {
     abrirItem(tp, x, {
       origem: alvo,
@@ -346,51 +346,23 @@ function LinhaElenco({
       tiraDaSessao: mestre ? () => tiraDaSessao(sid, tp, x.id) : undefined,
     })
   }
-  function tecla(e: EventoTecla<HTMLDivElement>): void {
-    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
-    e.preventDefault()
-    abre(e.currentTarget)
-  }
   return (
-    <div // NOSONAR
-      className="npcrow"
-      data-act="el-ver"
-      data-tp={tp}
-      data-id={x.id}
-      tabIndex={0}
-      role="button"
-      aria-label={'Abrir ' + x.nome}
-      onClick={(e) => abre(e.currentTarget)}
-      onKeyDown={tecla}
-    >
+    <div className="npcrow" data-tp={tp} data-id={x.id}>
       {img && <img src={IMG(img, 'mini')} alt="" loading="lazy" />}
       <div className="cresce minw0">
-        <b>{x.nome}</b>
-        {texto && <p>{texto}</p>}
-      </div>
-      {mestre && (
         <button
           type="button"
-          className={'libdot' + (on ? ' on' : '')}
-          aria-pressed={on}
-          aria-label={
-            (on ? 'Liberado para a ' + vmin('mesa') + ': ' : 'Liberar para a ' + vmin('mesa') + ': ') + x.nome
-          }
-          title={on ? 'Liberado para a ' + vmin('mesa') + '. Clique para tirar.' : 'Liberar para a ' + vmin('mesa')}
-          data-act="lib"
+          className="npcabre"
+          data-act="el-ver"
           data-tp={tp}
           data-id={x.id}
-          onClick={(e) => {
-            e.stopPropagation()
-            aviso(alternaLib(tp, x) ? 'Liberado para a ' + vmin('mesa') : 'Tirado da ' + vmin('mesa'), 'ok')
-          }}
-          onKeyDown={(e) => e.stopPropagation()}
+          onClick={(e) => abre(e.currentTarget.closest('.npcrow') ?? e.currentTarget)}
         >
-          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M2 6.3 4.6 9 10 3.2" />
-          </svg>
+          <b>{x.nome}</b>
         </button>
-      )}
+        {texto && <p>{texto}</p>}
+      </div>
+      {mestre && <OlhoLiberar tp={tp} x={x} />}
     </div>
   )
 }
@@ -402,7 +374,7 @@ function GrupoElenco({ s, tp, mestre }: Readonly<{ s: SessaoGuia; tp: TipoElenco
   const todos = useGuia((e) => e.guia?.elenco[tp])
   const itens = ids.map((id) => todos?.find((x) => x.id === id)).filter((x): x is ItemElenco => !!x)
   return (
-    <Caixa k={tp} titulo={Vm(EL[tp].vocs) + ' (' + itens.length + ')'}>
+    <Caixa k={tp} titulo={Vm(EL[tp].vocs) + ' (' + itens.length + ')'} vazia={!itens.length}>
       <div className="rbody">
         {itens.map((x) => (
           <LinhaElenco key={x.id} sid={s.id} tp={tp} x={x} mestre={mestre} />

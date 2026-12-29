@@ -1015,7 +1015,7 @@ export function Quadro({ s, aberto, painel }: Readonly<Props>) {
         </button>
       </fieldset>
       <div className="cvhint">
-        <span className="so-mouse">Clique para abrir · Arraste para mover · Roda do mouse dá zoom</span>
+        <span className="so-mouse">Clique para abrir · Arraste para mover · Ctrl + scroll dá zoom</span>
         <span className="so-toque">Toque para abrir · Um dedo move · Dois dedos dão zoom</span>
       </div>
     </div>

@@ -89,6 +89,7 @@ public class CampanhaService {
                 m.put("resumoPublico", c.getResumoPublico() == null ? "" : c.getResumoPublico());
                 m.put("frequencia", c.getFrequencia() == null ? "" : c.getFrequencia());
                 m.put("escondeLotada", c.isEscondeLotada());
+                m.put("temaPublico", c.getTemaPublico() == null ? "" : c.getTemaPublico());
                 m.put("jogadores", membros.findByCampanhaIdOrderByPapelAscIdAsc(c.getId()).stream().filter(x -> x.getPapel() == Papel.JOGADOR).count());
             }
             out.add(m);
@@ -125,7 +126,9 @@ public class CampanhaService {
     public record Edicao(String nome, String sistema, String descricao, String tema,
                          Boolean arquivada, String capa, Boolean rolagensAbertas) { }
 
-    public record Divulgacao(Boolean publica, Integer vagas, String resumo, String frequencia, Boolean escondeLotada) { }
+    public record Divulgacao(Boolean publica, Integer vagas, String resumo, String frequencia, Boolean escondeLotada, String tema) { }
+
+    private static final java.util.regex.Pattern TEMA = java.util.regex.Pattern.compile("[a-z][a-z0-9-]{0,39}");
 
     public static class PrecisaDeEmail extends RuntimeException {
         public PrecisaDeEmail() { super("para abrir a campanha no Descobrir, confirme um e-mail em Configurações › Conta"); }
@@ -146,6 +149,11 @@ public class CampanhaService {
         }
         if (d.vagas() != null) c.setVagas(Math.clamp(d.vagas(), 0, 99));
         if (d.escondeLotada() != null) c.setEscondeLotada(d.escondeLotada());
+        if (d.tema() != null) {
+            String t = d.tema().strip();
+            if (!t.isEmpty() && !TEMA.matcher(t).matches()) throw new IllegalArgumentException("tema inválido");
+            c.setTemaPublico(t.isEmpty() ? null : t);
+        }
         if (d.publica() != null) {
             if (d.publica() && !c.isPublica()) {
                 if (!emailValido) throw new PrecisaDeEmail();
@@ -238,46 +246,18 @@ public class CampanhaService {
     // ---------- convites ----------
 
     @Transactional
-    public Convite criarConvite(Long campanhaId, Long quem, Papel papel, String rotulo,
-                                int usosMax, Integer diasValidade) {
+    public String linkDaCampanha(Long campanhaId, Long quem, boolean novo) {
         exigeMestre(campanhaId, quem);
+        if (novo) convites.deleteByCampanhaId(campanhaId);
+        List<Convite> l = convites.findByCampanhaIdOrderByCriadoEmDesc(campanhaId);
+        if (!l.isEmpty()) return l.get(0).getToken();
         Convite c = new Convite();
         c.setCampanhaId(campanhaId);
-        c.setPapel(papel == null ? Papel.JOGADOR : papel);
-        c.setRotulo(rotulo == null ? "" : rotulo.trim());
-        c.setUsosMax(Math.clamp(usosMax, 1, 50));
-        if (diasValidade != null && diasValidade > 0)
-            c.setExpiraEm(Instant.now().plusSeconds(86400L * diasValidade));
+        c.setPapel(Papel.JOGADOR);
+        c.setRotulo("link");
+        c.setUsosMax(Integer.MAX_VALUE);
         c.setToken(token());
-        return convites.save(c);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Convite> convitesDe(Long campanhaId, Long quem) {
-        exigeMestre(campanhaId, quem);
-        return convites.findByCampanhaIdOrderByCriadoEmDesc(campanhaId);
-    }
-
-    @Transactional
-    public void apagarConvite(Long campanhaId, Long quem, Long conviteId) {
-        exigeMestre(campanhaId, quem);
-        convites.findById(conviteId)
-                .filter(c -> Objects.equals(c.getCampanhaId(), campanhaId))
-                .ifPresent(convites::delete);
-    }
-
-    @Transactional
-    public Campanha aceitarConvite(String token, Long usuarioId) {
-        Convite c = convites.travarPorToken(token == null ? "" : token.trim())
-                .orElseThrow(() -> new IllegalArgumentException("convite não encontrado"));
-        if (!c.valido()) throw new IllegalArgumentException("esse convite expirou ou já foi usado");
-        Campanha camp = porId(c.getCampanhaId());
-        if (membros.findByCampanhaIdAndUsuarioId(camp.getId(), usuarioId).isEmpty()) {
-            membros.save(new Membro(camp.getId(), usuarioId, c.getPapel()));
-            c.setUsos(c.getUsos() + 1);
-            convites.save(c);
-        }
-        return camp;
+        return convites.save(c).getToken();
     }
 
     private String token() {

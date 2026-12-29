@@ -121,7 +121,7 @@ main.board .cvwrap {
 }
 @media (max-width: 900px) {
   .railfloat {
-    width: min(88vw, 18.75rem);
+    width: min(calc(100% - 4.25rem), 18.75rem);
   }
   main.board {
     height: calc(100dvh - var(--hh, 5.75rem));
@@ -252,38 +252,6 @@ main.board .cvwrap {
 }
 .askrow button[hidden] {
   display: none;
-}
-.libdot {
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 1px solid var(--line2);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--fg3);
-  flex: 0 0 auto;
-  align-self: center;
-  background: var(--bg2);
-}
-.libdot svg {
-  width: 0.6875rem;
-  height: 0.6875rem;
-  opacity: 0.35;
-}
-.libdot:hover {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-.libdot:hover svg {
-  opacity: 0.8;
-}
-.libdot.on {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--sobre-gold);
-}
-.libdot.on svg {
-  opacity: 1;
 }
 .btn.libbtn.on {
   border-color: var(--fg2);
@@ -503,7 +471,7 @@ main.board .cvwrap {
 
 /* ---------- AREA DA MESA ---------- */
 body.jogador #btnTrilha,
-body.jogador .nowbar {
+body.jogador .nowbar:not(.damesa) {
   display: none !important;
 }
 .mesahd {
@@ -517,14 +485,15 @@ body.jogador .nowbar {
   font-size: var(--fs-3);
   color: var(--fg2);
   border: 1px solid var(--line2);
-  border-left: 2px solid var(--gold);
+  border-left: 2px solid var(--fg3);
   border-radius: var(--r);
-  background: color-mix(in srgb, var(--gold) 6%, transparent);
+  background: var(--bg2);
   padding: var(--s-2) var(--s-3);
+  margin-top: var(--s-3);
   margin-bottom: var(--s-4);
 }
 .gmstrip b {
-  color: var(--gold);
+  color: var(--fg);
   font-family: var(--ui);
   font-size: var(--fs-1);
   letter-spacing: 0;
@@ -547,6 +516,15 @@ body.jogador .nowbar {
   }
   .mesanav button {
     white-space: nowrap;
+  }
+  .mesanav.mais-dir {
+    mask: linear-gradient(90deg, black calc(100% - 2rem), transparent);
+  }
+  .mesanav.mais-esq {
+    mask: linear-gradient(90deg, transparent, black 2rem);
+  }
+  .mesanav.mais-esq.mais-dir {
+    mask: linear-gradient(90deg, transparent, black 2rem, black calc(100% - 2rem), transparent);
   }
 }
 .rescols {

@@ -1,4 +1,6 @@
 import { Carregando } from '@/shared/ui/loading'
+import { chaveDeNovidade, lembraCampanha } from '@/shared/navigation/go-to'
+import { marcaVisto, piscaNovidade } from '@/shared/lib/news-marks'
 import { PalcoDeEventos } from '@/immersion/EventStage'
 import { PreviaDoTema } from '@/theme/theme-preview'
 import {
@@ -20,8 +22,10 @@ import { Rolagens } from '@/features/dice/dice-window'
 import { Camadas } from '@/shared/layers/LayerHost'
 import { Momentos } from '@/immersion/moment-effects'
 import { AvisoDeNovidades } from '@/shared/layers/news-notice'
+import { NovoAceiteDosTermos } from '@/shared/layers/terms-notice'
 import { AvisosDePedidos } from '@/features/social/PendingNotice'
 import { AvisoDeInstalar } from '@/features/install/InstallNotice'
+import { AvisoDeConquistas } from '@/features/social/achievement-notice'
 import { ligaConta } from '@/features/social/social-state'
 import { registraServico } from '@/features/social/push'
 import { Despertar } from '@/shared/layers/wakeup'
@@ -33,15 +37,18 @@ import { TelaPendente } from '@/features/campaigns/PendingScreen'
 import { temaAtivo, trocarTema } from '@/theme/apply'
 import { Guias } from '@/tour/Tour'
 import { useTema } from '@/theme/preference'
-import { navega, useNav, useRota } from '@/shared/navigation/navigation'
+import { navega, useNav } from '@/shared/navigation/navigation'
 import { Troca } from '@/shared/ui/stage'
 import {
   abaDaRota,
   abasDaCampanha,
+  atualizaRota,
+  abasNoCelular,
   chaveDaTela,
   comparaRotas,
+  ehTelaDoJogador,
   formatarRota,
-  TELAS_DO_JOGADOR,
+  normalizaRota,
   type Aba,
   type Direcao,
   type Rota,
@@ -61,17 +68,11 @@ const Configuracoes = preguicosa(async () => ({
 }))
 const TelaSessoes = preguicosa(async () => ({ default: (await import('@/features/sessions/Sessions')).TelaSessoes }))
 const TelaMesa = preguicosa(async () => ({ default: (await import('@/features/table/Table')).TelaMesa }))
+const TelaDoJogador = preguicosa(async () => ({ default: (await import('@/features/table/Table')).TelaDoJogador }))
 const TelaSessao = preguicosa(async () => ({ default: (await import('@/features/sessions/Session')).TelaSessao }))
 const TelaMapa = preguicosa(async () => ({ default: (await import('@/features/map/Map')).TelaMapa }))
 
 const NENHUMA: Direcao = { tipo: 'nenhuma' }
-
-function normaliza(r: Rota, papel: Papel | null): Rota {
-  if (r.tela !== 'campanha' || papel !== 'JOGADOR') return r
-  if (!TELAS_DO_JOGADOR.has(r.view)) return { ...r, view: 'mesa', sub: 'resumos', extra: '' }
-  if (r.view === 'mesa' && !r.sub) return { ...r, sub: 'resumos' }
-  return r
-}
 
 type RotaCampanha = Extract<Rota, { tela: 'campanha' }>
 
@@ -94,9 +95,11 @@ function telaDoMestre(r: RotaCampanha): ReactNode {
 
 function telaDaCampanha(r: Rota, papel: Papel | null): ReactNode {
   if (!papel || r.tela !== 'campanha') return null
-  if (r.view === 'mesa') return <TelaMesa cid={r.cid} sub={r.sub} mestre={papel === 'MESTRE'} />
   if (r.view === 'mapa') return <TelaMapa cid={r.cid} sub={r.sub} />
-  return papel === 'MESTRE' ? telaDoMestre(r) : null
+  if (papel !== 'MESTRE')
+    return ehTelaDoJogador(r.view) ? <TelaDoJogador cid={r.cid} view={r.view} sub={r.sub} /> : null
+  if (r.view === 'mesa') return <TelaMesa cid={r.cid} sub={r.sub} />
+  return telaDoMestre(r)
 }
 
 function TelaDeErro({ texto }: Readonly<{ texto: string }>) {
@@ -182,7 +185,7 @@ function useDeslize(ativo: boolean, troca: (sinal: 1 | -1) => void): void {
 
 function tituloDaTela(r: Rota, abas: Aba[], sessao: string): string {
   if (r.tela === 'campanhas') return r.sub === 'descobrir' ? 'Descobrir' : 'Suas campanhas'
-  if (r.tela === 'configuracoes' || r.view === 'ajustes') return 'Configurações'
+  if (r.tela === 'configuracoes' || r.tela === 'administracao' || r.view === 'ajustes') return 'Configurações'
   if (r.view === 'sessao') return sessao
   return abas[abaDaRota(r, abas)]?.rotulo ?? ''
 }
@@ -192,20 +195,17 @@ function rolaPara(y: number): void {
   if (Math.abs(scrollY - y) > 2) requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' }))
 }
 
+const SUPORTE: Rota = { tela: 'configuracoes', sub: 'suporte' }
+
 function Rodape() {
-  const rota = useRota()
-  const suporte: Rota =
-    rota.tela === 'campanha'
-      ? { tela: 'campanha', cid: rota.cid, view: 'ajustes', sub: 'suporte', extra: '' }
-      : { tela: 'configuracoes', sub: 'suporte' }
   return (
     <footer className="rodape" id="rodape">
       <nav className="rdlinks" aria-label="Rodapé">
         <a
-          href={formatarRota(suporte)}
+          href={formatarRota(SUPORTE)}
           onClick={(e) => {
             e.preventDefault()
-            navega(suporte)
+            navega(SUPORTE)
           }}
         >
           Suporte
@@ -242,15 +242,19 @@ export function App() {
   const campanhas = useApp((e) => e.campanhas)
   const uid = useApp((e) => e.eu?.id ?? null)
   const { previa, n: versaoTema } = useTema()
-  const { V, Vm } = useVocab()
+  const { V, Vm, vmin } = useVocab()
   const estreita = useMedia(ESTREITA)
 
   const rota = nav.rota
   const daRota = rota.tela === 'campanha' ? campanhas.find((c) => c.id === rota.cid) : undefined
   const papel = daRota?.papel ?? null
-  const efetiva = useMemo(() => normaliza(rota, papel), [rota, papel])
-  const abas = useMemo(() => (efetiva.tela === 'campanha' ? abasDaCampanha(papel, Vm) : []), [efetiva.tela, papel, Vm])
-  const chave = fase === 'erro' ? 'erro' : chaveDaTela(efetiva, papel)
+  const efetiva = useMemo(() => normalizaRota(atualizaRota(rota), papel), [rota, papel])
+  const abas = useMemo(() => {
+    if (efetiva.tela !== 'campanha') return []
+    const todas = abasDaCampanha(papel, Vm, vmin)
+    return estreita ? abasNoCelular(todas, papel) : todas
+  }, [efetiva.tela, papel, Vm, vmin, estreita])
+  const chave = fase === 'erro' ? 'erro' : chaveDaTela(efetiva)
 
   const [palco, setPalco] = useState({ chave, rota: efetiva, dir: NENHUMA })
   if (palco.chave !== chave) setPalco({ chave, rota: efetiva, dir: comparaRotas(palco.rota, efetiva, abas) })
@@ -258,6 +262,12 @@ export function App() {
   useEffect(() => {
     if (formatarRota(efetiva) !== formatarRota(rota)) navega(efetiva, { substitui: true })
   }, [efetiva, rota])
+
+  useEffect(() => {
+    if (fase !== 'pronto') return
+    lembraCampanha(efetiva)
+    piscaNovidade(marcaVisto(chaveDeNovidade(efetiva)))
+  }, [fase, efetiva])
 
   useEffect(() => {
     if (fase !== 'pronto') return
@@ -338,7 +348,8 @@ export function App() {
   function conteudo(): ReactNode {
     if (fase === 'erro') return <TelaDeErro texto={erro} />
     if (efetiva.tela === 'campanhas') return <Campanhas />
-    if (efetiva.tela === 'configuracoes' || efetiva.view === 'ajustes') return <Configuracoes rota={efetiva} />
+    if (efetiva.tela === 'configuracoes' || efetiva.tela === 'administracao' || efetiva.view === 'ajustes')
+      return <Configuracoes rota={efetiva} />
     return telaDaCampanha(efetiva, papel) ?? <TelaPendente eyebrow={daRota?.nome ?? 'Grimório'} titulo={titulo} />
   }
 
@@ -372,14 +383,16 @@ export function App() {
             </Guarda>
           </Troca>
         </main>
-        <Rodape />
+        {!dentro && <Rodape />}
         <Rolagens />
       </div>
       <Camadas />
       <Despertar />
+      <NovoAceiteDosTermos />
       <AvisoDeNovidades />
       <AvisosDePedidos />
       <AvisoDeInstalar />
+      <AvisoDeConquistas />
       <Momentos />
       <PreviaDoTema />
       <PalcoDeEventos />

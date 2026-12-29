@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "rolagem", indexes = @Index(name = "ix_rolagem_campanha", columnList = "campanha_id, id"))
+@Table(name = "rolagem", indexes = {
+        @Index(name = "ix_rolagem_campanha", columnList = "campanha_id, id"),
+        @Index(name = "ix_rolagem_usuario", columnList = "usuario_id")})
 public class Rolagem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -1,3 +1,4 @@
+import type { VozMurmurio } from './murmur-plan'
 import type { Manifesto, Movimento, Rajada } from './types'
 
 const MOVIMENTO_PADRAO: Movimento = {
@@ -163,4 +164,21 @@ export const MANIFESTO_PADRAO: Manifesto = {
     ping: { cor: 'gold2', aneis: 3, ms: 1400 },
     aura: { cor: 'gold2', pulso: 1.6 },
   },
+}
+
+export const VOZ_PADRAO: VozMurmurio = {
+  fonte: 'voz',
+  tom: 147,
+  naipes: [0, 0, 7],
+  espalha: 9,
+  largura: 0.5,
+  registro: 1,
+  vogais: 'aoEu',
+  silaba: 0.22,
+  vibrato: 12,
+  sopro: 0.15,
+  folga: 0.15,
+  consoante: 0.2,
+  sala: { dur: 1.8, mistura: 0.4, escura: 0.5 },
+  volume: 0.7,
 }

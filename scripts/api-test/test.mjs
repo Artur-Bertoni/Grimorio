@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { createServer as servidorTcp } from "node:net";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 const B = process.env.BASE || "http://127.0.0.1:8123";
 let falhas = 0, total = 0;
@@ -188,9 +188,10 @@ console.log("\n=== publico e CSRF ===");
     ok(ids.length === new Set(ids).size, "nenhum id se repete na pagina", ids);
   }
   r = await anonimo.get("/guias/");
-  ok(r.s === 200 && /<h1>/.test(r.bruto.toString()), "/guias/ abre mesmo sem nenhum guia", r.s);
+  ok(r.s === 200 && /<h1>/.test(r.bruto.toString()), "/guias/ abre", r.s);
   const proibidos = [["/guias/nao-existe", "guia inexistente"], ["/pages/guide.html", "o modelo pedido direto"],
-                     ["/components/site-header.html", "pedaco de pagina"], ["/texts/updates/001-immersion.md", "arquivo de novidade"], ["/texts/privacy.md", "texto da privacidade"]];
+                     ["/components/site-header.html", "pedaco de pagina"], ["/texts/updates/001-immersion.md", "arquivo de novidade"], ["/texts/privacy.md", "texto da privacidade"],
+                     ["/texts/guides/como-organizar-npcs-da-campanha.md", "arquivo de guia"]];
   r = await anonimo.get("/apoie");
   ok(r.s === 301 && r.h.get("location") === "/sobre#apoie", "/apoie (o link da campanha do Apoia.se) leva a parte do apoio em /sobre", r.h.get("location"));
   r = await anonimo.get("/login;GRIMORIO=ABC123");
@@ -305,21 +306,25 @@ console.log("\n=== cadastro e login ===");
   ok(r.s === 404, "o app antigo nao e mais servido", r.s);
 }
 
-let cid, tokenConvite;
+let cid;
 console.log("\n=== campanha, convite, guia e mesa ===");
 {
   let r = await mestre.post("/api/campanhas", { nome: "Teste de API", sistema: "generico" });
   ok(r.s === 200 && r.d?.id, "cria campanha", r.d);
   cid = r.d.id;
-  r = await mestre.post(`/api/campanhas/${cid}/convites`, { papel: "JOGADOR", usos: 1, dias: 7, rotulo: "mesa" });
-  tokenConvite = r.d?.token;
-  ok(r.s === 200 && tokenConvite, "cria convite de jogador", r.d);
+  r = await mestre.get(`/api/campanhas/${cid}/link`);
+  const tokenConvite = r.d?.token;
+  ok(r.s === 200 && tokenConvite, "a campanha tem um link de convite", r.d);
 
   await jogador.ping();
   r = await jogador.post("/api/registrar", { login: "jogador", nome: "Jogador", senha: SENHA, convite: tokenConvite, aceite: true });
-  ok(r.s === 200 && r.d?.campanha === cid, "cadastro com convite entra na campanha", r.d);
+  ok(r.s === 200 && r.d?.campanha === undefined, "cadastro com o link nao entra direto na campanha", r.d);
   r = await jogador.entrar("jogador", SENHA);
   ok(r.s === 200, "jogador faz login");
+  r = await mestre.post(`/api/campanhas/${cid}/convidar`, { login: "jogador" });
+  ok(r.s === 200 && r.d?.mensagem?.convite?.id === cid, "mestre convida pelo login, e o convite vai na conversa", r.d);
+  r = await jogador.post(`/api/descobrir/${cid}/entrar`, {});
+  ok(r.s === 200 && r.d?.id === cid, "quem foi convidado entra pelo convite", r.d);
   r = await jogador.get("/api/sessao");
   ok(r.d?.admin === false, "jogador nao e admin", r.d);
 
@@ -1465,59 +1470,37 @@ console.log("\n=== modelos de campanha ===");
 
 console.log("\n=== guias do site ===");
 {
-  const md = (titulo, extra = "") => Buffer.from("---\ntitulo: \"" + titulo + "\"\ndescricao: \"Um guia de teste.\"\npublicado: \"2026-12-01\"\natualizado: \"2026-12-02\"\n" + extra + "---\n\n## Primeira parte\n\nTexto com {{env \"API_URL\"}} literal.\n");
-  const envia = (quem, nome, buf) => quem.post("/api/admin/guias", null, { form: forma("arquivo", buf, nome, "text/markdown") });
-  let r = await envia(jogador, "guia-teste.md", md("Guia de teste"));
-  ok(r.s === 403, "so a administracao envia guias", r.s);
-  r = await envia(mestre, "guia-teste.md", md("Guia de teste"));
-  ok(r.s === 200 && r.d?.slug === "guia-teste" && r.d.rascunho === false, "a administracao envia um guia", r.d);
-  r = await envia(mestre, "rascunho-teste.md", md("Rascunho de teste", "rascunho: true\n"));
-  ok(r.s === 200 && r.d?.rascunho === true, "guia com rascunho: true fica como rascunho", r.d);
-  r = await envia(mestre, "Nome Ruim.md", md("x"));
-  ok(r.s === 400 && /endereço/.test(r.d?.erro || ""), "nome de arquivo fora do padrao e recusado", r.d);
-  r = await envia(mestre, "sem-cabecalho.md", Buffer.from("## Sem cabecalho\n"));
-  ok(r.s === 400 && /cabeçalho/.test(r.d?.erro || ""), "guia sem cabecalho e recusado", r.d);
-  r = await envia(mestre, "data-ruim.md", Buffer.from("---\ntitulo: x\ndescricao: y\natualizado: 02/12/2026\n---\ntexto\n"));
-  ok(r.s === 400 && /AAAA-MM-DD/.test(r.d?.erro || ""), "data fora do formato e recusada", r.d);
-  r = await mestre.get("/api/admin/guias");
-  ok(r.s === 200 && r.d.length === 2 && r.d[0].slug === "guia-teste", "a administracao lista os guias", r.d);
-
-  r = await anonimo.get("/guias/guia-teste");
+  const NPCS = "como-organizar-npcs-da-campanha";
+  const DO_REPO = ["como-mestrar-misterio-sem-entregar-as-pistas", NPCS, "como-organizar-uma-campanha-de-rpg",
+                   "como-preparar-uma-sessao-de-rpg", "ficha-de-rpg-online-para-qualquer-sistema"];
+  let r = await anonimo.get("/guias/" + NPCS);
   const g = r.bruto.toString();
-  ok(r.s === 200 && /<h1>Guia de teste<\/h1>/.test(g) && /<h2[^>]*>Primeira parte<\/h2>/.test(g) && !/noindex/.test(g),
-     "o guia enviado abre montado do Markdown, indexavel", r.s);
-  ok(g.includes('{{env "API_URL"}}') || g.includes("{{env &quot;API_URL&quot;}}"), "chaves duplas no texto do guia aparecem como texto", (g.match(/Texto com[^<]*/) || [])[0]);
-  ok(/rel="canonical" href="https?:\/\/[^"/]+\/guias\/guia-teste"/.test(g), "o guia leva canonical absoluto",
+  ok(r.s === 200 && /<h1>Como criar e organizar os NPCs da sua campanha<\/h1>/.test(g) && /<h2[^>]*>A ficha de NPC em duas camadas<\/h2>/.test(g) && !/noindex/.test(g),
+     "o guia do repositorio abre montado do Markdown, indexavel", r.s);
+  ok(!/\{\{/.test(g), "nada do modelo sobra na pagina do guia");
+  ok(new RegExp('rel="canonical" href="https?://[^"/]+/guias/' + NPCS + '"').test(g), "o guia leva canonical absoluto",
      (g.match(/rel="canonical" href="[^"]*"/) || [])[0]);
   let ld = null;
   try { ld = JSON.parse((g.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1]); } catch { /* ignorado */ }
-  ok(ld?.["@graph"]?.some(x => x["@type"] === "Article" && x.headline === "Guia de teste"), "o guia leva dado estruturado de artigo valido");
+  ok(ld?.["@graph"]?.some(x => x["@type"] === "Article" && x.headline === "Como criar e organizar os NPCs da sua campanha"),
+     "o guia leva dado estruturado de artigo valido");
+  ok(DO_REPO.some(n => n !== NPCS && g.includes('href="/guias/' + n + '"')), "o guia mostra outros guias");
   r = await anonimo.get("/guias/");
-  ok(r.s === 200 && r.bruto.toString().includes('href="/guias/guia-teste"') && !r.bruto.toString().includes("rascunho-teste"),
-     "/guias/ lista os guias publicados, sem o rascunho", r.s);
+  const lista = r.bruto.toString();
+  ok(r.s === 200 && DO_REPO.every(n => lista.includes('href="/guias/' + n + '"')), "/guias/ lista os guias do repositorio", r.s);
+  const ordem = DO_REPO.map(n => lista.indexOf('href="/guias/' + n + '"'));
+  ok(ordem.every((p, i) => !i || ordem[i - 1] < p), "/guias/ em ordem alfabetica do nome", ordem);
+  const md = readFileSync(new URL("../../web/site/texts/guides/" + NPCS + ".md", import.meta.url), "utf8");
+  const atualizado = (md.match(/^atualizado:\s*"?(\d{4}-\d{2}-\d{2})/m) || [])[1];
   r = await anonimo.get("/sitemap.xml");
-  ok(/\/guias\/guia-teste<\/loc>\s*<lastmod>2026-12-02<\/lastmod>/.test(r.bruto.toString()) && !/rascunho-teste/.test(r.bruto.toString()),
-     "o sitemap lista o guia publicado com a data, sem o rascunho", r.bruto.toString().slice(0, 500));
-  r = await anonimo.get("/api/publico/guias");
-  ok(r.s === 200 && /^guia-teste\t2026-12-02\t0\tGuia de teste\t/m.test(r.bruto.toString()) && !/rascunho-teste/.test(r.bruto.toString()),
-     "a lista publica de guias nao mostra rascunho a quem nao e da administracao", r.bruto.toString());
-  r = await anonimo.get("/guias/rascunho-teste");
-  ok(r.s === 404, "rascunho da 404 para quem nao e da administracao", r.s);
-  r = await anonimo.get("/api/publico/guias/rascunho-teste");
-  ok(r.s === 404, "o texto do rascunho nao sai pela api publica", r.s);
-  r = await mestre.get("/guias/rascunho-teste");
-  ok(r.s === 200 && /noindex/.test(r.bruto.toString()), "a administracao ve o rascunho no site, fora da busca", r.s);
-  r = await mestre.get("/api/admin/guias/guia-teste/arquivo");
-  ok(r.s === 200 && r.bruto.toString().startsWith('---\ntitulo: "Guia de teste"') && /attachment/.test(r.h.get("content-disposition") || ""),
-     "a administracao baixa o arquivo original do guia", r.h.get("content-disposition"));
-  r = await envia(mestre, "guia-teste.md", md("Guia de teste revisto"));
-  ok(r.s === 200, "o mesmo nome e aceito de novo", r.s);
-  r = await anonimo.get("/guias/guia-teste");
-  ok(/<h1>Guia de teste revisto<\/h1>/.test(r.bruto.toString()), "enviar com o mesmo nome troca o guia", r.s);
-  r = await mestre.del("/api/admin/guias/rascunho-teste");
-  ok(r.s === 204, "a administracao apaga um guia", r.s);
+  ok(atualizado && new RegExp("/guias/" + NPCS + "</loc>\\s*<lastmod>" + atualizado + "</lastmod>").test(r.bruto.toString()),
+     "o sitemap lista o guia com a data", r.bruto.toString().slice(0, 500));
+  r = await mestre.get("/guias/" + NPCS);
+  ok(r.s === 200 && !/noindex/.test(r.bruto.toString()), "a administracao ve o mesmo guia que os outros", r.s);
+  const fora = await Promise.all(["/api/publico/guias", "/api/publico/guias/" + NPCS].map(c => anonimo.get(c)));
+  ok(fora.every(x => x.s === 404), "os guias nao saem mais pela api", fora.map(x => x.s));
   r = await mestre.get("/api/admin/guias");
-  ok(r.d?.length === 1, "o guia apagado sai da lista", r.d);
+  ok(r.s === 404, "a administracao nao tem mais envio de guias", r.s);
 }
 
 console.log("\n=== administracao e suporte ===");
@@ -1609,7 +1592,7 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
 
   r = await anonimo.get("/privacidade");
   ok(r.s === 200 && /text\/html/.test(r.tipo), "/privacidade e uma pagina publica", r.s);
-  ok(/class="faixa-topo"/.test(r.bruto.toString()) && !/\{\{/.test(r.bruto.toString()), "/privacidade sai montada, com o topo do site", r.s);
+  ok(/class="top fora"/.test(r.bruto.toString()) && !/\{\{/.test(r.bruto.toString()), "/privacidade sai montada, com o topo do site", r.s);
   ok(/Lei Geral de Proteção de Dados/.test(r.bruto.toString()) && /<h1 id="tit">Privacidade<\/h1>/.test(r.bruto.toString()), "/privacidade traz o texto do arquivo do repositorio", r.s);
   ok(/<title>Política de privacidade do Grimório/.test(r.bruto.toString()) && /rel="canonical" href="[^"]*\/privacidade"/.test(r.bruto.toString()), "/privacidade tem titulo e canonical proprios", r.s);
   r = await anonimo.get("/termos");
@@ -1696,27 +1679,60 @@ console.log("\n=== mesa: membros, papeis, convites e a lista de campanhas ===");
   const cm = r.d.id;
   const ana = await conta("ana-mesa"), beto = await conta("beto-mesa");
 
-  r = await mestre.post(`/api/campanhas/${cm}/convites`, { papel: "JOGADOR", usos: 2, dias: 3, rotulo: "  amigos  " });
-  const conv = r.d;
-  ok(r.s === 200 && conv?.token && conv.usosMax === 2 && conv.rotulo === "amigos" && conv.expiraEm, "convite guarda usos, validade e o rotulo sem espacos", conv);
-  r = await ana.p.post(`/api/convites/${conv.token}`, {});
-  ok(r.s === 200 && r.d?.id === cm, "aceitar o convite entra na campanha", r.d);
-  r = await ana.p.post(`/api/convites/${conv.token}`, {});
-  ok(r.s === 200, "aceitar de novo nao da erro", r.s);
-  r = await mestre.get(`/api/campanhas/${cm}/convites`);
-  ok(r.s === 200 && r.d?.find((c) => c.id === conv.id)?.usos === 1, "quem ja esta na mesa nao gasta outro uso", r.d);
-  r = await beto.p.post(`/api/convites/${conv.token}`, {});
-  ok(r.s === 200, "o segundo uso entra", r.s);
+  const idMestre = (await mestre.get("/api/sessao")).d.id;
+  r = await mestre.get(`/api/campanhas/${cm}/link`);
+  const link = r.d?.token;
+  ok(r.s === 200 && link && (await mestre.get(`/api/campanhas/${cm}/link`)).d?.token === link, "o link da campanha e um so", r.d);
+  r = await ana.p.get(`/api/convites/${link}`);
+  ok(r.s === 200 && r.d?.campanhaId === cm, "o link diz qual campanha abrir", r.d);
+  r = await ana.p.post(`/api/convites/${link}`, {});
+  ok(r.s >= 400 && !(await ana.p.get("/api/campanhas")).d.some((c) => c.id === cm), "o link nao poe ninguem direto na mesa", r.s);
+  r = await ana.p.get(`/api/descobrir/${cm}`);
+  ok(r.s === 404, "sem o link, a campanha fechada nao aparece", r.s);
+  r = await ana.p.get(`/api/descobrir/${cm}?k=${link}`);
+  ok(r.s === 200 && r.d?.id === cm && r.d?.convidado === false, "com o link, a campanha aparece para pedir entrada", r.d);
+  r = await ana.p.post(`/api/descobrir/${cm}/pedido`, { mensagem: "oi", k: link });
+  ok(r.s === 200 && r.d?.situacao === "pedido", "pede entrada pelo link", r.d);
+  r = await mestre.get(`/api/campanhas/${cm}/pedidos`);
+  const pedAna = r.d?.find((p) => p.usuario?.id === ana.id);
+  ok(r.s === 200 && pedAna, "o pedido chega ao mestre", r.d);
+  r = await mestre.post(`/api/campanhas/${cm}/pedidos/${pedAna?.id}/aceitar`, {});
+  ok(r.s === 200 && (await ana.p.get("/api/campanhas")).d.some((c) => c.id === cm && c.papel === "JOGADOR"), "aceito, entra como jogador", r.d);
+
+  r = await mestre.post(`/api/campanhas/${cm}/convidar`, { login: "beto-mesa" });
+  ok(r.s === 200 && r.d?.para?.id === beto.id, "mestre convida quem nao e amigo pelo login", r.d);
+  r = await beto.p.get(`/api/conversas/${idMestre}`);
+  ok(r.s === 200 && r.d?.mensagens?.some((m) => m.convite?.id === cm && m.convite?.membro === false) && r.d?.podeEscrever === false, "o convite chega na conversa, e sem mesa em comum so ele aparece", r.d);
+  r = await beto.p.get("/api/amigos");
+  ok(r.s === 200 && r.d?.outras?.some((p) => p.id === idMestre && p.podeEscrever === false), "a conversa entra em Outras conversas", r.d?.outras);
+  r = await beto.p.post(`/api/conversas/${idMestre}`, { texto: "oi" });
+  ok(r.s === 400, "sem amizade nem mesa, nao da para escrever", r.s);
+  r = await beto.p.get(`/api/descobrir/${cm}`);
+  ok(r.s === 200 && r.d?.convidado === true, "o convidado ve a campanha fechada, com Entrar", r.d);
+  r = await beto.p.post(`/api/descobrir/${cm}/entrar`, {});
+  ok(r.s === 200 && r.d?.id === cm, "Entrar poe o convidado na mesa", r.d);
+  r = await beto.p.post(`/api/conversas/${idMestre}`, { texto: "cheguei" });
+  ok(r.s === 200, "dividindo a mesa, os dois podem escrever", r.s);
+  r = await mestre.post(`/api/campanhas/${cm}/convidar`, { login: "beto-mesa" });
+  ok(r.s === 400 && /já está/.test(r.d?.erro || ""), "convidar quem ja esta na mesa responde claro", r.d);
   const caio = await conta("caio-mesa");
-  r = await caio.p.post(`/api/convites/${conv.token}`, {});
-  ok(r.s === 400 && /expirou|usado/.test(r.d?.erro || ""), "convite gasto nao entra mais", r.d);
-  r = await caio.p.post("/api/convites/nao-existe-mesmo", {});
-  ok(r.s === 400 && /encontrado/.test(r.d?.erro || ""), "convite que nao existe responde claro", r.d);
+  r = await caio.p.post(`/api/descobrir/${cm}/entrar`, {});
+  ok(r.s === 404, "quem nao foi convidado nao entra", r.s);
+  r = await caio.p.get(`/api/conversas/${idMestre}`);
+  ok(r.s === 400, "e nao abre conversa com quem nao conhece", r.s);
+  r = await ana.p.post(`/api/campanhas/${cm}/convidar`, { login: "caio-mesa" });
+  ok(r.s === 403, "jogador nao convida", r.s);
+  r = await mestre.post(`/api/campanhas/${cm}/link`, {});
+  ok(r.s === 200 && r.d?.token && r.d.token !== link, "gerar outro link troca a chave", r.d);
+  r = await caio.p.get(`/api/convites/${link}`);
+  ok(r.s === 400, "e o link anterior para de abrir", r.s);
+  r = await caio.p.get(`/api/descobrir/${cm}?k=${link}`);
+  ok(r.s === 404, "nem mostra a campanha", r.s);
 
   r = await ana.p.get(`/api/campanhas/${cm}/membros`);
   ok(r.s === 200 && r.d?.length === 3 && r.d[0].dono === true && r.d.filter((m) => m.papel === "JOGADOR").length === 2, "jogador ve quem esta na mesa, com o mestre primeiro", r.d);
-  r = await ana.p.get(`/api/campanhas/${cm}/convites`);
-  ok(r.s === 403, "jogador nao ve os convites", r.s);
+  r = await ana.p.get(`/api/campanhas/${cm}/link`);
+  ok(r.s === 403, "jogador nao ve o link", r.s);
   r = await ana.p.put(`/api/campanhas/${cm}/membros/${beto.id}`, { papel: "MESTRE" });
   ok(r.s === 403, "jogador nao troca papel", r.s);
   r = await mestre.put(`/api/campanhas/${cm}/membros/${ana.id}`, { papel: "MESTRE" });
@@ -1743,12 +1759,6 @@ console.log("\n=== mesa: membros, papeis, convites e a lista de campanhas ===");
   r = await mestre.post(`/api/campanhas/${cm}/sair`, {});
   ok(r.s === 400 && /dono/.test(r.d?.erro || ""), "o dono nao sai da propria campanha", r.d);
 
-  r = await mestre.del(`/api/campanhas/${cm}/convites/${conv.id}`);
-  ok(r.s === 204, "mestre apaga o convite", r.s);
-  r = await mestre.get(`/api/campanhas/${cm}/convites`);
-  ok(r.s === 200 && !r.d.some((c) => c.id === conv.id), "e ele some da lista", r.d);
-  r = await mestre.del(`/api/campanhas/${cid}/convites/${conv.id}`);
-  ok(r.s === 204, "apagar convite de outra campanha nao faz nada", r.s);
 
   r = await mestre.put(`/api/campanhas/${cm}`, { nome: "  Mesa renomeada  ", descricao: " desc ", tema: "floresta", arquivada: true, rolagensAbertas: false });
   ok(r.s === 200, "mestre edita a campanha", r.d);
@@ -2130,8 +2140,18 @@ console.log("\n=== seguranca (regressao) ===");
     ok(r.s === 401 && r.d?.codigo !== "duas-etapas", "S-11: senha errada nao revela que a conta tem duas etapas", r.d);
     r = await outra.req("POST", "/api/login", { login: "seg-admin", senha: SENHA, codigo: "000000" === totp(seg, agora) ? "111111" : "000000" }, { urlenc: true });
     ok(r.s === 401 && r.d?.codigo === "codigo-errado", "S-11: codigo errado nao entra", r.d);
-    r = await outra.req("POST", "/api/login", { login: "seg-admin", senha: SENHA, codigo: totp(seg, agora) }, { urlenc: true });
-    ok(r.s === 200, "S-11: senha e codigo certos entram", r.s);
+    r = await outra.post("/api/publico/duas-etapas", { codigo: "000000" === totp(seg, agora) ? "111111" : "000000" });
+    ok(r.s === 401 && r.d?.codigo === "codigo-errado", "S-11: na tela do codigo, o errado nao entra", r.d);
+    r = await outra.get("/api/sessao");
+    ok(r.s === 401, "S-11: com a senha certa e sem o codigo, a sessao ainda nao entrou", r.s);
+    r = await outra.post("/api/publico/duas-etapas", { codigo: totp(seg, agora) });
+    ok(r.s === 200, "S-11: depois da senha, o codigo certo entra", r.d);
+    r = await outra.get("/api/sessao");
+    ok(r.s === 200 && r.d?.login === "seg-admin", "S-11: e a sessao passa a ser da conta", r.d?.login);
+    const semSenha = new Pessoa("seg-admin-4");
+    await semSenha.ping();
+    r = await semSenha.post("/api/publico/duas-etapas", { codigo: totp(seg, agora) });
+    ok(r.s === 410, "S-11: o codigo sozinho, sem a senha antes, nao entra", r.s);
     const terceira = new Pessoa("seg-admin-3");
     await terceira.ping();
     r = await terceira.req("POST", "/api/login", { login: "seg-admin", senha: SENHA, codigo: totp(seg, agora) }, { urlenc: true });
@@ -2429,6 +2449,55 @@ console.log("\n=== social: perfil, amigos, conversa, descobrir e pedidos ===");
 
   r = await ana.p.post("/api/campanhas", { nome: "Cripta Aberta", sistema: "Sistema A" });
   const cAb = r.d?.id;
+
+  r = await ana.p.get("/api/eu/conquistas");
+  const cq = (id) => r.d?.conquistas?.find((x) => x.id === id);
+  ok(r.s === 200 && cq("mestra")?.nivel === 1 && cq("amigos")?.valor === 1 && cq("dados")?.nivel === 0,
+    "a conta ve as proprias conquistas, com o numero e o nivel", r.d?.conquistas);
+  ok(r.d?.novas?.some((x) => x.id === "mestra") && r.d?.novas?.some((x) => x.id === "amigos"), "o nivel novo vem para avisar", r.d?.novas);
+  r = await ana.p.post("/api/eu/conquistas/avisadas");
+  ok(r.s === 200, "marca os niveis como avisados", r.s);
+  r = await ana.p.get("/api/eu/conquistas");
+  ok(r.d?.novas?.length === 0, "avisado, o nivel nao volta como novo", r.d?.novas);
+  r = await ana.p.put("/api/eu/conquistas", { insignias: ["mestra", "amigos", "guias", "joga"] });
+  ok(r.s === 400, "mais de tres insignias e recusado", r.s);
+  r = await ana.p.put("/api/eu/conquistas", { insignias: ["dados"] });
+  ok(r.s === 400, "insignia ainda nao conquistada e recusada", r.s);
+  r = await ana.p.put("/api/eu/conquistas", { insignias: ["mestra", "amigos"] });
+  ok(r.s === 200 && r.d?.insignias?.join() === "mestra,amigos", "escolhe as insignias do perfil", r.d);
+  r = await bia.p.get(`/api/usuarios/${ana.id}/perfil`);
+  ok(r.d?.insignias?.length === 2 && r.d.insignias[0].id === "mestra" && r.d.insignias[0].nivel === 1 && !("valor" in r.d.insignias[0]),
+    "a amiga ve as insignias escolhidas no perfil, sem as contagens", r.d?.insignias);
+  r = await caio.p.get(`/api/usuarios/${ana.id}/perfil`);
+  ok(r.s === 404 && !JSON.stringify(r.d || {}).includes("insignias"), "quem nao pode ver o perfil nao ve as insignias (404)", r.s);
+  await ana.p.put("/api/eu/conquistas", { esconde: true });
+  r = await bia.p.get(`/api/usuarios/${ana.id}/perfil`);
+  ok(Array.isArray(r.d?.insignias) && r.d.insignias.length === 0, "escondidas, as insignias somem do perfil", r.d?.insignias);
+  r = await ana.p.put("/api/eu/conquistas", { esconde: false });
+  ok(r.s === 200 && r.d?.esconde === false && r.d?.insignias?.length === 2, "mostrar de novo guarda a escolha", r.d);
+  r = await anonimo.get("/api/eu/conquistas");
+  ok(r.s === 401, "as conquistas pedem conta", r.s);
+
+  ok(!cq("apoio"), "quem nao apoia nao ve a conquista de apoiador", r.d?.conquistas);
+  r = await bia.p.put(`/api/admin/usuarios/${ana.id}`, { apoiador: true });
+  ok(r.s === 403, "so a administracao marca quem apoia (403)", r.s);
+  r = await mestre.put(`/api/admin/usuarios/${ana.id}`, { apoiador: true });
+  ok(r.s === 200, "a administracao marca a conta como apoiadora", r.d);
+  r = await mestre.get("/api/admin/usuarios");
+  ok(r.d?.find?.((x) => x.id === ana.id)?.apoiador === true, "a lista de contas mostra quem apoia", r.s);
+  r = await ana.p.get("/api/eu/conquistas");
+  ok(cq("apoio")?.nivel === 1 && cq("apoio")?.unica === true && r.d?.novas?.some((x) => x.id === "apoio"),
+    "a conta marcada ganha a conquista de apoiador, de um nivel so, e ela vem para avisar", r.d);
+  r = await ana.p.put("/api/eu/conquistas", { insignias: ["mestra", "apoio"] });
+  r = await bia.p.get(`/api/usuarios/${ana.id}/perfil`);
+  ok(r.d?.insignias?.some((x) => x.id === "apoio" && x.nivel === 1), "a insignia de apoiador vai para o perfil", r.d?.insignias);
+  await mestre.put(`/api/admin/usuarios/${ana.id}`, { apoiador: false });
+  r = await bia.p.get(`/api/usuarios/${ana.id}/perfil`);
+  ok(!r.d?.insignias?.some((x) => x.id === "apoio"), "desmarcar tira a insignia de apoiador do perfil", r.d?.insignias);
+  r = await ana.p.get("/api/eu/conquistas");
+  ok(!cq("apoio") && r.d?.insignias?.join() === "mestra", "e a conquista sai da lista", r.d);
+  await ana.p.put("/api/eu/conquistas", { insignias: ["mestra", "amigos"] });
+
   r = await ana.p.put(`/api/campanhas/${cAb}/divulgacao`, { publica: true, resumo: "Uma cripta antiga", vagas: 1 });
   ok(r.s === 400 && r.d?.codigo === "email-necessario", "sem e-mail, a campanha nao abre", r.d);
   await ana.p.put("/api/perfil", { email: "soc-ana@exemplo.com", senhaAtual: SENHA });

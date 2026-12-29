@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import CEU from './sky'
 
 /* ---------- RITMO DO CLIMA ---------- */
 
@@ -133,7 +135,7 @@ function gota(c: ContextoAmbiente): HTMLCanvasElement {
   const tam = 32
   return pintada(tam, tam, (g) => {
     const r = tam / 2
-    g.fillStyle = c.cor('fg', 0.07)
+    g.fillStyle = c.cor('fg', 0.1)
     g.beginPath()
     g.arc(r, r, r - 2, 0, Math.PI * 2)
     g.fill()
@@ -163,6 +165,7 @@ const entre = (a: number, b: number) => a + Math.random() * (b - a)
 /* ---------- O ESCRITORIO (FUNDO) ---------- */
 
 function escritorio(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorAmbiente {
+  const shader = !!c.ceu
   const { ctx, mouse } = c
   let w = c.w
   let h = c.h
@@ -213,6 +216,19 @@ function escritorio(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorA
   }
   for (let i = 0; i < nF; i++) nasceFumo(i, true)
   for (let i = 0; i < nP; i++) nascePoeira(i)
+
+  const nR = shader ? 0 : Math.round(70 * d)
+  const rx = new Float32Array(nR)
+  const ry = new Float32Array(nR)
+  const rl = new Float32Array(nR)
+  const rv = new Float32Array(nR)
+  const nasceChuva = (i: number, espalha: boolean) => {
+    rx[i] = Math.random() * (w + h * 0.3) - h * 0.3
+    ry[i] = espalha ? Math.random() * h : -entre(10, 60)
+    rl[i] = entre(10, 26)
+    rv[i] = entre(520, 760)
+  }
+  for (let i = 0; i < nR; i++) nasceChuva(i, true)
 
   let piscaEm = entre(8, 18)
   let trocas = 0
@@ -288,6 +304,46 @@ function escritorio(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorA
     }
   }
 
+  function desenhaChuva(dt: number): void {
+    if (!nR) return
+    ctx.strokeStyle = cisco
+    ctx.lineWidth = 1
+    ctx.globalAlpha = 0.08 * Math.min(1.4, ritmo.chuva)
+    ctx.beginPath()
+    const n = Math.round(nR * Math.min(1, 0.4 + 0.6 * ritmo.chuva))
+    for (let i = 0; i < nR; i++) {
+      ry[i] = ry[i]! + rv[i]! * dt * ritmo.vel
+      rx[i] = rx[i]! + rv[i]! * 0.28 * dt * ritmo.vel
+      if (ry[i]! > h + 30) nasceChuva(i, false)
+      if (i >= n) continue
+      ctx.moveTo(rx[i]!, ry[i]!)
+      ctx.lineTo(rx[i]! - rl[i]! * 0.28, ry[i]! - rl[i]!)
+    }
+    ctx.stroke()
+  }
+
+  function desenhaVoluta(t: number, ox: number, k: number, forca: number): void {
+    ctx.strokeStyle = cisco
+    for (let fio = 0; fio < 3; fio++) {
+      const fase = k + fio * 1.7
+      let px = ox
+      let py = h
+      for (let s = 1; s <= 24; s++) {
+        const f = s / 24
+        const y = h - f * h * 0.7
+        const x = ox + Math.sin(f * 7 - t * 0.5 + fase) * 26 * f + Math.sin(f * 15 - t * 0.9 + fase * 2) * 9 * f * f
+        ctx.globalAlpha = 0.05 * forca * Math.sin(Math.PI * f) * Math.min(1.2, ritmo.fumo)
+        ctx.lineWidth = 0.8 + f * 5
+        ctx.beginPath()
+        ctx.moveTo(px, py)
+        ctx.lineTo(x, y)
+        ctx.stroke()
+        px = x
+        py = y
+      }
+    }
+  }
+
   function desenhaPoeira(dt: number, t: number): void {
     ctx.fillStyle = cisco
     for (let i = 0; i < nP; i++) {
@@ -350,11 +406,16 @@ function escritorio(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorA
           farolEm = t + entre(22, 42)
         }
       }
-      desenhaLuz(t)
-      desenhaNeon()
-      desenhaFumo(dt, t)
+      if (!shader) {
+        desenhaLuz(t)
+        desenhaNeon()
+        desenhaFumo(dt, t)
+        desenhaChuva(dt)
+        desenhaVoluta(t, w * 0.14, 0, 1)
+        desenhaVoluta(t * 0.85, w * 0.9, 4, 0.6)
+      }
       desenhaPoeira(dt, t)
-      desenhaGrao(t)
+      if (!shader) desenhaGrao(t)
       desenhaLanterna(dt)
       ctx.globalAlpha = 1
     },
@@ -377,7 +438,7 @@ function vidro(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorAmbien
   const lampada = epico ? halo(c, 256, 'gold2', 1) : null
   const padrao = epico ? ctx.createPattern(grao(c), 'repeat') : null
 
-  const nG = Math.round(24 * d)
+  const nG = Math.round(32 * d)
   const gx = new Float32Array(nG)
   const gy = new Float32Array(nG)
   const gr = new Float32Array(nG)
@@ -385,7 +446,7 @@ function vidro(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorAmbien
   const gt = new Float32Array(nG)
   const ga = new Float32Array(nG)
 
-  const nC = Math.max(1, Math.round(4 * d))
+  const nC = Math.max(1, Math.round(6 * d))
   const cx = new Float32Array(nC)
   const cy = new Float32Array(nC)
   const cv = new Float32Array(nC)
@@ -402,7 +463,7 @@ function vidro(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorAmbien
     gr[i] = entre(1.5, mini ? 3 : 4.5)
     gt[i] = entre(6, 14)
     gv[i] = espalha ? Math.random() * gt[i]! : gt[i]!
-    ga[i] = entre(0.35, 0.5)
+    ga[i] = entre(0.45, 0.65)
   }
   for (let i = 0; i < nG; i++) nasceGota(i, true)
 
@@ -416,7 +477,7 @@ function vidro(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorAmbien
 
   function solta(t: number): void {
     if (t < proxima) return
-    proxima = t + entre(1.6, 3.2) / Math.max(0.2, ritmo.chuva)
+    proxima = t + entre(1.1, 2.4) / Math.max(0.2, ritmo.chuva)
     for (let i = 0; i < nC; i++) {
       if (vivo[i]) continue
       vivo[i] = 1
@@ -470,7 +531,7 @@ function vidro(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorAmbien
       }
       const b = i * RASTRO * 2
       const n = nr[i]!
-      ctx.globalAlpha = 0.09
+      ctx.globalAlpha = 0.15
       ctx.lineWidth = cr[i]! * 0.55
       ctx.beginPath()
       ctx.moveTo(rastro[b]!, rastro[b + 1]!)
@@ -478,7 +539,7 @@ function vidro(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorAmbien
       ctx.lineTo(cx[i]!, cy[i]!)
       ctx.stroke()
       const r = cr[i]! * 1.3
-      ctx.globalAlpha = 0.5
+      ctx.globalAlpha = 0.65
       ctx.drawImage(bolha, cx[i]! - r, cy[i]! - r, r * 2, r * 2)
     }
   }
@@ -544,7 +605,7 @@ function vidro(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorAmbien
 /* ---------- MINIATURA ---------- */
 
 function miniatura(c: ContextoAmbiente): PintorAmbiente {
-  const a = escritorio(c, true, true)
+  const a = comCeu(CEU, (k) => escritorio(k, true, true))(c)
   const b = vidro(c, false, true)
   return {
     redimensiona(w, h) {
@@ -559,7 +620,7 @@ function miniatura(c: ContextoAmbiente): PintorAmbiente {
 }
 
 const ambiente: Ambiente = {
-  fundo: (c) => escritorio(c, true, false),
+  fundo: comCeu(CEU, (c) => escritorio(c, true, false)),
   frente: (c) => vidro(c, true, false),
   miniatura,
 }

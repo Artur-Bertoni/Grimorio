@@ -5,6 +5,9 @@ main.board .mpwrap {
   overflow: hidden;
   height: auto;
 }
+body:has(#mpWrap) .amb-frente {
+  z-index: var(--z-fundo);
+}
 .mpcv {
   display: block;
   width: 100%;
@@ -94,6 +97,7 @@ fieldset.cvtools {
 }
 .mpitem {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
   padding-right: var(--s-1);
@@ -105,7 +109,7 @@ fieldset.cvtools {
 }
 
 .mpnome {
-  flex: 1;
+  flex: 1 1 7rem;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -160,6 +164,45 @@ fieldset.cvtools {
 
 .mpnovo {
   align-self: flex-start;
+}
+
+.mpmodo {
+  display: contents;
+}
+.mpnota {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-left: 2px solid var(--borda-bloco);
+  background: var(--bg2);
+  border-radius: var(--rb);
+}
+.mpnota p {
+  margin: 0;
+}
+
+.mpajustes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--s-6);
+  align-items: start;
+}
+.mpajsec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.mpajsec > p {
+  margin: 0;
+}
+.mpajtit {
+  margin: 0;
+  font-size: var(--fs-3);
+  font-weight: var(--fw-enfase);
+  color: var(--fg);
 }
 
 .mpatalhos {
@@ -229,10 +272,12 @@ fieldset.cvtools {
     bottom: var(--s-2);
     width: auto;
     max-height: 55%;
+    z-index: 6;
   }
 }
 
 .mpwrap .cvtools.mpdesenho {
+  position: absolute;
   left: calc(var(--s-3) + 3.5rem);
   flex-direction: row;
   flex-wrap: wrap;
@@ -266,13 +311,6 @@ fieldset.cvtools {
   padding: var(--s-1) var(--s-2);
   font-size: var(--fs-3);
 }
-.mpitem {
-  flex-wrap: wrap;
-}
-.mpnome {
-  flex: 1 1 7rem;
-}
-
 .mpflyout {
   position: absolute;
   top: calc(100% + var(--s-1));
@@ -289,10 +327,6 @@ fieldset.cvtools {
 .mpflyout[hidden] {
   display: none;
 }
-.mpwrap .cvtools.mpdesenho {
-  position: absolute;
-}
-
 details.mpsec {
   gap: 0;
 }
@@ -359,6 +393,38 @@ fieldset.mpregmodo {
   padding: 0;
 }
 
+@media (max-width: 600px) {
+  main.board .mpbar {
+    flex-wrap: nowrap;
+    gap: var(--s-2);
+  }
+  .mpbar h1 {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mpbar .bbacoes {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+  .mpbar .chip {
+    display: none;
+  }
+  .mpbar .mpcena {
+    flex: 0 0 auto;
+  }
+  .mpbar .mpaos,
+  .mpbar .mpcena span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .mpbar .mpcena {
   max-width: 18rem;
   min-width: 0;

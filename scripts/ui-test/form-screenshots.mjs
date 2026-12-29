@@ -6,8 +6,8 @@ const B = process.env.BASE || 'http://127.0.0.1:8099';
 const FOTOS = process.env.FOTOS || 'form-screenshots';
 mkdirSync(FOTOS, { recursive: true });
 const L = +process.env.LARGURA || 1366, A = +process.env.ALTURA || 900;
-const GUIAS = ['inicio-m', 'inicio-j', 'm-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo',
-  'j-resumos', 'j-ev', 'j-quem', 'j-regras', 'j-fichas', 'j-notas', 'j-mural', 'j-mapa', 'j-topo'];
+const GUIAS = ['inicio-prologo', 'inicio-m', 'inicio-j', 'm-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo',
+  'j-diario', 'j-descobertas', 'j-personagem', 'j-mapa', 'j-consulta', 'j-topo'];
 
 function edgeCore(pastas) {
   const versoes = pastas.map(d => join(d, 'Microsoft', 'EdgeCore')).filter(existsSync)
@@ -71,7 +71,7 @@ for (const [n, sub] of [['03', 'personagens'], ['04', 'npcs'], ['05', 'locais'],
 await vai('#/c/1/sessao/s1');
 await janela('07-sessao', '#sesEd');
 await janela('09-territorio', '[data-act="terr-ed"]');
-await vai('#/c/1/mesa/fichas');
+await vai('#/c/1/elenco/fichas');
 await janela('13-modelo-ficha', '#fxModelo');
 
 await vai('#/c/1/mapa');
@@ -84,14 +84,25 @@ const mapa = await r.json().catch(() => ({}));
 await vai('#/c/1/mapa/' + (mapa.id ?? ''));
 await pg.reload();
 await espera(1500);
-await janela('21-mapa-editar', '#mpEd');
+await janela('21-mapa-ajustes', '#mpAjustes');
+await fechaTudo();
+await pg.locator('#mpAjustes').click();
+await espera(700);
+await pg.locator('.ov #mpEd').click();
+await espera(700);
+await foto('21-mapa-editar');
+await fechaTudo();
 await janela('23-mapa-token-novo', '#mpToken');
 
-await vai('#/c/1/configuracoes');
-await pg.locator('#view [data-aj]').first().waitFor({ timeout: 8000 }).catch(() => undefined);
-const secoes = await pg.locator('#view [data-aj]').evaluateAll((l) => [...new Set(l.map((b) => b.dataset.aj))]);
-for (const s of secoes) {
-  await vai('#/c/1/configuracoes/' + s); // NOSONAR
+const secoes = [];
+for (const [lista, base] of [['#/c/1/configuracoes', '#/c/1/configuracoes/']]) {
+  await vai(lista); // NOSONAR
+  await pg.locator('#view [data-aj]').first().waitFor({ timeout: 8000 }).catch(() => undefined); // NOSONAR
+  const ids = await pg.locator('#view [data-aj]').evaluateAll((l) => [...new Set(l.map((b) => b.dataset.aj))]); // NOSONAR
+  secoes.push(...ids.map((id) => [id, base])); // NOSONAR
+}
+for (const [s, base] of secoes) {
+  await vai(base + s); // NOSONAR
   const alto = await pg.evaluate(() => document.documentElement.scrollHeight); // NOSONAR
   await pg.setViewportSize({ width: L, height: Math.min(5000, Math.max(A, alto)) }); // NOSONAR
   await espera(300); // NOSONAR
@@ -100,7 +111,7 @@ for (const s of secoes) {
   console.log('  30-config-' + s);
 }
 
-await vai('#/c/1/mesa/fichas');
+await vai('#/c/1/elenco/fichas');
 await janela('40-ficha-nova', '#fxNova');
 
 if (erros.length) console.log('\nerros de pagina:\n' + erros.join('\n'));

@@ -18,7 +18,8 @@ public class MensagemGrupo {
     @Column(name = "de_id", nullable = false)
     private Long deId;
 
-    @Column(nullable = false, length = 2000)
+    @Convert(converter = TextoCifrado.class)
+    @Column(nullable = false, length = 16000)
     private String texto;
 
     @Column(name = "criado_em", nullable = false)

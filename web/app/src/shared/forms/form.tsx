@@ -382,7 +382,7 @@ function Controle({ c, p, id, ctx }: Readonly<{ c: CampoForm; p: string; id: str
           id={id}
           data-f={p}
           type="password"
-          autoComplete="new-password"
+          autoComplete={c.auto ?? 'new-password'}
           value={texto(v)}
           aria-required={c.obrig || undefined}
           aria-describedby={descr}

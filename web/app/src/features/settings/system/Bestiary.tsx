@@ -21,6 +21,8 @@ import { abrePrologo } from '@/immersion/prologue'
 import { avisoArmazenamento } from '@/features/support/storage-full'
 import { perguntaCopia } from '@/shared/layers/unsaved-guide'
 import { emite } from '@/immersion/bus'
+import { murmura } from '@/immersion/murmur'
+import { MOMENTOS_DO_MURMURIO, type MomentoDoMurmurio } from '@/immersion/murmur-plan'
 import { rolaEm3D } from '@/immersion/dice3d'
 import { IDS, useManifesto } from '@/immersion/registry'
 import { revelaTexto } from '@/immersion/text-reveal'
@@ -72,6 +74,17 @@ const ROTULO: Record<EventoJogo, string> = {
   turno: 'Turno',
   salvou: 'Salvou',
   erro: 'Erro',
+}
+
+const ROTULO_DO_MURMURIO: Record<MomentoDoMurmurio, string> = {
+  critico: 'Crítico',
+  falha: 'Falha crítica',
+  sessao: 'Início de sessão',
+  combate: 'Combate',
+  'fim-combate': 'Fim do combate',
+  descanso: 'Descanso',
+  nivel: 'Subiu de nível',
+  queda: 'Queda',
 }
 
 const MODOS: RevelaTexto[] = ['tinta', 'maquina', 'decodifica', 'nevoa', 'embaralha', 'entalhe', 'escorre', 'emerge']
@@ -438,6 +451,29 @@ export function Bestiario() {
           {SONS.map((x) => (
             <button key={x} type="button" className="fchip" data-bst-som={x} onClick={() => som(x)}>
               {x}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="fld" aria-labelledby="bstMurmurio" data-monta>
+        <h3 className="flb" id="bstMurmurio">
+          Murmúrio
+        </h3>
+        <p className="sm muted bstdesc">
+          murmura(momento) (immersion/murmur): a voz sem palavras do tema, por formantes e eco, no crítico, na falha
+          crítica e nos Momentos do mestre (menos a mensagem). Segue o som ligado; aqui toca mesmo com o murmúrio
+          desligado em Imersão.
+        </p>
+        <div className="bstgrade">
+          {MOMENTOS_DO_MURMURIO.map((x) => (
+            <button
+              key={x}
+              type="button"
+              className="btn sec m"
+              data-bst-murmurio={x}
+              onClick={() => murmura(x, { forca: true })}
+            >
+              {ROTULO_DO_MURMURIO[x]}
             </button>
           ))}
         </div>

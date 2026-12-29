@@ -31,6 +31,7 @@ web/app/src/immersion/themes/{pasta}/
 | dossie | dossier | investigacao | **claro** |
 | cinza (Aço) | steel | ficcao | escuro |
 | neon | neon | ficcao | escuro |
+| alien | alien | ficcao | escuro |
 | vapor | steampunk | steampunk | escuro |
 
 O registro (`immersion/registry.ts`) carrega a pasta sob demanda ao vestir o tema: o tema vira um pedaço próprio do
@@ -155,6 +156,16 @@ texto e o mapa voltam ao cursor do sistema sozinhos. A lanterna do Noir não é 
 Receitas `(s: Sintetizador) => void` com `s.nota`, `s.chiado`, `s.acorde`, sem arquivo. Volume de cada parte ≤ 1,
 duração ≤ 2,5 s (fora `queda` e `capitulo`), sem frequência abaixo de 40 Hz nem acima de 6 kHz contínua. Nada toca
 sozinho: som só sai de ação ou evento.
+
+### 2.8 Murmúrio (`murmur.ts`)
+
+A voz sem palavras do tema (`VozMurmurio`, em `immersion/murmur-plan.ts`; `export default`), só dados: fonte (`voz`,
+`sopro` ou `bipe`), tom, naipes (semitons de cada voz, até 6), vogais, sílaba, vibrato, sopro, folga (0 coro, acima de
+0,6 multidão que fala solta), sala (eco), banda, anel, aspereza e volume, mais `contornos` para trocar a melodia de um
+momento. Soa só no crítico, na falha crítica, nos Momentos do mestre (menos a mensagem) e no *Ver um crítico* de
+Configurações › Imersão, nunca no nível Desligado, de 0,8 a 2 s, sem grave
+abaixo de 40 Hz e abaixo dos efeitos (o volume do tema iguala a altura entre os temas). O teste de unidade confere
+os dezesseis. Sem arquivo o `VOZ_PADRAO` (`immersion/default.ts`) vale.
 
 ## 3. O CSS do tema (`theme.css`)
 

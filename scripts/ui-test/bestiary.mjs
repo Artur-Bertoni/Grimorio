@@ -48,7 +48,7 @@ for (const tema of TEMAS) {
       await pg.waitForTimeout(1800);
       await foto('tela' + t.replaceAll(/[^a-z0-9]+/gi, '_'));
     }
-    await pg.goto(B + '/#/configuracoes/bestiario');
+    await pg.goto(B + '/#/administracao/bestiario');
     await pg.waitForTimeout(2000);
     await foto('bestiario');
     for (const ev of EVENTOS) {

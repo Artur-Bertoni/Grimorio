@@ -95,7 +95,7 @@ export async function mudaElemento(e: Elemento, corpo: Record<string, unknown>, 
 export async function criaElemento(corpo: Record<string, unknown>, msg?: string): Promise<Elemento> {
   const r = await grava(
     api<Elemento>(rota('/' + MP.id + '/elementos'), { method: 'POST', body: corpo }),
-    msg || 'Não consegui pôr o ' + vocabAgora().vmin('token'),
+    msg || 'Não consegui adicionar o ' + vocabAgora().vmin('token'),
   )
   if (r?.id) {
     guarda(r)
@@ -122,7 +122,7 @@ export function criaDesenho(forma: string, pts: Pt[], rotulo = '', efeito = ''):
           efeito,
         },
       },
-      'Não consegui pôr o desenho',
+      'Não consegui adicionar o desenho',
     ),
   )
 }
@@ -364,7 +364,7 @@ export function criaForma(forma: string, pts: Pt[]): void {
     quieto(
       criaElemento(
         { tipo: 'PAREDE', dados: { kind: MP.paredeKind, pts: arredPts(pts), aberta: false } },
-        'Não consegui pôr a parede',
+        'Não consegui adicionar a parede',
       ),
     )
     return

@@ -31,7 +31,7 @@ A api precisa do JDK 25 e do Maven. Como subir tudo está no `README.md`.
 O lint mora em `scripts/lint/` e traz o TypeScript 6.0 só para o `typescript-eslint`, que ainda não aceita o 7. O app
 compila com o 7. Não há hook de commit: o CI confere tudo a cada push.
 
-## Onde pôr o código
+## Onde adicionar o código
 
 | Pasta | O que vai nela |
 |---|---|

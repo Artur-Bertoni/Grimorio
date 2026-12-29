@@ -29,7 +29,7 @@ async function andaTour() {
 const relata = (r) => r.n + ' passos' + (r.faltas.length ? ': ' + r.faltas.join(' | ') : ', todos acham o elemento');
 
 async function abreDaLista(cid, id) {
-  await vaiPara('#/c/' + cid + '/configuracoes/guias', pg);
+  await vaiPara('#/c/' + cid + '/configuracoes/tours', pg);
   await espera(600, pg);
   await pg.locator('.guiait [data-guia="' + id + '"]').click();
   await espera(400, pg);
@@ -41,7 +41,7 @@ async function inicialDoMestre() {
   await pg.locator('.tour').waitFor({ timeout: 5000 }).catch(() => {});
   await assenta();
   ok(await tourAberto(), 'primeiro acesso do mestre abre o guia inicial');
-  ok(/guia inicial.* 1 de \d+$/i.test((await numero()).trim()), 'o guia inicial comeca no passo 1, com o nome do guia');
+  ok(/tour inicial.* 1 de \d+$/i.test((await numero()).trim()), 'o guia inicial comeca no passo 1, com o nome do guia');
   ok(await pg.locator('.tour .tourlogo svg').isVisible(), 'as boas-vindas mostram a logo');
   await pg.waitForTimeout(500);
   await foto('80-guia-boas-vindas', pg);
@@ -73,22 +73,26 @@ async function inicialDoMestre() {
 }
 
 async function listaEDetalhados() {
-  titulo('guias: Configuracoes › Guias e os guias de cada aba');
-  await vaiPara('#/c/1/configuracoes/guias', pg);
+  titulo('guias: Configuracoes › Tours e os guias de cada aba');
+  await vaiPara('#/c/1/configuracoes/tours', pg);
   await espera(800, pg);
   await foto('82-configuracoes-guias', pg);
-  ok((await pg.locator('.guiait [data-guia="m-elenco"]').count()) === 1 && (await pg.locator('.guiait [data-guia="j-fichas"]').count()) === 1 && (await pg.locator('.guiait [data-guia="m-mapa"]').count()) === 1,
-    'Configuracoes › Guias lista os guias das abas do mestre e do jogador');
+  ok((await pg.locator('.guiait [data-guia="m-elenco"]').count()) === 1 && (await pg.locator('.guiait [data-guia="j-personagem"]').count()) === 1 && (await pg.locator('.guiait [data-guia="m-mapa"]').count()) === 1,
+    'Configuracoes › Tours lista os guias das abas do mestre e do jogador');
   ok(/visto/i.test(await pg.locator('.guiait', { has: pg.locator('[data-guia="inicio-m"]') }).innerText()), 'o guia inicial aparece como visto');
   await pg.locator('.guiait [data-guia="inicio-m"]').click();
   const tm = await andaTour();
   ok(tm.faltas.length === 0 && tm.n >= 10 && tm.n <= 12, 'o guia inicial do mestre e curto: ' + relata(tm));
-  ok(!(await tourAberto()) && await pg.locator('.guialista').first().isVisible(), 'concluir volta para Configuracoes › Guias, de onde saiu');
+  ok(!(await tourAberto()) && await pg.locator('.guialista').first().isVisible(), 'concluir volta para Configuracoes › Tours, de onde saiu');
 
   await pg.locator('.tabs [data-aba="elenco"]').click();
+  await pg.locator('#elNovo').first().waitFor({ timeout: 4000 }).catch(() => {});
+  await pg.waitForTimeout(1500);
+  ok(!(await tourAberto()), 'a primeira visita ao Elenco nao abre o guia sozinha');
+  await pg.locator('#view .guiab').click();
   await pg.locator('.tour').waitFor({ timeout: 4000 }).catch(() => {});
   await assenta();
-  ok(await tourAberto() && /elenco/i.test(await numero()), 'a primeira visita ao Elenco abre o guia do Elenco');
+  ok(await tourAberto() && /elenco/i.test(await numero()), 'o botao ? ao lado do titulo abre o guia do Elenco');
   const mus = pg.locator('.tour [data-t="musica"]');
   if (await mus.isVisible()) {
     ok(await mus.getAttribute('aria-pressed') === 'true', 'a musica de fundo nasce ligada');
@@ -99,10 +103,11 @@ async function listaEDetalhados() {
   const te = await andaTour();
   ok(te.faltas.length === 0 && te.n >= 6, 'o guia do Elenco: ' + relata(te));
   ok(await pg.locator('#elNovo').isVisible(), 'o guia termina na aba onde a pessoa estava');
-  await vaiPara('#/c/1/configuracoes/guias', pg);
+  await vaiPara('#/c/1/configuracoes/tours', pg);
   await espera(500, pg);
   await pg.locator('.tabs [data-aba="elenco"]').click();
-  await espera(1500, pg);
+  await pg.locator('#elNovo').first().waitFor({ timeout: 4000 }).catch(() => {});
+  await pg.waitForTimeout(1000);
   ok(!(await tourAberto()), 'guia visto nao abre de novo sozinho');
   await pg.locator('#view .guiab').click();
   await pg.locator('.tour').waitFor({ timeout: 3000 }).catch(() => {});
@@ -122,16 +127,34 @@ async function todosDoMestre() {
     const r = await andaTour(); // NOSONAR
     ok(r.faltas.length === 0 && r.n >= 3, 'guia ' + id + ': ' + relata(r));
   }
+  for (const id of GUIAS_JOGADOR) {
+    await abreDaLista(1, id); // NOSONAR
+    const r = await andaTour(); // NOSONAR
+    ok(r.faltas.length === 0 && r.n >= 1, 'guia ' + id + ' aberto pelo mestre: ' + relata(r));
+  }
 }
 
 async function doJogador() {
   titulo('guias: o jogador');
-  await vaiPara('#/c/3/mesa/resumos', pg);
+  await vaiPara('#/c/3/diario', pg);
   await pg.locator('.tour').waitFor({ timeout: 5000 }).catch(() => {});
   await assenta();
-  ok(await tourAberto() && /guia inicial/i.test(await numero()), 'primeiro acesso do jogador abre o guia inicial do jogador');
+  ok(await tourAberto() && /tour inicial/i.test(await numero()), 'primeiro acesso do jogador abre o guia inicial do jogador');
   const tj = await andaTour();
-  ok(tj.faltas.length === 0 && tj.n >= 13 && tj.n <= 14, 'o guia inicial do jogador passa por cada aba: ' + relata(tj));
+  ok(tj.faltas.length === 0 && tj.n >= 5 && tj.n <= 14, 'o guia inicial do jogador passa por cada aba: ' + relata(tj));
+  await vaiPara('#/c/3/diario', pg);
+  const passos = pg.locator('[aria-labelledby="passosJ"]');
+  await passos.waitFor({ timeout: 5000 }).catch(() => {});
+  ok(await passos.isVisible(), 'o Diario mostra os primeiros passos do jogador');
+  await passos.locator('.passo', { hasText: /Anote/i }).getByRole('button').click();
+  await espera(800, pg);
+  ok(/#\/c\/3\/personagem\/notas/.test(pg.url()), 'o passo das anotacoes leva ao caderno', pg.url());
+  await vaiPara('#/c/3/diario', pg);
+  await passos.waitFor({ timeout: 5000 }).catch(() => {});
+  ok(await passos.locator('.passo.ok', { hasText: /Anote/i }).count() === 1, 'o passo feito ganha o visto');
+  await passos.getByRole('button', { name: 'Dispensar' }).click();
+  await espera(400, pg);
+  ok(await passos.count() === 0, 'Dispensar tira os passos do jogador');
   for (const id of GUIAS_JOGADOR) {
     await abreDaLista(3, id); // NOSONAR
     const r = await andaTour(); // NOSONAR
@@ -172,7 +195,7 @@ async function prologo() {
   await p.goto(B + '/#/campanhas', { waitUntil: 'networkidle' });
   await p.locator('.prologo').waitFor({ timeout: 6000 }).catch(() => {});
   ok(await p.locator('.prologo').isVisible(), 'o primeiro acesso abre o prologo na lista de campanhas');
-  ok((await p.locator('.prologo .temacard').count()) === 15, 'o prologo mostra os quinze mundos');
+  ok((await p.locator('.prologo .temacard').count()) === 16, 'o prologo mostra os dezesseis mundos');
   await p.locator('.prologo .temacard[data-tema="luar"]').click();
   await p.waitForFunction(() => document.documentElement.dataset.tema === 'luar', null, { timeout: 4000 }).catch(() => {});
   ok(await p.evaluate(() => document.documentElement.dataset.tema) === 'luar', 'escolher um mundo veste o tema na hora');

@@ -35,3 +35,10 @@ html[data-fx='off']::view-transition-old(*),
 html[data-fx='off']::view-transition-new(*) {
   animation: none !important;
 }
+
+/* ---------- PAUSADO EM SEGUNDO PLANO ---------- */
+html.pausado *,
+html.pausado *::before,
+html.pausado *::after {
+  animation-play-state: paused !important;
+}

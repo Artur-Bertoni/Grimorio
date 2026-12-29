@@ -20,8 +20,8 @@ export function BotaoGuia() {
       type="button"
       className="ibtn ico guiab"
       data-guia={id}
-      title={'Guia: ' + g.nome}
-      aria-label={'Abrir o guia: ' + g.nome}
+      title={'Tour: ' + g.nome}
+      aria-label={'Abrir o tour: ' + g.nome}
       onClick={() => {
         void abrirGuia(id)
       }}

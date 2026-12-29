@@ -380,7 +380,7 @@ const manifesto: Manifesto = {
     'A névoa sussurra: dentro de uma campanha, Ctrl+K ou / abre a busca.',
     'Algo sumiu sem querer? Ctrl+Z desfaz a remoção enquanto o aviso estiver na tela.',
     'Cada bloco tem o próprio lápis: o texto se edita ali mesmo, sem abrir janela.',
-    'O botão ? ao lado do título abre o guia daquela aba.',
+    'O botão ? ao lado do título abre o tour daquela aba.',
     'No mapa, R mede distâncias e I marca um ponto para toda a mesa ver.',
     'O mestre pode levar a visão de todos até um ponto do mapa.',
     'A névoa do mapa só se abre onde os tokens enxergam.',

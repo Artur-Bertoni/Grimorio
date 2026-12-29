@@ -29,26 +29,6 @@ function revelaAoRolar(raiz){
 
 function iniciaHome(){
   revelaAoRolar(document);
-  var parte=document.getElementById("parteGuias"), lista=document.getElementById("listaGuias"), modelo=document.getElementById("t-guia");
-  if(!parte||!lista||!modelo)return;
-  fetch("/api/publico/guias",{credentials:"same-origin"})
-    .then(function(r){ return r.ok?r.text():""; })
-    .then(function(t){
-      var n=0;
-      t.replaceAll("{{\"{{\"}}","{{").split("\n").forEach(function(l){
-        var c=l.split("\t");
-        if(c.length!==5||c[2]!=="0"||n>=3)return;
-        n++;
-        var li=modelo.content.firstElementChild.cloneNode(true);
-        li.querySelector("a").href="/guias/"+c[0];
-        li.querySelector("h3").textContent=c[3];
-        li.querySelector("p").textContent=c[4];
-        lista.appendChild(li);
-      });
-      parte.hidden=!n;
-      revelaAoRolar(parte);
-    })
-    .catch(function(){ /* ignorado */ });
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciaHome);
 else iniciaHome();

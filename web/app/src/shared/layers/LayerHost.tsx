@@ -16,12 +16,12 @@ import {
   type KeyboardEvent as EventoTecla,
   type PointerEvent as EventoPonteiro,
 } from 'react'
-import { D20 } from '@/shared/ui/icons'
+import { D20, IconeFechar } from '@/shared/ui/icons'
 import { entraAviso, entraJanela, saiAviso, saiJanela, temAvisoDoTema } from '@/immersion'
 import { CELULAR, useMedia } from '@/shared/lib/viewport'
-import { nivelAgora, useNivel } from '@/motion/level'
+import { nivelAgora, useNivel, type Nivel } from '@/motion/level'
 import { som } from '@/motion/sounds'
-import { CURVA, DIST, DUR } from '@/motion/tokens'
+import { CURVA, DIST, DUR, MOLA } from '@/motion/tokens'
 import {
   fecharCamada,
   lojaCamadas,
@@ -36,6 +36,15 @@ import {
 import { devolveFoco, focar, prendeTab, primeiroCampo } from './focus'
 
 const CURVA_CSS = (c: readonly number[]) => `cubic-bezier(${c.join(',')})`
+
+function umaVez(f: (() => void) | undefined): () => void {
+  let feito = false
+  return () => {
+    if (feito) return
+    feito = true
+    f?.()
+  }
+}
 const ms = (s: number) => s * 1000
 
 /* ---------- JANELA ---------- */
@@ -138,12 +147,6 @@ function saidaDaJanela(caixa: HTMLElement, c: CamadaJanela, folha: boolean, y: n
   ).finished
 }
 
-const FECHAR = (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <path d="M4 4l8 8M12 4l-8 8" />
-  </svg>
-)
-
 function Janela({ c, topo, atras }: Readonly<{ c: CamadaJanela; topo: boolean; atras: boolean }>) {
   const fundo = useRef<HTMLDivElement>(null)
   const caixa = useRef<HTMLDivElement>(null)
@@ -177,13 +180,7 @@ function Janela({ c, topo, atras }: Readonly<{ c: CamadaJanela; topo: boolean; a
     }
     som('fecha')
     fd.inert = true
-    let feito = false
-    const fim = () => {
-      if (!feito) {
-        feito = true
-        solta?.()
-      }
-    }
+    const fim = umaVez(solta)
     if (nivelAgora() !== 'desligado')
       fd.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(DUR.media), fill: 'forwards' })
     saidaDaJanela(cx, c, folha, y.get()).then(fim, fim)
@@ -259,7 +256,7 @@ function Janela({ c, topo, atras }: Readonly<{ c: CamadaJanela; topo: boolean; a
           {c.o.cabeca?.()}
           {!c.o.travada && (
             <button type="button" className="x" aria-label="Fechar" title="Fechar (Esc)" onClick={fechar}>
-              {FECHAR}
+              <IconeFechar />
             </button>
           )}
         </div>
@@ -326,13 +323,7 @@ function Projecao({ c, topo }: Readonly<{ c: CamadaJanela; topo: boolean }>) {
       solta?.()
       return
     }
-    let feito = false
-    const fim = () => {
-      if (!feito) {
-        feito = true
-        solta?.()
-      }
-    }
+    const fim = umaVez(solta)
     const opcoes: KeyframeAnimationOptions = { duration: ms(DUR.media), easing: CURVA_CSS(CURVA.sai), fill: 'forwards' }
     const img = raiz.querySelector('img')
     const alvo = c.o.origem?.isConnected ? c.o.origem.getBoundingClientRect() : null
@@ -497,10 +488,54 @@ function Menu({ c }: Readonly<{ c: CamadaMenu }>) {
 
 const ICONE_AVISO: Partial<Record<Aviso['tipo'], string>> = { ok: '✓', erro: '!', aviso: '!' }
 
+type Gesto = { de: TargetAndTransition; sai: TargetAndTransition; vai?: TargetAndTransition['transition'] }
+
+const GESTO_PADRAO: Gesto = { de: { opacity: 0, x: DIST.media }, sai: { opacity: 0, scale: 0.96 } }
+
+const GESTO_DO_ESTILO: Record<string, Gesto> = {
+  fantasia: { de: { opacity: 0, y: -DIST.curta, scale: 0.98 }, sai: { opacity: 0, y: -DIST.curta / 2 } },
+  terror: {
+    de: { opacity: 0, scale: 1.03 },
+    sai: { opacity: 0, transition: { duration: DUR.tela } },
+    vai: { duration: DUR.painel, ease: CURVA.entra },
+  },
+  misterio: { de: { opacity: 0, scale: 1.05 }, sai: { opacity: 0, scale: 0.97 } },
+  investigacao: {
+    de: { opacity: 0, scale: 1.12, rotate: -2 },
+    sai: { opacity: 0, x: DIST.longa },
+    vai: { duration: DUR.media, ease: CURVA.move },
+  },
+  ficcao: {
+    de: { opacity: 0, scaleX: 0.25, originX: 1 },
+    sai: { opacity: 0, scaleX: 0.25, originX: 1 },
+    vai: { duration: DUR.media, ease: CURVA.move },
+  },
+  steampunk: { de: { opacity: 0, y: -DIST.media }, sai: { opacity: 0, y: -DIST.curta }, vai: MOLA.firme },
+}
+
+function gestoDoAviso(): Gesto {
+  return GESTO_DO_ESTILO[document.documentElement.dataset.estilo ?? ''] ?? GESTO_PADRAO
+}
+
+type MovimentoDoAviso = {
+  entrada: TargetAndTransition | false
+  saida?: TargetAndTransition
+  vai: TargetAndTransition['transition']
+}
+
+function movimentoDoAviso(nivel: Nivel, tematico: boolean, gesto: Gesto): MovimentoDoAviso {
+  const vai = nivel === 'completo' ? (gesto.vai ?? { duration: DUR.tela, ease: CURVA.entra }) : { duration: DUR.curta }
+  if (tematico) return { entrada: false, vai }
+  if (nivel === 'desligado') return { entrada: false, saida: { opacity: 0, transition: { duration: 0 } }, vai }
+  if (nivel === 'completo') return { entrada: gesto.de, saida: gesto.sai, vai }
+  return { entrada: { opacity: 0 }, saida: { opacity: 0 }, vai }
+}
+
 function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
   const nivel = useNivel()
   const el = useRef<HTMLDivElement>(null)
   const [tematico] = useState(temAvisoDoTema)
+  const [gesto] = useState(gestoDoAviso)
   const [presente, solta] = usePresence()
 
   useLayoutEffect(() => {
@@ -521,13 +556,7 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
       solta?.()
       return
     }
-    let feito = false
-    const fim = () => {
-      if (!feito) {
-        feito = true
-        solta?.()
-      }
-    }
+    const fim = umaVez(solta)
     p.then(fim, fim)
     const t = setTimeout(fim, 1500)
     return () => clearTimeout(t)
@@ -546,14 +575,10 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
     }
   }, [pausado, a.id])
 
-  const desligado = nivel === 'desligado'
-  const sobe = nivel === 'completo' ? 16 : 0
-  const encolhe = nivel === 'completo' ? 0.96 : 1
   const pausa = () => setPausado(true)
   const segue = () => setPausado(false)
   const completo = nivel === 'completo'
-  let saida: TargetAndTransition | undefined
-  if (!tematico) saida = desligado ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: encolhe }
+  const mov = movimentoDoAviso(nivel, tematico, gesto)
 
   return (
     <motion.div
@@ -566,10 +591,10 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
         (a.rol ? ' rol' : '') +
         (pausado ? ' pausa' : '')
       }
-      initial={desligado || tematico ? false : { opacity: 0, x: sobe }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={saida}
-      transition={{ duration: completo ? DUR.tela : DUR.curta, ease: CURVA.entra }}
+      initial={mov.entrada}
+      animate={{ opacity: 1, x: 0, y: 0, scale: 1, scaleX: 1, rotate: 0 }}
+      exit={mov.saida}
+      transition={mov.vai}
       onPointerEnter={pausa}
       onPointerLeave={segue}
       onFocus={pausa}
@@ -606,7 +631,7 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
         </button>
       )}
       <button type="button" className="tx" aria-label="Fechar aviso" onClick={() => tiraAviso(a.id)}>
-        ✕
+        <IconeFechar />
       </button>
       <svg className="tcontorno" aria-hidden="true">
         <rect pathLength={100} style={{ animationDuration: a.duracao + 'ms' }} />

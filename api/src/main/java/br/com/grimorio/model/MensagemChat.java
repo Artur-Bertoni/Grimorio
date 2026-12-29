@@ -7,7 +7,8 @@ import java.time.Instant;
 @Table(name = "mensagem_chat", indexes = {
         @Index(name = "ix_chat_par", columnList = "de_id, para_id, id"),
         @Index(name = "ix_chat_lida", columnList = "para_id, lida"),
-        @Index(name = "ix_chat_criado", columnList = "criado_em")})
+        @Index(name = "ix_chat_criado", columnList = "criado_em"),
+        @Index(name = "ix_chat_convite", columnList = "para_id, campanha_id")})
 public class MensagemChat {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,8 +20,12 @@ public class MensagemChat {
     @Column(name = "para_id", nullable = false)
     private Long paraId;
 
-    @Column(nullable = false, length = 2000)
+    @Convert(converter = TextoCifrado.class)
+    @Column(nullable = false, length = 16000)
     private String texto;
+
+    @Column(name = "campanha_id")
+    private Long campanhaId;
 
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean lida = false;
@@ -36,7 +41,13 @@ public class MensagemChat {
         this.texto = texto;
     }
 
+    public MensagemChat(Long deId, Long paraId, String texto, Long campanhaId) {
+        this(deId, paraId, texto);
+        this.campanhaId = campanhaId;
+    }
+
     public Long getId() { return id; }
+    public Long getCampanhaId() { return campanhaId; }
     public Long getDeId() { return deId; }
     public Long getParaId() { return paraId; }
     public String getTexto() { return texto; }

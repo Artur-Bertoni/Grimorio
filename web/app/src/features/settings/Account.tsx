@@ -6,6 +6,7 @@ import { recarregaSessao, useApp, useVocab } from '@/shared/state/state'
 import { confirmar } from '@/shared/layers/confirm'
 import { focar } from '@/shared/layers/focus'
 import { aviso } from '@/shared/layers/layers'
+import { formulario } from '@/shared/forms/form'
 import { ContatoDaConta, GoogleDaConta } from './Contact'
 import { DuasEtapas } from './TwoFactor'
 import { FormDaConta } from './account-form'
@@ -48,9 +49,6 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
   const [nome, setNome] = useState(eu?.nome ?? '')
   const [email, setEmail] = useState(eu?.email ?? '')
   const [senhaEmail, setSenhaEmail] = useState('')
-  const [atual, setAtual] = useState('')
-  const [nova, setNova] = useState('')
-  const [repete, setRepete] = useState('')
   const [erros, setErros] = useState<Erros>({})
   const [ocupado, setOcupado] = useState('')
   const perfil = usePerfilProprio()
@@ -83,11 +81,6 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
       await api('/api/perfil', { method: 'PUT', body: corpo })
       await recarregaSessao().catch(() => undefined)
       aviso(ok, 'ok')
-      if (qual === 'senha') {
-        setAtual('')
-        setNova('')
-        setRepete('')
-      }
       if (qual === 'email') setSenhaEmail('')
     } catch (e) {
       if (qual === 'nome') aviso(mensagemDeErro(e), 'erro')
@@ -121,26 +114,101 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
     ).catch(() => undefined)
   }
 
-  function trocaSenha(): void {
-    const falta = faltaNaSenha(nova, eu?.login)
-    if (!semSenha && !atual) {
-      erro('cnAtual', 'Escreva a senha atual.')
-      return
-    }
-    if (falta.length) {
-      erro('cnNova', avisoDaSenha(falta))
-      return
-    }
-    if (nova !== repete) {
-      erro('cnNova2', 'As duas senhas novas não são iguais.')
-      return
-    }
-    grava(
-      'senha',
-      { senhaAtual: atual, senhaNova: nova },
-      semSenha ? 'Senha criada' : 'Senha trocada',
-      semSenha ? 'cnNova' : 'cnAtual',
-    ).catch(() => undefined)
+  function trocaSenha(origem: Element): void {
+    const login = eu?.login ?? ''
+    formulario(
+      semSenha ? 'Criar uma senha' : 'Alterar a senha',
+      [
+        ...(semSenha
+          ? []
+          : [
+              {
+                k: 'atual',
+                rot: 'Senha atual',
+                tipo: 'senha' as const,
+                obrig: true,
+                auto: 'current-password',
+                larg: 'g' as const,
+              },
+            ]),
+        {
+          k: 'nova',
+          rot: 'Senha nova',
+          tipo: 'senha',
+          obrig: true,
+          larg: 'g',
+          dica: DICA_SENHA,
+          valida: (v) => avisoDaSenha(faltaNaSenha(String(v ?? ''), login)),
+        },
+        {
+          k: 'repete',
+          rot: 'Repita a nova',
+          tipo: 'senha',
+          obrig: true,
+          larg: 'g',
+          valida: (v, w) => (v === w.nova ? '' : 'As duas senhas novas não são iguais.'),
+        },
+      ],
+      { atual: '', nova: '', repete: '' },
+      {
+        espera: true,
+        origem,
+        rotSalvar: semSenha ? 'Criar a senha' : 'Trocar a senha',
+        rotOcupado: 'Trocando…',
+        salvar: async (c) => {
+          await api('/api/perfil', { method: 'PUT', body: { senhaAtual: c.atual, senhaNova: c.nova } })
+          await recarregaSessao().catch(() => undefined)
+          aviso(semSenha ? 'Senha criada' : 'Senha trocada', 'ok')
+        },
+      },
+    )
+  }
+
+  function trocaLogin(origem: Element): void {
+    formulario(
+      'Alterar o login',
+      [
+        {
+          k: 'login',
+          rot: 'Login novo',
+          obrig: true,
+          larg: 'g',
+          auto: 'username',
+          dica: 'De 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado. Seus amigos passam a te achar por ele.',
+          valida: (v) =>
+            /^[a-z0-9._-]{3,40}$/i.test(String(v ?? '').trim())
+              ? ''
+              : 'Use de 3 a 40 letras, números, ponto, hífen ou sublinhado.',
+        },
+        ...(semSenha
+          ? []
+          : [
+              {
+                k: 'atual',
+                rot: 'Senha atual',
+                tipo: 'senha' as const,
+                obrig: true,
+                auto: 'current-password',
+                larg: 'g' as const,
+              },
+            ]),
+      ],
+      { login: eu?.login ?? '', atual: '' },
+      {
+        espera: true,
+        origem,
+        rotSalvar: 'Trocar o login',
+        rotOcupado: 'Trocando…',
+        salvar: async (c) => {
+          await api('/api/perfil/login', {
+            method: 'PUT',
+            body: { login: String(c.login).trim(), senhaAtual: c.atual },
+          })
+          await recarregaSessao().catch(() => undefined)
+          aviso('Login trocado', 'ok')
+        },
+      },
+    )
   }
 
   async function saiDaCampanha(): Promise<void> {
@@ -180,9 +248,14 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
         <h3 className="flb" id="cnNomeT">
           Nome na mesa
         </h3>
-        <p className="sm muted m0" id="cnLogin">
-          Login <b className="dourado">{eu?.login ?? '?'}</b>, que não pode ser trocado.
-        </p>
+        <div className="linha" id="cnLogin">
+          <p className="sm muted m0">
+            Login <b className="dourado">{eu?.login ?? '?'}</b>
+          </p>
+          <button type="button" className="btn fant m" id="cnTrocaLogin" onClick={(e) => trocaLogin(e.currentTarget)}>
+            Alterar o login
+          </button>
+        </div>
         <div className="fgrid">
           <Campo
             id="cnNome"
@@ -224,7 +297,6 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
               className="fc fc-p"
               rotulo="Senha atual"
               tipo="password"
-              sensivel
               auto="current-password"
               valor={senhaEmail}
               erro={erros.cnEmailSenha}
@@ -251,53 +323,19 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
       </FormDaConta>
       <FormDaConta titulo="cnSenhaT">
         <h3 className="flb" id="cnSenhaT">
-          {semSenha ? 'Criar uma senha' : 'Trocar a senha'}
+          {semSenha ? 'Criar uma senha' : 'Senha'}
         </h3>
         {semSenha && (
           <p className="sm muted m0" id="cnSemSenha">
-            Sua conta entra pelo Discord. Com uma senha, você também entra pelo login.
+            Sua conta entra pelo {eu?.google ? 'Google' : 'Discord'}. Com uma senha, você também entra pelo login.
           </p>
         )}
-        <div className="fgrid">
-          {!semSenha && (
-            <Campo
-              id="cnAtual"
-              className="fc fc-p"
-              rotulo="Senha atual"
-              tipo="password"
-              sensivel
-              auto="current-password"
-              valor={atual}
-              erro={erros.cnAtual}
-              muda={setAtual}
-            />
-          )}
-          <Campo
-            id="cnNova"
-            className="fc fc-p"
-            rotulo="Senha nova"
-            tipo="password"
-            sensivel
-            auto="new-password"
-            valor={nova}
-            dica={DICA_SENHA}
-            erro={erros.cnNova}
-            muda={setNova}
-          />
-          <Campo
-            id="cnNova2"
-            className="fc fc-p"
-            rotulo="Repita a nova"
-            tipo="password"
-            sensivel
-            auto="new-password"
-            valor={repete}
-            erro={erros.cnNova2}
-            muda={setRepete}
-            aoEnter={trocaSenha}
-          />
+        {!semSenha && <p className="sm muted m0">Ao trocar a senha, os outros aparelhos saem da conta.</p>}
+        <div className="linha">
+          <button type="button" className="btn sec m" id="cnSenha" onClick={(e) => trocaSenha(e.currentTarget)}>
+            {semSenha ? 'Criar uma senha' : 'Alterar a senha'}
+          </button>
         </div>
-        {botao('senha', semSenha ? 'Criar a senha' : 'Trocar a senha', trocaSenha, 'cnSenhaOk')}
       </FormDaConta>
       {eu?.admin && <DuasEtapas />}
       <div className="fld mt-4" data-monta>

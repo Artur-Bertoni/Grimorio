@@ -54,6 +54,13 @@ public class DiscordService extends EntradaExterna {
         if (!id.matches("\\d{5,30}")) throw new Falhou("o Discord mandou uma conta sem id");
         String usuario = j.path("username").asString("");
         String nome = j.path("global_name").asString("");
-        return new Identidade(id, nome.isBlank() ? usuario : nome, usuario, null);
+        String avatar = j.path("avatar").asString("");
+        String foto = avatar.matches("(a_)?[0-9a-f]{32}") ? "https://cdn.discordapp.com/avatars/" + id + "/" + avatar + ".png?size=256" : null;
+        return new Identidade(id, nome.isBlank() ? usuario : nome, usuario, null, foto);
+    }
+
+    @Override
+    protected boolean fotoDeConfianca(java.net.URI u) {
+        return "cdn.discordapp.com".equals(u.getHost());
     }
 }

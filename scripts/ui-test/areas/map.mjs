@@ -46,6 +46,19 @@ async function maisDoMapa(rotulo) {
   await itemDoMenu(rotulo);
 }
 
+async function abreAjustes() {
+  await pg.locator('#mpAjustes').click();
+  await pg.locator('.ov .mpajustes').first().waitFor({ timeout: 4000 }).catch(() => undefined);
+  await espera(300);
+}
+
+async function fechaAjustes() {
+  await tecla('Escape');
+  await pg.locator('.ov .mpajustes').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
+}
+
+const modoDoPainel = () => pg.locator('#mpPainel [data-mp-modo]').getAttribute('data-mp-modo').catch(() => ''); // NOSONAR
+
 async function abreSecao(id) {
   const s = pg.locator('#mpPainel details[data-mp-sec="' + id + '"]');
   if (!(await s.evaluate((d) => d.open))) { await s.locator('summary').click(); await espera(200); }
@@ -69,7 +82,7 @@ async function criarEMexer() {
   const mid = await mp(() => globalThis.__mapa.MP.id);
   ok(!!mid && await pg.locator('#mpCanvas').isVisible() && /Masmorra/.test(await pg.locator('h1').first().innerText()), 'criar o mapa abre o canvas com o nome no titulo');
   ok(new RegExp('#/c/1/mapa/' + mid + '$').test(pg.url()), 'o endereco leva o id do mapa aberto: ' + pg.url());
-  ok(/s[oó] voc[eê] v[eê]/i.test(await pg.locator('.mpbar .chip').first().innerText()), 'mapa novo nao aparece para os jogadores');
+  ok((await pg.locator('.mpbar .chip').count()) === 0 && /mostrar\s+aos/i.test(await pg.locator('#mpAtiva').innerText()), 'mapa novo nao aparece para os jogadores: so o botao de mostrar');
   ok(await mp(() => globalThis.__mapa.modo()) === 'sse', 'o mapa liga o tempo real');
 
   await pg.locator('#mpToken').click();
@@ -84,18 +97,23 @@ async function criarEMexer() {
   let tk = em.elementos.find((e) => e.id === tid);
   ok(Math.abs(tk.dados.x - (antes.x + 140)) < 0.5 && (tk.dados.x - 35) % 70 === 0, 'arrastar o token grava a posicao nova, encaixada na casa: ' + antes.x + ' -> ' + tk.dados.x);
 
-  await pg.locator('#mpEd').click();
+  const secs = await pg.locator('#mpPainel details[data-mp-sec]').evaluateAll((l) => l.map((d) => d.dataset.mpSec).filter((x) => x !== 'sel').join());
+  ok(await modoDoPainel() === 'geral' && secs === 'tokens,mapas', 'sem ferramenta especifica, o painel mostra so os tokens e os mapas (e a selecao, se houver): ' + secs);
+  await abreAjustes();
+  ok(await pg.locator('.ov #mpFogModo').isVisible() && await pg.locator('.ov #mpClima').isVisible() && (await pg.locator('.ov [data-mp-cvis]').count()) > 0, 'a engrenagem do mapa abre os ajustes: nevoa, clima e camadas');
+  await pg.locator('.ov #mpEd').click();
   await espera(400);
   await pg.locator('.ov [data-f="tipo"]').selectOption('hex');
   await pg.locator('.ov [data-f="tam"]').fill('80');
   await salvar();
   em = await estado(1, mid);
   ok(em.mapa.grid.tipo === 'hex' && em.mapa.grid.tam === 80, 'a grade troca para hexagonal e muda de tamanho pelo formulario');
-  await pg.locator('#mpEd').click();
+  await pg.locator('.ov #mpEd').click();
   await espera(400);
   await pg.locator('.ov [data-f="tipo"]').selectOption('quadrado');
   await pg.locator('.ov [data-f="tam"]').fill('70');
   await salvar();
+  await fechaAjustes();
 
   await pg.locator('#mpAtiva').click();
   await espera(700);
@@ -151,7 +169,7 @@ async function reguaEDesfazer(mid) {
   const hist = await pg.locator('.ov .mphist').innerText().catch(() => '');
   ok(/moveu/i.test(hist) && (await pg.locator('.ov .mphlin.desfeito').count()) >= 1, 'o historico lista o que foi feito e marca o desfeito: ' + hist.replaceAll(/\s+/g, ' ').slice(0, 120));
   await tecla('Escape');
-  await maisDoMapa(/Novo/);
+  await maisDoMapa(/Novo turno/i);
   ok(/turno/i.test(await pg.locator('.toast').last().innerText().catch(() => '')), 'Novo turno avisa na tela');
   const livre = await pg.evaluate(async () => {
     const aviso = document.querySelector('.toasts .toast');
@@ -177,6 +195,7 @@ async function desenhos(mid) {
   await pg.locator('#mpCanvas').click({ position: { x: 5, y: 5 } });
   await tecla('l');
   ok(await ferramenta() === 'linha', 'a tecla L liga a linha');
+  ok(await modoDoPainel() === 'desenho' && await pg.locator('#mpPainel details[data-mp-sec="des"]').count() === 1 && await pg.locator('#mpPainel details[data-mp-sec="tokens"]').count() === 0, 'com uma forma, o painel mostra o estilo do desenho e os desenhos, no lugar dos tokens');
   await arrastaMundo([707, 612], [1002, 618]);
   let em = await estado(1, mid);
   let des = em.elementos.filter((e) => e.tipo === 'DESENHO');
@@ -225,17 +244,26 @@ async function desenhos(mid) {
   await tecla('Escape');
   await tecla('v');
 
-  await abreSecao('camadas');
-  await pg.locator('[data-mp-cvis="decoracao"]').click();
+  await tecla('w');
+  ok(await modoDoPainel() === 'paredes' && await pg.locator('#mpPainel details[data-mp-sec="paredes"]').count() === 1, 'com a parede, o painel mostra as paredes');
+  await tecla('f');
+  const temAreas = (await estado(1, mid)).elementos.some((e) => e.tipo === 'FOG');
+  ok(await modoDoPainel() === 'nevoa' && await pg.locator('#mpPainel details[data-mp-sec="pincel"]').count() === 1 && await pg.locator('#mpPainel details[data-mp-sec="areas"]').count() === (temAreas ? 1 : 0), 'com o pincel de nevoa, o painel mostra o pincel e as areas de nevoa (quando ha)');
+  await tecla('Escape');
+  await tecla('v');
+
+  await abreAjustes();
+  await pg.locator('.ov [data-mp-cvis="decoracao"]').click();
   await espera(300);
   ok(await mp(() => globalThis.__mapa.MP.ocultas.decoracao === true), 'esconder a camada Decoracao vale so para quem escondeu');
-  await pg.locator('[data-mp-cvis="decoracao"]').click();
+  await pg.locator('.ov [data-mp-cvis="decoracao"]').click();
   await espera(300);
-  await pg.locator('[data-mp-ctr="decoracao"]').click();
+  await pg.locator('.ov [data-mp-ctr="decoracao"]').click();
   await espera(900);
   ok((await estado(1, mid)).mapa.regras.trancadas?.includes('decoracao'), 'trancar a camada fica gravado no mapa');
-  await pg.locator('[data-mp-ctr="decoracao"]').click();
+  await pg.locator('.ov [data-mp-ctr="decoracao"]').click();
   await espera(900);
+  await fechaAjustes();
 
   await pg.locator('#mpCanvas').click({ position: { x: 5, y: 5 } });
   await tecla('a');
@@ -273,12 +301,13 @@ async function barraEEnquadre(mid) {
   await espera(400);
   ok(await modo() !== antes, 'o 0 troca entre preencher a tela e ver o mapa inteiro');
   await tecla('0');
-  await abreSecao('visao');
-  await pg.locator('#mpClima').selectOption('neve');
+  await abreAjustes();
+  await pg.locator('.ov #mpClima').selectOption('neve');
   await espera(900);
   ok((await estado(1, mid)).mapa.regras.clima === 'neve', 'o clima escolhido fica gravado no mapa');
-  await pg.locator('#mpClima').selectOption('nenhum');
+  await pg.locator('.ov #mpClima').selectOption('nenhum');
   await espera(700);
+  await fechaAjustes();
   for (const x of await pg.locator('.toasts .tx').all()) await x.click({ timeout: 1000 }).catch(() => undefined); // NOSONAR
   const leva = pg.waitForRequest((r) => r.url().endsWith('/mapas/' + mid + '/leva') && r.method() === 'POST', { timeout: 4000 }).catch(() => null);
   await maisDoMapa(/Levar todos/);
@@ -354,7 +383,7 @@ async function jogador() {
   await vaiPara('#/c/3/mapa');
   await pg.locator('#mpCanvas').waitFor({ timeout: 5000 }).catch(() => undefined);
   await espera(800);
-  ok(await pg.locator('#mpCanvas').isVisible() && (await pg.locator('#mpAtiva, #mpEd, #mpNovo').count()) === 0, 'o jogador ve o mapa ativo, sem os controles do mestre');
+  ok(await pg.locator('#mpCanvas').isVisible() && (await pg.locator('#mpAtiva, #mpAjustes, #mpEd, #mpNovo').count()) === 0, 'o jogador ve o mapa ativo, sem os controles do mestre');
   ok((await pg.locator('.mpitem .chip', { hasText: /^Seu$/ }).count()) === 1 && !(await pg.locator('#mpPainel').innerText()).includes('Emboscada'), 'o token dele aparece como seu e o escondido nao chega');
   await foto('64-mapa-jogador');
   await pg.waitForFunction(() => globalThis.__mapa && !globalThis.__mapa.camera().novo, null, { timeout: 8000 }).catch(() => undefined);
@@ -384,6 +413,60 @@ async function umaTela(w, h, nome) {
   await foto(nome);
 }
 
+const medeMapa = () => pg.evaluate(() => {
+  const w = document.querySelector('#mpWrap');
+  const cv = document.querySelector('#mpCanvas');
+  const r = w?.getBoundingClientRect();
+  const fr = document.querySelector('.amb-frente');
+  return {
+    quadro: !!document.querySelector('#view.board'),
+    falta: r ? Math.round(innerHeight - r.bottom) : -1,
+    cvIgual: !!cv && Math.abs(cv.getBoundingClientRect().height - w.clientHeight) < 2,
+    poeira: fr ? Number(getComputedStyle(fr).zIndex) : null,
+  };
+});
+
+async function ocupaATela(mid) {
+  titulo('mapa: ocupa a tela, barra no celular e poeira atras');
+  await vaiPara('#/c/1/sessao/s1');
+  await pg.locator('.topmapa:visible, nav.tabs .tab:has-text("Mapa"):visible').first().click({ timeout: 3000 }).catch(() => undefined);
+  await pg.locator('#mpCanvas').waitFor({ timeout: 6000 }).catch(() => undefined);
+  await espera(1200);
+  let m = await medeMapa();
+  ok(m.quadro && m.falta >= -2 && m.falta <= 24 && m.cvIgual, 'vindo da sessao, o mapa vai ate o fim da janela: sobram ' + m.falta + 'px');
+  ok(m.poeira === null || m.poeira < 0, 'a poeira da frente do ambiente fica atras do mapa');
+  await vaiPara('#/c/1/mapa/' + mid);
+  await pg.setViewportSize({ width: 2560, height: 1080 });
+  await espera(600);
+  m = await medeMapa();
+  ok(m.quadro && m.falta <= 24 && m.cvIgual, 'em 2560x1080 o mapa vai ate o fim da janela: sobram ' + m.falta + 'px');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await espera(600);
+  const barra = await pg.evaluate(() => {
+    const b = document.querySelector('.mpbar');
+    const tops = [...b.querySelectorAll(':scope > *, .bbacoes > *')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect());
+    return { alto: Math.round(b.getBoundingClientRect().height), linhas: new Set(tops.map((r) => Math.round(r.top + r.height / 2) >> 3)).size };
+  });
+  ok(barra.alto <= 48 && barra.linhas <= 2, 'em 390px a barra do mapa fica numa linha so: ' + barra.alto + 'px');
+  ok(!(await pg.locator('#mpAjustes').count()), 'em 390px a engrenagem do mapa sai da barra');
+  await pg.locator('#mpMais').click();
+  await espera(300);
+  ok(await pg.locator('.menu [role=menuitem]', { hasText: /ajustes do mapa/i }).count() === 1, 'e os ajustes do mapa ficam no menu Mais');
+  await tecla('Escape');
+  if ((await pg.locator('#mpPainelBtn').getAttribute('aria-pressed')) !== 'true') { await pg.locator('#mpPainelBtn').click(); await espera(400); }
+  const porCima = await pg.evaluate(() => {
+    const p = document.querySelector('#mpPainel').getBoundingClientRect();
+    const t = document.querySelector('.mpwrap .cvtools:not(.mpdesenho)').getBoundingClientRect();
+    const y = Math.max(p.top, t.top) + 4;
+    if (y > Math.min(p.bottom, t.bottom)) return true;
+    return !!document.elementFromPoint(t.left + t.width / 2, y)?.closest('#mpPainel');
+  });
+  ok(porCima, 'em 390px o painel fica por cima da coluna de ferramentas');
+  await foto('65b-mapa-390-painel');
+  await pg.setViewportSize({ width: 1366, height: 900 });
+  await espera(400);
+}
+
 async function telas() {
   titulo('mapa: celular e tela larga');
   await umaTela(390, 844, '65-mapa-390');
@@ -398,6 +481,7 @@ export default async function areaMapa() {
   await reguaEDesfazer(mid);
   await desenhos(mid);
   await barraEEnquadre(mid);
+  await ocupaATela(mid);
   await vaiPara('#/c/1/mapa/' + mid);
   await moldes();
   await jogador();

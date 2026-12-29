@@ -1,0 +1,340 @@
+/* =============== PERFIL: O MUNDO DE QUEM E DONO =============== */
+
+@property --pf-ang {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ---------- base ---------- */
+.perfiljan {
+  position: relative;
+}
+.perfiljan[data-pe] {
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--s-5);
+  border: 1px solid var(--pf-borda, var(--borda-bloco));
+  border-radius: var(--pf-canto, var(--rc));
+  background: var(--pf-fundo, var(--bg2));
+  box-shadow: var(--pf-sombra, var(--e1));
+}
+.perfiljan[data-pe]::before,
+.perfiljan[data-pe]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.perfiljan[data-pe]::before {
+  background: var(--pf-efeito, none);
+  background-size: var(--pf-efeito-tam, auto);
+  opacity: var(--pf-efeito-op, 0.6);
+}
+.perfiljan[data-pe]::after {
+  background: var(--pf-cantos, none);
+}
+.perfiljan[data-pe] .perfilcab > .avatar.g {
+  box-shadow: var(--pf-moldura, none);
+}
+.perfiljan[data-pe] :is(.btn, .perfilcamp, .perfilamigo) {
+  transition:
+    transform var(--dur-1) var(--ease),
+    box-shadow var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    background-color var(--dur-2) var(--ease);
+}
+.perfilaviso {
+  padding-right: var(--s-8);
+}
+.perfillapis {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  z-index: 1;
+}
+.perfilcomum {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.perfilamigo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  color: inherit;
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+}
+.perfilamigo:hover {
+  border-color: var(--gold);
+}
+
+/* ---------- fantasia: moldura dourada, cantos e poeira de luz ---------- */
+.perfiljan[data-pe='fantasia'] {
+  --pf-canto: 14px;
+  --pf-borda: color-mix(in srgb, var(--gold) 55%, var(--line2));
+  --pf-fundo: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--gold) 10%, var(--bg2)), var(--bg2) 65%);
+  --pf-cantos:
+    radial-gradient(circle at 12px 12px, var(--gold) 0 3px, transparent 4px),
+    radial-gradient(circle at calc(100% - 12px) 12px, var(--gold) 0 3px, transparent 4px),
+    radial-gradient(circle at 12px calc(100% - 12px), var(--gold) 0 3px, transparent 4px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), var(--gold) 0 3px, transparent 4px);
+  --pf-efeito:
+    radial-gradient(2px 2px at 18% 30%, var(--gold2), transparent),
+    radial-gradient(1.5px 1.5px at 62% 70%, var(--gold), transparent),
+    radial-gradient(2px 2px at 84% 22%, var(--gold2), transparent),
+    radial-gradient(1.5px 1.5px at 38% 88%, var(--gold), transparent);
+  --pf-efeito-tam: 220px 220px;
+  --pf-efeito-op: 0.5;
+  --pf-moldura:
+    0 0 0 3px var(--bg2), 0 0 0 5px var(--gold), 0 0 0 6px var(--line2),
+    0 0 18px color-mix(in srgb, var(--gold) 35%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  outline-offset: -7px;
+}
+.perfiljan[data-pe='fantasia'] :is(.btn, .perfilcamp, .perfilamigo):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 -2px var(--gold);
+}
+
+/* ---------- terror: borda de sangue, vinheta e um pulso no fundo ---------- */
+.perfiljan[data-pe='terror'] {
+  --pf-canto: 4px;
+  --pf-borda: color-mix(in srgb, var(--blood) 70%, var(--line2));
+  --pf-fundo: radial-gradient(130% 100% at 50% 40%, var(--bg2) 45%, color-mix(in srgb, var(--blood) 16%, var(--bg)));
+  --pf-efeito: radial-gradient(
+    ellipse 70% 45% at 50% 115%,
+    color-mix(in srgb, var(--blood) 55%, transparent),
+    transparent
+  );
+  --pf-efeito-op: 0.5;
+  --pf-moldura:
+    0 0 0 2px var(--bg2), 0 0 0 4px var(--blood), 0 0 16px color-mix(in srgb, var(--blood) 55%, transparent);
+  --pf-cantos: linear-gradient(to bottom, color-mix(in srgb, var(--blood) 45%, transparent) 0 3px, transparent 3px);
+}
+.perfiljan[data-pe='terror'] :is(.btn, .perfilcamp, .perfilamigo):hover {
+  border-color: var(--blood2);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--blood) 60%, transparent);
+}
+
+/* ---------- mistério: borda que gira, estrelas e halo ---------- */
+.perfiljan[data-pe='misterio'] {
+  --pf-canto: 20px;
+  --pf-borda: transparent;
+  --pf-fundo:
+    linear-gradient(var(--bg2), var(--bg2)) padding-box,
+    conic-gradient(from var(--pf-ang), var(--gold), var(--blood), var(--gold2), var(--line2), var(--gold)) border-box;
+  --pf-efeito:
+    radial-gradient(1px 1px at 12% 18%, var(--fg), transparent),
+    radial-gradient(1.5px 1.5px at 44% 62%, var(--gold2), transparent),
+    radial-gradient(1px 1px at 72% 28%, var(--fg2), transparent),
+    radial-gradient(1px 1px at 88% 80%, var(--fg), transparent),
+    radial-gradient(1.5px 1.5px at 26% 84%, var(--gold2), transparent);
+  --pf-efeito-tam: 180px 180px;
+  --pf-efeito-op: 0.55;
+  --pf-moldura: 0 0 0 2px var(--gold2), 0 0 22px 4px color-mix(in srgb, var(--gold2) 45%, transparent);
+}
+.perfiljan[data-pe='misterio'] :is(.btn, .perfilcamp, .perfilamigo):hover {
+  box-shadow: 0 0 16px color-mix(in srgb, var(--gold2) 50%, transparent);
+}
+
+/* ---------- investigação: papel pautado, foto presa e marca-texto ---------- */
+.perfiljan[data-pe='investigacao'] {
+  --pf-canto: 2px;
+  --pf-borda: var(--line2);
+  --pf-fundo:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 27px,
+      color-mix(in srgb, var(--line) 70%, transparent) 27px 28px
+    ),
+    var(--bg2);
+  --pf-efeito: radial-gradient(
+    circle at 90% 12%,
+    transparent 30px,
+    color-mix(in srgb, var(--fg3) 30%, transparent) 31px 34px,
+    transparent 36px
+  );
+  --pf-efeito-op: 0.7;
+  border-style: dashed;
+}
+.perfiljan[data-pe='investigacao'] .perfilcab > .avatar.g {
+  padding: 4px 4px 12px;
+  border-radius: 2px;
+  background: var(--bg4);
+  border: 1px solid var(--line2);
+  box-shadow: var(--e1);
+  transform: rotate(-3deg);
+}
+.perfiljan[data-pe='investigacao'] .perfilcab > .avatar.g img {
+  border-radius: 0;
+}
+.perfiljan[data-pe='investigacao'] :is(.btn.sec, .btn.fant, .perfilcamp, .perfilamigo):hover {
+  box-shadow: inset 0 -0.7em 0 color-mix(in srgb, var(--gold) 28%, transparent);
+}
+
+/* ---------- ficção científica: cantos cortados, varredura e foto hexagonal ---------- */
+.perfiljan[data-pe='ficcao'] {
+  --pf-canto: 0;
+  --pf-borda: color-mix(in srgb, var(--gold) 45%, var(--line2));
+  --pf-fundo:
+    repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--gold) 5%, transparent) 3px 4px),
+    var(--bg2);
+  --pf-efeito: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--gold) 16%, transparent), transparent);
+  --pf-efeito-tam: 100% 40%;
+  --pf-efeito-op: 0.7;
+  --pf-cantos:
+    linear-gradient(var(--gold), var(--gold)) 0 0 / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 0 0 / 2px 18px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 100% 100% / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 100% 100% / 2px 18px no-repeat;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+.perfiljan[data-pe='ficcao'] .perfilcab > .avatar.g {
+  padding: 2px;
+  border: 0;
+  border-radius: 0;
+  background: var(--gold);
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+}
+.perfiljan[data-pe='ficcao'] .perfilcab > .avatar.g > * {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  background: var(--bg4);
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+}
+.perfiljan[data-pe='ficcao'] :is(.btn, .perfilcamp, .perfilamigo):hover {
+  box-shadow:
+    0 0 0 1px var(--gold),
+    0 0 14px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+/* ---------- steampunk: latão, rebites e uma engrenagem no canto ---------- */
+.perfiljan[data-pe='steampunk'] {
+  --pf-canto: 8px;
+  --pf-borda: color-mix(in srgb, var(--gold) 60%, var(--line2));
+  --pf-sombra:
+    inset 0 0 0 3px color-mix(in srgb, var(--gold) 35%, var(--bg3)), inset 0 0 0 5px var(--bg3),
+    inset 0 0 0 6px color-mix(in srgb, var(--gold) 40%, var(--bg)), var(--e1);
+  --pf-cantos:
+    radial-gradient(
+      circle at 14px 14px,
+      var(--gold2) 0 2px,
+      color-mix(in srgb, var(--gold) 55%, var(--bg)) 3px 4px,
+      transparent 5px
+    ),
+    radial-gradient(
+      circle at calc(100% - 14px) 14px,
+      var(--gold2) 0 2px,
+      color-mix(in srgb, var(--gold) 55%, var(--bg)) 3px 4px,
+      transparent 5px
+    ),
+    radial-gradient(
+      circle at 14px calc(100% - 14px),
+      var(--gold2) 0 2px,
+      color-mix(in srgb, var(--gold) 55%, var(--bg)) 3px 4px,
+      transparent 5px
+    ),
+    radial-gradient(
+      circle at calc(100% - 14px) calc(100% - 14px),
+      var(--gold2) 0 2px,
+      color-mix(in srgb, var(--gold) 55%, var(--bg)) 3px 4px,
+      transparent 5px
+    );
+  --pf-moldura: 0 0 0 3px color-mix(in srgb, var(--gold) 70%, var(--bg)), 0 0 0 5px var(--bg3), 0 0 0 6px var(--gold2);
+}
+.perfiljan[data-pe='steampunk']::before {
+  inset: auto -70px -70px auto;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      transparent 0 34%,
+      color-mix(in srgb, var(--gold) 22%, transparent) 35% 62%,
+      transparent 63%
+    ),
+    repeating-conic-gradient(color-mix(in srgb, var(--gold) 22%, transparent) 0 9deg, transparent 9deg 18deg);
+  mask: radial-gradient(circle, transparent 0 34%, black 35% 72%, transparent 73%);
+  opacity: 0.8;
+}
+.perfiljan[data-pe='steampunk'] :is(.btn, .perfilcamp, .perfilamigo):hover {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+/* ---------- o fundo anda, no Épico e no Equilibrado ---------- */
+html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='fantasia']::before {
+  animation: pfpoeira 26s linear infinite;
+}
+html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='terror']::before {
+  animation: pfpulso 4.5s ease-in-out infinite;
+}
+html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='misterio'] {
+  animation: pfgira 14s linear infinite;
+}
+html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='misterio']::before {
+  animation: pfpisca 5s ease-in-out infinite;
+}
+html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='ficcao']::before {
+  animation: pfvarre 6s linear infinite;
+}
+html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='steampunk']::before {
+  animation: pfengrenagem 40s linear infinite;
+}
+@keyframes pfpoeira {
+  to {
+    background-position: 0 -220px;
+  }
+}
+@keyframes pfpulso {
+  50% {
+    opacity: 0.85;
+  }
+}
+@keyframes pfgira {
+  to {
+    --pf-ang: 360deg;
+  }
+}
+@keyframes pfpisca {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes pfvarre {
+  from {
+    background-position: 0 -40%;
+  }
+  to {
+    background-position: 0 140%;
+  }
+}
+@keyframes pfengrenagem {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='fantasia']::before,
+  html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='terror']::before,
+  html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='misterio'],
+  html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='misterio']::before,
+  html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='ficcao']::before,
+  html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='steampunk']::before {
+    animation: none;
+  }
+}

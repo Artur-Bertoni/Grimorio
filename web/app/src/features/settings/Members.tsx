@@ -9,22 +9,9 @@ import { abrePerfil } from '@/features/social/profile-window'
 import { ouvePendencias } from '@/features/social/social-state'
 import { confirmar } from '@/shared/layers/confirm'
 import { aviso } from '@/shared/layers/layers'
+import { abreAdicionarJogadores } from '@/features/table/add-players'
 
 type Membro = { usuarioId: number; nome?: string; login: string; papel: 'MESTRE' | 'JOGADOR'; dono?: boolean }
-type Convite = {
-  id: number
-  rotulo?: string
-  papel: string
-  usos: number
-  usosMax: number
-  valido: boolean
-  token: string
-}
-
-function urlDoConvite(c: Convite): string {
-  return location.origin + '/?convite=' + encodeURIComponent(c.token)
-}
-
 function Pessoas({ cid }: Readonly<{ cid: number }>) {
   const { V, vmin } = useVocab()
   const [lista, setLista] = useState<Membro[] | null>(null)
@@ -142,144 +129,27 @@ function Rolagens({ cid }: Readonly<{ cid: number }>) {
   )
 }
 
-function Convites({ cid }: Readonly<{ cid: number }>) {
+function Convidar({ cid }: Readonly<{ cid: number }>) {
   const { vmin } = useVocab()
-  const [lista, setLista] = useState<Convite[]>([])
-  const [rotulo, setRotulo] = useState('')
-  const [papel, setPapel] = useState('JOGADOR')
-  const [usos, setUsos] = useState('1')
-  const [dias, setDias] = useState('30')
-  const [gerando, setGerando] = useState(false)
-  const pg = usePaginacao('convites', lista, 10, 'Páginas dos links de convite')
-
-  const carrega = useCallback(() => {
-    api<Convite[]>('/api/campanhas/' + cid + '/convites')
-      .then((r) => setLista(Array.isArray(r) ? r : []))
-      .catch(() => undefined)
-  }, [cid])
-
-  useEffect(carrega, [carrega])
-
-  function gera(): void {
-    setGerando(true)
-    api('/api/campanhas/' + cid + '/convites', {
-      method: 'POST',
-      body: { papel, rotulo, usos: Number(usos) || 1, dias: Number(dias) || null },
-    })
-      .then(() => {
-        setRotulo('')
-        carrega()
-        aviso('Link gerado', 'ok')
-      })
-      .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
-      .finally(() => setGerando(false))
-  }
-
-  function copia(url: string): void {
-    navigator.clipboard?.writeText(url).then(
-      () => aviso('Link copiado', 'ok'),
-      () => aviso('Não consegui copiar. Selecione o link e copie.', 'aviso'),
-    )
-  }
-
-  function apaga(c: Convite): void {
-    api('/api/campanhas/' + cid + '/convites/' + c.id, { method: 'DELETE' })
-      .then(carrega)
-      .catch(() => aviso('Não consegui apagar o link', 'erro'))
-  }
-
   return (
-    <>
-      <div className="fld mt-4" data-monta>
-        <span className="flb">Convidar</span>
-        <div className="form cvform">
-          <label>
-            Para quem
-            <input
-              className="inp"
-              id="cvRot"
-              placeholder="opcional"
-              value={rotulo}
-              autoComplete="off"
-              onChange={(e) => setRotulo(e.target.value)}
-            />
-          </label>
-          <label>
-            Papel
-            <select id="cvPap" value={papel} onChange={(e) => setPapel(e.target.value)}>
-              <option value="JOGADOR">{vmin('jogador')}</option>
-              <option value="MESTRE">{vmin('mestre')}</option>
-            </select>
-          </label>
-          <label>
-            Quantas pessoas
-            <input
-              className="inp"
-              id="cvUsos"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={50}
-              value={usos}
-              onChange={(e) => setUsos(e.target.value)}
-            />
-          </label>
-          <label>
-            Vale por (dias)
-            <input
-              className="inp"
-              id="cvDias"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={365}
-              value={dias}
-              onChange={(e) => setDias(e.target.value)}
-            />
-          </label>
-          <button
-            type="button"
-            className="btn"
-            id="cvGo"
-            disabled={gerando}
-            aria-busy={gerando || undefined}
-            onClick={gera}
-          >
-            Gerar link
-          </button>
-        </div>
-        <p className="sm muted">Quem ainda não tem conta cria uma na hora.</p>
+    <section className="fld" aria-labelledby="mbConvT" data-monta>
+      <h3 className="flb" id="mbConvT">
+        Convidar
+      </h3>
+      <p className="sm muted m0">
+        {'Chame amigos, alguém pelo login ou mande um link. Todo convite é para entrar como ' + vmin('jogador') + '.'}
+      </p>
+      <div className="linha">
+        <button
+          type="button"
+          className="btn sec m"
+          id="mbAdiciona"
+          onClick={(e) => abreAdicionarJogadores(cid, e.currentTarget)}
+        >
+          {'Adicionar ' + vmin('jogadores')}
+        </button>
       </div>
-      {lista.length > 0 && (
-        <div id="cvList" className="mt-3">
-          <span className="flb">Links ativos</span>
-          {pg.itens.map((c) => {
-            const url = urlDoConvite(c)
-            return (
-              <div key={c.id} className="npcrow entre">
-                <div className="minw0">
-                  <b>{c.rotulo || 'convite'}</b>{' '}
-                  <span className="muted sm">
-                    {c.papel === 'MESTRE' ? vmin('mestre') : vmin('jogador')} · {c.usos}/{c.usosMax}
-                    {c.valido ? '' : ' · expirado'}
-                  </span>
-                  <p className="sm muted quebra">{url}</p>
-                </div>
-                <div className="linha">
-                  <button type="button" className="tbtn" data-cp={url} onClick={() => copia(url)}>
-                    Copiar
-                  </button>
-                  <button type="button" className="tbtn d" data-cvdel={c.id} onClick={() => apaga(c)}>
-                    Apagar
-                  </button>
-                </div>
-              </div>
-            )
-          })}
-          {pg.nav}
-        </div>
-      )}
-    </>
+    </section>
   )
 }
 
@@ -363,13 +233,19 @@ function Pedidos({ cid, mudou }: Readonly<{ cid: number; mudou: () => void }>) {
 }
 
 export function Membros({ cid }: Readonly<{ cid: number }>) {
+  const { vmin } = useVocab()
   const [versao, setVersao] = useState(0)
   return (
     <>
       <Pedidos cid={cid} mudou={() => setVersao((v) => v + 1)} />
-      <Pessoas key={versao} cid={cid} />
+      <section className="fld" aria-labelledby="mbPesT" data-monta>
+        <h3 className="flb" id="mbPesT">
+          Quem está na {vmin('campanha')}
+        </h3>
+        <Pessoas key={versao} cid={cid} />
+      </section>
       <Rolagens cid={cid} />
-      <Convites cid={cid} />
+      <Convidar cid={cid} />
     </>
   )
 }

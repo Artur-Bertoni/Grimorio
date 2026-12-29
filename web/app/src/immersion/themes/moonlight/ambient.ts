@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '@/immersion/types'
+import CEU from './sky'
 import { desenhaLua, faseDaLua } from './moon'
 
 /* ---------- AJUDAS ---------- */
@@ -124,6 +126,7 @@ function ceu(c: ContextoAmbiente, mini: boolean): PintorAmbiente {
   if (d <= 0) return { quadro: () => undefined }
   const { ctx } = c
   const epico = c.intensidade === 'epico'
+  const shader = !!c.ceu
   let w = c.w
   let h = c.h
 
@@ -456,12 +459,14 @@ function ceu(c: ContextoAmbiente, mini: boolean): PintorAmbiente {
       seguePonteiro(dt)
       const ox = -px
       const oy = -py
-      desenhaFundo(ox, oy)
-      desenhaCintilas(t, ox, oy)
-      desenhaConstelacao(dt, ox, oy)
-      desenhaLuaNoCeu(passaFase(dt, clima), ox, oy)
+      if (!shader) {
+        desenhaFundo(ox, oy)
+        desenhaCintilas(t, ox, oy)
+        desenhaConstelacao(dt, ox, oy)
+        desenhaLuaNoCeu(passaFase(dt, clima), ox, oy)
+      }
       desenhaCadentes(dt)
-      desenhaNuvens(dt, ox, oy)
+      if (!shader) desenhaNuvens(dt, ox, oy)
       ctx.globalAlpha = 1
     },
     fim() {
@@ -473,8 +478,8 @@ function ceu(c: ContextoAmbiente, mini: boolean): PintorAmbiente {
 }
 
 const ambiente: Ambiente = {
-  fundo: (c) => ceu(c, false),
-  miniatura: (c) => ceu(c, true),
+  fundo: comCeu(CEU, (c) => ceu(c, false)),
+  miniatura: comCeu(CEU, (c) => ceu(c, true)),
 }
 
 export default ambiente

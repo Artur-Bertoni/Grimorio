@@ -127,6 +127,10 @@ function volume(): number {
   return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5
 }
 
+export function contextoDoSom(): AudioContext | null {
+  return contexto
+}
+
 export function audioDoSom(): AudioContext | null {
   try {
     contexto ??= new AudioContext()

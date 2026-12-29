@@ -239,6 +239,7 @@ export function LinhaNl({
 
 export const LAPIS = (
   <svg
+    className="lapis"
     viewBox="0 0 16 16"
     fill="none"
     stroke="currentColor"

@@ -1,4 +1,5 @@
 import { mensagemDeErro } from '@/shared/lib/api'
+import { ligaPausaEmSegundoPlano } from './background-pause'
 import { aviso } from '@/shared/layers/layers'
 
 /* ---------- CONEXAO ---------- */
@@ -74,6 +75,7 @@ function ligaErros(): void {
 }
 
 export function ligaEventosDaPagina(): void {
+  ligaPausaEmSegundoPlano()
   ligaConexao()
   ligaFundo()
   ligaDetalhes()

@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import CEU from './sky'
 
 /* ---------- TIPOS ---------- */
 
@@ -174,6 +176,7 @@ function desenhaPlaca(g: CanvasRenderingContext2D, c: ContextoAmbiente, w: numbe
 /* ---------- PINTOR ---------- */
 
 function criaPintor(c: ContextoAmbiente, escala: number): PintorAmbiente {
+  const shader = !!c.ceu
   const { ctx } = c
   let w = c.w
   let h = c.h
@@ -375,10 +378,12 @@ function criaPintor(c: ContextoAmbiente, escala: number): PintorAmbiente {
       fracaoK += (r.fracao - fracaoK) * k
       brilhoK += (r.brilho - brilhoK) * k
       velK += (r.velocidade - velK) * k
-      ctx.globalAlpha = Math.min(1, brilhoK)
-      ctx.drawImage(placa, 0, 0, w, h)
-      pintaReticulo(t)
-      pintaAlerta(t)
+      if (!shader) {
+        ctx.globalAlpha = Math.min(1, brilhoK)
+        ctx.drawImage(placa, 0, 0, w, h)
+        pintaReticulo(t)
+        pintaAlerta(t)
+      }
       pintaPoeira(dt, t)
       pintaLeds(t, clima)
       pintaMira(dt)
@@ -388,8 +393,8 @@ function criaPintor(c: ContextoAmbiente, escala: number): PintorAmbiente {
 }
 
 const ambiente: Ambiente = {
-  fundo: (c) => criaPintor(c, 1),
-  miniatura: (c) => criaPintor(c, 0.4),
+  fundo: comCeu(CEU, (c) => criaPintor(c, 1)),
+  miniatura: comCeu(CEU, (c) => criaPintor(c, 0.4)),
 }
 
 export default ambiente

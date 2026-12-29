@@ -39,6 +39,7 @@ import {
 } from '@/shared/edit/inline'
 import { Cabeca } from '@/shared/ui/page'
 import { BotaoGuia } from '@/shared/ui/guide-button'
+import { PrimeirosPassosLista, type PassoInicial } from '@/shared/ui/first-steps'
 import { menu } from '@/shared/layers/layers'
 import { useNivel } from '@/motion/level'
 import { CURVA, DUR } from '@/motion/tokens'
@@ -208,8 +209,6 @@ function Proxima({ sessoes, cid }: Readonly<{ sessoes: SessaoGuia[]; cid: number
 
 /* ---------- PRIMEIROS PASSOS ---------- */
 
-type Passo = { ok: boolean | null; t: string; d: string; b: string; faz: () => void }
-
 function chavePassos(cid: number, eu: number | undefined): string {
   return 'grim_passos_' + cid + '_' + (eu ?? '0')
 }
@@ -228,11 +227,23 @@ function PrimeirosPassos({
     () => tourVisto('passos-' + cid) || lerLocal(chavePassos(cid, eu?.id)) === '1',
   )
 
+  const [nMapas, setNMapas] = useState(0)
+
   useEffect(() => {
-    if (!dispensou) carregaFichas(cid).catch(() => undefined)
+    if (dispensou) return undefined
+    let vivo = true
+    carregaFichas(cid).catch(() => undefined)
+    api<unknown[]>('/api/c/' + cid + '/mapas')
+      .then((l) => {
+        if (vivo) setNMapas(Array.isArray(l) ? l.length : 0)
+      })
+      .catch(() => undefined)
+    return () => {
+      vivo = false
+    }
   }, [cid, dispensou])
 
-  const passos: Passo[] = [
+  const passos: PassoInicial[] = [
     {
       ok: !!(c.apresentacao || c.secoes.length),
       t: 'Apresente a ' + V('campanha').toLowerCase(),
@@ -262,7 +273,7 @@ function PrimeirosPassos({
         vmin('personagem') +
         '. Abra a ' +
         vmin('ficha') +
-        ' para entregá-la a quem joga e pôr o ' +
+        ' para entregá-la a quem joga e adicionar o ' +
         vmin('token') +
         ' no ' +
         vmin('mapa') +
@@ -278,11 +289,18 @@ function PrimeirosPassos({
       faz: () => vaiPara(cid, 'sessoes'),
     },
     {
+      ok: nMapas > 0,
+      t: 'Prepare um ' + vmin('mapa'),
+      d: 'Monte um a partir de um molde ou envie a sua imagem. A névoa esconde o que a ' + vmin('mesa') + ' não viu.',
+      b: 'Abrir o ' + vmin('mapa'),
+      faz: () => vaiPara(cid, 'mapa'),
+    },
+    {
       ok: null,
-      t: 'Convide a mesa',
+      t: 'Convide os ' + vmin('jogadores'),
       d: 'Um link por pessoa. Quem não tem conta cria na hora.',
       b: 'Convidar',
-      faz: () => vaiPara(cid, 'ajustes', 'mesa'),
+      faz: () => vaiPara(cid, 'ajustes', 'jogadores'),
     },
   ]
 
@@ -294,37 +312,7 @@ function PrimeirosPassos({
     setDispensou(true)
   }
 
-  return (
-    <section className="sec-wrap" aria-labelledby="passosT" data-monta>
-      <div className="sechd">
-        <h2 className="sec" id="passosT">
-          Primeiros passos
-        </h2>
-        <button type="button" className="tbtn" onClick={dispensa}>
-          Dispensar
-        </button>
-      </div>
-      <ol className="passos">
-        {passos.map((p, i) => (
-          <li key={p.t} className={'passo' + (p.ok ? ' ok' : '')}>
-            <span className="pn" aria-hidden="true">
-              {p.ok ? '✓' : i + 1}
-            </span>
-            <div>
-              <b>
-                {p.t}
-                {p.ok && <span className="sr-only"> (feito)</span>}
-              </b>
-              <p>{p.d}</p>
-            </div>
-            <button type="button" className="btn sec m" onClick={p.faz}>
-              {p.b}
-            </button>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
+  return <PrimeirosPassosLista id="passosT" passos={passos} dispensa={dispensa} />
 }
 
 /* ---------- SECAO ---------- */
@@ -654,7 +642,7 @@ function Pronta({ cid }: Readonly<{ cid: number }>) {
           aria-expanded="false"
           onClick={(e) => escolheSecao(e.currentTarget, c.indiceAS.length > 0)}
         >
-          + seção
+          + Seção
         </button>
       </div>
       <IndiceDosLivros indice={c.indiceAS} titulo={c.indiceTitulo} />

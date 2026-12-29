@@ -27,9 +27,24 @@ export default async function areaCampanhas() {
   ok(await nome.evaluate((n) => document.activeElement === n), 'e o foco vai para ele');
   await pg.click('#ncAbreEntrar');
   await espera(500);
-  await pg.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await pg.getByRole('button', { name: 'Abrir o convite', exact: true }).click();
   await espera(300);
   ok(/Cole a chave ou o link/.test(await pg.locator('#view').innerText()), 'convite vazio pede a chave');
+  await pg.getByLabel('Chave ou link do convite').fill('http://x/?convite=antigo');
+  await pg.getByRole('button', { name: 'Abrir o convite', exact: true }).click();
+  const cvj = pg.locator('.dcjan');
+  ok(await cvj.locator('#dcPedir').first().waitFor({ timeout: 5000 }).then(() => true, () => false), 'o link abre a campanha no Descobrir, para pedir entrada');
+  ok(/A Casa no Rio/.test(await cvj.innerText()) && /#\/campanhas\/descobrir/.test(pg.url()), 'mesmo sem ela estar aberta a todos', pg.url());
+  await cvj.locator('#dcPedir').click();
+  await espera(600);
+  const ped = await (await pg.request.get(B + '/__ultpedido')).json();
+  ok(ped.cid === 13 && ped.k === 'antigo', 'o pedido leva o link', ped);
+  await pg.keyboard.press('Escape');
+  await espera(400);
+  await pg.goto(B + '/?convite=tok1');
+  ok(await pg.locator('.dcjan').first().waitFor({ timeout: 8000 }).then(() => true, () => false), 'abrir o app pelo link abre a janela da campanha');
+  await pg.keyboard.press('Escape');
+  await vaiPara('#/campanhas');
   await pg.click('#ncAbreEntrar');
   await espera(400);
 
@@ -62,7 +77,7 @@ export default async function areaCampanhas() {
   titulo('entrar numa campanha');
   await pg.locator('[data-entrar="3"]').click();
   await espera(1500);
-  ok(/#\/c\/3\/mesa\/resumos/.test(await pg.evaluate(() => location.hash)), 'quem joga entra nos resumos da mesa');
+  ok(/#\/c\/3\/diario$/.test(await pg.evaluate(() => location.hash)), 'quem joga entra no Diario');
   ok(await pg.evaluate(() => document.body.classList.contains('jogador') && document.body.classList.contains('comabas')), 'o corpo marca a tela de jogador');
   await pg.goBack();
   await espera(1200);

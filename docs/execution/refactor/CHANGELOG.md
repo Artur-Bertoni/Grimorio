@@ -230,7 +230,7 @@ Quando uma entrada usou outra garantia, ela está dita na própria entrada.
 - **Severidade**: baixa.
 - **Refatoração**:
   - `ARCHITECTURE.md`: as peças, as camadas da api, a estrutura e as fronteiras do app, o fluxo de dados.
-  - `CONTRIBUTING.md`: os scripts, onde pôr o código, nomes, comentários, o lint e os avisos aceitos, os testes.
+  - `CONTRIBUTING.md`: os scripts, onde adicionar o código, nomes, comentários, o lint e os avisos aceitos, os testes.
   - O `CLAUDE.md` e o README ganharam o mapa novo, o `@/`, os arquivos públicos, a inversão por inscrição, os guardas e o
     job `qualidade`.
 - **Garantia**: leitura e os caminhos citados conferidos contra a árvore.

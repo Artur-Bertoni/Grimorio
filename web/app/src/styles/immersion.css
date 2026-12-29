@@ -16,6 +16,7 @@
 }
 :is(.ccard, .cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .cv .card, .evcard, .qcard, .post, .resitem) {
   position: relative;
+  isolation: isolate;
 }
 :is(
   .ccard,
@@ -33,7 +34,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: var(--z-elevado);
+  z-index: -1;
   pointer-events: none;
   border-radius: inherit;
   opacity: 0;
@@ -69,6 +70,27 @@
   }
 }
 
+@property --sg-a {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --sg-b {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --sg-c {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+html[data-tema='sangue'] :is(.seccols > .sec-wrap, .caixa, .sbody > .blk, .cv .card, .qcard, .post, .resitem) {
+  isolation: isolate;
+}
+html[data-tema='sangue'] :is(.seccols > .sec-wrap, .caixa, .sbody > .blk, .cv .card, .qcard, .post, .resitem)::before {
+  z-index: -1;
+}
 html[data-tema='sangue']
   :is(
     .ccard,
@@ -83,19 +105,43 @@ html[data-tema='sangue']
     .post,
     .resitem
   )::before {
-  inset: 0 0 auto 0;
-  height: 2rem;
-  border-radius: 0;
-  border-top-left-radius: inherit;
-  border-top-right-radius: inherit;
-  background: linear-gradient(var(--blood2), var(--blood));
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224 32'%3E%3Crect width='224' height='4'/%3E%3Crect x='18' y='0' width='6' height='14' rx='3'/%3E%3Ccircle cx='21' cy='13' r='4.4'/%3E%3Crect x='52' y='0' width='4' height='7' rx='2'/%3E%3Ccircle cx='54' cy='6' r='3.4'/%3E%3Crect x='83' y='0' width='6' height='22' rx='3'/%3E%3Ccircle cx='86' cy='21' r='4.4'/%3E%3Crect x='120' y='0' width='4' height='10' rx='2'/%3E%3Ccircle cx='122' cy='9' r='3.4'/%3E%3Crect x='151' y='0' width='5' height='17.5' rx='2.5'/%3E%3Ccircle cx='153.5' cy='16.5' r='3.9'/%3E%3Crect x='190' y='0' width='4' height='6' rx='2'/%3E%3Ccircle cx='192' cy='5' r='3.4'/%3E%3Crect x='207' y='0' width='6' height='12' rx='3'/%3E%3Ccircle cx='210' cy='11' r='4.4'/%3E%3C/svg%3E")
-    0 0/14rem 2rem repeat-x;
-  transform-origin: top;
-  transform: scaleY(0.1);
+  --sg-k: 1;
+  --sg-w: calc(22rem * var(--sg-k));
+  --sg-x: calc(var(--sg-desvio, 0rem) * var(--sg-k));
+  --sg-ha: calc(2.5rem * var(--sg-k));
+  --sg-hb: calc(5rem * var(--sg-k));
+  --sg-hc: calc(8.5rem * var(--sg-k));
+  background:
+    var(--sg-escorre-borda-luz) var(--sg-x) 0 / var(--sg-w) calc(1rem * var(--sg-k)) repeat-x,
+    var(--sg-escorre-a-luz) var(--sg-x) calc(var(--sg-a) - var(--sg-ha)) / var(--sg-w) var(--sg-ha) repeat-x,
+    var(--sg-escorre-b-luz) var(--sg-x) calc(var(--sg-b) - var(--sg-hb)) / var(--sg-w) var(--sg-hb) repeat-x,
+    var(--sg-escorre-c-luz) var(--sg-x) calc(var(--sg-c) - var(--sg-hc)) / var(--sg-w) var(--sg-hc) repeat-x,
+    linear-gradient(
+      color-mix(in srgb, var(--blood) 82%, var(--fg)),
+      var(--blood) 1.25rem,
+      color-mix(in srgb, var(--blood) 72%, var(--sombra)) 9rem
+    );
+  mask:
+    var(--sg-escorre-borda) var(--sg-x) 0 / var(--sg-w) calc(1rem * var(--sg-k)) repeat-x,
+    var(--sg-escorre-a) var(--sg-x) calc(var(--sg-a) - var(--sg-ha)) / var(--sg-w) var(--sg-ha) repeat-x,
+    var(--sg-escorre-b) var(--sg-x) calc(var(--sg-b) - var(--sg-hb)) / var(--sg-w) var(--sg-hb) repeat-x,
+    var(--sg-escorre-c) var(--sg-x) calc(var(--sg-c) - var(--sg-hc)) / var(--sg-w) var(--sg-hc) repeat-x;
   transition:
     opacity var(--dur-2),
-    transform 1.7s cubic-bezier(0.35, 0, 0.25, 1);
+    --sg-a 0s var(--dur-2),
+    --sg-b 0s var(--dur-2),
+    --sg-c 0s var(--dur-2);
+}
+html[data-tema='sangue'] :is(.cv .card, .qcard, .post, .resitem)::before {
+  --sg-k: 0.55;
+}
+html[data-tema='sangue']
+  :is(.ccard, .cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .evcard):nth-child(3n + 2)::before {
+  --sg-desvio: -9rem;
+}
+html[data-tema='sangue']
+  :is(.ccard, .cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .evcard):nth-child(3n)::before {
+  --sg-desvio: -15rem;
 }
 html[data-tema='sangue']
   :is(
@@ -111,7 +157,48 @@ html[data-tema='sangue']
     .post,
     .resitem
   ):hover::before {
-  transform: scaleY(1);
+  --sg-a: var(--sg-ha);
+  --sg-b: var(--sg-hb);
+  --sg-c: var(--sg-hc);
+  transition: opacity var(--dur-3);
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado'])
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  ):hover::before {
+  transition:
+    opacity var(--dur-3),
+    --sg-a 1.6s cubic-bezier(0.5, 0, 0.25, 1) 0.15s,
+    --sg-b 3s cubic-bezier(0.5, 0, 0.2, 1) 0.35s,
+    --sg-c 4.8s cubic-bezier(0.55, 0, 0.2, 1) 0.5s;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado'])
+    :is(
+      .ccard,
+      .cad,
+      .pc,
+      .seccols > .sec-wrap,
+      .caixa,
+      .sbody > .blk,
+      .cv .card,
+      .evcard,
+      .qcard,
+      .post,
+      .resitem
+    ):hover::before {
+    transition: opacity var(--dur-3);
+  }
 }
 
 html[data-tema='abismo']
@@ -133,9 +220,15 @@ html[data-tema='abismo']
   border-radius: 0;
   border-bottom-left-radius: inherit;
   border-bottom-right-radius: inherit;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--blood2) 62%, transparent));
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 40' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q24 0 48 10T96 10T144 10T192 10V40H0Z'/%3E%3C/svg%3E")
-    0 100%/12rem 100% repeat-x;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 0.75rem,
+      color-mix(in srgb, var(--blood2) 18%, transparent) 1.125rem,
+      transparent 1.5rem
+    ),
+    linear-gradient(transparent, color-mix(in srgb, var(--blood2) 34%, transparent));
+  mask: linear-gradient(transparent, black 70%);
   transform-origin: bottom;
   transform: scaleY(0);
   transition:
@@ -161,10 +254,29 @@ html[data-tema='abismo']
 }
 @keyframes mare {
   to {
-    mask-position: 12rem 100%;
+    background-position:
+      6rem 0,
+      0 0;
   }
 }
 
+@property --fl-h {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fl-v {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+html[data-tema='floresta'] :is(.seccols > .sec-wrap, .caixa, .sbody > .blk, .cv .card, .qcard, .post, .resitem) {
+  isolation: isolate;
+}
+html[data-tema='floresta']
+  :is(.seccols > .sec-wrap, .caixa, .sbody > .blk, .cv .card, .qcard, .post, .resitem)::before {
+  z-index: -1;
+}
 html[data-tema='floresta']
   :is(
     .ccard,
@@ -179,35 +291,61 @@ html[data-tema='floresta']
     .post,
     .resitem
   )::before {
-  background: linear-gradient(135deg, var(--blood2), var(--gold) 50%, var(--blood2));
+  --fl-k: 1;
+  --fl-c: calc(16rem * var(--fl-k));
+  --fl-e: calc(2.75rem * var(--fl-k));
+  --fl-h: var(--fl-c);
+  --fl-v: var(--fl-c);
+  background:
+    var(--fl-ramo-base-luz) calc(0px - var(--fl-h)) 100% / var(--fl-c) var(--fl-e) no-repeat,
+    var(--fl-ramo-esq-luz) 0 calc(100% + var(--fl-v)) / var(--fl-e) var(--fl-c) no-repeat,
+    var(--fl-ramo-topo-luz) calc(100% + var(--fl-h)) 0 / var(--fl-c) var(--fl-e) no-repeat,
+    var(--fl-ramo-dir-luz) 100% calc(0px - var(--fl-v)) / var(--fl-e) var(--fl-c) no-repeat,
+    linear-gradient(135deg, var(--blood2), color-mix(in srgb, var(--blood2) 55%, var(--blood)));
   mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 120C3 96 9 78 5 58S8 28 5 8'/%3E%3Cpath d='M0 115C24 117 42 111 62 115S98 111 112 115'/%3E%3Cpath d='M5 58c8-2 12 4 8 8s-8 0-5-4'/%3E%3Cpath d='M62 115c2-8 9-10 12-5s-3 8-6 4'/%3E%3C/g%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(6 96) rotate(-30)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(7 70) rotate(-50)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(4 46) rotate(-25)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(6 24) rotate(-55)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(5 9) rotate(-90)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(22 115) rotate(-60)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(45 113) rotate(-40)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(70 115) rotate(-65)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(90 113) rotate(-35)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(110 115) rotate(-5)'/%3E%3C/svg%3E")
-      left bottom/0 0 no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg transform='rotate(180 60 60)'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 120C3 96 9 78 5 58S8 28 5 8'/%3E%3Cpath d='M0 115C24 117 42 111 62 115S98 111 112 115'/%3E%3Cpath d='M5 58c8-2 12 4 8 8s-8 0-5-4'/%3E%3Cpath d='M62 115c2-8 9-10 12-5s-3 8-6 4'/%3E%3C/g%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(6 96) rotate(-30)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(7 70) rotate(-50)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(4 46) rotate(-25)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(6 24) rotate(-55)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(5 9) rotate(-90)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(22 115) rotate(-60)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(45 113) rotate(-40)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(70 115) rotate(-65)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(90 113) rotate(-35)'/%3E%3Cpath d='M0 0C3-5 10-5 13 0 10 5 3 5 0 0Z' transform='translate(110 115) rotate(-5)'/%3E%3C/g%3E%3C/svg%3E")
-      right top/0 0 no-repeat;
+    var(--fl-ramo-base) calc(0px - var(--fl-h)) 100% / var(--fl-c) var(--fl-e) no-repeat,
+    var(--fl-ramo-esq) 0 calc(100% + var(--fl-v)) / var(--fl-e) var(--fl-c) no-repeat,
+    var(--fl-ramo-topo) calc(100% + var(--fl-h)) 0 / var(--fl-c) var(--fl-e) no-repeat,
+    var(--fl-ramo-dir) 100% calc(0px - var(--fl-v)) / var(--fl-e) var(--fl-c) no-repeat;
   transition:
-    opacity var(--dur-3),
-    mask-size 1.4s var(--ease);
+    opacity var(--dur-2),
+    --fl-h 0s var(--dur-2),
+    --fl-v 0s var(--dur-2);
+}
+html[data-tema='floresta'] :is(.cv .card, .qcard, .post, .resitem)::before {
+  --fl-k: 0.55;
 }
 html[data-tema='floresta']
-  :is(
-    .ccard,
-    .cad,
-    .pc,
-    .seccols > .sec-wrap,
-    .caixa,
-    .sbody > .blk,
-    .cv .card,
-    .evcard,
-    .qcard,
-    .post,
-    .resitem
-  ):hover::before {
-  mask-size:
-    11rem 11rem,
-    11rem 11rem;
+  :is(.ccard, .cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .cv .card, .evcard, .qcard, .post, .resitem):is(
+    :hover,
+    :focus-visible,
+    :has(:focus-visible)
+  )::before {
+  --fl-h: 0px;
+  --fl-v: 0px;
+  transition: opacity var(--dur-3);
 }
-
+html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+  :is(.ccard, .cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .cv .card, .evcard, .qcard, .post, .resitem):is(
+    :hover,
+    :focus-visible,
+    :has(:focus-visible)
+  )::before {
+  transition:
+    opacity var(--dur-3),
+    --fl-h 2.4s cubic-bezier(0.25, 0.6, 0.3, 1) 0.1s,
+    --fl-v 3s cubic-bezier(0.25, 0.6, 0.3, 1) 0.35s;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+    :is(.ccard, .cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .cv .card, .evcard, .qcard, .post, .resitem):is(
+      :hover,
+      :focus-visible,
+      :has(:focus-visible)
+    )::before {
+    transition: opacity var(--dur-3);
+  }
+}
 html[data-tema='pergaminho'] :is(.ccard, .cad, .pc, .evcard) {
   overflow: visible;
 }
@@ -690,26 +828,8 @@ html[data-tema='cinza']
 }
 
 /* ---- quadro ---- */
-html[data-tema='sangue'] .cv .card::before {
-  height: 19px;
-  mask-size: 134px 19px;
-}
 html[data-tema='abismo'] .cv .card::before {
   height: 22px;
-  mask-size: 100px 100%;
-}
-html[data-tema='abismo'] .cv .card:hover::before {
-  animation-name: mare-c;
-}
-@keyframes mare-c {
-  to {
-    mask-position: 100px 100%;
-  }
-}
-html[data-tema='floresta'] .cv .card:hover::before {
-  mask-size:
-    70px 70px,
-    70px 70px;
 }
 html[data-tema='pergaminho'] .cv .card::before {
   inset: -9px auto auto -9px;
@@ -874,26 +994,8 @@ html[data-tema='cinza'] .cv .card:hover::before {
   margin-top: var(--s-2);
 }
 
-html[data-tema='sangue'] :is(.qcard, .post)::before {
-  height: 1.25rem;
-  mask-size: 8.75rem 1.25rem;
-}
 html[data-tema='abismo'] :is(.qcard, .post)::before {
   height: 1.5rem;
-  mask-size: 6.5rem 100%;
-}
-html[data-tema='abismo'] :is(.qcard, .post):hover::before {
-  animation-name: mare-q;
-}
-@keyframes mare-q {
-  to {
-    mask-position: 6.5rem 100%;
-  }
-}
-html[data-tema='floresta'] :is(.qcard, .post):hover::before {
-  mask-size:
-    4.5rem 4.5rem,
-    4.5rem 4.5rem;
 }
 html[data-tema='pergaminho'] :is(.qcard, .post)::before {
   inset: auto 0.5rem 0.5rem auto;
@@ -1029,7 +1131,7 @@ html[data-estilo='ficcao'] {
 .ep.done .n::before {
   background: color-mix(in srgb, var(--ok) 45%, transparent);
 }
-body.fora #btnDados {
+:is(body, header).fora #btnDados {
   display: none !important;
 }
 .sheet.dadosheet {
@@ -1133,6 +1235,17 @@ body.fora #btnDados {
   flex-wrap: wrap;
   justify-content: center;
 }
+@media (max-width: 600px) {
+  .ddrow {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    width: 100%;
+  }
+  .ddrow > .btn {
+    min-width: 0;
+    padding-inline: var(--s-1);
+  }
+}
 .ddhist {
   list-style: none;
   margin: 0;
@@ -1181,6 +1294,17 @@ body.fora #btnDados {
 }
 .ddfeed:empty {
   display: none;
+}
+.dadosheet .ddfeed:empty {
+  display: block;
+}
+.dadosheet .ddfeed:empty::before {
+  content: 'Nenhuma rolagem ainda.';
+  display: block;
+  padding: var(--s-3) var(--s-2);
+  text-align: center;
+  color: var(--fg3);
+  font-size: var(--fs-3);
 }
 .ddit {
   display: grid;

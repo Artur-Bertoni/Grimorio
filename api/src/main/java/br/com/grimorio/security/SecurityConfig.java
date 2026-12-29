@@ -63,7 +63,7 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http, UsuarioRepo repoUsuarios, TokenBasedRememberMeServices lembrar,
-                                    Freio freio) {
+                                    Freio freio, SegundaEtapa segundaEtapa) {
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
         csrfHandler.setCsrfRequestAttributeName(null);
         FreioDeLogin freioLogin = new FreioDeLogin(freio);
@@ -113,7 +113,9 @@ public class SecurityConfig {
                 .failureHandler((req, res, ex) -> {
                     res.setStatus(401);
                     res.setContentType(JSON_UTF8);
-                    if (ex instanceof LoginComDuasEtapas.CodigoNecessario) {
+                    if (ex instanceof LoginComDuasEtapas.CodigoNecessario falta) {
+                        freioLogin.acertou(req);
+                        segundaEtapa.guarda(req, falta.uid(), "senha", null);
                         res.getWriter().write("{\"erro\":\"digite o código do app autenticador\",\"codigo\":\"duas-etapas\"}");
                         return;
                     }

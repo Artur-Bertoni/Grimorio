@@ -21,8 +21,9 @@
   border-radius: var(--r);
 }
 .rbox > summary {
+  min-height: var(--ctl-g);
   font-family: var(--ui);
-  font-size: var(--fs-1);
+  font-size: var(--fs-2);
   letter-spacing: 0;
   text-transform: none;
   color: var(--fg2);
@@ -41,6 +42,7 @@
   content: '+';
   color: var(--fg3);
   font-family: var(--ui);
+  font-size: var(--fs-3);
 }
 .rbox[open] > summary::after {
   content: '−';
@@ -190,6 +192,15 @@
   letter-spacing: var(--tr-caixa);
   color: var(--fg3);
   pointer-events: none;
+}
+@media (max-width: 600px) {
+  .cvhint {
+    left: var(--s-3);
+    max-width: none;
+  }
+  .cvwrap:has(.railfloat:not([hidden])) .cvhint {
+    display: none;
+  }
 }
 .cv {
   position: absolute;
@@ -345,6 +356,9 @@
   padding: var(--s-3) var(--s-3);
   cursor: pointer;
 }
+.scn > .scnhd > .blktools {
+  margin-left: auto;
+}
 .scn.aberta > .scnhd {
   border-bottom: 1px solid var(--line);
   background: var(--bg3);
@@ -353,7 +367,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--s-2);
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   min-height: var(--ctl-p);
   padding: 0;
@@ -739,11 +753,12 @@ ul.fl li.q {
   }
   .sess aside.rail {
     position: fixed;
+    top: auto;
     left: 0;
     right: 0;
     bottom: calc(var(--barra-h) + 3.25rem);
     z-index: var(--z-painel);
-    max-height: 68vh;
+    max-height: min(68vh, calc(100dvh - var(--barra-h) - 3.25rem - var(--hh, 3.5rem) - var(--s-8)));
     overflow: auto;
     margin: 0;
     padding: var(--s-3);
@@ -825,7 +840,7 @@ fieldset.vmodes {
   .sessveu {
     display: block;
     position: fixed;
-    inset: 0;
+    inset: 0 0 calc(var(--barra-h) + 3.25rem);
     z-index: calc(var(--z-painel) - 5);
     background: color-mix(in srgb, var(--bg) 55%, transparent);
     opacity: 0;
@@ -841,4 +856,49 @@ fieldset.vmodes {
       opacity var(--dur-3) var(--ease),
       visibility 0s;
   }
+}
+
+/* ---------- olho de cada item ---------- */
+.rbox.vazia > summary {
+  color: var(--fg3);
+}
+.npcrow {
+  position: relative;
+  align-items: center;
+}
+.npcrow .npcabre {
+  display: block;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.npcrow .npcabre::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r);
+}
+.npcrow .npcabre:focus-visible {
+  outline: none;
+}
+.npcrow:has(.npcabre:focus-visible) {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+.npcrow .olholib {
+  position: relative;
+  z-index: var(--z-elevado);
+  flex: 0 0 auto;
+}
+.btn.libbtn svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
 }

@@ -20,6 +20,7 @@ export type Enfeite =
   | 'joia'
   | 'olho'
   | 'engrenagem'
+  | 'esporo'
 
 export type Material =
   | 'sangue'
@@ -37,6 +38,7 @@ export type Material =
   | 'runa'
   | 'latao'
   | 'veu'
+  | 'bio'
 
 type Parada = [number, string, number?]
 
@@ -285,6 +287,18 @@ const MATERIAIS: Record<Material, (c: string, o: string, a: string) => Receita> 
       '#ffffff',
     ),
   }),
+  bio: (c, o, a) => ({
+    grad: [
+      [0, mistura(c, '#ffffff', 0.15)],
+      [0.5, mistura(c, o, 0.35)],
+      [1, mistura(o, a, 0.35)],
+    ],
+    brilho: a,
+    traco: mistura(o, a, 0.2),
+    marcas:
+      `<g fill='none' stroke='${a}' stroke-width='.45' opacity='.7'><circle cx='5' cy='9.5' r='1.8'/><circle cx='7.6' cy='13.4' r='1.4'/><circle cx='4.8' cy='15.6' r='1.1'/><circle cx='10.4' cy='16.4' r='1.2'/><circle cx='12.6' cy='12.8' r='.9'/></g>` +
+      `<path d='M3.2 4.4q1.4 3.6.6 8' fill='none' stroke='#ffffff' stroke-width='.7' stroke-linecap='round' opacity='.55'/>`,
+  }),
 }
 
 /* ---------- ENFEITES ---------- */
@@ -320,6 +334,8 @@ function enfeite(e: Enfeite, a: string, o: string): string {
       return `<path d='M19.5 15.2 22.6 19 19.5 22.8 16.4 19Z' ${c}/><path d='M16.4 19h6.2M19.5 15.2v7.6' stroke='${o}' stroke-width='.45'/>`
     case 'olho':
       return `<path d='M15.8 19q3.7-3.8 7.4 0-3.7 3.8-7.4 0Z' ${c}/><circle cx='19.5' cy='19' r='1.1' fill='${o}'/>`
+    case 'esporo':
+      return `<circle cx='19.5' cy='19' r='2.9' fill='none' stroke='${o}' stroke-width='1.8'/><circle cx='19.5' cy='19' r='2.9' fill='none' stroke='${a}' stroke-width='.7'/><circle cx='19.5' cy='19' r='1.5' ${c}/><circle cx='22.6' cy='15.4' r='.9' fill='${a}'/><circle cx='16.6' cy='22.8' r='.6' fill='${a}'/>`
     case 'engrenagem':
       return `<circle cx='19.5' cy='19' r='3.2' fill='none' stroke='${o}' stroke-width='2.4' stroke-dasharray='1.4 1.1'/><circle cx='19.5' cy='19' r='3.2' fill='none' stroke='${a}' stroke-width='1.4' stroke-dasharray='1.4 1.1'/><circle cx='19.5' cy='19' r='2.3' ${c}/><circle cx='19.5' cy='19' r='.8' fill='${o}'/>`
   }

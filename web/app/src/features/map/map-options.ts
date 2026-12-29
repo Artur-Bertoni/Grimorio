@@ -85,3 +85,15 @@ export const CLIMAS: [string, string][] = [
 ]
 export const FORMAS_DESENHO = ['linha', 'circulo', 'retangulo', 'poligono', 'marca', 'livre']
 export const PING_MS = 3500
+
+/* ---------- O PAINEL SEGUE A FERRAMENTA ---------- */
+
+export type ModoDoPainel = 'nevoa' | 'desenho' | 'paredes' | 'selecao' | 'geral'
+
+export function modoDoPainel(f: Ferramenta, temSelecao: boolean): ModoDoPainel {
+  if (f === 'fog' || f === 'pincel') return 'nevoa'
+  if (f === 'parede') return 'paredes'
+  if (FORMAS_DESENHO.includes(f) || f.startsWith('a-')) return 'desenho'
+  if (f === 'selecionar' && temSelecao) return 'selecao'
+  return 'geral'
+}

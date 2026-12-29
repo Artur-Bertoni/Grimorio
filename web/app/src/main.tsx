@@ -13,13 +13,15 @@ import './styles/moments.css'
 import './styles/world.css'
 import './styles/app.css'
 import './styles/social.css'
+import './styles/profile.css'
 import './styles/motion.css'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
-import { iniciaNavegacao, navega } from './shared/navigation/navigation'
+import { iniciaNavegacao } from './shared/navigation/navigation'
 import { ligaEventosDaPagina } from './app/page-events'
-import { carregaSessao, lojaApp } from './shared/state/state'
+import { carregaSessao } from './shared/state/state'
+import { seguirIr } from './shared/navigation/go-to'
 import { aoFaltarEspaco } from './shared/lib/api'
 import { acordouNoLogin, avisaQueAcordou } from './shared/state/wakeup'
 import { atalho } from './shared/lib/shortcuts'
@@ -30,7 +32,7 @@ import { ligaInstalacao } from './features/install/install'
 import { avisoArmazenamento } from './features/support/storage-full'
 import { iniciaImersao, ligaAmbiente } from './immersion'
 import { iniciaNivel } from './motion/level'
-import { rotaDeEntrada } from './features/campaigns/CampaignList'
+import { abreConviteDoLink } from './features/campaigns/discover-window'
 import { aplicarTema, temaAtivo } from './theme/apply'
 
 iniciaNivel()
@@ -51,6 +53,8 @@ atalho({
   },
 })
 aplicarTema(temaAtivo(null, ''), true)
+const IR_NA_PARTIDA = location.hash
+
 iniciaNavegacao(null)
 
 const raiz = document.getElementById('raiz')
@@ -61,10 +65,12 @@ if (raiz) {
 }
 
 async function partida(): Promise<void> {
-  const { convidou, aviso: msg } = await carregaSessao()
-  if (convidou !== null) {
-    const c = lojaApp.get().campanhas.find((x) => x.id === convidou)
-    navega(rotaDeEntrada(c ?? { id: convidou, papel: 'JOGADOR' }), { substitui: true })
+  const { convite, aviso: msg } = await carregaSessao()
+  seguirIr(IR_NA_PARTIDA)
+  addEventListener('hashchange', () => seguirIr())
+  if (convite) {
+    const erro = await abreConviteDoLink(convite)
+    if (erro) aviso(erro, 'erro')
   }
   if (msg) aviso(msg)
   if (acordouNoLogin()) avisaQueAcordou()

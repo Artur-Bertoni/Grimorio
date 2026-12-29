@@ -170,6 +170,7 @@ function JanelaDados({ o }: Readonly<{ o: OpcoesDados }>) {
   const mestre = useApp((e) => e.papel === 'MESTRE')
   const abertas = useApp((e) => e.campanhas.find((c) => c.id === e.cid)?.rolagensAbertas !== false)
   const pub = useDados((e) => e.pub)
+  const painel = useLoja(lojaRolagens, (e) => e.painel)
   const [face, setFace] = useState<Face>('')
   const [giro, setGiro] = useState(0)
   const [num, setNum] = useState('–')
@@ -338,11 +339,24 @@ function JanelaDados({ o }: Readonly<{ o: OpcoesDados }>) {
             : 'Suas rolagens aparecem só para você e para o ' + vmin('mestre') + '.'}
         </p>
       )}
-      {mestre && (
-        <button type="button" className="tbtn" id="ddPedir" onClick={() => pedirTeste('')}>
-          Pedir teste à {vmin('mesa')}
+      <div className="ddlistahd">
+        <span className="cresce">Rolagens da {vmin('mesa')}</span>
+        {mestre && (
+          <button type="button" className="tbtn" id="ddPedir" onClick={() => pedirTeste('')}>
+            Pedir teste
+          </button>
+        )}
+        <button
+          type="button"
+          className="tbtn"
+          id="ddFixa"
+          aria-pressed={painel}
+          title="Mostra as rolagens num painel que fica na tela"
+          onClick={() => alternaPainelRolagens()}
+        >
+          Deixar na tela
         </button>
-      )}
+      </div>
       <FeedRolagens id="ddFeed" />
     </div>
   )
@@ -385,6 +399,21 @@ function PainelRolagens() {
       <div className="rpbody">
         <FeedRolagens id="rpFeed" />
       </div>
+      <fieldset className="rpdados" aria-label="Rolar um dado">
+        {DADOS.map((l) => (
+          <button
+            key={l}
+            type="button"
+            className="fchip"
+            data-rpdado={l}
+            onClick={() => {
+              void rolarDireto({ lados: l })
+            }}
+          >
+            d{l}
+          </button>
+        ))}
+      </fieldset>
       <form className="rpform" id="rpForm" onSubmit={envia}>
         <input
           className="inp"

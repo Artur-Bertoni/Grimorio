@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '@/immersion/types'
+import CEU from './sky'
 
 /* ---------- RITMO DO CORACAO ---------- */
 
@@ -137,6 +139,7 @@ const MAX_GOTAS = 10
 const MAX_POEIRA = 20
 
 function criaPintor(c: ContextoAmbiente, comVeias: boolean): PintorAmbiente {
+  const shader = !!c.ceu
   const ctx = c.ctx
   let w = c.w
   let h = c.h
@@ -328,7 +331,7 @@ function criaPintor(c: ContextoAmbiente, comVeias: boolean): PintorAmbiente {
         ctx.globalAlpha = Math.min(1, (0.3 + 0.32 * b) * r.veias * surge)
         ctx.drawImage(veias.cv, 0, 0, w, h)
       }
-      vinheta(b)
+      if (!shader) vinheta(b)
       passaPoeira(dt, t)
       const ativas = Math.min(nG, Math.round(nG * r.gotas))
       for (let i = 0; i < nG; i++) passaGota(i, dt, t, ativas)
@@ -338,8 +341,8 @@ function criaPintor(c: ContextoAmbiente, comVeias: boolean): PintorAmbiente {
 }
 
 const ambiente: Ambiente = {
-  fundo: (c) => criaPintor(c, c.intensidade === 'epico'),
-  miniatura: (c) => criaPintor(c, true),
+  fundo: comCeu(CEU, (c) => criaPintor(c, c.intensidade === 'epico')),
+  miniatura: comCeu(CEU, (c) => criaPintor(c, true)),
 }
 
 export default ambiente

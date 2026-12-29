@@ -5,6 +5,8 @@ import { formulario } from '@/shared/forms/form'
 import { aviso, menu } from '@/shared/layers/layers'
 import { escolherIntensidade, intensidadeAgora } from '@/motion/level'
 import { emite } from './bus'
+import { murmura } from './murmur'
+import { ehMomentoDoMurmurio } from './murmur-plan'
 import type { DadosEvento, EventoJogo, Intensidade } from './types'
 
 type TipoMomento = 'sessao' | 'combate' | 'fim-combate' | 'descanso' | 'nivel' | 'queda' | 'mensagem'
@@ -39,6 +41,7 @@ export function recebeMomento(d: { momento?: string; texto?: string; quem?: stri
     dados.titulo = resto.join('|') || d.texto || ''
   }
   emite(ev, dados)
+  if (ehMomentoDoMurmurio(d.momento)) murmura(d.momento)
 }
 
 async function disparaMomento(tipo: TipoMomento, x: Extra = {}): Promise<void> {

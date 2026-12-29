@@ -18,6 +18,7 @@ export type IdTema =
   | 'dossie'
   | 'cinza'
   | 'neon'
+  | 'alien'
   | 'vapor'
 
 export type Intensidade = 'epico' | 'equilibrado' | 'minimo' | 'desligado'
@@ -42,6 +43,7 @@ export type Materia =
   | 'ouro'
   | 'feitico'
   | 'latao'
+  | 'organico'
 
 export type TokenCor =
   | 'bg'
@@ -89,6 +91,7 @@ export type ContextoAmbiente = {
   cor: (token: TokenCor, alfa?: number) => string
   mouse: Mouse
   clima: () => Clima
+  ceu?: boolean
 }
 
 export type PintorAmbiente = {
@@ -98,6 +101,8 @@ export type PintorAmbiente = {
 }
 
 export type FabricaPintor = (c: ContextoAmbiente) => PintorAmbiente
+
+export type Ceu = { frag: string; cores: TokenCor[]; escala?: number }
 
 export type Ambiente = { fundo: FabricaPintor; frente?: FabricaPintor; miniatura?: FabricaPintor }
 

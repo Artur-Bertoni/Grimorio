@@ -1,4 +1,13 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { B, ok, titulo, espera, pausa, foto, novoContexto, zera } from '../harness.mjs';
+
+const PASTA_GUIAS = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'web', 'site', 'texts', 'guides');
+const GUIAS = readdirSync(PASTA_GUIAS)
+  .filter((a) => /^[a-z0-9-]+\.md$/.test(a) && !/^rascunho:\s*["']?true/m.test(readFileSync(join(PASTA_GUIAS, a), 'utf8')))
+  .map((a) => a.slice(0, -3))
+  .sort((a, b) => a.localeCompare(b));
 
 const REVELA = ':is(section>h2,section>.sub,.grade>li,.passos>li,.guias>li,.perguntas>details,.mais,.fim>*)';
 
@@ -49,8 +58,9 @@ async function inicio(pg) {
   const html = await pg.evaluate(() => ({ revela: document.documentElement.classList.contains('revela'), fx: document.documentElement.dataset.fx }));
   ok(html.revela && html.fx === 'on', 'a pagina inicial liga a revelacao', html);
   ok(await pg.locator('.heroi h1').evaluate((h) => getComputedStyle(h).animationName) === 'monta', 'o topo da pagina se monta ao abrir');
-  ok(await pg.locator('.faixa-topo .abas a[aria-current]').innerText() === 'Início' && await pg.locator('.faixa-topo .entrar').isVisible(), 'o topo mostra a aba Inicio e o Entrar');
-  ok(await pg.locator('.marca .sigil polygon').first().evaluate((p) => { const s = document.createElement('i'); s.style.color = 'var(--blood)'; document.body.append(s); const cor = getComputedStyle(s).color; s.remove(); return getComputedStyle(p).fill === cor; }), 'a logo do topo veste as cores do tema');
+  ok(await pg.locator('header.top .abas-site a[aria-current]').innerText() === 'Início' && await pg.locator('header.top .entrar').isVisible(), 'o topo mostra a aba Inicio e o Entrar');
+  ok(await pg.locator('#btnAmigos').count() === 0, 'sem conta, o site nao mostra o botao de amigos');
+  ok(await pg.locator('.brand .sigil polygon').first().evaluate((p) => { const s = document.createElement('i'); s.style.color = 'var(--blood)'; document.body.append(s); const cor = getComputedStyle(s).color; s.remove(); return getComputedStyle(p).fill === cor; }), 'a logo do topo veste as cores do tema');
   const ultima = pg.locator('.perguntas>details').last();
   ok(await ultima.evaluate((d) => !d.classList.contains('visto') && getComputedStyle(d).opacity === '0'), 'o que esta mais abaixo espera a rolagem');
   await pausa(900, pg);
@@ -71,18 +81,18 @@ async function inicio(pg) {
 async function trocaDePagina(pg) {
   titulo('site: o topo fica parado entre as paginas');
   await pg.evaluate(() => scrollTo(0, 0));
-  const { g, mesmo } = await clicaNoSite(pg, pg.locator('.faixa-topo .abas a[href="/sobre"]'), '**/sobre');
+  const { g, mesmo } = await clicaNoSite(pg, pg.locator('header.top .abas-site a[href="/sobre"]'), '**/sobre');
   ok(mesmo, 'Inicio > Sobre troca a pagina sem recarregar');
   ok(g.includes('topo') && g.includes('root'), 'e troca so o conteudo, com o topo parado', g);
   ok(g.includes('d20'), 'a logo fica no lugar', g);
   const sobre = await pg.evaluate(() => ({ titulo: document.title, h1: document.querySelector('main h1')?.textContent, foco: document.activeElement?.tagName, revela: document.documentElement.classList.contains('revela'), velhos: document.querySelectorAll('script[src="/js/site-home.js"]').length, canvas: document.querySelectorAll('.ambsite').length }));
-  ok(await pg.locator('.faixa-topo .abas a[aria-current]').innerText() === 'Sobre', 'a aba Sobre fica marcada');
+  ok(await pg.locator('header.top .abas-site a[aria-current]').innerText() === 'Sobre', 'a aba Sobre fica marcada');
   ok(sobre.titulo.startsWith('Sobre o Grimório') && sobre.h1 === 'Sobre o Grimório' && sobre.foco === 'H1', 'o titulo da aba muda e o foco vai ao titulo da pagina', sobre);
   ok(!sobre.revela && sobre.velhos === 0 && sobre.canvas <= 1, 'o que era so do inicio sai junto, e o ambiente continua um so', sobre);
   await pg.locator('#listaApoiadores').waitFor({ state: 'attached', timeout: 3000 }).catch(() => {});
   await pg.evaluate(() => scrollTo({ top: 900, behavior: 'instant' }));
   await pausa(300, pg);
-  await Promise.all([pg.waitForURL('**/novidades'), pg.locator('.faixa-topo .abas a[href="/novidades"]').click()]);
+  await Promise.all([pg.waitForURL('**/novidades'), pg.locator('header.top .abas-site a[href="/novidades"]').click()]);
   await espera(400, pg);
   ok(await pg.evaluate(() => scrollY === 0 && globalThis.__mesmo === true && document.querySelectorAll('details.novidade[open]').length === 1 && !document.querySelector('.nvfiltro').hidden), 'Novidades abre no topo, com a nota aberta e o filtro pronto');
   await Promise.all([pg.waitForURL('**/sobre'), pg.goBack()]);
@@ -92,7 +102,7 @@ async function trocaDePagina(pg) {
   await Promise.all([pg.waitForURL('**/privacidade'), pg.locator('footer a[href="/privacidade"]').click()]);
   await grupos(pg);
   const topo = await pg.evaluate(() => ({
-    nome: getComputedStyle(document.querySelector('.faixa-topo')).viewTransitionName,
+    nome: getComputedStyle(document.querySelector('header.top')).viewTransitionName,
     adere: [...document.styleSheets].some((f) => [...f.cssRules].some((x) => x.cssText.startsWith('@view-transition'))),
   }));
   ok(topo.nome === 'topo' && topo.adere, 'a privacidade tem o mesmo topo e entra na troca', topo);
@@ -125,7 +135,7 @@ async function cadastro(pg) {
 
 async function login(pg) {
   titulo('site: entrar');
-  const { g, mesmo } = await clicaNoSite(pg, pg.locator('.faixa-topo .entrar'), '**/login');
+  const { g, mesmo } = await clicaNoSite(pg, pg.locator('header.top .entrar'), '**/login');
   ok(mesmo && g.includes('d20'), 'sem recarregar, a logo do topo vira o selo do login', { g, mesmo });
   const folhas = await pg.evaluate(() => ({ site: !!document.querySelector('link[href="/css/site.css"]'), estilo: document.head.querySelectorAll('style').length, foco: document.activeElement?.id }));
   ok(!folhas.site && folhas.estilo >= 1 && folhas.foco === 'login', 'o login traz o proprio estilo e o foco no campo', folhas);
@@ -134,14 +144,15 @@ async function login(pg) {
   await pg.locator('#login').fill('duas');
   await pg.locator('#senha').fill('certa!1');
   await pg.locator('#b').click();
-  await pg.locator('#campoCodigo').waitFor({ state: 'visible', timeout: 4000 }).catch(() => {});
-  ok(await pg.evaluate(() => document.activeElement?.id) === 'codigo' && await pg.locator('#senha').inputValue() === 'certa!1', 'conta com duas etapas pede o codigo e guarda a senha');
+  await pg.locator('#fCod').waitFor({ state: 'visible', timeout: 4000 }).catch(() => {});
+  ok(await pg.evaluate(() => document.activeElement?.id) === 'codigo' && await pg.locator('#f').isHidden(), 'conta com duas etapas passa a uma tela so do codigo');
   await pg.locator('#codigo').fill('000000');
-  await pg.locator('#b').click();
+  await pg.locator('#codB').click();
   await pg.locator('#codigoErro:not(:empty)').waitFor({ timeout: 4000 }).catch(() => {});
   ok(/Código errado/.test(await pg.locator('#codigoErro').innerText()), 'codigo errado avisa no campo do codigo');
+  await pg.locator('#codVolta').click();
+  ok(await pg.locator('#f').isVisible() && await pg.locator('#fCod').isHidden(), 'voltar para entrar sai da tela do codigo');
   await pg.locator('#login').fill('mestre');
-  ok(await pg.locator('#campoCodigo').isHidden(), 'trocando o login, o campo do codigo some');
   await pg.locator('#senha').fill('errada');
   await pg.locator('#b').click();
   await pg.locator('#senhaErro:not(:empty)').waitFor({ timeout: 4000 }).catch(() => {});
@@ -165,10 +176,59 @@ async function appESite(pg) {
   await Promise.all([pg.waitForURL('**/sobre'), pg.locator('.abas-site a[href="/sobre"]').click()]);
   const g = await grupos(pg);
   ok(g.includes('topo') && g.includes('d20'), 'do app para o Sobre, o topo e a logo ficam', g);
-  ok(await pg.locator('.faixa-topo .engrenagem').isVisible(), 'com conta, o site mostra a engrenagem');
-  await Promise.all([pg.waitForURL((u) => u.pathname === '/' && u.hash === '#/campanhas'), pg.locator('.faixa-topo .abas a', { hasText: 'Campanhas' }).click()]);
+  ok(await pg.locator('header.top #btnAjustes').isVisible(), 'com conta, o site mostra a engrenagem');
+  await Promise.all([pg.waitForURL((u) => u.pathname === '/' && u.hash === '#/campanhas'), pg.locator('header.top .abas-site a', { hasText: 'Campanhas' }).click()]);
   const g2 = await grupos(pg);
   ok(g2.includes('topo'), 'e de volta para as campanhas, tambem', g2);
+}
+
+async function amigosNoSite(pg) {
+  titulo('site: amigos nas paginas publicas');
+  await zera();
+  await pg.goto(B + '/sobre');
+  await espera(400, pg);
+  const btn = pg.locator('header.top #btnAmigos');
+  ok(await btn.isVisible(), 'com conta, o site mostra o botao de amigos');
+  const badge = btn.locator('.ibadge');
+  await badge.waitFor({ timeout: 4000 }).catch(() => {});
+  await pg.waitForFunction(() => document.querySelector('header.top #btnAmigos .ibadge')?.textContent === '3', null, { timeout: 4000 }).catch(() => {});
+  ok(await badge.innerText() === '3', 'o botao mostra o numero de novidades', await badge.innerText().catch(() => ''));
+  ok(/3 novidades/.test(await btn.getAttribute('aria-label')), 'e o nome do botao diz quantas');
+  await btn.click();
+  const lado = pg.locator('.sheet.lateral');
+  ok(await lado.waitFor({ timeout: 8000 }).then(() => true, () => false), 'clicar abre a barra de amigos ali mesmo');
+  ok(new URL(pg.url()).pathname === '/sobre', 'sem sair da pagina');
+  const temEu = await lado.locator('#sclEu').waitFor({ timeout: 6000 }).then(() => true, () => false);
+  const temAmiga = await lado.locator('[data-amigo="2"]').waitFor({ timeout: 4000 }).then(() => true, () => false);
+  ok(temEu && temAmiga, 'a barra traz o proprio perfil e os amigos', { temEu, temAmiga });
+  ok(await pg.locator('main').evaluate((m) => m.closest('[inert]') !== null), 'a pagina atras fica inerte');
+  const caixa = await lado.evaluate((s) => { const r = s.getBoundingClientRect(); return { dir: Math.round(innerWidth - r.right), alto: Math.round(r.height), vh: innerHeight, fundo: getComputedStyle(s).backgroundColor, pos: getComputedStyle(s.closest('.ov')).position }; });
+  ok(caixa.pos === 'fixed' && caixa.dir <= 1 && caixa.alto >= caixa.vh - 2 && caixa.fundo !== 'rgba(0, 0, 0, 0)', 'a barra entra pela direita, com o desenho do app', caixa);
+  await foto('64-amigos-no-site', pg);
+  await lado.locator('[data-amigo="2"]').click();
+  ok(await lado.locator('.sclmsg').first().waitFor({ timeout: 4000 }).then(() => true, () => false), 'a conversa abre ali');
+  await lado.locator('#sclTexto').fill('Respondendo pelo site');
+  await pg.keyboard.press('Enter');
+  ok(await lado.locator('.sclmsg.minha').first().waitFor({ timeout: 4000 }).then(() => true, () => false), 'e a mensagem sai');
+  await lado.locator('#sclVolta').click();
+  await pg.keyboard.press('Escape');
+  await lado.waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
+  ok(!(await lado.isVisible().catch(() => false)), 'Esc fecha a barra');
+  ok(await pg.evaluate(() => document.activeElement?.id) === 'btnAmigos', 'o foco volta ao botao');
+  ok(await pg.locator('main').evaluate((m) => m.closest('[inert]') === null), 'e a pagina volta a responder');
+  await pg.waitForFunction(() => { const b = document.querySelector('header.top #btnAmigos .ibadge'); return !b || b.hidden || b.textContent === '2'; }, null, { timeout: 5000 }).catch(() => {});
+  ok(await badge.innerText() === '2', 'a conversa lida sai da conta', await badge.innerText().catch(() => ''));
+  await pg.evaluate(() => { globalThis.__mesmo = true; });
+  await Promise.all([pg.waitForURL('**/novidades'), pg.locator('header.top .abas-site a[href="/novidades"]').click()]);
+  await grupos(pg);
+  ok(await pg.evaluate(() => globalThis.__mesmo === true && document.querySelectorAll('#sclSite').length === 1), 'trocando de pagina, a barra continua pronta, uma so');
+  await pg.locator('header.top #btnAmigos').click();
+  ok(await lado.waitFor({ timeout: 4000 }).then(() => true, () => false), 'e abre de novo na pagina nova');
+  await lado.locator('#sclEu').click();
+  const perfil = pg.locator('.perfiljan');
+  ok(await perfil.waitFor({ timeout: 4000 }).then(() => true, () => false), 'o proprio perfil abre por cima');
+  const foi = await Promise.all([pg.waitForURL((u) => u.pathname === '/' && u.hash === '#/configuracoes/conta', { timeout: 8000 }), pg.locator('#pfEditar').click()]).then(() => true, () => false);
+  ok(foi, 'o lapis do perfil leva as Configuracoes do app', pg.url());
 }
 
 async function semMovimento() {
@@ -189,7 +249,7 @@ async function semMovimento() {
   const v = await s.pg.evaluate(() => ({
     fx: document.documentElement.dataset.fx,
     sobe: getComputedStyle(document.documentElement).getPropertyValue('--sobe').trim(),
-    d20: getComputedStyle(document.querySelector('.marca .sigil')).viewTransitionName,
+    d20: getComputedStyle(document.querySelector('.brand .sigil')).viewTransitionName,
   }));
   ok(v.fx === 'suave' && v.sobe === '0' && v.d20 === 'none', 'no suave, so esmaece: nada sobe e a logo nao voa', v);
   await s.ctx.close();
@@ -205,7 +265,7 @@ async function paginaDeNovidades(pg) {
     secoes: [...d.querySelectorAll('.texto h3')].map((h) => h.textContent.trim()), foco: [...d.querySelectorAll('.texto h3.nvfoco')].map((h) => h.textContent.trim()),
   })));
   const itens = await lista();
-  ok(await pg.locator('.faixa-topo .abas a[aria-current]').innerText() === 'Novidades', 'a aba Novidades fica marcada');
+  ok(await pg.locator('header.top .abas-site a[aria-current]').innerText() === 'Novidades', 'a aba Novidades fica marcada');
   ok(itens.length >= 2 && itens[0].aberto && itens.filter((i) => i.aberto).length === 1, 'a mais recente vem aberta, e so ela', itens);
   const dia = (d) => (d ?? '').split('/').reverse().join('');
   ok(itens.every((i, n) => n === 0 || dia(itens[n - 1].data) >= dia(i.data)), 'as notas vem da mais nova para a mais antiga', itens.map((i) => i.data));
@@ -247,6 +307,50 @@ async function paginaDeNovidades(pg) {
   await foto('67c-erro-500', pg);
 }
 
+async function guiasDoSite(pg) {
+  titulo('site: guias');
+  await pg.goto(B + '/sobre');
+  await espera(400, pg);
+  const { mesmo } = await clicaNoSite(pg, pg.locator('header.top .abas-site a[href="/guias/"]'), '**/guias/');
+  ok(mesmo, 'a aba Guias troca no lugar, sem recarregar');
+  await espera(400, pg);
+  const lista = await pg.locator('main ul.guias > li a').evaluateAll((as) => as.map((a) => ({ nome: a.getAttribute('href').replace('/guias/', ''), h3: a.querySelector('h3')?.textContent, p: a.querySelector('p')?.textContent })));
+  ok(lista.length === GUIAS.length && lista.every((g, i) => g.nome === GUIAS[i] && g.h3 && g.p), '/guias/ lista os guias da pasta, em ordem alfabetica', lista.map((g) => g.nome));
+  ok(!lista.some((g) => g.nome === 'rascunho-de-teste'), 'o rascunho fica fora da lista');
+  ok(await pg.locator('header.top .abas-site a[aria-current]').innerText() === 'Guias', 'a aba Guias fica marcada');
+  await foto('69-guias', pg);
+  const alvo = GUIAS[1] ?? GUIAS[0];
+  const troca = await clicaNoSite(pg, pg.locator('main ul.guias a[href="/guias/' + alvo + '"]'), '**/guias/' + alvo);
+  ok(troca.mesmo, 'abrir um guia troca no lugar');
+  await espera(400, pg);
+  const g = await pg.evaluate(() => {
+    let ld = null;
+    try { ld = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? ''); } catch { /* ignorado */ }
+    return {
+      h1: document.querySelector('h1')?.textContent, titulo: document.title, canonical: document.querySelector('link[rel=canonical]')?.href,
+      ld, data: document.querySelector('.data time')?.textContent, secoes: document.querySelectorAll('.texto h2').length,
+      outros: [...document.querySelectorAll('.relacionados ul.guias a')].map((a) => a.getAttribute('href')),
+    };
+  });
+  ok(g.h1 && g.titulo.startsWith(g.h1) && g.canonical === B + '/guias/' + alvo, 'o guia abre com o titulo e o canonical do endereco', g);
+  ok(g.ld?.['@graph']?.[0]?.headline === g.h1 && g.ld['@graph'][1]?.itemListElement?.length === 3, 'o JSON-LD do guia e valido', g.ld);
+  ok(/^\d\d\/\d\d\/\d{4}$/.test(g.data ?? '') && g.secoes > 0, 'mostra a data e as secoes do texto', g);
+  ok(g.outros.length === Math.min(3, GUIAS.length - 1) && !g.outros.includes('/guias/' + alvo), 'Outros guias traz ate tres, sem o aberto', g.outros);
+  await foto('70-guia', pg);
+  for (const nome of ['nao-existe', 'rascunho-de-teste']) {
+    const r = await pg.request.get(B + '/guias/' + nome, { headers: { Accept: 'text/html' } }); // NOSONAR
+    ok(r.status() === 404, '/guias/' + nome + ' da 404', r.status());
+  }
+  const md = await pg.request.get(B + '/texts/guides/' + alvo + '.md');
+  ok(md.status() === 404, 'o arquivo do guia nao sai pelo endereco', md.status());
+  const mapa = await (await pg.request.get(B + '/sitemap.xml')).text();
+  ok(GUIAS.every((n) => mapa.includes('/guias/' + n + '</loc>')) && !mapa.includes('rascunho-de-teste'), 'o sitemap leva os guias, sem o rascunho');
+  await pg.goto(B + '/inicio');
+  await espera(400, pg);
+  const naHome = await pg.locator('#parteGuias ul.guias > li a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  ok(naHome.length === Math.min(3, GUIAS.length) && naHome.every((h, i) => h === '/guias/' + GUIAS[i]), 'a pagina inicial mostra os tres primeiros guias', naHome);
+}
+
 async function avisoDeNovidades() {
   titulo('app: aviso de novidades');
   await zera();
@@ -281,7 +385,7 @@ async function avisoDeNovidades() {
 async function larguras() {
   titulo('site: celular e tela larga');
   const c = await contexto({ largura: 390, altura: 844 });
-  for (const p of ['/inicio', '/sobre', '/novidades', '/privacidade', '/login']) {
+  for (const p of ['/inicio', '/sobre', '/novidades', '/privacidade', '/login', '/guias/', '/guias/' + GUIAS[0]]) {
     await c.pg.goto(B + p); // NOSONAR
     await espera(500, c.pg); // NOSONAR
     const lado = await c.pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); // NOSONAR
@@ -343,7 +447,7 @@ async function cursores() {
   await c.pg.goto(B + '/sobre');
   await c.pg.waitForFunction(() => 'cursor' in document.documentElement.dataset, null, { timeout: 5000 }).catch(() => {});
   await c.pg.evaluate(() => { globalThis.__mesmo = true; });
-  for (const [aba, onde] of [['/novidades', '.faixa-topo .abas'], ['/privacidade', 'footer'], ['/sobre', '.faixa-topo .abas']]) {
+  for (const [aba, onde] of [['/novidades', 'header.top .abas-site'], ['/privacidade', 'footer'], ['/sobre', 'header.top .abas-site']]) {
     await Promise.all([c.pg.waitForURL('**' + aba), c.pg.locator(onde + ' a[href="' + aba + '"]').click()]); // NOSONAR
     await c.pg.waitForFunction(() => !document.documentElement.matches(':active-view-transition'), null, { timeout: 5000 }).catch(() => {}); // NOSONAR
     const v = await c.pg.evaluate(() => ({ mesmo: globalThis.__mesmo === true, corpo: getComputedStyle(document.body).cursor })); // NOSONAR
@@ -362,7 +466,9 @@ export default async function areaSite() {
   await trocaDePagina(c.pg);
   await login(c.pg);
   await appESite(c.pg);
+  await amigosNoSite(c.pg);
   await paginaDeNovidades(c.pg);
+  await guiasDoSite(c.pg);
   await c.ctx.close();
   await avisoDeNovidades();
   await semMovimento();

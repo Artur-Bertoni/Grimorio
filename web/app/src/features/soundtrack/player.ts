@@ -39,6 +39,10 @@ export function usePlayer<S>(seletor: (e: Estado) => S): S {
   return useLoja(lojaPlayer, seletor)
 }
 
+export function playerAgora(): Readonly<Estado> {
+  return lojaPlayer.get()
+}
+
 let atual: HTMLAudioElement | null = null
 let faixaAtual: { id: number; cid: number } | null = null
 

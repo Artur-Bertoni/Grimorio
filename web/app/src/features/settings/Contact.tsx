@@ -234,12 +234,21 @@ export function GoogleDaConta() {
             <MostrarNoPerfil
               id="cnMostraGoogle"
               ligado={!!eu?.mostraGoogle}
-              muda={(v) => void gravaExibicao({ mostraGoogle: v })}
+              muda={(v) =>
+                void gravaExibicao({ mostraGoogle: v }).then(() => {
+                  if (v && !google.email) location.href = '/api/google/ligar'
+                })
+              }
             >
               Mostrar o e-mail do Google no perfil
             </MostrarNoPerfil>
             {eu?.mostraGoogle && !google.email ? (
-              <p className="sm m0 muted">O e-mail aparece depois da próxima vez que você entrar com o Google.</p>
+              <p className="sm m0 muted">
+                Ainda não sabemos o e-mail dessa conta Google.{' '}
+                <a className="dourado" href="/api/google/ligar" id="cnGoogleEmail">
+                  Buscar no Google
+                </a>
+              </p>
             ) : null}
           </>
         )}

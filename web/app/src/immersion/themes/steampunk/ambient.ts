@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import CEU from './sky'
 
 /* ---------- RITMO POR CLIMA ---------- */
 
@@ -11,8 +13,8 @@ const RITMO: Record<Clima, Ritmo> = {
   luto: { giro: 0.08, vapor: 0.35, lampiao: 0.55, faiscas: 0 },
 }
 
-const VAPOR_BASE = 20
-const JATO = 8
+const VAPOR_BASE = 28
+const JATO = 10
 const FAISCAS = 16
 
 /* ---------- DESENHOS PRONTOS ---------- */
@@ -75,8 +77,8 @@ function engrenagem(c: ContextoAmbiente, dentes: number, cor: TokenCor): HTMLCan
 function nuvem(c: ContextoAmbiente): HTMLCanvasElement {
   return tela(64, 64, (g) => {
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-    r.addColorStop(0, c.cor('fg2', 0.2))
-    r.addColorStop(0.5, c.cor('fg3', 0.08))
+    r.addColorStop(0, c.cor('fg2', 0.3))
+    r.addColorStop(0.5, c.cor('fg3', 0.12))
     r.addColorStop(1, c.cor('fg3', 0))
     g.fillStyle = r
     g.fillRect(0, 0, 64, 64)
@@ -97,7 +99,7 @@ function lampiao(c: ContextoAmbiente): HTMLCanvasElement {
 /* ---------- PINTOR ---------- */
 
 type Roda = { img: HTMLCanvasElement; x: number; y: number; r: number; vel: number; ang: number }
-type Nuvem = { x: number; y: number; vy: number; vida: number; total: number; tam: number; fase: number }
+type Nuvem = { x: number; y: number; vx: number; vy: number; vida: number; total: number; tam: number; fase: number }
 type Faisca = { x: number; y: number; vx: number; vy: number; vida: number }
 
 function fundo(c: ContextoAmbiente): PintorAmbiente {
@@ -106,6 +108,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   let h = c.h
   const densa = c.densidade
   const epico = c.intensidade === 'epico'
+  const shader = !!c.ceu
   const grande = engrenagem(c, 18, 'line2')
   const media = engrenagem(c, 12, 'gold')
   const pequena = engrenagem(c, 9, 'line2')
@@ -155,6 +158,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   const nuvens: Nuvem[] = Array.from({ length: Math.round(VAPOR_BASE * densa) }, () => ({
     x: 0,
     y: 0,
+    vx: 0,
     vy: 0,
     vida: 0,
     total: 1,
@@ -167,13 +171,14 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   const jato: Nuvem[] = Array.from({ length: epico ? JATO : Math.round(JATO / 2) }, () => ({
     x: 0,
     y: 0,
+    vx: 0,
     vy: 0,
     vida: 0,
     total: 1,
     tam: 1,
     fase: 0,
   }))
-  let proximoJato = 3 + Math.random() * 4
+  let proximoJato = 2 + Math.random() * 3
 
   function nasceNuvem(n: Nuvem, espalhada: boolean, i: number): void {
     const base = respiros[i % respiros.length] ?? 0.5
@@ -219,10 +224,16 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
 
   function disparaJato(): void {
     const base = respiros[Math.floor(Math.random() * respiros.length)] ?? 0.5
+    const sorte = Math.random()
+    let lado = 0
+    if (sorte < 0.22) lado = -1
+    else if (sorte < 0.45) lado = 1
+    const altura = h * (0.25 + Math.random() * 0.45)
     for (const v of jato) {
-      v.x = w * base + (Math.random() - 0.5) * 30
-      v.y = h + 20
-      v.vy = -(160 + Math.random() * 140)
+      v.x = lado ? w / 2 + lado * (w / 2 + 20) : w * base + (Math.random() - 0.5) * 30
+      v.y = lado ? altura + (Math.random() - 0.5) * 16 : h + 20
+      v.vx = lado ? -lado * (220 + Math.random() * 160) : 0
+      v.vy = lado ? -(10 + Math.random() * 30) : -(160 + Math.random() * 140)
       v.total = 1.6 + Math.random() * 1.2
       v.vida = v.total
       v.tam = (90 + Math.random() * 110) * Math.max(0.5, Math.min(1.2, w / 1366))
@@ -234,14 +245,16 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
     if (!jato.length) return
     proximoJato -= dt * r.vapor
     if (proximoJato <= 0) {
-      proximoJato = 6 + Math.random() * 8
+      proximoJato = 3.5 + Math.random() * 4
       disparaJato()
     }
     for (const v of jato) {
       if (v.vida <= 0) continue
       v.vida -= dt
       v.vy *= 1 - dt * 0.8
+      v.vx *= 1 - dt * 1.1
       v.y += v.vy * dt
+      v.x += v.vx * dt
       const p = Math.max(0, v.vida / v.total)
       const s = v.tam * (2.2 - p * 1.4)
       ctx.globalAlpha = Math.min(1, p * 1.4) * 0.85
@@ -302,9 +315,11 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
       ctx.clearRect(0, 0, w, h)
       if (densa <= 0) return
       const r = RITMO[c.clima()]
-      passaLuz(t, r)
-      passaRodas(dt, r)
-      passaVapor(dt, t, r)
+      if (!shader) {
+        passaLuz(t, r)
+        passaRodas(dt, r)
+        passaVapor(dt, t, r)
+      }
       passaJato(dt, t, r)
       passaFaiscas(dt, r)
       ctx.globalAlpha = 1
@@ -318,6 +333,6 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo }
+const ambiente: Ambiente = { fundo: comCeu(CEU, fundo) }
 
 export default ambiente

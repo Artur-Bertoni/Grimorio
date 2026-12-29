@@ -168,7 +168,7 @@ const manifesto: Manifesto = {
     'Gastou o que não devia? Ctrl+Z desfaz o que acabou de remover.',
     'Cada bloco tem o próprio lápis: edita ali mesmo e grava sozinho.',
     'Arraste pelas três barrinhas para mudar a ordem das coisas.',
-    'O ? ao lado do título abre o guia daquela aba.',
+    'O ? ao lado do título abre o tour daquela aba.',
     'Na Biblioteca, o chip Veem ou Não veem decide quem lê cada livro.',
     'Em Configurações › Imersão o cofre brilha mais ou menos.',
     'No painel da sessão, o ✓ do elenco libera a pessoa para a mesa na hora.',

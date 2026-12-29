@@ -15,6 +15,8 @@ const fichas = async (cid = 1) => (await ctx.request.get(B + '/api/c/' + cid + '
 const fecha = async () => { await pg.keyboard.press('Escape'); await espera(400); };
 const sub = async (rotulo) => { await pg.locator('#view [data-bib]', { hasText: rotulo }).click(); await espera(600); };
 const salvar = async () => { await pg.locator('.ov [data-ok]').last().click(); await espera(500); };
+const acao = async (mais, rotulo) => { await mais.click(); await pg.locator('.menu [role=menuitem]', { hasText: rotulo }).click(); await espera(400); };
+const dica = async () => pg.locator('#view .parte:not([aria-hidden]) #bbDica').evaluate((e) => e.textContent);
 
 async function mundoSozinho() {
   titulo('biblioteca: a trilha do mundo toca sozinha');
@@ -36,7 +38,7 @@ async function evidenciaDaImagem() {
   titulo('biblioteca: criar evidencia a partir da imagem');
   const nPistas = (await guia(1)).elenco.pistas.length;
   const arqImg = await pg.locator('#bbList [data-ver]').first().getAttribute('data-ver');
-  await pg.locator('#bbList [data-ev]').first().click();
+  await acao(pg.locator('#bbList [data-mais]').first(), /Criar/);
   await espera(500);
   ok((await pg.locator('.ov [data-f="nome"]').inputValue()) !== '', 'criar evidencia abre o formulario com o nome da imagem');
   await salvar();
@@ -52,14 +54,15 @@ async function evidenciaDaImagem() {
 async function trilhaDoMestre() {
   titulo('biblioteca: trilha');
   await sub('Trilha');
-  ok(/Ambiente/i.test(await pg.locator('#bbList').innerText()) && /ouve junto/.test(await pg.locator('#view .aviso').innerText()), 'a trilha aparece por categoria');
+  ok(/Ambiente/i.test(await pg.locator('#bbList').innerText()) && /ouve junto/.test(await dica()), 'a trilha aparece por categoria');
   await pg.locator('[data-toca="Chuva"]').click();
   await pg.locator('#nowbar').waitFor({ timeout: 5000 });
   ok(/Chuva/.test(await pg.locator('#nbName').innerText()), 'tocar mostra a faixa no topo');
   await pausa(400);
   const daMesa = await (await ctx.request.get(B + '/__ulttrilha')).json();
   ok(daMesa.id > 0 && daMesa.tocando === true, 'tocar avisa a mesa qual faixa esta tocando', daMesa);
-  ok(/live/.test(await pg.locator('#btnTrilha').getAttribute('class')), 'o botao da trilha acende');
+  ok(/live/.test(await pg.locator('#btnTrilha').getAttribute('class')) && !(await pg.locator('#btnTrilha').isVisible()) && (await pg.locator('#nbName').isVisible()),
+    'o botao da trilha acende e cede o lugar ao nome da faixa');
   ok(await pg.evaluate(() => {
     const n = document.querySelector('#brandNome');
     return n.scrollWidth <= n.clientWidth && document.querySelector('.acts').getBoundingClientRect().right <= innerWidth;
@@ -67,11 +70,11 @@ async function trilhaDoMestre() {
   await pg.locator('#nbLoop').click();
   await espera(300);
   ok((await pg.locator('#nbLoop').getAttribute('aria-pressed')) === 'false', 'repetir desliga pelo topo');
-  await pg.locator('#btnTrilha').click();
-  await espera(600);
+  await pg.locator('#nbName').click();
+  await pg.locator('.trk.on').first().waitFor({ timeout: 3000 }).catch(() => {});
+  ok((await pg.locator('.trk.on').innerText({ timeout: 2000 }).catch(() => '')).includes('Chuva'), 'a faixa tocando fica marcada na janela');
   ok(await pg.locator('#plSeek').evaluate((e) => getComputedStyle(e).appearance === 'none'), 'a barra da musica tem desenho proprio');
   ok(await pg.locator('#plVol').evaluate((e) => e.style.getPropertyValue('--pct') !== ''), 'o volume enche o trilho');
-  ok((await pg.locator('.trk.on').innerText()).includes('Chuva'), 'a faixa tocando fica marcada na janela');
   ok(/desligado/i.test(await pg.locator('#plLoop').innerText()), 'a janela sabe que repetir esta desligado');
   ok(await pg.locator('#plMesa').isChecked(), 'tocar para a mesa vem ligado');
   await foto('42-trilha');
@@ -130,7 +133,8 @@ async function trilhaDoJogador() {
   ok(!(await p.locator('#nowbar').count()), 'sem faixa da mesa, nada toca');
   await c.ctx.request.post(B + '/__trilha/3/toca');
   await p.locator('#nowbar').waitFor({ timeout: 5000 }).catch(() => {});
-  ok(/Chuva/.test(await p.locator('#nbName').innerText().catch(() => '')), 'a faixa do mestre aparece no topo do jogador');
+  ok(/Chuva/.test(await p.locator('#nbName').innerText().catch(() => '')) && (await p.locator('#nowbar').isVisible()), 'a faixa do mestre aparece no topo do jogador');
+  ok((await p.locator('#nbLoop').count()) === 0, 'o jogador nao mexe no repetir da faixa do mestre');
   await c.ctx.request.post(B + '/__trilha/3/para');
   await p.locator('#nowbar').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
   ok(!(await p.locator('#nowbar').count()), 'quando o mestre para, a faixa sai do jogador');
@@ -146,21 +150,22 @@ export default async function areaBiblioteca() {
   await pg.reload();
   await espera(1500);
   ok(/Livro de regras/.test(await pg.locator('#bbList').innerText()), 'lista o livro');
-  ok(/não veem/i.test(await pg.locator('[data-pub]').innerText()), 'o livro comeca privado');
+  ok((await pg.locator('[data-pub]').getAttribute('aria-pressed')) === 'false', 'o livro comeca privado');
+  ok((await pg.locator('#bbList [data-del], #bbList [data-ren], #bbList [data-reidx]').count()) === 0 && (await pg.locator('#bbList .arow button').count()) === 3,
+    'cada livro tem so o olho, Abrir e o menu');
   await pg.locator('[data-pub]').click();
   await espera(600);
-  ok(/jogadores veem/i.test(await pg.locator('[data-pub]').innerText()) && (await pg.locator('[data-pub]').getAttribute('aria-pressed')) === 'true',
+  ok(/veem\. Clique para esconder/i.test(await pg.locator('[data-pub]').getAttribute('title')) && (await pg.locator('[data-pub]').getAttribute('aria-pressed')) === 'true',
     'da para tornar o livro publico pela tela');
-  ok(/entram na busca/i.test(await pg.locator('#view .aviso').innerText()), 'a aba explica para que servem os livros');
+  ok(/entram na busca/i.test(await dica()) && (await pg.locator('#view .bibparte > .aviso').count()) === 0, 'o ⓘ explica para que servem os livros, sem caixa fixa');
   await foto('40-biblioteca-livros');
-  await pg.locator('[data-reidx]').click();
+  await acao(pg.locator('#bbList [data-mais]').first(), 'Reler capítulos');
   await espera(600);
   ok(/80 de 120/.test(await pg.locator('.tarefasheet .tarefafim').innerText()), 'reler capitulos diz quantas paginas ganharam capitulo');
   await pg.locator('.tarefasheet [data-ok]').click();
   await pg.locator('.tarefasheet').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
   ok(!(await pg.locator('.tarefasheet').count()), 'o Ok fecha o fim da tarefa');
-  await pg.locator('[data-ren]').click();
-  await espera(400);
+  await acao(pg.locator('#bbList [data-mais]').first(), 'Renomear');
   await pg.locator('.ov [data-f="nome"]').fill('Regras da casa');
   await salvar();
   await espera(600);
@@ -240,25 +245,84 @@ export default async function areaBiblioteca() {
   await pg.locator('.ov [data-back]').click();
   await espera(800);
   ok((await pg.locator('#bq').inputValue()) === 'agilidade', 'voltar reabre a busca com o termo');
-  ok(/Perguntar ao Claude/.test(await pg.locator('#askAI').innerText()), 'o botao da IA usa o nome padrao');
-  await pg.locator('#askAI').click();
-  await espera(800);
-  ok(/não está disponível/i.test(await pg.locator('#aiTxt').innerText()), 'sem a chave, a pergunta mostra o erro');
+  ok(!(await pg.locator('#askAI').isVisible()), 'sem a IA ligada, a busca nao oferece a pergunta');
   await fecha();
   await ctx.request.post(B + '/__ia/1');
+  await pg.reload();
+  await espera(1500);
   await pg.keyboard.press('Control+k');
   await espera(600);
   ok(await pg.locator('#bq').isVisible(), 'Ctrl+K abre a busca');
+  await pg.locator('#bq').fill('agilidade');
+  await espera(600);
+  ok(/Perguntar ao Claude/.test(await pg.locator('#askAI').innerText()), 'o botao da IA usa o nome padrao');
   await pg.locator('#askAI').click();
   await espera(800);
   ok(/Resposta de teste/.test(await pg.locator('#aiTxt').innerText()), 'com a chave, a resposta aparece');
   const pedidoIa = await (await ctx.request.get(B + '/__ultia')).json();
   ok(pedidoIa.pergunta === 'agilidade' && pedidoIa.trechos?.length > 0, 'a pergunta leva os trechos dos livros', pedidoIa);
   await fecha();
-  await ctx.request.post(B + '/__ia/0');
+
+  titulo('busca: acoes e telas');
+  await pg.keyboard.press('Control+k');
+  await pg.locator('#bq').waitFor();
+  ok(/ação/i.test(await pg.locator('#bq').getAttribute('placeholder')), 'o campo diz que da para buscar acoes');
+  await pg.locator('#bq').fill('');
+  await espera(500);
+  ok((await pg.locator('#br [data-grp="acoes"] [data-cmd="dado:d20"]').count()) === 1, 'sem texto, a busca sugere rolar o d20');
+  ok((await pg.locator('#br .rit.sel').count()) === 0, 'sem texto, nada fica marcado');
+  await pg.keyboard.press('Enter');
+  await espera(400);
+  ok((await pg.locator('#bq').count()) === 1 && (await pg.locator('.ov .dadosheet').count()) === 0, 'sem texto, o Enter nao faz nada');
+  await pg.locator('#bq').fill('sessao');
+  await espera(700);
+  ok((await pg.locator('#br .rit.sel').getAttribute('data-cmd')) === null, 'com conteudo achado, o primeiro conteudo vem marcado');
+  await pg.locator('#bq').fill('d20');
+  await espera(700);
+  ok((await pg.locator('#br .rit').first().getAttribute('data-cmd')) === 'dado:d20', 'd20 vira a primeira acao');
+  const marcaCmd = async (cmd) => {
+    for (let i = 0; i < 25; i++) {
+      if ((await pg.locator('#br .rit.sel').getAttribute('data-cmd', { timeout: 1000 }).catch(() => null)) === cmd) return true;
+      await pg.keyboard.press('ArrowUp');
+    }
+    return false;
+  };
+  ok(await marcaCmd('dado:d20'), 'as setas chegam a acao');
+  const rolou = pg.waitForResponse((x) => x.url().endsWith('/api/c/1/rolagens') && x.request().method() === 'POST', { timeout: 5000 }).catch(() => null);
+  await pg.keyboard.press('Enter');
+  const rolagem = await rolou;
+  ok(!!rolagem && (await pg.locator('.ov .dadosheet').count()) === 1, 'Enter rola o d20 pela janela dos dados');
+  await fecha();
+  await pg.keyboard.press('Control+k');
+  await pg.locator('#bq').waitFor();
+  await pg.locator('#bq').fill('mostrar aos');
+  await espera(700);
+  ok((await pg.locator('#br [data-cmd="mesa:liberar"]').count()) === 1, 'a busca acha mostrar aos jogadores');
+  await pg.locator('#bq').fill('vocabulario');
+  await espera(700);
+  ok((await pg.locator('#br .rit').first().getAttribute('data-cmd')) === 'ajuste:vocab', 'vocabulario leva as configuracoes');
+  ok(await marcaCmd('ajuste:vocab'), 'as setas chegam a tela');
+  await pg.keyboard.press('Enter');
+  await espera(800);
+  ok(/#\/c\/1\/configuracoes\/avancado/.test(await pg.evaluate(() => location.hash)) && (await pg.locator('#bq').count()) === 0,
+    'Enter abre a tela e fecha a busca');
+  await pg.locator('#view h1').click();
+  await pg.keyboard.press('Control+k');
+  await pg.locator('#bq').waitFor();
+  await pg.locator('#bq').fill('elenco');
+  await espera(700);
+  await pg.locator('#br [data-cmd="tela:elenco"]').click();
+  await espera(800);
+  ok(/#\/c\/1\/elenco/.test(await pg.evaluate(() => location.hash)), 'clicar numa tela navega ate ela');
+  await pg.locator('#view h1').click();
+  await pg.keyboard.press('Control+k');
+  await pg.locator('#bq').waitFor();
+  await pg.locator('#bq').fill('');
+  await pausa(400);
+  await fecha();
 
   titulo('configuracoes: busca e nome da IA');
-  await vaiPara('#/c/1/configuracoes/busca');
+  await vaiPara('#/c/1/configuracoes/avancado');
   await pg.locator('#bsCat').click();
   await espera(400);
   await pg.locator('.ov .addbtn').click();
@@ -286,17 +350,17 @@ export default async function areaBiblioteca() {
     && JSON.stringify(g.campanha.canonicas.agarrar) === '[["LB",78,"Manobras"]]', 'assunto, sinonimo e pagina certa gravados no guia', g.campanha);
   ok((await mesa(1)).categoriasBusca?.length === 1, 'os assuntos vao para a mesa do jogador');
   ok(/Assuntos \(1\)/i.test(await pg.locator('#view').innerText()), 'a secao mostra quantos assuntos ha');
-  await vaiPara('#/c/1/configuracoes/aparencia');
   await pg.locator('#iaN').fill('Oráculo');
   await pg.locator('#iaA').selectOption('a');
   ok(/Perguntar a Oráculo/.test(await pg.locator('#iaPrev').innerText()), 'a previa do nome da IA acompanha');
   await pg.locator('#iaOk').click();
   await espera(1500);
   ok((await mesa(1)).iaNome === 'Oráculo' && (await mesa(1)).iaArt === 'a', 'o nome da IA vai para a mesa');
+  await ctx.request.post(B + '/__ia/0');
 
   titulo('ficha pelos livros');
-  await vaiPara('#/c/1/mesa/fichas');
-  await pg.locator('#fxLivros').click();
+  await vaiPara('#/c/1/elenco/fichas');
+  await acao(pg.locator('#fxNova'), 'Pelos livros');
   await pg.locator('.ov .flcampo').first().waitFor({ timeout: 5000 });
   const lidos = await pg.locator('.ov .flcampo').allInnerTexts();
   ok(lidos.some((x) => /Agilidade/.test(x)) && lidos.some((x) => /Acrobacia/.test(x)) && lidos.some((x) => x.includes('Pontos de vida (PV)')) && lidos.some((x) => /Defesa/.test(x)),

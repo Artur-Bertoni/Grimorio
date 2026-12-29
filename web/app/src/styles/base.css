@@ -34,6 +34,10 @@ html {
   scroll-padding-top: calc(var(--hh, 3.5rem) + 0.5rem);
   scroll-padding-bottom: calc(var(--barra-h) + 0.5rem);
 }
+header.top,
+header.top * {
+  scroll-margin-top: calc((var(--hh, 3.5rem) + 0.5rem) * -1);
+}
 html,
 body {
   height: 100%;
@@ -93,8 +97,9 @@ select {
   letter-spacing: var(--tr-fino);
   text-transform: uppercase;
 }
-h1[tabindex='-1']:focus {
+:root h1[tabindex='-1']:focus {
   outline: none;
+  box-shadow: none;
 }
 #view:focus {
   outline: none;
@@ -218,6 +223,9 @@ nav.tabs .tab {
   min-height: var(--alvo);
   font-size: var(--fs-4);
 }
+nav.tabs .tabcurto {
+  display: none;
+}
 nav.tabs .tab:hover,
 nav.tabs .tab[aria-current='page'] {
   font-weight: var(--fw-enfase);
@@ -228,10 +236,10 @@ nav.tabs .tab[aria-current='page'] {
 .abas-site {
   display: none;
 }
-body.fora nav.tabs {
+:is(body, header).fora nav.tabs {
   display: none;
 }
-body.fora .abas-site {
+:is(body, header).fora .abas-site {
   grid-column: 2;
   display: flex;
   align-items: center;
@@ -270,7 +278,7 @@ body.partida-config #abaCampanhas {
   overflow-clip-margin: var(--s-2);
 }
 .topin > nav.tabs,
-body.fora .topin > .abas-site {
+:is(body, header).fora .topin > .abas-site {
   min-width: max-content;
 }
 .topin > .acts {
@@ -287,11 +295,18 @@ body.fora .topin > .abas-site {
 #btnAjustes .lbl {
   display: none;
 }
-#btnAjustes {
+#btnAjustes,
+#btnTrilha {
   padding: 0;
   width: var(--alvo);
 }
 @media (max-width: 1280px) {
+  nav.tabs .tablongo {
+    display: none;
+  }
+  nav.tabs .tabcurto {
+    display: inline;
+  }
   nav.tabs .tab.sobra {
     display: none;
   }
@@ -310,10 +325,40 @@ body.fora .topin > .abas-site {
   }
 }
 
+/* ---------- TOPO: BOTAO DE AMIGOS ---------- */
+#btnAmigos .lbl {
+  display: none;
+}
+.acts #btnAmigos {
+  position: relative;
+  padding: 0;
+  width: var(--alvo);
+}
+.ibadge {
+  position: absolute;
+  top: var(--s-1);
+  right: var(--s-1);
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 var(--s-1);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--blood);
+  color: var(--sobre-blood);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-enfase);
+  line-height: 1;
+  pointer-events: none;
+}
+
 /* ---------- CELULAR E TABLET EM PE: barra de abas embaixo ---------- */
 @media (max-width: 900px) {
   .topin {
     gap: var(--s-2);
+  }
+  body:not(.fora) header:not(.fora) .topin {
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
   .brand {
     max-width: none;
@@ -383,7 +428,6 @@ body.fora .topin > .abas-site {
   }
   #btnTrilha,
   #btnDados,
-  #btnRol,
   #btnAjustes {
     display: none;
   }
@@ -397,22 +441,25 @@ body.fora .topin > .abas-site {
     order: -2;
     margin-right: var(--s-1);
   }
-  body.fora #btnAjustes {
+  :is(body, header).fora #btnAjustes {
     display: inline-flex;
   }
-  body.fora #btnMais {
+  :is(body, header).fora #btnMais {
     display: none;
   }
 }
 @media (max-width: 600px) {
-  body.fora .abas-site {
+  :is(body, header).fora .topin {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  :is(body, header).fora .abas-site {
     grid-column: 1 / -1;
     grid-row: 2;
     justify-content: space-between;
     gap: 0;
     border-top: 1px solid var(--line);
   }
-  body.fora .abas-site a {
+  :is(body, header).fora .abas-site a {
     flex: 1 1 0;
     justify-content: center;
     padding: 0 var(--s-1);
@@ -515,16 +562,19 @@ body.fora .topin > .abas-site {
 .nbb.off:hover {
   opacity: 1;
 }
-.topin:has(.nowbar) #btnTrilha .lbl,
-.topin:has(.nowbar) #btnBusca .kbd {
-  display: none;
-}
+.topin:has(.nowbar) #btnBusca .kbd,
 .topin:has(.nowbar) #btnTrilha {
-  padding: 0;
-  width: var(--alvo);
+  display: none;
 }
 .topin:has(.nowbar) .brand {
   flex-shrink: 0;
+}
+.topin:has(.nowbar) .savest.vazio {
+  position: absolute;
+  width: 1px;
+  min-width: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 @media (max-width: 1280px) {
   .nowbar .nbname {
@@ -541,13 +591,6 @@ body.fora .topin > .abas-site {
   }
   .topin:has(.nowbar) .savest .svtx {
     min-width: 0;
-  }
-  .topin:has(.nowbar) .savest.vazio {
-    position: absolute;
-    width: 1px;
-    min-width: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
   .topin:has(.nowbar) .acts .ibtn {
     width: 2.5rem;
@@ -1100,15 +1143,13 @@ h2.sec::after {
 }
 
 .eps {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 36rem), 1fr));
+  gap: var(--s-2);
 }
 .ep {
+  border: 1px solid var(--line);
+  border-radius: var(--rc);
   display: grid;
   grid-template-columns: 2.75rem 1fr;
   gap: var(--s-3);

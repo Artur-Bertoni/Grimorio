@@ -22,11 +22,12 @@ export function Vocabulario() {
   }
 
   return (
-    <>
-      <p className="lead" data-monta>
-        Troque os nomes para o vocabulário do seu sistema. Vazio volta ao padrão.
-      </p>
-      <div className="fgrid vocgrid" data-monta>
+    <section className="fld fldvoc" aria-labelledby="vcT" data-monta>
+      <h3 className="flb" id="vcT">
+        Vocabulário
+      </h3>
+      <p className="sm muted m0">Troque os nomes para os do seu sistema. Vazio volta ao padrão.</p>
+      <div className="fgrid vocgrid">
         {CHAVES.map((k) => (
           <label key={k} className="rotulo fc fc-p">
             {VOCAB_PADRAO[k]}
@@ -41,11 +42,11 @@ export function Vocabulario() {
           </label>
         ))}
       </div>
-      <div className="addrow mt-4">
-        <button type="button" className="btn" id="vcGo" onClick={salva}>
-          Salvar
+      <div className="linha">
+        <button type="button" className="btn sec m" id="vcGo" onClick={salva}>
+          Salvar o vocabulário
         </button>
       </div>
-    </>
+    </section>
   )
 }

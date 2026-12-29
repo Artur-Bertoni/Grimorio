@@ -3,11 +3,15 @@ import type { Vocab } from '@/shared/lib/vocab'
 import {
   abaDaRota,
   abasDaCampanha,
+  abasNoCelular,
   chaveDaTela,
   comparaRotas,
+  ehSecaoDoSistema,
   formatarRota,
   lerRota,
   nomeDaTela,
+  normalizaRota,
+  rotaDeConfiguracoes,
   type Rota,
 } from './routes'
 
@@ -64,6 +68,59 @@ describe('lerRota e formatarRota', () => {
   })
 })
 
+describe('Configurações e Administração', () => {
+  it('a Administração tem endereço próprio', () => {
+    expect(lerRota('#/administracao/contas')).toEqual({ tela: 'administracao', sub: 'contas' })
+    expect(lerRota('#/administracao')).toEqual({ tela: 'administracao', sub: '' })
+    expect(formatarRota({ tela: 'administracao', sub: 'uso' })).toBe('#/administracao/uso')
+    expect(nomeDaTela({ tela: 'administracao', sub: '' })).toBe('administracao')
+  })
+
+  it('os endereços antigos do Sistema levam à Administração', () => {
+    expect(lerRota('#/configuracoes/sistema/modelos')).toEqual({ tela: 'administracao', sub: 'modelos' })
+    expect(lerRota('#/configuracoes/admin')).toEqual({ tela: 'administracao', sub: 'visao-geral' })
+    expect(lerRota('#/configuracoes/contas')).toEqual({ tela: 'administracao', sub: 'contas' })
+    expect(lerRota('#/configuracoes/bestiario')).toEqual({ tela: 'administracao', sub: 'bestiario' })
+    expect(lerRota('#/administracao/artigos')).toEqual({ tela: 'administracao', sub: 'visao-geral' })
+    expect(lerRota('#/configuracoes/sistema/artigos')).toEqual({ tela: 'administracao', sub: 'visao-geral' })
+  })
+
+  it('dentro da campanha a Administração abre na mesma tela de Configurações', () => {
+    expect(lerRota('#/c/1/configuracoes/uso')).toEqual({
+      tela: 'campanha',
+      cid: 1,
+      view: 'ajustes',
+      sub: 'uso',
+      extra: '',
+    })
+    expect(lerRota('#/c/1/configuracoes/admin')).toMatchObject({ view: 'ajustes', sub: 'visao-geral' })
+    expect(lerRota('#/c/1/configuracoes/voce')).toMatchObject({ view: 'ajustes', sub: '' })
+    expect(chaveDaTela({ tela: 'administracao', sub: 'uso' })).toBe(chaveDaTela({ tela: 'configuracoes', sub: '' }))
+  })
+
+  it('cada seção ganha o endereço do lugar onde a pessoa está', () => {
+    expect(rotaDeConfiguracoes(null, 'contas')).toEqual({ tela: 'administracao', sub: 'contas' })
+    expect(rotaDeConfiguracoes(null, 'aparencia')).toEqual({ tela: 'configuracoes', sub: 'aparencia' })
+    expect(rotaDeConfiguracoes(2, 'contas')).toEqual({
+      tela: 'campanha',
+      cid: 2,
+      view: 'ajustes',
+      sub: 'contas',
+      extra: '',
+    })
+    expect(ehSecaoDoSistema('bestiario') && !ehSecaoDoSistema('conta')).toBe(true)
+  })
+
+  it('as seções antigas da campanha levam às novas', () => {
+    expect(lerRota('#/c/1/configuracoes/campanha')).toMatchObject({ view: 'ajustes', sub: 'geral' })
+    expect(lerRota('#/c/1/configuracoes/mesa')).toMatchObject({ view: 'ajustes', sub: 'jogadores' })
+    expect(lerRota('#/c/1/configuracoes/vocab')).toMatchObject({ view: 'ajustes', sub: 'avancado' })
+    expect(lerRota('#/c/1/configuracoes/busca')).toMatchObject({ view: 'ajustes', sub: 'avancado' })
+    expect(lerRota('#/c/1/configuracoes/aparencia')).toMatchObject({ view: 'ajustes', sub: 'aparencia' })
+    expect(lerRota('#/configuracoes/suporte')).toEqual({ tela: 'configuracoes', sub: 'suporte' })
+  })
+})
+
 describe('nomeDaTela', () => {
   it('usa o nome do endereço', () => {
     expect(nomeDaTela(campanha('home'))).toBe('campanha')
@@ -73,55 +130,78 @@ describe('nomeDaTela', () => {
 })
 
 describe('abas', () => {
-  it('o mestre tem as seis abas e o jogador as seções da mesa mais o mapa', () => {
-    expect(abasDaCampanha('MESTRE', Vm).map((a) => a.id)).toEqual([
-      'home',
-      'sessoes',
-      'elenco',
-      'biblioteca',
-      'mesa',
+  it('o mestre tem as seis abas e o jogador cinco', () => {
+    const mestre = abasDaCampanha('MESTRE', Vm, Vm)
+    expect(mestre.map((a) => a.id)).toEqual(['home', 'sessoes', 'elenco', 'biblioteca', 'mesa', 'mapa'])
+    expect(mestre.find((a) => a.id === 'mesa')?.rotulo).toBe('Visão dos jogadores')
+    expect(abasDaCampanha('JOGADOR', Vm, Vm).map((a) => a.id)).toEqual([
+      'diario',
+      'descobertas',
+      'personagem',
       'mapa',
+      'consulta',
     ])
-    const jogador = abasDaCampanha('JOGADOR', Vm)
-    expect(jogador.map((a) => a.id)).toEqual([
-      'mesa:resumos',
-      'mesa:ev',
-      'mesa:quem',
-      'mesa:regras',
-      'mesa:fichas',
-      'mesa:notas',
-      'mesa:mural',
-      'mesa:jogadores',
-      'mapa',
-    ])
-    expect(jogador.find((a) => a.sub === 'notas')?.rotulo).toBe('Anotações')
+  })
+
+  it('no celular o jogador vê primeiro o diário, o personagem e o mapa', () => {
+    const abas = abasNoCelular(abasDaCampanha('JOGADOR', Vm, Vm), 'JOGADOR')
+    expect(abas.map((a) => a.id).slice(0, 3)).toEqual(['diario', 'personagem', 'mapa'])
+    const mestre = abasDaCampanha('MESTRE', Vm, Vm)
+    expect(abasNoCelular(mestre, 'MESTRE')).toEqual(mestre)
   })
 
   it('a sessão aberta acende a aba das sessões', () => {
-    const abas = abasDaCampanha('MESTRE', Vm)
+    const abas = abasDaCampanha('MESTRE', Vm, Vm)
     expect(abaDaRota(campanha('sessao', 's1'), abas)).toBe(1)
     expect(abaDaRota({ tela: 'campanhas' }, abas)).toBe(-1)
   })
 
-  it('a seção do jogador acende a aba dela', () => {
-    const abas = abasDaCampanha('JOGADOR', Vm)
-    expect(abaDaRota(campanha('mesa', 'mural'), abas)).toBe(6)
+  it('a parte de uma tela do jogador acende a aba dela', () => {
+    const abas = abasDaCampanha('JOGADOR', Vm, Vm)
+    expect(abaDaRota(campanha('diario', 'mural'), abas)).toBe(0)
+    expect(abaDaRota(campanha('personagem', 'notas'), abas)).toBe(2)
+  })
+})
+
+describe('normalizaRota', () => {
+  it('os endereços antigos da mesa levam o jogador às telas novas', () => {
+    expect(normalizaRota(campanha('mesa', 'resumos'), 'JOGADOR')).toMatchObject({ view: 'diario', sub: '' })
+    expect(normalizaRota(campanha('mesa', 'mural'), 'JOGADOR')).toMatchObject({ view: 'diario', sub: 'mural' })
+    expect(normalizaRota(campanha('mesa', 'jogadores'), 'JOGADOR')).toMatchObject({ view: 'diario', sub: 'jogadores' })
+    expect(normalizaRota(campanha('mesa', 'ev'), 'JOGADOR')).toMatchObject({ view: 'descobertas', sub: '' })
+    expect(normalizaRota(campanha('mesa', 'quem'), 'JOGADOR')).toMatchObject({ view: 'descobertas', sub: 'quem' })
+    expect(normalizaRota(campanha('mesa', 'fichas'), 'JOGADOR')).toMatchObject({ view: 'personagem', sub: '' })
+    expect(normalizaRota(campanha('mesa', 'notas'), 'JOGADOR')).toMatchObject({ view: 'personagem', sub: 'notas' })
+    expect(normalizaRota(campanha('mesa', 'regras'), 'JOGADOR')).toMatchObject({ view: 'consulta', sub: '' })
+    expect(normalizaRota(campanha('mesa'), 'JOGADOR')).toMatchObject({ view: 'diario', sub: '' })
+  })
+
+  it('tela do mestre leva o jogador ao Diário', () => {
+    expect(normalizaRota(campanha('elenco', 'npcs'), 'JOGADOR')).toMatchObject({ view: 'diario', sub: '' })
+    expect(normalizaRota(campanha('mapa'), 'JOGADOR')).toMatchObject({ view: 'mapa' })
+  })
+
+  it('as fichas do mestre ficam no Elenco e as telas do jogador abrem a visão dos jogadores', () => {
+    expect(normalizaRota(campanha('mesa', 'fichas'), 'MESTRE')).toMatchObject({ view: 'elenco', sub: 'fichas' })
+    expect(normalizaRota(campanha('personagem'), 'MESTRE')).toMatchObject({ view: 'elenco', sub: 'fichas' })
+    expect(normalizaRota(campanha('descobertas', 'quem'), 'MESTRE')).toMatchObject({ view: 'mesa', sub: 'quem' })
+    expect(normalizaRota(campanha('mesa', 'ev'), 'MESTRE')).toMatchObject({ view: 'mesa', sub: 'ev' })
   })
 })
 
 describe('chaveDaTela', () => {
   it('a sub-aba só refaz a entrada onde ela é uma tela', () => {
-    expect(chaveDaTela(campanha('sessao', 's1'), 'MESTRE')).toBe('3:sessao:s1')
-    expect(chaveDaTela(campanha('mesa', 'ev'), 'JOGADOR')).toBe('3:mesa:ev')
-    expect(chaveDaTela(campanha('mesa', 'ev'), 'MESTRE')).toBe('3:mesa')
-    expect(chaveDaTela(campanha('elenco', 'npcs'), 'MESTRE')).toBe('3:elenco')
-    expect(chaveDaTela(campanha('ajustes', 'conta'), 'MESTRE')).toBe('config:3')
-    expect(chaveDaTela({ tela: 'configuracoes', sub: 'conta' }, null)).toBe('config')
+    expect(chaveDaTela(campanha('sessao', 's1'))).toBe('3:sessao:s1')
+    expect(chaveDaTela(campanha('diario', 'mural'))).toBe('3:diario')
+    expect(chaveDaTela(campanha('mesa', 'ev'))).toBe('3:mesa')
+    expect(chaveDaTela(campanha('elenco', 'npcs'))).toBe('3:elenco')
+    expect(chaveDaTela(campanha('ajustes', 'conta'))).toBe('config:3')
+    expect(chaveDaTela({ tela: 'configuracoes', sub: 'conta' })).toBe('config')
   })
 })
 
 describe('comparaRotas', () => {
-  const abas = abasDaCampanha('MESTRE', Vm)
+  const abas = abasDaCampanha('MESTRE', Vm, Vm)
 
   it('sem tela anterior não anima', () => {
     expect(comparaRotas(null, campanha('home'), abas)).toEqual({ tipo: 'nenhuma' })

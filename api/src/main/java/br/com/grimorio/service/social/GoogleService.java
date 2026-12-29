@@ -62,6 +62,15 @@ public class GoogleService extends EntradaExterna {
         if (!verificado || email.length() > 200 || !email.contains("@")) email = null;
         String nome = j.path("name").asString("").trim();
         String usuario = email == null ? j.path("given_name").asString("") : email.substring(0, email.indexOf('@'));
-        return new Identidade(id, nome.isBlank() ? usuario : nome, usuario, email);
+        String foto = j.path("picture").asString("").trim();
+        if (!foto.startsWith("https://")) foto = null;
+        else foto = foto.replaceFirst("=s\\d+(-c)?$", "=s256-c");
+        return new Identidade(id, nome.isBlank() ? usuario : nome, usuario, email, foto);
+    }
+
+    @Override
+    protected boolean fotoDeConfianca(java.net.URI u) {
+        String h = u.getHost();
+        return h != null && h.endsWith(".googleusercontent.com");
     }
 }

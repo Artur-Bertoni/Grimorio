@@ -23,7 +23,16 @@ public class LoginDireto {
         this.lembrar = lembrar;
     }
 
+    public void renova(Usuario u, HttpServletRequest req, HttpServletResponse res) {
+        abre(u, req, res);
+    }
+
     public void entra(Usuario u, String como, HttpServletRequest req, HttpServletResponse res) {
+        abre(u, req, res);
+        Auditoria.evento("login-" + como, u.getId(), "");
+    }
+
+    private void abre(Usuario u, HttpServletRequest req, HttpServletResponse res) {
         UserDetails ud = usuarios.loadUserByUsername(u.getLogin());
         UsernamePasswordAuthenticationToken auth = UsernamePasswordAuthenticationToken.authenticated(ud, null, ud.getAuthorities());
         if (req.getSession(false) != null) req.changeSessionId();
@@ -33,6 +42,5 @@ public class LoginDireto {
         contextos.saveContext(ctx, req, res);
         lembrar.loginSuccess(req, res, auth);
         ContaDoPedido.lembraSenha(req, u.getSenhaHash());
-        Auditoria.evento("login-" + como, u.getId(), "");
     }
 }

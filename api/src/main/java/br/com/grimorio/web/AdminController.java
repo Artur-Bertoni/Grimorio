@@ -36,6 +36,7 @@ public class AdminController {
     private final ApagaCampanhaService apagador;
     private final DocumentoRepo documentos;
     private final GrupoService grupos;
+    private final ConquistaService conquistas;
     private static final String DISCORD_ID = "discordId";
     private static final String GOOGLE_ID = "googleId";
     private final br.com.grimorio.config.AppProps props;
@@ -43,10 +44,11 @@ public class AdminController {
     public AdminController(UsuarioService usuarios, ConfigService config, IaService ia, // NOSONAR
                            CampanhaRepo campanhas, MembroRepo membros, SuporteService suporte,
                            MidiaRepo midias, List<CanalSse> canais, ApagaCampanhaService apagador,
-                           DocumentoRepo documentos, GrupoService grupos,
+                           DocumentoRepo documentos, GrupoService grupos, ConquistaService conquistas,
                            br.com.grimorio.config.AppProps props) {
         this.documentos = documentos;
         this.grupos = grupos;
+        this.conquistas = conquistas;
         this.props = props;
         this.midias = midias;
         this.canais = canais;
@@ -71,6 +73,7 @@ public class AdminController {
             m.put("nome", u.getNome());
             m.put("admin", u.isAdmin());
             m.put("ativo", u.isAtivo());
+            m.put("apoiador", u.isApoiador());
             m.put("campanhas", porConta.getOrDefault(u.getId(), 0L).intValue());
             out.add(m);
         }
@@ -83,6 +86,7 @@ public class AdminController {
         public String senha;
         public Boolean admin;
         public Boolean ativo;
+        public Boolean apoiador;
     }
 
     @PostMapping("/usuarios")
@@ -97,6 +101,7 @@ public class AdminController {
         if (n.senha != null && !n.senha.isBlank()) usuarios.trocarSenha(id, n.senha);
         if (n.ativo != null) usuarios.ativo(id, n.ativo);
         if (n.admin != null) usuarios.admin(id, n.admin);
+        if (n.apoiador != null) conquistas.mudou(usuarios.apoiador(id, n.apoiador));
         return Map.of("ok", true);
     }
 
@@ -104,6 +109,7 @@ public class AdminController {
     public ResponseEntity<Void> remover(@PathVariable Long id) {
         usuarios.remover(id);
         grupos.saiDeTodos(id);
+        conquistas.apagaDe(id);
         return ResponseEntity.noContent().build();
     }
 

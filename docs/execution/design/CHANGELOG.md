@@ -264,11 +264,11 @@ práticas) em 53 rotas, nos 11 temas e em 11 larguras.
 ## D-15 · Nome do cartão de campanha e dos botões de capa
 
 - **Página / rota**: `#/campanhas`; Configurações › Sistema › Modelos de campanha
-- **Componente**: `Cartao` da lista de campanhas; botões "Pôr capa", "Trocar capa" e "Tirar capa"
+- **Componente**: `Cartao` da lista de campanhas; botões "Adicionar capa", "Trocar capa" e "Tirar capa"
 - **Arquivo(s)**: `features/campaigns/CampaignList.tsx`, `features/settings/system/Templates.tsx`
 - **Categoria**: acessibilidade (WCAG 2.5.3, rótulo no nome)
 - **Problema**: o `aria-label` trocava o texto visível. No cartão, ele não tinha o sistema que aparece no cartão; no
-  modelo sem capa, o botão mostrava "Pôr capa" e se chamava "Trocar a capa de…".
+  modelo sem capa, o botão mostrava "Adicionar capa" e se chamava "Trocar a capa de…".
 - **Impacto**: médio (quem usa controle por voz não acerta o nome)
 - **Severidade**: P2
 - **O que foi feito**: saiu o `aria-label`; o nome passa a ser o próprio texto, com um `sr-only` que completa ("Abrir"

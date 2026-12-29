@@ -132,7 +132,7 @@ Severidade: P0 crítico, P1 alto, P2 médio, P3 baixo.
 ## S-08 · (descartado) Suporte sem limite
 
 - **Situação:** falso positivo da Fase 1. `SuporteService` já limitava a 8 mensagens por conta por hora, contando no
-  banco. O freio extra que cheguei a pôr foi desfeito. O teste de API ganhou a conferência
+  banco. O freio extra que cheguei a adicionar foi desfeito. O teste de API ganhou a conferência
   `o suporte recusa a partir da 9a mensagem na hora`, que passa antes e depois (documenta o controle que existe).
 
 ## S-09 · Imagem lida inteira na memória sem teto próprio

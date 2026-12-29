@@ -12,6 +12,7 @@ import br.com.grimorio.repo.CampanhaRepo;
 import br.com.grimorio.repo.MembroRepo;
 import br.com.grimorio.repo.PedidoEntradaRepo;
 import br.com.grimorio.repo.UsuarioRepo;
+import br.com.grimorio.service.ConquistaService;
 import br.com.grimorio.service.UsuarioService;
 import br.com.grimorio.service.media.ArmazenamentoMidia;
 import br.com.grimorio.service.media.TipoDeArquivo;
@@ -51,9 +52,11 @@ public class PerfilService {
     private final BloqueioRepo bloqueios;
     private final PedidoEntradaRepo pedidos;
     private final ArmazenamentoMidia volume;
+    private final ConquistaService conquistas;
 
-    public PerfilService(UsuarioRepo usuarios, UsuarioService contas, MembroRepo membros, CampanhaRepo campanhas,
-                         AmizadeRepo amizades, BloqueioRepo bloqueios, PedidoEntradaRepo pedidos, ArmazenamentoMidia volume) {
+    public PerfilService(UsuarioRepo usuarios, UsuarioService contas, MembroRepo membros, CampanhaRepo campanhas, // NOSONAR
+                         AmizadeRepo amizades, BloqueioRepo bloqueios, PedidoEntradaRepo pedidos, ArmazenamentoMidia volume,
+                         ConquistaService conquistas) {
         this.usuarios = usuarios;
         this.contas = contas;
         this.membros = membros;
@@ -62,6 +65,7 @@ public class PerfilService {
         this.bloqueios = bloqueios;
         this.pedidos = pedidos;
         this.volume = volume;
+        this.conquistas = conquistas;
     }
 
     /* ---------- FOTO ---------- */
@@ -191,17 +195,20 @@ public class PerfilService {
     }
 
     @Transactional(readOnly = true)
-    public Map<String, Object> perfil(Long eu, Long alvo) {
+    public Map<String, Object> perfil(Long eu, Long alvo, boolean comoOutros) {
         Usuario u = usuarios.findById(alvo).filter(Usuario::isAtivo).orElse(null);
         if (u == null || !ve(eu, alvo)) throw new NaoAchado();
+        boolean proprio = Objects.equals(eu, alvo);
         Map<String, Object> m = cartao(u);
         m.put("bio", u.getBio() == null ? "" : u.getBio());
         m.put("sistemas", u.listaDeSistemas());
-        m.put("eu", Objects.equals(eu, alvo));
+        m.put("eu", proprio);
         m.put("todas", u.isPerfilTodas());
-        m.put("campanhas", campanhasDoPerfil(eu, u));
+        m.put("campanhas", campanhasDoPerfil(eu, u, proprio && comoOutros));
+        m.put("emComum", emComum(eu, alvo));
         m.put("amizade", Objects.equals(eu, alvo) ? "eu" : relacao(eu, alvo));
         m.put("desde", u.getCriadoEm().toEpochMilli());
+        m.put("insignias", conquistas.doPerfil(alvo));
         if (u.getPerfilTema() != null) m.put("tema", u.getPerfilTema());
         Map<String, Object> contato = contato(eu, u);
         if (!contato.isEmpty()) m.put("contato", contato);
@@ -238,12 +245,33 @@ public class PerfilService {
         return Objects.equals(a.getDeId(), eu) ? "enviado" : "recebido";
     }
 
-    private List<Map<String, Object>> campanhasDoPerfil(Long eu, Usuario u) {
+    private Set<Long> amigosDe(Long u) {
+        Set<Long> s = new HashSet<>();
+        for (Amizade a : amizades.deQuem(u)) if (a.aceita()) s.add(a.outro(u));
+        return s;
+    }
+
+    private List<Map<String, Object>> emComum(Long eu, Long alvo) {
+        if (Objects.equals(eu, alvo)) return List.of();
+        Set<Long> ambos = amigosDe(eu);
+        ambos.retainAll(amigosDe(alvo));
+        ambos.remove(eu);
+        ambos.remove(alvo);
+        if (ambos.isEmpty()) return List.of();
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Usuario x : usuarios.findAllById(ambos)) {
+            if (x.isAtivo() && !bloqueios.algumEntre(eu, x.getId())) out.add(cartao(x));
+        }
+        out.sort((a, b) -> String.valueOf(a.get("nome")).compareToIgnoreCase(String.valueOf(b.get("nome"))));
+        return out;
+    }
+
+    private List<Map<String, Object>> campanhasDoPerfil(Long eu, Usuario u, boolean comoOutros) {
         Map<Long, Papel> dele = new LinkedHashMap<>();
         for (Membro m : membros.findByUsuarioId(u.getId())) dele.put(m.getCampanhaId(), m.getPapel());
         Set<Long> minhas = new HashSet<>();
-        for (Membro m : membros.findByUsuarioId(eu)) minhas.add(m.getCampanhaId());
-        boolean todas = u.isPerfilTodas() || Objects.equals(eu, u.getId());
+        if (!comoOutros) for (Membro m : membros.findByUsuarioId(eu)) minhas.add(m.getCampanhaId());
+        boolean todas = u.isPerfilTodas() || (!comoOutros && Objects.equals(eu, u.getId()));
         List<Map<String, Object>> out = new ArrayList<>();
         if (dele.isEmpty()) return out;
         for (Campanha c : campanhas.findByIdInOrderByNomeAsc(new ArrayList<>(dele.keySet()))) {

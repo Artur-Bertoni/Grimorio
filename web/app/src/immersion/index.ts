@@ -1,6 +1,7 @@
 import type { Direcao } from '@/shared/navigation/routes'
 import { intensidadeAgora } from '@/motion/level'
 import { iniciaMotor } from './engine'
+import { iniciaMurmurio } from './murmur'
 import { iniciaPrefs } from './prefs'
 import { iniciaReacoes } from './reactions'
 import { iniciaRegistro, manifestoAgora, movimentoAgora } from './registry'
@@ -10,6 +11,7 @@ export function iniciaImersao(): void {
   iniciaPrefs()
   iniciaRegistro()
   iniciaReacoes()
+  iniciaMurmurio()
 }
 
 export function ligaAmbiente(): void {

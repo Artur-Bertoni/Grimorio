@@ -3,22 +3,18 @@ import { useEffect, useState } from 'react'
 import { ULTIMA_NOVIDADE } from 'virtual:novidades'
 import { lojaApp, marcaTourVisto, tourVisto, useApp } from '@/shared/state/state'
 import { criaLoja, useLoja } from '@/shared/state/store'
+import { IconeFechar } from '@/shared/ui/icons'
 import { useNivel } from '@/motion/level'
 import { desloca, transicao, DUR } from '@/motion/tokens'
 import { lojaTour } from '@/tour/state'
 import { anunciar } from './layers'
+import { respondeNaEntrada, soltaAVez } from './notice-queue'
 
 /* ---------- AVISO DE NOVIDADES ---------- */
 
 const ESPERA_AO_ABRIR = 1200
 
 const lojaMostra = criaLoja({ n: 0 })
-const lojaNaTela = criaLoja({ na: false })
-
-export function useNovidadeNaTela(): boolean {
-  return useLoja(lojaNaTela, (e) => e.na)
-}
-
 export function mostraNovidades(): void {
   lojaMostra.set((e) => ({ n: e.n + 1 }))
 }
@@ -45,21 +41,30 @@ export function AvisoDeNovidades() {
   }, [forca])
 
   useEffect(() => {
-    if (!ULTIMA_NOVIDADE || !uid || !pronto || guiaAberto) return undefined
-    const chave = 'novidades-' + ULTIMA_NOVIDADE.id
-    if (tourVisto(chave)) return undefined
+    if (!uid || !pronto || guiaAberto) return undefined
+    const novidade = ULTIMA_NOVIDADE
+    const chave = novidade ? 'novidades-' + novidade.id : ''
+    if (!novidade || tourVisto(chave)) {
+      respondeNaEntrada(uid, 'novidades', null)
+      return undefined
+    }
     const t = setTimeout(() => {
-      const contaNova = !lojaApp.get().eu?.toursVistos?.length
-      marcaTourVisto(chave)
-      if (contaNova) return
-      setMostra(true)
-      anunciar('O Grimório tem novidades: ' + ULTIMA_NOVIDADE?.titulo)
+      if (!lojaApp.get().eu?.toursVistos?.length) {
+        marcaTourVisto(chave)
+        respondeNaEntrada(uid, 'novidades', null)
+        return
+      }
+      respondeNaEntrada(uid, 'novidades', () => {
+        marcaTourVisto(chave)
+        setMostra(true)
+        anunciar('O Grimório tem novidades: ' + novidade.titulo)
+      })
     }, ESPERA_AO_ABRIR)
     return () => clearTimeout(t)
   }, [uid, pronto, guiaAberto])
 
   useEffect(() => {
-    lojaNaTela.set({ na: mostra })
+    if (!mostra) soltaAVez('novidades')
   }, [mostra])
 
   const fecha = () => setMostra(false)
@@ -92,7 +97,7 @@ export function AvisoDeNovidades() {
             title="Fechar"
             onClick={fecha}
           >
-            ✕
+            <IconeFechar />
           </button>
         </motion.aside>
       )}

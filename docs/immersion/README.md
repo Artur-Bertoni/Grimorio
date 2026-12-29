@@ -1,6 +1,6 @@
 # Imersão: como funciona e como estender
 
-Cada um dos 15 temas é um mundo: tem paleta (`theme/themes.ts`), estilo (`styles.css`) e, desde 16/12/2026, um
+Cada um dos 16 temas é um mundo: tem paleta (`theme/themes.ts`), estilo (`styles.css`) e, desde 16/12/2026, um
 **manifesto de imersão** com ambiente vivo, assinatura de movimento, transições, reações aos eventos do jogo, sons,
 cursor e palavras próprias. O contrato completo (o que cada parte pode fazer, os limites de orçamento e a lista de
 conferência) está em [CONTRACT.md](CONTRACT.md). Este arquivo é o mapa.
@@ -18,13 +18,15 @@ web/app/src/immersion/
   reactions.ts    o que um evento vira na tela: clarão, tremor, rajada, faixa (.evfaixa), cinema (.evcena)
   text-reveal.ts  revelar texto (máquina de escrever, tinta, decodificar…)
   moments.ts      Momentos do mestre (menu, envio pelo POST /momentos, recebimento pelo SSE) e o menu de Imersão
-  prefs.ts        preferências finas (partículas, cursor, tremor, clarões, cinemas, dados 3D), em grim_imersao
+  prefs.ts        preferências finas (partículas, cursor, tremor, clarões, cinemas, dados 3D, murmúrio), em grim_imersao
   preview.tsx     MiniMundo: o ambiente do tema em miniatura no cartão da Aparência e do prólogo
   site.ts         o ambiente das páginas públicas (entrada própria do Vite, sai como /app/ambiente.js)
   soundscape.ts   a trilha do mundo: o motor (ruído, zumbido, eventos soltos) e a receita de cada tema
+  murmur.ts       o murmúrio sem palavras (formantes, coro, eco) no crítico, na falha e nos Momentos; murmur-plan.ts
+                  é a parte pura (vogais, contornos de cada momento, o plano das sílabas), testada no Vitest
   EventStage.tsx  o palco onde faixas e cinemas aparecem
   dice3d/         os dados em 3D (Three.js + cannon-es, pedaços tres, tres-nucleo e fisica, só descem ao rolar)
-  themes/{pasta}/ index.ts (o manifesto), ambient.ts, sounds.ts, soundscape.ts, cinema.ts, transitions.ts, theme.css e
+  themes/{pasta}/ index.ts (o manifesto), ambient.ts, sounds.ts, soundscape.ts, murmur.ts, sky.ts, cursor.ts, cinema.ts, transitions.ts, theme.css e
                   extras (o Dossiê tem red-string.ts e board.ts, o quadro de pistas sobre a tela)
 ```
 
@@ -67,6 +69,6 @@ preferência fina desliga uma parte sem mudar o nível. Quando a máquina não a
 
 ## Conferir
 
-- Configurações › Sistema › Bestiário de Efeitos: dispara cada evento no tema e nível escolhidos.
+- Administração › Bestiário de efeitos: dispara cada evento no tema e nível escolhidos.
 - `FOTOS=pasta node scripts/ui-test/bestiary.mjs` (com `TEMAS=`, `INT=`, `EVENTOS=`) fotografa tudo.
 - `node scripts/ui-test/perf.mjs` mede LCP, quadros e INP.

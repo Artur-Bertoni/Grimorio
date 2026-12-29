@@ -58,6 +58,9 @@ public class Campanha {
     @Column(length = 120)
     private String frequencia;
 
+    @Column(name = "tema_publico", length = 40)
+    private String temaPublico;
+
     @Column(name = "esconde_lotada", nullable = false, columnDefinition = "boolean not null default false")
     private boolean escondeLotada = false;
 
@@ -67,6 +70,9 @@ public class Campanha {
     public void setVagas(int v) { this.vagas = v; }
     public String getResumoPublico() { return resumoPublico; }
     public void setResumoPublico(String v) { this.resumoPublico = v; }
+    public String getTemaPublico() { return temaPublico; }
+    public void setTemaPublico(String v) { this.temaPublico = v; }
+    public String temaDaDivulgacao() { return temaPublico == null || temaPublico.isBlank() ? tema : temaPublico; }
     public String getFrequencia() { return frequencia; }
     public void setFrequencia(String v) { this.frequencia = v; }
     public boolean isEscondeLotada() { return escondeLotada; }

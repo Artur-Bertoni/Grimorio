@@ -43,6 +43,21 @@ export default async function areaInstalar() {
   ok(await p2.locator('.instaviso').count() === 0, 'o aviso nao volta depois de visto');
   await c2.close();
 
+  titulo('novidades: losango nas abas e o destaque');
+  const { ctx: c3, pg: p3 } = await novoContexto({ marcas: true });
+  await p3.goto(B + '/#/campanhas');
+  const losango = p3.locator('nav.abas-site a[href="/novidades"] .marcanova');
+  ok(await espere(losango, 8000), 'a aba citada na ultima nota ganha um losango');
+  await p3.goto(B + '/#/ir/elenco/fichas#fxNova');
+  await p3.waitForFunction(() => /#\/c\/\d+\/elenco\/fichas/.test(location.hash), null, { timeout: 8000 }).catch(() => {});
+  ok(/#\/c\/\d+\/elenco\/fichas/.test(p3.url()), 'o link da nota abre a tela na ultima campanha', p3.url());
+  ok(await espere(p3.locator('#fxNova.novidade-pisca'), 8000), 'e o elemento citado pisca');
+  ok(await p3.locator('.tabs [data-aba="elenco"] .marcanova').count() === 0, 'visitada, a aba perde o losango');
+  await p3.goto(B + '/novidades');
+  const item = p3.locator('.novidade[open] .texto li.nvir').first();
+  ok(await espere(item), 'os itens com link da nota ficam clicaveis');
+  await c3.close();
+
   titulo('instalar: no site');
   await pg.goto(B + '/sobre');
   ok(await espere(pg.locator('#instalar .grade li')), '/sobre tem o passo a passo de instalar');

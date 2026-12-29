@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, FabricaPintor, PintorAmbiente, TokenCor } from '@/immersion/types'
+import CEU from './sky'
 
 /* ---------- ESBOCOS PRE-DESENHADOS ---------- */
 
@@ -116,6 +118,7 @@ function qualSprite(i: number, cores: number): number {
 }
 
 function criaPintor(c: ContextoAmbiente, mini: boolean): PintorAmbiente {
+  const shader = !!c.ceu
   const { ctx } = c
   const rico = c.intensidade === 'epico' && !mini
   const max = Math.min(132, Math.round(60 * c.densidade))
@@ -249,8 +252,10 @@ function criaPintor(c: ContextoAmbiente, mini: boolean): PintorAmbiente {
       luz += (r.luz - luz) * Math.min(1, dt * 0.8)
       ritmoVel += (r.vel - ritmoVel) * Math.min(1, dt * 1.2)
       fracao += (r.fracao - fracao) * Math.min(1, dt * 0.6)
-      ctx.globalAlpha = Math.min(1, luz * (0.9 + Math.sin(t * 0.21) * 0.1))
-      ctx.drawImage(raio.cv, 0, 0, w, h)
+      if (!shader) {
+        ctx.globalAlpha = Math.min(1, luz * (0.9 + Math.sin(t * 0.21) * 0.1))
+        ctx.drawImage(raio.cv, 0, 0, w, h)
+      }
       const vivos = Math.round(nGraos * fracao)
       const empurra = rico && c.mouse.ativo
       for (let i = 0; i < nGraos; i++) {
@@ -263,8 +268,8 @@ function criaPintor(c: ContextoAmbiente, mini: boolean): PintorAmbiente {
   }
 }
 
-const fundo: FabricaPintor = (c) => criaPintor(c, false)
-const miniatura: FabricaPintor = (c) => criaPintor(c, true)
+const fundo: FabricaPintor = comCeu(CEU, (c) => criaPintor(c, false))
+const miniatura: FabricaPintor = comCeu(CEU, (c) => criaPintor(c, true))
 
 const ambiente: Ambiente = { fundo, miniatura }
 

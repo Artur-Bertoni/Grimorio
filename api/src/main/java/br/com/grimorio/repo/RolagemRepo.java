@@ -10,6 +10,7 @@ import java.util.List;
 public interface RolagemRepo extends JpaRepository<Rolagem, Long> {
     List<Rolagem> findTop60ByCampanhaIdAndIdGreaterThanOrderByIdDesc(Long campanhaId, Long desde);
     void deleteByCampanhaId(Long campanhaId);
+    long countByUsuarioIdAndPedidoFalse(Long usuarioId);
 
     @Query("select r.id from Rolagem r where r.campanhaId = ?1 order by r.id desc")
     List<Long> idsDaCampanha(Long campanhaId, Pageable pagina);

@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '@/immersion/types'
+import CEU from './sky'
 import { quadroDePistas } from './board'
 import { desenhaQuadroDePistas, type Alfinete, type CoresBarbante } from './red-string'
 
@@ -329,6 +331,7 @@ function aproxima(atual: Estado, alvo: Estado, k: number): void {
 }
 
 function pintor(c: ContextoAmbiente): PintorAmbiente {
+  const shader = !!c.ceu
   const { ctx } = c
   const rico = c.intensidade === 'epico'
   const cs = coresDe(c)
@@ -445,14 +448,16 @@ function pintor(c: ContextoAmbiente): PintorAmbiente {
       const lx = w * 0.3 + Math.sin(t * freq) * w * 0.006 * atual.balanco
       const ly = h * 0.32 + Math.cos(t * freq * 0.7) * h * 0.004 * atual.balanco
       const raio = Math.max(w, h) * 1.05
-      if (atual.morno > 0.01) {
+      if (atual.morno > 0.01 && !shader) {
         ctx.globalAlpha = Math.min(1, atual.morno)
         const rm = raio * 0.75
         ctx.drawImage(morno, lx - rm, ly - rm, rm * 2, rm * 2)
       }
-      ctx.globalAlpha = Math.min(1, atual.sombra * 0.8)
-      ctx.drawImage(sombra, lx - raio, ly - raio, raio * 2, raio * 2)
-      if (atual.alerta > 0.01) {
+      if (!shader) {
+        ctx.globalAlpha = Math.min(1, atual.sombra * 0.8)
+        ctx.drawImage(sombra, lx - raio, ly - raio, raio * 2, raio * 2)
+      }
+      if (atual.alerta > 0.01 && !shader) {
         ctx.globalAlpha = atual.alerta
         ctx.drawImage(alerta, -w * 0.2, -h * 0.2, w * 1.4, h * 1.4)
       }
@@ -468,6 +473,6 @@ function pintor(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo: pintor, frente: quadroDePistas, miniatura: pintor }
+const ambiente: Ambiente = { fundo: comCeu(CEU, pintor), frente: quadroDePistas, miniatura: comCeu(CEU, pintor) }
 
 export default ambiente

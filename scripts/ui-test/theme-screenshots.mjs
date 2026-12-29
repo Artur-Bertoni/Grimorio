@@ -21,7 +21,7 @@ function acharNavegador() {
   }
   return null;
 }
-const temas = process.argv.slice(2).length ? process.argv.slice(2) : ['sangue', 'taverna', 'pergaminho', 'veu', 'noir', 'dossie', 'neon', 'dragao', 'ouro', 'maldicao', 'vapor'];
+const temas = process.argv.slice(2).length ? process.argv.slice(2) : ['sangue', 'taverna', 'pergaminho', 'veu', 'noir', 'dossie', 'neon', 'alien', 'dragao', 'ouro', 'maldicao', 'vapor'];
 const nav = await chromium.launch({ executablePath: acharNavegador() });
 const ctx = await nav.newContext({ viewport: { width: +process.env.LARGURA || 1366, height: +process.env.ALTURA || 900 } });
 const pg = await ctx.newPage();
@@ -31,7 +31,7 @@ async function fotografaTema(t) {
   await pg.goto(B + '/login');
   await pg.evaluate(([x, esq]) => { localStorage.setItem('grim_tema', x); localStorage.setItem('grim_esquema', esq);
     ['inicio-prologo', 'inicio-m', 'inicio-j', 'm-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo',
-      'j-resumos', 'j-ev', 'j-quem', 'j-regras', 'j-fichas', 'j-notas', 'j-mural', 'j-mapa', 'j-topo'].forEach(g => localStorage.setItem('grim_tour_guia-' + g + '_1', '1')); }, [t, process.env.ESQUEMA || '']);
+      'j-diario', 'j-descobertas', 'j-personagem', 'j-mapa', 'j-consulta', 'j-topo'].forEach(g => localStorage.setItem('grim_tour_guia-' + g + '_1', '1')); }, [t, process.env.ESQUEMA || '']);
   await pg.goto(B + '/#/c/1/campanha');
   await pg.waitForTimeout(1500);
   await foto(t + '-1-campanha');

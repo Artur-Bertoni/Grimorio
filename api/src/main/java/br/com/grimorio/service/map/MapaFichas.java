@@ -110,7 +110,7 @@ public class MapaFichas {
         return out;
     }
 
-    // ---------- pôr, ligar e soltar ----------
+    // ---------- adicionar, ligar e soltar ----------
 
     public Map<String, Object> por(long cid, long uid, long fichaId, long mid) {
         boolean mestre = ehMestre(cid, uid);
@@ -248,7 +248,7 @@ public class MapaFichas {
             return Map.of("x", d.path("x").asDouble(0) + casa, "y", d.path("y").asDouble(0));
         }
         if (!MapaNevoa.NENHUM.equals(base.ler(m.getRegras()).path("fog").asString(MapaNevoa.NENHUM))) {
-            throw new IllegalStateException("Este mapa tem névoa: peça ao mestre para pôr o primeiro token.");
+            throw new IllegalStateException("Este mapa tem névoa: peça ao mestre para adicionar o primeiro token.");
         }
         return Map.of();
     }

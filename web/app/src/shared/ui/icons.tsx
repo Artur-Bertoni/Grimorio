@@ -76,7 +76,27 @@ const TRACOS: Record<string, ReactNode> = {
     </>
   ),
   mural: <path d="M4.5 5.5h15v10h-9l-4.5 4v-4h-1.5z" />,
+  olho: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  diario: (
+    <>
+      <path d="M6.5 3.5h11a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5Z" />
+      <path d="M5 17.5a1.5 1.5 0 0 1 1.5-1.5h12M9.5 3.5v6l2-1.4 2 1.4v-6" />
+    </>
+  ),
+  personagem: (
+    <>
+      <circle cx="12" cy="7.5" r="3.2" />
+      <path d="M6 20.5v-2.2c0-2.9 2.7-5 6-5s6 2.1 6 5v2.2M12 13.3v3.2" />
+    </>
+  ),
 }
+
+const SINONIMOS: Record<string, string> = { descobertas: 'ev', consulta: 'regras' }
 
 export function IconeAba({ nome }: Readonly<{ nome: string }>) {
   if (nome === 'mais') {
@@ -98,7 +118,7 @@ export function IconeAba({ nome }: Readonly<{ nome: string }>) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {TRACOS[nome] ?? TRACOS.mural}
+      {TRACOS[SINONIMOS[nome] ?? nome] ?? TRACOS.mural}
     </svg>
   )
 }
@@ -115,6 +135,22 @@ export function IconeAmigos() {
       aria-hidden="true"
     >
       <path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20m1-16.3a3.5 3.5 0 0 1 0 6.6m3 9.7v-1.5a4.5 4.5 0 0 0-3-4.2" />
+    </svg>
+  )
+}
+
+export function IconeConversa() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z" />
     </svg>
   )
 }
@@ -142,6 +178,23 @@ export function IconeMais() {
       <circle cx="3" cy="8" r="1.5" />
       <circle cx="8" cy="8" r="1.5" />
       <circle cx="13" cy="8" r="1.5" />
+    </svg>
+  )
+}
+
+export function IconeFechar() {
+  return (
+    <svg
+      className="xis"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M4 4l8 8" />
+      <path d="M12 4l-8 8" />
     </svg>
   )
 }
@@ -306,6 +359,18 @@ export function LogoDiscord() {
         fill="#5865F2"
         d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"
       />
+    </svg>
+  )
+}
+
+export function LogoGmail() {
+  return (
+    <svg className="marca-fora" viewBox="52 42 88 66" aria-hidden="true">
+      <path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6" />
+      <path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15" />
+      <path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2" />
+      <path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92" />
+      <path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2" />
     </svg>
   )
 }

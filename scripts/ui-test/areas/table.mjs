@@ -8,8 +8,10 @@ export default async function areaMesa() {
 
   titulo('mesa do mestre: resumos no lugar');
   await vaiPara('#/c/1/mesa');
-  ok((await pg.locator('#view .mesanav button').count()) === 8, 'oito partes da mesa');
-  ok((await pg.locator('#mLib').count()) === 1, 'o mestre tem o liberar conteudo');
+  ok((await pg.locator('#view .mesanav button').count()) === 7 && (await pg.locator('#view [data-msec=fichas]').count()) === 0, 'sete partes, sem as fichas');
+  ok(/vis[aã]o dos jogadores/i.test(await pg.locator('#view h1').first().innerText()) && /o que os jogadores veem/i.test(await pg.locator('.gmstrip').innerText()), 'a aba se chama Visao dos jogadores e diz o que mostra');
+  ok(/vis[aã]o dos jogadores/i.test(await pg.locator('nav.tabs [data-aba=mesa]').innerText()), 'a aba do topo tem o nome novo');
+  ok(/mostrar aos jogadores/i.test(await pg.locator('#mLib').innerText()), 'o mestre tem o Mostrar aos jogadores');
   await pg.locator('#mAddRes').click();
   await espera(500);
   ok(await pg.evaluate(() => document.activeElement?.dataset?.nl) === 'titulo', 'o resumo novo abre com o foco no titulo');
@@ -85,17 +87,27 @@ export default async function areaMesa() {
   await espera(700);
   ok((await pg.locator('#mural .post').count()) === 0, 'apagar tira o recado');
 
+  await vaiPara('#/c/1/mesa/fichas');
+  ok((await pg.evaluate(() => location.hash)).endsWith('/c/1/elenco/fichas'), 'o endereco antigo das fichas da mesa leva o mestre ao Elenco');
+
   titulo('mesa do jogador');
   await vaiPara('#/c/3');
-  ok((await pg.evaluate(() => location.hash)).endsWith('/c/3/mesa/resumos'), 'o jogador entra nos resumos');
-  ok((await pg.locator('#view h1').first().innerText()).toLowerCase() === 'resumos', 'o titulo e a parte');
+  ok((await pg.evaluate(() => location.hash)).endsWith('/c/3/diario'), 'o jogador entra no Diario');
+  ok((await pg.locator('#view h1').first().innerText()).toLowerCase() === 'diário', 'o titulo e a aba');
+  ok(JSON.stringify(await pg.locator('nav.tabs .tab').evaluateAll((l) => l.map((t) => t.dataset.aba))) === JSON.stringify(['diario', 'descobertas', 'personagem', 'mapa', 'consulta']), 'o jogador tem cinco abas');
+  ok((await pg.locator('#view [data-msec]').count()) === 3, 'o Diario junta resumos, mural e jogadores');
   ok((await pg.locator('#view .resitem[open]').count()) === 1, 'o resumo mais novo vem aberto');
   ok((await pg.locator('#view .edb, #mAddRes, #mLib').count()) === 0, 'sem controles do mestre');
   await vaiPara('#/c/3/mesa/quem');
+  ok((await pg.evaluate(() => location.hash)).endsWith('/c/3/descobertas/quem'), 'o endereco antigo leva a Descobertas › Quem e quem');
   ok((await pg.locator('#view .qcard').count()) === 1 && (await pg.locator('#view .cad.mloc').count()) === 1, 'quem e quem mostra o liberado');
   await pg.locator('#view .cad.mloc .ci').click();
   await espera(600);
   ok((await pg.locator('.proj').count()) === 1, 'o lugar abre em tela cheia');
   await pg.keyboard.press('Escape');
   await espera(400);
+  await vaiPara('#/c/3/mesa/notas');
+  ok((await pg.evaluate(() => location.hash)).endsWith('/c/3/personagem/notas') && (await pg.locator('#mNotas').count()) === 1, 'as anotacoes ficam em Meu personagem');
+  await vaiPara('#/c/3/consulta');
+  ok((await pg.locator('#view [data-msec]').count()) === 0 && (await pg.locator('#view h1').first().innerText()).toLowerCase() === 'consulta', 'a Consulta abre direto, sem partes');
 }

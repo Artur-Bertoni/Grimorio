@@ -12,6 +12,7 @@ import { VOCAB_PADRAO } from '@/shared/lib/vocab'
 import { navega, useRota } from '@/shared/navigation/navigation'
 import { SubNav, useDirecaoSub } from '@/shared/ui/subnav'
 import { Descobrir } from './Discover'
+import { abreConviteDoLink } from './discover-window'
 import { Troca } from '@/shared/ui/stage'
 import type { Direcao, Rota } from '@/shared/navigation/routes'
 import { aviso } from '@/shared/layers/layers'
@@ -48,7 +49,7 @@ function chaveDoTexto(t: string): string {
 export function rotaDeEntrada(c: Pick<Campanha, 'id' | 'papel'>): Rota {
   return c.papel === 'MESTRE'
     ? { tela: 'campanha', cid: c.id, view: 'home', sub: '', extra: '' }
-    : { tela: 'campanha', cid: c.id, view: 'mesa', sub: 'resumos', extra: '' }
+    : { tela: 'campanha', cid: c.id, view: 'diario', sub: '', extra: '' }
 }
 
 export function Capa({ c }: Readonly<{ c: Campanha }>) {
@@ -357,7 +358,7 @@ function CriarCampanha({ aoCriar }: Readonly<{ aoCriar: (id: number) => void }>)
   )
 }
 
-function EntrarComConvite({ aoEntrar }: Readonly<{ aoEntrar: (id: number) => void }>) {
+function EntrarComConvite() {
   const [chave, setChave] = useState('')
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
@@ -371,14 +372,10 @@ function EntrarComConvite({ aoEntrar }: Readonly<{ aoEntrar: (id: number) => voi
       return
     }
     setOcupado(true)
-    try {
-      const c = await api<{ id: number; nome: string }>('/api/convites/' + encodeURIComponent(k), { method: 'POST' })
-      aviso('Você entrou em ' + c.nome)
-      await recarregaSessao()
-      aoEntrar(c.id)
-    } catch (e) {
-      setOcupado(false)
-      setErro(mensagemDeErro(e))
+    const e = await abreConviteDoLink(k, campo.current)
+    setOcupado(false)
+    if (e) {
+      setErro(e)
       campo.current?.focus()
     }
   }
@@ -386,7 +383,7 @@ function EntrarComConvite({ aoEntrar }: Readonly<{ aoEntrar: (id: number) => voi
   return (
     <section className="caixa" aria-labelledby="cxEntrarT">
       <h2 className="flb" id="cxEntrarT">
-        Entrar numa campanha existente
+        Tenho um link de convite
       </h2>
       <div className="form">
         <Campo
@@ -397,14 +394,14 @@ function EntrarComConvite({ aoEntrar }: Readonly<{ aoEntrar: (id: number) => voi
             setChave(v)
             setErro('')
           }}
-          dica="Peça a quem mestra a campanha."
+          dica="Abre a campanha para você pedir para entrar."
           erro={erro}
           campoRef={campo}
           aoEnter={entra}
         />
         <div className="linha">
           <button type="button" className="btn" disabled={ocupado} aria-busy={ocupado || undefined} onClick={entra}>
-            Entrar
+            Abrir o convite
           </button>
         </div>
       </div>
@@ -451,7 +448,7 @@ function Lista({ abas }: Readonly<{ abas: ReactNode }>) {
             <CriarCampanha aoCriar={vai} />
           </div>
           <div data-monta>
-            <EntrarComConvite aoEntrar={vai} />
+            <EntrarComConvite />
           </div>
         </div>
       </>
@@ -503,7 +500,7 @@ function Lista({ abas }: Readonly<{ abas: ReactNode }>) {
           <CriarCampanha aoCriar={vai} />
         </Abre>
         <Abre aberto={aberta === 'entrar'}>
-          <EntrarComConvite aoEntrar={vai} />
+          <EntrarComConvite />
         </Abre>
       </div>
       <Troca chave={'p' + p} dir={dirPag} modo="parte">

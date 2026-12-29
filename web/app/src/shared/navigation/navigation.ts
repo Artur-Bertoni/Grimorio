@@ -69,8 +69,22 @@ function contaTela(r: Rota, deVerdade: boolean): void {
 
 type Opcoes = { substitui?: boolean; manterRolagem?: boolean }
 
+let fora = false
+
+export function navegaPeloSite(): void {
+  fora = true
+}
+
+export function foraDoApp(): boolean {
+  return fora
+}
+
 export function navega(rota: Rota, o: Opcoes = {}): void {
   const href = formatarRota(rota)
+  if (fora) {
+    location.assign('/' + href)
+    return
+  }
   if (href === location.hash && !o.substitui) return
   guardaRolagem()
   if (o.substitui) history.replaceState({ k: chaveAtual() }, '', href)

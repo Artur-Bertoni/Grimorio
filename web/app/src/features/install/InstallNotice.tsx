@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { anunciar } from '@/shared/layers/layers'
-import { useNovidadeNaTela } from '@/shared/layers/news-notice'
+import { IconeFechar } from '@/shared/ui/icons'
+import { respondeNaEntrada, soltaAVez } from '@/shared/layers/notice-queue'
 import { criaLoja, useLoja } from '@/shared/state/store'
 import { lojaApp, marcaTourVisto, tourVisto, useApp } from '@/shared/state/state'
 import { useNivel } from '@/motion/level'
@@ -42,7 +43,6 @@ export function AvisoDeInstalar() {
   const uid = useApp((e) => e.eu?.id)
   const pronto = useApp((e) => e.fase === 'pronto')
   const guiaAberto = useLoja(lojaTour, (e) => !!e.aberto)
-  const novidade = useNovidadeNaTela()
   const forca = useLoja(lojaMostra, (e) => e.n)
   const { pedido, instalado } = useInstalar()
   const [mostra, setMostra] = useState(false)
@@ -52,20 +52,37 @@ export function AvisoDeInstalar() {
   }, [forca])
 
   useEffect(() => {
-    if (!uid || !pronto || guiaAberto || novidade || tourVisto(CHAVE)) return undefined
+    if (!uid || !pronto || guiaAberto) return undefined
+    if (tourVisto(CHAVE)) {
+      respondeNaEntrada(uid, 'instalar', null)
+      return undefined
+    }
     const t = setTimeout(() => {
-      if (!lojaApp.get().eu?.toursVistos?.length) return
-      marcaTourVisto(CHAVE)
-      if (rodandoInstalado()) return
-      setMostra(true)
-      anunciar('Dá para instalar o Grimório como um app.')
+      if (!lojaApp.get().eu?.toursVistos?.length) {
+        respondeNaEntrada(uid, 'instalar', null)
+        return
+      }
+      if (rodandoInstalado()) {
+        marcaTourVisto(CHAVE)
+        respondeNaEntrada(uid, 'instalar', null)
+        return
+      }
+      respondeNaEntrada(uid, 'instalar', () => {
+        marcaTourVisto(CHAVE)
+        setMostra(true)
+        anunciar('Dá para instalar o Grimório como um app.')
+      })
     }, ESPERA_AO_ABRIR)
     return () => clearTimeout(t)
-  }, [uid, pronto, guiaAberto, novidade])
+  }, [uid, pronto, guiaAberto])
 
   useEffect(() => {
     if (instalado) setMostra(false)
   }, [instalado])
+
+  useEffect(() => {
+    if (!mostra) soltaAVez('instalar')
+  }, [mostra])
 
   const fecha = () => setMostra(false)
   const noPc = aparelho() === 'computador'
@@ -128,7 +145,7 @@ export function AvisoDeInstalar() {
             title="Fechar"
             onClick={fecha}
           >
-            ✕
+            <IconeFechar />
           </button>
         </motion.aside>
       )}

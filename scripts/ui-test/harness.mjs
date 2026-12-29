@@ -182,15 +182,15 @@ function ouve(p) {
     const url = m.location()?.url || '';
     if (m.type() !== 'error') return;
     if (/403|507|409|503/.test(m.text()) || /\/(mapas\/)?eventos$/.test(url) || /EventSource/.test(m.text())) return;
-    if (/400/.test(m.text()) && (url.endsWith('/api/admin/guias') || url.endsWith('/api/admin/duas-etapas/confirmar') || url.endsWith('/divulgacao') || url.endsWith('/api/perfil'))) return;
-    if (/401/.test(m.text()) && url.endsWith('/api/login')) return;
+    if (/400/.test(m.text()) && (url.endsWith('/api/admin/duas-etapas/confirmar') || url.endsWith('/divulgacao') || url.endsWith('/api/perfil'))) return;
+    if (/401/.test(m.text()) && (url.endsWith('/api/login') || url.endsWith('/api/publico/duas-etapas'))) return;
     erros.push('console: ' + m.text() + (url ? ' ' + url.replace(/^https?:\/\/[^/]+/, '') : '') + ' [' + secaoAtual + ']');
   });
   p.on('dialog', (d) => d.accept());
 }
 
 export const GUIAS_MESTRE = ['m-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo'];
-export const GUIAS_JOGADOR = ['j-resumos', 'j-ev', 'j-quem', 'j-regras', 'j-fichas', 'j-notas', 'j-mural', 'j-jogadores', 'j-mapa', 'j-topo'];
+export const GUIAS_JOGADOR = ['j-diario', 'j-descobertas', 'j-personagem', 'j-mapa', 'j-consulta', 'j-topo'];
 const GUIAS = ['inicio-m', 'inicio-j', 'inicio-prologo', ...GUIAS_MESTRE, ...GUIAS_JOGADOR];
 
 export async function novoContexto(o = {}) {
@@ -202,6 +202,13 @@ export async function novoContexto(o = {}) {
   if (!o.guias) await c.addInitScript((ids) => { for (const id of ids) localStorage.setItem('grim_tour_guia-' + id + '_1', '1'); }, GUIAS);
   else if (!o.prologo) await c.addInitScript(() => { for (const u of [1, 2, 3, 4, 5]) localStorage.setItem('grim_tour_guia-inicio-prologo_' + u, '1'); });
   if (!o.novidades) await c.addInitScript((id) => { for (const u of [1, 2, 3, 4, 5]) localStorage.setItem('grim_tour_novidades-' + id + '_' + u, '1'); }, NOVIDADE);
+  if (!o.marcas) await c.addInitScript((id) => {
+    if (localStorage.getItem('grim_nov_marcas') !== null) return;
+    const telas = ['home', 'sessoes', 'sessao', 'elenco', 'biblioteca', 'mesa', 'mapa', 'diario', 'descobertas', 'personagem', 'consulta', 'configuracoes'];
+    const site = ['inicio', 'guias', 'novidades', 'sobre', 'privacidade', 'termos', 'login'];
+    const vistos = [...telas.map((t) => 'c:' + t), ...site.map((t) => 'site:/' + t), 'campanhas', 'configuracoes', 'administracao'];
+    localStorage.setItem('grim_nov_marcas', JSON.stringify({ nota: id, vistos }));
+  }, NOVIDADE);
   if (!o.instalar) await c.addInitScript(() => { for (const u of [1, 2, 3, 4, 5]) localStorage.setItem('grim_tour_aviso-instalar_' + u, '1'); });
   if (!o.mundo) await c.addInitScript(() => { if (localStorage.getItem('grim_trilha_base') === null) localStorage.setItem('grim_trilha_base', '0'); });
   const p = await c.newPage();

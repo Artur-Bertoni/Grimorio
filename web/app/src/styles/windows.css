@@ -214,6 +214,9 @@
   color: var(--blood2);
   border-color: var(--blood-dim);
 }
+.rsrc.cmd {
+  color: var(--fg2);
+}
 .rti {
   font-family: var(--disp);
   font-size: var(--fs-3);
@@ -238,8 +241,10 @@
 }
 mark,
 .rsn mark {
-  background: color-mix(in srgb, var(--gold) 22%, transparent);
-  color: var(--gold2);
+  background: var(--bg4);
+  color: var(--fg);
+  text-decoration: underline 2px var(--gold);
+  text-underline-offset: 0.15em;
   padding: 0 2px;
   border-radius: var(--r-xs);
 }

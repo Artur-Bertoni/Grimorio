@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import CEU from './sky'
 import { desenhaSigilo, SIGILOS } from './sigils'
 
 /* ---------- SPRITES ---------- */
@@ -99,6 +101,7 @@ const IRIS: TokenCor[] = ['blood2', 'ok', 'fg', 'gold2']
 const sorte = (a: number, b: number) => a + Math.random() * (b - a)
 
 function fundo(c: ContextoAmbiente): PintorAmbiente {
+  const shader = !!c.ceu
   const d = c.densidade
   if (d <= 0) return { quadro: () => undefined }
   const { ctx } = c
@@ -323,8 +326,10 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
       tempo += dt * ritmo
       passaClima(dt)
       ctx.clearRect(0, 0, w, h)
-      desenhaBruma()
-      if (epico) desenhaSeda()
+      if (!shader) {
+        desenhaBruma()
+        if (epico) desenhaSeda()
+      }
       passaMarcas(dt)
       passaCiscos(dt)
       ctx.globalAlpha = 1
@@ -337,6 +342,6 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo }
+const ambiente: Ambiente = { fundo: comCeu(CEU, fundo) }
 
 export default ambiente

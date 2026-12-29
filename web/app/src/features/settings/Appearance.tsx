@@ -1,7 +1,6 @@
 import type { MouseEvent } from 'react'
 import { useApp, useVocab } from '@/shared/state/state'
 import { aviso } from '@/shared/layers/layers'
-import { NomeDaIa } from './AiName'
 import { VitrineDoTema } from './ThemeShowcase'
 import { CartaoTema } from '@/immersion/theme-card'
 import { origemDoClique, segueMesa, temaAtivo, temaDaCampanha, temaPessoal, trocarTema } from '@/theme/apply'
@@ -50,7 +49,6 @@ export function Aparencia({ cid }: Readonly<{ cid: number | null }>) {
   const pessoal = temaPessoal()
   const segue = segueMesa()
   const dentro = cid !== null
-  const mestre = useApp((e) => e.papel === 'MESTRE')
 
   function escolhe(k: string, e: MouseEvent<HTMLButtonElement>): void {
     const origem = origemDoClique(e)
@@ -143,7 +141,6 @@ export function Aparencia({ cid }: Readonly<{ cid: number | null }>) {
           Cada {vmin('campanha')} abre no tema sugerido pelo {vmin('mestre')}, a não ser que você tenha escolhido outro.
         </p>
       </div>
-      {dentro && mestre && <NomeDaIa />}
     </>
   )
 }

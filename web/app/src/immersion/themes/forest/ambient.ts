@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, Mouse, PintorAmbiente } from '@/immersion/types'
+import CEU from './sky'
 
 /* ---------- SPRITES ---------- */
 
@@ -161,6 +163,7 @@ function afastaDoMouse(v: Vagalume, m: Mouse, dt: number): void {
 /* ---------- FUNDO ---------- */
 
 function fundo(c: ContextoAmbiente): PintorAmbiente {
+  const shader = !!c.ceu
   const { ctx } = c
   let w = c.w
   let h = c.h
@@ -336,8 +339,10 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
       ctx.clearRect(0, 0, w, h)
       const clima = c.clima()
       const ritmo = RITMO[clima]
-      pintaFeixes(t, LUZ[clima], clima === 'descanso')
-      pintaBruma(t, ritmo)
+      if (!shader) {
+        pintaFeixes(t, LUZ[clima], clima === 'descanso')
+        pintaBruma(t, ritmo)
+      }
       pintaFolhas(dt, ritmo, clima)
       pintaVagas(dt, t, ritmo, VAGA[clima], clima)
       ctx.globalAlpha = 1
@@ -419,6 +424,6 @@ function frente(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo, frente }
+const ambiente: Ambiente = { fundo: comCeu(CEU, fundo), frente }
 
 export default ambiente

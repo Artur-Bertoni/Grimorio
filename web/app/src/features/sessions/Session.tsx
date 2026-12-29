@@ -2,6 +2,7 @@ import { menuMomentos } from '@/immersion/moments'
 import { useEffect, useRef, type PointerEvent as EventoPonteiro } from 'react'
 import { navega } from '@/shared/navigation/navigation'
 import { BotaoGuia } from '@/shared/ui/guide-button'
+import { marcaQuadro } from '@/shared/ui/board'
 import { ComGuia, EsqueletoLista, useGuiaDaTela } from '@/shared/ui/guide-gate'
 import { IniciativaMestre } from './initiative'
 import {
@@ -18,7 +19,16 @@ import { Quadro } from './session-board'
 import { PainelSessao } from './session-panel'
 import { ALCA, useOrdena } from '@/shared/ui/sortable'
 import type { CenaGuia, SessaoGuia } from '@/shared/state/guide'
-import { iniDe, lojaSessao, ordenaCenas, poeCena, progresso, txt, useSessaoUi } from './session-state'
+import {
+  iniDe,
+  lojaSessao,
+  ordenaCenas,
+  painelFechadoDeSaida,
+  poeCena,
+  progresso,
+  txt,
+  useSessaoUi,
+} from './session-state'
 import { editarSessao } from './session-list'
 import { useVocab, vocabAgora } from '@/shared/state/state'
 import { ESTREITA, useMedia } from '@/shared/lib/viewport'
@@ -36,14 +46,14 @@ type Modo = 'canvas' | 'roteiro'
 /* ---------- CABECALHO ---------- */
 
 function Progresso({ s }: Readonly<{ s: SessaoGuia }>) {
-  const { vmin } = useVocab()
+  const { Vm, vmin } = useVocab()
   const p = progresso(s)
   return (
     <div className="prog">
       <span>
-        {p.feitas}/{p.total} {vmin('cenas')}
+        {Vm('sessao')} {s.numero} · {p.feitas}/{p.total} {vmin('cenas')}
       </span>
-      <span className="bar">
+      <span className="bar" aria-hidden="true">
         <i style={{ width: p.pc + '%' }} />
       </span>
     </div>
@@ -69,7 +79,7 @@ function alternaIni(): void {
 }
 
 function liberar(s: SessaoGuia, origem: Element | null): void {
-  abrirLiberar({ sessaoId: s.id, origem, titulo: 'Liberar para a ' + vocabAgora().vmin('mesa') })
+  abrirLiberar({ sessaoId: s.id, origem, titulo: 'Mostrar aos ' + vocabAgora().vmin('jogadores') })
 }
 
 function Acoes({ s }: Readonly<{ s: SessaoGuia }>) {
@@ -81,8 +91,8 @@ function Acoes({ s }: Readonly<{ s: SessaoGuia }>) {
         type="button"
         className="ibtn ico"
         id="sesEd"
-        title={'Editar ' + vmin('sessao')}
-        aria-label={'Editar ' + vmin('sessao')}
+        title={'Editar a ' + vmin('sessao')}
+        aria-label={'Editar a ' + vmin('sessao')}
         onClick={(e) => editarSessao(s, e.currentTarget)}
       >
         {LAPIS}
@@ -98,10 +108,10 @@ function Acoes({ s }: Readonly<{ s: SessaoGuia }>) {
         aria-expanded="false"
         onClick={(e) => menuMomentos(e.currentTarget, s)}
       >
-        Momentos
+        Momentos da {vmin('mesa')}
       </button>
       <button type="button" className="btn m" id="libBtn" onClick={(e) => liberar(s, e.currentTarget)}>
-        Liberar para a {vmin('mesa')}
+        Mostrar aos {vmin('jogadores')}
       </button>
       <button
         type="button"
@@ -111,28 +121,52 @@ function Acoes({ s }: Readonly<{ s: SessaoGuia }>) {
       >
         Encerrar {vmin('sessao')}
       </button>
+      <button
+        type="button"
+        className="ibtn ico sesmais"
+        id="sesMais"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        title={'Mais ações da ' + vmin('sessao')}
+        aria-label={'Mais ações da ' + vmin('sessao')}
+        onClick={(e) => maisDoCabecalho(e.currentTarget, s, ini)}
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.8" />
+          <circle cx="12" cy="12" r="1.8" />
+          <circle cx="19" cy="12" r="1.8" />
+        </svg>
+      </button>
     </>
   )
 }
 
-function Cabecalho({
-  s,
-  modo,
-  troca,
-  volta,
-}: Readonly<{ s: SessaoGuia; modo: Modo; troca: (m: Modo) => void; volta: () => void }>) {
-  const { Vm } = useVocab()
+function maisDoCabecalho(b: HTMLElement, s: SessaoGuia, ini: boolean): void {
+  const { vmin } = vocabAgora()
+  menu(
+    b,
+    'Mais ações da ' + vmin('sessao'),
+    [
+      { valor: 'ed', rotulo: 'Editar a ' + vmin('sessao') },
+      { valor: 'ini', rotulo: ini ? 'Esconder a iniciativa' : 'Mostrar a iniciativa' },
+      { valor: 'momentos', rotulo: 'Momentos da ' + vmin('mesa') },
+      { valor: 'enc', rotulo: 'Encerrar a ' + vmin('sessao'), perigo: true },
+    ],
+    (v) => {
+      if (v === 'ed') editarSessao(s, b)
+      else if (v === 'ini') alternaIni()
+      else if (v === 'momentos') menuMomentos(b, s)
+      else encerrarSessao(s.id, b)
+    },
+  )
+}
+
+function Cabecalho({ s, modo, troca }: Readonly<{ s: SessaoGuia; modo: Modo; troca: (m: Modo) => void }>) {
   const painel = useSessaoUi((e) => e.painel)
   return (
     <div className={'boardbar' + (modo === 'roteiro' ? ' sesshead' : '')} data-monta>
-      <button type="button" className="backb" id="sesVolta" onClick={volta}>
-        ‹ {Vm('sessoes')}
-      </button>
       <h1 tabIndex={-1}>{s.titulo}</h1>
       <BotaoGuia />
-      <span className="chip">
-        {Vm('sessao')} {s.numero}
-      </span>
       <Progresso s={s} />
       {s.status === 'encerrada' && <span className="chip enc">encerrada</span>}
       <span className="esp" />
@@ -342,11 +376,11 @@ function BarraDeJogo({ s, troca }: Readonly<{ s: SessaoGuia; troca: (m: Modo) =>
   function mais(b: HTMLElement): void {
     menu(
       b,
-      'Mais ações da sessão',
+      'Mais ações da ' + vmin('sessao'),
       [
         { valor: 'ed', rotulo: 'Editar a ' + vmin('sessao') },
         { valor: 'quadro', rotulo: 'Ver no ' + vmin('quadro') },
-        { valor: 'momentos', rotulo: 'Momentos' },
+        { valor: 'momentos', rotulo: 'Momentos da ' + vmin('mesa') },
         { valor: 'enc', rotulo: 'Encerrar a ' + vmin('sessao'), perigo: true },
       ],
       (v) => {
@@ -394,7 +428,7 @@ function BarraDeJogo({ s, troca }: Readonly<{ s: SessaoGuia; troca: (m: Modo) =>
         <span>Iniciativa</span>
       </button>
       <button type="button" className="btn m sbprim" data-sb="lib" onClick={(e) => liberar(s, e.currentTarget)}>
-        Liberar
+        Mostrar
       </button>
       <button
         type="button"
@@ -455,19 +489,27 @@ function rolaAte(id: string): void {
   })
 }
 
+const VISTAS_DA_ROTA = new Set(['roteiro', 'quadro', 'jogar'])
+
 function Sessao({ cid, sid, extra }: Readonly<{ cid: number; sid: string; extra: string }>) {
   const guia = useGuiaDaTela()
   const estreita = useMedia(ESTREITA)
   const escolheu = useSessaoUi((e) => e.escolheu)
   const painel = useSessaoUi((e) => e.painel)
   const s = guia.sessoes.find((x) => x.id === sid) ?? null
-  const cenaDaRota = extra && extra !== 'roteiro' ? s?.cenas.find((c) => c.id === extra) : undefined
-  const modo: Modo = extra === 'roteiro' || cenaDaRota || (estreita && !escolheu) ? 'roteiro' : 'canvas'
+  const cenaDaRota = extra && !VISTAS_DA_ROTA.has(extra) ? s?.cenas.find((c) => c.id === extra) : undefined
+  const roteiro = extra === 'roteiro' || !!cenaDaRota || (extra !== 'quadro' && estreita && !escolheu)
+  const modo: Modo = roteiro ? 'roteiro' : 'canvas'
   const arraste = useArrasteDaGaveta()
 
   useEffect(() => {
     if (!s) navega({ tela: 'campanha', cid, view: 'sessoes', sub: '', extra: '' }, { substitui: true })
   }, [s, cid])
+
+  useEffect(() => {
+    if (extra !== 'jogar') return
+    navega({ tela: 'campanha', cid, view: 'sessao', sub: sid, extra: '' }, { substitui: true })
+  }, [extra, cid, sid])
 
   useEffect(() => {
     if (!cenaDaRota) return
@@ -487,16 +529,18 @@ function Sessao({ cid, sid, extra }: Readonly<{ cid: number; sid: string; extra:
   atual.current = s
   useEffect(() => {
     const ids = atual.current?.cenas.map((c) => c.id) ?? []
-    lojaSessao.set((e) => ({ ...e, aberta: ids.includes(e.aberta) ? e.aberta : '' }))
+    lojaSessao.set((e) => ({
+      ...e,
+      aberta: ids.includes(e.aberta) ? e.aberta : '',
+      painel: painelFechadoDeSaida() ? false : e.painel,
+    }))
   }, [sid])
 
   useEffect(() => {
-    const quadro = modo === 'canvas'
-    document.body.classList.toggle('board', quadro)
-    document.getElementById('view')?.classList.toggle('board', quadro)
+    const solta = modo === 'canvas' ? marcaQuadro() : undefined
     return () => {
-      document.body.classList.remove('board', 'painel-aberto')
-      document.getElementById('view')?.classList.remove('board')
+      solta?.()
+      document.body.classList.remove('painel-aberto')
     }
   }, [modo])
 
@@ -508,13 +552,9 @@ function Sessao({ cid, sid, extra }: Readonly<{ cid: number; sid: string; extra:
     lojaSessao.set((e) => ({ ...e, escolheu: true }))
     gaveta(false)
     navega(
-      { tela: 'campanha', cid, view: 'sessao', sub: sid, extra: m === 'roteiro' ? 'roteiro' : '' },
+      { tela: 'campanha', cid, view: 'sessao', sub: sid, extra: m === 'roteiro' ? 'roteiro' : 'quadro' },
       { substitui: true },
     )
-  }
-
-  function volta(): void {
-    navega({ tela: 'campanha', cid, view: 'sessoes', sub: '', extra: '' })
   }
 
   function vaiCena(id: string, origem: Element): void {
@@ -533,7 +573,7 @@ function Sessao({ cid, sid, extra }: Readonly<{ cid: number; sid: string; extra:
   if (modo === 'canvas') {
     return (
       <>
-        <Cabecalho s={s} modo={modo} troca={troca} volta={volta} />
+        <Cabecalho s={s} modo={modo} troca={troca} />
         <IniciativaMestre s={s} />
         <Quadro s={s} aberto={painel} painel={painelSessao} />
       </>
@@ -542,7 +582,7 @@ function Sessao({ cid, sid, extra }: Readonly<{ cid: number; sid: string; extra:
 
   return (
     <>
-      <Cabecalho s={s} modo={modo} troca={troca} volta={volta} />
+      <Cabecalho s={s} modo={modo} troca={troca} />
       <IniciativaMestre s={s} />
       <BarraDeJogo s={s} troca={troca} />
       <div // NOSONAR

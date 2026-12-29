@@ -341,7 +341,7 @@ function tokenAvulso(centro: Xy | null): void {
     ],
     { nome: '', img: '', tam: '1', visivel: true },
     {
-      rotSalvar: 'Pôr no ' + vmin('mapa'),
+      rotSalvar: 'Adicionar no ' + vmin('mapa'),
       salvar: (c) => {
         quieto(
           criaElemento({
@@ -903,7 +903,7 @@ export function novaMarca(p: Xy): void {
     [{ k: 'rotulo', rot: 'Texto', obrig: true, ph: 'Armadilha, saída, tesouro…' }],
     { rotulo: '' },
     {
-      rotSalvar: 'Pôr no ' + vmin('mapa'),
+      rotSalvar: 'Adicionar no ' + vmin('mapa'),
       salvar: (c) => {
         criaDesenho('marca', [[p.x, p.y]], c.rotulo)
       },

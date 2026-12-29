@@ -2,11 +2,15 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { montar } from '@/shared/ui/stage'
 import { gravarLocal, lerLocal } from '@/shared/state/store'
 import { emite } from '@/immersion/bus'
+import { murmura } from '@/immersion/murmur'
 import { mudaPref, ROTULOS, usePrefs, type Chave } from '@/immersion/prefs'
 import type { Intensidade } from '@/immersion/types'
-import { escolherIntensidade, intensidadeEscolhida, useIntensidade } from '@/motion/level'
+import { escolherIntensidade, useIntensidade } from '@/motion/level'
 import { som, somLigado } from '@/motion/sounds'
 import { vibra, VIBRA } from '@/motion/vibration'
+import { recomendaIntensidade, type Recomendacao } from '@/motion/recommend'
+import { PreviaDoNivel } from './level-preview'
+import { escolhePausaEmSegundoPlano, pausaEmSegundoPlano } from '@/motion/background'
 
 export const INTENSIDADES: { id: Intensidade; rotulo: string; texto: string }[] = [
   { id: 'epico', rotulo: 'Épico', texto: 'O mundo inteiro se mexe: ambiente denso, cenas completas e tremor.' },
@@ -15,7 +19,7 @@ export const INTENSIDADES: { id: Intensidade; rotulo: string; texto: string }[] 
   { id: 'desligado', rotulo: 'Desligado', texto: 'Nada se move.' },
 ]
 
-const CHAVES: Chave[] = ['particulas', 'cursor', 'tremor', 'flashes', 'cinemas', 'dados']
+const CHAVES: Chave[] = ['particulas', 'cursor', 'tremor', 'flashes', 'cinemas', 'dados', 'murmurio']
 
 function volumeGuardado(): number {
   const v = Number.parseFloat(lerLocal('grim_somvol'))
@@ -25,16 +29,30 @@ function volumeGuardado(): number {
 export function Movimento() {
   const atual = useIntensidade()
   const prefs = usePrefs()
-  const [escolhido, setEscolhido] = useState(intensidadeEscolhida)
   const [somOn, setSomOn] = useState(somLigado)
   const [volume, setVolume] = useState(volumeGuardado)
   const demo = useRef<HTMLDivElement>(null)
+  const [vez, setVez] = useState(0)
+  const [pausaFundo, setPausaFundo] = useState(pausaEmSegundoPlano)
+  const [rec, setRec] = useState<Recomendacao | null>(null)
+  const [medindo, setMedindo] = useState(false)
+
+  async function recomenda(): Promise<void> {
+    setMedindo(true)
+    try {
+      const r = await recomendaIntensidade()
+      setRec(r)
+      escolhe(r.nivel)
+    } finally {
+      setMedindo(false)
+    }
+  }
 
   function escolhe(i: Intensidade | null): void {
     escolherIntensidade(i)
-    setEscolhido(intensidadeEscolhida())
     const alvo = demo.current
     if (alvo) requestAnimationFrame(() => montar(alvo, { tipo: 'lado', sinal: 1 }))
+    setVez((v) => v + 1)
     vibra(VIBRA.toque)
   }
 
@@ -65,17 +83,29 @@ export function Movimento() {
           ))}
         </div>
         <p className="sm muted">{texto}</p>
-        <div className="nivel-demo" ref={demo} aria-hidden="true">
-          <i data-monta />
-          <i data-monta />
-          <i data-monta />
+        <PreviaDoNivel refDemo={demo} vez={vez} />
+        <div className="addrow mt-2">
+          <button
+            type="button"
+            className="btn sec m"
+            id="nvRecomenda"
+            disabled={medindo}
+            onClick={() => void recomenda()}
+          >
+            {medindo ? 'Medindo o aparelho…' : 'Recomendado para este aparelho'}
+          </button>
+          <button type="button" className="btn fant m" onClick={() => setVez((v) => v + 1)}>
+            Ver de novo
+          </button>
         </div>
-        {escolhido !== null && (
-          <div className="addrow mt-2">
-            <button type="button" className="btn fant m" onClick={() => escolhe(null)}>
-              Recomendado
-            </button>
-          </div>
+        {rec && (
+          <p className="sm muted" id="nvPorque" role="status">
+            {'Escolhi ' +
+              (INTENSIDADES.find((x) => x.id === rec.nivel)?.rotulo ?? '') +
+              ': ' +
+              rec.motivos.join(', ') +
+              '.'}
+          </p>
         )}
       </div>
       <div className="fld mt-4" data-monta>
@@ -101,7 +131,10 @@ export function Movimento() {
             type="button"
             className="btn sec m"
             data-prova="critico"
-            onClick={() => emite('dado:critico', { valor: 20, dado: 'd20', minha: true })}
+            onClick={() => {
+              emite('dado:critico', { valor: 20, dado: 'd20', minha: true })
+              murmura('critico')
+            }}
           >
             Ver um crítico
           </button>
@@ -136,6 +169,25 @@ export function Movimento() {
           />
         </div>
         <p className="sm muted">Cada tema tem os seus. A trilha sonora tem volume próprio. Vale para este aparelho.</p>
+      </div>
+      <div className="fld mt-4" data-monta>
+        <span className="flb">Em segundo plano</span>
+        <label className="imxlinha">
+          <span>Pausar sons, música e animações quando o Grimório não estiver na frente</span>
+          <span className="sw">
+            <input
+              type="checkbox"
+              role="switch"
+              id="imxPausa"
+              checked={pausaFundo}
+              onChange={(e) => {
+                setPausaFundo(e.target.checked)
+                escolhePausaEmSegundoPlano(e.target.checked)
+              }}
+            />
+          </span>
+        </label>
+        <p className="sm muted">Libera o computador enquanto você usa outra janela. Tudo volta quando você voltar.</p>
       </div>
     </>
   )

@@ -1,14 +1,16 @@
 package br.com.grimorio.web;
 
 import br.com.grimorio.config.AppProps;
-import br.com.grimorio.model.Campanha;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.security.Auditoria;
 import br.com.grimorio.security.Freio;
 import br.com.grimorio.security.LoginDireto;
-import br.com.grimorio.service.CampanhaService;
+import br.com.grimorio.security.SegundaEtapa;
 import br.com.grimorio.service.UsuarioService;
 import br.com.grimorio.service.social.EntradaExterna;
+import br.com.grimorio.service.social.PerfilService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -35,6 +37,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api")
 public class EntradaExternaController {
+    private static final Logger log = LoggerFactory.getLogger(EntradaExternaController.class);
     private static final String PROVEDOR = "{p:discord|google}";
     private static final String ENTRAR = "entrar";
     private static final String LIGAR = "ligar";
@@ -47,21 +50,24 @@ public class EntradaExternaController {
 
     record Estado(String valor, String modo, Long uid, String convite, Instant ate) implements Serializable { }
 
-    record Pendente(String id, String nome, String usuario, String email, String convite, Instant ate) implements Serializable { }
+    record Pendente(String id, String nome, String usuario, String email, String foto, String convite, Instant ate) implements Serializable { }
 
     private final Map<String, EntradaExterna> provedores;
     private final UsuarioService usuarios;
-    private final CampanhaService campanhas;
     private final LoginDireto login;
     private final Atual atual;
     private final Freio freio;
     private final AppProps props;
+    private final SegundaEtapa etapa;
+    private final PerfilService perfis;
 
-    public EntradaExternaController(List<EntradaExterna> provedores, UsuarioService usuarios, CampanhaService campanhas,
-                                    LoginDireto login, Atual atual, Freio freio, AppProps props) {
+    public EntradaExternaController(List<EntradaExterna> provedores, UsuarioService usuarios, // NOSONAR
+                                    LoginDireto login, Atual atual, Freio freio, AppProps props, SegundaEtapa etapa,
+                                    PerfilService perfis) {
+        this.etapa = etapa;
+        this.perfis = perfis;
         this.provedores = provedores.stream().collect(Collectors.toMap(EntradaExterna::nome, Function.identity()));
         this.usuarios = usuarios;
-        this.campanhas = campanhas;
         this.login = login;
         this.atual = atual;
         this.freio = freio;
@@ -178,13 +184,16 @@ public class EntradaExternaController {
         Usuario u = usuarios.porFora(p, id.id()).orElse(null);
         if (u == null) {
             if (usuarios.emailEmUso(id.email())) return vai(PAGINA_LOGIN + p + "=email-em-uso");
-            req.getSession(true).setAttribute(chavePendente(p), new Pendente(id.id(), id.nome(), id.usuario(), id.email(), e.convite(),
+            req.getSession(true).setAttribute(chavePendente(p), new Pendente(id.id(), id.nome(), id.usuario(), id.email(), id.foto(), e.convite(),
                     Instant.now().plus(PRAZO_CONTA)));
             return vai(PAGINA_LOGIN + p + "=novo" + (e.convite() == null ? "" : "&convite=" + e.convite()));
         }
         if (!u.isAtivo()) return vai(PAGINA_LOGIN + p + "=desativada");
-        if (u.temDuasEtapas()) return vai(PAGINA_LOGIN + p + "=duas-etapas");
         usuarios.atualizarFora(p, u.getId(), id.nome(), id.email());
+        if (u.temDuasEtapas()) {
+            etapa.guarda(req, u.getId(), p, destino);
+            return vai(PAGINA_LOGIN + "etapa=codigo");
+        }
         login.entra(u, p, req, res);
         return vai(destino);
     }
@@ -219,12 +228,31 @@ public class EntradaExternaController {
         m.put("nome", x.nome());
         m.put("sugestao", sugestao(x.usuario()));
         m.put("email", x.email() == null ? "" : x.email());
+        m.put("foto", x.foto() == null ? "" : x.foto());
         return ResponseEntity.ok(m);
     }
 
     public static class NovaConta {
         public String login;
         public boolean aceite;
+        public Boolean usarNome;
+        public boolean usarFoto;
+    }
+
+    private static String nomeDaFoto(byte[] b) {
+        if (b.length > 3 && (b[0] & 0xff) == 0x89 && b[1] == 'P') return "foto.png";
+        if (b.length > 2 && (b[0] & 0xff) == 0xff && (b[1] & 0xff) == 0xd8) return "foto.jpg";
+        return "foto.webp";
+    }
+
+    private void trazFoto(EntradaExterna prov, Long uid, String url) {
+        prov.baixaFoto(url).ifPresent(b -> {
+            try {
+                perfis.trocarFoto(uid, nomeDaFoto(b), b);
+            } catch (Exception ex) {
+                log.warn("A foto do {} nao entrou na conta {}: {}", prov.rotulo(), uid, ex.toString());
+            }
+        });
     }
 
     @PostMapping("/publico/" + PROVEDOR + "/criar")
@@ -242,22 +270,16 @@ public class EntradaExternaController {
         Usuario u;
         SessaoController.PRIMEIRA_CONTA.lock();
         try {
-            u = usuarios.criarPorFora(p, c.login, x.id(), x.nome(), x.email(), usuarios.quantos() == 0);
+            u = usuarios.criarPorFora(p, c.login, x.id(), x.nome(), x.email(), usuarios.quantos() == 0,
+                    !Boolean.FALSE.equals(c.usarNome));
         } finally {
             SessaoController.PRIMEIRA_CONTA.unlock();
         }
         req.getSession().removeAttribute(chavePendente(p));
+        if (c.usarFoto) trazFoto(prov, u.getId(), x.foto());
         login.entra(u, p, req, res);
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("ok", true);
-        if (x.convite() != null) {
-            try {
-                Campanha camp = campanhas.aceitarConvite(x.convite(), u.getId());
-                r.put("campanha", camp.getId());
-            } catch (Exception ex) {
-                r.put("avisoConvite", ex.getMessage());
-            }
-        }
         return ResponseEntity.ok(r);
     }
 }

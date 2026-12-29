@@ -26,12 +26,14 @@ mapa em PixiJS · páginas públicas em HTML e JS puro, montadas pelo Caddy.
 **Para todos**
 - Dados com fórmulas (`2d6+3`, `2d20kh1`, `4d6dl1`), abertos ou só para o mestre.
 - Mudanças na mesa, rolagens e mapa em tempo real.
-- 15 temas em 6 estilos, com movimento completo, suave ou desligado.
-- Guias por aba, atalhos de teclado e layout para celular.
+- 16 temas em 6 estilos, com imersão épica, equilibrada, mínima ou desligada, iguais no app e nas páginas públicas.
+- Guias por aba, busca que também faz ações (Ctrl+K), atalhos de teclado e layout para celular.
+- Perfil, amigos, conversas e grupos (guardados cifrados), conquistas e campanhas abertas no Descobrir.
 - Recuperação de senha por e-mail, suporte pela tela e painel de administração.
 
-O repositório não traz livros, arte, modelos de campanha nem guias: livros e arte entram pela Biblioteca de
-cada campanha, e modelos e guias por Configurações › Sistema. Tudo fica guardado no próprio app.
+O repositório não traz livros, arte nem modelos de campanha: livros e arte entram pela Biblioteca de
+cada campanha, e modelos pela Administração. Tudo fica guardado no próprio app. Os guias de `/guias/` são arquivos
+`.md` em `web/site/texts/guides/`.
 
 ## Rodar na máquina
 
@@ -68,9 +70,10 @@ Abra o site e clique em **Criar uma conta**: a primeira conta vira a administrad
 1. Crie a conta e uma campanha (em branco, de um modelo ou de um pacote), ou entre numa com convite.
 2. **Campanha**: escreva a apresentação e as seções.
 3. **Elenco**: cadastre personagens, NPCs, locais e evidências.
-4. **Biblioteca**: envie livros, trilha e imagens. Marque "jogadores veem" nos livros que a mesa pode consultar.
-5. **Configurações › Mesa e convites**: gere os links de convite.
-6. **Configurações › Vocabulário e Aparência**: ajuste nomes e tema.
+4. **Biblioteca**: envie livros, trilha e imagens. Abra o olho nos livros que a mesa pode consultar.
+5. **Configurações da campanha › Jogadores e convites › Adicionar jogadores**: convide amigos, alguém pelo login ou mande
+   o link da campanha.
+6. **Configurações da campanha › Avançado › Vocabulário** ajusta os nomes, e **Suas configurações › Aparência**, o tema.
 
 ## Como roda
 
@@ -143,7 +146,7 @@ railway volume --service "API" files upload "Livro.pdf" /midia/c1/pdf/LB.pdf
 ### Entrar com o Google e o Discord
 
 Os dois botões só aparecem no login depois que a administração cola o Client ID e o Client Secret de cada um em
-**Configurações › Sistema › Integrações**. Essa tela mostra o endereço de volta exato a cadastrar em cada provedor
+**Administração › Integrações**. Essa tela mostra o endereço de volta exato a cadastrar em cada provedor
 (em produção, `https://rpggrimorio.com.br/api/publico/google/volta` e `…/discord/volta`): ele precisa bater letra por
 letra, com `https` e sem barra no fim. Trocou o domínio, troque o endereço nos dois.
 
@@ -192,7 +195,7 @@ Da `API`:
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_KEY`, `S3_SECRET` | — | o bucket. Sem elas, a pasta `dados/objetos` |
 | `S3_REGIAO`, `S3_PATH_STYLE` | `auto`, `false` | para outro S3 |
 | `CACHE_ARQUIVOS_MB` | `1024` | tamanho do cache de arquivos |
-| `CHAVE_CONFIG` | — | 32 bytes em base64 que cifram os segredos de Configurações › Sistema e o das duas etapas. Obrigatória no Railway |
+| `CHAVE_CONFIG` | — | 32 bytes em base64 que cifram os segredos da Administração e o das duas etapas. Obrigatória no Railway |
 
 Do `WEB`:
 
@@ -202,7 +205,7 @@ Do `WEB`:
 | `API_URL` | onde está a api (`grimorio.railway.internal:8080` no Railway, `host.docker.internal:8080` no compose) |
 | `URL_PUBLICA` | domínio público do site |
 
-E-mail, chave da IA, Discord e Google se configuram em Configurações › Sistema › Integrações. Os textos legais moram em `web/site/texts/` e os modelos dos e-mails em `api/src/main/resources/emails/`.
+E-mail, chave da IA, Discord e Google se configuram em Administração › Integrações. Os textos legais, as novidades e os guias moram em `web/site/texts/` e os modelos dos e-mails em `api/src/main/resources/emails/`.
 
 ## Modelo de dados
 
@@ -219,7 +222,6 @@ Rolagem      dados rolados e pedidos de teste
 Ficha        ficha de personagem
 Mapa         mapa, elementos e histórico
 Chamado      mensagens de suporte
-Guia         artigos de /guias, enviados por Configurações › Sistema
 Config       ajustes do servidor
 ```
 
@@ -228,9 +230,9 @@ Config       ajustes do servidor
 | rota | quem |
 |---|---|
 | `POST /api/login` · `/api/logout` · `/api/registrar` · `GET /api/ping` · `/api/publico/**` | aberto |
-| `GET /api/sessao` · `POST /api/convites/{token}` · `/api/suporte` | com conta |
+| `GET /api/sessao` · `GET /api/convites/{token}` · `/api/suporte` · `/api/descobrir/**` | com conta |
 | `GET/POST /api/campanhas`, `PUT/DELETE /api/campanhas/{id}` | dono ou mestre |
-| `/api/campanhas/{id}/membros` · `/convites` · `/sair` | mestre da campanha |
+| `/api/campanhas/{id}/membros` · `/link` · `/convidar` · `/divulgacao` · `/sair` | mestre da campanha |
 | `GET/PUT /api/c/{id}/guia` | mestre |
 | `/api/c/{id}/mesa` · `/indice` · `/mural` · `/notas` · `/ia` · `/rolagens` · `/fichas` · `/mapas` · `/eventos` | membro |
 | `/api/c/{id}/midia/**` · `/pacote` · `/modelo/{modelo}` | mestre |
@@ -295,7 +297,7 @@ node test.mjs               # AREAS=map,site roda só essas partes
 
 O roteiro passa por todas as telas do mestre e do jogador, pelo mapa, pelos guias, pelas páginas públicas
 e pela troca entre elas e o app, pelo layout de 600 a 1440px e no celular, pelas janelas, pelo Voltar e pelo
-F5, e confere o contraste dos 15 temas. O stub lê a campanha de `test-campaign.json` e gera as imagens
+F5, e confere o contraste dos 16 temas. O stub lê a campanha de `test-campaign.json` e gera as imagens
 na hora.
 
 Depois de mexer em layout, rode com `FOTOS=` e olhe as capturas.
@@ -311,7 +313,8 @@ web/                      o site: Dockerfile, config/Caddyfile, app/ e site/
   app/                    o app (React, TypeScript, Vite), servido em /app depois do build
   site/pages/             as páginas públicas (início, sobre, guias, login, privacidade e termos, 404)
   site/components/        pedaços das páginas públicas (topo, rodapé, lista de guias)
-  site/css/, site/js/     estilos e scripts das páginas públicas
+  site/texts/             os textos em .md: privacidade, termos, apoiadores, novidades (updates/) e guias (guides/)
+  site/css/, site/js/     o que é só das páginas públicas (o resto do CSS vem do app, em /app/estilo.css)
   site/images/            todas as imagens: ícones, logo, prévia do link
   site/meta/              manifest, robots.txt e sitemap.xml
   site/vendor/            as fontes

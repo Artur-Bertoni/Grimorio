@@ -1,12 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { escolherArquivos, upload } from '@/shared/lib/transfer'
 import { aviso } from '@/shared/layers/layers'
 import { recarregaSessao, useApp } from '@/shared/state/state'
 import { Avatar } from '@/shared/ui/avatar'
 import { reduzFoto } from '@/features/social/photo'
-import { CartaoDoPerfil, Contatar, temContato, useVestePele, type Contato } from '@/features/social/profile-window'
+import {
+  CartaoDoPerfil,
+  Contatar,
+  FundoDoMundo,
+  temContato,
+  useVestePele,
+  type Contato,
+} from '@/features/social/profile-window'
 import { TEMAS } from '@/theme/themes'
+import type { InsigniaDoPerfil } from '@/shared/ui/badges'
+import type { MinhasConquistas } from '@/features/social/achievements'
 
 const BIO_MAX = 600
 const SISTEMAS_MAX = 12
@@ -32,7 +41,7 @@ function contatoProprio(eu: NonNullable<ReturnType<typeof usePerfilProprio>['eu'
   const c: Contato = {}
   if (eu.telefone && eu.mostraWhatsapp !== false) c.whatsapp = eu.telefone.replace('+', '')
   if (eu.discord && eu.mostraDiscord !== false) {
-    c.discord = 'eu'
+    c.discord = eu.discord.id ?? ''
     c.discordNome = eu.discord.nome
   }
   if (eu.google?.email && eu.mostraGoogle) c.email = eu.google.email
@@ -42,10 +51,25 @@ function contatoProprio(eu: NonNullable<ReturnType<typeof usePerfilProprio>['eu'
 export function PreviaDoPerfil({ r }: Readonly<{ r: RascunhoDoPerfil }>) {
   const eu = useApp((e) => e.eu)
   const ref = useVestePele<HTMLDivElement>(r.tema || undefined)
+  const [insignias, setInsignias] = useState<InsigniaDoPerfil[]>([])
+  useEffect(() => {
+    let vivo = true
+    api<MinhasConquistas>('/api/eu/conquistas')
+      .then((x) => {
+        if (!vivo || x.esconde) return
+        const nivel = new Map(x.conquistas.map((c) => [c.id, c.nivel]))
+        setInsignias(x.insignias.map((id) => ({ id, nivel: nivel.get(id) ?? 0 })).filter((i) => i.nivel > 0))
+      })
+      .catch(() => undefined)
+    return () => {
+      vivo = false
+    }
+  }, [])
   if (!eu) return null
   const contato = contatoProprio(eu)
   return (
     <div className="perfiljan colcartao" ref={ref}>
+      <FundoDoMundo tema={r.tema || undefined} key={r.tema} />
       <CartaoDoPerfil
         p={{
           id: eu.id,
@@ -54,6 +78,7 @@ export function PreviaDoPerfil({ r }: Readonly<{ r: RascunhoDoPerfil }>) {
           foto: eu.foto,
           bio: r.bio.trim(),
           sistemas: r.sistemas,
+          insignias,
         }}
       />
       {temContato(contato) && <Contatar c={contato} previa />}
@@ -135,7 +160,7 @@ export function PerfilDaConta({
             aria-busy={ocupado === 'foto' || undefined}
             onClick={trocaFoto}
           >
-            {eu.foto ? 'Trocar a foto' : 'Pôr uma foto'}
+            {eu.foto ? 'Trocar a foto' : 'Adicionar uma foto'}
           </button>
           {eu.foto && (
             <button type="button" className="btn fant m" disabled={ocupado === 'foto'} onClick={tiraFoto}>
@@ -204,7 +229,7 @@ export function PerfilDaConta({
             }}
           />
           <button type="button" className="btn fant m" disabled={!novo.trim()} onClick={poeSistema}>
-            Pôr
+            Adicionar
           </button>
         </div>
       </div>

@@ -12,8 +12,6 @@ import {
   editarCategoria,
   moverFaixa,
   renomearLivro,
-  TextoLivros,
-  TextoTrilha,
   categoriaDoArquivo,
   type LivroAEnviar,
 } from './library-forms'
@@ -32,6 +30,9 @@ import {
   type ImagemCatalogo,
 } from '@/shared/state/catalog'
 import { IMG } from '@/shared/lib/media'
+import { BotaoMais } from '@/shared/ui/item-menu'
+import { Dica } from '@/shared/ui/hint'
+import { IconeOlho } from '@/shared/ui/icons'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { tocar } from '@/features/soundtrack/player'
@@ -181,23 +182,27 @@ async function manda(cid: number, aba: Aba, pasta: boolean): Promise<void> {
 
 /* ---------- ACOES ---------- */
 
-async function apagaArquivo(cid: number, id: number, nome: string, botao: HTMLButtonElement): Promise<void> {
+function trava(botao: HTMLElement, sim: boolean): void {
+  if (botao instanceof HTMLButtonElement) botao.disabled = sim
+}
+
+async function apagaArquivo(cid: number, id: number, nome: string, botao: HTMLElement): Promise<void> {
   const sim = await confirmar('Não dá para desfazer.', { titulo: 'Apagar “' + nome + '”?', sim: 'Apagar o arquivo' })
   if (!sim) return
-  botao.disabled = true
+  trava(botao, true)
   botao.setAttribute('aria-busy', 'true')
   try {
     await api(rotaMidia(cid, '/' + id), { method: 'DELETE' })
     aviso('Arquivo apagado', 'ok')
     atualizaTudo()
   } catch (e) {
-    botao.disabled = false
+    trava(botao, false)
     botao.removeAttribute('aria-busy')
     aviso(mensagemDeErro(e), 'erro')
   }
 }
 
-function apagar(cid: number, id: number, nome: string, botao: HTMLButtonElement): void {
+function apagar(cid: number, id: number, nome: string, botao: HTMLElement): void {
   apagaArquivo(cid, id, nome, botao).catch(() => undefined)
 }
 
@@ -243,8 +248,25 @@ function reescanear(cid: number): void {
 
 /* ---------- LIVROS ---------- */
 
+function OlhoDoLivro({ cid, x }: Readonly<{ cid: number; x: DocCatalogo }>) {
+  const { vmin } = useVocab()
+  const j = vmin('jogadores')
+  return (
+    <button
+      type="button"
+      className="edb ico"
+      data-pub={x.id}
+      aria-pressed={!!x.publico}
+      aria-label={'Mostrar aos ' + j + ': ' + x.nome}
+      title={x.publico ? 'Os ' + j + ' veem. Clique para esconder.' : 'Só você vê. Clique para mostrar aos ' + j + '.'}
+      onClick={(e) => alternaPublico(cid, x, e.currentTarget)}
+    >
+      <IconeOlho aberto={!!x.publico} />
+    </button>
+  )
+}
+
 function Livros({ cid, docs }: Readonly<{ cid: number; docs: DocCatalogo[] }>) {
-  const { Vm } = useVocab()
   const pg = usePaginacao('bib:livros', docs, 20, 'Páginas dos livros')
   if (!docs.length) return <Vazio chave="livros">Nenhum livro ainda.</Vazio>
   return (
@@ -253,33 +275,15 @@ function Livros({ cid, docs }: Readonly<{ cid: number; docs: DocCatalogo[] }>) {
         {pg.itens.map((x) => (
           <div key={x.id} className="arow" data-doc={x.abrev}>
             <div className="arowtx">
-              <b>{x.nome}</b> <span className="muted sm">Abreviação {x.abrev}</span>{' '}
-              <button type="button" className="tbtn" data-ren={x.id} onClick={(e) => renomearLivro(x, e.currentTarget)}>
-                Renomear
-              </button>{' '}
-              <button
-                type="button"
-                className="tbtn"
-                data-reidx={x.id}
-                title="Ler o livro de novo para a busca"
-                onClick={() => releCapitulos(cid, x)}
-              >
-                Reler capítulos
-              </button>
+              <b>{x.nome}</b>{' '}
+              <span className="muted sm" title="Abreviação">
+                {x.abrev}
+              </span>
               <p className="muted sm m0">
                 {x.paginas ?? 0} páginas · {mb(x.tamanho ?? 0)}
               </p>
             </div>
-            <button
-              type="button"
-              className={'chip btn' + (x.publico ? ' g' : '')}
-              data-pub={x.id}
-              aria-pressed={!!x.publico}
-              title="Clique para trocar"
-              onClick={(e) => alternaPublico(cid, x, e.currentTarget)}
-            >
-              {Vm('jogadores')} {x.publico ? 'veem' : 'não veem'}
-            </button>
+            <OlhoDoLivro cid={cid} x={x} />
             <button
               type="button"
               className="tbtn"
@@ -288,14 +292,19 @@ function Livros({ cid, docs }: Readonly<{ cid: number; docs: DocCatalogo[] }>) {
             >
               Abrir
             </button>
-            <button
-              type="button"
-              className="tbtn d"
-              data-del={x.id}
-              onClick={(e) => apagar(cid, x.id, x.nome, e.currentTarget)}
-            >
-              Remover
-            </button>
+            <BotaoMais
+              nome={x.nome}
+              data-mais={x.id}
+              acoes={[
+                { rotulo: 'Renomear', faz: (a) => renomearLivro(x, a) },
+                {
+                  rotulo: 'Reler capítulos',
+                  dica: 'Lê o livro de novo para a busca',
+                  faz: () => releCapitulos(cid, x),
+                },
+                { rotulo: 'Remover', perigo: true, faz: (a) => apagar(cid, x.id, x.nome, a) },
+              ]}
+            />
           </div>
         ))}
       </div>
@@ -348,14 +357,6 @@ function Categoria({ cid, nome, faixas, todas }: Readonly<PropsCategoria>) {
             <button
               type="button"
               className="tbtn"
-              data-fxcat={f.id}
-              onClick={(e) => moverFaixa(f, nome, todas, e.currentTarget)}
-            >
-              Mudar categoria
-            </button>
-            <button
-              type="button"
-              className="tbtn"
               data-toca={f.nome}
               onClick={() => {
                 tocar(f.nome).catch(() => undefined)
@@ -363,14 +364,14 @@ function Categoria({ cid, nome, faixas, todas }: Readonly<PropsCategoria>) {
             >
               Tocar
             </button>
-            <button
-              type="button"
-              className="tbtn d"
-              data-del={f.id}
-              onClick={(e) => apagar(cid, f.id, f.nome, e.currentTarget)}
-            >
-              Remover
-            </button>
+            <BotaoMais
+              nome={f.nome}
+              data-mais={f.id}
+              acoes={[
+                { rotulo: 'Mudar categoria', faz: (a) => moverFaixa(f, nome, todas, a) },
+                { rotulo: 'Remover', perigo: true, faz: (a) => apagar(cid, f.id, f.nome, a) },
+              ]}
+            />
           </div>
         ))}
       </div>
@@ -432,25 +433,19 @@ function Imagens({ cid, imagens }: Readonly<{ cid: number; imagens: ImagemCatalo
             >
               <img src={IMG(arquivoDaImagem(x), 'mini')} alt="" loading="lazy" />
             </button>
+            <BotaoMais
+              nome={x.nome}
+              className="pkmais"
+              data-mais={x.id}
+              acoes={[
+                {
+                  rotulo: 'Criar ' + V('evidencia').toLowerCase(),
+                  faz: (a) => criarEvidencia(cid, x, a.closest('.pkit') ?? a),
+                },
+                { rotulo: 'Remover', perigo: true, faz: (a) => apagar(cid, x.id, x.nome, a) },
+              ]}
+            />
             <span className="cap">{x.nome}</span>
-            <span className="pkacoes mt-1">
-              <button
-                type="button"
-                className="tbtn"
-                data-ev={x.id}
-                onClick={(e) => criarEvidencia(cid, x, e.currentTarget)}
-              >
-                Criar {V('evidencia').toLowerCase()}
-              </button>
-              <button
-                type="button"
-                className="tbtn d"
-                data-del={x.id}
-                onClick={(e) => apagar(cid, x.id, x.nome, e.currentTarget)}
-              >
-                Remover
-              </button>
-            </span>
           </span>
         ))}
       </div>
@@ -462,6 +457,29 @@ function Imagens({ cid, imagens }: Readonly<{ cid: number; imagens: ImagemCatalo
 /* ---------- TELA ---------- */
 
 const ROTULO_ENVIAR: Record<Aba, string> = { livros: 'Enviar PDFs', trilha: 'Enviar faixas', imagens: 'Enviar imagens' }
+
+const ROTULO_DA_DICA: Record<Aba, string> = { livros: 'Livros', trilha: 'Trilha', imagens: 'Imagens' }
+
+function textoDaDica(aba: Aba, vmin: (k: string) => string): string {
+  if (aba === 'livros')
+    return (
+      'Os livros entram na busca (tecla /) e abrem direto na página. PDF escaneado abre, mas não entra na busca. ' +
+      'Livro novo fica só para você: abra o olho dos que a ' +
+      vmin('mesa') +
+      ' pode consultar.'
+    )
+  if (aba === 'trilha')
+    return (
+      'Música e ambiência para a ' +
+      vmin('sessao') +
+      '. Enviando uma pasta, cada subpasta vira uma categoria. O que você toca, a ' +
+      vmin('mesa') +
+      ' ouve junto. Para tocar só para você, desligue “Tocar para a ' +
+      vmin('mesa') +
+      '” na janela da trilha.'
+    )
+  return 'Retratos, mapas e ' + vmin('evidencias') + '. Os ' + vmin('jogadores') + ' só veem as que você liberar.'
+}
 
 function Lista({ cid, aba }: Readonly<{ cid: number; aba: Aba }>) {
   const { carregado, falhou, listaDocs, listaFaixas, imagens } = useBiblioteca((e) => e)
@@ -486,22 +504,8 @@ function Parte({ cid, aba }: Readonly<{ cid: number; aba: Aba }>) {
         <button type="button" className="btn sec" id="bbPasta" onClick={() => envia(true)}>
           Enviar uma pasta inteira
         </button>
+        <Dica id="bbDica" rotulo={ROTULO_DA_DICA[aba]} texto={textoDaDica(aba, vmin)} />
       </div>
-      {aba === 'livros' && (
-        <div className="aviso mt-3">
-          <TextoLivros />
-        </div>
-      )}
-      {aba === 'trilha' && (
-        <div className="aviso mt-3">
-          <TextoTrilha />
-        </div>
-      )}
-      {aba === 'imagens' && (
-        <p className="sm muted leitura-larga">
-          Retratos, mapas e {vmin('evidencias')}. Os {vmin('jogadores')} só veem as que você liberar.
-        </p>
-      )}
       <div id="bbList" className="mt-4">
         <Lista cid={cid} aba={aba} />
       </div>

@@ -1,4 +1,5 @@
 import { B, ok, titulo, espera, foto, pg, ctx, guia, vaiPara, zera } from '../harness.mjs';
+const espere = (l, ms = 4000) => l.first().waitFor({ timeout: ms }).then(() => true, () => false);
 
 const temaDa = () => pg.evaluate(() => document.documentElement.dataset.tema);
 const guardado = (k) => pg.evaluate((x) => localStorage.getItem(x), k);
@@ -25,7 +26,7 @@ export default async function areaConfiguracoes() {
   await listaDeCampanhas();
   await pg.evaluate(() => { localStorage.removeItem('grim_tema'); localStorage.removeItem('grim_segue'); localStorage.removeItem('grim_tema_c3'); });
   await aparencia();
-  ok((await pg.locator('.temacard').count()) === 15, 'os quinze temas aparecem');
+  ok((await pg.locator('.temacard').count()) === 16, 'os dezesseis temas aparecem');
   ok((await pg.locator('#temaLimpa').count()) === 0 && (await pg.locator('#temaCamp').count()) === 0, 'fora de uma campanha nao aparecem os botoes do tema da mesa');
   await pg.locator('[data-tema="pergaminho"]').click();
   await espera(900);
@@ -129,8 +130,11 @@ async function secoesDaCampanha() {
   await zera();
   titulo('configuracoes da campanha (mestre)');
   await vaiPara('#/c/1/configuracoes');
-  ok((await pg.locator('#view .ajmenu .ajgrupo').count()) === 3, 'menu com esta campanha, voce e o sistema');
-  ok((await pg.locator('#view [data-aj=campanha][aria-current]').count()) === 1, 'abre na secao da campanha');
+  const gruposDoMenu = await pg.locator('#view .ajmenu .ajgt').evaluateAll((l) => l.map((b) => b.dataset.ajg + ':' + b.getAttribute('aria-expanded')));
+  ok(gruposDoMenu.join(',') === 'voce:false,campanha:true,sistema:false', 'o menu tem Voce, Esta campanha e Administracao, com so o da campanha aberto', gruposDoMenu);
+  ok(await pg.locator('#view [data-aj=geral]').isVisible() && await pg.locator('#view [data-aj=aparencia]').isHidden() && (await pg.locator('#view [data-aj]').count()) > 4, 'as secoes dos grupos fechados ficam recolhidas');
+  ok((await pg.locator('#view [data-aj=geral][aria-current]').count()) === 1, 'abre em Geral');
+  ok((await pg.locator('#ajOutro, #ajAdmin').count()) === 0 && /^configura/i.test(await pg.locator('#view h1').innerText()), 'uma tela so, sem link de ida e volta');
   await pg.locator('#caSis').fill('Sistema novo');
   await pg.locator('#caSis').blur();
   await espera(800);
@@ -155,30 +159,47 @@ async function secoesDaCampanha() {
   await pg.locator('#caCapaTira').click();
   await espera(900);
   ok((await pg.locator('#view .capapick img').count()) === 0, 'tirar a capa');
+  ok((await pg.locator('#caDel, #caExp, [data-voc]').count()) === 0, 'Geral nao tem pacote, vocabulario nem apagar');
+
+  titulo('divulgacao');
+  await pg.locator('#view [data-aj=divulgacao]').click();
+  await espera(900);
+  ok((await pg.locator('#caPublica').count()) === 1 && (await pg.locator('#view .ajbody .colprevia').count()) === 1 && (await pg.locator('#caNome').count()) === 0, 'a divulgacao tem a secao propria, com a previa do Descobrir');
+
+  titulo('jogadores e convites');
+  await vaiPara('#/c/1/configuracoes/mesa');
+  await pg.locator('#mbList').waitFor({ timeout: 4000 }).catch(() => {});
+  ok((await pg.locator('#view [data-aj=jogadores][aria-current]').count()) === 1, 'o endereco antigo de Mesa e convites abre Jogadores e convites');
+  ok((await pg.locator('#mbList .npcrow').count()) === 2, 'as duas pessoas da mesa');
+  await pg.locator('#view [data-rol="0"]').click();
+  await espera(500);
+  ok(await pg.locator('#view [data-rol="0"]').getAttribute('aria-pressed') === 'true', 'rolagens fechadas');
+  ok((await pg.locator('#cvRot, #cvGo, #cvList').count()) === 0, 'a geracao de links saiu das configuracoes');
+  await pg.locator('#mbAdiciona').click();
+  const cnv = pg.locator('.cnvjan');
+  ok(await cnv.waitFor({ timeout: 4000 }).then(() => true, () => false), 'Adicionar jogadores abre a janela');
+  ok(await espere(cnv.locator('.chip', { hasText: 'Já está' })), 'a amiga que ja joga aparece como ja na mesa');
+  await cnv.locator('#cnvLogin').fill('rub');
+  await cnv.locator('[data-convida="5"]').click();
+  ok(await espere(cnv.locator('.chip', { hasText: 'Convite enviado' })), 'convidar pelo login manda o convite');
+  const cv = await (await pg.request.get(B + '/__ultconvidar')).json();
+  ok(cv.cid === 1 && cv.id === 5, 'o convite vai para a conta escolhida', cv);
+  await cnv.locator('#cnvLink').click();
+  ok(await espere(cnv.locator('#cnvUrl')), 'o link aparece na janela');
+  ok(/\?convite=tok1$/.test(await cnv.locator('#cnvUrl').inputValue()), 'com a chave da campanha');
+  await pg.keyboard.press('Escape');
+  await espera(400);
+
+  titulo('avancado: vocabulario, busca, pacote e apagar');
+  await pg.locator('#view [data-aj=avancado]').click();
+  await espera(900);
+  const ordem = await pg.evaluate(() => ['#vcGo', '#bsT', '#caExp', '#caDel'].map((q) => document.querySelector(q)).map((e, i, l) => !!e && (i === 0 || !!(l[i - 1] && l[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING))));
+  ok(ordem.every(Boolean), 'vocabulario, busca, pacote e por ultimo a zona de risco', ordem);
   await pg.locator('#caDel').click();
   await espera(500);
   ok((await pg.locator('.ov').count()) === 1, 'apagar a campanha pede confirmacao');
   await pg.keyboard.press('Escape');
   await espera(400);
-
-  titulo('mesa e convites');
-  await pg.locator('#view [data-aj=mesa]').click();
-  await espera(900);
-  ok((await pg.locator('#mbList .npcrow').count()) === 2, 'as duas pessoas da mesa');
-  await pg.locator('#view [data-rol="0"]').click();
-  await espera(500);
-  ok(await pg.locator('#view [data-rol="0"]').getAttribute('aria-pressed') === 'true', 'rolagens fechadas');
-  await pg.locator('#cvRot').fill('Ana');
-  await pg.locator('#cvGo').click();
-  await espera(700);
-  ok((await pg.locator('#cvList .npcrow').count()) === 1, 'o link de convite aparece');
-  await pg.locator('#cvList [data-cvdel]').click();
-  await espera(700);
-  ok((await pg.locator('#cvList').count()) === 0, 'apagar o link');
-
-  titulo('vocabulario');
-  await pg.locator('#view [data-aj=vocab]').click();
-  await espera(900);
   await pg.locator('[data-voc=sessoes]').fill('Capítulos');
   await pg.locator('#vcGo').click();
   await espera(1200);
@@ -188,6 +209,29 @@ async function secoesDaCampanha() {
   await pg.locator('#vcGo').click();
   await espera(600);
   await foto('08-configuracoes-campanha');
+
+  titulo('grupos recolhiveis: voce, a campanha e a administracao na mesma tela');
+  const marca = await pg.evaluate(() => { globalThis.__mesmaTela = document.querySelector('#view .ajmenu'); return true; });
+  await pg.locator('#ajg-voce').click();
+  await espera(300);
+  ok(await pg.locator('#ajg-voce').getAttribute('aria-expanded') === 'true' && await pg.locator('#ajg-campanha').getAttribute('aria-expanded') === 'true', 'os grupos abrem juntos, sem fechar o outro');
+  await pg.locator('#view [data-aj=aparencia]').click();
+  await espera(800);
+  ok(/#\/c\/1\/configuracoes\/aparencia$/.test(await pg.evaluate(() => location.hash)) && (await pg.locator('#view [data-aj=aparencia][aria-current]').count()) === 1, 'uma secao de outro grupo abre ao lado, com o endereco dela');
+  ok(marca && await pg.evaluate(() => globalThis.__mesmaTela === document.querySelector('#view .ajmenu')), 'sem trocar de tela: o menu e o mesmo');
+  await pg.locator('#ajg-sistema').click();
+  await pg.locator('#view [data-aj=contas]').click();
+  await pg.locator('#sisUs').waitFor({ timeout: 5000 }).catch(() => {});
+  ok(/#\/c\/1\/configuracoes\/contas$/.test(await pg.evaluate(() => location.hash)) && (await pg.locator('#sisUs').count()) === 1, 'a administracao abre dentro da campanha, na mesma tela');
+  await pg.locator('#ajg-campanha').click();
+  await espera(300);
+  ok(await pg.locator('#view [data-aj=geral]').isHidden(), 'fechar o grupo recolhe as secoes dele');
+  await pg.reload();
+  await pg.locator('#view .ajmenu').waitFor({ timeout: 5000 }).catch(() => {});
+  const lembrados = await pg.locator('#view .ajmenu .ajgt').evaluateAll((l) => l.map((b) => b.dataset.ajg + ':' + b.getAttribute('aria-expanded')));
+  ok(lembrados.join(',') === 'voce:true,campanha:false,sistema:true', 'a escolha dos grupos abertos fica lembrada', lembrados);
+  await pg.evaluate(() => sessionStorage.removeItem('grim_aj_grupos'));
+  await vaiPara('#/c/1/configuracoes/geral');
 }
 
 async function secoesDaPessoa() {
@@ -232,11 +276,39 @@ async function secoesDaPessoa() {
   await pg.locator('#deDesliga').click();
   await pg.locator('#deLiga').waitFor({ timeout: 4000 }).catch(() => {});
   ok(await pg.locator('#deLiga').isVisible(), 'e desligam com a senha e o codigo');
-  await pg.locator('#cnAtual').fill('qualquer');
-  await pg.locator('#cnNova').fill('abc');
-  await pg.locator('#cnSenhaOk').click();
+  ok(await pg.locator('#view input[type=password]').count() === 0, 'a senha nao fica na pagina, so o botao de alterar');
+  await pg.locator('#cnSenha').click();
+  await pg.locator('.formsheet [data-f=atual]').waitFor({ timeout: 4000 }).catch(() => {});
+  ok(await pg.locator('.formsheet input[type=password]').count() === 3, 'alterar a senha abre a janela com os tres campos');
+  await pg.locator('.formsheet [data-f=atual]').fill('qualquer');
+  await pg.locator('.formsheet [data-f=nova]').fill('abc');
+  await pg.locator('.formsheet [data-ok]').click();
   await espera(300);
-  ok((await pg.locator('#view .dica.erro').innerText()).includes('8 caracteres'), 'senha fraca avisa o que falta');
+  ok((await pg.locator('.formsheet .dica.erro:not([hidden])').first().innerText()).includes('8 caracteres'), 'senha fraca avisa o que falta');
+  await pg.keyboard.press('Escape');
+  await pg.getByRole('button', { name: 'Descartar' }).click({ timeout: 3000 }).catch(() => {});
+  await pg.locator('.formsheet').waitFor({ state: 'detached', timeout: 3000 }).catch(() => {});
+  await ctx.request.post(B + '/__termos');
+  await pg.reload();
+  await pg.locator('#tnAceito').waitFor({ timeout: 6000 }).catch(() => {});
+  ok(await pg.locator('#tnAceito').isVisible(), 'com os termos novos, a janela pede o aceite de novo');
+  await pg.keyboard.press('Escape');
+  ok(await pg.locator('#tnAceito').isVisible(), 'Esc nao fecha a janela do aceite');
+  await pg.locator('#tnAceito').click();
+  await pg.locator('#tnAceito').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
+  ok(!(await pg.locator('#tnAceito').count()) && (await sessao()).termosAceitosEm > 0, 'aceitar fecha a janela e grava o aceite');
+  const trocaLogin = async (novo) => {
+    await pg.locator('#cnTrocaLogin').click();
+    await pg.locator('.formsheet [data-f=login]').waitFor({ timeout: 4000 }).catch(() => {});
+    await pg.locator('.formsheet [data-f=login]').fill(novo);
+    await pg.locator('.formsheet [data-f=atual]').fill('segredo123');
+    await pg.locator('.formsheet [data-ok]').click();
+    await pg.locator('.formsheet').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
+    await espera(400);
+  };
+  await trocaLogin('mestre.novo');
+  ok((await sessao()).login === 'mestre.novo' && /mestre\.novo/.test(await pg.locator('#cnLogin').innerText()), 'alterar o login pede a senha e troca o login');
+  await trocaLogin('mestre');
   ok((await pg.locator('#mSaiCamp').count()) === 0, 'o mestre nao tem sair desta campanha');
   await pg.locator('#view [data-aj=suporte]').click();
   await espera(700);
@@ -246,16 +318,45 @@ async function secoesDaPessoa() {
   ok(await pg.locator('#view .ajbody textarea').inputValue() === '', 'o suporte envia e limpa');
   ok((await pg.locator('#view .ajbody [data-no]').count()) === 0, 'sem cancelar na pagina');
 
+  titulo('conquistas e insignias do perfil');
+  ok((await pg.locator('#view [data-aj=conquistas]').count()) === 0, 'as conquistas nao sao mais uma secao de Configuracoes');
+  await vaiPara('#/configuracoes/conquistas');
+  await pg.locator('.ov .cqitem').first().waitFor({ timeout: 4000 }).catch(() => {});
+  ok((await pg.locator('.ov .cqitem').count()) === 9 && await pg.evaluate(() => location.hash) === '#/configuracoes', 'o endereco antigo abre a janela das conquistas, com cada uma no nivel');
+  ok(await pg.locator('#cq-fichas').isDisabled(), 'a que ainda nao foi conquistada nao vai para o perfil');
+  await pg.locator('#cq-dados').check();
+  await espera(700);
+  const escolhidas = async () => (await (await ctx.request.get(B + '/api/eu/conquistas')).json()).insignias;
+  ok((await escolhidas()).includes('dados') && (await pg.locator('.ov .cqescolhidas .insig').count()) === 1, 'marcar escolhe a insignia do perfil');
+  await pg.locator('#cq-dados').uncheck();
+  await espera(700);
+  ok((await escolhidas()).length === 0, 'desmarcar tira do perfil');
+  await pg.keyboard.press('Escape');
+  await pg.locator('.ov').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
+
   titulo('configuracoes do jogador e no celular');
   await vaiPara('#/c/3/configuracoes/conta');
-  await pg.locator('#view [data-aj=campanha]').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
-  ok((await pg.locator('#view [data-aj=campanha]').count()) === 0, 'o jogador nao ve as secoes da campanha');
+  await pg.locator('#view [data-aj=geral]').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
+  ok((await pg.locator('#view [data-aj=geral]').count()) === 0 && (await pg.locator('#view [data-aj=conta][aria-current]').count()) === 1, 'o jogador nao ve as secoes da campanha');
+  ok(await pg.locator('#ajg-voce').getAttribute('aria-expanded') === 'true' && (await pg.locator('#ajg-campanha').count()) === 0, 'para o jogador, o grupo Voce vem aberto');
   ok((await pg.locator('#mSaiCamp').count()) === 1, 'o jogador pode sair da campanha');
   await pg.setViewportSize({ width: 390, height: 860 });
   await vaiPara('#/configuracoes');
   ok((await pg.locator('#view .ajgrade.so-lista').count()) === 1, 'no celular comeca pela lista de secoes');
+  ok(await pg.locator('#ajg-voce').getAttribute('aria-expanded') === 'true' && await pg.locator('#view [data-aj=sobre]').isVisible(), 'fora da campanha, o grupo Voce vem aberto');
   await pg.locator('#view [data-aj=sobre]').click();
   await espera(800);
   ok((await pg.locator('#ajVolta').count()) === 1 && await pg.locator('#view .ajbody h2').innerText() === 'Sobre o Grimório', 'a secao abre com voltar');
+  await vaiPara('#/c/1/configuracoes');
+  await pg.locator('#view .ajgrade.so-lista').waitFor({ timeout: 4000 }).catch(() => {});
+  ok(await pg.locator('#view .so-lista [data-aj=geral]').isVisible() && await pg.locator('#view .so-lista [data-aj=aparencia]').isHidden(), 'no celular, dentro da campanha, a lista abre o grupo dela');
+  await pg.locator('#ajg-voce').click();
+  await pg.locator('#view [data-aj=aparencia]').click();
+  await espera(800);
+  ok(/^. configura/i.test(await pg.locator('#ajVolta').innerText()), 'a secao de outro grupo abre com voltar a Configuracoes');
+  await pg.locator('#ajVolta').click();
+  await espera(800);
+  ok((await pg.locator('#view .ajgrade.so-lista').count()) === 1 && await pg.locator('#ajg-voce').getAttribute('aria-expanded') === 'true', 'voltar leva a lista, com os grupos como estavam');
+  await pg.evaluate(() => sessionStorage.removeItem('grim_aj_grupos'));
   await pg.setViewportSize({ width: Number(process.env.LARGURA) || 1366, height: Number(process.env.ALTURA) || 900 });
 }

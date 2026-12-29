@@ -970,6 +970,43 @@ button.inichip:hover {
 .fxbusca {
   max-width: 28rem;
 }
+.fxbarra {
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.fxbarra .fxbusca {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: var(--ctl-g);
+}
+.fxbarra > .edb.ico {
+  flex: 0 0 auto;
+  width: var(--ctl-g);
+  min-width: var(--ctl-g);
+  min-height: var(--ctl-g);
+  border-radius: var(--rb);
+}
+.fxbarra > .edb.ico svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+@media (max-width: 600px) {
+  .fxbarra {
+    flex-wrap: nowrap;
+  }
+}
+.btn > .seta {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: 0 0 auto;
+}
+.cad.fxcard .fxmais {
+  position: relative;
+  align-self: flex-start;
+  flex: 0 0 auto;
+  margin: var(--s-2) var(--s-2) 0 0;
+}
 .fxbusca svg {
   width: 1rem;
   height: 1rem;
@@ -1199,6 +1236,35 @@ button.inichip:hover {
   color: var(--fg3);
   font-size: var(--fs-3);
 }
+.rpdados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  flex: 0 0 auto;
+  margin: 0;
+  padding: var(--s-2) var(--s-2) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.rpdados .fchip {
+  flex: 1 0 auto;
+  justify-content: center;
+}
+.ddlistahd {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  font-family: var(--ui);
+  font-size: var(--fs-1);
+  letter-spacing: var(--tr-caixa);
+  text-transform: uppercase;
+  color: var(--fg3);
+}
+.ddlistahd .tbtn {
+  text-transform: none;
+  letter-spacing: var(--tr-fino);
+}
 .rpform {
   display: flex;
   gap: var(--s-1);
@@ -1244,7 +1310,7 @@ button.inichip:hover {
     transparent 80%
   );
 }
-body.fora #btnRol {
+:is(body, header).fora #rolPainel {
   display: none !important;
 }
 /* ---- guias ---- */

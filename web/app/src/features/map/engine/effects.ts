@@ -125,7 +125,10 @@ export class EfeitoTema {
     this.camada.tint = p.estilo === 'ficcao' ? p.ouro.n : p.texto2.n
     if (p.estilo === 'investigacao') this.camada.blendMode = p.claro ? 'multiply' : 'screen'
     else this.camada.blendMode = 'normal'
-    for (const b of this.brilhos) b.s.tint = p.ouro.n
+    for (const b of this.brilhos) {
+      b.s.tint = p.claro ? p.fundo.n : p.ouro.n
+      b.s.blendMode = 'screen'
+    }
   }
 
   anima(t: number, dt: number): boolean {

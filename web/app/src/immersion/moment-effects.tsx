@@ -1,4 +1,5 @@
 import { emite } from './bus'
+import { murmura } from './murmur'
 import { manifestoAgora } from './registry'
 import { revelaTexto } from './text-reveal'
 import type { PontoDeSaida } from './types'
@@ -32,6 +33,7 @@ let rolarPedido: (r: Rolagem) => void = () => undefined
 
 export function telaCritica(extremo: number, minha: boolean, de?: PontoDeSaida): void {
   if (!extremo) return
+  murmura(extremo > 0 ? 'critico' : 'falha')
   if (minha) vibra(extremo > 0 ? VIBRA.critico : VIBRA.falha)
   const nivel = nivelAgora()
   if (nivel === 'desligado') return

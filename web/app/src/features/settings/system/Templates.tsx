@@ -151,7 +151,7 @@ function ItemModelo({ m, versao, depois }: Readonly<{ m: Modelo; versao: number;
             void poeCapa()
           }}
         >
-          {capa ? 'Trocar capa' : 'Pôr capa'}
+          {capa ? 'Trocar capa' : 'Adicionar capa'}
           <span className="sr-only"> de {m.nome}</span>
         </button>
         {capa && (

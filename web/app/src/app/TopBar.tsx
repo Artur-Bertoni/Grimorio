@@ -1,4 +1,5 @@
 import { menuImersao, ROTULO_INTENSIDADE } from '@/immersion/moments'
+import { MarcaNova } from '@/shared/ui/new-mark'
 import { intensidadeAgora, useNivel } from '@/motion/level'
 import { motion } from 'motion/react'
 import { useLayoutEffect, useMemo, useRef, type MouseEvent } from 'react'
@@ -12,7 +13,6 @@ import {
   IconeMais,
   IconeParar,
   IconeRepetir,
-  IconeRolagens,
   IconeTocar,
   IconeTrilha,
 } from '@/shared/ui/icons'
@@ -20,20 +20,28 @@ import { alternaPausa, alternaRepetir, parar, usePlayer } from '@/features/sound
 import { useAtalho } from '@/shared/lib/shortcuts'
 import { useApp, useVocab } from '@/shared/state/state'
 import { ESTREITA, NOTEBOOK, useMedia } from '@/shared/lib/viewport'
-import { abrirDados, alternaPainelRolagens, useRolagensAbertas } from '@/features/dice/dice-window'
+import { abrirDados } from '@/features/dice/dice-window'
 import { menu } from '@/shared/layers/layers'
 import { mola } from '@/motion/tokens'
 import { navega, useRota } from '@/shared/navigation/navigation'
-import { abaDaRota, abasDaCampanha, type Aba, type Rota } from '@/shared/navigation/routes'
+import {
+  abaDaRota,
+  abasDaCampanha,
+  abasNoCelular,
+  rotaDeConfiguracoes,
+  type Aba,
+  type Rota,
+} from '@/shared/navigation/routes'
 import { SalvoStatus } from './SaveStatus'
 import { contaDoSino, useSocial } from '@/features/social/social-state'
 import { abrePainelSocial } from '@/features/social/social-panel'
 
 const CABEM = 4
+const CABEM_DO_JOGADOR = 3
 const CABEM_NO_NOTEBOOK = 7
 
-function limiteDeAbas(total: number, estreita: boolean, notebook: boolean): number {
-  if (estreita) return CABEM
+function limiteDeAbas(total: number, estreita: boolean, notebook: boolean, mestre: boolean): number {
+  if (estreita) return mestre ? CABEM : CABEM_DO_JOGADOR
   if (notebook) return CABEM_NO_NOTEBOOK
   return total
 }
@@ -50,12 +58,15 @@ function Traco() {
 function AbasDaCampanha({ cid }: Readonly<{ cid: number }>) {
   const rota = useRota()
   const papel = useApp((e) => e.papel)
-  const { Vm } = useVocab()
-  const abas = useMemo(() => abasDaCampanha(papel, Vm), [papel, Vm])
-  const atual = abaDaRota(rota, abas)
+  const { Vm, vmin } = useVocab()
   const estreita = useMedia(ESTREITA)
   const notebook = useMedia(NOTEBOOK)
-  const limite = limiteDeAbas(abas.length, estreita, notebook)
+  const abas = useMemo(() => {
+    const todas = abasDaCampanha(papel, Vm, vmin)
+    return estreita ? abasNoCelular(todas, papel) : todas
+  }, [papel, Vm, vmin, estreita])
+  const atual = abaDaRota(rota, abas)
+  const limite = limiteDeAbas(abas.length, estreita, notebook, papel === 'MESTRE')
   const sobram = abas.length > limite + 1
   const atualSobra = sobram && atual >= limite
 
@@ -87,7 +98,17 @@ function AbasDaCampanha({ cid }: Readonly<{ cid: number }>) {
           <span className="tabico" aria-hidden="true">
             <IconeAba nome={a.icone} />
           </span>
-          <span className="tabrot">{a.rotulo}</span>
+          <span className="tabrot">
+            {a.curto ? (
+              <>
+                <span className="tablongo">{a.rotulo}</span>
+                <span className="tabcurto">{a.curto}</span>
+              </>
+            ) : (
+              a.rotulo
+            )}
+          </span>
+          <MarcaNova chave={'c:' + a.id} />
           {i === atual && !atualSobra && <Traco />}
         </button>
       ))}
@@ -115,7 +136,10 @@ function AbasDoSite() {
   const rota = useRota()
   return (
     <nav className="abas-site" aria-label="Site">
-      <a href="/inicio">Início</a>
+      <a href="/inicio">
+        Início
+        <MarcaNova chave="site:/inicio" />
+      </a>
       <a
         href="#/campanhas"
         aria-current={rota.tela === 'campanhas' ? 'page' : undefined}
@@ -125,10 +149,20 @@ function AbasDoSite() {
         }}
       >
         Campanhas
+        <MarcaNova chave="campanhas" />
       </a>
-      <a href="/guias/">Guias</a>
-      <a href="/novidades">Novidades</a>
-      <a href="/sobre">Sobre</a>
+      <a href="/guias/">
+        Guias
+        <MarcaNova chave="site:/guias" />
+      </a>
+      <a href="/novidades">
+        Novidades
+        <MarcaNova chave="site:/novidades" />
+      </a>
+      <a href="/sobre">
+        Sobre
+        <MarcaNova chave="site:/sobre" />
+      </a>
     </nav>
   )
 }
@@ -142,10 +176,10 @@ function abreTrilha(origem?: Element | null): void {
 }
 
 function Tocando() {
-  const { nome, tocando, loop, base } = usePlayer((e) => e)
+  const { nome, tocando, loop, base, daMesa } = usePlayer((e) => e)
   if (!nome) return null
   return (
-    <fieldset className="nowbar" id="nowbar" aria-label="Trilha tocando">
+    <fieldset className={daMesa ? 'nowbar damesa' : 'nowbar'} id="nowbar" aria-label="Trilha tocando">
       <span className="nbdot" aria-hidden="true" />
       <button
         type="button"
@@ -169,7 +203,7 @@ function Tocando() {
       <button type="button" className="nbb" id="nbStop" title="Parar" aria-label="Parar" onClick={parar}>
         <IconeParar />
       </button>
-      {!base && (
+      {!base && !daMesa && (
         <button
           type="button"
           className={'nbb' + (loop ? '' : ' off')}
@@ -188,7 +222,8 @@ function Tocando() {
 
 function BotaoAmigos() {
   const n = useSocial(contaDoSino)
-  const rotulo = 'Amigos' + (n ? ', ' + n + (n === 1 ? ' novidade' : ' novidades') : '')
+  const novidades = n === 1 ? ' novidade' : ' novidades'
+  const rotulo = 'Amigos' + (n ? ', ' + n + novidades : '')
   return (
     <button
       type="button"
@@ -219,8 +254,8 @@ function rotaDosAjustes(rota: Rota): Rota {
 export function Topo() {
   const rota = useRota()
   const dentro = rota.tela === 'campanha'
-  const { painel } = useRolagensAbertas()
   const mestre = useApp((e) => e.papel === 'MESTRE')
+  const admin = useApp((e) => !!e.eu?.admin)
   const tocando = usePlayer((e) => !!e.nome)
   const topo = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -232,21 +267,21 @@ export function Topo() {
     ro.observe(h)
     return () => ro.disconnect()
   }, [])
-  useAtalho({ tecla: 'k', ctrl: true, quando: () => dentro, faz: () => abreBusca() })
-  useAtalho({ tecla: '/', quando: () => dentro, faz: () => abreBusca() })
+  useAtalho({ tecla: 'k', ctrl: true, faz: () => abreBusca() })
+  useAtalho({ tecla: '/', faz: () => abreBusca() })
 
   function abreMaisAcoes(e: MouseEvent<HTMLButtonElement>): void {
     const itens = [
       { valor: 'trilha', rotulo: 'Trilha sonora', dica: tocando ? 'tocando' : undefined },
-      { valor: 'dados', rotulo: 'Rolar dados' },
-      { valor: 'rolagens', rotulo: 'Painel de rolagens', dica: painel ? 'aberto' : undefined },
+      { valor: 'dados', rotulo: 'Dados e rolagens' },
       { valor: 'imersao', rotulo: 'Imersão', dica: ROTULO_INTENSIDADE[intensidadeAgora()] },
       { valor: 'ajustes', rotulo: 'Configurações' },
     ]
+    if (admin) itens.push({ valor: 'administracao', rotulo: 'Administração' })
     menu(e.currentTarget, 'Mais ações', itens, (v) => {
-      if (v === 'trilha') abreTrilha()
+      if (v === 'administracao') navega(rotaDeConfiguracoes(rota.tela === 'campanha' ? rota.cid : null, 'visao-geral'))
+      else if (v === 'trilha') abreTrilha()
       else if (v === 'dados') abrirDados()
-      else if (v === 'rolagens') alternaPainelRolagens()
       else if (v === 'imersao') menuImersao(e.currentTarget)
       else navega(rotaDosAjustes(rota))
     })
@@ -294,31 +329,19 @@ export function Topo() {
                   onClick={(e) => abreTrilha(e.currentTarget)}
                 >
                   <IconeTrilha />
-                  <span className="lbl">Trilha</span>
                 </button>
               )}
               <button
                 type="button"
                 className="ibtn"
                 id="btnDados"
-                aria-label="Rolar dados"
-                title="Rolar dados"
+                aria-label="Dados e rolagens"
+                aria-haspopup="dialog"
+                title="Dados e rolagens"
                 onClick={(e) => abrirDados({ origem: e.currentTarget })}
               >
                 <IconeDados />
                 <span className="lbl">Dados</span>
-              </button>
-              <button
-                type="button"
-                className={'ibtn' + (painel ? ' on' : '')}
-                id="btnRol"
-                aria-label="Painel de rolagens"
-                aria-pressed={painel}
-                title="Painel de rolagens da mesa"
-                onClick={() => alternaPainelRolagens()}
-              >
-                <IconeRolagens />
-                <span className="lbl">Rolagens</span>
               </button>
             </>
           )}
@@ -333,6 +356,7 @@ export function Topo() {
           >
             <IconeEngrenagem />
             <span className="lbl">Configurações</span>
+            <MarcaNova chave="configuracoes" />
           </button>
           {dentro && (
             <button

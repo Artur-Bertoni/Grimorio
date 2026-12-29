@@ -1,19 +1,21 @@
 package br.com.grimorio.web;
 
-import br.com.grimorio.model.Campanha;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.security.Auditoria;
 import br.com.grimorio.security.ContaDoPedido;
 import br.com.grimorio.security.Freio;
+import br.com.grimorio.security.LoginDireto;
 import br.com.grimorio.service.CampanhaService;
 import br.com.grimorio.service.ConfigService;
 import br.com.grimorio.service.MetricaService;
 import br.com.grimorio.service.SuporteService;
+import br.com.grimorio.service.IaService;
 import br.com.grimorio.service.UsuarioService;
 import br.com.grimorio.service.social.Notificador;
 import br.com.grimorio.service.social.PerfilService;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
@@ -42,10 +44,15 @@ public class SessaoController {
     private final Freio freio;
     private final SuporteService email;
     private final Notificador avisos;
+    private final IaService ia;
+    private final LoginDireto loginDireto;
     static final ReentrantLock PRIMEIRA_CONTA = new ReentrantLock();
 
     public SessaoController(Atual atual, ConfigService config, UsuarioService usuarios, CampanhaService campanhas, // NOSONAR
-                            MetricaService metricas, Freio freio, SuporteService email, Notificador avisos) {
+                            MetricaService metricas, Freio freio, SuporteService email, Notificador avisos,
+                            IaService ia, LoginDireto loginDireto) {
+        this.ia = ia;
+        this.loginDireto = loginDireto;
         this.freio = freio;
         this.email = email;
         this.avisos = avisos;
@@ -102,15 +109,20 @@ public class SessaoController {
         m.put("sistemas", u.listaDeSistemas());
         m.put("perfilTodas", u.isPerfilTodas());
         m.put("telefone", u.getTelefone() == null ? "" : u.getTelefone());
-        m.put("discord", ligadoA(u.getDiscordId(), u.getDiscordNome(), null));
+        Map<String, Object> discord = ligadoA(u.getDiscordId(), u.getDiscordNome(), null);
+        if (discord != null) discord.put("id", u.getDiscordId());
+        m.put("discord", discord);
         m.put("google", ligadoA(u.getGoogleId(), u.getGoogleNome(), u.getGoogleEmail()));
         m.put("mostraWhatsapp", u.isMostraWhatsapp());
         m.put("mostraDiscord", u.isMostraDiscord());
         m.put("mostraGoogle", u.isMostraGoogle());
         m.put("perfilTema", u.getPerfilTema() == null ? "" : u.getPerfilTema());
+        m.put("notificacoes", UsuarioService.notificacoes(u));
         m.put("semSenha", u.isSemSenha());
         m.put("toursVistos", UsuarioService.toursVistos(u));
         m.put("admin", u.isAdmin());
+        m.put("iaConfigurada", ia.configurada());
+        m.put("termosAceitosEm", u.getTermosAceitosEm() == null ? null : u.getTermosAceitosEm().toEpochMilli());
         if (u.isAdmin()) m.put("duasEtapas", u.temDuasEtapas());
         m.put("campanhas", campanhas.minhas(u.getId()));
         m.putAll(config.publico());
@@ -135,6 +147,7 @@ public class SessaoController {
         if (p.mostraWhatsapp != null || p.mostraDiscord != null || p.mostraGoogle != null || p.perfilTema != null)
             usuarios.definirExibicao(uid, p.mostraWhatsapp, p.mostraDiscord, p.mostraGoogle, p.perfilTema);
         if (p.tourVisto != null) usuarios.marcarTour(uid, p.tourVisto);
+        if (p.notificacoes != null) usuarios.definirNotificacoes(uid, p.notificacoes);
     }
 
     public static class MeuPerfil {
@@ -151,6 +164,7 @@ public class SessaoController {
         public Boolean mostraDiscord;
         public Boolean mostraGoogle;
         public String perfilTema;
+        public Map<String, Boolean> notificacoes;
     }
 
     @PutMapping("/perfil")
@@ -186,6 +200,34 @@ public class SessaoController {
         r.put("semSenha", d.isSemSenha());
         r.put("senhaTrocada", querSenha);
         return ResponseEntity.ok(r);
+    }
+
+    @PostMapping("/eu/aceite")
+    public Map<String, Object> aceitaDeNovo() {
+        Usuario u = atual.usuario();
+        usuarios.aceitaTermos(u.getId());
+        Auditoria.evento("termos-aceitos", u.getId(), "");
+        return Map.of("ok", true);
+    }
+
+    public static class NovoLogin {
+        public String login;
+        public String senhaAtual;
+    }
+
+    @PutMapping("/perfil/login")
+    public ResponseEntity<Object> trocaLogin(@RequestBody NovoLogin p, HttpServletRequest req, HttpServletResponse res) {
+        Usuario u = atual.usuario();
+        ResponseEntity<Object> freado = freio.recusaSeExcedeu("troca-login:" + u.getId(), 5, Duration.ofHours(1));
+        if (freado != null) return freado;
+        if (!confereSenha(u, p.senhaAtual))
+            return ResponseEntity.status(403).body(Map.of("erro", "a senha atual não confere", CODIGO, "senha-atual"));
+        Usuario novo = usuarios.trocarLogin(u.getId(), p.login);
+        if (!novo.getLogin().equals(u.getLogin())) {
+            loginDireto.renova(novo, req, res);
+            Auditoria.evento("login-trocado", u.getId(), "");
+        }
+        return ResponseEntity.ok(Map.of(LOGIN, novo.getLogin()));
     }
 
     private void mandaConfirmacao(Long uid) {
@@ -232,7 +274,6 @@ public class SessaoController {
         if (!c.aceite)
             return ResponseEntity.badRequest().body(Map.of("erro", "para criar a conta, aceite os termos de uso e a política de privacidade",
                     CODIGO, "aceite"));
-        boolean temConvite = c.convite != null && !c.convite.isBlank();
         Usuario u;
         PRIMEIRA_CONTA.lock();
         try {
@@ -244,14 +285,6 @@ public class SessaoController {
         r.put("id", u.getId());
         r.put(LOGIN, u.getLogin());
         r.put("admin", u.isAdmin());
-        if (temConvite) {
-            try {
-                Campanha camp = campanhas.aceitarConvite(c.convite, u.getId());
-                r.put("campanha", camp.getId());
-            } catch (Exception e) {
-                r.put("avisoConvite", e.getMessage());
-            }
-        }
         return ResponseEntity.ok(r);
     }
 }

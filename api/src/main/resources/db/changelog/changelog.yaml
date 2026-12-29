@@ -46,3 +46,13 @@ databaseChangeLog:
       file: db/changelog/sql/010-google-login.sql
   - include:
       file: db/changelog/sql/011-profile-display.sql
+  - include:
+      file: db/changelog/sql/012-notification-choices.sql
+  - include:
+      file: db/changelog/sql/013-achievements.sql
+  - include:
+      file: db/changelog/sql/014-drop-site-guides.sql
+  - include:
+      file: db/changelog/sql/015-supporter.sql
+  - include:
+      file: db/changelog/sql/016-chat-invites-and-themes.sql

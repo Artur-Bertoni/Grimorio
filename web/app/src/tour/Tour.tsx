@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { lojaNav, useRota } from '@/shared/navigation/navigation'
+import { useRota } from '@/shared/navigation/navigation'
 import { formatarRota } from '@/shared/navigation/routes'
 import { Logo } from '@/shared/ui/Logo'
 import { useGuia } from '@/shared/state/guide'
@@ -11,7 +11,7 @@ import { focar, focaveis } from '@/shared/layers/focus'
 import { lojaCamadas } from '@/shared/layers/layers'
 import { abrePrologo, prologoVisto } from '@/immersion/prologue'
 import { som, somLigado } from '@/motion/sounds'
-import { abrirGuia, guiaDaTela, guiaInicial, guiaVisto } from './guides'
+import { abrirGuia, guiaInicial, guiaVisto } from './guides'
 import { musicaGrava, musicaQuer } from './music'
 import { fecharTour, lojaTour, quadroMostra, type Passo, type TourAberto } from './state'
 
@@ -35,10 +35,11 @@ const NOTA = (
 
 function alvoDe(p: Passo | undefined): HTMLElement | null {
   if (!p?.a) return null
-  const e = document.querySelector<HTMLElement>(p.a)
-  if (!e) return null
-  const r = e.getBoundingClientRect()
-  return r.width || r.height ? e : null
+  for (const e of document.querySelectorAll<HTMLElement>(p.a)) {
+    const r = e.getBoundingClientRect()
+    if (r.width || r.height) return e
+  }
+  return null
 }
 
 function Pontos({ total, atual }: Readonly<{ total: number; atual: number }>) {
@@ -227,7 +228,7 @@ function Cartao({ t }: Readonly<{ t: TourAberto }>) {
               {NOTA}
             </button>
             <button type="button" className="tbtn" data-t="pula" onClick={() => fecharTour()}>
-              Pular o guia
+              Pular o tour
             </button>
           </span>
         </div>
@@ -251,7 +252,7 @@ function Cartao({ t }: Readonly<{ t: TourAberto }>) {
 
 /* ---------- ABRIR SOZINHO ---------- */
 
-function useGuiasSozinhos(): void {
+function useGuiaInicialSozinho(): void {
   const rota = useRota()
   const papel = useApp((e) => e.papel)
   const cid = useApp((e) => e.cid)
@@ -271,12 +272,7 @@ function useGuiasSozinhos(): void {
         })
         return
       }
-      if (!guiaVisto(ini)) {
-        void abrirGuia(ini)
-        return
-      }
-      const id = guiaDaTela(lojaNav.get().rota, papel)
-      if (id && !guiaVisto(id)) void abrirGuia(id)
+      if (!guiaVisto(ini)) void abrirGuia(ini)
     }, 700)
     return () => clearTimeout(t)
   }, [chave, papel, cid, eu, pronto])
@@ -297,7 +293,7 @@ function usePrologoNaLista(): void {
 }
 
 export function Guias() {
-  useGuiasSozinhos()
+  useGuiaInicialSozinho()
   usePrologoNaLista()
   const t = useLoja(lojaTour, (e) => e.atual)
   if (!t) return null

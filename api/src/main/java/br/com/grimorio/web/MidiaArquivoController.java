@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.grimorio.model.Midia;
@@ -38,17 +39,20 @@ public class MidiaArquivoController {
     private final ArmazenamentoMidia volume;
     private final MidiaRepo midias;
     private final DescobrirService descobrir;
+    private final Atual atual;
 
-    public MidiaArquivoController(ArmazenamentoMidia volume, MidiaRepo midias, DescobrirService descobrir) {
+    public MidiaArquivoController(ArmazenamentoMidia volume, MidiaRepo midias, DescobrirService descobrir, Atual atual) {
+        this.atual = atual;
         this.volume = volume;
         this.midias = midias;
         this.descobrir = descobrir;
     }
 
     @GetMapping("/api/descobrir/{cid}/capa")
-    public void capaPublica(@PathVariable long cid, HttpServletRequest req, HttpServletResponse res) throws IOException {
+    public void capaPublica(@PathVariable long cid, @RequestParam(required = false) String k, HttpServletRequest req,
+                            HttpServletResponse res) throws IOException {
         res.setHeader("Content-Security-Policy", CSP_MIDIA);
-        String rel = descobrir.capaPublica(cid).getCapa();
+        String rel = descobrir.capaPublica(atual.id(), cid, k).getCapa();
         Midia m = midias.findFirstByCampanhaIdAndArquivo(cid, rel).orElse(null);
         if (m == null) {
             naoAchei(res);

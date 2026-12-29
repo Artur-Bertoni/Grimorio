@@ -163,7 +163,7 @@ Cada item foi conferido por busca no repositório inteiro (app, scripts, testes 
 
 Estão no [CONTRIBUTING.md](../CONTRIBUTING.md). Em resumo:
 
-- **Onde pôr:** `features/{área}/` para o que é de uma área; `shared/` para o que três ou mais usam e não depende de
+- **Onde adicionar:** `features/{área}/` para o que é de uma área; `shared/` para o que três ou mais usam e não depende de
   nenhuma; o núcleo para imersão, movimento, tema e guias; `app/` só para a casca.
 - **Import:** `./` dentro da pasta, `@/` fora, nunca `../`. De outra área, só os arquivos públicos (`PUBLICOS` no lint).
 - **Sem barril.** Quando `shared/` precisa avisar uma área, a área se inscreve.
@@ -198,7 +198,7 @@ Estão no [CONTRIBUTING.md](../CONTRIBUTING.md). Em resumo:
   - Mitigação: `git log --follow -M30%` e `git blame -M -C` ajudam.
   - Se o dono quiser o histórico limpo, commitar a mudança de pastas separada do formato e do resto.
 - **A lista de arquivos públicos é manual.** Arquivo novo que outra área precise e que não entre em `PUBLICOS` faz o
-  lint falhar, o que está certo. O risco é o contrário: alguém pôr na lista um arquivo interno, só para passar.
+  lint falhar, o que está certo. O risco é o contrário: alguém adicionar na lista um arquivo interno, só para passar.
 - **Duas versões do TypeScript.** O app compila com o 7 e o lint lê com o 6. Sintaxe que só o 7 entenda quebraria o
   lint, e não o build; o CI pega, mas a mensagem confunde.
 - **O verificador de ciclos é por regex**, não pelo compilador. Import escrito de um jeito que ele não lê (por

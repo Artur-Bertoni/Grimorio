@@ -35,8 +35,8 @@ html[data-estilo="investigacao"]{--rc:.25rem}
 html[data-estilo="ficcao"]{--rc:1.125rem .25rem 1.125rem .25rem}
 *{box-sizing:border-box}
 html{font-size:clamp(16px,calc(11px + .36vw),18px)}
-html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--fg);font:1rem/1.5 var(--body);
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--fg);font:1rem/1.5 var(--body);
 display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem 1rem}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
   radial-gradient(70% 55% at 50% 0%,color-mix(in srgb,var(--blood) 26%,transparent),transparent 70%),
@@ -114,6 +114,8 @@ html[data-fx="off"]::view-transition-group(*),html[data-fx="off"]::view-transiti
 .regras.falta,input.treme{animation:treme .45s}
 label.aceite{display:flex;gap:.625rem;align-items:flex-start;margin:1.125rem 0 0;font:400 .9375rem/1.45 var(--body);letter-spacing:0;text-transform:none;color:var(--fg2);cursor:pointer}
 label.aceite a{color:var(--gold)}
+.dcfoto{width:2.5rem;height:2.5rem;border-radius:50%;object-fit:cover;flex:0 0 auto;margin-top:-.5rem;border:1px solid var(--campo-borda)}
+#codigo{font:600 1.5rem/1 var(--ui);letter-spacing:.4em;text-align:center}
 label.aceite input{appearance:none;flex:0 0 auto;width:1.25rem;height:1.25rem;min-height:0;margin:.125rem 0 0;padding:0;border:1.5px solid var(--campo-borda);border-radius:.1875rem;background:var(--bg);cursor:pointer}
 label.aceite input:checked{background:var(--fg2) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M4 8.5l2.5 2.5L12 5.5%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/85% no-repeat;border-color:var(--fg2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -163,12 +165,6 @@ html:not([data-fx="off"]):not([data-fx="suave"]) .desp>div{animation:despflutua 
     <label for="senha">Senha</label>
     <input id="senha" name="senha" type="password" autocomplete="current-password" required aria-describedby="regras senhaErro">
     <span class="erro" id="senhaErro"></span>
-    <div id="campoCodigo" hidden>
-      <label for="codigo">Código do app autenticador</label>
-      <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-describedby="codigoDica codigoErro">
-      <span class="dica" id="codigoDica">Os 6 números que o app mostra agora.</span>
-      <span class="erro" id="codigoErro"></span>
-    </div>
     <ul class="regras" id="regras" hidden aria-live="polite">
       <li data-r="tam">8 caracteres ou mais<span class="sr"> (falta)</span></li><li data-r="login">diferente do login<span class="sr"> (falta)</span></li>
     </ul>
@@ -196,10 +192,22 @@ html:not([data-fx="off"]):not([data-fx="suave"]) .desp>div{animation:despflutua 
     <input id="dcLogin" autocapitalize="none" autocomplete="username" aria-describedby="dcLoginDica dcLoginErro">
     <span class="dica" id="dcLoginDica">Sem espaço, de 3 a 40 letras ou números.</span>
     <span class="erro" id="dcLoginErro"></span>
+    <label class="aceite" for="dcNome" id="dcNomeL"><input id="dcNome" type="checkbox" checked><span id="dcNomeTx">Usar o meu nome de lá como nome na mesa</span></label>
+    <label class="aceite" for="dcFoto" id="dcFotoL" hidden><input id="dcFoto" type="checkbox" checked><span id="dcFotoTx">Usar a minha foto de lá no perfil</span><img class="dcfoto" id="dcFotoImg" alt="" referrerpolicy="no-referrer"></label>
     <label class="aceite" for="dcAceite"><input id="dcAceite" type="checkbox" aria-describedby="dcAceiteErro"><span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">termos de uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
     <span class="erro" id="dcAceiteErro"></span>
     <button class="btn" id="dcB" type="submit">Criar a conta</button>
     <div class="acoes"><button type="button" class="lnk" id="dcVolta">Voltar para entrar</button></div>
+  </form>
+
+  <form id="fCod" novalidate hidden>
+    <h2>Verificação em duas etapas</h2>
+    <p class="hint" id="codTexto">Abra o app autenticador e digite os 6 números que ele mostra agora.</p>
+    <label for="codigo">Código</label>
+    <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-describedby="codigoErro">
+    <span class="erro" id="codigoErro"></span>
+    <button class="btn" id="codB" type="submit">Confirmar</button>
+    <div class="acoes"><button type="button" class="lnk" id="codVolta">Voltar para entrar</button></div>
   </form>
 
   <form id="fEsq" novalidate hidden>

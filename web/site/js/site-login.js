@@ -42,30 +42,28 @@
   var params=new URLSearchParams(location.search), convite=params.get("convite")||"", token=params.get("redefinir")||"", confirmar=params.get("confirmar")||"";
   var modo=params.has("criar")?"criar":"entrar", porEmail=false;
 
-  function mostra(qual){ f.hidden=qual!=="f"; $("fEsq").hidden=qual!=="esq"; $("fRed").hidden=qual!=="red"; $("fDc").hidden=qual!=="dc"; }
+  function mostra(qual){ f.hidden=qual!=="f"; $("fEsq").hidden=qual!=="esq"; $("fRed").hidden=qual!=="red"; $("fDc").hidden=qual!=="dc"; $("fCod").hidden=qual!=="cod"; }
   function pinta(){
     var criar=(modo==="criar");
     b.textContent=criar?"Criar conta":"Entrar";
     campoNome.hidden=!criar;
-    if(criar)$("campoCodigo").hidden=true;
     $("nome").required=criar;
     senhaEl.setAttribute("autocomplete",criar?"new-password":"current-password");
     alt.textContent=criar?"Já tenho conta":"Criar uma conta";
     $("esqueci").hidden=criar;
     hint.textContent=convite
-      ? "Você recebeu um convite. Entre ou crie sua conta para ir direto à campanha."
-      : (criar ? "" : "Recebeu um convite? Abra o link para entrar direto na mesa.");
+      ? "Você recebeu um convite. Entre ou crie sua conta para ver a campanha e pedir para entrar."
+      : "";
     hint.hidden=!hint.textContent;
     $("login").placeholder=criar?"sem espaço, ex.: ana.souza":"";
     if(!criar){ regras.hidden=true; regras.classList.remove("falta"); }
     else if(senhaEl.value){ regras.hidden=false; faltaNaSenha(senhaEl.value); }
   }
-  $("login").addEventListener("input",function(){ if(!$("campoCodigo").hidden){ $("campoCodigo").hidden=true; erroCampo("codigo",""); } });
   alt.onclick=function(){ modo=(modo==="criar")?"entrar":"criar"; limpaErros(f); pinta(); $("login").focus(); };
 
   var DESPERTA={floresta:"A floresta desperta",pergaminho:"Soprando a poeira das páginas",taverna:"Abrindo as portas da taverna",sangue:"O coração volta a bater",
     abismo:"Subindo das profundezas",veu:"O véu se ergue",luar:"A lua se levanta",noir:"Acendendo as luzes do escritório",dossie:"Destrancando os arquivos",
-    cinza:"Religando os sistemas",neon:"Religando a rede",
+    cinza:"Religando os sistemas",neon:"Religando a rede",alien:"Os esporos despertam",
     dragao:"O dragão abre um olho",ouro:"Destrancando o cofre",maldicao:"A maldição desperta",vapor:"Pondo as caldeiras para ferver"};
   var acordado=null, lento=false, pedindo=false, mostrouEm=0;
   function despertar(){ var d=$("desp"), mostra=lento&&pedindo;
@@ -147,10 +145,7 @@
   function recusouLogin(r){
     return r.json().catch(function(){return {};}).then(function(j){
       b.disabled=false; pinta(); guardaAcordou("");
-      if(j&&(j.codigo==="duas-etapas"||j.codigo==="codigo-errado")){
-        $("campoCodigo").hidden=false; $("codigo").value="";
-        if(j.codigo==="codigo-errado"){ erroCampo("codigo",frase(j.erro)); treme($("codigo")); }
-        $("codigo").focus(); return; }
+      if(j&&j.codigo==="duas-etapas"){ pedeCodigo(); return; }
       senhaEl.value="";
       if(document.activeElement===senhaEl)senhaEl.blur();
       erroCampo("senha",frase(j?.erro||"login ou senha inválidos"));
@@ -159,7 +154,6 @@
   function entrar(login,senha,email){
     var body=new URLSearchParams();
     body.set("login",login); body.set("senha",senha);
-    if(!$("campoCodigo").hidden)body.set("codigo",$("codigo").value.replace(/\s/g,""));
     acorda(true).then(function(){ return fetch("/api/login",{method:"POST",credentials:"same-origin",headers:cabecalho(false),body:body.toString()}); })
       .then(function(r){
         if(!r.ok)return recusouLogin(r);
@@ -168,6 +162,24 @@
       })
       .catch(function(){ b.disabled=false; pinta(); avisa(FORA); });
   }
+
+  function pedeCodigo(){ limpaErros($("fCod")); mostra("cod"); $("codigo").value=""; $("codigo").focus(); }
+  $("codVolta").onclick=function(){ fetch("/api/publico/duas-etapas",{method:"DELETE",credentials:"same-origin",headers:cabecalho(true)}).catch(function(){ /* sem volta */ });
+    limpaErros($("fCod")); mostra("f"); senhaEl.value=""; $("login").focus(); };
+  $("codigo").addEventListener("animationend",function(){ $("codigo").classList.remove("treme"); });
+  $("fCod").onsubmit=function(e){ e.preventDefault(); limpaErros($("fCod"));
+    var cod=$("codigo").value.replace(/\s/g,"");
+    if(!/^\d{6,8}$/.test(cod)){ erroCampo("codigo","Digite os 6 números do app."); treme($("codigo")); return; }
+    $("codB").disabled=true;
+    acorda(true).then(function(){ return fetch("/api/ping",{credentials:"same-origin"}); })
+      .then(function(){ return fetch("/api/publico/duas-etapas",{method:"POST",credentials:"same-origin",headers:cabecalho(true),body:JSON.stringify({codigo:cod})}); })
+      .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){
+        if(r.ok){ location.href=j.destino||destino(); return; }
+        $("codB").disabled=false;
+        if(r.status===410){ mostra("f"); senhaEl.value=""; avisa(j?.erro||"o tempo acabou. Entre de novo."); $("login").focus(); return; }
+        if(r.status===429){ avisa(j?.erro||"tentativas demais. Espere um pouco."); return; }
+        $("codigo").value=""; erroCampo("codigo",frase(j?.erro||"código errado")); treme($("codigo")); }); })
+      .catch(function(){ $("codB").disabled=false; avisa(FORA); }); };
 
   $("esqueci").onclick=function(){ limpaErros(f); mostra("esq");
     $("esqTexto").textContent=porEmail
@@ -220,7 +232,6 @@
     erro:["O "+r+" não respondeu. Tente de novo em instantes."],
     fora:["Entrar com o "+r+" não está disponível agora."],
     muitas:["Tentativas demais. Espere um pouco e tente de novo."],
-    "duas-etapas":["Esta conta usa a verificação em duas etapas: entre com o login, a senha e o código."],
     desativada:["Esta conta foi desativada."],
     "email-em-uso":["Já existe uma conta com esse e-mail. Entre com a senha e ligue o "+r+" em Configurações › Conta."]
   }; }
@@ -241,6 +252,9 @@
         mostra("dc");
         $("dcTitulo").textContent="Criar a conta com o "+r;
         $("dcTexto").textContent="Você entrou no "+r+" como "+j.nome+(j.email?" ("+j.email+")":"")+". Escolha o login da sua conta no Grimório.";
+        $("dcNomeTx").textContent="Usar o nome "+(j.nome||"de lá")+" na mesa";
+        $("dcFotoL").hidden=!j.foto;
+        if(j.foto){ $("dcFotoImg").src=j.foto; $("dcFotoTx").textContent="Usar a minha foto do "+r+" no perfil"; }
         $("dcLogin").value=j.sugestao||""; $("dcLogin").focus(); })
       .catch(function(){ avisa(FORA); });
   }
@@ -252,7 +266,7 @@
     $("dcB").disabled=true; $("dcB").textContent="Criando…";
     acorda(true).then(function(){ return fetch("/api/ping",{credentials:"same-origin"}); })
       .then(function(){ return fetch("/api/publico/"+foraAtual+"/criar",{method:"POST",credentials:"same-origin",headers:cabecalho(true),
-        body:JSON.stringify({login:lg,aceite:true})}); })
+        body:JSON.stringify({login:lg,aceite:true,usarNome:$("dcNome").checked,usarFoto:!$("dcFotoL").hidden&&$("dcFoto").checked})}); })
       .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){
         if(r.ok){ location.href=destino(); return; }
         $("dcB").disabled=false; $("dcB").textContent="Criar a conta";
@@ -268,5 +282,9 @@
   if(confirmar) confirmaEmail();
   if(voltaDc==="novo") contaPorFora(deFora);
   else if(voltaDc){ var v=voltaDeFora(FORAS[deFora].rot)[voltaDc]; if(v) avisa(v[0],v[1],v[2]); }
-  if(token){ mostra("red"); $("redSenha").focus(); } else if(voltaDc!=="novo") $("login").focus();
+  var etapa=params.get("etapa")==="codigo";
+  if(etapa){ params.delete("etapa"); history.replaceState({},"",location.pathname+(params.toString()?"?"+params.toString():"")); }
+  if(token){ mostra("red"); $("redSenha").focus(); }
+  else if(etapa) pedeCodigo();
+  else if(voltaDc!=="novo") $("login").focus();
 })();

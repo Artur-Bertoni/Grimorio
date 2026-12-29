@@ -21,7 +21,7 @@ function ItemGuia({ id }: Readonly<{ id: string }>) {
         type="button"
         className="btn sec m"
         data-guia={id}
-        aria-label={'Ver o guia: ' + g.nome}
+        aria-label={'Ver o tour: ' + g.nome}
         onClick={() => {
           void abrirGuia(id)
         }}
@@ -45,7 +45,7 @@ export function GuiasDaConta() {
     try {
       localStorage.setItem('grim_guia_musica', on ? '1' : '0')
       setMusica(on)
-      aviso(on ? 'Música dos guias ligada' : 'Música dos guias desligada', 'ok')
+      aviso(on ? 'Música dos tours ligada' : 'Música dos tours desligada', 'ok')
     } catch {
       aviso('Não consegui guardar a escolha neste aparelho.', 'erro')
     }
@@ -54,7 +54,8 @@ export function GuiasDaConta() {
   return (
     <>
       <p className="lead" data-monta>
-        Um guia rápido por todas as abas e um para cada aba. Também abrem pelo botão ? ao lado do título.
+        Um tour rápido por todas as abas e um para cada aba, quando você quiser. Eles também abrem pelo botão ? ao lado
+        do título.
       </p>
       <div className="addrow" data-monta>
         <button
@@ -65,7 +66,7 @@ export function GuiasDaConta() {
             void abrirGuia(inicial)
           }}
         >
-          Rever o guia inicial
+          Rever o tour inicial
         </button>
       </div>
       {gruposDeGuias(papel, v).map((g) => (
@@ -90,7 +91,7 @@ export function GuiasDaConta() {
             aria-describedby="guiaMusD"
             onChange={(e) => trocaMusica(e.target.checked)}
           />
-          <span>Música medieval de fundo durante os guias</span>
+          <span>Música medieval de fundo durante os tours</span>
           <span className="dica" id="guiaMusD">
             {som ? 'Segue o volume dos sons, em Movimento e sons.' : 'Ligue os sons em Movimento e sons para ouvir.'}
           </span>

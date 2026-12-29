@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
-import { Campo } from '@/shared/ui/page'
 import { usePaginacao } from '@/shared/ui/pagination'
 import { api } from '@/shared/lib/api'
 import { paginaInicial } from '@/shared/state/pages'
@@ -13,7 +12,15 @@ import { aviso } from '@/shared/layers/layers'
 import { avisoDaSenha, DICA_SENHA, faltaNaSenha } from '@/features/settings/Account'
 import { emLista, falhou, useCarga } from './common'
 
-type Conta = { id: number; nome: string; login: string; campanhas: number; admin: boolean; ativo: boolean }
+type Conta = {
+  id: number
+  nome: string
+  login: string
+  campanhas: number
+  admin: boolean
+  ativo: boolean
+  apoiador?: boolean
+}
 
 function trocaSenha(c: Conta): void {
   const validaSenha = (v: unknown): string => avisoDaSenha(faltaNaSenha(typeof v === 'string' ? v : '', c.login))
@@ -31,75 +38,12 @@ function trocaSenha(c: Conta): void {
   )
 }
 
-function NovaConta({ depois }: Readonly<{ depois: () => void }>) {
-  const [login, setLogin] = useState('')
-  const [nome, setNome] = useState('')
-  const [senha, setSenha] = useState('')
-  const [erro, setErro] = useState('')
-
-  async function cria(): Promise<void> {
-    const falta = faltaNaSenha(senha, login)
-    if (falta.length) {
-      setErro(avisoDaSenha(falta))
-      return
-    }
-    setErro('')
-    try {
-      await api('/api/admin/usuarios', { method: 'POST', body: { login, nome, senha } })
-      setLogin('')
-      setNome('')
-      setSenha('')
-      aviso('Conta criada', 'ok')
-      depois()
-    } catch (e) {
-      falhou(e)
-    }
-  }
-
-  return (
-    <section className="fld sis-sec" aria-labelledby="sisNovaT" data-monta>
-      <h3 className="flb" id="sisNovaT">
-        Criar uma conta
-      </h3>
-      <div className="form cvform">
-        <Campo id="auL" rotulo="Login" valor={login} muda={setLogin} />
-        <Campo id="auN" rotulo="Nome" valor={nome} muda={setNome} />
-        <Campo
-          id="auS"
-          rotulo="Senha"
-          tipo="password"
-          auto="new-password"
-          valor={senha}
-          muda={(v) => {
-            setSenha(v)
-            setErro('')
-          }}
-          erro={erro}
-          aoEnter={() => {
-            void cria()
-          }}
-        />
-        <button
-          type="button"
-          className="btn sec m"
-          id="auGo"
-          onClick={() => {
-            void cria()
-          }}
-        >
-          Criar a conta
-        </button>
-      </div>
-      <p className="sm muted">A senha precisa ter 8 caracteres ou mais e ser diferente do login.</p>
-    </section>
-  )
-}
-
 export function Contas() {
   const { Vm, vmin } = useVocab()
   const eu = useApp((e) => e.eu?.id)
   const { dado, erro, recarrega } = useCarga<Conta[]>('/api/admin/usuarios', emLista)
   const [q, setQ] = useState('')
+  const [apoios, setApoios] = useState<Record<number, boolean>>({})
   const termo = norm(q).trim()
   const todas = dado ?? []
   const lista = todas.filter((u) => !termo || norm(u.nome + ' ' + u.login).includes(termo))
@@ -111,6 +55,18 @@ export function Contas() {
       aviso(c.admin ? 'Deixou de ser admin' : 'Agora é admin', 'ok')
       recarrega()
     } catch (e) {
+      falhou(e)
+    }
+  }
+
+  async function mudaApoiador(c: Conta, v: boolean): Promise<void> {
+    setApoios((a) => ({ ...a, [c.id]: v }))
+    try {
+      await api('/api/admin/usuarios/' + c.id, { method: 'PUT', body: { apoiador: v } })
+      aviso((v ? 'Apoio marcado: ' : 'Apoio desmarcado: ') + c.nome, 'ok')
+      recarrega()
+    } catch (e) {
+      setApoios((a) => ({ ...a, [c.id]: !v }))
       falhou(e)
     }
   }
@@ -154,6 +110,7 @@ export function Contas() {
                   {Vm('campanhas')}
                 </th>
                 <th scope="col">Acesso</th>
+                <th scope="col">Apoiador</th>
                 <th scope="col">
                   <span className="sr-only">Ações</span>
                 </th>
@@ -173,6 +130,20 @@ export function Contas() {
                     {u.admin && <span className="chip g">admin</span>}
                     {!u.ativo && <span className="chip b">desativada</span>}
                     {!u.admin && u.ativo && <span className="muted sm">comum</span>}
+                  </td>
+                  <td data-rot="Apoiador">
+                    <label className="sw">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        data-sisapoio={u.id}
+                        checked={apoios[u.id] ?? !!u.apoiador}
+                        onChange={(e) => {
+                          void mudaApoiador(u, e.target.checked)
+                        }}
+                      />
+                      <span className="sr-only">Apoiador · {u.nome}</span>
+                    </label>
                   </td>
                   <td className="sis-acoes">
                     <button type="button" className="tbtn" data-pw={u.id} onClick={() => trocaSenha(u)}>
@@ -216,7 +187,7 @@ export function Contas() {
   return (
     <>
       <p className="lead" data-monta>
-        Crie contas, troque senhas e dê acesso à administração.
+        Crie contas, troque senhas, dê acesso à administração e marque quem apoia o Grimório.
       </p>
       <div className="sis-filtro" data-monta>
         <label className="rotulo cresce">
@@ -241,7 +212,6 @@ export function Contas() {
       <div id="sisUs" data-monta>
         {corpo}
       </div>
-      <NovaConta depois={recarrega} />
     </>
   )
 }

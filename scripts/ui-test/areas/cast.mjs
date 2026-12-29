@@ -52,10 +52,10 @@ export default async function areaElenco() {
   await pg.keyboard.press('Escape');
   await espera(400);
   const chip = pg.locator(visivel + '.cad').first().locator('[data-ellib]');
-  ok(await chip.getAttribute('aria-pressed') !== antes, 'o chip do cartao acompanha');
+  ok(await chip.getAttribute('aria-pressed') !== antes, 'o olho do cartao acompanha');
   await chip.click();
   await espera(400);
-  ok((await pg.locator('.ov').count()) === 0 && await chip.getAttribute('aria-pressed') === antes, 'o chip alterna sem abrir o item');
+  ok((await pg.locator('.ov').count()) === 0 && await chip.getAttribute('aria-pressed') === antes, 'o olho alterna sem abrir o item');
   await pg.locator(visivel + '.cad').first().locator('[data-eled]').click();
   await espera(500);
   ok((await pg.locator('.ov [role=dialog] .stit').innerText()).startsWith('Editar'), 'o lapis abre o formulario');

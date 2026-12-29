@@ -234,7 +234,7 @@ const manifesto: Manifesto = {
     'Sinal pesado demais? Mais ações › Imersão troca a intensidade na hora.',
     'Clarões, tremor e cursor do tema desligam um a um em Configurações › Imersão.',
     'Arraste pelas três barrinhas para reordenar qualquer lista.',
-    'Cada aba tem um guia: o botão ? ao lado do título abre o tutorial.',
+    'Cada aba tem um tour: o botão ? ao lado do título o abre.',
   ],
   vazio: [
     'Nenhum sinal neste setor.',

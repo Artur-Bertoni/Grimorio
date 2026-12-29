@@ -43,7 +43,7 @@ O projeto tem um desenvolvedor e um agente, e o `CLAUDE.md` é o mapa do código
 
 | | A. Ficar por camada | B. Por feature (híbrida) | C. Só juntar o mapa e a sessão |
 |---|---|---|---|
-| O que é | Manter as pastas; só documentar e pôr regras | `features/{área}/` com tela, estado, janelas e formulários da área; `shared/` com o que três ou mais áreas usam; a casca e as ilhas de hoje (`immersion`, `motion`, `theme`, `tour`) ficam | Mover só as duas áreas mais espalhadas para `features/map` e `features/session` |
+| O que é | Manter as pastas; só documentar e adicionar regras | `features/{área}/` com tela, estado, janelas e formulários da área; `shared/` com o que três ou mais áreas usam; a casca e as ilhas de hoje (`immersion`, `motion`, `theme`, `tour`) ficam | Mover só as duas áreas mais espalhadas para `features/map` e `features/session` |
 | Arquivos movidos | 0 | ~150 | ~35 |
 | Coesão | baixa (área em até 6 pastas) | alta | alta nas duas áreas, baixa no resto |
 | Fronteiras verificáveis | não | sim (regra de lint por pasta) | parcial |

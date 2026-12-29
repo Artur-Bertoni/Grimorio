@@ -10,7 +10,7 @@ function quando(ms: number): string {
   return d.toDateString() === new Date().toDateString() ? HORA.format(d) : DIA.format(d) + ', ' + HORA.format(d)
 }
 
-type Msg = { id: number; de: number; texto: string; em: number; nome?: string }
+type Msg = { id: number; de: number; texto: string; em: number; nome?: string; convite?: unknown }
 type Conv = { mensagens: Msg[]; mais: boolean; carregando: boolean; erro: string }
 
 type Props = {
@@ -24,9 +24,26 @@ type Props = {
   enviar: (texto: string) => Promise<boolean>
   anteriores: () => void
   tentar: () => void
+  podeEscrever?: boolean
+  semEscrever?: string
+  especial?: (m: Msg, minha: boolean) => ReactNode
 }
 
-export function Chat({ chave, titulo, cabeca, c, eu, comNomes, vazio, enviar, anteriores, tentar }: Readonly<Props>) {
+export function Chat({
+  chave,
+  titulo,
+  cabeca,
+  c,
+  eu,
+  comNomes,
+  vazio,
+  enviar,
+  anteriores,
+  tentar,
+  podeEscrever = true,
+  semEscrever,
+  especial,
+}: Readonly<Props>) {
   const [texto, setTexto] = useState('')
   const [enviando, setEnviando] = useState(false)
   const rolo = useRef<HTMLOListElement>(null)
@@ -82,6 +99,16 @@ export function Chat({ chave, titulo, cabeca, c, eu, comNomes, vazio, enviar, an
           {c.mensagens.map((m, i) => {
             const minha = m.de === eu
             const mostraNome = comNomes && !minha && c.mensagens[i - 1]?.de !== m.de
+            const fora = especial?.(m, minha)
+            if (fora)
+              return (
+                <li key={m.id} className={'sclmsg especial' + (minha ? ' minha' : '')}>
+                  {fora}
+                  <time className="sclhora" dateTime={new Date(m.em).toISOString()}>
+                    {quando(m.em)}
+                  </time>
+                </li>
+              )
             return (
               <li key={m.id} className={'sclmsg' + (minha ? ' minha' : '')}>
                 <span className={mostraNome ? 'sclautor' : 'sr-only'}>
@@ -97,7 +124,9 @@ export function Chat({ chave, titulo, cabeca, c, eu, comNomes, vazio, enviar, an
           })}
         </ol>
       )}
+      {!podeEscrever && <p className="muted sm sclsemescrever">{semEscrever}</p>}
       <form
+        hidden={!podeEscrever}
         className="sclcompor"
         onSubmit={(e) => {
           e.preventDefault()

@@ -34,11 +34,19 @@ public class Amizade {
     @Column(name = "aceita_em")
     private Instant aceitaEm;
 
+    @Column(length = 300)
+    private String nota;
+
     public Amizade() { }
 
     public Amizade(Long deId, Long paraId) {
+        this(deId, paraId, null);
+    }
+
+    public Amizade(Long deId, Long paraId, String nota) {
         this.deId = deId;
         this.paraId = paraId;
+        this.nota = nota;
     }
 
     public Long getId() { return id; }
@@ -51,6 +59,7 @@ public class Amizade {
     public Instant getCriadoEm() { return criadoEm; }
     public Instant getAceitaEm() { return aceitaEm; }
     public void setAceitaEm(Instant v) { this.aceitaEm = v; }
+    public String getNota() { return nota; }
     public boolean aceita() { return ACEITA.equals(estado); }
     public Long outro(Long eu) { return Objects.equals(deId, eu) ? paraId : deId; }
 }

@@ -4,9 +4,15 @@ import { aviso, avisoAcao } from '@/shared/layers/layers'
 import { navega } from '@/shared/navigation/navigation'
 import { recarregaSessao, useApp, useVocab, type Campanha } from '@/shared/state/state'
 import { Capa } from '@/features/campaigns/CampaignList'
-import { CorpoDoCartao } from '@/features/campaigns/discover-window'
+import { CorpoDoCartao, verNoDescobrir } from '@/features/campaigns/discover-window'
+import { FundoDoMundo, useVestePele } from '@/features/social/profile-window'
+import { TEMAS } from '@/theme/themes'
 
 const RESUMO_MAX = 1500
+
+const LISTA_DE_TEMAS = Object.entries(TEMAS)
+  .map(([id, t]) => ({ id, nome: t.nome }))
+  .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 
 export type RascunhoDaDivulgacao = {
   publica: boolean
@@ -14,6 +20,7 @@ export type RascunhoDaDivulgacao = {
   resumo: string
   frequencia: string
   escondeLotada: boolean
+  tema: string
 }
 
 export function rascunhoDe(c: Campanha | undefined): RascunhoDaDivulgacao {
@@ -23,16 +30,20 @@ export function rascunhoDe(c: Campanha | undefined): RascunhoDaDivulgacao {
     resumo: c?.resumoPublico ?? '',
     frequencia: c?.frequencia ?? '',
     escondeLotada: !!c?.escondeLotada,
+    tema: c?.temaPublico ?? '',
   }
 }
 
 export function PreviaDoDescobrir({ cid, r }: Readonly<{ cid: number; r: RascunhoDaDivulgacao }>) {
   const c = useApp((e) => e.campanhas.find((x) => x.id === cid))
   const eu = useApp((e) => e.eu)
+  const tema = r.tema || c?.tema
+  const ref = useVestePele<HTMLDivElement>(tema)
   if (!c || !eu) return null
   const jogadores = c.jogadores ?? 0
   return (
-    <div className={'ccard dccard' + (r.publica ? '' : ' dcfora')} aria-hidden="true">
+    <div ref={ref} className={'ccard dccard vivo' + (r.publica ? '' : ' dcfora')} aria-hidden="true">
+      <FundoDoMundo tema={tema} key={tema} />
       <CorpoDoCartao
         c={{
           nome: c.nome,
@@ -74,6 +85,7 @@ export function Divulgacao({
         resumo: r.resumo,
         frequencia: r.frequencia,
         escondeLotada: r.escondeLotada,
+        tema: r.tema,
       },
     })
       .then(() => recarregaSessao())
@@ -133,7 +145,7 @@ export function Divulgacao({
           }}
         />
         <span className="sm muted">
-          Não mostra nada do guia. {r.resumo.length}/{RESUMO_MAX}
+          Máximo de caracteres: {r.resumo.length}/{RESUMO_MAX}
         </span>
       </div>
       <div className="campos2">
@@ -155,7 +167,7 @@ export function Divulgacao({
             }}
           />
           <span className="sm muted" id="caVagasD">
-            {jogadores === 1 ? '1 já na mesa' : jogadores + ' já na mesa'}
+            {jogadores + ' já na mesa'}
           </span>
         </div>
         <div className="fc">
@@ -174,6 +186,31 @@ export function Divulgacao({
             }}
           />
         </div>
+      </div>
+      <div className="fc">
+        <label className="flb" htmlFor="caTema">
+          Tema da divulgação
+        </label>
+        <select
+          id="caTema"
+          className="inp"
+          value={r.tema}
+          aria-describedby="caTemaD"
+          onChange={(e) => {
+            const tema = e.target.value
+            setR((x) => ({ ...x, tema }))
+          }}
+        >
+          <option value="">{'O sugerido para a ' + vmin('mesa')}</option>
+          {LISTA_DE_TEMAS.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.nome}
+            </option>
+          ))}
+        </select>
+        <span className="dica" id="caTemaD">
+          O mundo com que o cartão e a janela aparecem no Descobrir.
+        </span>
       </div>
       <label className="sw">
         <input
@@ -203,6 +240,11 @@ export function Divulgacao({
         >
           Salvar a divulgação
         </button>
+        {c?.publica && (
+          <button type="button" className="btn fant m" id="caVerDesc" onClick={() => verNoDescobrir(cid)}>
+            Ver no Descobrir
+          </button>
+        )}
       </div>
     </section>
   )

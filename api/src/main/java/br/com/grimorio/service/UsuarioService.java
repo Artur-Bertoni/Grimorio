@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.nio.charset.StandardCharsets;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.repo.AmizadeRepo;
@@ -107,6 +108,28 @@ public class UsuarioService implements UserDetailsService {
         u.setSenhaHash(enc.encode(senha));
         u.setAdmin(admin);
         u.setTermosAceitosEm(termosAceitosEm);
+        return repo.save(u);
+    }
+
+    @Transactional
+    public void aceitaTermos(Long id) {
+        Usuario u = buscar(id);
+        u.setTermosAceitosEm(Instant.now());
+        repo.save(u);
+    }
+
+    @Transactional
+    public Usuario trocarLogin(Long id, String novo) {
+        Usuario u = buscar(id);
+        String l = novo == null ? "" : novo.trim().toLowerCase();
+        if (!l.matches("[a-z0-9._-]{3,40}"))
+            throw new IllegalArgumentException("o login precisa ter de 3 a 40 caracteres, só com letras, números, ponto, hífen ou sublinhado");
+        if (l.equals(u.getLogin())) return u;
+        if (!l.equalsIgnoreCase(u.getLogin()) && repo.existsByLoginIgnoreCase(l))
+            throw new IllegalArgumentException("esse login já existe");
+        if (!u.isSemSenha() && enc.matches(l, u.getSenhaHash()))
+            throw new IllegalArgumentException("o login não pode ser igual à senha");
+        u.setLogin(l);
         return repo.save(u);
     }
 
@@ -234,6 +257,27 @@ public class UsuarioService implements UserDetailsService {
         return t;
     }
 
+    public static final List<String> NOTIFICACOES = List.of(
+            "push.pedido", "email.pedido", "push.decidido", "email.decidido", "push.amizade", "push.mensagem", "push.grupo");
+
+    public static Map<String, Boolean> notificacoes(Usuario u) {
+        Map<String, Boolean> m = new java.util.LinkedHashMap<>();
+        for (String k : NOTIFICACOES) m.put(k, u.querNotificacao(k));
+        return m;
+    }
+
+    @Transactional
+    public void definirNotificacoes(Long id, Map<String, Boolean> escolhas) {
+        Usuario u = buscar(id);
+        Map<String, Boolean> m = notificacoes(u);
+        for (Map.Entry<String, Boolean> e : escolhas.entrySet()) {
+            if (!NOTIFICACOES.contains(e.getKey())) throw new IllegalArgumentException("notificação desconhecida");
+            if (e.getValue() != null) m.put(e.getKey(), e.getValue());
+        }
+        u.setNotificacoesFora(String.join(",", m.entrySet().stream().filter(e -> !e.getValue()).map(Map.Entry::getKey).toList()));
+        repo.save(u);
+    }
+
     @Transactional
     public void definirExibicao(Long id, Boolean whatsapp, Boolean discord, Boolean google, String tema) {
         Usuario u = buscar(id);
@@ -322,11 +366,12 @@ public class UsuarioService implements UserDetailsService {
     }
 
     @Transactional
-    public Usuario criarPorFora(String provedor, String login, String externo, String nome, String email, boolean admin) {
+    public Usuario criarPorFora(String provedor, String login, String externo, String nome, String email, boolean admin,
+                                boolean usaONome) {
         if (achaPorFora(provedor, externo).isPresent()) throw new JaLigada();
         byte[] b = new byte[24];
         sorte.nextBytes(b);
-        Usuario u = nova(login, nome, java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(b), admin, Instant.now());
+        Usuario u = nova(login, usaONome ? nome : null, java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(b), admin, Instant.now());
         poeFora(u, provedor, externo, nome, email);
         u.setSemSenha(true);
         u = repo.save(u);
@@ -429,6 +474,13 @@ public class UsuarioService implements UserDetailsService {
         if (u.isAdmin() && !ativo) throw new IllegalArgumentException("não dá para desativar um administrador");
         u.setAtivo(ativo);
         repo.save(u);
+    }
+
+    @Transactional
+    public Usuario apoiador(Long id, boolean apoiador) {
+        Usuario u = buscar(id);
+        u.setApoiador(apoiador);
+        return repo.save(u);
     }
 
     @Transactional

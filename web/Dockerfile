@@ -4,6 +4,7 @@ COPY app/package.json app/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY app/ ./
 COPY site/texts/updates /site/texts/updates
+COPY site/texts/privacy.md site/texts/terms.md /site/texts/
 RUN npm run build && find dist -name "*.map" -delete
 
 FROM caddy:2-alpine

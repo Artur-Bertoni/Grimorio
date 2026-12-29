@@ -20,6 +20,15 @@ export default async function areaSocial() {
   ok(await lado.locator('[data-amigo="2"]').isVisible(), 'a amiga aparece na lista');
   await foto('social-barra');
 
+  await fecha();
+  for (const [rota, onde] of [['#/c/1/home', 'dentro de uma campanha'], ['#/configuracoes', 'nas Configuracoes'], ['#/c/1/sessoes', 'nas sessoes']]) {
+    await vaiPara(rota); // NOSONAR
+    ok(await espere(btn) && await btn.isVisible(), 'o botao de amigos aparece ' + onde); // NOSONAR
+  }
+  await vaiPara('#/campanhas');
+  await btn.click();
+  ok(await espere(lado), 'e a barra abre de novo');
+
   titulo('social: conversa');
   await lado.locator('[data-amigo="2"]').click();
   ok(await espere(lado.locator('.sclmsg')), 'a conversa abre com a mensagem');
@@ -32,9 +41,30 @@ export default async function areaSocial() {
   await espera(400);
   ok(await lado.locator('#sclLogin').isVisible(), 'voltar leva a lista de amigos');
 
+  titulo('social: convite na conversa');
+  ok(await espere(lado.locator('#sclOut')), 'quem convidou sem ser amigo aparece em Outras conversas');
+  await lado.locator('[data-amigo="7"]').click();
+  ok(await espere(lado.locator('.sclconvite[data-convite="13"]')), 'o convite chega na conversa como cartao');
+  ok(await lado.locator('.sclsemescrever').isVisible() && !(await lado.locator('#sclTexto').isVisible()), 'sem amizade nem mesa, a conversa so mostra o cartao');
+  await lado.locator('[data-cvver]').click();
+  const dcj = pg.locator('.dcjan');
+  ok(await espere(dcj.locator('#dcEntrar')), 'Ver campanha abre a janela com Entrar');
+  await dcj.locator('#dcEntrar').click();
+  ok(await espere(pg.locator('.toast', { hasText: 'Você entrou em A Casa no Rio' })), 'Entrar poe a pessoa na campanha');
+  await pg.waitForFunction(() => /#\/c\/13\//.test(location.hash), null, { timeout: 5000 }).catch(() => {});
+  ok(/#\/c\/13\//.test(pg.url()), 'e leva a campanha', pg.url());
+  if (await lado.isVisible().catch(() => false)) await fecha();
+  await vaiPara('#/campanhas');
+  await btn.click();
+  ok(await espere(lado.locator('#sclLogin')), 'a barra abre de novo na lista');
+
   titulo('social: pedir amizade pelo login');
-  await lado.locator('#sclLogin').fill('rubia');
-  await lado.locator('.scladd button[type=submit]').click();
+  await lado.locator('#sclLogin').fill('rub');
+  ok(await espere(lado.locator('.sclachadas [data-achada]', { hasText: '' }).first()), 'escrever parte do login mostra as contas mais parecidas');
+  ok((await lado.locator('.sclachadas .scllin').count()) <= 3, 'no maximo tres contas');
+  await lado.locator('.sclachadas .scllin', { hasText: 'Rúbia' }).locator('[data-achada]').click();
+  await lado.locator('#sclNota').fill('Sou da mesa de sabado');
+  await lado.locator('#sclEnvia').click();
   ok(await espere(lado.locator('.sclul', { hasText: 'Rúbia' })), 'o pedido fica esperando resposta');
   await fecha();
   ok(!(await lado.isVisible().catch(() => false)), 'Esc fecha a barra');
@@ -66,6 +96,42 @@ export default async function areaSocial() {
   await foto('social-perfil');
   await fecha();
 
+  titulo('social: conquistas no perfil');
+  await vaiPara('#/campanhas');
+  await stub('/__conquista/mensagens/10');
+  await pg.locator('#btnAmigos').click();
+  const lado3 = pg.locator('.sheet.lateral');
+  await lado3.locator('[data-amigo="2"]').click();
+  await espere(lado3.locator('#sclTexto'));
+  await lado3.locator('#sclTexto').fill('Ate sabado!');
+  await pg.keyboard.press('Enter');
+  await espere(lado3.locator('.sclmsg.minha', { hasText: 'Ate sabado!' }));
+  const avisoCq = pg.locator('.toast', { hasText: 'Boa prosa' });
+  ok(await espere(avisoCq, 30000), 'a conquista nova chega num aviso no canto, durante o uso');
+  ok(/bronze/i.test(await avisoCq.first().innerText()), 'o aviso diz o nome e o nivel');
+  await avisoCq.first().getByRole('button', { name: 'Ver conquistas' }).click();
+  const cq = janela('Conquistas');
+  ok(await espere(cq.locator('.cqitem[data-cq="mensagens"]')), 'Ver conquistas abre a janela das conquistas');
+  ok((await (await ctx.request.get(B + '/api/eu/conquistas')).json()).novas.length === 0, 'o aviso marca as conquistas como avisadas');
+  await fecha();
+  await lado3.locator('#sclVolta').click().catch(() => undefined);
+  await lado3.locator('#sclEu').click();
+  const meu = janela('Seu perfil');
+  ok(await espere(meu.locator('#pfConquistas')), 'o proprio perfil tem o botao Conquistas');
+  await meu.locator('#pfConquistas').click();
+  const cq2 = janela('Conquistas');
+  ok(await espere(cq2.locator('#cq-dados')), 'o botao abre o progresso de cada conquista');
+  ok(await cq2.locator('#cq-fichas').isDisabled(), 'a que ainda nao foi conquistada nao vai para o perfil');
+  await cq2.locator('#cq-dados').check();
+  await espera(700);
+  await foto('social-conquistas');
+  await fecha();
+  ok(await espere(meu.locator('.perfilins .insig')), 'a insignia escolhida aparece no perfil');
+  await cq2.waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
+  await ctx.request.put(B + '/api/eu/conquistas', { data: { insignias: [] } });
+  await fecha();
+  await fecha();
+
   titulo('social: descobrir');
   await vaiPara('#/campanhas/descobrir');
   ok(await espere(pg.locator('#view [data-publica]')), 'o Descobrir lista as campanhas abertas');
@@ -75,11 +141,11 @@ export default async function areaSocial() {
   ok(await pg.locator('#view [data-publica]').count() === 1, 'a busca filtra pelo resumo');
   await pg.locator('#dcBusca').fill('');
   await pg.locator('#view [data-publica="12"]').click();
-  const lotada = janela('Campanha aberta');
+  const lotada = pg.locator('[role="dialog"]:has(.dcjan)').last();
   ok(await espere(lotada.getByRole('button', { name: 'Sem vagas' })), 'campanha lotada mostra Sem vagas');
   await fecha();
   await pg.locator('#view [data-publica="11"]').click();
-  const aberta = janela('Campanha aberta');
+  const aberta = pg.locator('[role="dialog"]:has(.dcjan)').last();
   ok(await espere(aberta.locator('#dcPedir')), 'campanha com vaga mostra Solicitar entrada');
   await aberta.locator('#dcMsg').fill('Quero muito jogar.');
   await aberta.locator('#dcPedir').click();
@@ -92,7 +158,7 @@ export default async function areaSocial() {
   ok(await espere(pg.locator('#ncAbreCriar')), 'Minhas campanhas volta a lista de sempre');
 
   titulo('social: divulgacao da campanha');
-  await vaiPara('#/c/1/configuracoes/campanha');
+  await vaiPara('#/c/1/configuracoes/divulgacao');
   ok(await espere(pg.locator('#caPublica')), 'a parte Divulgacao aparece');
   ok(await pg.locator('.colprevia .dccard').count() === 1, 'a previa mostra o cartao do Descobrir');
   await pg.locator('#caPublica').check();
@@ -105,9 +171,20 @@ export default async function areaSocial() {
   await espera(800);
   const div = await (await ctx.request.get(B + '/__ultdivulgacao')).json();
   ok(div.publica === true && div.vagas >= 1, 'com e-mail, a campanha abre', div);
+  await pg.locator('#caTema').selectOption('floresta');
+  ok(await espere(pg.locator('.colprevia .dccard[data-pt="floresta"]')), 'a previa veste o tema da divulgacao');
+  await pg.locator('#caDivOk').click();
+  await espera(800);
+  const div2 = await (await ctx.request.get(B + '/__ultdivulgacao')).json();
+  ok(div2.tema === 'floresta', 'o tema da divulgacao vai junto', div2);
+  ok(await espere(pg.locator('#caVerDesc')), 'aberta, aparece Ver no Descobrir');
+  await pg.locator('#caVerDesc').click();
+  ok(await espere(pg.locator('.dcfoco')), 'o Descobrir abre filtrado pela campanha');
+  await pg.locator('#dcTodas').click();
+  ok(await espere(pg.locator('#dcBusca')), 'Ver todas volta a lista inteira');
 
-  titulo('social: pedidos em mesa e convites');
-  await vaiPara('#/c/1/configuracoes/mesa');
+  titulo('social: pedidos em jogadores e convites');
+  await vaiPara('#/c/1/configuracoes/jogadores');
   ok(await espere(pg.locator('#mbPedidos [data-aceita]')), 'os pedidos pendentes aparecem');
   const antes = await pg.locator('#mbList .npcrow').count();
   await pg.locator('#mbPedidos [data-aceita]').first().click();

@@ -1,28 +1,26 @@
 {{- $g := trimPrefix "/guias/" .OriginalReq.URL.Path}}
 {{- if not (regexMatch "^[a-z0-9-]+$" $g)}}{{httpError 404}}{{end}}
-{{- $lista := httpInclude "/api/publico/guias"}}
-{{- if not (regexMatch (print "(?m)^" $g "\t") $lista)}}{{httpError 404}}{{end}}
-{{- $d := httpInclude (print "/api/publico/guias/" $g) | splitFrontMatter}}{{$m := $d.Meta}}
+{{- $lista := include "/components/site-guides.html"}}
+{{- $c := list}}{{range $l := splitList "\n" $lista}}{{if hasPrefix (print $g "\t") $l}}{{$c = splitList "\t" $l}}{{end}}{{end}}
+{{- if ne (len $c) 5}}{{httpError 404}}{{end}}
+{{- $d := readFile (print "/texts/guides/" $g ".md") | splitFrontMatter}}
+{{- $tit := index $c 3}}{{$desc := index $c 4}}{{$atu := index $c 1}}{{$pub := index $c 2}}
 {{- $base := env "URL_PUBLICA"}}{{$url := print $base "/guias/" $g}}
-{{- $pub := or $m.publicado $m.atualizado}}
 <!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{{html $m.titulo}} · Grimório</title>
-<meta name="description" content="{{html $m.descricao}}">
-{{- if $m.rascunho}}
-<meta name="robots" content="noindex">
-{{- end}}
+<title>{{html $tit}} · Grimório</title>
+<meta name="description" content="{{html $desc}}">
 <link rel="canonical" href="{{$url}}">
 <meta name="theme-color" content="#130d0f">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Grimório">
 <meta property="og:url" content="{{$url}}">
-<meta property="og:title" content="{{html $m.titulo}}">
-<meta property="og:description" content="{{html $m.descricao}}">
+<meta property="og:title" content="{{html $tit}}">
+<meta property="og:description" content="{{html $desc}}">
 <meta property="og:image" content="{{$base}}/images/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -33,11 +31,12 @@
 <link rel="apple-touch-icon" href="/images/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/app/estilo.css">
 <link rel="stylesheet" href="/css/site.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Article","headline":{{toJson $m.titulo}},"description":{{toJson $m.descricao}},"inLanguage":"pt-BR",
-  "datePublished":{{toJson $pub}},"dateModified":{{toJson $m.atualizado}},"mainEntityOfPage":{{toJson $url}},
+ {"@type":"Article","headline":{{toJson $tit}},"description":{{toJson $desc}},"inLanguage":"pt-BR",
+  "datePublished":{{toJson $pub}},"dateModified":{{toJson $atu}},"mainEntityOfPage":{{toJson $url}},
   "image":{{toJson (print $base "/images/preview.png")}},
   "author":{"@type":"Organization","name":"Grimório","url":{{toJson (print $base "/")}}},
   "publisher":{"@type":"Organization","name":"Grimório","url":{{toJson (print $base "/")}},
@@ -45,7 +44,7 @@
  {"@type":"BreadcrumbList","itemListElement":[
   {"@type":"ListItem","position":1,"name":"Grimório","item":{{toJson (print $base "/")}}},
   {"@type":"ListItem","position":2,"name":"Guias","item":{{toJson (print $base "/guias/")}}},
-  {"@type":"ListItem","position":3,"name":{{toJson $m.titulo}},"item":{{toJson $url}}}]}
+  {"@type":"ListItem","position":3,"name":{{toJson $tit}},"item":{{toJson $url}}}]}
 ]}
 </script>
 <script src="/js/site-theme.js"></script>
@@ -58,9 +57,9 @@
 <main id="conteudo">
   <article class="artigo larg">
     <p class="trilha"><a href="/">Grimório</a> › <a href="/guias/">Guias</a></p>
-    <h1>{{html $m.titulo}}</h1>
-    <p class="lead">{{html $m.descricao}}</p>
-    <p class="data">Atualizado em <time datetime="{{html $m.atualizado}}">{{toDate "2006-01-02" $m.atualizado | date "02/01/2006"}}</time></p>
+    <h1>{{html $tit}}</h1>
+    <p class="lead">{{html $desc}}</p>
+    <p class="data">Atualizado em <time datetime="{{$atu}}">{{toDate "2006-01-02" $atu | date "02/01/2006"}}</time></p>
     <div class="texto">
 {{markdown $d.Body}}
     </div>

@@ -12,6 +12,7 @@
     if(p?.v){ for(var k in p.v)r.style.setProperty("--"+k,p.v[k]);
       r.dataset.estilo=p.estilo||""; r.style.setProperty("color-scheme",p.esquema||"dark");
       r.dataset.esquema=p.esquema||"dark"; if(p.tema)r.dataset.tema=p.tema; }
+    else if(!r.dataset.tema){ r.dataset.tema="sangue"; r.dataset.estilo="terror"; r.dataset.esquema="dark"; }
   }catch(error_){ /* ignorado */ }
   var FONTES={"Cinzel":"cinzel-latin-800","Almendra":"almendra-latin-700","Cormorant Garamond":"cormorant-garamond-latin-700",
     "Special Elite":"special-elite-latin-400","Oxanium":"oxanium-latin-800","Rokkitt":"rokkitt-latin-800","Spectral":"spectral-latin-400","Barlow Condensed":"barlow-condensed-latin-600"};

@@ -23,6 +23,7 @@ public class CifraDeConfig {
     private static final int IV = 12;
     private static final int TAG = 128;
 
+    private static CifraDeConfig vigente;
     private final SecretKeySpec chave;
     private final SecureRandom sorte = new SecureRandom();
 
@@ -33,6 +34,7 @@ public class CifraDeConfig {
                 throw new IllegalStateException("CHAVE_CONFIG ausente no Railway: os segredos de integração ficariam sem cifra");
             log.info("CHAVE_CONFIG ausente: os segredos de integração ficam sem cifra nesta máquina.");
             chave = null;
+            registra(this);
             return;
         }
         byte[] k;
@@ -44,6 +46,7 @@ public class CifraDeConfig {
         if (k.length != 32) throw new IllegalStateException("CHAVE_CONFIG precisa de 32 bytes em base64 (openssl rand -base64 32)");
         chave = new SecretKeySpec(k, "AES");
         Arrays.fill(k, (byte) 0);
+        registra(this);
     }
 
     private static boolean noRailway(Environment env) {
@@ -52,6 +55,14 @@ public class CifraDeConfig {
             if (v != null && !v.isBlank()) return true;
         }
         return false;
+    }
+
+    static synchronized void registra(CifraDeConfig c) {
+        vigente = c;
+    }
+
+    public static synchronized CifraDeConfig vigente() {
+        return vigente;
     }
 
     public boolean ativa() {

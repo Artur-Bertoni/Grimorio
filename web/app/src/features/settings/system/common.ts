@@ -12,8 +12,12 @@ export function duracao(ms: number): string {
   const t = Math.max(0, ms || 0)
   const h = Math.floor(t / 3600000)
   const d = Math.floor(h / 24)
-  if (d) return d + ' dia(s) e ' + (h % 24) + ' h'
+  if (d) return d + (d === 1 ? ' dia e ' : ' dias e ') + (h % 24) + ' h'
   return h ? h + ' h' : Math.floor(t / 60000) + ' min'
+}
+
+export function arquivos(n: number): string {
+  return n + (n === 1 ? ' arquivo' : ' arquivos')
 }
 
 export function dataCurta(ms?: number | null): string {

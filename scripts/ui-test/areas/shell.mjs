@@ -96,12 +96,32 @@ export default async function areaCasca() {
   await pg.locator('.menu [role=menuitem]', { hasText: 'Configurações' }).click();
   await espera(800);
   ok((await pg.locator('.ajgrade.so-lista').count()) === 1, 'abre como lista de secoes');
-  await pg.locator('[data-aj="aparencia"]').click();
+  await pg.locator('[data-aj="geral"]').click();
   await espera(800);
-  ok(await pg.locator('#ajVolta').isVisible() && (await pg.locator('.temacard').count()) === 15, 'a secao abre na tela inteira, com voltar');
+  ok(await pg.locator('#ajVolta').isVisible() && (await pg.locator('#caNome').count()) === 1, 'a secao abre na tela inteira, com voltar');
   await pg.locator('#ajVolta').click();
   await espera(800);
   ok((await pg.locator('.ajgrade.so-lista').count()) === 1, 'voltar leva a lista');
+
+  titulo('celular: as abas do jogador');
+  await vaiPara('#/c/3/diario');
+  const abasJ = await pg.locator('nav.tabs .tab:visible').evaluateAll((l) => l.map((t) => t.dataset.aba || 'mais'));
+  ok(JSON.stringify(abasJ) === JSON.stringify(['diario', 'personagem', 'mapa', 'mais']), 'no celular o jogador tem Diario, Meu personagem, Mapa e Mais', abasJ);
+  ok((await pg.locator('nav.tabs [data-aba="diario"]').getAttribute('aria-current')) === 'page', 'a aba do Diario acende na entrada');
+
+  titulo('topo e rodape dentro e fora da campanha');
+  await pg.setViewportSize({ width: 1366, height: 900 });
+  await vaiPara('#/c/1/campanha');
+  ok((await pg.locator('#rodape').count()) === 0, 'dentro da campanha nao ha rodape');
+  ok((await pg.locator('#btnRol').count()) === 0 && (await pg.locator('#btnDados').count()) === 1, 'dados e rolagens num botao so');
+  ok((await pg.locator('#btnTrilha .lbl').count()) === 0 && (await pg.locator('#btnTrilha').getAttribute('aria-label')) === 'Trilha sonora', 'a trilha fica so com o icone');
+  await vaiPara('#/c/1/sessao/s1');
+  ok((await pg.locator('nav.tabs').isVisible()) && !(await pg.locator('#topVolta, #topMapa').count()), 'na sessao o topo continua com as abas, sem voltar nem mapa a parte');
+  await pg.locator('.tabs [data-aba="mapa"]').click();
+  await espera(800);
+  ok((await pg.evaluate(() => location.hash)).includes('/c/1/mapa'), 'da sessao, o mapa fica a um clique pela aba');
+  await vaiPara('#/campanhas');
+  ok(await pg.locator('#rodape').isVisible(), 'na lista de campanhas o rodape aparece');
 
   titulo('320px');
   await vaiPara('#/c/1/campanha');

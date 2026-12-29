@@ -21,6 +21,7 @@
 <link rel="apple-touch-icon" href="/images/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/app/estilo.css">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/site-theme.js"></script>
 <script type="module" src="/app/ambiente.js"></script>
@@ -35,8 +36,9 @@
     <h1>Guias para mestres de RPG</h1>
     <p class="lead">Como preparar sessões, organizar a campanha e conduzir a mesa. Vale para qualquer sistema, com ou sem o Grimório.</p>
   </div>
-  <section class="larg" aria-label="Todos os guias">
-    {{- $lista := httpInclude "/api/publico/guias"}}
+  <section class="larg" aria-labelledby="t-todos">
+    <h2 class="sr-only" id="t-todos">Todos os guias</h2>
+    {{- $lista := include "/components/site-guides.html"}}
     {{- if regexMatch "\t" $lista}}
     {{include "/components/site-guide-list.html" $lista 0 ""}}
     {{- else}}

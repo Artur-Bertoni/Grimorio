@@ -12,27 +12,49 @@ const confirma = async () => {
 };
 
 async function menuDoSistema() {
-  titulo('sistema: menu');
+  titulo('administracao: menu e enderecos');
   await pg.waitForTimeout(2500);
   await zera();
+  await vaiPara('#/c/1/campanha');
+  await espera(800);
+  const larga = pg.viewportSize();
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await espera(300);
+  await pg.locator('#btnMais').click();
+  await pg.locator('[role=menu] [role=menuitem]', { hasText: 'Administração' }).first().click({ timeout: 4000 }).catch(() => {});
+  await espera(900);
+  ok(/#\/c\/1\/configuracoes\/visao-geral$/.test(await pg.evaluate(() => location.hash)) && (await pg.locator('#sisGeral, #sisArm').count()) >= 1, 'no celular, Mais acoes leva quem administra a Administracao, sem sair da campanha', await pg.evaluate(() => location.hash));
+  await pg.setViewportSize(larga);
+  await espera(300);
+  await vaiPara('#/configuracoes');
+  await espera(800);
+  ok(await pg.locator('#ajg-sistema').getAttribute('aria-expanded') === 'false' && await pg.locator('#view [data-aj="uso"]').isHidden() && await pg.locator('#view [data-aj="aparencia"]').isVisible(),
+    'fora da campanha a administracao vem recolhida, abaixo das configuracoes da pessoa');
+  ok((await pg.locator('#ajOutro, #ajAdmin').count()) === 0, 'sem links de ida e volta entre as configuracoes');
+  await pg.locator('#ajg-sistema').click();
+  await pg.locator('#view [data-aj="contas"]').click();
+  await pg.locator('#sisUs').waitFor({ timeout: 5000 }).catch(() => {});
+  ok(/#\/administracao\/contas$/.test(await pg.evaluate(() => location.hash)) && /^configura/i.test(await pg.locator('#view h1').innerText()), 'a secao da administracao abre na mesma tela de Configuracoes');
+  await pg.evaluate(() => sessionStorage.removeItem('grim_aj_grupos'));
   await vaiPara('#/c/1/configuracoes/uso');
   await pg.reload();
   await espera(1500);
-  const grupos = await pg.locator('#view .ajmenu .ajgt').allInnerTexts();
-  ok(grupos.length === 3 && /sistema/i.test(grupos[2] ?? ''), 'quem administra ve o grupo Sistema no menu', grupos.join(' | '));
-  ok((await pg.locator('#view [data-aj="admin"]').count()) === 1 && (await pg.locator('#view [data-aj="uso"]').count()) === 1, 'as secoes do sistema aparecem no menu');
+  ok(/^configura/i.test(await pg.locator('#view h1').innerText()) && (await pg.locator('#view [data-aj="uso"][aria-current]').count()) === 1, 'o endereco antigo do Sistema abre a secao da Administracao');
+  const grupos = await pg.locator('#view .ajmenu .ajgt').evaluateAll((l) => l.map((b) => b.dataset.ajg + ':' + b.getAttribute('aria-expanded')));
+  ok(grupos.join(',') === 'voce:false,campanha:true,sistema:true', 'os tres grupos, com o da campanha e o da secao abertos', grupos);
+  ok(await pg.locator('#view [data-aj="visao-geral"]').isVisible(), 'as secoes da administracao aparecem no menu');
   ok((await pg.locator('#view [data-aj="textos"], #view [data-aj="apoiadores"]').count()) === 0, 'textos legais e apoiadores nao se editam pela tela');
 }
 
 async function visaoGeral() {
   titulo('sistema: visao geral');
-  await secao('admin');
+  await secao('visao-geral');
   await pg.locator('#sisArm').waitFor({ timeout: 5000 }).catch(() => {});
   await foto('70-sistema-visao-geral');
   const arm = await pg.locator('#sisArm').innerText();
-  ok(/economizaram 305\.2 MB/i.test(arm) && /Campanha de teste/.test(arm), 'mostra o armazenamento e o uso por campanha', arm);
+  ok(/economizaram 305,2 MB/i.test(arm) && /Campanha de teste/.test(arm), 'mostra o armazenamento e o uso por campanha', arm);
   const geral = await pg.locator('#sisGeral').innerText();
-  ok(/715\.3 MB de cópias antigas/i.test(arm) && /bucket midia-teste/.test(geral) && /2 arquivo\(s\) ainda a caminho do bucket/i.test(await pg.locator('.sis-avisos').innerText()),
+  ok(/715,3 MB de cópias antigas/i.test(arm) && /bucket midia-teste/.test(geral) && /2 arquivos ainda a caminho do bucket/i.test(await pg.locator('.sis-avisos').innerText()),
     'mostra onde estao os arquivos, o que falta copiar e o que o volume pode liberar');
   ok(/H2/.test(geral) && /1 dia/.test(geral) && /dafd293/.test(geral) && /grimorio\.exemplo\.com/.test(geral) && /grimorio\.railway\.internal/.test(geral),
     'mostra os servicos: banco, tempo no ar, versao, endereco publico e rede privada', geral);
@@ -60,12 +82,12 @@ async function visaoGeral() {
   await espera(400);
   await pg.locator('#sisMigra').click();
   await espera(800);
-  ok(/2 arquivo\(s\) copiados para o bucket/i.test(await ultimoAviso()), 'copiar para o bucket responde na tela');
+  ok(/2 arquivos copiados para o bucket/i.test(await ultimoAviso()), 'copiar para o bucket responde na tela');
   ok(await pg.locator('#sisMigra').isDisabled(), 'com tudo no bucket, o botao de copiar fica desligado');
   await pg.locator('#sisLibera').click();
   await espera(400);
   await confirma();
-  ok(/715\.3 MB liberados no volume/i.test(await ultimoAviso()), 'liberar o volume, confirmado, responde na tela');
+  ok(/715,3 MB liberados no volume/i.test(await ultimoAviso()), 'liberar o volume, confirmado, responde na tela');
   await pg.locator('.sis-avisos [data-sisir="integracoes"]').first().click();
   await espera(800);
   ok((await pg.locator('#view [data-aj="integracoes"][aria-current]').count()) === 1 && (await pg.locator('#iaK').count()) === 1, 'o botao do aviso leva a Integracoes');
@@ -117,10 +139,23 @@ async function campanhasEContas() {
   await pg.locator('#sisUsQ').fill('jogadora');
   await espera(300);
   ok((await pg.locator('#sisUs tbody tr').count()) === 1 && /1 de 3/.test(await pg.locator('#sisUsN').innerText()), 'a busca filtra as contas');
+  await pg.locator('#sisUsQ').fill('');
+  await espera(300);
+  const apoio = pg.locator('#sisUs [data-sisapoio="1"]');
+  ok((await pg.locator('#sisUs [data-sisapoio]').count()) === 3 && !(await apoio.isChecked()), 'cada conta tem o interruptor de apoiador, desligado de saida');
+  await apoio.check();
+  await espera(600);
+  ok(await apoio.isChecked(), 'ligar marca a conta como apoiadora');
+  ok(await pg.locator('.toast', { hasText: 'Mecenas' }).first().waitFor({ timeout: 30000 }).then(() => true, () => false), 'a conquista de apoiador chega num aviso, sem recarregar');
+  const minhas = await (await ctx.request.get(B + '/api/eu/conquistas')).json();
+  ok(minhas.conquistas.some((c) => c.id === 'apoio' && c.nivel === 1 && c.unica), 'a conta apoiadora tem a conquista de um nivel so');
+  await apoio.uncheck();
+  await espera(600);
+  ok(!(await (await ctx.request.get(B + '/api/eu/conquistas')).json()).conquistas.some((c) => c.id === 'apoio'), 'desligar tira a conquista');
 }
 
-async function modelosEGuias() {
-  titulo('sistema: modelos e guias do site');
+async function modelos() {
+  titulo('sistema: modelos de campanha');
   await secao('modelos');
   await pg.locator('#sisMod .sis-modcapa img').first().waitFor({ timeout: 5000 }).catch(() => {});
   await foto('74-sistema-modelos');
@@ -132,23 +167,11 @@ async function modelosEGuias() {
   ok(moldura && img && Math.abs(moldura.width - img.width) < 2 && Math.abs(moldura.height - img.height) < 2, 'a imagem da capa preenche a moldura', JSON.stringify([moldura, img]));
   ok((await pg.locator('#sisModCa option').count()) >= 1, 'oferece salvar como modelo uma campanha que a pessoa mestra');
 
-  await secao('artigos');
-  await foto('75-sistema-guias');
-  ok(/Como preparar uma sessão/.test(await pg.locator('#sisGui').innerText()) && (await pg.locator('#sisGui a[href="/guias/como-preparar-uma-sessao"]').count()) === 1,
-    'lista os guias do site com o link de cada um');
-  const [esc] = await Promise.all([pg.waitForEvent('filechooser'), pg.locator('#sisGuiEnv').click()]);
-  await esc.setFiles([{ name: 'mapa-da-campanha.md', mimeType: 'text/markdown', buffer: Buffer.from('---\ntitulo: "x"\n---\n') },
-    { name: 'Nome Errado.md', mimeType: 'text/markdown', buffer: Buffer.from('x') }]);
-  await pg.locator('.ov [data-ok]').waitFor({ timeout: 8000 }).catch(() => {});
-  const janela = await pg.locator('.ov').last().innerText();
-  ok(/1 guia publicado/.test(janela) && /Nome Errado\.md/.test(janela), 'o envio publica os validos e diz quais nao entraram', janela);
-  await pg.locator('.ov [data-ok]').click();
+  ok((await pg.locator('#view [data-aj="artigos"]').count()) === 0, 'a Administracao nao tem mais a secao dos guias do site');
+  await vaiPara('#/administracao/artigos');
   await espera(800);
-  ok((await pg.locator('#sisGui tbody tr').count()) === 2 && /rascunho/i.test(await pg.locator('#sisGui').innerText()), 'o guia enviado aparece na lista, marcado como rascunho');
-  await pg.locator('#sisGui [data-guirm="mapa-da-campanha"]').click();
-  await espera(400);
-  await confirma();
-  ok((await pg.locator('#sisGui tbody tr').count()) === 1, 'apagar o guia tira ele da lista');
+  ok((await pg.locator('#view [data-aj="visao-geral"][aria-current="true"]').count()) === 1,
+    'o endereco antigo dos guias do site abre a Visao geral', await pg.evaluate(() => location.hash));
 }
 
 async function uso() {
@@ -167,7 +190,7 @@ async function uso() {
   await pg.locator('.usolista [data-usoir="tela:mesa"]').click();
   await espera(900);
   ok(/#\/c\/1\/mesa/.test(await pg.evaluate(() => location.hash)), 'o nome da tela no uso leva a ela');
-  await vaiPara('#/c/1/configuracoes/integracoes');
+  await vaiPara('#/administracao/integracoes');
 }
 
 async function integracoesETextos() {
@@ -208,22 +231,25 @@ async function integracoesETextos() {
 async function telas() {
   titulo('sistema: celular e tela larga');
   await pg.setViewportSize({ width: 390, height: 860 });
-  await vaiPara('#/configuracoes/admin');
+  await vaiPara('#/administracao');
   await espera(800);
-  ok((await pg.locator('#ajVolta').count()) === 1, 'no celular a secao abre com voltar');
+  ok((await pg.locator('#view .ajgrade.so-lista [data-aj="contas"]').count()) === 1, 'no celular a administracao comeca pela lista');
+  await vaiPara('#/administracao/visao-geral');
+  await espera(800);
+  ok((await pg.locator('#ajVolta').count()) === 1 && /configura/i.test(await pg.locator('#ajVolta').innerText()), 'no celular a secao abre com voltar');
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'a visao geral cabe sem rolagem lateral em 390px');
   await foto('79-sistema-390');
-  await vaiPara('#/configuracoes/contas');
+  await vaiPara('#/administracao/contas');
   await espera(600);
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'as contas cabem sem rolagem lateral em 390px');
   await foto('79-sistema-contas-390');
-  await vaiPara('#/c/1/configuracoes/uso');
+  await vaiPara('#/administracao/uso');
   await espera(800);
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.sis-kpi')].every((k) => k.scrollWidth <= k.clientWidth + 1)),
     'o uso cabe em 390px, inclusive o nome da tela mais aberta');
   await foto('79-sistema-uso-390');
   await pg.setViewportSize({ width: 1920, height: 1080 });
-  await vaiPara('#/configuracoes/admin');
+  await vaiPara('#/administracao/visao-geral');
   await espera(800);
   await foto('79-sistema-1920');
   await pg.setViewportSize({ width: Number(process.env.LARGURA) || 1366, height: Number(process.env.ALTURA) || 900 });
@@ -231,7 +257,7 @@ async function telas() {
 
 async function bestiario() {
   titulo('sistema: bestiario');
-  await vaiPara('#/configuracoes/bestiario');
+  await vaiPara('#/administracao/bestiario');
   await espera(800);
   ok((await pg.locator('[data-bst-ev]').count()) > 10, 'o bestiario lista os eventos');
   await pg.locator('[data-bst="tarefa"]').click();
@@ -260,7 +286,7 @@ export default async function areaSistema() {
   await visaoGeral();
   await chamados();
   await campanhasEContas();
-  await modelosEGuias();
+  await modelos();
   await uso();
   await integracoesETextos();
   await telas();

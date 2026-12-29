@@ -16,6 +16,8 @@ export type Campanha = {
   resumoPublico?: string
   frequencia?: string
   escondeLotada?: boolean
+  temaPublico?: string
+  tema?: string
   jogadores?: number
 }
 
@@ -32,7 +34,7 @@ export type Sessao = {
   sistemas?: string[]
   perfilTodas?: boolean
   telefone?: string
-  discord?: { nome: string } | null
+  discord?: { nome: string; id?: string } | null
   semSenha?: boolean
   discordDisponivel?: boolean
   google?: { nome: string; email?: string } | null
@@ -41,9 +43,11 @@ export type Sessao = {
   mostraDiscord?: boolean
   mostraGoogle?: boolean
   perfilTema?: string
+  notificacoes?: Record<string, boolean>
   admin: boolean
   duasEtapas?: boolean
   iaConfigurada?: boolean
+  termosAceitosEm?: number | null
   campanhas: Campanha[]
 }
 

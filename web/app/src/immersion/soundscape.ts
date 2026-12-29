@@ -36,6 +36,7 @@ const PAISAGENS: Record<IdTema, () => Promise<Modulo>> = {
   dossie: () => import('./themes/dossier/soundscape'),
   cinza: () => import('./themes/steel/soundscape'),
   neon: () => import('./themes/neon/soundscape'),
+  alien: () => import('./themes/alien/soundscape'),
   dragao: () => import('./themes/dragon/soundscape'),
   ouro: () => import('./themes/gold/soundscape'),
   maldicao: () => import('./themes/curse/soundscape'),

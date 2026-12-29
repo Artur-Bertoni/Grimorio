@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>{{env "URL_PUBLICA"}}/</loc></url>
   <url><loc>{{env "URL_PUBLICA"}}/guias/</loc></url>
-{{- range $l := splitList "\n" (httpInclude "/api/publico/guias")}}{{$c := splitList "\t" $l}}{{if and (eq (len $c) 5) (eq (index $c 2) "0")}}
+{{- range $l := splitList "\n" (include "/components/site-guides.html")}}{{$c := splitList "\t" $l}}{{if eq (len $c) 5}}
   <url><loc>{{env "URL_PUBLICA"}}/guias/{{index $c 0}}</loc><lastmod>{{index $c 1}}</lastmod></url>
 {{- end}}{{end}}
   <url><loc>{{env "URL_PUBLICA"}}/sobre</loc></url>

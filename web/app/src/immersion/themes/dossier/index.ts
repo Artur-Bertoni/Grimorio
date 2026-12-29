@@ -327,7 +327,7 @@ const manifesto: Manifesto = {
     'Cada bloco tem o próprio lápis: edite no lugar, e Esc fecha.',
     'Arraste pelas três barrinhas para mudar a ordem de uma lista.',
     'F5 reabre a mesma tela em que você estava.',
-    'Configurações › Guias refaz o tour de cada aba.',
+    'Configurações › Tours refaz o tour de cada aba.',
   ],
   vazio: [
     'Esta pasta está vazia.',

@@ -69,6 +69,7 @@ import { escolheDaLista } from '@/shared/layers/chooser'
 import { confirmar } from '@/shared/layers/confirm'
 import { abrirDados } from '@/features/dice/dice-window'
 import { aviso, avisoAcao, janela, menu, mudaJanela, type ItemMenu } from '@/shared/layers/layers'
+import { DonoDaFicha } from './sheet-owner'
 
 type TokenDaFicha = {
   id: number
@@ -128,20 +129,22 @@ export function abrirFicha(f: FichaResumo, o: { editar?: boolean; origem?: Eleme
   if (o.editar) abreEdicao(chaveFx(f.id, 'topo'))
 }
 
+export function usarComoModelo(id: number): void {
+  const f = fichaDaLista(id)
+  if (!f) return
+  const antes = lojaApp.get().mesaBruta?.fichaModelo
+  const modelo = conteudoDe(f)
+    .campos.map(({ sec, rot, tipo }) => ({ sec, rot, tipo }))
+    .filter((x) => x.rot)
+  salvarMesa({ fichaModelo: modelo })
+  avisoAcao('Modelo trocado: ' + modelo.length + ' campos. As fichas que já existem não mudam.', 'Desfazer', () => {
+    salvarMesa({ fichaModelo: antes })
+    aviso('Desfeito', 'ok')
+  })
+}
+
 function UsarComoModelo({ id }: Readonly<{ id: number }>) {
-  function usa(): void {
-    const f = fichaDaLista(id)
-    if (!f) return
-    const antes = lojaApp.get().mesaBruta?.fichaModelo
-    const modelo = conteudoDe(f)
-      .campos.map(({ sec, rot, tipo }) => ({ sec, rot, tipo }))
-      .filter((x) => x.rot)
-    salvarMesa({ fichaModelo: modelo })
-    avisoAcao('Modelo trocado: ' + modelo.length + ' campos. As fichas que já existem não mudam.', 'Desfazer', () => {
-      salvarMesa({ fichaModelo: antes })
-      aviso('Desfeito', 'ok')
-    })
-  }
+  const usa = () => usarComoModelo(id)
   return (
     <button
       type="button"
@@ -348,7 +351,7 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
         <div className="fxid">
           <h3 className="fxnome">{f.nome}</h3>
           {mestre && !f.minha && f.dono && (
-            <p className="muted m0">{f.jogador ? 'de ' + f.dono : vmin('npc') + ' · ' + f.dono}</p>
+            <p className="muted m0">{f.jogador ? <DonoDaFicha f={f} /> : vmin('npc') + ' · ' + f.dono}</p>
           )}
           {visao !== '' && (
             <p className="muted sm m0">
@@ -610,7 +613,7 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
   if (!vs.length && !ed)
     semVariacao = img
       ? 'Sem variações: o ' + vmin('token') + ' usa o ícone.'
-      : 'Sem imagem de ' + vmin('token') + '. Use o lápis para pôr uma ou mais variações.'
+      : 'Sem imagem de ' + vmin('token') + '. Use o lápis para adicionar uma ou mais variações.'
 
   return (
     <section // NOSONAR
@@ -652,7 +655,7 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
             void por()
           }}
         >
-          Pôr num {vmin('mapa')}
+          Adicionar num {vmin('mapa')}
         </button>
         <button
           type="button"

@@ -1,12 +1,14 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { navega } from '@/shared/navigation/navigation'
 import { Campo } from '@/shared/ui/page'
 import { api, mensagemDeErro } from '@/shared/lib/api'
-import { lojaGuia, mudaCampanha } from '@/shared/state/guide'
+import { carregaGuia, lojaGuia, mudaCampanha, useGuia } from '@/shared/state/guide'
+import { CarregandoLista } from '@/shared/ui/loading'
 import { carregaCatalogo } from '@/shared/state/catalog'
 import { resumoPacote, type ResultadoPacote } from '@/features/campaigns/package'
 import { marcaErro, marcaSalvando, marcaSalvo } from '@/shared/state/saving'
 import {
+  campanhaAtual,
   publicaCampanhaNaMesa,
   recarregaCampanha,
   recarregaSessao,
@@ -24,6 +26,9 @@ import { ESTILOS, TEMAS } from '@/theme/themes'
 import { Capa } from '@/features/campaigns/CampaignList'
 import { ColunaComPrevia } from './column-preview'
 import { Divulgacao, PreviaDoDescobrir, rascunhoDe } from './Divulgation'
+import { NomeDaIa } from './AiName'
+import { OpcoesDaBusca } from './SearchOptions'
+import { Vocabulario } from './Vocabulary'
 
 function Identificacao({ cid }: Readonly<{ cid: number }>) {
   const { V } = useVocab()
@@ -133,14 +138,14 @@ function CapaDaCampanha({ cid }: Readonly<{ cid: number }>) {
   )
 }
 
+function escolheTema(k: string): void {
+  salvarMesa({ tema: k })
+  aviso(k ? 'Tema sugerido: ' + (TEMAS[k]?.nome ?? k) : 'Sem tema sugerido', 'ok')
+}
+
 function TemaSugerido() {
   const id = useId()
   const tema = useApp((e) => e.mesa?.tema ?? '')
-
-  function escolhe(k: string): void {
-    salvarMesa({ tema: k })
-    aviso(k ? 'Tema sugerido: ' + (TEMAS[k]?.nome ?? k) : 'Sem tema sugerido', 'ok')
-  }
 
   return (
     <div className="fld" data-monta>
@@ -152,7 +157,7 @@ function TemaSugerido() {
         className="inp campo-medio"
         aria-labelledby={id}
         value={tema}
-        onChange={(e) => escolhe(e.target.value)}
+        onChange={(e) => escolheTema(e.target.value)}
       >
         <option value="">sem sugestão</option>
         {Object.entries(ESTILOS).map(([est, e]) => {
@@ -290,17 +295,59 @@ function ZonaDeRisco({ cid }: Readonly<{ cid: number }>) {
   )
 }
 
-export function OpcoesDaCampanha({ cid }: Readonly<{ cid: number }>) {
+const PREVIA = 'Como aparece no Descobrir'
+
+export function GeralDaCampanha({ cid }: Readonly<{ cid: number }>) {
+  const c = useApp((e) => e.campanhas.find((x) => x.id === cid))
+  return (
+    <ColunaComPrevia rotulo={PREVIA} previa={<PreviaDoDescobrir cid={cid} r={rascunhoDe(c)} />}>
+      <Identificacao cid={cid} />
+      <CapaDaCampanha cid={cid} />
+      <TemaSugerido />
+    </ColunaComPrevia>
+  )
+}
+
+export function DivulgacaoDaCampanha({ cid }: Readonly<{ cid: number }>) {
   const c = useApp((e) => e.campanhas.find((x) => x.id === cid))
   const [r, setR] = useState(() => rascunhoDe(c))
   return (
-    <ColunaComPrevia rotulo="Como aparece no Descobrir" previa={<PreviaDoDescobrir cid={cid} r={r} />}>
-      <Identificacao cid={cid} />
-      <CapaDaCampanha cid={cid} />
+    <ColunaComPrevia rotulo={PREVIA} previa={<PreviaDoDescobrir cid={cid} r={r} />}>
       <Divulgacao cid={cid} r={r} setR={setR} />
-      <TemaSugerido />
-      <Pacote cid={cid} />
-      <ZonaDeRisco cid={cid} />
     </ColunaComPrevia>
+  )
+}
+
+function ComOGuia({
+  cid,
+  carrega = true,
+  children,
+}: Readonly<{ cid: number; carrega?: boolean; children: ReactNode }>) {
+  const fase = useGuia((e) => (e.cid === cid ? e.fase : 'fora'))
+  useEffect(() => {
+    const c = campanhaAtual()
+    if (carrega && c && fase === 'fora') carregaGuia(cid, c).catch(() => undefined)
+  }, [cid, fase, carrega])
+  if (fase === 'pronto') return children
+  if (fase === 'erro') return <p className="muted sm">Não consegui abrir agora. Tente de novo em instantes.</p>
+  return <CarregandoLista />
+}
+
+export function AvancadoDaCampanha({ cid }: Readonly<{ cid: number }>) {
+  const iaLigada = useApp((e) => !!e.eu?.iaConfigurada)
+  return (
+    <>
+      <ComOGuia cid={cid}>
+        <Vocabulario />
+      </ComOGuia>
+      <div className="ajpilha">
+        <ComOGuia cid={cid} carrega={false}>
+          <OpcoesDaBusca />
+        </ComOGuia>
+        {iaLigada && <NomeDaIa />}
+        <Pacote cid={cid} />
+      </div>
+      <ZonaDeRisco cid={cid} />
+    </>
   )
 }

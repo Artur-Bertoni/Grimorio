@@ -16,22 +16,25 @@ export function NomeDaIa() {
   }
 
   return (
-    <div className="fld mt-4" data-monta>
+    <div className="fld" data-monta>
       <span className="flb">Nome da IA</span>
       <div className="addrow">
-        <select
-          id="iaA"
-          className="selmini"
-          aria-label="Artigo antes do nome (ao, à, a)"
-          value={art}
-          onChange={(e) => setArt(e.target.value)}
-        >
-          <option value="ao">ao</option>
-          <option value="à">à</option>
-          <option value="a">a</option>
-        </select>
-        <label className="rotulo cresce">
-          {'Nome da IA'}
+        <label className="rotulo">
+          {'Artigo'}
+          <select
+            id="iaA"
+            className="selmini iaart"
+            aria-label="Artigo antes do nome (ao, à, a)"
+            value={art}
+            onChange={(e) => setArt(e.target.value)}
+          >
+            <option value="ao">ao</option>
+            <option value="à">à</option>
+            <option value="a">a</option>
+          </select>
+        </label>
+        <label className="rotulo cresce ianome">
+          {'Nome'}
           <input
             id="iaN"
             className="inp"
@@ -41,7 +44,7 @@ export function NomeDaIa() {
             onChange={(e) => setNome(e.target.value)}
           />
         </label>
-        <button type="button" className="btn sec" id="iaOk" onClick={salva}>
+        <button type="button" className="btn sec m" id="iaOk" onClick={salva}>
           Salvar
         </button>
       </div>

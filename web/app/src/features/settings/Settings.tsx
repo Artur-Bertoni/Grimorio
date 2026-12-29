@@ -1,9 +1,10 @@
 import { motion } from 'motion/react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { navega } from '@/shared/navigation/navigation'
-import type { Direcao, Rota } from '@/shared/navigation/routes'
+import { ehSecaoDoSistema, rotaDeConfiguracoes, type Direcao, type Rota } from '@/shared/navigation/routes'
 import { Troca } from '@/shared/ui/stage'
 import { Cabeca } from '@/shared/ui/page'
+import { CarregandoLista } from '@/shared/ui/loading'
 import { carregaGuia, useGuia } from '@/shared/state/guide'
 import { campanhaAtual, useApp, useVocab } from '@/shared/state/state'
 import { ESTREITA, useMedia } from '@/shared/lib/viewport'
@@ -12,71 +13,82 @@ import { mola } from '@/motion/tokens'
 import { Sobre } from './About'
 import { Conta } from './Account'
 import { Aparencia } from './Appearance'
-import { OpcoesDaCampanha } from './CampaignOptions'
+import { AvancadoDaCampanha, DivulgacaoDaCampanha, GeralDaCampanha } from './CampaignOptions'
 import { Membros } from './Members'
 import { Movimento } from './Motion'
+import { Notificacoes } from './Notifications'
 import { Privacidade } from './Privacy'
 import { GuiasDaConta } from './Guides'
-import { OpcoesDaBusca } from './SearchOptions'
 import { Suporte } from './SupportSection'
-import { Vocabulario } from './Vocabulary'
 import { Contas } from './system/Accounts'
 import { Bestiario } from './system/Bestiary'
 import { CampanhasDoSistema } from './system/Campaigns'
 import { Integracoes } from './system/Integrations'
 import { VisaoGeral } from './system/Overview'
-import { GuiasDoSite } from './system/SiteGuides'
 import { MensagensDeSuporte } from './system/SupportInbox'
 import { Modelos } from './system/Templates'
 import { Uso } from './system/Usage'
 
-type Grupo = 'campanha' | 'voce' | 'sistema'
+type GrupoId = 'voce' | 'campanha' | 'sistema'
 
-type Contexto = { cid: number | null; mestre: boolean; admin: boolean; vai: (id: string) => void }
+type Contexto = { cid: number | null; mestre: boolean; vai: (id: string) => void }
 
-type Secao = { id: string; rotulo: string; grupo: Grupo; guia?: boolean; corpo: (c: Contexto) => ReactNode }
+type Secao = { id: string; rotulo: string; guia?: boolean; corpo: (c: Contexto) => ReactNode }
+
+type Grupo = { id: GrupoId; titulo: string; secoes: Secao[] }
 
 type Vocab = ReturnType<typeof useVocab>
 
-function secoes(ctx: Contexto, { Vm }: Vocab): Secao[] {
-  const l: Secao[] = []
-  const { cid } = ctx
-  if (ctx.mestre && cid !== null) {
-    l.push(
-      { id: 'campanha', rotulo: Vm('campanha'), grupo: 'campanha', corpo: () => <OpcoesDaCampanha cid={cid} /> },
-      { id: 'mesa', rotulo: 'Mesa e convites', grupo: 'campanha', corpo: () => <Membros cid={cid} /> },
-      { id: 'vocab', rotulo: 'Vocabulário', grupo: 'campanha', guia: true, corpo: () => <Vocabulario /> },
-      { id: 'busca', rotulo: 'Busca', grupo: 'campanha', guia: true, corpo: () => <OpcoesDaBusca /> },
-    )
-  }
+const GRUPOS: readonly GrupoId[] = ['voce', 'campanha', 'sistema']
+
+const GUARDA_ABERTOS = 'grim_aj_grupos'
+
+/* ---------- SEÇÕES ---------- */
+
+function secoesDaCampanha(cid: number, { Vm }: Vocab): Secao[] {
+  return [
+    { id: 'geral', rotulo: 'Geral', corpo: () => <GeralDaCampanha cid={cid} /> },
+    { id: 'divulgacao', rotulo: 'Divulgação', corpo: () => <DivulgacaoDaCampanha cid={cid} /> },
+    { id: 'jogadores', rotulo: Vm('jogadores') + ' e convites', corpo: () => <Membros cid={cid} /> },
+    { id: 'avancado', rotulo: 'Avançado', corpo: () => <AvancadoDaCampanha cid={cid} /> },
+  ]
+}
+
+function secoesDaPessoa(cid: number | null): Secao[] {
+  const l: Secao[] = [
+    { id: 'aparencia', rotulo: 'Aparência', corpo: (c) => <Aparencia cid={c.cid} /> },
+    { id: 'movimento', rotulo: 'Imersão', corpo: () => <Movimento /> },
+    { id: 'notificacoes', rotulo: 'Notificações', corpo: () => <Notificacoes /> },
+    { id: 'privacidade', rotulo: 'Privacidade e acessibilidade', corpo: () => <Privacidade /> },
+  ]
+  if (cid !== null) l.push({ id: 'tours', rotulo: 'Tours', corpo: () => <GuiasDaConta /> })
   l.push(
-    { id: 'aparencia', rotulo: 'Aparência', grupo: 'voce', corpo: (c) => <Aparencia cid={c.cid} /> },
-    { id: 'movimento', rotulo: 'Imersão', grupo: 'voce', corpo: () => <Movimento /> },
-    { id: 'privacidade', rotulo: 'Privacidade e acessibilidade', grupo: 'voce', corpo: () => <Privacidade /> },
+    { id: 'conta', rotulo: 'Conta', corpo: (c) => <Conta cid={c.cid} mestre={c.mestre} /> },
+    { id: 'suporte', rotulo: 'Suporte', corpo: () => <Suporte /> },
+    { id: 'sobre', rotulo: 'Sobre o Grimório', corpo: () => <Sobre /> },
   )
-  if (cid !== null) l.push({ id: 'guias', rotulo: 'Guias', grupo: 'voce', corpo: () => <GuiasDaConta /> })
-  l.push(
-    { id: 'conta', rotulo: 'Conta', grupo: 'voce', corpo: (c) => <Conta cid={c.cid} mestre={c.mestre} /> },
-    { id: 'suporte', rotulo: 'Suporte', grupo: 'voce', corpo: () => <Suporte /> },
-    { id: 'sobre', rotulo: 'Sobre o Grimório', grupo: 'voce', corpo: () => <Sobre /> },
-  )
-  if (ctx.admin) l.push(...secoesDoSistema(Vm))
   return l
 }
 
-function secoesDoSistema(Vm: Vocab['Vm']): Secao[] {
+function UsoDoSistema() {
+  const c = useApp((e) => e.campanhas.find((x) => x.papel === 'MESTRE') ?? e.campanhas[0] ?? null)
+  return <Uso cid={c?.id ?? null} mestre={c?.papel === 'MESTRE'} />
+}
+
+function secoesDoSistema({ Vm }: Vocab): Secao[] {
   return [
-    { id: 'admin', rotulo: 'Visão geral', grupo: 'sistema', corpo: (c) => <VisaoGeral vai={c.vai} /> },
-    { id: 'contas', rotulo: 'Contas', grupo: 'sistema', corpo: () => <Contas /> },
-    { id: 'campanhas', rotulo: Vm('campanhas'), grupo: 'sistema', corpo: () => <CampanhasDoSistema /> },
-    { id: 'modelos', rotulo: 'Modelos de campanha', grupo: 'sistema', corpo: () => <Modelos /> },
-    { id: 'artigos', rotulo: 'Guias do site', grupo: 'sistema', corpo: () => <GuiasDoSite /> },
-    { id: 'chamados', rotulo: 'Mensagens de suporte', grupo: 'sistema', corpo: () => <MensagensDeSuporte /> },
-    { id: 'integracoes', rotulo: 'Integrações', grupo: 'sistema', corpo: () => <Integracoes /> },
-    { id: 'uso', rotulo: 'Uso', grupo: 'sistema', corpo: (c) => <Uso cid={c.cid} mestre={c.mestre} /> },
-    { id: 'bestiario', rotulo: 'Bestiário de efeitos', grupo: 'sistema', corpo: () => <Bestiario /> },
+    { id: 'visao-geral', rotulo: 'Visão geral', corpo: (c) => <VisaoGeral vai={c.vai} /> },
+    { id: 'contas', rotulo: 'Contas', corpo: () => <Contas /> },
+    { id: 'campanhas', rotulo: Vm('campanhas'), corpo: () => <CampanhasDoSistema /> },
+    { id: 'modelos', rotulo: 'Modelos de campanha', corpo: () => <Modelos /> },
+    { id: 'chamados', rotulo: 'Mensagens de suporte', corpo: () => <MensagensDeSuporte /> },
+    { id: 'integracoes', rotulo: 'Integrações', corpo: () => <Integracoes /> },
+    { id: 'uso', rotulo: 'Uso', corpo: () => <UsoDoSistema /> },
+    { id: 'bestiario', rotulo: 'Bestiário de efeitos', corpo: () => <Bestiario /> },
   ]
 }
+
+/* ---------- NAVEGAÇÃO ---------- */
 
 const PARADA: Direcao = { tipo: 'nenhuma' }
 
@@ -88,38 +100,109 @@ function direcaoEntre(ids: string[], de: string, para: string, lista: boolean): 
   return { tipo: 'lado', sinal: ids.indexOf(para) > ids.indexOf(de) ? 1 : -1 }
 }
 
-function rotaDaSecao(rota: Rota, sub: string): Rota {
-  return rota.tela === 'campanha'
-    ? { tela: 'campanha', cid: rota.cid, view: 'ajustes', sub, extra: '' }
-    : { tela: 'configuracoes', sub }
+function ehGrupo(x: unknown): x is GrupoId {
+  return typeof x === 'string' && (GRUPOS as readonly string[]).includes(x)
 }
 
+function guardados(): Record<string, unknown> {
+  try {
+    const v: unknown = JSON.parse(sessionStorage.getItem(GUARDA_ABERTOS) || '{}')
+    return v && typeof v === 'object' ? (v as Record<string, unknown>) : {}
+  } catch {
+    return {}
+  }
+}
+
+const lugarGuardado = (dentro: boolean): string => (dentro ? 'dentro' : 'fora')
+
+function abertosGuardados(dentro: boolean): GrupoId[] | null {
+  const l = guardados()[lugarGuardado(dentro)]
+  return Array.isArray(l) ? l.filter(ehGrupo) : null
+}
+
+function guardaAbertos(dentro: boolean, l: ReadonlySet<GrupoId>): void {
+  try {
+    sessionStorage.setItem(GUARDA_ABERTOS, JSON.stringify({ ...guardados(), [lugarGuardado(dentro)]: [...l] }))
+  } catch {
+    return
+  }
+}
+
+function useGruposAbertos(dentro: boolean, padrao: GrupoId, forcados: GrupoId[]) {
+  const chave = forcados.join(',')
+  const [abertos, setAbertos] = useState<ReadonlySet<GrupoId>>(
+    () => new Set([...(abertosGuardados(dentro) ?? [padrao]), ...forcados]),
+  )
+  const [visto, setVisto] = useState(chave)
+  if (visto !== chave) {
+    setVisto(chave)
+    if (forcados.some((g) => !abertos.has(g))) setAbertos(new Set([...abertos, ...forcados]))
+  }
+  function alterna(g: GrupoId): void {
+    const novo = new Set(abertos)
+    if (novo.has(g)) novo.delete(g)
+    else novo.add(g)
+    setAbertos(novo)
+    guardaAbertos(dentro, novo)
+  }
+  return { abertos, alterna }
+}
+
+function usePedidoDeConquistas(pediu: boolean, volta: () => void): void {
+  const feito = useRef(false)
+  useEffect(() => {
+    if (!pediu) {
+      feito.current = false
+      return
+    }
+    if (feito.current) return
+    feito.current = true
+    volta()
+    import('@/features/social/achievements').then((m) => m.abreConquistas(null)).catch(() => undefined)
+  }, [pediu, volta])
+}
+
+/* ---------- PARTES ---------- */
+
 function Menu({
-  lista,
+  grupos,
+  abertos,
+  alterna,
   atual,
   emLista,
   vai,
-  titulos,
 }: Readonly<{
-  lista: Secao[]
+  grupos: Grupo[]
+  abertos: ReadonlySet<GrupoId>
+  alterna: (g: GrupoId) => void
   atual: string
   emLista: boolean
   vai: (id: string) => void
-  titulos: Record<Grupo, string>
 }>) {
   const nivel = useNivel()
-  const grupos = (['campanha', 'voce', 'sistema'] as const).filter((g) => lista.some((s) => s.grupo === g))
   return (
-    <>
-      {grupos.map((g) => (
-        <div key={g} className="ajgrupo">
-          <p className="eyebrow ajgt" aria-hidden="true">
-            {titulos[g]}
-          </p>
-          <nav className="mesanav" aria-label={titulos[g]}>
-            {lista
-              .filter((s) => s.grupo === g)
-              .map((s) => (
+    <div className="ajmenu">
+      {grupos.map((g) => {
+        const aberto = abertos.has(g.id)
+        const temAtual = g.secoes.some((s) => s.id === atual)
+        return (
+          <div key={g.id} className={'ajgrupo' + (aberto ? ' aberto' : '')}>
+            <button
+              type="button"
+              className="ajgt"
+              id={'ajg-' + g.id}
+              data-ajg={g.id}
+              aria-expanded={aberto}
+              aria-controls={'ajl-' + g.id}
+              onClick={() => alterna(g.id)}
+            >
+              <span>{g.titulo}</span>
+              {!aberto && temAtual && !emLista && <span className="sr-only">, com a seção aberta</span>}
+              {!aberto && temAtual && !emLista && <i className="ajgponto" aria-hidden="true" />}
+              <i className="ajgseta" aria-hidden="true" />
+            </button>
+            <nav className="mesanav" id={'ajl-' + g.id} aria-labelledby={'ajg-' + g.id} hidden={!aberto}>
+              {g.secoes.map((s) => (
                 <button
                   key={s.id}
                   type="button"
@@ -128,7 +211,7 @@ function Menu({
                   aria-current={s.id === atual ? 'true' : undefined}
                   onClick={() => vai(s.id)}
                 >
-                  {!emLista && s.id === atual && (
+                  {!emLista && aberto && s.id === atual && (
                     <motion.i
                       layoutId="traco-aj"
                       className="subtraco"
@@ -139,10 +222,11 @@ function Menu({
                   <span className="subrot">{s.rotulo}</span>
                 </button>
               ))}
-          </nav>
-        </div>
-      ))}
-    </>
+            </nav>
+          </div>
+        )
+      })}
+    </div>
   )
 }
 
@@ -156,9 +240,11 @@ function Corpo({ s, ctx }: Readonly<{ s: Secao; ctx: Contexto }>) {
     return (
       <>
         <h2 className="sec mb-3">{s.rotulo}</h2>
-        <p className="muted sm">
-          {fase === 'erro' ? 'Não consegui abrir agora. Tente de novo em instantes.' : 'Carregando…'}
-        </p>
+        {fase === 'erro' ? (
+          <p className="muted sm">Não consegui abrir agora. Tente de novo em instantes.</p>
+        ) : (
+          <CarregandoLista />
+        )}
       </>
     )
   }
@@ -170,39 +256,62 @@ function Corpo({ s, ctx }: Readonly<{ s: Secao; ctx: Contexto }>) {
   )
 }
 
+/* ---------- TELA ---------- */
+
+function gruposDe(cid: number | null, mestre: boolean, admin: boolean, vocab: Vocab): Grupo[] {
+  const l: Grupo[] = [{ id: 'voce', titulo: 'Você', secoes: secoesDaPessoa(cid) }]
+  if (mestre && cid !== null)
+    l.push({ id: 'campanha', titulo: 'Esta ' + vocab.vmin('campanha'), secoes: secoesDaCampanha(cid, vocab) })
+  if (admin) l.push({ id: 'sistema', titulo: 'Administração', secoes: secoesDoSistema(vocab) })
+  return l
+}
+
+function lugarDe(rota: Rota, grupos: Grupo[]): GrupoId {
+  if (rota.tela === 'administracao' && grupos.some((g) => g.id === 'sistema')) return 'sistema'
+  return grupos.some((g) => g.id === 'campanha') ? 'campanha' : 'voce'
+}
+
 export function Configuracoes({ rota }: Readonly<{ rota: Rota }>) {
   const vocab = useVocab()
   const emLista = useMedia(ESTREITA)
   const cid = rota.tela === 'campanha' ? rota.cid : null
   const campanha = useApp((e) => (cid === null ? null : (e.campanhas.find((c) => c.id === cid) ?? null)))
   const admin = useApp((e) => !!e.eu?.admin)
-  const ctx: Contexto = { cid, mestre: campanha?.papel === 'MESTRE', admin, vai }
-  const lista = secoes(ctx, vocab)
-  const ids = lista.map((s) => s.id)
-  const pedida = rota.tela === 'configuracoes' || rota.tela === 'campanha' ? rota.sub : ''
-  const semEscolha = emLista ? '' : (lista[0]?.id ?? '')
+  const mestre = campanha?.papel === 'MESTRE'
+  const grupos = gruposDe(cid, mestre, admin, vocab)
+  const secoes = grupos.flatMap((g) => g.secoes)
+  const ids = secoes.map((s) => s.id)
+  const lugar = lugarDe(rota, grupos)
+  const pedida = rota.tela === 'campanhas' ? '' : rota.sub
+  const negado = !admin && (rota.tela === 'administracao' || ehSecaoDoSistema(pedida))
+  const primeira = grupos.find((g) => g.id === lugar)?.secoes[0]?.id ?? ''
+  const semEscolha = emLista || negado ? '' : primeira
   const atual = ids.includes(pedida) ? pedida : semEscolha
-  const secao = lista.find((s) => s.id === atual)
+  const secao = secoes.find((s) => s.id === atual)
+  const grupoAtual = grupos.find((g) => g.secoes.some((s) => s.id === atual))?.id
+  const forcados: GrupoId[] = [lugar === 'sistema' ? 'sistema' : null, grupoAtual ?? null].filter(ehGrupo)
+  const { abertos, alterna } = useGruposAbertos(cid !== null, lugar, forcados)
   const [troca, setTroca] = useState({ atual, dir: PARADA })
 
   if (troca.atual !== atual) setTroca({ atual, dir: direcaoEntre(ids, troca.atual, atual, emLista) })
 
-  function vai(id: string): void {
-    if (id === atual) return
-    navega(rotaDaSecao(rota, id), { manterRolagem: !emLista })
+  function rotaDaSecao(sub: string): Rota {
+    return rotaDeConfiguracoes(cid, sub)
   }
 
-  const titulos: Record<Grupo, string> = {
-    campanha: 'Esta ' + vocab.vmin('campanha'),
-    voce: 'Você',
-    sistema: 'Sistema',
+  function vai(id: string): void {
+    if (id === atual) return
+    navega(rotaDaSecao(id), { manterRolagem: !emLista })
   }
-  const menu = (
-    <div className="ajmenu">
-      <Menu lista={lista} atual={atual} emLista={emLista} vai={vai} titulos={titulos} />
-    </div>
-  )
-  const corpo = secao ? <Corpo s={secao} ctx={ctx} /> : null
+
+  const voltaAoInicio = useCallback(() => navega(rotaDeConfiguracoes(cid, ''), { substitui: true }), [cid])
+  usePedidoDeConquistas(pedida === 'conquistas', voltaAoInicio)
+
+  const ctx: Contexto = { cid, mestre, vai }
+  const menu = <Menu grupos={grupos} abertos={abertos} alterna={alterna} atual={atual} emLista={emLista} vai={vai} />
+  let corpo: ReactNode = secao ? <Corpo s={secao} ctx={ctx} /> : null
+  if (negado) corpo = <p className="empty">Esta área é só de quem administra o Grimório.</p>
+  const semSecao = !atual && !negado
 
   return (
     <>
@@ -213,15 +322,10 @@ export function Configuracoes({ rota }: Readonly<{ rota: Rota }>) {
       </Cabeca>
       {emLista ? (
         <Troca chave={atual || 'lista'} dir={troca.dir} modo="parte">
-          <div className={'ajgrade ' + (atual ? 'com-secao' : 'so-lista')}>
-            {atual && (
-              <button
-                type="button"
-                className="backb ajvolta"
-                id="ajVolta"
-                onClick={() => navega(rotaDaSecao(rota, ''))}
-              >
-                ‹ Todas as configurações
+          <div className={'ajgrade ' + (semSecao ? 'so-lista' : 'com-secao')}>
+            {!semSecao && (
+              <button type="button" className="backb ajvolta" id="ajVolta" onClick={() => navega(rotaDaSecao(''))}>
+                ‹ Configurações
               </button>
             )}
             {menu}
@@ -234,7 +338,7 @@ export function Configuracoes({ rota }: Readonly<{ rota: Rota }>) {
         <div className="ajgrade com-secao">
           {menu}
           <section className="ajbody" aria-label="Seção de configurações">
-            <Troca chave={atual} dir={troca.dir} modo="parte">
+            <Troca chave={atual || 'nada'} dir={troca.dir} modo="parte">
               {corpo}
             </Troca>
           </section>

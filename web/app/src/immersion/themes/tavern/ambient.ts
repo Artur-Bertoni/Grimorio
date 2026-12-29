@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import CEU from './sky'
 
 /* ---------- RITMO POR CLIMA ---------- */
 
@@ -130,6 +132,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   let h = c.h
   const densa = c.densidade
   const epico = c.intensidade === 'epico'
+  const shader = !!c.ceu
   const brilhos = [
     brilho(c, 'gold2', 'blood2'),
     brilho(c, 'gold2', 'gold'),
@@ -283,10 +286,12 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
       const k = passaChama(chama, dt, t)
       const kLado = passaChama(lado, dt, t + 7)
       cota = Math.min(cota + dt * brasas.length * 0.18 * r.vel, 4)
-      luz(k, kLado, r)
-      passaFumo(dt, t, r)
+      if (!shader) {
+        luz(k, kLado, r)
+        passaFumo(dt, t, r)
+      }
       passaBrasas(dt, t, r)
-      if (r.quente > 0) {
+      if (r.quente > 0 && !shader) {
         ctx.globalCompositeOperation = 'lighter'
         ctx.globalAlpha = r.quente * 0.12 * k
         ctx.drawImage(fogo, -w * 0.25, h * 0.2, w * 1.5, h * 0.9)
@@ -301,6 +306,6 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo }
+const ambiente: Ambiente = { fundo: comCeu(CEU, fundo) }
 
 export default ambiente

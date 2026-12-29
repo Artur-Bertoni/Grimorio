@@ -15,7 +15,7 @@ type Metricas = {
   porDia?: Record<string, number>
   porEvento?: Record<string, number>
 }
-type Destino = View | 'campanhas' | 'descobrir'
+type Destino = View | 'campanhas' | 'descobrir' | 'administracao'
 type ItemUso = { ev: string; rot: string; view?: Destino; url?: string; total: number; pc: number; ir: boolean }
 type GrupoUso = { titulo: string; campanha?: boolean; itens: ItemUso[]; aviso?: string }
 type Dia = { dia: string; total: number; pc: number }
@@ -38,8 +38,12 @@ function telasDeUso(): GrupoUso[] {
         item('tela:sessao', Vm('sessao') + ' aberta', { view: 'sessoes' }),
         item('tela:elenco', 'Elenco', { view: 'elenco' }),
         item('tela:biblioteca', 'Biblioteca', { view: 'biblioteca' }),
-        item('tela:mesa', 'Mesa', { view: 'mesa' }),
-        item('tela:mapa', 'Mapa', { view: 'mapa' }),
+        item('tela:mesa', 'Visão dos ' + vmin('jogadores'), { view: 'mesa' }),
+        item('tela:mapa', Vm('mapa'), { view: 'mapa' }),
+        item('tela:diario', 'Diário', { view: 'diario' }),
+        item('tela:descobertas', 'Descobertas', { view: 'descobertas' }),
+        item('tela:personagem', 'Meu personagem', { view: 'personagem' }),
+        item('tela:consulta', 'Consulta', { view: 'consulta' }),
       ],
     },
     {
@@ -48,6 +52,7 @@ function telasDeUso(): GrupoUso[] {
         item('tela:campanhas', 'Lista de ' + vmin('campanhas'), { view: 'campanhas' }),
         item('tela:descobrir', 'Descobrir ' + vmin('campanhas'), { view: 'descobrir' }),
         item('tela:configuracoes', 'Configurações', { view: 'ajustes' }),
+        item('tela:administracao', 'Administração', { view: 'administracao' }),
       ],
     },
     {
@@ -67,14 +72,18 @@ function telasDeUso(): GrupoUso[] {
   ]
 }
 
+const SEMPRE: ReadonlySet<Destino | undefined> = new Set(['campanhas', 'descobrir', 'ajustes', 'administracao'])
+
 function alcanca(it: ItemUso, c: Ctx): boolean {
-  if (it.url || it.view === 'campanhas' || it.view === 'descobrir' || it.view === 'ajustes') return true
-  return c.cid !== null && !!it.view && (c.mestre || TELAS_DO_JOGADOR.has(it.view))
+  if (it.url || SEMPRE.has(it.view)) return true
+  const doJogador: ReadonlySet<string> = TELAS_DO_JOGADOR
+  return c.cid !== null && !!it.view && (c.mestre || doJogador.has(it.view))
 }
 
 function vaiPara(it: ItemUso, c: Ctx): void {
   if (it.view === 'campanhas') navega({ tela: 'campanhas' })
   else if (it.view === 'descobrir') navega({ tela: 'campanhas', sub: 'descobrir' })
+  else if (it.view === 'administracao') navega({ tela: 'administracao', sub: '' })
   else if (it.view === 'ajustes')
     navega(
       c.cid === null

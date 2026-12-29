@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import CEU from './sky'
 
 /* ---------- SORTEIO ---------- */
 
@@ -141,6 +143,7 @@ const PASSO_COL = 18
 const MAX_POEIRA = 20
 
 function fundo(c: ContextoAmbiente): PintorAmbiente {
+  const shader = !!c.ceu
   const ctx = c.ctx
   let w = c.w
   let h = c.h
@@ -365,7 +368,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
     quadro(dt, t) {
       ctx.clearRect(0, 0, w, h)
       aproxima(dt)
-      luzes(t)
+      if (!shader) luzes(t)
       chuva(dt)
       flutua(dt, t)
       glitch(t)
@@ -380,6 +383,6 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo }
+const ambiente: Ambiente = { fundo: comCeu(CEU, fundo) }
 
 export default ambiente

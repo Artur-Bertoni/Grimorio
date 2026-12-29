@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import CEU from './sky'
 
 /* ---------- RITMO DO CLIMA ---------- */
 
@@ -184,6 +186,7 @@ function tipoDe(i: number): number {
 }
 
 function fundo(c: ContextoAmbiente): PintorAmbiente {
+  const shader = !!c.ceu
   const g = c.ctx
   let w = c.w
   let h = c.h
@@ -380,11 +383,11 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
       if (d <= 0) return
       aproxima(ritmo, RITMOS[c.clima()], 1 - Math.exp(-dt * 0.8))
       fase += dt * ritmo.vel
-      aguaViva()
+      if (!shader) aguaViva()
       plancton(dt, t)
       bolhas(dt, t)
-      abraco(fase)
-      if (sombra) {
+      if (!shader) abraco(fase)
+      if (sombra && !shader) {
         g.globalAlpha = 1
         g.fillStyle = sombra
         g.fillRect(0, 0, w, h)
@@ -394,6 +397,6 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo }
+const ambiente: Ambiente = { fundo: comCeu(CEU, fundo) }
 
 export default ambiente

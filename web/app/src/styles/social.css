@@ -51,33 +51,6 @@
   padding: 0;
 }
 
-/* ---------- BOTÃO DE AMIGOS ---------- */
-#btnAmigos .lbl {
-  display: none;
-}
-.acts #btnAmigos {
-  position: relative;
-  padding: 0;
-  width: var(--alvo);
-}
-.ibadge {
-  position: absolute;
-  top: var(--s-1);
-  right: var(--s-1);
-  min-width: 1.1rem;
-  height: 1.1rem;
-  padding: 0 var(--s-1);
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-pill);
-  background: var(--blood);
-  color: var(--sobre-blood);
-  font-size: var(--fs-1);
-  font-weight: var(--fw-enfase);
-  line-height: 1;
-  pointer-events: none;
-}
-
 /* ---------- BARRA LATERAL ---------- */
 .ov.ov-lateral {
   justify-content: flex-end;
@@ -293,6 +266,9 @@
   gap: var(--s-2);
   padding: var(--s-3) var(--s-4) max(var(--s-3), env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line);
+}
+.sclcompor[hidden] {
+  display: none;
 }
 .sclcompor .inp {
   flex: 1;
@@ -825,4 +801,251 @@ body:has(.pdaviso) .toasts {
 .paisnome {
   flex: 1;
   min-width: 0;
+}
+
+/* ---------- INSIGNIAS ---------- */
+.insig {
+  --ins: var(--fg3);
+  display: inline-flex;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--ins);
+}
+.insig.p {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.insig.g {
+  width: 3rem;
+  height: 3rem;
+}
+.insig svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.insig .insmold {
+  fill: color-mix(in srgb, var(--ins) 14%, transparent);
+  stroke: var(--ins);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.insig.n0 .insmold {
+  fill: none;
+  stroke-dasharray: 3 2.5;
+}
+.insig.n0 .insico {
+  opacity: 0.6;
+}
+.insig.n1 {
+  --ins: color-mix(in srgb, var(--warn) 80%, var(--fg2));
+}
+.insig.n2 {
+  --ins: var(--fg2);
+}
+.insig.n3 {
+  --ins: var(--gold);
+}
+.insig.n3 .insmold {
+  fill: none;
+  stroke-width: 2.2;
+}
+.insig.unica.n1 {
+  --ins: var(--blood2);
+}
+.insig.unica .insmold {
+  fill: color-mix(in srgb, var(--ins) 20%, transparent);
+}
+.insig .insaro {
+  fill: none;
+  stroke: var(--ins);
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+.insig.n0 .insaro {
+  display: none;
+}
+.inspips {
+  display: inline-flex;
+  gap: var(--s-1);
+}
+.inspips i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--fg3);
+}
+.inspips i.on {
+  background: var(--fg2);
+  border-color: var(--fg2);
+}
+.inspips.n1 i.on {
+  background: color-mix(in srgb, var(--warn) 80%, var(--fg2));
+  border-color: color-mix(in srgb, var(--warn) 80%, var(--fg2));
+}
+.inspips.n3 i.on {
+  border-color: var(--gold);
+}
+.perfilins {
+  list-style: none;
+  margin: var(--s-1) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.perfilins li {
+  display: inline-flex;
+}
+
+/* ---------- CAIXA DE CONVERSA NO PERFIL ---------- */
+.pfconversa {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--alvo);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--campo-borda);
+  border-radius: var(--rb);
+  background: var(--bg2);
+  color: var(--fg3);
+  font: inherit;
+  font-size: var(--fs-3);
+  text-align: left;
+  cursor: text;
+  transition:
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
+}
+.pfconversa svg {
+  flex: 0 0 auto;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--fg2);
+}
+.pfconversa span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pfconversa:hover {
+  border-color: var(--fg3);
+  color: var(--fg2);
+}
+.pfconversa:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* ---------- BUSCA DE CONTAS E NOTA DO PEDIDO ---------- */
+.sclachadas {
+  margin-top: var(--s-2);
+}
+.sclachadas .scllin.escolhida {
+  background: var(--bg3);
+  border-radius: var(--rb);
+}
+.sclnota {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.sclnota textarea {
+  min-height: 4rem;
+  resize: vertical;
+}
+.sclnotatxt {
+  display: block;
+  font-size: var(--fs-2);
+  font-style: italic;
+  color: var(--fg2);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- CONVITE NA CONVERSA ---------- */
+.sclmsg.especial {
+  padding: 0;
+  background: none;
+  border: 0;
+  width: min(100%, 20rem);
+  max-width: 100%;
+}
+.sclconvite {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  overflow: hidden;
+  background: var(--bg2);
+  border: 1px solid var(--borda-bloco);
+  border-radius: var(--rc);
+  box-shadow: var(--e1);
+  color: var(--fg);
+}
+.sclconvite > :not(.fundomundo, .sclcvimg) {
+  position: relative;
+  z-index: 1;
+}
+.sclconvite > .fundomundo {
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease);
+}
+.sclconvite:hover > .fundomundo {
+  opacity: 0.7;
+}
+.sclcvimg {
+  display: block;
+  width: calc(100% + var(--s-3) * 2);
+  margin: calc(var(--s-3) * -1) calc(var(--s-3) * -1) var(--s-2);
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+  position: relative;
+  z-index: 1;
+}
+.sclcvnome {
+  font-family: var(--disp);
+  font-size: var(--fs-5);
+  line-height: var(--lh-titulo);
+  color: var(--gold);
+}
+.sclconvite .linha {
+  margin-top: var(--s-2);
+}
+.sclconvite.fora {
+  border-style: dashed;
+}
+.sclsemescrever {
+  margin: 0;
+  padding: var(--s-3);
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sclconvite > .fundomundo {
+    transition: none;
+  }
+}
+
+/* ---------- ADICIONAR JOGADORES ---------- */
+.cnvjan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.cnvparte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.cnvlista {
+  max-height: 16rem;
+  overflow-y: auto;
+}
+.jogacoes {
+  margin-bottom: var(--s-3);
 }

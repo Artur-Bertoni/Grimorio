@@ -266,7 +266,7 @@ function Administra({ d, recarrega }: Readonly<{ d: Detalhe; recarrega: () => vo
       </form>
       <div className="linha">
         <button type="button" className="btn sec m" id="grpFoto" disabled={ocupado === 'foto'} onClick={trocaFoto}>
-          {d.foto ? 'Trocar a foto' : 'Pôr uma foto'}
+          {d.foto ? 'Trocar a foto' : 'Adicionar uma foto'}
         </button>
         {d.foto && (
           <button

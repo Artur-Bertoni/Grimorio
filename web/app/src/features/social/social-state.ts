@@ -4,12 +4,29 @@ import { criaLoja, useLoja } from '@/shared/state/store'
 import { recarregaSessao } from '@/shared/state/state'
 import type { Pessoa } from '@/shared/ui/avatar'
 import { som } from '@/motion/sounds'
+import { pedeConferencia } from './achievement-notice'
 
 /* ---------- TIPOS ---------- */
 
 export type Amigo = Pessoa & { naoLidas: number; online: boolean }
-export type Mensagem = { id: number; de: number; texto: string; em: number; lida: boolean }
-export type Conversa = { mensagens: Mensagem[]; mais: boolean; carregando: boolean; erro: string }
+export type ConviteNaConversa = {
+  id: number
+  nome?: string
+  sistema?: string
+  capa?: boolean
+  tema?: string
+  membro?: boolean
+  fora?: boolean
+}
+export type Mensagem = { id: number; de: number; texto: string; em: number; lida: boolean; convite?: ConviteNaConversa }
+export type Conversa = {
+  mensagens: Mensagem[]
+  mais: boolean
+  carregando: boolean
+  erro: string
+  podeEscrever?: boolean
+}
+export type Outra = Pessoa & { naoLidas: number; podeEscrever: boolean }
 export type MensagemGrupo = { id: number; de: number; nome: string; texto: string; em: number }
 export type ConversaGrupo = { mensagens: MensagemGrupo[]; mais: boolean; carregando: boolean; erro: string }
 export type Grupo = {
@@ -22,7 +39,13 @@ export type Grupo = {
   ultima: number
 }
 
-type Lista = { amigos: Amigo[]; recebidos: Pessoa[]; enviados: Pessoa[]; bloqueados: Pessoa[] }
+type Lista = {
+  amigos: Amigo[]
+  outras: Outra[]
+  recebidos: (Pessoa & { nota?: string })[]
+  enviados: Pessoa[]
+  bloqueados: Pessoa[]
+}
 
 type Estado = Lista & {
   carregado: boolean
@@ -40,6 +63,7 @@ export const lojaSocial = criaLoja<Estado>({
   carregado: false,
   erro: '',
   amigos: [],
+  outras: [],
   recebidos: [],
   enviados: [],
   bloqueados: [],
@@ -58,7 +82,10 @@ export function useSocial<S>(seletor: (e: Estado) => S): S {
 
 export function contaDoSino(e: Estado): number {
   return (
-    e.recebidos.length + e.amigos.reduce((t, a) => t + a.naoLidas, 0) + e.grupos.reduce((t, g) => t + g.naoLidas, 0)
+    e.recebidos.length +
+    e.amigos.reduce((t, a) => t + a.naoLidas, 0) +
+    e.outras.reduce((t, a) => t + a.naoLidas, 0) +
+    e.grupos.reduce((t, g) => t + g.naoLidas, 0)
   )
 }
 
@@ -67,7 +94,7 @@ export function contaDoSino(e: Estado): number {
 export async function carregaAmigos(): Promise<void> {
   try {
     const l = await api<Lista>('/api/amigos')
-    lojaSocial.set({ ...l, carregado: true, erro: '' })
+    lojaSocial.set({ ...l, outras: l.outras ?? [], carregado: true, erro: '' })
   } catch (e) {
     lojaSocial.set({ erro: mensagemDeErro(e) })
   }
@@ -85,7 +112,7 @@ async function age(url: string, metodo: string, ok?: string, corpo?: unknown): P
   }
 }
 
-export async function pedeAmizade(alvo: { login?: string; id?: number }): Promise<boolean> {
+export async function pedeAmizade(alvo: { login?: string; id?: number; nota?: string }): Promise<boolean> {
   try {
     const r = await api<{ situacao: string }>('/api/amigos', { method: 'POST', body: alvo })
     aviso(r.situacao === 'amigo' ? 'Agora vocês são amigos' : 'Pedido de amizade enviado', 'ok')
@@ -112,7 +139,10 @@ function mudaConversa(uid: number, fn: (c: Conversa) => Partial<Conversa>): void
 }
 
 function zeraNaoLidas(uid: number): void {
-  lojaSocial.set((e) => ({ amigos: e.amigos.map((a) => (a.id === uid ? { ...a, naoLidas: 0 } : a)) }))
+  lojaSocial.set((e) => ({
+    amigos: e.amigos.map((a) => (a.id === uid ? { ...a, naoLidas: 0 } : a)),
+    outras: e.outras.map((a) => (a.id === uid ? { ...a, naoLidas: 0 } : a)),
+  }))
 }
 
 export async function abreConversa(uid: number | null): Promise<void> {
@@ -121,8 +151,13 @@ export async function abreConversa(uid: number | null): Promise<void> {
   zeraNaoLidas(uid)
   mudaConversa(uid, () => ({ carregando: true, erro: '' }))
   try {
-    const r = await api<{ mensagens: Mensagem[]; mais: boolean }>('/api/conversas/' + uid)
-    mudaConversa(uid, () => ({ mensagens: r.mensagens, mais: r.mais, carregando: false }))
+    const r = await api<{ mensagens: Mensagem[]; mais: boolean; podeEscrever?: boolean }>('/api/conversas/' + uid)
+    mudaConversa(uid, () => ({
+      mensagens: r.mensagens,
+      mais: r.mais,
+      carregando: false,
+      podeEscrever: r.podeEscrever ?? true,
+    }))
   } catch (e) {
     mudaConversa(uid, () => ({ carregando: false, erro: mensagemDeErro(e) }))
   }
@@ -276,6 +311,9 @@ function recebeu(d: EventoConta, eu: number): void {
   if (d.tipo === 'amizade') {
     carregaAmigos().catch(() => undefined)
     avisaPendencias()
+    pedeConferencia()
+  } else if (d.tipo === 'conquista') {
+    pedeConferencia()
   } else if (d.tipo === 'pedido') {
     avisaPendencias()
   } else if (d.tipo === 'decidido') {
@@ -298,7 +336,13 @@ function recebeuDoAmigo(com: number, m: Mensagem, eu: number): void {
   if (lojaSocial.get().aberta === com && !document.hidden) {
     api('/api/conversas/' + com + '/lida', { method: 'POST' }).catch(() => undefined)
   } else {
-    lojaSocial.set((e) => ({ amigos: e.amigos.map((a) => (a.id === com ? { ...a, naoLidas: a.naoLidas + 1 } : a)) }))
+    const e = lojaSocial.get()
+    if (!e.amigos.some((a) => a.id === com) && !e.outras.some((a) => a.id === com))
+      carregaAmigos().catch(() => undefined)
+    lojaSocial.set((x) => ({
+      amigos: x.amigos.map((a) => (a.id === com ? { ...a, naoLidas: a.naoLidas + 1 } : a)),
+      outras: x.outras.map((a) => (a.id === com ? { ...a, naoLidas: a.naoLidas + 1 } : a)),
+    }))
     som('mensagem')
   }
 }

@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import CEU from './sky'
 
 /* ---------- RITMO POR CLIMA ---------- */
 
@@ -13,7 +15,6 @@ const RITMO: Record<Clima, Ritmo> = {
 
 const BRASAS_BASE = 50
 const CINZAS_BASE = 10
-const LINGUAS_BASE = 14
 
 /* ---------- DESENHOS PRONTOS ---------- */
 
@@ -47,24 +48,6 @@ function covil(c: ContextoAmbiente): HTMLCanvasElement {
     r.addColorStop(1, c.cor('blood', 0))
     g.fillStyle = r
     g.fillRect(0, 0, 200, 100)
-  })
-}
-
-function lingua(c: ContextoAmbiente): HTMLCanvasElement {
-  return tela(64, 160, (g) => {
-    const l = g.createLinearGradient(0, 160, 0, 0)
-    l.addColorStop(0, c.cor('gold2', 0.85))
-    l.addColorStop(0.25, c.cor('warn', 0.75))
-    l.addColorStop(0.6, c.cor('blood2', 0.45))
-    l.addColorStop(1, c.cor('blood', 0))
-    g.fillStyle = l
-    g.beginPath()
-    g.moveTo(4, 160)
-    g.bezierCurveTo(0, 110, 20, 90, 24, 50)
-    g.bezierCurveTo(30, 70, 34, 60, 32, 0)
-    g.bezierCurveTo(46, 40, 64, 90, 60, 160)
-    g.closePath()
-    g.fill()
   })
 }
 
@@ -122,7 +105,6 @@ type Brasa = {
 }
 type Cinza = { x: number; y: number; vy: number; giro: number; ang: number; tam: number; fase: number }
 type Voo = { t: number; dur: number; lado: number; y: number; espera: number }
-type Lingua = { x: number; fase: number; freq: number; alt: number; larg: number }
 
 function fundo(c: ContextoAmbiente): PintorAmbiente {
   const { ctx } = c
@@ -133,15 +115,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   const brilhos = [brilho(c, 'gold2', 'warn'), brilho(c, 'gold2', 'blood2'), brilho(c, 'blood2', 'blood')]
   const fogo = covil(c)
   const sombra = asa(c)
-  const chama = lingua(c)
-  const nLinguas = Math.round(LINGUAS_BASE * densa)
-  const linguas: Lingua[] = Array.from({ length: nLinguas }, (_, i) => ({
-    x: (i + 0.5) / Math.max(1, nLinguas),
-    fase: Math.random() * Math.PI * 2,
-    freq: 1.6 + Math.random() * 1.8,
-    alt: 0.1 + Math.random() * (epico ? 0.12 : 0.07),
-    larg: 0.9 + Math.random() * 0.6,
-  }))
+  const shader = !!c.ceu
   let vin = vinheta(c, w, h)
   const corCinza = c.cor('fg3', 0.5)
   const corCinzaClara = c.cor('fg2', 0.35)
@@ -215,20 +189,6 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
     ctx.drawImage(vin, 0, 0, w, h)
   }
 
-  function passaLinguas(t: number, r: Ritmo): void {
-    if (!linguas.length) return
-    ctx.globalCompositeOperation = 'lighter'
-    const passo = w / linguas.length
-    for (const f of linguas) {
-      const pulso = 0.72 + Math.sin(t * f.freq + f.fase) * 0.2 + Math.sin(t * f.freq * 2.7 + f.fase) * 0.08
-      const alt = h * f.alt * pulso * Math.min(1.5, r.calor)
-      const larg = passo * 1.3 * f.larg
-      ctx.globalAlpha = Math.min(1, 0.55 * r.calor)
-      ctx.drawImage(chama, f.x * w - larg / 2 + Math.sin(t * 1.3 + f.fase) * 6, h - alt, larg, alt + 4)
-    }
-    ctx.globalCompositeOperation = 'source-over'
-  }
-
   function afastaDoMouse(b: Brasa, dt: number): void {
     const m = c.mouse
     if (!m.ativo) return
@@ -265,9 +225,11 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
       afastaDoMouse(b, dt)
       const p = b.vida / b.total
       ctx.globalAlpha = Math.max(0, Math.min(1, p * 1.8) * (0.7 + Math.sin(t * b.freq * 3 + b.fase) * 0.3))
-      const s = b.tam * 7
+      const s = b.tam * 5
       const img = brilhos[b.cor] ?? brilhos[0]
-      if (img) ctx.drawImage(img, b.x - s / 2, b.y - s / 2, s, s)
+      const vy = b.vy * r.vel
+      const rastro = Math.min(3, 1 + Math.abs(vy) / 40)
+      if (img) ctx.drawImage(img, b.x - s / 2, b.y - s / 2, s, s * rastro)
     }
     ctx.globalCompositeOperation = 'source-over'
   }
@@ -292,7 +254,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   }
 
   function passaVoo(dt: number): void {
-    if (!epico) return
+    if (!epico || shader) return
     if (voo.espera > 0) {
       voo.espera -= dt
       if (voo.espera <= 0) {
@@ -326,21 +288,19 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
       if (densa <= 0) return
       const r = RITMO[c.clima()]
       cota = Math.min(cota + dt * brasas.length * 0.22 * r.vel, 4)
-      luz(folego(t, r), r)
+      if (!shader) luz(folego(t, r), r)
       passaVoo(dt)
       passaCinzas(dt, t, r)
-      passaLinguas(t, r)
       passaBrasas(dt, t, r)
       ctx.globalAlpha = 1
     },
     fim() {
       brasas.length = 0
       cinzas.length = 0
-      linguas.length = 0
     },
   }
 }
 
-const ambiente: Ambiente = { fundo }
+const ambiente: Ambiente = { fundo: comCeu(CEU, fundo) }
 
 export default ambiente

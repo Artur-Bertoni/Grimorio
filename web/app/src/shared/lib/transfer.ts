@@ -67,12 +67,16 @@ export function escolherArquivos(o: { pasta?: boolean; aceita?: string; um?: boo
   })
 }
 
+function decimal(n: number, casas: number): string {
+  return n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })
+}
+
 export function mb(n: number): string {
   const x = Number(n) || 0
   if (x < 1024) return x + ' B'
-  if (x < 1048576) return (x / 1024).toFixed(0) + ' KB'
-  if (x < 1073741824) return (x / 1048576).toFixed(1) + ' MB'
-  return (x / 1073741824).toFixed(2) + ' GB'
+  if (x < 1048576) return decimal(x / 1024, 0) + ' KB'
+  if (x < 1073741824) return decimal(x / 1048576, 1) + ' MB'
+  return decimal(x / 1073741824, 2) + ' GB'
 }
 
 export function abrevDe(nomeArquivo: string): { ab: string; nome: string } {

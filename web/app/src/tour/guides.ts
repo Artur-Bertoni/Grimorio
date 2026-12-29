@@ -1,5 +1,14 @@
 import { navega } from '@/shared/navigation/navigation'
-import { formatarRota, lerRota, type Rota, type View } from '@/shared/navigation/routes'
+import {
+  ehTelaDoJogador,
+  formatarRota,
+  lerRota,
+  rotuloDaVisao,
+  telaDaSecao,
+  type Rota,
+  type View,
+  type ViewDoJogador,
+} from '@/shared/navigation/routes'
 import { api } from '@/shared/lib/api'
 import { lojaGuia } from '@/shared/state/guide'
 import { lojaSessao } from '@/features/sessions/session-state'
@@ -12,18 +21,7 @@ import { lojaTour, registraFechador, type Passo } from './state'
 /* ---------- CATALOGO ---------- */
 
 const GUIAS_MESTRE = ['m-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo']
-const GUIAS_JOGADOR = [
-  'j-resumos',
-  'j-ev',
-  'j-quem',
-  'j-regras',
-  'j-fichas',
-  'j-notas',
-  'j-mural',
-  'j-jogadores',
-  'j-mapa',
-  'j-topo',
-]
+const GUIAS_JOGADOR = ['j-diario', 'j-descobertas', 'j-personagem', 'j-mapa', 'j-consulta', 'j-topo']
 
 type Voc = { Vm: Vocab; vmin: Vocab }
 
@@ -34,28 +32,33 @@ export function guiaInfo(id: string, v: Voc = vocabAgora()): InfoGuia {
   const j = vmin('jogadores')
   const m = vmin('mestre')
   const I: Record<string, [string, string]> = {
-    'inicio-m': ['Guia inicial do ' + m, 'Uma passada rápida por todas as abas.'],
-    'inicio-j': ['Guia inicial do ' + vmin('jogador'), 'Uma passada rápida pelo que os ' + j + ' têm.'],
+    'inicio-m': ['Tour inicial do ' + m, 'Uma passada rápida por todas as abas.'],
+    'inicio-j': ['Tour inicial do ' + vmin('jogador'), 'Uma passada rápida pelo que os ' + j + ' têm.'],
     'm-campanha': [Vm('campanha'), 'Apresentação, próxima ' + vmin('sessao') + ', seções e o índice dos livros.'],
-    'm-sessoes': [Vm('sessoes'), 'A lista, o ' + vmin('quadro') + ', o painel, a iniciativa, liberar e encerrar.'],
+    'm-sessoes': [
+      Vm('sessoes'),
+      'A lista, o ' + vmin('quadro') + ', o painel, a iniciativa, mostrar aos ' + vmin('jogadores') + ' e encerrar.',
+    ],
     'm-elenco': [
       'Elenco',
-      'Personagens, ' + vmin('fichas') + ', NPCs, locais e ' + vmin('evidencias') + ', e o que liberar.',
+      'Personagens, ' +
+        vmin('fichas') +
+        ', NPCs, locais e ' +
+        vmin('evidencias') +
+        ', e o que mostrar aos ' +
+        vmin('jogadores') +
+        '.',
     ],
     'm-biblioteca': ['Biblioteca', 'Livros em PDF, trilha sonora e imagens.'],
-    'm-mesa': [Vm('mesa'), 'O que os ' + j + ' veem, resumos, fichas, mural e o resto.'],
+    'm-mesa': [rotuloDaVisao(vmin), 'O que os ' + j + ' veem: resumos, mural e o que você mostrou.'],
     'm-mapa': [Vm('mapa'), vmin('tokens') + ', régua, desenhos, paredes, névoa e iniciativa.'],
-    'm-topo': ['Barra do topo', 'Busca, trilha, dados, rolagens, amigos, configurações e suporte.'],
-    'j-resumos': ['Resumos', 'O que aconteceu em cada ' + vmin('sessao') + '.'],
-    'j-ev': [Vm('evidencias'), 'O que o grupo encontrou.'],
-    'j-quem': ['Quem é quem', 'As pessoas e os lugares conhecidos.'],
-    'j-regras': [Vm('referencia'), 'O resumo das regras da ' + vmin('mesa') + '.'],
-    'j-fichas': [Vm('fichas'), 'Criar, importar e usar a ficha no jogo.'],
-    'j-notas': ['Minhas anotações', 'O caderno que só a própria pessoa lê.'],
-    'j-mural': ['Mural', 'Recados para a ' + vmin('mesa') + ' toda.'],
-    'j-jogadores': [Vm('jogadores'), 'Quem está na ' + vmin('mesa') + ' e o perfil de cada um.'],
+    'm-topo': ['Barra do topo', 'Busca, trilha, dados e rolagens, amigos, configurações e suporte.'],
+    'j-diario': ['Diário', 'Os resumos de cada ' + vmin('sessao') + ', o mural e quem está na ' + vmin('mesa') + '.'],
+    'j-descobertas': ['Descobertas', vmin('evidencias') + ', pessoas e lugares que o grupo conheceu.'],
+    'j-personagem': [Vm('meuPersonagem'), 'A sua ' + vmin('ficha') + ' e as suas anotações.'],
     'j-mapa': [Vm('mapa'), 'Mover o ' + vmin('token') + ', medir e apontar.'],
-    'j-topo': ['Barra do topo', 'Busca, dados, rolagens, amigos, configurações e suporte.'],
+    'j-consulta': [Vm('consulta'), 'O resumo das regras da ' + vmin('mesa') + '.'],
+    'j-topo': ['Barra do topo', 'Busca, dados e rolagens, amigos, configurações e suporte.'],
   }
   const [nome, desc] = I[id] ?? [id, '']
   return { id, nome, desc }
@@ -83,9 +86,9 @@ export function guiaDaTela(r: Rota, papel: Papel | null): string | null {
   if (r.tela !== 'campanha' || !papel) return null
   if (papel === 'MESTRE') return DO_MESTRE[r.view] ?? null
   if (r.view === 'mapa') return 'j-mapa'
-  if (r.view !== 'mesa') return null
-  const id = 'j-' + (r.sub || 'resumos')
-  return GUIAS_JOGADOR.includes(id) ? id : null
+  if (ehTelaDoJogador(r.view)) return 'j-' + r.view
+  if (r.view === 'mesa') return 'j-' + telaDaSecao(r.sub)
+  return null
 }
 
 type GrupoDeGuias = { titulo: string; abas: boolean; itens: string[] }
@@ -93,11 +96,11 @@ type GrupoDeGuias = { titulo: string; abas: boolean; itens: string[] }
 export function gruposDeGuias(papel: Papel | null, v: Voc): GrupoDeGuias[] {
   if (papel !== 'MESTRE')
     return [
-      { titulo: 'Guia inicial', abas: false, itens: ['inicio-j'] },
+      { titulo: 'Tour inicial', abas: false, itens: ['inicio-j'] },
       { titulo: 'Cada aba', abas: true, itens: GUIAS_JOGADOR },
     ]
   return [
-    { titulo: 'Guias iniciais', abas: false, itens: ['inicio-m', 'inicio-j'] },
+    { titulo: 'Tours iniciais', abas: false, itens: ['inicio-m', 'inicio-j'] },
     { titulo: 'Abas do ' + v.vmin('mestre'), abas: true, itens: GUIAS_MESTRE },
     { titulo: 'Abas dos ' + v.vmin('jogadores'), abas: false, itens: GUIAS_JOGADOR },
   ]
@@ -111,16 +114,24 @@ function vai(c: Ctx, view: View, sub = '', extra = ''): () => void {
   return () => navega({ tela: 'campanha', cid: c.cid, view, sub, extra }, { substitui: true })
 }
 
-function aba(k: string): string {
-  return '[data-msec="' + k + '"], .tabs [data-aba="mesa:' + k + '"]'
+const ABA_DO_MESTRE: Record<ViewDoJogador | 'mapa', string> = {
+  diario: '[data-msec="resumos"]',
+  descobertas: '[data-msec="ev"]',
+  personagem: '.tabs [data-aba="elenco"]',
+  consulta: '[data-msec="regras"]',
+  mapa: '.tabs [data-aba="mapa"]',
+}
+
+function abaJ(v: ViewDoJogador | 'mapa'): string {
+  return '.tabs [data-aba="' + v + '"], ' + ABA_DO_MESTRE[v]
 }
 
 function passoGuias(c: Ctx): Passo {
   return {
     a: '.guiasabas .guialista',
-    ir: vai(c, 'ajustes', 'guias'),
-    t: 'Os guias de cada aba',
-    x: 'Aqui fica um guia para cada aba. Eles também abrem pelo botão ? ao lado do título.',
+    ir: vai(c, 'ajustes', 'tours'),
+    t: 'Os tours de cada aba',
+    x: 'Cada aba tem um tour com os detalhes. Eles não abrem sozinhos: abra por aqui ou pelo botão ? ao lado do título.',
   }
 }
 
@@ -162,8 +173,8 @@ function inicioMestre(c: Ctx): Passo[] {
         vmin('cenas') +
         ' num ' +
         vmin('quadro') +
-        ', iniciativa e o que liberar para a ' +
-        vmin('mesa') +
+        ', iniciativa e o que mostrar aos ' +
+        vmin('jogadores') +
         '.',
     },
     {
@@ -188,8 +199,8 @@ function inicioMestre(c: Ctx): Passo[] {
     {
       a: '.tabs [data-aba="mesa"]',
       ir: vai(c, 'mesa', 'resumos'),
-      t: Vm('mesa'),
-      x: 'Exatamente o que os ' + vmin('jogadores') + ' veem. Daqui você publica resumos e libera conteúdo.',
+      t: rotuloDaVisao(vmin),
+      x: 'Exatamente o que os ' + vmin('jogadores') + ' veem. Daqui você publica resumos e mostra conteúdo a eles.',
     },
     {
       a: '.tabs [data-aba="mapa"]',
@@ -206,12 +217,20 @@ function inicioMestre(c: Ctx): Passo[] {
     {
       a: '.acts',
       t: 'Sempre à mão',
-      x: 'No alto ficam a busca (tecla /), a trilha sonora, os dados, o painel de rolagens e as Configurações.',
+      x: 'No alto ficam a busca (tecla /), a trilha sonora, os dados e as rolagens e as Configurações.',
     },
     passoGuias(c),
     {
-      t: 'Pronto para jogar',
-      x: 'Boa ' + vmin('sessao') + '! Quando quiser os detalhes de uma aba, é só abrir o guia dela.',
+      a: '[aria-labelledby="passosT"]',
+      opc: true,
+      ir: vai(c, 'home'),
+      t: 'Por onde começar',
+      x:
+        'Os Primeiros passos, na página da ' +
+        vmin('campanha') +
+        ', mostram o que falta, com um atalho para cada um. Boa ' +
+        vmin('sessao') +
+        '!',
     },
   ]
 }
@@ -234,67 +253,57 @@ function inicioJogador(c: Ctx): Passo[] {
         '.',
     },
     {
-      a: aba('resumos'),
-      ir: vai(c, 'mesa', 'resumos'),
-      t: 'Resumos',
-      x: 'O que aconteceu em cada ' + vmin('sessao') + ', escrito pelo ' + m + '.',
+      a: abaJ('diario'),
+      ir: vai(c, 'diario'),
+      t: 'Diário',
+      x:
+        'O que aconteceu em cada ' +
+        vmin('sessao') +
+        ', escrito pelo ' +
+        m +
+        ', o mural de recados e quem joga com você.',
     },
     {
-      a: aba('ev'),
-      ir: vai(c, 'mesa', 'ev'),
-      t: Vm('evidencias'),
-      x: 'O que o grupo encontrou: documentos, objetos, imagens.',
+      a: abaJ('descobertas'),
+      ir: vai(c, 'descobertas'),
+      t: 'Descobertas',
+      x: 'O que o grupo encontrou e as pessoas e os lugares que vocês já conhecem.',
     },
     {
-      a: aba('quem'),
-      ir: vai(c, 'mesa', 'quem'),
-      t: 'Quem é quem',
-      x: 'As pessoas e os lugares que vocês já conhecem.',
+      a: abaJ('personagem'),
+      ir: vai(c, 'personagem'),
+      t: c.Vm('meuPersonagem'),
+      x: 'A sua ' + vmin('ficha') + ', que rola o dado ao clicar num número, e um caderno só seu: nem o ' + m + ' lê.',
     },
     {
-      a: aba('regras'),
-      ir: vai(c, 'mesa', 'regras'),
-      t: Vm('referencia'),
-      x: 'O resumo das regras da ' + vmin('mesa') + ', para consultar no meio do jogo.',
-    },
-    {
-      a: aba('fichas'),
-      ir: vai(c, 'mesa', 'fichas'),
-      t: Vm('fichas'),
-      x: 'As fichas dos seus personagens. Clicar num número rola o dado.',
-    },
-    {
-      a: aba('notas'),
-      ir: vai(c, 'mesa', 'notas'),
-      t: 'Minhas anotações',
-      x: 'Um caderno só seu: nem o ' + m + ' lê.',
-    },
-    {
-      a: aba('mural'),
-      ir: vai(c, 'mesa', 'mural'),
-      t: 'Mural',
-      x: 'Recados que a ' + vmin('mesa') + ' toda vê, inclusive o ' + m + '.',
-    },
-    {
-      a: aba('jogadores'),
-      ir: vai(c, 'mesa', 'jogadores'),
-      t: Vm('jogadores'),
-      x: 'Quem joga com você. Clique numa pessoa para ver o perfil e chamar para ser amigo.',
-    },
-    {
-      a: '.tabs [data-aba="mapa"]',
+      a: abaJ('mapa'),
       t: Vm('mapa'),
       x: 'O ' + vmin('mapa') + ' que o ' + m + ' mostrar, com o seu ' + vmin('token') + ' para mover.',
     },
     {
+      a: abaJ('consulta'),
+      ir: vai(c, 'consulta'),
+      t: c.Vm('consulta'),
+      x: 'O resumo das regras da ' + vmin('mesa') + ', para consultar no meio do jogo.',
+    },
+    {
       a: '.acts',
+      ir: vai(c, 'diario'),
       t: 'Sempre à mão',
-      x: 'No alto ficam a busca (tecla /), os dados, o painel de rolagens e as Configurações.',
+      x: 'No alto ficam a busca (tecla /), os dados e as rolagens e as Configurações.',
     },
     passoGuias(c),
     {
-      t: 'Pronto para jogar',
-      x: 'Boa ' + vmin('sessao') + '! Quando quiser os detalhes de uma aba, é só abrir o guia dela.',
+      a: '[aria-labelledby="passosJ"]',
+      opc: true,
+      ir: vai(c, 'diario'),
+      t: 'Por onde começar',
+      x:
+        'Os primeiros passos, no Diário, levam à sua ' +
+        vmin('ficha') +
+        ', ao ' +
+        vmin('mapa') +
+        ' e aos dados. Bom jogo!',
     },
   ]
 }
@@ -364,21 +373,19 @@ function guiaSessoes(c: Ctx): Passo[] {
     { a: '.eps', opc: true, ir, t: 'A lista', x: 'Clique numa ' + s + ' para abrir.' },
   ]
   if (!c.sessoes.length) {
-    L.push({ ir, t: 'Abra uma ' + s, x: 'Crie a primeira ' + s + ' e abra este guia de novo pelo botão ?.' })
+    L.push({ ir, t: 'Abra uma ' + s, x: 'Crie a primeira ' + s + ' e abra este tour de novo pelo botão ?.' })
     return L
   }
   const sid = (c.sessoes.find((x) => x.status !== 'encerrada') ?? c.sessoes[0])?.id ?? ''
-  const quadro = () => {
-    lojaSessao.set((e) => ({ ...e, escolheu: true, painel: true }))
-    navega({ tela: 'campanha', cid: c.cid, view: 'sessao', sub: sid, extra: '' }, { substitui: true })
+  const abre = (extra: string, painel?: boolean) => () => {
+    lojaSessao.set((e) => ({ ...e, escolheu: true, painel: painel ?? e.painel }))
+    navega({ tela: 'campanha', cid: c.cid, view: 'sessao', sub: sid, extra }, { substitui: true })
   }
-  const roteiro = () => {
-    lojaSessao.set((e) => ({ ...e, escolheu: true }))
-    navega({ tela: 'campanha', cid: c.cid, view: 'sessao', sub: sid, extra: 'roteiro' }, { substitui: true })
-  }
+  const quadro = abre('', true)
+  const roteiro = abre('roteiro')
   const j = vmin('jogadores')
   L.push(
-    { a: '#sesEd', ir: quadro, t: 'Editar a ' + s, x: 'Título, número, resumo e data da ' + s + '.' },
+    { a: '#sesEd, #sesMais', ir: quadro, t: 'Editar a ' + s, x: 'Título, número, resumo e data da ' + s + '.' },
     {
       a: '.cvwrap',
       ir: quadro,
@@ -419,21 +426,32 @@ function guiaSessoes(c: Ctx): Passo[] {
       x: 'O que ter pronto e o que acontece de qualquer jeito.',
     },
     {
-      a: '#railFloat [data-rb="elenco"]',
+      a: '#railFloat [data-rb="npcs"]',
       opc: true,
       ir: quadro,
       t: 'O elenco da ' + s,
-      x: 'Quem aparece nesta ' + s + '. O ✓ libera para a ' + vmin('mesa') + ' na hora.',
+      x: 'Quem aparece nesta ' + s + '. O olho mostra aos ' + j + ' na hora; outro clique esconde.',
     },
     {
-      a: '#iniBtn',
+      a: '#iniBtn, #sesMais',
       ir: quadro,
       t: 'Iniciativa',
       x: 'Monte a ordem e passe a vez. Os ' + j + ' acompanham na tela deles.',
     },
-    { a: '#libBtn', ir: quadro, t: 'Liberar para a ' + vmin('mesa'), x: 'Escolha o que os ' + j + ' passam a ver.' },
     {
-      a: '#encBtn',
+      a: '#momBtn, #sesMais',
+      ir: quadro,
+      t: 'Momentos da ' + vmin('mesa'),
+      x: 'Início, combate, descanso e mais: a tela de todos reage junto.',
+    },
+    {
+      a: '#libBtn',
+      ir: quadro,
+      t: 'Mostrar aos ' + j,
+      x: 'Tudo o que os ' + j + ' veem, num lugar só. O olho de cada item faz o mesmo.',
+    },
+    {
+      a: '#encBtn, #sesMais',
       ir: quadro,
       t: 'Encerrar',
       x: 'Fecha a ' + s + ', leva o que faltou para a próxima e convida a escrever o resumo.',
@@ -442,7 +460,7 @@ function guiaSessoes(c: Ctx): Passo[] {
       a: '[data-vm="roteiro"]',
       ir: quadro,
       t: Vm('quadro') + ' ou ' + vmin('roteiro'),
-      x: 'A mesma ' + s + ' em lista.',
+      x: 'A mesma ' + s + ' em lista. Os dois valem para preparar e para jogar.',
     },
     { a: '.roteiro', ir: roteiro, t: 'O ' + vmin('roteiro'), x: 'Cada ' + vmin('cena') + ' abre e fecha no lugar.' },
     {
@@ -473,7 +491,7 @@ function guiaElenco(c: Ctx): Passo[] {
       opc: true,
       ir: ir('personagens'),
       t: 'Personagens',
-      x: 'Retrato, conceito, quem joga e notas.',
+      x: 'Retrato, conceito, quem joga e notas. No ⋯, a ' + c.vmin('ficha') + ' e a página do livro.',
     },
     {
       a: '#fxNova',
@@ -482,11 +500,20 @@ function guiaElenco(c: Ctx): Passo[] {
       x:
         'As ' +
         c.vmin('fichas') +
-        ' de jogo. Abra uma para entregá-la a quem joga e pôr o ' +
+        ' de jogo. O + cria em branco, de um PDF ou pelos livros. Abra uma para entregá-la a quem joga e adicionar o ' +
         c.vmin('token') +
         ' no ' +
         c.vmin('mapa') +
         '.',
+    },
+    {
+      a: '#fxModelo',
+      ir: ir('fichas'),
+      t: 'Modelo',
+      x:
+        'A engrenagem abre o modelo, que define os campos das novas. No ⋯ de cada ' +
+        c.vmin('ficha') +
+        ', editar, usar como modelo ou apagar.',
     },
     {
       a: '#elNovo',
@@ -505,13 +532,16 @@ function guiaElenco(c: Ctx): Passo[] {
       a: '.cadgrid [data-ellib]',
       opc: true,
       ir: ir('npcs'),
-      t: 'Liberar',
-      x: 'Mostra o item aos ' + j + '. Outro clique esconde.',
+      t: 'Mostrar aos ' + j,
+      x: 'O olho mostra o item aos ' + j + '. Outro clique esconde.',
     },
     {
       ir: ir('npcs'),
       t: 'O que a ' + c.vmin('mesa') + ' sabe',
-      x: 'No NPC, "O que a mesa pode saber" vai para os ' + j + ' quando você libera; "Só para você" fica só com você.',
+      x:
+        'No NPC, "O que a mesa pode saber" vai para os ' +
+        j +
+        ' quando você o mostra; "Só para você" fica só com você.',
     },
     {
       ir: ir('npcs'),
@@ -536,7 +566,7 @@ function guiaBiblioteca(c: Ctx): Passo[] {
       a: '#bbList',
       ir: ir('livros'),
       t: 'Cada livro',
-      x: 'O chip Veem / Não veem decide se os ' + j + ' podem abrir o livro.',
+      x: 'O olho decide se os ' + j + ' podem abrir o livro. No ⋯ você renomeia, relê os capítulos ou remove.',
     },
     {
       a: '#view details > summary',
@@ -551,14 +581,19 @@ function guiaBiblioteca(c: Ctx): Passo[] {
       t: c.Vm('trilha'),
       x: 'Músicas e ambientes, organizados em categorias.',
     },
-    { a: '#bbList', ir: ir('trilha'), t: 'Faixas e categorias', x: 'Toque, mude de categoria ou remova cada faixa.' },
-    { a: '[data-bib="imagens"]', ir: ir('imagens'), t: 'Imagens', x: 'Os ' + j + ' só veem as que você liberar.' },
     {
-      a: '#bbList [data-ev]',
+      a: '#bbList',
+      ir: ir('trilha'),
+      t: 'Faixas e categorias',
+      x: 'Toque cada faixa. No ⋯ dela você muda a categoria ou remove.',
+    },
+    { a: '[data-bib="imagens"]', ir: ir('imagens'), t: 'Imagens', x: 'Os ' + j + ' só veem as que você mostrar.' },
+    {
+      a: '#bbList [data-mais]',
       opc: true,
       ir: ir('imagens'),
       t: 'Criar ' + c.vmin('evidencia'),
-      x: 'Transforma a imagem numa ' + c.vmin('evidencia') + ' do Elenco, pronta para liberar.',
+      x: 'No ⋯ da imagem, ela vira uma ' + c.vmin('evidencia') + ' do Elenco, pronta para mostrar aos ' + j + '.',
     },
     {
       ir: ir('imagens'),
@@ -572,14 +607,32 @@ function guiaMesaMestre(c: Ctx): Passo[] {
   const ir = (k: string) => vai(c, 'mesa', k)
   const j = c.vmin('jogadores')
   return [
-    { ir: ir('resumos'), t: c.Vm('mesa'), x: 'Exatamente o que os ' + j + ' veem. Daqui você publica os resumos.' },
+    {
+      ir: ir('resumos'),
+      t: rotuloDaVisao(c.vmin),
+      x: 'Exatamente o que os ' + j + ' veem. Daqui você publica os resumos.',
+    },
     {
       a: '.gmstrip',
       ir: ir('resumos'),
-      t: 'Visão do ' + c.vmin('mestre'),
-      x: 'Liberar conteúdo escolhe o que aparece para eles.',
+      t: 'Mostrar aos ' + j,
+      x: 'Escolhe o que aparece para eles. O olho de cada NPC, local e ' + c.vmin('evidencia') + ' faz o mesmo.',
     },
-    { a: '#view .mesanav', ir: ir('resumos'), t: 'As seções', x: 'Para os ' + j + ', cada seção é uma aba.' },
+    {
+      a: '#view .mesanav',
+      ir: ir('resumos'),
+      t: 'As partes',
+      x:
+        'Os ' +
+        j +
+        ' veem estas partes em cinco abas: Diário, Descobertas, ' +
+        c.Vm('meuPersonagem') +
+        ', ' +
+        c.Vm('mapa') +
+        ' e ' +
+        c.Vm('consulta') +
+        '.',
+    },
     {
       a: '#mAddRes',
       ir: ir('resumos'),
@@ -590,9 +643,9 @@ function guiaMesaMestre(c: Ctx): Passo[] {
       a: '#view [data-msec="ev"]',
       ir: ir('ev'),
       t: c.Vm('evidencias'),
-      x: 'As ' + c.vmin('evidencias') + ' que você liberou. Elas são criadas no Elenco.',
+      x: 'As ' + c.vmin('evidencias') + ' que você mostrou. Elas são criadas no Elenco.',
     },
-    { a: '#view [data-msec="quem"]', ir: ir('quem'), t: 'Quem é quem', x: 'NPCs e locais liberados.' },
+    { a: '#view [data-msec="quem"]', ir: ir('quem'), t: 'Quem é quem', x: 'NPCs e locais que você mostrou.' },
     {
       a: '#view [data-msec="regras"]',
       ir: ir('regras'),
@@ -600,26 +653,9 @@ function guiaMesaMestre(c: Ctx): Passo[] {
       x: 'O resumo das regras, para consulta rápida.',
     },
     {
-      a: '#fxModelo',
-      ir: ir('fichas'),
-      t: c.Vm('fichas') + ' e modelo',
-      x:
-        'Você vê e edita as ' + c.vmin('fichas') + ' de todos, aqui ou no Elenco. O modelo define os campos das novas.',
-    },
-    {
-      a: '#fxPdf',
-      ir: ir('fichas'),
-      t: 'Importar de PDF',
-      x: 'Traz uma ficha pronta de um PDF. Funciona melhor com ficha preenchível.',
-    },
-    {
-      a: '#fxList',
-      ir: ir('fichas'),
-      t: 'A ficha aberta',
-      x:
-        'Clique num número para rolar. O lápis de cada parte edita, e dali você põe o personagem num ' +
-        c.vmin('mapa') +
-        '.',
+      ir: ir('resumos'),
+      t: c.Vm('fichas'),
+      x: 'As ' + c.vmin('fichas') + ' de todos ficam no Elenco › ' + c.Vm('fichas') + '.',
     },
     { a: '#mNotas', ir: ir('notas'), t: 'Minhas anotações', x: 'Um caderno só seu.' },
     { a: '#mPost', ir: ir('mural'), t: 'Mural', x: 'Recados para a ' + c.vmin('mesa') + ' toda.' },
@@ -640,7 +676,7 @@ function guiaMapaMestre(c: Ctx): Passo[] {
   if (!c.mapas.length) {
     return [
       { a: '#mpNovo', ir, t: 'O primeiro ' + mp, x: 'Comece por um molde pronto, uma grade em branco ou uma imagem.' },
-      { ir, t: 'O que dá para fazer', x: 'Depois de criar o primeiro, abra este guia de novo pelo botão ?.' },
+      { ir, t: 'O que dá para fazer', x: 'Depois de criar o primeiro, abra este tour de novo pelo botão ?.' },
     ]
   }
   return [
@@ -651,13 +687,28 @@ function guiaMapaMestre(c: Ctx): Passo[] {
     },
     { a: '#mpAtiva', ir, t: 'Mostrar aos ' + vmin('jogadores'), x: 'O chip ao lado do nome diz se eles estão vendo.' },
     {
+      a: '#mpAjustes',
+      opc: true,
+      ir,
+      t: 'Ajustes do ' + mp,
+      x: 'Na engrenagem (no celular, em ⋯): imagem, grade e medidas, o tipo de névoa, o clima e as camadas.',
+    },
+    {
+      a: '#mpPainelBtn',
+      ir,
+      t: 'O painel',
+      x: 'Ele segue a ferramenta: os ' + vmin('tokens') + ' e os ' + vmin('mapas') + ', ou as opções do que você usa.',
+    },
+    {
       a: '#mpToken',
+      opc: true,
       ir,
       t: 'Novo ' + tk,
-      x: 'Avulso, de uma ficha ou de um NPC do elenco. Clique duas vezes num ' + tk + ' para editar.',
+      x:
+        'No painel ou no Mais: avulso, de uma ficha ou de um NPC do elenco. Clique duas vezes num ' +
+        tk +
+        ' para editar.',
     },
-    { a: '#mpEd', ir, t: 'Ajustes do ' + mp, x: 'Imagem, grade, medidas e quem move os ' + vmin('tokens') + '.' },
-    { a: '#mpPainelBtn', ir, t: 'O painel', x: 'Tudo o que está no ' + mp + ', em listas. Este botão abre e fecha.' },
     {
       a: '[data-mpf="selecionar"]',
       ir,
@@ -667,27 +718,36 @@ function guiaMapaMestre(c: Ctx): Passo[] {
     { a: '[data-mpf="ping"]', ir, t: 'Apontar', x: 'Clique num ponto para todos verem onde você quer chamar atenção.' },
     { a: '#mpRegua', ir, t: 'Régua', x: 'Meça em linha reta ou pelo caminho.' },
     { a: '#mpArea', ir, t: 'Áreas', x: 'Cone, círculo, linha ou explosão.' },
-    { a: '#mpDesBtn', ir, t: 'Desenhar', x: 'Formas e desenho livre. O estilo fica no painel.' },
+    { a: '#mpDesBtn', ir, t: 'Desenhar', x: 'Formas e desenho livre. Com uma delas, o painel mostra o estilo.' },
     {
       a: '[data-mpf="parede"]',
       ir,
       t: 'Paredes e portas',
-      x: 'Um clique por ponto, Enter termina. As portas abrem e fecham pelo painel.',
+      x: 'Um clique por ponto, Enter termina. No jogo, as portas abrem e fecham pelo painel, na parte Portas.',
     },
     {
       a: '[data-mpf="fog"]',
       ir,
       t: 'Névoa',
-      x: 'Desenhe áreas para revelar ou cobrir. O tipo de névoa se escolhe no painel.',
+      x: 'Desenhe áreas para revelar ou cobrir. O tipo de névoa e o clima ficam nos ajustes.',
     },
-    { a: '[data-mpf="pincel"]', ir, t: 'Pincel de névoa', x: 'Pinte para revelar ou cobrir.' },
+    {
+      a: '[data-mpf="pincel"]',
+      ir,
+      t: 'Pincel de névoa',
+      x: 'Pinte para revelar ou cobrir. O tamanho e o formato aparecem no painel.',
+    },
     { a: '#mpDesfaz', ir, t: 'Desfazer', x: 'Ctrl+Z desfaz a sua última ação.' },
     {
       a: '#mpMais',
       ir,
       t: 'Mais',
       x:
-        'Histórico, ' + vmin('turno') + ', levar a visão de todos, clima e outras opções. A tecla ? mostra os atalhos.',
+        'Novo ' +
+        tk +
+        ', histórico, ' +
+        vmin('turno') +
+        ', levar a visão de todos e outras opções. A tecla ? mostra os atalhos.',
     },
     {
       a: '#iniBtn',
@@ -707,7 +767,7 @@ function guiaMapaMestre(c: Ctx): Passo[] {
 }
 
 function guiaTopo(c: Ctx, mestre: boolean): Passo[] {
-  const ir = mestre ? vai(c, 'home') : vai(c, 'mesa', 'resumos')
+  const ir = mestre ? vai(c, 'home') : vai(c, 'diario')
   const { Vm, vmin } = c
   const L: Passo[] = [
     {
@@ -716,7 +776,19 @@ function guiaTopo(c: Ctx, mestre: boolean): Passo[] {
       t: 'Buscar',
       x: mestre
         ? 'Procura na ' + vmin('campanha') + ' e nos livros. Abre com / ou Ctrl+K.'
-        : 'Procura em tudo o que foi liberado. Abre com / ou Ctrl+K.',
+        : 'Procura em tudo o que o ' + vmin('mestre') + ' mostrou. Abre com / ou Ctrl+K.',
+    },
+    {
+      ir,
+      a: '#btnBusca',
+      t: 'Ações e telas',
+      x: mestre
+        ? 'Digite o que quer fazer: "d20" rola, "nova ' +
+          vmin('sessao') +
+          '" cria, "mostrar" mostra aos ' +
+          vmin('jogadores') +
+          ', "vocabulário" leva às opções. Setas e Enter escolhem.'
+        : 'Digite o que quer fazer: "d20" ou "2d6+3" rola, "tema" troca o visual, o nome de uma aba leva até ela. Setas e Enter escolhem.',
     },
   ]
   if (mestre) {
@@ -729,10 +801,10 @@ function guiaTopo(c: Ctx, mestre: boolean): Passo[] {
       },
       {
         ir,
-        a: '#btnTrilha',
+        a: '#nbName, #btnTrilha',
         t: Vm('trilha'),
         x:
-          'Toca a trilha sonora da ' +
+          'Com algo tocando, o nome da faixa ocupa o lugar do botão. Toca a trilha sonora da ' +
           vmin('sessao') +
           ' para a ' +
           vmin('mesa') +
@@ -755,22 +827,16 @@ function guiaTopo(c: Ctx, mestre: boolean): Passo[] {
       t: 'A trilha do ' + vmin('mestre'),
       x: 'Quando o ' + vmin('mestre') + ' toca uma faixa, você ouve junto. O volume é só seu.',
     })
-  L.push(
-    {
-      ir,
-      a: '#btnDados',
-      t: 'Dados',
-      x:
-        'Clique num dado ou escreva a rolagem, como 2d6+3.' +
-        (mestre ? ' Pedir teste manda um pedido aos ' + vmin('jogadores') + '.' : ''),
-    },
-    {
-      ir,
-      a: '#btnRol',
-      t: 'Rolagens da ' + vmin('mesa'),
-      x: mestre ? 'As rolagens de todos e os pedidos de teste.' : 'As rolagens e os pedidos de teste.',
-    },
-  )
+  L.push({
+    ir,
+    a: '#btnDados',
+    t: 'Dados e rolagens',
+    x:
+      'Clique num dado ou escreva a rolagem, como 2d6+3. Embaixo ficam as rolagens da ' +
+      vmin('mesa') +
+      '; Deixar na tela as mantém num painel ao lado.' +
+      (mestre ? ' Pedir teste manda um pedido aos ' + vmin('jogadores') + '.' : ''),
+  })
   if (!mestre)
     L.push({ ir, t: 'Pedidos de teste', x: 'Quando o ' + vmin('mestre') + ' pedir um teste, é só clicar em Rolar.' })
   L.push(
@@ -778,60 +844,107 @@ function guiaTopo(c: Ctx, mestre: boolean): Passo[] {
       ir,
       a: '#btnAmigos',
       t: 'Amigos',
-      x: 'O seu perfil, os amigos, as conversas e os grupos. O número mostra mensagens e pedidos novos.',
+      x: 'Os amigos, as conversas e os grupos. O número mostra mensagens e pedidos novos. Clique em você, no alto, para ver o seu perfil como os outros veem.',
     },
     {
       ir,
       a: '#btnAjustes',
       t: 'Configurações',
       x: mestre
-        ? 'A ' + vmin('campanha') + ', convites, aparência, guias e a sua conta.'
-        : 'Tema, sons, guias e a sua conta.',
+        ? 'Tudo numa tela só, em grupos que abrem e fecham: Você (tema, sons e a sua conta) e Esta ' +
+          vmin('campanha') +
+          ' (geral, divulgação, ' +
+          vmin('jogadores') +
+          ' e convites, e o avançado). Dentro da ' +
+          vmin('campanha') +
+          ', o grupo dela já vem aberto.'
+        : 'Tema, sons, tours e a sua conta, no grupo Você.',
+    },
+    {
+      ir,
+      a: '#btnAjustes',
+      t: 'Notificações',
+      x: 'Em Configurações › Notificações você escolhe o que chega como notificação e o que chega por e-mail.',
+    },
+    {
+      ir,
+      a: '#btnAmigos',
+      t: 'Conquistas',
+      x: 'No seu perfil, o botão Conquistas mostra o que você já fez no Grimório e deixa escolher até três insígnias. Uma conquista nova aparece num aviso no canto.',
     },
     { ir, a: '#btnAjustes', t: 'Suporte', x: 'Algum problema? Fale com a gente em Configurações › Suporte.' },
   )
   return L
 }
 
-function guiaMesaJogador(c: Ctx, k: string): Passo[] {
-  const ir = vai(c, 'mesa', k)
+function guiaDoJogador(c: Ctx, v: ViewDoJogador): Passo[] {
   const { Vm, vmin } = c
   const m = vmin('mestre')
-  const R: Record<string, Passo[]> = {
-    resumos: [
-      { a: aba('resumos'), ir, t: 'Resumos', x: 'O que aconteceu em cada ' + vmin('sessao') + '.' },
-      { a: '.reslist', opc: true, ir, t: 'Abrir um resumo', x: 'Clique no título para abrir.' },
-      { a: '#mIni', opc: true, ir, t: 'Iniciativa', x: 'No combate, a ordem aparece no topo.' },
-      { ir, t: 'Revelações', x: 'Quando o ' + m + ' revela algo novo, uma carta vira na sua tela.' },
-    ],
-    ev: [
-      { a: aba('ev'), ir, t: Vm('evidencias'), x: 'Tudo o que o grupo encontrou.' },
-      { a: '.evgrid', opc: true, ir, t: 'Ver de perto', x: 'Clique na imagem para ver em tela cheia.' },
-      { a: '#btnBusca', ir, t: 'Procurar', x: 'A busca (tecla /) também acha as ' + vmin('evidencias') + '.' },
-    ],
-    quem: [
-      { a: aba('quem'), ir, t: 'Quem é quem', x: 'As pessoas e os lugares que vocês já conhecem.' },
-      { a: '.qgrid', opc: true, ir, t: 'Pessoas', x: 'O que se sabe de cada um.' },
-      { a: '.mloc', opc: true, ir, t: 'Lugares', x: 'Clique na imagem de um lugar para ver em tela cheia.' },
-    ],
-    regras: [
-      { a: aba('regras'), ir, t: Vm('referencia'), x: 'O resumo das regras, para consultar durante o jogo.' },
-      { a: '.reggrid', opc: true, ir, t: 'Por assunto', x: 'Regras organizadas por assunto.' },
-      { a: '#btnBusca', ir, t: 'Achar no livro', x: 'A busca (tecla /) também procura nos livros liberados.' },
-    ],
-    fichas: [
-      { a: aba('fichas'), ir, t: Vm('fichas'), x: 'As fichas dos seus personagens. Só você e o ' + m + ' veem.' },
-      { a: '#fxNova', ir, t: 'Nova ficha', x: 'Cria uma ficha nova. Dá para ter mais de uma.' },
+  const ir = (k = '') => vai(c, v, k)
+  const parte = (k: string) => '[data-msec="' + k + '"]'
+  const R: Record<ViewDoJogador, Passo[]> = {
+    diario: [
+      { a: abaJ('diario'), ir: ir(), t: 'Diário', x: 'O que aconteceu em cada ' + vmin('sessao') + '.' },
+      { a: '.reslist', opc: true, ir: ir(), t: 'Abrir um resumo', x: 'Clique no título para abrir.' },
+      { a: '#mIni', opc: true, ir: ir(), t: 'Iniciativa', x: 'No combate, a ordem aparece no topo.' },
+      { ir: ir(), t: 'Revelações', x: 'Quando o ' + m + ' revela algo novo, uma carta vira na sua tela.' },
       {
-        a: '#fxPdf',
-        ir,
-        t: 'Importar de PDF',
-        x: 'Traz uma ficha pronta de um PDF. Funciona melhor com ficha preenchível.',
+        a: parte('mural'),
+        ir: ir('mural'),
+        t: 'Mural',
+        x: 'Recados para a ' + vmin('mesa') + ' toda, inclusive o ' + m + '.',
+      },
+      { a: '#mPost', ir: ir('mural'), t: 'Escrever', x: 'Escreva e publique. Você pode apagar os seus recados.' },
+      {
+        a: parte('jogadores'),
+        ir: ir('jogadores'),
+        t: Vm('jogadores'),
+        x: 'Todo mundo da ' + vmin('mesa') + ', com a foto de cada um.',
+      },
+      {
+        a: '#view .jogcard',
+        opc: true,
+        ir: ir('jogadores'),
+        t: 'O perfil',
+        x: 'Clique numa pessoa para ver o perfil dela e as campanhas. Dali você pede amizade.',
+      },
+    ],
+    descobertas: [
+      { a: abaJ('descobertas'), ir: ir(), t: Vm('evidencias'), x: 'Tudo o que o grupo encontrou.' },
+      { a: '.evgrid', opc: true, ir: ir(), t: 'Ver de perto', x: 'Clique na imagem para ver em tela cheia.' },
+      { a: '#btnBusca', ir: ir(), t: 'Procurar', x: 'A busca (tecla /) também acha as ' + vmin('evidencias') + '.' },
+      {
+        a: parte('quem'),
+        ir: ir('quem'),
+        t: 'Quem é quem',
+        x: 'As pessoas e os lugares que vocês já conhecem.',
+      },
+      { a: '.qgrid', opc: true, ir: ir('quem'), t: 'Pessoas', x: 'O que se sabe de cada um.' },
+      {
+        a: '.mloc',
+        opc: true,
+        ir: ir('quem'),
+        t: 'Lugares',
+        x: 'Clique na imagem de um lugar para ver em tela cheia.',
+      },
+    ],
+    personagem: [
+      {
+        a: abaJ('personagem'),
+        ir: ir(),
+        t: c.Vm('meuPersonagem'),
+        x: 'As fichas dos seus personagens. Só você e o ' + m + ' veem.',
+      },
+      {
+        a: '#fxNova',
+        ir: ir(),
+        t: 'Nova ' + vmin('ficha'),
+        x: 'Em branco ou de um PDF (melhor com ficha preenchível). Dá para ter mais de uma.',
       },
       {
         a: '#fxList',
-        ir,
-        t: 'Usar a ficha',
+        ir: ir(),
+        t: 'Usar a ' + vmin('ficha'),
         x:
           'Clique num número para rolar. O lápis de cada parte edita, e dali você põe o seu ' +
           vmin('token') +
@@ -839,29 +952,28 @@ function guiaMesaJogador(c: Ctx, k: string): Passo[] {
           vmin('mapa') +
           '.',
       },
-      { ir, t: 'Os campos', x: 'Textos, números, barras e caixas de marcar, organizados em seções.' },
-    ],
-    notas: [
-      { a: aba('notas'), ir, t: 'Minhas anotações', x: 'Um caderno só seu: nem o ' + m + ' lê.' },
-      { a: '#mNotas', ir, t: 'Escrever', x: 'Teorias, nomes, pistas soltas.' },
-      { a: '#mNotaSave', ir, t: 'Salvar', x: 'Guarda as suas anotações.' },
-    ],
-    mural: [
-      { a: aba('mural'), ir, t: 'Mural', x: 'Recados para a ' + vmin('mesa') + ' toda, inclusive o ' + m + '.' },
-      { a: '#mPost', ir, t: 'Escrever', x: 'Escreva e publique.' },
-      { a: '#mural', ir, t: 'Os recados', x: 'Você pode apagar os seus recados.' },
-    ],
-    jogadores: [
-      { a: aba('jogadores'), ir, t: Vm('jogadores'), x: 'Todo mundo da ' + vmin('mesa') + ', com a foto de cada um.' },
+      { ir: ir(), t: 'Os campos', x: 'Textos, números, barras e caixas de marcar, organizados em seções.' },
       {
-        a: '#view .jogcard',
-        ir,
-        t: 'O perfil',
-        x: 'Clique numa pessoa para ver o perfil dela e as campanhas. Dali você pede amizade.',
+        a: parte('notas'),
+        ir: ir('notas'),
+        t: 'Minhas anotações',
+        x: 'Um caderno só seu: nem o ' + m + ' lê.',
+      },
+      { a: '#mNotas', ir: ir('notas'), t: 'Escrever', x: 'Teorias, nomes, pistas soltas.' },
+      { a: '#mNotaSave', ir: ir('notas'), t: 'Salvar', x: 'Guarda as suas anotações.' },
+    ],
+    consulta: [
+      { a: abaJ('consulta'), ir: ir(), t: Vm('referencia'), x: 'O resumo das regras, para consultar durante o jogo.' },
+      { a: '.reggrid', opc: true, ir: ir(), t: 'Por assunto', x: 'Regras organizadas por assunto.' },
+      {
+        a: '#btnBusca',
+        ir: ir(),
+        t: 'Achar no livro',
+        x: 'A busca (tecla /) também procura nos livros que o ' + m + ' mostrou.',
       },
     ],
   }
-  return R[k] ?? []
+  return R[v]
 }
 
 function guiaMapaJogador(c: Ctx): Passo[] {
@@ -873,7 +985,7 @@ function guiaMapaJogador(c: Ctx): Passo[] {
     return [{ a: '.tabs [data-aba="mapa"]', ir, t: Vm('mapa'), x: 'O ' + m + ' ainda não mostrou nenhum ' + mp + '.' }]
   return [
     { a: '.tabs [data-aba="mapa"]', ir, t: Vm('mapa'), x: 'O ' + mp + ' que o ' + m + ' mostrar, ao vivo.' },
-    { ir, t: 'Mover o seu ' + vmin('token'), x: 'Arraste o seu ' + vmin('token') + '. A roda do mouse dá zoom.' },
+    { ir, t: 'Mover o seu ' + vmin('token'), x: 'Arraste o seu ' + vmin('token') + '. Ctrl + scroll dá zoom.' },
     { a: '#mpPainelBtn', ir, t: 'O painel', x: 'Os ' + vmin('tokens') + ' à vista. Clique num para centralizar.' },
     {
       a: '[data-mpf="ping"]',
@@ -889,7 +1001,8 @@ function guiaMapaJogador(c: Ctx): Passo[] {
 }
 
 function passosGuia(id: string, c: Ctx): Passo[] {
-  if (id.startsWith('j-') && id !== 'j-mapa' && id !== 'j-topo') return guiaMesaJogador(c, id.slice(2))
+  const tela = id.slice(2) as View
+  if (id.startsWith('j-') && ehTelaDoJogador(tela)) return guiaDoJogador(c, tela)
   const R: Record<string, () => Passo[]> = {
     'inicio-m': () => inicioMestre(c),
     'inicio-j': () => inicioJogador(c),

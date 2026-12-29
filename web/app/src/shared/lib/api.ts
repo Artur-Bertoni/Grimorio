@@ -57,7 +57,8 @@ export function mensagemDeErro(e: unknown): string {
     if (e.status >= 500) return ERRO_HTTP[500] as string
   }
   if (e instanceof TypeError) return ERRO_HTTP[0] as string
-  return e instanceof Error ? e.message : String(e)
+  if (e instanceof Error) return e.message
+  return typeof e === 'string' ? e : 'Algo deu errado.'
 }
 
 export async function renovaCsrf(): Promise<void> {
@@ -68,8 +69,35 @@ export async function renovaCsrf(): Promise<void> {
   }
 }
 
-export async function api<T>(url: string, opcoes: Opcoes = {}, repetido = false): Promise<T> {
+type Escrita = (metodo: string, url: string, corpo: unknown) => void
+const aoEscrever: Escrita[] = []
+
+export function ouveEscritas(fn: Escrita): () => void {
+  aoEscrever.push(fn)
+  return () => {
+    const i = aoEscrever.indexOf(fn)
+    if (i >= 0) aoEscrever.splice(i, 1)
+  }
+}
+
+function avisaEscrita(metodo: string, url: string, corpo: unknown): void {
+  for (const fn of aoEscrever) {
+    try {
+      fn(metodo, url, corpo)
+    } catch {
+      /* quem ouve não derruba o pedido */
+    }
+  }
+}
+
+export async function api<T>(url: string, opcoes: Opcoes = {}): Promise<T> {
+  const r = await pedido<T>(url, opcoes, false)
   const metodo = (opcoes.method ?? 'GET').toUpperCase()
+  if (metodo !== 'GET' && metodo !== 'HEAD') avisaEscrita(metodo, url, opcoes.body)
+  return r
+}
+
+function montaPedido(opcoes: Opcoes, metodo: string): { headers: Record<string, string>; body?: BodyInit } {
   const headers: Record<string, string> = { ...opcoes.headers }
   let body: BodyInit | undefined
   if (opcoes.body instanceof FormData) body = opcoes.body
@@ -81,6 +109,12 @@ export async function api<T>(url: string, opcoes: Opcoes = {}, repetido = false)
     const t = cookie('XSRF-TOKEN')
     if (t) headers['X-XSRF-TOKEN'] = t
   }
+  return { headers, body }
+}
+
+async function pedido<T>(url: string, opcoes: Opcoes, repetido: boolean): Promise<T> {
+  const metodo = (opcoes.method ?? 'GET').toUpperCase()
+  const { headers, body } = montaPedido(opcoes, metodo)
   let r: Response
   try {
     r = await fetch(url, { method: metodo, headers, body, credentials: 'same-origin' })
@@ -96,7 +130,7 @@ export async function api<T>(url: string, opcoes: Opcoes = {}, repetido = false)
   const corpo: unknown = tipo.includes('json') ? await r.json() : await r.text()
   if (r.status === 403 && codigo(corpo) === 'csrf' && !repetido && metodo !== 'GET') {
     await renovaCsrf()
-    return api<T>(url, opcoes, true)
+    return pedido<T>(url, opcoes, true)
   }
   if (!r.ok) {
     if (r.status === 507) faltouEspaco()

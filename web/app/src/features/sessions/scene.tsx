@@ -420,7 +420,7 @@ function EdQuem({ ed }: Readonly<{ ed: Editor }>) {
             <button
               type="button"
               className="nlimg nlava"
-              aria-label={q.img ? 'Trocar a imagem' : 'Pôr uma imagem'}
+              aria-label={q.img ? 'Trocar a imagem' : 'Adicionar uma imagem'}
               onClick={(e) => imagem(j, e.currentTarget)}
             >
               {q.img ? <img src={IMG(q.img, 'mini')} alt="" /> : <span aria-hidden="true">+</span>}
@@ -636,7 +636,7 @@ function EdImagens({ ed }: Readonly<{ ed: Editor }>) {
         type="button"
         className="nlimg nlthumb"
         data-nl-addimg="itens"
-        aria-label="Pôr uma imagem"
+        aria-label="Adicionar uma imagem"
         onClick={(e) => poe(e.currentTarget)}
       >
         +

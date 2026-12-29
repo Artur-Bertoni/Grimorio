@@ -8,7 +8,7 @@ import { mb } from '@/shared/lib/transfer'
 import { formulario } from '@/shared/forms/form'
 import { confirmar } from '@/shared/layers/confirm'
 import { aviso } from '@/shared/layers/layers'
-import { duracao, falhou, pc } from './common'
+import { arquivos, duracao, falhou, pc } from './common'
 
 type PorCampanha = { id: number; nome: string; arquivos: number; bytes: number; compartilhados: number }
 type Armazenamento = {
@@ -73,8 +73,8 @@ function avisosDe(s: Sistema, a: Armazenamento): Aviso[] {
     })
   if (!s.urlPublica) l.push({ texto: 'Falta o endereço público do site (URL_PUBLICA).' })
   if (!s.iaConfigurada)
-    l.push({ texto: 'Sem chave da IA, a pergunta à IA fica desligada.', aj: 'integracoes', rot: 'Pôr a chave' })
-  if (a.pendentes) l.push({ texto: a.pendentes + ' arquivo(s) ainda a caminho do bucket.' })
+    l.push({ texto: 'Sem chave da IA, a pergunta à IA fica desligada.', aj: 'integracoes', rot: 'Adicionar a chave' })
+  if (a.pendentes) l.push({ texto: arquivos(a.pendentes) + ' ainda a caminho do bucket.' })
   if ((a.total ?? 0) > 0 && usoVolume >= 90) l.push({ texto: 'O volume está com ' + usoVolume + '% usado.' })
   if (a.noVolume) l.push({ texto: mb(a.noVolume) + ' no volume já estão no bucket e podem ser liberados.' })
   if ((a.limite ?? 0) > 0 && pc(a.usado, a.limite) >= 90)
@@ -217,7 +217,7 @@ function Servicos({ e, recarrega }: Readonly<{ e: Estado; recarrega: () => void 
             {!!a.pendentes && (
               <>
                 <dt>Falta copiar</dt>
-                <dd className="perigo-tx">{a.pendentes} arquivo(s)</dd>
+                <dd className="perigo-tx">{arquivos(a.pendentes)}</dd>
               </>
             )}
           </dl>
@@ -334,8 +334,13 @@ function Acoes({ a, recarrega }: Readonly<{ a: Armazenamento; recarrega: () => v
         { method: 'POST' },
       )
       const n = (r.copiados ?? 0) + (r.modelos ?? 0)
-      if (r.faltando) aviso(r.faltando + ' arquivo(s) não foram encontrados', 'aviso')
-      else aviso(n ? n + ' arquivo(s) copiados para o bucket' : 'Tudo já está no bucket', 'ok')
+      if (r.faltando)
+        aviso(arquivos(r.faltando) + (r.faltando === 1 ? ' não foi encontrado' : ' não foram encontrados'), 'aviso')
+      else
+        aviso(
+          n ? arquivos(n) + (n === 1 ? ' copiado' : ' copiados') + ' para o bucket' : 'Tudo já está no bucket',
+          'ok',
+        )
       recarrega()
     } catch (e) {
       falhou(e)

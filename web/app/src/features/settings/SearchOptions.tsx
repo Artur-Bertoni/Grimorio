@@ -189,17 +189,20 @@ export function OpcoesDaBusca() {
     },
   ]
   return (
-    <>
-      <p className="lead" data-monta>
-        Ensine a busca a falar a língua do seu sistema.
-      </p>
+    <section className="fld" aria-labelledby="bsT" data-monta>
+      <h3 className="flb" id="bsT">
+        Busca
+      </h3>
+      <p className="sm muted m0">Ensine a busca a falar a língua do seu sistema.</p>
       {blocos.map((b) => (
-        <div key={b.id} className="fld mt-4" data-monta>
-          <span className="flb">
-            {b.titulo} ({b.n})
-          </span>
-          <p className="sm muted m0">{b.texto}</p>
-          <div className="addrow">
+        <div key={b.id} className="npcrow entre">
+          <div className="minw0">
+            <b>
+              {b.titulo} ({b.n})
+            </b>
+            <p className="sm muted m0">{b.texto}</p>
+          </div>
+          <div className="linha">
             <button
               type="button"
               className="btn sec ico"
@@ -213,6 +216,6 @@ export function OpcoesDaBusca() {
           </div>
         </div>
       ))}
-    </>
+    </section>
   )
 }

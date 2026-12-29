@@ -1,4 +1,6 @@
+import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import CEU from './sky'
 
 /* ---------- RITMO POR CLIMA ---------- */
 
@@ -134,6 +136,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   let h = c.h
   const densa = c.densidade
   const epico = c.intensidade === 'epico'
+  const shader = !!c.ceu
   const faisca: Record<string, HTMLCanvasElement> = {
     gold: centelha(c, 'gold'),
     blood2: centelha(c, 'blood2'),
@@ -273,7 +276,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
       ctx.clearRect(0, 0, w, h)
       if (densa <= 0) return
       const r = RITMO[c.clima()]
-      luzes(t, r)
+      if (!shader) luzes(t, r)
       passaGraos(dt, t, r)
       passaBrilhos(dt, r)
       passaMoedas(dt, t, r)
@@ -288,6 +291,6 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo }
+const ambiente: Ambiente = { fundo: comCeu(CEU, fundo) }
 
 export default ambiente

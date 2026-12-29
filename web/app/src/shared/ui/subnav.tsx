@@ -29,6 +29,23 @@ export function SubNav({ rotulo, itens, atual, vai, traco, dado }: Readonly<Prop
         behavior: nivel === 'completo' ? 'smooth' : 'instant',
       })
   }, [atual, nivel])
+  useLayoutEffect(() => {
+    const nav = ref.current
+    if (!nav) return
+    const mede = () => {
+      const sobra = nav.scrollWidth - nav.clientWidth
+      nav.classList.toggle('mais-dir', sobra > 1 && nav.scrollLeft < sobra - 1)
+      nav.classList.toggle('mais-esq', sobra > 1 && nav.scrollLeft > 1)
+    }
+    mede()
+    nav.addEventListener('scroll', mede, { passive: true })
+    const ro = new ResizeObserver(mede)
+    ro.observe(nav)
+    return () => {
+      nav.removeEventListener('scroll', mede)
+      ro.disconnect()
+    }
+  }, [itens])
   return (
     <nav className="mesanav" aria-label={rotulo} ref={ref}>
       {itens.map((s) => (

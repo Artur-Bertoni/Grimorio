@@ -1,0 +1,32 @@
+@import './tokens.css' layer(app);
+@import './base.css' layer(app);
+@import './session.css' layer(app);
+@import './windows.css' layer(app);
+@import './pages.css' layer(app);
+@import './controls.css' layer(app);
+@import './skin.css' layer(app);
+@import './styles.css' layer(app);
+@import './immersion.css' layer(app);
+@import './app.css' layer(app);
+@import './social.css' layer(app);
+@import './profile.css' layer(app);
+@import './motion.css' layer(app);
+
+/* ---------- AMIGOS NAS PAGINAS PUBLICAS ---------- */
+@layer app {
+  #sclSite {
+    font-family: var(--body);
+    font-size: var(--fs-4);
+    line-height: var(--lh-texto);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* ---------- SO O APP DENTRO DA BARRA ---------- */
+#sclSite,
+#sclSite *,
+#sclSite *::before,
+#sclSite *::after {
+  all: revert-layer;
+}

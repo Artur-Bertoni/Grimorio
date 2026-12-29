@@ -1,0 +1,745 @@
+/* =============== TEMA ALIEN =============== */
+
+@property --al-p {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 30%;
+}
+
+/* ---------- materia: membrana viva e luz fria ---------- */
+html[data-tema='alien'] {
+  --mundo-cena-cor: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--blood) 26%, var(--bg)),
+    color-mix(in srgb, var(--gold) 12%, transparent)
+  );
+  --mundo-cena-op: 0.72;
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 3H3V30' stroke='%2394d930' stroke-width='1.1'/%3E%3Ccircle cx='9.5' cy='9.5' r='2.8' stroke='%23b585ff' stroke-width='.8'/%3E%3Ccircle cx='9.5' cy='9.5' r='.9' fill='%2394d930'/%3E%3Ccircle cx='15.6' cy='7' r='1.5' stroke='%23b585ff' stroke-width='.7'/%3E%3Ccircle cx='7' cy='15.6' r='1' fill='%23b585ff'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 3H3V30' stroke='%2394d930' stroke-width='1.1'/%3E%3Ccircle cx='9.5' cy='9.5' r='2.8' stroke='%23b585ff' stroke-width='.8'/%3E%3Ccircle cx='9.5' cy='9.5' r='.9' fill='%2394d930'/%3E%3Ccircle cx='15.6' cy='7' r='1.5' stroke='%23b585ff' stroke-width='.7'/%3E%3Ccircle cx='7' cy='15.6' r='1' fill='%23b585ff'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%2394d930' stroke-width='1.1'/%3E%3Ccircle cx='9.5' cy='9.5' r='2.8' stroke='%23b585ff' stroke-width='.8'/%3E%3Ccircle cx='9.5' cy='9.5' r='.9' fill='%2394d930'/%3E%3Ccircle cx='15.6' cy='7' r='1.5' stroke='%23b585ff' stroke-width='.7'/%3E%3Ccircle cx='7' cy='15.6' r='1' fill='%23b585ff'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%2394d930' stroke-width='1.1'/%3E%3Ccircle cx='9.5' cy='9.5' r='2.8' stroke='%23b585ff' stroke-width='.8'/%3E%3Ccircle cx='9.5' cy='9.5' r='.9' fill='%2394d930'/%3E%3Ccircle cx='15.6' cy='7' r='1.5' stroke='%23b585ff' stroke-width='.7'/%3E%3Ccircle cx='7' cy='15.6' r='1' fill='%23b585ff'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%235b863d' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%235b863d' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(0 30) rotate(90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%235b863d' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(90 30) rotate(90)'%3E%3Cpath d='M0 3H30' stroke='%235b863d' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E");
+  --mundo-faixa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8' fill='none'%3E%3Cpath d='M0 1.5H16M24 1.5H40' stroke='black' stroke-width='.8'/%3E%3Ccircle cx='20' cy='1.5' r='1.4' fill='none' stroke='black' stroke-width='.7'/%3E%3Ccircle cx='20' cy='1.5' r='.5' fill='black'/%3E%3C/svg%3E");
+  --mundo-cena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='200' viewBox='0 0 1200 200'%3E%3Cpath d='M15.8 147.3C4.9 99.9 22.7 65.1 30 41.9C37.3 65.1 55.1 99.9 44.2 147.3ZM104.4 143C96.1 98.5 109.6 65.8 115.2 44C120.7 65.8 134.2 98.5 125.9 143ZM190.7 143.6C176.8 124.3 199.4 110.2 208.6 100.8C217.9 110.2 240.5 124.3 226.6 143.6ZM315.3 155C306.6 110.3 320.8 77.5 326.7 55.7C332.5 77.5 346.8 110.3 338 155ZM492.2 161.7C477.7 117.9 501.4 85.8 511.1 64.3C520.7 85.8 544.4 117.9 529.9 161.7ZM632.3 167.5C624.1 125.3 637.4 94.4 642.8 73.8C648.2 94.4 661.5 125.3 653.4 167.5ZM711.6 163C700.7 131.5 718.5 108.5 725.7 93.1C733 108.5 750.7 131.5 739.9 163ZM835.3 176.7C828.4 137.7 839.6 109.1 844.2 90C848.8 109.1 860 137.7 853.1 176.7ZM925.9 174.8C912.6 150.2 934.2 132.2 943 120.1C951.8 132.2 973.4 150.2 960.2 174.8ZM1114.3 153C1104 123.7 1120.7 102.2 1127.5 87.9C1134.3 102.2 1150.9 123.7 1140.7 153ZM0 200L0 140.1L4 140.1L8 140.2L12 140.3L16 140.5L20 140.6L24 140.9L28 141.2L32 141.4L36 141.5L40 141.3L44 141L48 140.6L52 140.3L56 140.1L60 139.8L64 139.3L68 138.7L72 138.2L76 138L80 137.9L84 137.9L88 138L92 138L96 137.9L100 137.8L104 137.7L108 137.5L112 137.3L116 136.9L120 136.6L124 136.2L128 135.9L132 135.7L136 135.8L140 136.2L144 136.5L148 136.9L152 136.9L156 136.8L160 136.5L164 136.1L168 135.8L172 135.5L176 135.2L180 135L184 135L188 135.1L192 135.5L196 135.9L200 136.3L204 136.8L208 137.4L212 138.3L216 139.4L220 140.4L224 141.2L228 141.7L232 142.1L236 142.3L240 142.5L244 142.7L248 142.9L252 143.2L256 143.5L260 143.8L264 144.2L268 144.5L272 144.8L276 145.1L280 145.7L284 146.5L288 147.4L292 148.3L296 148.9L300 149.1L304 149L308 148.8L312 148.6L316 148.4L320 148.5L324 148.8L328 149.1L332 149.4L336 149.8L340 150.2L344 150.5L348 150.8L352 151.1L356 151.4L360 151.8L364 152.2L368 152.5L372 152.8L376 153L380 153.1L384 153.2L388 153.2L392 153.2L396 153.1L400 153L404 152.8L408 152.6L412 152.5L416 152.4L420 152.2L424 152.1L428 152L432 152L436 152.3L440 152.9L444 153.5L448 154.1L452 154.4L456 154.6L460 154.8L464 154.9L468 155.1L472 155.3L476 155.5L480 155.7L484 155.9L488 156.2L492 156.3L496 156.4L500 156.4L504 156.2L508 156L512 155.6L516 155.2L520 154.9L524 154.8L528 154.9L532 155.3L536 155.7L540 156.2L544 156.6L548 156.9L552 157.1L556 157.3L560 157.4L564 157.5L568 157.7L572 158L576 158.3L580 158.5L584 158.5L588 158.4L592 158.2L596 158L600 157.9L604 158L608 158.3L612 158.8L616 159.3L620 159.7L624 160.1L628 160.4L632 160.7L636 161L640 161.3L644 161.6L648 161.8L652 162L656 162.3L660 162.5L664 162.6L668 162.7L672 162.7L676 162.5L680 162.4L684 162.3L688 162.1L692 161.6L696 160.8L700 159.7L704 158.6L708 157.6L712 156.9L716 156.7L720 156.7L724 156.9L728 157.1L732 157.4L736 157.5L740 157.6L744 157.6L748 157.6L752 157.7L756 157.9L760 158.2L764 158.5L768 158.9L772 159.5L776 160.3L780 161.3L784 162.2L788 163L792 163.6L796 164L800 164.4L804 164.8L808 165.3L812 165.7L816 166.1L820 166.6L824 167.1L828 167.7L832 168.4L836 169.2L840 170L844 170.7L848 171.2L852 171.7L856 172.1L860 172.3L864 172.4L868 172.2L872 171.9L876 171.4L880 171L884 170.6L888 170.3L892 170L896 169.9L900 169.8L904 169.8L908 169.8L912 169.9L916 169.9L920 169.9L924 170L928 170L932 169.9L936 169.7L940 169.3L944 168.7L948 167.9L952 167.2L956 166.5L960 166L964 165.5L968 165.1L972 164.7L976 164.3L980 163.7L984 163L988 162.3L992 161.7L996 161.2L1000 160.9L1004 160.6L1008 160.3L1012 159.8L1016 159.3L1020 158.9L1024 158.5L1028 158.1L1032 157.7L1036 157.2L1040 156.6L1044 155.9L1048 155.3L1052 154.8L1056 154.5L1060 154.4L1064 154.3L1068 153.9L1072 153.2L1076 152.3L1080 151.3L1084 150.4L1088 149.9L1092 149.7L1096 149.7L1100 149.7L1104 149.7L1108 149.5L1112 149.1L1116 148.6L1120 148.1L1124 147.5L1128 146.9L1132 146.3L1136 145.7L1140 145L1144 144.2L1148 143.5L1152 142.8L1156 142.2L1160 141.7L1164 141.4L1168 141.5L1172 141.7L1176 141.9L1180 141.9L1184 141.6L1188 141.2L1192 140.7L1196 140.2L1200 140.1L1200 200Z' opacity='.5'/%3E%3Cpath d='M10.2 184.5Q11.4 149.6 17.3 126.4L18.3 126.4Q14.3 149.6 13.8 184.5ZM13.1 121.2a4.7 6.3 0 1 0 9.4 0a4.7 6.3 0 1 0 -9.4 0ZM1210.2 184.5Q1211.4 149.6 1217.3 126.4L1218.3 126.4Q1214.3 149.6 1213.8 184.5ZM1213.1 121.2a4.7 6.3 0 1 0 9.4 0a4.7 6.3 0 1 0 -9.4 0ZM33.8 184.1Q34.1 142 34.8 113.9L35.8 113.9Q37.3 142 37.8 184.1ZM30.8 109a4.4 6 0 1 0 8.8 0a4.4 6 0 1 0 -8.8 0ZM1233.8 184.1Q1234.1 142 1234.8 113.9L1235.8 113.9Q1237.3 142 1237.8 184.1ZM1230.8 109a4.4 6 0 1 0 8.8 0a4.4 6 0 1 0 -8.8 0ZM65.1 183.9Q65.3 167.6 65.5 156.8L66.5 156.8Q67.5 167.6 67.9 183.9ZM62.8 153.2a3.2 4.3 0 1 0 6.4 0a3.2 4.3 0 1 0 -6.4 0ZM121.1 185.3Q121.7 166.2 124.2 153.4L125.2 153.4Q124 166.2 124 185.3ZM119 147.1a5.8 7.8 0 1 0 11.5 0a5.8 7.8 0 1 0 -11.5 0ZM175.3 186.7Q174.4 151 167.7 127.2L168.7 127.2Q177.3 151 179 186.7ZM165 123.8a3.2 4.3 0 1 0 6.3 0a3.2 4.3 0 1 0 -6.3 0ZM219 185.6Q219.8 125.6 222.9 85.7L223.9 85.7Q223.7 125.6 223.9 185.6ZM219.4 81.3a4 5.4 0 1 0 8 0a4 5.4 0 1 0 -8 0ZM241.6 184.5Q239.9 135.3 229.3 102.5L230.3 102.5Q243.4 135.3 245.9 184.5ZM225.1 97.3a4.7 6.4 0 1 0 9.4 0a4.7 6.4 0 1 0 -9.4 0ZM301.7 183.5Q301.5 167.7 299.1 157.1L300.1 157.1Q303.7 167.7 304.5 183.5ZM294.7 151.6a5 6.7 0 1 0 9.9 0a5 6.7 0 1 0 -9.9 0ZM326.4 184.9Q326.3 162.8 324.8 148L325.8 148Q328.8 162.8 329.5 184.9ZM321.1 143.3a4.3 5.8 0 1 0 8.5 0a4.3 5.8 0 1 0 -8.5 0ZM357.1 185.8Q355 123.9 341.5 82.6L342.5 82.6Q358.9 123.9 362 185.8ZM339 79.4a3 4 0 1 0 5.9 0a3 4 0 1 0 -5.9 0ZM384.5 187Q385.6 124.9 390.7 83.4L391.7 83.4Q389.6 124.9 389.5 187ZM385.3 77a5.9 7.9 0 1 0 11.7 0a5.9 7.9 0 1 0 -11.7 0ZM445.8 188.9Q444.6 121.6 436.5 76.8L437.5 76.8Q448.8 121.6 451 188.9ZM433.6 73.1a3.4 4.5 0 1 0 6.7 0a3.4 4.5 0 1 0 -6.7 0ZM490.4 190.4Q491.9 153.7 499.1 129.3L500.1 129.3Q494.9 153.7 494.2 190.4ZM497.2 126.6a2.5 3.3 0 1 0 4.9 0a2.5 3.3 0 1 0 -4.9 0ZM492.1 156.8a1.2 1.6 0 1 0 2.5 0a1.2 1.6 0 1 0 -2.5 0ZM531.2 192.3Q531.7 119.3 533.5 70.7L534.5 70.7Q536.1 119.3 536.6 192.3ZM529.3 65.4a4.8 6.5 0 1 0 9.6 0a4.8 6.5 0 1 0 -9.6 0ZM537.3 125.4a2.4 3.1 0 1 0 4.8 0a2.4 3.1 0 1 0 -4.8 0ZM585.6 193.1Q585.2 156.7 582.1 132.4L583.1 132.4Q588.2 156.7 589.3 193.1ZM580.1 129.8a2.4 3.3 0 1 0 4.9 0a2.4 3.3 0 1 0 -4.9 0ZM617.8 193.1Q617.5 165 615.1 146.3L616.1 146.3Q620.2 165 621.1 193.1ZM612.5 142.9a3.1 4.2 0 1 0 6.3 0a3.1 4.2 0 1 0 -6.3 0ZM619.5 167.4a1.6 2 0 1 0 3.1 0a1.6 2 0 1 0 -3.1 0ZM679.9 191.6Q679.7 143 677.4 110.7L678.4 110.7Q683.2 143 684.2 191.6ZM675.4 107.9a2.5 3.4 0 1 0 5 0a2.5 3.4 0 1 0 -5 0ZM675.5 147.1a1.3 1.6 0 1 0 2.5 0a1.3 1.6 0 1 0 -2.5 0ZM718.6 192.9Q718.1 141.7 714.2 107.6L715.2 107.6Q721.6 141.7 723 192.9ZM708.8 101.1a5.9 8 0 1 0 11.8 0a5.9 8 0 1 0 -11.8 0ZM785.5 192.2Q786.1 124.1 788.2 78.7L789.2 78.7Q790.3 124.1 790.7 192.2ZM785.3 75a3.3 4.5 0 1 0 6.7 0a3.3 4.5 0 1 0 -6.7 0ZM825.6 190.8Q825.4 170.7 823.1 157.2L824.1 157.2Q827.7 170.7 828.6 190.8ZM817.9 151a5.7 7.7 0 1 0 11.3 0a5.7 7.7 0 1 0 -11.3 0ZM853.3 190.7Q853.6 123.6 854 78.8L855 78.8Q857.8 123.6 858.5 190.7ZM850.9 74.8a3.6 4.9 0 1 0 7.2 0a3.6 4.9 0 1 0 -7.2 0ZM849 129.2a1.8 2.3 0 1 0 3.6 0a1.8 2.3 0 1 0 -3.6 0ZM890.3 190Q890.4 172.9 890 161.5L891 161.5Q892.7 172.9 893.1 190ZM886.3 156.9a4.2 5.6 0 1 0 8.4 0a4.2 5.6 0 1 0 -8.4 0ZM946.3 189.7Q946.7 173 948 161.9L949 161.9Q948.9 173 949.1 189.7ZM944.7 157.8a3.8 5.1 0 1 0 7.5 0a3.8 5.1 0 1 0 -7.5 0ZM950.7 174.4a1.9 2.4 0 1 0 3.8 0a1.9 2.4 0 1 0 -3.8 0ZM1013.4 188.2Q1014 172.5 1016.4 162.1L1017.4 162.1Q1016.2 172.5 1016.1 188.2ZM1011 155.6a5.9 7.9 0 1 0 11.7 0a5.9 7.9 0 1 0 -11.7 0ZM1037.4 187.8Q1036 143.8 1026.9 114.4L1027.9 114.4Q1039.3 143.8 1041.5 187.8ZM1022.3 108.8a5.1 6.9 0 1 0 10.3 0a5.1 6.9 0 1 0 -10.3 0ZM1063.7 186.6Q1062 133.5 1051.2 98.1L1052.2 98.1Q1065.6 133.5 1068.2 186.6ZM1046.8 92.8a4.9 6.6 0 1 0 9.7 0a4.9 6.6 0 1 0 -9.7 0ZM1061.5 138a2.4 3.2 0 1 0 4.9 0a2.4 3.2 0 1 0 -4.9 0ZM1102.2 186.5Q1104.5 137 1116.4 103.9L1117.4 103.9Q1108 137 1106.6 186.5ZM1112.5 99.1a4.4 5.9 0 1 0 8.7 0a4.4 5.9 0 1 0 -8.7 0ZM1154.2 184.5Q1152.9 136.2 1144.5 104L1145.5 104Q1156.4 136.2 1158.5 184.5ZM1139.3 97.7a5.7 7.7 0 1 0 11.5 0a5.7 7.7 0 1 0 -11.5 0ZM1140.4 140.2a2.9 3.7 0 1 0 5.7 0a2.9 3.7 0 1 0 -5.7 0ZM0 200L0 180.7L4 180.6L8 180.6L12 180.5L16 180.4L20 180.3L24 180.3L28 180.2L32 180.2L36 180.1L40 180.1L44 180L48 180.1L52 180.1L56 180.1L60 180.1L64 180L68 179.9L72 179.9L76 179.9L80 179.9L84 180L88 180.1L92 180.2L96 180.3L100 180.4L104 180.5L108 180.6L112 180.7L116 180.9L120 181.2L124 181.4L128 181.7L132 181.9L136 182L140 182L144 182.1L148 182.1L152 182.1L156 182.2L160 182.4L164 182.6L168 182.7L172 182.7L176 182.7L180 182.6L184 182.6L188 182.5L192 182.4L196 182.3L200 182.1L204 181.9L208 181.7L212 181.6L216 181.6L220 181.6L224 181.6L228 181.5L232 181.3L236 181L240 180.7L244 180.4L248 180.3L252 180.3L256 180.3L260 180.3L264 180.2L268 180L272 179.9L276 179.7L280 179.6L284 179.6L288 179.5L292 179.5L296 179.5L300 179.5L304 179.6L308 179.8L312 180.1L316 180.4L320 180.6L324 180.8L328 180.9L332 181.1L336 181.2L340 181.3L344 181.3L348 181.4L352 181.5L356 181.6L360 181.8L364 182.1L368 182.4L372 182.7L376 182.9L380 183L384 183L388 183L392 183.1L396 183.2L400 183.2L404 183.2L408 183.3L412 183.4L416 183.6L420 183.8L424 184.1L428 184.3L432 184.5L436 184.7L440 184.7L444 184.8L448 184.9L452 185.1L456 185.3L460 185.5L464 185.8L468 185.9L472 186L476 186L480 186L484 186L488 186.2L492 186.4L496 186.7L500 187L504 187.3L508 187.5L512 187.7L516 187.8L520 187.9L524 188L528 188.2L532 188.3L536 188.4L540 188.5L544 188.5L548 188.6L552 188.5L556 188.5L560 188.6L564 188.6L568 188.8L572 188.9L576 189L580 189.1L584 189.1L588 189.1L592 189.1L596 189.1L600 189.1L604 189.1L608 189.2L612 189.2L616 189.2L620 189.1L624 189L628 188.8L632 188.5L636 188.3L640 188.2L644 188L648 187.8L652 187.7L656 187.5L660 187.4L664 187.5L668 187.5L672 187.6L676 187.6L680 187.6L684 187.6L688 187.7L692 187.8L696 188L700 188.2L704 188.5L708 188.8L712 189L716 189L720 188.9L724 188.7L728 188.5L732 188.4L736 188.3L740 188.3L744 188.2L748 188.2L752 188.2L756 188.2L760 188.1L764 188.1L768 188L772 188L776 188.1L780 188.3L784 188.3L788 188.2L792 188L796 187.8L800 187.6L804 187.4L808 187.3L812 187.2L816 187.1L820 187L824 186.9L828 186.8L832 186.8L836 186.8L840 186.9L844 186.9L848 186.8L852 186.7L856 186.7L860 186.7L864 186.7L868 186.7L872 186.6L876 186.5L880 186.3L884 186.2L888 186.1L892 186L896 185.9L900 185.8L904 185.9L908 186L912 186.2L916 186.3L920 186.4L924 186.5L928 186.5L932 186.4L936 186.2L940 186.1L944 185.9L948 185.7L952 185.5L956 185.3L960 185.2L964 185.2L968 185.2L972 185.2L976 185.1L980 185.1L984 185.1L988 185.1L992 185L996 184.9L1000 184.7L1004 184.6L1008 184.4L1012 184.3L1016 184.2L1020 184.2L1024 184.2L1028 184.1L1032 184.1L1036 183.9L1040 183.7L1044 183.5L1048 183.3L1052 183.1L1056 182.9L1060 182.8L1064 182.7L1068 182.6L1072 182.5L1076 182.5L1080 182.5L1084 182.5L1088 182.5L1092 182.5L1096 182.5L1100 182.5L1104 182.5L1108 182.4L1112 182.3L1116 182.2L1120 182L1124 181.9L1128 181.8L1132 181.7L1136 181.6L1140 181.5L1144 181.2L1148 181L1152 180.7L1156 180.5L1160 180.3L1164 180.3L1168 180.3L1172 180.4L1176 180.5L1180 180.6L1184 180.6L1188 180.7L1192 180.7L1196 180.7L1200 180.7L1200 200Z'/%3E%3C/svg%3E");
+  --al-veias: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .17 .58 1 .58 .17 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23v)'/%3E%3C/svg%3E");
+  --al-veias-fina: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02' numOctaves='3' seed='41' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .00 .50 1 .50 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23v)'/%3E%3C/svg%3E");
+  --al-luz-a: color-mix(in srgb, var(--gold2) 50%, transparent);
+  --al-luz-b: color-mix(in srgb, var(--blood2) 50%, transparent);
+  --al-veia: var(--gold2);
+  --al-veia-b: var(--blood2);
+  --sk-tam: 3rem;
+  --sk-h: 0.375rem;
+  --sk-r: 1rem;
+  --sk-filtro: drop-shadow(0 0 0.25rem var(--al-luz-a));
+  --sk-cheio: linear-gradient(90deg, var(--gold), var(--gold2) 40%, var(--blood2) 60%, var(--gold));
+  --sk-tw: 0.875rem;
+  --sk-th: 0.875rem;
+  --sk-tr: 50%;
+  --sk-tb: radial-gradient(circle at 35% 35%, var(--fg), var(--gold2) 40%, var(--gold) 80%);
+  --sk-tbd: 0;
+  --sk-ts: 0 0 0.6rem var(--al-luz-a);
+}
+html[data-tema='alien'][data-esquema='light'] {
+  --al-luz-a: color-mix(in srgb, var(--gold2) 22%, transparent);
+  --al-luz-b: color-mix(in srgb, var(--blood2) 18%, transparent);
+  --al-veia: var(--gold);
+  --al-veia-b: var(--blood);
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 3H3V30' stroke='%232e590b' stroke-width='1.1'/%3E%3Ccircle cx='9.5' cy='9.5' r='2.8' stroke='%235a209e' stroke-width='.8'/%3E%3Ccircle cx='9.5' cy='9.5' r='.9' fill='%232e590b'/%3E%3Ccircle cx='15.6' cy='7' r='1.5' stroke='%235a209e' stroke-width='.7'/%3E%3Ccircle cx='7' cy='15.6' r='1' fill='%235a209e'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 3H3V30' stroke='%232e590b' stroke-width='1.1'/%3E%3Ccircle cx='9.5' cy='9.5' r='2.8' stroke='%235a209e' stroke-width='.8'/%3E%3Ccircle cx='9.5' cy='9.5' r='.9' fill='%232e590b'/%3E%3Ccircle cx='15.6' cy='7' r='1.5' stroke='%235a209e' stroke-width='.7'/%3E%3Ccircle cx='7' cy='15.6' r='1' fill='%235a209e'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%232e590b' stroke-width='1.1'/%3E%3Ccircle cx='9.5' cy='9.5' r='2.8' stroke='%235a209e' stroke-width='.8'/%3E%3Ccircle cx='9.5' cy='9.5' r='.9' fill='%232e590b'/%3E%3Ccircle cx='15.6' cy='7' r='1.5' stroke='%235a209e' stroke-width='.7'/%3E%3Ccircle cx='7' cy='15.6' r='1' fill='%235a209e'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%232e590b' stroke-width='1.1'/%3E%3Ccircle cx='9.5' cy='9.5' r='2.8' stroke='%235a209e' stroke-width='.8'/%3E%3Ccircle cx='9.5' cy='9.5' r='.9' fill='%232e590b'/%3E%3Ccircle cx='15.6' cy='7' r='1.5' stroke='%235a209e' stroke-width='.7'/%3E%3Ccircle cx='7' cy='15.6' r='1' fill='%235a209e'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%235f8055' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%235f8055' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(0 30) rotate(90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%235f8055' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(90 30) rotate(90)'%3E%3Cpath d='M0 3H30' stroke='%235f8055' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E");
+}
+html[data-tema='alien'] :is(.ccard, .cad, .pc, .evcard, .qcard, .post) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gold2) 10%, transparent),
+    var(--e1);
+}
+html[data-tema='alien'] header.top {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--gold) 20%, transparent),
+    0 0.5rem 1.5rem -1rem var(--al-luz-b);
+}
+html[data-tema='alien'] .tab[aria-current] {
+  text-shadow: 0 0 0.6rem var(--al-luz-a);
+}
+html[data-tema='alien'] #nowbar .nbdot {
+  box-shadow: 0 0 0.5rem var(--gold2);
+}
+
+/* ---------- blocos: veias que acendem ---------- */
+html[data-tema='alien'] :is(.cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .evcard, .qcard, .post, .resitem) {
+  isolation: isolate;
+}
+html[data-tema='alien']
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  )::before {
+  background:
+    radial-gradient(120% 90% at 0% 100%, color-mix(in srgb, var(--al-veia) var(--al-p), transparent), transparent 70%),
+    radial-gradient(
+      100% 80% at 100% 0%,
+      color-mix(in srgb, var(--al-veia-b) calc(var(--al-p) * 0.9), transparent),
+      transparent 70%
+    );
+  mask:
+    radial-gradient(ellipse 60% 40% at 18% 0%, black, transparent 70%),
+    var(--al-veias-fina) 0 0 / 15rem 15rem,
+    radial-gradient(ellipse at center, transparent 30%, black 92%);
+  mask-composite: add, intersect;
+}
+html[data-tema='alien']
+  :is(.cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .evcard, .qcard, .post, .resitem)::before {
+  z-index: -1;
+}
+html[data-tema='alien'] :is(.ccard, .cv .card)::before {
+  mix-blend-mode: screen;
+}
+html[data-tema='alien'][data-esquema='light'] :is(.ccard, .cv .card)::before {
+  mix-blend-mode: multiply;
+}
+html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado'])
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  ):hover::before {
+  animation:
+    alfluxo 26s linear infinite,
+    alpulsa 3.6s ease-in-out infinite;
+}
+html[data-tema='alien']
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  ):hover {
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--line2));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--gold) 22%, transparent),
+    0 0 1.5rem -0.5rem var(--al-luz-a),
+    0 1rem 2.5rem -1.25rem var(--al-luz-b),
+    var(--e1);
+}
+@keyframes alfluxo {
+  from {
+    mask-position:
+      0 0,
+      0 0,
+      0 0;
+  }
+  to {
+    mask-position:
+      0 0,
+      15rem -15rem,
+      0 0;
+  }
+}
+@keyframes alpulsa {
+  0%,
+  100% {
+    --al-p: 30%;
+  }
+  45% {
+    --al-p: 52%;
+  }
+}
+
+/* ---------- botoes e links: luz que respira ---------- */
+html[data-tema='alien'] :is(.btn, .btn.sec, .btn.fant, .ibtn, .tbtn) {
+  transition:
+    filter var(--mo-micro) var(--mo-entra),
+    border-color var(--mo-micro),
+    color var(--mo-micro),
+    background var(--mo-micro),
+    transform var(--mo-micro) var(--mo-enfase);
+}
+html[data-tema='alien'] :is(.btn.sec, .btn.fant, .ibtn, .tbtn):hover {
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--line2));
+}
+html[data-tema='alien'] :is(.btn, .btn.sec, .btn.fant, .ibtn, .tbtn):hover {
+  filter: drop-shadow(0 0 0.35rem var(--al-luz-a));
+}
+html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado'])
+  :is(.btn, .btn.sec, .btn.fant, .btn.dang, .ibtn):not(:disabled):active {
+  transform: scale(0.97);
+}
+html[data-tema='alien'] :is(.btn, .btn.sec, .btn.fant, .btn.dang, .ibtn, .tbtn):active {
+  filter: brightness(1.15) drop-shadow(0 0 0.5rem var(--al-luz-a));
+}
+html[data-tema='alien'] :is(p, li, .vztexto) a:hover {
+  text-shadow: 0 0 0.45rem var(--al-luz-a);
+  transition: text-shadow var(--mo-micro);
+}
+
+/* ---------- foco ---------- */
+:where(html[data-tema='alien']) :focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: 2px;
+}
+:where(html[data-tema='alien'][data-esquema='light']) :focus-visible {
+  outline-color: var(--gold);
+}
+
+/* ---------- janela: casulo ---------- */
+html[data-tema='alien'] .ov {
+  background-image: radial-gradient(
+    ellipse at 50% 120%,
+    color-mix(in srgb, var(--blood) 22%, transparent),
+    transparent 65%
+  );
+}
+html[data-tema='alien'] .ov > .sheet {
+  border-color: color-mix(in srgb, var(--gold) 30%, var(--line2));
+  box-shadow:
+    var(--e3),
+    0 0 0 1px color-mix(in srgb, var(--gold2) 12%, transparent),
+    0 0 3rem -1.25rem var(--al-luz-b);
+}
+html[data-tema='alien'] .ov > .sheet .shead {
+  border-bottom-color: color-mix(in srgb, var(--gold) 28%, var(--line2));
+}
+
+/* ---------- aviso: sinal da colmeia ---------- */
+html[data-tema='alien'] .toasts > .toast {
+  border-left: 2px solid var(--gold2);
+  box-shadow:
+    var(--e2),
+    0 0 1.25rem -0.5rem var(--al-luz-a);
+}
+html[data-tema='alien'] .toasts > .toast.erro {
+  border-left-color: var(--blood2);
+  box-shadow:
+    var(--e2),
+    0 0 1.25rem -0.5rem var(--al-luz-b);
+}
+html[data-tema='alien'] .toasts > .toast.aviso {
+  border-left-color: var(--warn);
+}
+html[data-tema='alien'][data-esquema='light'] .toasts > .toast {
+  border-left-color: var(--gold);
+}
+html[data-tema='alien'][data-esquema='light'] .toasts > .toast.erro {
+  border-left-color: var(--blood2);
+}
+html[data-tema='alien'] .toast .tamb::before {
+  content: '';
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 70% 120% at 0% 50%, var(--al-luz-a), transparent 70%);
+  opacity: 0.35;
+  animation: alavrespira 3.4s ease-in-out infinite;
+}
+html[data-tema='alien'] .toast .tamb > i {
+  bottom: 0.25rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: var(--gold2);
+  box-shadow: 0 0 0.4rem var(--gold2);
+  opacity: 0;
+  animation: alavesporo 3.2s ease-out infinite;
+}
+html[data-tema='alien'] .toast .tamb > i:nth-child(1) {
+  left: 12%;
+}
+html[data-tema='alien'] .toast .tamb > i:nth-child(2) {
+  left: 46%;
+  animation-delay: 1.1s;
+  background: var(--blood2);
+  box-shadow: 0 0 0.4rem var(--blood2);
+}
+html[data-tema='alien'] .toast .tamb > i:nth-child(3) {
+  left: 78%;
+  animation-delay: 2.1s;
+}
+@keyframes alavrespira {
+  50% {
+    opacity: 0.7;
+  }
+}
+@keyframes alavesporo {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1.75rem) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='alien'] .toast .tamb::before {
+    animation: none;
+  }
+  html[data-tema='alien'] .toast .tamb > i {
+    animation: none;
+  }
+}
+
+/* ---------- cortina da tela: membrana ---------- */
+html[data-tema='alien'] #veuTela {
+  background:
+    radial-gradient(
+      circle at 50% 60%,
+      transparent 40%,
+      color-mix(in srgb, var(--gold2) 14%, transparent) 62%,
+      color-mix(in srgb, var(--blood) 22%, transparent) 72%,
+      transparent 80%
+    ),
+    radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--bg) 40%, transparent), transparent 70%);
+}
+
+/* ---------- faixa de evento ---------- */
+html[data-tema='alien'] .evfaixa:not(.capitulo) {
+  background:
+    radial-gradient(ellipse 50% 100% at 50% 50%, color-mix(in srgb, var(--bg) 88%, transparent), transparent),
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--blood-dim) 40%, transparent) 30% 70%, transparent);
+}
+html[data-tema='alien'] .evfaixa .evsub {
+  font-family: var(--ui);
+  letter-spacing: var(--tr-caixa-larga);
+  color: var(--gold2);
+}
+html[data-tema='alien'][data-esquema='light'] .evfaixa .evsub {
+  color: var(--gold);
+}
+html[data-tema='alien'] .evfaixa .evtit {
+  text-shadow:
+    0 0 1rem var(--al-luz-a),
+    0 0 2.5rem var(--al-luz-b);
+}
+html[data-tema='alien'] .evfaixa .evorn {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold2) 30%, var(--blood2) 70%, transparent);
+  box-shadow: 0 0 0.6rem var(--al-luz-a);
+}
+html[data-tema='alien'] .evfaixa.al-colapso .evtit {
+  color: var(--blood2);
+  text-shadow: 0 0 1.5rem var(--al-luz-b);
+}
+html[data-tema='alien'] .evfaixa.al-colapso .evorn {
+  background: linear-gradient(90deg, transparent, var(--blood2), transparent);
+  box-shadow: 0 0 0.6rem var(--al-luz-b);
+}
+html[data-tema='alien'] .evfaixa.solene {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bg) 92%, transparent) 12% 88%, transparent);
+}
+html[data-tema='alien'] .evfaixa.solene .evtit {
+  text-shadow: none;
+}
+html[data-tema='alien'] .evfaixa.solene .evorn {
+  background: var(--fg3);
+  box-shadow: none;
+}
+html[data-tema='alien'] .evfaixa.breve {
+  border-color: color-mix(in srgb, var(--gold) 40%, var(--line2));
+}
+html[data-tema='alien'] .evfaixa.mensagem {
+  border-left: 2px solid var(--gold2);
+  box-shadow:
+    var(--e2),
+    0 0 1.5rem -0.5rem var(--al-luz-a);
+}
+html[data-tema='alien'] .evfaixa.mensagem .evtit {
+  text-shadow: none;
+}
+html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado']) .evfaixa.al-florada .evtit {
+  animation: alflora 1.5s var(--mo-entra) both;
+}
+@keyframes alflora {
+  0% {
+    letter-spacing: 0.3em;
+    opacity: 0;
+    filter: blur(6px);
+  }
+  40% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    letter-spacing: normal;
+  }
+}
+
+/* ---------- cinematica: a florada ---------- */
+html[data-tema='alien'] .evcena .alcena {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--bg) 82%, transparent) 25%,
+    color-mix(in srgb, var(--bg) 96%, transparent) 100%
+  );
+}
+html[data-tema='alien'] .alcena.al-combate {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--bg) 84%, transparent) 25%,
+    color-mix(in srgb, var(--blood-dim) 75%, var(--bg)) 120%
+  );
+}
+html[data-tema='alien'] .alcena > :is(.alnucleo, .alanel) {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(36rem, 80vw);
+  aspect-ratio: 1;
+  margin: calc(min(36rem, 80vw) / -2) 0 0 calc(min(36rem, 80vw) / -2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+html[data-tema='alien'] .alcena .alnucleo {
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--gold2) 30%, transparent), transparent 55%),
+    radial-gradient(circle, transparent 30%, color-mix(in srgb, var(--blood) 24%, transparent) 52%, transparent 68%);
+  mask:
+    var(--al-veias-fina) center / 12rem 12rem,
+    radial-gradient(circle, black 18%, transparent 30%);
+  mask-composite: add;
+}
+html[data-tema='alien'] .alcena.al-combate .alnucleo {
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--blood2) 34%, transparent), transparent 55%),
+    radial-gradient(circle, transparent 30%, color-mix(in srgb, var(--blood) 30%, transparent) 52%, transparent 68%);
+}
+html[data-tema='alien'] .alcena .alanel {
+  width: min(14rem, 40vw);
+  margin: calc(min(14rem, 40vw) / -2) 0 0 calc(min(14rem, 40vw) / -2);
+  border: 1px solid color-mix(in srgb, var(--gold2) 60%, transparent);
+  box-shadow:
+    0 0 1.5rem -0.25rem var(--al-luz-a),
+    inset 0 0 1.5rem -0.25rem var(--al-luz-a);
+}
+html[data-tema='alien'] .alcena.al-combate .alanel {
+  border-color: color-mix(in srgb, var(--blood2) 60%, transparent);
+  box-shadow:
+    0 0 1.5rem -0.25rem var(--al-luz-b),
+    inset 0 0 1.5rem -0.25rem var(--al-luz-b);
+}
+html[data-tema='alien'] .alcena .alcorpo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-6);
+  text-align: center;
+}
+html[data-tema='alien'] .alcena .alsub {
+  font-family: var(--ui);
+  font-size: var(--fs-3);
+  letter-spacing: var(--tr-caixa-larga);
+  text-transform: uppercase;
+  color: var(--fg2);
+}
+html[data-tema='alien'] .alcena .altit {
+  font-family: var(--disp);
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: var(--lh-titulo);
+  color: var(--fg);
+  text-shadow:
+    0 0 1.25rem var(--al-luz-a),
+    0 0 3rem var(--al-luz-b);
+}
+html[data-tema='alien'] .alcena.al-combate .altit {
+  color: var(--blood2);
+}
+
+/* ---------- clima ---------- */
+html[data-tema='alien'] .atmo::after {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    color-mix(in srgb, var(--blood) 45%, transparent) 125%
+  );
+}
+html[data-tema='alien'][data-clima='descanso'] .atmo::after {
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--ok) 14%, transparent), transparent 70%);
+}
+
+/* ---------- carregando: a celula ---------- */
+html[data-tema='alien'] .carrega-tema[data-materia='organico'] .ctfig {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--gold2) 40%, transparent);
+  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--gold2) 22%, transparent), transparent 65%);
+  box-shadow:
+    0 0 1.25rem -0.25rem var(--al-luz-a),
+    inset 0 0 1rem -0.25rem var(--al-luz-b);
+  animation: alcelula 2.8s ease-in-out infinite;
+}
+html[data-tema='alien'] .carrega-tema[data-materia='organico'] .ctfig > i {
+  position: absolute;
+  border-radius: 50%;
+}
+html[data-tema='alien'] .carrega-tema[data-materia='organico'] .ctfig > i:nth-child(1) {
+  inset: 30% 34% 34% 30%;
+  background: radial-gradient(circle, var(--gold2), color-mix(in srgb, var(--gold) 40%, transparent) 70%);
+  box-shadow: 0 0 0.6rem var(--gold2);
+  animation: alnucleo 2.8s ease-in-out infinite;
+}
+html[data-tema='alien'] .carrega-tema[data-materia='organico'] .ctfig > i:nth-child(2) {
+  inset: 18% 58% 62% 22%;
+  background: var(--blood2);
+  opacity: 0.8;
+  animation: alnucleo 2.8s 0.7s ease-in-out infinite;
+}
+html[data-tema='alien'] .carrega-tema[data-materia='organico'] .ctfig > i:nth-child(3) {
+  inset: 64% 22% 20% 62%;
+  background: var(--ok);
+  opacity: 0.7;
+  animation: alnucleo 2.8s 1.4s ease-in-out infinite;
+}
+html[data-tema='alien'] .carrega-tema .ctdica {
+  font-style: normal;
+  font-family: var(--ui);
+}
+@keyframes alcelula {
+  0%,
+  100% {
+    border-radius: 50% 46% 52% 48%;
+    transform: scale(1);
+  }
+  50% {
+    border-radius: 46% 54% 47% 53%;
+    transform: scale(1.06);
+  }
+}
+@keyframes alnucleo {
+  50% {
+    transform: scale(0.75);
+    opacity: 0.5;
+  }
+}
+
+/* ---------- lista vazia: casulo ---------- */
+html[data-tema='alien'] .empty[data-materia='organico']::before {
+  display: none;
+}
+html[data-tema='alien'] .empty[data-materia='organico'] .vzfig {
+  display: block;
+  position: relative;
+  width: 3.5rem;
+  height: 4.25rem;
+  margin: 0 auto var(--s-3);
+}
+html[data-tema='alien'] .empty[data-materia='organico'] .vzfig > i {
+  position: absolute;
+  display: block;
+}
+html[data-tema='alien'] .empty[data-materia='organico'] .vzfig > i:nth-child(1) {
+  inset: 0;
+  border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  background: radial-gradient(ellipse at 40% 35%, color-mix(in srgb, var(--gold2) 16%, transparent), transparent 70%);
+  box-shadow: inset 0 0 1rem -0.25rem var(--al-luz-b);
+}
+html[data-tema='alien'] .empty[data-materia='organico'] .vzfig > i:nth-child(2) {
+  left: 40%;
+  top: 38%;
+  width: 20%;
+  height: 20%;
+  border-radius: 50%;
+  background: var(--gold2);
+  opacity: 0.35;
+  box-shadow: 0 0 0.75rem var(--gold2);
+}
+html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado'])
+  .empty[data-materia='organico']
+  .vzfig
+  > i:nth-child(2) {
+  animation: alvazio 4s ease-in-out infinite;
+}
+@keyframes alvazio {
+  50% {
+    opacity: 0.12;
+  }
+}
+
+/* ---------- ficha ---------- */
+html[data-tema='alien'] .fxtrilho {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 28%, var(--line2));
+}
+html[data-tema='alien'] .fxtrilho > .valor {
+  background:
+    radial-gradient(ellipse 30% 120% at 100% 50%, color-mix(in srgb, var(--fg) 35%, transparent), transparent),
+    linear-gradient(90deg, var(--gold), var(--gold2));
+  filter: drop-shadow(0 0 0.25rem var(--al-luz-a));
+}
+html[data-tema='alien'] .fxtrilho.dano {
+  animation: alcontrai 0.42s var(--mo-enfase);
+}
+html[data-tema='alien'] .fxtrilho.dano > .valor {
+  animation: aldanocor 0.42s ease-out;
+}
+@keyframes alcontrai {
+  30% {
+    transform: scaleY(0.7);
+  }
+  65% {
+    transform: scaleY(1.12);
+  }
+}
+@keyframes aldanocor {
+  0%,
+  40% {
+    filter: hue-rotate(160deg) saturate(1.4);
+  }
+}
+html[data-tema='alien'] .fxcond .cond[aria-pressed='true'] {
+  border-color: var(--blood2);
+  box-shadow: 0 0 0.6rem -0.1rem var(--al-luz-b);
+}
+html[data-tema='alien'] .fxinv .inv {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--gold2) 6%, transparent), transparent 40%);
+}
+html[data-tema='alien'] .fxinv .inv.arrastando {
+  border-color: var(--gold);
+  box-shadow:
+    var(--e2),
+    0 0 1rem -0.25rem var(--al-luz-a);
+}
+
+/* ---------- gravou: absorvido ---------- */
+html[data-tema='alien'] .savest.salvo .svico {
+  filter: drop-shadow(0 0 0.3rem var(--ok));
+}
+html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico {
+  animation: alabsorve 0.7s var(--mo-enfase);
+}
+@keyframes alabsorve {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+/* ---------- niveis minimo e desligado ---------- */
+html[data-tema='alien']:is([data-int='minimo'], [data-int='desligado']) .carrega-tema[data-materia='organico'] .ctfig,
+html[data-tema='alien']:is([data-int='minimo'], [data-int='desligado'])
+  .carrega-tema[data-materia='organico']
+  .ctfig
+  > i,
+html[data-tema='alien']:is([data-int='minimo'], [data-int='desligado']) .fxtrilho.dano,
+html[data-tema='alien']:is([data-int='minimo'], [data-int='desligado']) .fxtrilho.dano > .valor {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado'])
+    :is(
+      .ccard,
+      .cad,
+      .pc,
+      .seccols > .sec-wrap,
+      .caixa,
+      .sbody > .blk,
+      .cv .card,
+      .evcard,
+      .qcard,
+      .post,
+      .resitem
+    ):hover::before {
+    animation: none;
+  }
+  html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado'])
+    :is(.btn, .btn.sec, .btn.fant, .btn.dang, .ibtn):not(:disabled):active {
+    transform: none;
+  }
+  html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado']) .evfaixa.al-florada .evtit {
+    animation: none;
+  }
+  html[data-tema='alien'] .carrega-tema[data-materia='organico'] .ctfig {
+    animation: none;
+  }
+  html[data-tema='alien'] .carrega-tema[data-materia='organico'] .ctfig > i:nth-child(1) {
+    animation: none;
+  }
+  html[data-tema='alien'] .carrega-tema[data-materia='organico'] .ctfig > i:nth-child(2) {
+    animation: none;
+  }
+  html[data-tema='alien'] .carrega-tema[data-materia='organico'] .ctfig > i:nth-child(3) {
+    animation: none;
+  }
+  html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado'])
+    .empty[data-materia='organico']
+    .vzfig
+    > i:nth-child(2) {
+    animation: none;
+  }
+  html[data-tema='alien'] .fxtrilho.dano {
+    animation: none;
+  }
+  html[data-tema='alien'] .fxtrilho.dano > .valor {
+    animation: none;
+  }
+  html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado']) .savest.salvo .svico {
+    animation: none;
+  }
+}
+
+/* ---------- ponta da tarefa: esporo ---------- */
+html[data-tema='alien'] .tarefaponta::before {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 40% 35%, var(--fg), var(--gold2) 35%, var(--gold) 70%);
+  box-shadow: 0 0 0.6rem var(--gold2);
+}
+html[data-tema='alien'] .tarefaponta::after {
+  content: '';
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid color-mix(in srgb, var(--gold2) 50%, transparent);
+  opacity: 0;
+}
+html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::after {
+  animation: alondaponta 1.8s ease-out infinite;
+}
+@keyframes alondaponta {
+  0% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado']) .tarefaponta::after {
+    animation: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { ok, titulo, espera, pausa, foto, pg, vaiPara, zera, guia, mesa, arrastar, aba, novoContexto } from '../harness.mjs';
+import { ok, titulo, espera, pausa, foto, pg, vaiPara, zera, guia, mesa, arrastar, novoContexto } from '../harness.mjs';
 
 const salvar = async () => { await pg.locator('.ov [data-ok]').last().click(); await espera(500); };
 const limpo = async (hash) => { await espera(2500); await zera(); await vaiPara(hash); await pg.reload(); await espera(1500); };
@@ -67,7 +67,7 @@ async function cenaEBlocos() {
   const cartao = pg.locator('.cv .card').first();
   await cartao.hover();
   await espera(500);
-  ok(await cartao.evaluate((c) => { const s = getComputedStyle(c, '::before'); return s.opacity === '1' && s.height === '19px'; }), 'cartao da cena no quadro recebe o efeito do tema, na escala dele');
+  ok(await cartao.evaluate((c) => { const s = getComputedStyle(c, '::before'); return s.opacity === '1' && Math.abs(Number.parseFloat(s.getPropertyValue('--sg-k')) - 0.55) < 0.01; }), 'cartao da cena no quadro recebe o efeito do tema, na escala dele');
   await pg.mouse.move(5, 5);
 }
 
@@ -105,7 +105,7 @@ async function painelDoQuadro() {
   await pg.mouse.move(w.x + w.width * 0.7, w.y + w.height / 2);
   await pg.mouse.wheel(0, -100);
   await pausa(500);
-  ok((await escala()) > z0 * 1.05, 'a roda do mouse aproxima o quadro');
+  ok((await escala()) > z0 * 1.05, 'ctrl + scroll aproxima o quadro');
   await pg.locator('[data-z="0"]').click();
   await pausa(700);
   ok(Math.abs((await escala()) - z0) < 0.02, 'enquadrar volta ao zoom de tudo');
@@ -219,12 +219,15 @@ async function painelDaSessao() {
   await pg.locator('aside.rail details[data-rb="npcs"] summary').click();
   await espera(250);
   ok((await pg.locator('aside.rail details[data-rb="npcs"] .npcrow').count()) === 1, 'o NPC da sessao aparece no painel');
-  await pg.locator('aside.rail details[data-rb="npcs"] .libdot').click();
+  ok(!(await pg.locator('aside.rail .npcrow [role=button], aside.rail .npcrow button button').count()), 'a linha do elenco nao tem controle dentro de outro');
+  const olho = pg.locator('aside.rail details[data-rb="npcs"] .olholib');
+  await olho.click();
   await espera(600);
-  ok((await mesa(1)).npcs?.some((x) => x.nome === 'Dona Marta'), 'o ponto do painel libera o NPC para a mesa');
-  await pg.locator('aside.rail details[data-rb="npcs"] .libdot').click();
+  ok((await mesa(1)).npcs?.some((x) => x.nome === 'Dona Marta') && (await olho.getAttribute('aria-pressed')) === 'true', 'o olho do painel mostra o NPC aos jogadores');
+  await olho.click();
   await espera(600);
-  await pg.locator('aside.rail details[data-rb="npcs"] .npcrow').click();
+  ok(!(await mesa(1)).npcs?.some((x) => x.nome === 'Dona Marta') && (await olho.getAttribute('aria-pressed')) === 'false', 'outro clique no olho esconde');
+  await pg.locator('aside.rail details[data-rb="npcs"] .npcrow .npcabre').click();
   await espera(400);
   await pg.locator('.ov #itTira').click();
   await espera(400);
@@ -261,13 +264,40 @@ async function painelDaSessao() {
   await pg.locator('aside.rail [data-nlb="rb:fixos"] [data-nl-pronto]').click();
   await espera(900);
   const s1 = (await guia(1)).sessoes.find((s) => s.id === 's1');
-  ok(s1.eventosFixos.lista.join('|') === 'Meia-noite: o sino toca|A ponte cai' && /Plantei a chave\.$/.test(s1.plantado), 'eventos fixos e notas foram para o guia');
+  ok(s1.eventosFixos.lista.join('|') === 'Meia-noite: o sino toca|A ponte cai' && s1.plantado.endsWith('Plantei a chave.'), 'eventos fixos e notas foram para o guia');
 
   await pg.locator('aside.rail details[data-rb="obrig"] summary').click();
   await espera(250);
   await pg.locator('aside.rail details[data-rb="obrig"] [data-act="go"]').first().click();
   await espera(600);
   ok(await pg.locator('#scn-c1').evaluate((d) => d.classList.contains('aberta')), 'o atalho de "Não pode faltar" abre a cena no roteiro');
+}
+
+async function quadroNoJogo() {
+  titulo('sessao: quadro e roteiro a mao, com as acoes de jogo');
+  await pg.locator('[data-vm="canvas"]').click();
+  await espera(600);
+  ok(!(await pg.locator('[data-modo]').count()), 'a sessao nao se divide em preparar e jogar');
+  const tem = async (sel) => (await pg.locator('.boardbar ' + sel).count()) === 1;
+  ok((await tem('#railBtn')) && (await tem('[data-vm="canvas"]')) && (await tem('[data-vm="roteiro"]')) && (await tem('#sesEd')), 'o cabecalho traz o painel, quadro e roteiro e o lapis');
+  ok((await tem('#iniBtn')) && (await tem('#momBtn')) && (await tem('#libBtn')) && (await tem('#encBtn')), 'e tambem iniciativa, momentos, mostrar e encerrar');
+  ok(/Momentos da mesa/i.test(await pg.locator('#momBtn').innerText()), 'o botao diz Momentos da mesa');
+  ok(/Mostrar aos jogadores/i.test(await pg.locator('#libBtn').innerText()), 'o botao diz Mostrar aos jogadores');
+  ok((await pg.locator('nav.tabs').isVisible()) && !(await pg.locator('#topVolta, #topMapa').count()) && !(await pg.locator('#sesVolta').count()), 'na sessao o topo continua com as abas, sem botao de voltar');
+  await pg.evaluate(() => localStorage.setItem('grim_sessao_modo_c1', JSON.stringify({ s1: 'jogar' })));
+  await vaiPara('#/c/1/sessao/s1/jogar');
+  await pg.locator('.capitulo').first().waitFor({ state: 'detached', timeout: 4000 }).catch(() => undefined);
+  await espera(500);
+  ok((await pg.locator('#cvwrap').isVisible()) && (await pg.evaluate(() => location.hash)).endsWith('/sessao/s1'), 'o endereco antigo de jogar abre o quadro');
+  await vaiPara('#/c/1/sessao/s1/roteiro');
+  await espera(400);
+  ok((await pg.locator('.roteiro .scn').count()) === 2 && (await pg.locator('.scn [data-nl-abre], .scn .alca').count()) > 0, 'o roteiro abre editavel');
+  await vaiPara('#/c/1/sessao/s1/quadro');
+  await espera(500);
+  ok((await pg.locator('#cvwrap').isVisible()) && (await pg.evaluate(() => location.hash)).endsWith('/sessao/s1/quadro'), 'o endereco do quadro abre o quadro');
+  await pg.evaluate(() => localStorage.removeItem('grim_sessao_modo_c1'));
+  await vaiPara('#/c/1/sessao/s1/roteiro');
+  await espera(500);
 }
 
 async function encerrar() {
@@ -305,7 +335,7 @@ async function capituloEIniciativa() {
   await pg.locator('.capitulo').first().waitFor({ timeout: 3000 }).catch(() => undefined);
   ok((await pg.locator('.capitulo').count()) === 1, 'abrir uma sessao mostra o cartao de capitulo');
   await pausa(1300);
-  await pg.locator('#sesVolta').click(); await espera(300);
+  await pg.locator('.tabs [data-aba="sessoes"]').click(); await espera(300);
   await pg.locator('[data-ses]').first().click(); await pausa(250);
   ok((await pg.locator('.capitulo').count()) === 0, 'reabrir a mesma sessao no mesmo dia nao cobre a tela de novo');
   await pausa(1200);
@@ -339,7 +369,8 @@ async function capituloEIniciativa() {
   await salvar();
   ok(/Primeira/.test(await pg.locator('#iniBar').innerText()), 'editar alguem da ordem pelo chip');
   await foto('53-iniciativa');
-  await aba('Mesa');
+  ok(await pg.locator('nav.tabs').isVisible(), 'na sessao o topo continua com as abas');
+  await vaiPara('#/c/1/mesa');
   ok((await pg.locator('#mIni .inichip').count()) === nIni, 'a mesa mostra a ordem de iniciativa');
   await pg.goBack();
   await espera(800);
@@ -360,7 +391,9 @@ async function celular() {
   ok(await pg.evaluate(() => document.body.classList.contains('painel-aberto')) && (await pg.locator('[data-sb="painel"]').getAttribute('aria-expanded')) === 'true', 'o Painel abre a gaveta');
   await foto('54-sessao-gaveta-390');
   const gav = await pg.locator('aside.rail').boundingBox();
-  await pg.mouse.click(195, gav.y + gav.height + 30);
+  const barra = await pg.locator('[data-sb="lib"]').boundingBox();
+  ok(await pg.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.sessbarra'), [barra.x + barra.width / 2, barra.y + barra.height / 2]), 'com a gaveta aberta o veu nao cobre a barra de jogo');
+  await pg.mouse.click(195, gav.y - 20);
   await espera(500);
   ok(!(await pg.evaluate(() => document.body.classList.contains('painel-aberto'))), 'tocar fora fecha a gaveta');
   await pg.locator('[data-sb="mais"]').click();
@@ -368,6 +401,15 @@ async function celular() {
   await pg.getByRole('menuitem', { name: /Ver no Quadro/i }).click();
   await espera(800);
   ok(await pg.locator('#cvwrap').isVisible(), 'o menu Mais leva ao quadro');
+  ok(!(await pg.locator('#railFloat').isVisible()) && (await pg.locator('#railBtn').getAttribute('aria-pressed')) === 'false', 'no celular o painel do quadro comeca fechado');
+  await pg.locator('[data-vm="roteiro"]').click();
+  await espera(600);
+  ok((await pg.locator('[data-sb="ini"]').isVisible()) && /Mostrar/.test(await pg.locator('[data-sb="lib"]').innerText()), 'a barra de baixo traz iniciativa e mostrar');
+  await pg.locator('[data-sb="mais"]').click();
+  await espera(300);
+  ok((await pg.getByRole('menuitem', { name: /Momentos da mesa/i }).count()) === 1, 'os Momentos da mesa ficam no Mais');
+  await pg.keyboard.press('Escape');
+  await espera(300);
   await pg.setViewportSize({ width: 1366, height: 900 });
   await espera(400);
 }
@@ -378,6 +420,7 @@ export default async function areaSessao() {
   await arrasteDeCena();
   await roteiro();
   await painelDaSessao();
+  await quadroNoJogo();
   await encerrar();
   await capituloEIniciativa();
   await celular();

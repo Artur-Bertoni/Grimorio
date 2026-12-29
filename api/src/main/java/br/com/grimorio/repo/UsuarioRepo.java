@@ -12,6 +12,9 @@ public interface UsuarioRepo extends JpaRepository<Usuario, Long> {
     List<Usuario> findByTotpSegredoIsNotNull();
     Optional<Usuario> findByLoginIgnoreCase(String login);
     boolean existsByLoginIgnoreCase(String login);
+
+    @Query("select u from Usuario u where u.ativo = true and lower(u.login) like :padrao order by length(u.login), u.login")
+    List<Usuario> loginsParecidos(@Param("padrao") String padrao, org.springframework.data.domain.Pageable p);
     List<Usuario> findAllByOrderByPapelAscNomeAsc();
     long countByAdminTrue();
     Optional<Usuario> findByEmailIgnoreCase(String email);

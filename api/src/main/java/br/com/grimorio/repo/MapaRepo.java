@@ -9,6 +9,7 @@ public interface MapaRepo extends JpaRepository<Mapa, Long> {
     List<Mapa> findByCampanhaIdOrderByOrdemAscIdAsc(Long campanhaId);
     Optional<Mapa> findFirstByCampanhaIdAndAtivoTrue(Long campanhaId);
     long countByCampanhaId(Long campanhaId);
+    long countByCampanhaIdIn(java.util.Collection<Long> campanhaIds);
     boolean existsByCampanhaIdAndImagem(Long campanhaId, String imagem);
     void deleteByCampanhaId(Long campanhaId);
 }

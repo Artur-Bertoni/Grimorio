@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import type { Rolagem } from '@/features/dice/dice'
 import { aviso, avisoRolagem, janela } from '@/shared/layers/layers'
-import { D20 } from '@/shared/ui/icons'
+import { LAPIS } from '@/shared/edit/inline'
+import { D20, IconeFechar } from '@/shared/ui/icons'
 import { emite } from '@/immersion/bus'
 import { rolaEm3D, temDado3D } from '@/immersion/dice3d'
 import { efeitoDaRolagem } from '@/immersion/moment-effects'
@@ -131,6 +132,7 @@ export function VitrineDoTema({ tema }: Readonly<{ tema: string }>) {
   const raiz = useRef<HTMLElement>(null)
   useTopoQueCabe(raiz)
   const [ligado, setLigado] = useState(true)
+  const [marcado, setMarcado] = useState(true)
   const t = TEMAS[tema]
   const estilo = t ? ESTILOS[t.estilo] : undefined
   const cursores: [string, string | null][] = [
@@ -168,12 +170,36 @@ export function VitrineDoTema({ tema }: Readonly<{ tema: string }>) {
         </div>
         <label className="fld m0">
           <span className="flb">Campo</span>
-          <input type="text" defaultValue="Texto de exemplo" />
+          <input type="text" className="inp" defaultValue="Texto de exemplo" />
         </label>
         <label className="sw">
           <input type="checkbox" role="switch" checked={ligado} onChange={(e) => setLigado(e.target.checked)} />
           <span>Interruptor</span>
         </label>
+        <div className="vitlinha">
+          <label className="sw">
+            <input type="checkbox" checked={marcado} onChange={(e) => setMarcado(e.target.checked)} />
+            <span>Caixa de marcar</span>
+          </label>
+          <button
+            type="button"
+            className="edb ico"
+            title="Editar no lugar"
+            aria-label="Editar no lugar"
+            onClick={() => aviso('Assim abre a edição no lugar.', 'ok')}
+          >
+            {LAPIS}
+          </button>
+          <button
+            type="button"
+            className="x"
+            title="Fechar"
+            aria-label="Fechar"
+            onClick={() => aviso('Assim responde o fechar.', 'ok')}
+          >
+            <IconeFechar />
+          </button>
+        </div>
         <div className="vitbtns">
           <button type="button" className="btn m" onClick={() => aviso('Assim responde o botão principal.', 'ok')}>
             Principal

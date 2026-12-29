@@ -265,9 +265,8 @@ export class MotorMapa {
   }
 
   async inicia(): Promise<void> {
-    const r = this.wrap.getBoundingClientRect()
-    this.w = Math.max(1, Math.round(r.width))
-    this.h = Math.max(1, Math.round(r.height))
+    this.w = Math.max(1, this.wrap.clientWidth)
+    this.h = Math.max(1, this.wrap.clientHeight)
     try {
       await this.app.init({
         canvas: this.cv,
@@ -298,9 +297,8 @@ export class MotorMapa {
 
   private mede(): void {
     if (!this.pronto) return
-    const r = this.wrap.getBoundingClientRect()
-    const w = Math.max(1, Math.round(r.width))
-    const h = Math.max(1, Math.round(r.height))
+    const w = Math.max(1, this.wrap.clientWidth)
+    const h = Math.max(1, this.wrap.clientHeight)
     if (w !== this.w || h !== this.h) {
       this.w = w
       this.h = h
