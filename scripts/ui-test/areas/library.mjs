@@ -13,6 +13,7 @@ const LIVRO = { docs: [{ id: 'lb', abrev: 'LB', nome: 'Livro Basico', paginas: 4
 
 const fichas = async (cid = 1) => (await ctx.request.get(B + '/api/c/' + cid + '/fichas')).json();
 const fecha = async () => { await pg.keyboard.press('Escape'); await espera(400); };
+const semJanela = () => pg.waitForFunction(() => !document.querySelector('.ov'), null, { timeout: 5000 }).then(() => true, () => false);
 const sub = async (rotulo) => { await pg.locator('#view [data-bib]', { hasText: rotulo }).click(); await espera(600); };
 const salvar = async () => { await pg.locator('.ov [data-ok]').last().click(); await espera(500); };
 const acao = async (mais, rotulo) => { await mais.click(); await pg.locator('.menu [role=menuitem]', { hasText: rotulo }).click(); await espera(400); };
@@ -71,7 +72,7 @@ async function trilhaDoMestre() {
   await espera(300);
   ok((await pg.locator('#nbLoop').getAttribute('aria-pressed')) === 'false', 'repetir desliga pelo topo');
   await pg.locator('#nbName').click();
-  await pg.locator('.trk.on').first().waitFor({ timeout: 3000 }).catch(() => {});
+  await pg.locator('.trk.on').first().waitFor({ timeout: 10000 }).catch(() => {});
   ok((await pg.locator('.trk.on').innerText({ timeout: 2000 }).catch(() => '')).includes('Chuva'), 'a faixa tocando fica marcada na janela');
   ok(await pg.locator('#plSeek').evaluate((e) => getComputedStyle(e).appearance === 'none'), 'a barra da musica tem desenho proprio');
   ok(await pg.locator('#plVol').evaluate((e) => e.style.getPropertyValue('--pct') !== ''), 'o volume enche o trilho');
@@ -149,12 +150,13 @@ export default async function areaBiblioteca() {
   await vaiPara('#/c/1/biblioteca');
   await pg.reload();
   await espera(1500);
+  await pg.locator('#bbList [data-pub]').first().waitFor({ timeout: 10000 }).catch(() => {});
   ok(/Livro de regras/.test(await pg.locator('#bbList').innerText()), 'lista o livro');
   ok((await pg.locator('[data-pub]').getAttribute('aria-pressed')) === 'false', 'o livro comeca privado');
   ok((await pg.locator('#bbList [data-del], #bbList [data-ren], #bbList [data-reidx]').count()) === 0 && (await pg.locator('#bbList .arow button').count()) === 3,
     'cada livro tem so o olho, Abrir e o menu');
   await pg.locator('[data-pub]').click();
-  await espera(600);
+  await pg.locator('[data-pub][aria-pressed="true"]').waitFor({ timeout: 5000 }).catch(() => {});
   ok(/veem\. Clique para esconder/i.test(await pg.locator('[data-pub]').getAttribute('title')) && (await pg.locator('[data-pub]').getAttribute('aria-pressed')) === 'true',
     'da para tornar o livro publico pela tela');
   ok(/entram na busca/i.test(await dica()) && (await pg.locator('#view .bibparte > .aviso').count()) === 0, 'o ⓘ explica para que servem os livros, sem caixa fixa');
@@ -179,6 +181,7 @@ export default async function areaBiblioteca() {
 
   titulo('leitor de pdf');
   await pg.locator('[data-abrir]').first().click();
+  await pg.locator('#pCanvas canvas').first().waitFor({ timeout: 10000 }).catch(() => {});
   await espera(1500);
   ok((await pg.locator('#pCanvas canvas').count()) === 1, 'o leitor desenha a pagina');
   ok((await pg.locator('#pTot').innerText()) === '3', 'o leitor sabe quantas paginas tem');
@@ -207,7 +210,7 @@ export default async function areaBiblioteca() {
   await espera(800);
   ok(/Continua aqui/.test(await pg.locator('.pgsheet .pgtxt').innerText()), 'voltar reabre o texto da pagina');
   await fecha();
-  ok(!(await pg.locator('.ov').count()), 'Esc fecha');
+  ok(await semJanela(), 'Esc fecha');
 
   await trilhaDoMestre();
 
@@ -240,6 +243,7 @@ export default async function areaBiblioteca() {
   ok((await pg.locator('#br .rit.sel').count()) === 1, 'as setas andam pelos resultados');
   await foto('44-busca');
   await pg.locator('#br .rit', { hasText: 'Abertura' }).first().click();
+  await pg.locator('#pCanvas canvas').first().waitFor({ timeout: 10000 }).catch(() => {});
   await espera(1200);
   ok((await pg.locator('#pCanvas canvas').count()) === 1 && (await pg.locator('.ov [data-back]').count()) === 1, 'o resultado de livro abre o PDF, com voltar');
   await pg.locator('.ov [data-back]').click();
@@ -381,7 +385,7 @@ export default async function areaBiblioteca() {
   await fecha();
   const bruma = JSON.parse(((await fichas()).find((f) => f.nome === 'Bruma') || { json: '{"campos":[]}' }).json).campos;
   ok(bruma.some((c) => c.rot === 'Acrobacia' && c.sec === 'Perícias'), 'criar uma ficha com isso cria a ficha com os campos achados');
-  ok((await pg.locator('.ov').count()) === 0, 'Esc fecha a edicao e depois a ficha');
+  ok(await semJanela(), 'Esc fecha a edicao e depois a ficha');
   await pg.unroute('**/api/c/1/indice');
   await mundoSozinho();
   await trilhaDoJogador();

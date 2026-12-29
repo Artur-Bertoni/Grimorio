@@ -1,4 +1,4 @@
-import { ok, titulo, espera, foto, pg, ctx, aba, vaiPara } from '../harness.mjs';
+import { ok, titulo, espera, pausa, foto, pg, ctx, aba, vaiPara } from '../harness.mjs';
 
 export default async function areaCasca() {
   titulo('endereco por tela');
@@ -30,6 +30,19 @@ export default async function areaCasca() {
   await espera(1200);
   const yVolta = await pg.evaluate(() => scrollY);
   ok(y > 100 && Math.abs(yVolta - y) < 30, 'Voltar devolve a rolagem (' + y + ' -> ' + yVolta + ')');
+
+  titulo('ir a outra aba e voltar antes de a troca terminar');
+  await vaiPara('#/c/1/elenco/npcs');
+  await pg.locator('#view h1').first().waitFor({ timeout: 5000 }).catch(() => {});
+  await pg.evaluate(async () => {
+    const vai = (a) => document.querySelector('.tabs [data-aba="' + a + '"]').click();
+    vai('biblioteca');
+    await new Promise((r) => setTimeout(r, 60));
+    vai('elenco');
+  });
+  await pausa(1500);
+  const voltou = await pg.evaluate(() => [...document.querySelectorAll('#view .tela')].map((t) => ({ inert: t.inert, escondida: t.getAttribute('aria-hidden'), estilo: t.getAttribute('style'), opacidade: getComputedStyle(t).opacity })));
+  ok(voltou.length === 1 && !voltou[0].inert && !voltou[0].escondida && !voltou[0].estilo && voltou[0].opacidade === '1', 'a tela reaproveitada volta a aparecer e a aceitar clique', voltou);
 
   titulo('a pagina: altura do topo, detalhes e conexao');
   await vaiPara('#/c/1/biblioteca');

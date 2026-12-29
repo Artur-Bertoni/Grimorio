@@ -683,7 +683,7 @@ export class MotorMapa {
       img.decoding = 'async'
       alvo.carregando = ver
       img.onload = () => {
-        if (this.destruido || alvo.carregando !== ver) return
+        if (this.destruido || alvo.sprite.destroyed || alvo.carregando !== ver) return
         alvo.tex?.destroy(true)
         alvo.tex = Texture.from(img)
         alvo.v = ver

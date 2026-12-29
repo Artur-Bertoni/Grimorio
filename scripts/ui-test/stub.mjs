@@ -72,7 +72,7 @@ function silencio(seg) {
   b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
   return b;
 }
-const SOM = silencio(2);
+const SOM = silencio(60);
 const PDF_FICHA = pdfDeTeste(1, ['Nome: Lia', 'Conceito: Batedora', 'Forca: 3', 'Vida: 7/10']);
 const PDF_IMAGEM = pdfDeTeste(1, []);
 const MASCARA = 'data:image/png;base64,' + png(255, 255, 255).toString('base64');

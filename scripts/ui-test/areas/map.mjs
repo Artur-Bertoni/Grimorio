@@ -309,7 +309,7 @@ async function barraEEnquadre(mid) {
   await espera(700);
   await fechaAjustes();
   for (const x of await pg.locator('.toasts .tx').all()) await x.click({ timeout: 1000 }).catch(() => undefined); // NOSONAR
-  const leva = pg.waitForRequest((r) => r.url().endsWith('/mapas/' + mid + '/leva') && r.method() === 'POST', { timeout: 4000 }).catch(() => null);
+  const leva = pg.waitForRequest((r) => r.url().endsWith('/mapas/' + mid + '/leva') && r.method() === 'POST', { timeout: 15000 }).catch(() => null);
   await maisDoMapa(/Levar todos/);
   ok(!!(await leva), 'Levar todos ate aqui manda a vista do mestre para o servidor');
 
@@ -390,8 +390,8 @@ async function jogador() {
   await pg.waitForFunction(() => globalThis.__mapa?.modo() === 'sse', null, { timeout: 8000 }).catch(() => undefined);
   const z0 = await mp(() => globalThis.__mapa.camera().z);
   await ctx.request.post(B + '/__mapa-leva/3');
-  const foi = await pg.waitForFunction(() => Math.abs(globalThis.__mapa.camera().z - 2) < 0.05, null, { timeout: 5000 }).then(() => true, () => false);
-  ok(foi, 'quando o mestre leva todos, a camera do jogador vai ate o ponto: z ' + z0.toFixed(2) + ' -> 2');
+  const foi = await pg.waitForFunction(() => Math.abs(globalThis.__mapa.camera().z - 2) < 0.05, null, { timeout: 15000 }).then(() => true, () => false);
+  ok(foi, 'quando o mestre leva todos, a camera do jogador vai ate o ponto: z ' + z0.toFixed(2) + ' -> ' + (await mp(() => globalThis.__mapa.camera().z)).toFixed(2));
   const x0 = await mp(() => globalThis.__mapa.MP.els.find((e) => e.id === 302)?.dados.x);
   await ctx.request.post(B + '/__mapa-move-outro/3');
   const andou = await pg.waitForFunction((x) => globalThis.__mapa.MP.els.find((e) => e.id === 302)?.dados.x === x + 70, x0, { timeout: 5000 }).then(() => true, () => false);

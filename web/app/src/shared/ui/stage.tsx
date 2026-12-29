@@ -96,7 +96,9 @@ export function montar(
   })
 }
 
-function congela(el: HTMLElement, modo: Modo): void {
+function congela(el: HTMLElement, modo: Modo): () => void {
+  const estilo = el.getAttribute('style')
+  const ids = [...el.querySelectorAll('[id]')].map((x) => [x, x.id] as const)
   if (modo === 'tela') {
     const r = el.getBoundingClientRect()
     Object.assign(el.style, { position: 'fixed', top: r.top + 'px', left: r.left + 'px', width: r.width + 'px' })
@@ -113,7 +115,17 @@ function congela(el: HTMLElement, modo: Modo): void {
   el.style.zIndex = '-1'
   el.inert = true
   el.setAttribute('aria-hidden', 'true')
-  el.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'))
+  ids.forEach(([x]) => x.removeAttribute('id'))
+  return () => {
+    el.getAnimations().forEach((a) => a.cancel())
+    if (estilo === null) el.removeAttribute('style')
+    else el.setAttribute('style', estilo)
+    el.inert = false
+    el.removeAttribute('aria-hidden')
+    ids.forEach(([x, id]) => {
+      if (!x.id) x.id = id
+    })
+  }
 }
 
 function destinoDaSaida(dir: Direcao): { x: number; y: number; s: number } {
@@ -150,6 +162,7 @@ function Tela({ dir, modo, pula, espera, className, children }: Readonly<PropsTe
   const [presente, solta] = usePresence()
   const dirNaSaida = usePresenceData() as Direcao | undefined
   const entrou = useRef(false)
+  const descongela = useRef<(() => void) | null>(null)
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -159,13 +172,17 @@ function Tela({ dir, modo, pula, espera, className, children }: Readonly<PropsTe
   }, [dir, pula, espera, modo])
 
   useLayoutEffect(() => {
-    if (presente) return
+    if (presente) {
+      descongela.current?.()
+      descongela.current = null
+      return
+    }
     const el = ref.current
     if (!el) {
       solta?.()
       return
     }
-    congela(el, modo)
+    descongela.current ??= congela(el, modo)
     let feito = false
     const fim = () => {
       if (!feito) {
@@ -175,7 +192,10 @@ function Tela({ dir, modo, pula, espera, className, children }: Readonly<PropsTe
     }
     sair(el, dirNaSaida ?? dir, nivelAgora(), modo === 'tela').then(fim, fim)
     const limite = setTimeout(fim, 600)
-    return () => clearTimeout(limite)
+    return () => {
+      feito = true
+      clearTimeout(limite)
+    }
   }, [presente, solta, modo, dir, dirNaSaida])
 
   return (

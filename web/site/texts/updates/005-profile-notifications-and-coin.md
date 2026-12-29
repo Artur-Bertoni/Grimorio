@@ -20,6 +20,7 @@ topicos: Telas, Temas, Social
 - [alterado] O guia de cada aba agora se chama tour, não abre mais sozinho e fica no botão *?* ao lado do título e em *Configurações › Tours*. Ao entrar, aparece no máximo um aviso no canto; o resto fica para a próxima vez.
 - [adicionado] Depois de uma atualização, a aba que mudou ganha um losango até você abri-la, e o que é novo nela pisca de leve na primeira visita. Em [*Novidades*](/novidades), clique num item para ir até o lugar dele.
 - [adicionado] Link que abre em outra aba do navegador tem um ícone ao lado.
+- [alterado] Ir a outra aba da campanha e voltar bem depressa não deixa mais a tela vazia.
 
 ### Temas
 
