@@ -1,6 +1,10 @@
 import { motion } from 'motion/react'
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Direcao } from '@/shared/navigation/routes'
+import { useRota } from '@/shared/navigation/navigation'
+import { chaveDeNovidade } from '@/shared/navigation/go-to'
+import { marcaVisto, piscaNovidade } from '@/shared/lib/news-marks'
+import { MarcaNova } from './new-mark'
 import { useNivel } from '@/motion/level'
 import { mola } from '@/motion/tokens'
 
@@ -18,6 +22,10 @@ type Props = {
 export function SubNav({ rotulo, itens, atual, vai, traco, dado }: Readonly<Props>) {
   const nivel = useNivel()
   const ref = useRef<HTMLElement>(null)
+  const base = chaveDeNovidade(useRota())
+  useEffect(() => {
+    if (atual) piscaNovidade(marcaVisto(base + '/' + atual))
+  }, [base, atual])
   useLayoutEffect(() => {
     const nav = ref.current
     const b = nav?.querySelector<HTMLElement>('[aria-current=page]')
@@ -62,6 +70,7 @@ export function SubNav({ rotulo, itens, atual, vai, traco, dado }: Readonly<Prop
             <motion.i layoutId={traco} className="subtraco" aria-hidden="true" transition={mola(nivel, 'firme')} />
           )}
           <span className="subrot">{s.rotulo}</span>
+          <MarcaNova chave={base + '/' + s.id} />
         </button>
       ))}
     </nav>

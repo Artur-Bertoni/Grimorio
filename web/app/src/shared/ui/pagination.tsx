@@ -10,9 +10,23 @@ type PropsPaginas = {
   por: number
   rotulo: string
   vai: (p: number) => void
+  fixa?: boolean
 }
 
-export function Paginas({ nome, pagina, n, total, por, rotulo, vai }: Readonly<PropsPaginas>) {
+function mostraOComeco(nav: Element | null, fixa: boolean) {
+  if (!nav) return
+  if (!fixa) {
+    nav.scrollIntoView({ block: 'nearest' })
+    return
+  }
+  const alvo = nav.nextElementSibling
+  if (!alvo) return
+  const fim = nav.getBoundingClientRect().bottom
+  const topo = alvo.getBoundingClientRect().top
+  if (topo < fim) window.scrollBy({ top: topo - fim })
+}
+
+export function Paginas({ nome, pagina, n, total, por, rotulo, vai, fixa = false }: Readonly<PropsPaginas>) {
   if (n <= 1) return null
   const de = pagina * por + 1
   const ate = Math.min(total, de + por - 1)
@@ -21,10 +35,10 @@ export function Paginas({ nome, pagina, n, total, por, rotulo, vai }: Readonly<P
     if (p < 0 || p >= n) return
     vai(p)
     const nav = e.currentTarget.closest('.pags')
-    requestAnimationFrame(() => nav?.scrollIntoView({ block: 'nearest' }))
+    requestAnimationFrame(() => mostraOComeco(nav, fixa))
   }
   return (
-    <nav className="pags" aria-label={rotulo}>
+    <nav className={fixa ? 'pags fixa' : 'pags'} aria-label={rotulo}>
       <span className="pags-conta">
         {de}–{ate} de {total}
       </span>
@@ -57,7 +71,7 @@ export function Paginas({ nome, pagina, n, total, por, rotulo, vai }: Readonly<P
 
 type Paginado<T> = { itens: T[]; ini: number; pagina: number; nav: ReactNode }
 
-type OpcoesPaginacao = { aoTrocar?: (p: number) => void; inicial?: () => number }
+type OpcoesPaginacao = { aoTrocar?: (p: number) => void; inicial?: () => number; fixa?: boolean }
 
 export function usePaginacao<T>(
   nome: string,
@@ -86,7 +100,7 @@ export function usePaginacao<T>(
     itens: lista.slice(ini, ini + por),
     ini,
     pagina,
-    nav: <Paginas nome={nome} pagina={pagina} n={n} total={total} por={por} rotulo={rotulo} vai={vai} />,
+    nav: <Paginas nome={nome} pagina={pagina} n={n} total={total} por={por} rotulo={rotulo} vai={vai} fixa={o.fixa} />,
   }
 }
 

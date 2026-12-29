@@ -1602,6 +1602,16 @@ body:has(.mpbar) .toasts {
   font-size: var(--fs-2);
   color: var(--fg3);
 }
+.pags.fixa {
+  position: sticky;
+  top: var(--hh, 3.5rem);
+  z-index: var(--z-elevado);
+  margin: 0 0 var(--s-2);
+  padding: var(--s-2) 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
 .pags-conta,
 .pags-n {
   font-variant-numeric: tabular-nums;

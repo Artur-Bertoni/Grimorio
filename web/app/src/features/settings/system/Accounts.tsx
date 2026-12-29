@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { usePaginacao } from '@/shared/ui/pagination'
+import { useOrdemDaTabela } from '@/shared/ui/table-sort'
+import type { ColunaOrdenavel } from '@/shared/lib/table-order'
 import { api } from '@/shared/lib/api'
 import { paginaInicial } from '@/shared/state/pages'
 import { useApp, useVocab } from '@/shared/state/state'
@@ -10,7 +12,7 @@ import { formulario } from '@/shared/forms/form'
 import { confirmar } from '@/shared/layers/confirm'
 import { aviso } from '@/shared/layers/layers'
 import { avisoDaSenha, DICA_SENHA, faltaNaSenha } from '@/features/settings/Account'
-import { emLista, falhou, useCarga } from './common'
+import { dataCurta, emLista, falhou, useCarga } from './common'
 
 type Conta = {
   id: number
@@ -20,6 +22,22 @@ type Conta = {
   admin: boolean
   ativo: boolean
   apoiador?: boolean
+  criadaEm?: number | null
+}
+
+function acessoDe(c: Conta): string {
+  if (c.admin) return 'admin'
+  return c.ativo ? 'comum' : 'desativada'
+}
+
+function colunasDasContas(campanhas: string): ColunaOrdenavel<Conta>[] {
+  return [
+    { id: 'conta', rotulo: 'Conta', valor: (c) => c.nome || c.login },
+    { id: 'campanhas', rotulo: campanhas, valor: (c) => c.campanhas },
+    { id: 'criada', rotulo: 'Criada', valor: (c) => c.criadaEm },
+    { id: 'acesso', rotulo: 'Acesso', valor: acessoDe },
+    { id: 'apoiador', rotulo: 'Apoiador', valor: (c) => !!c.apoiador },
+  ]
 }
 
 function trocaSenha(c: Conta): void {
@@ -47,7 +65,10 @@ export function Contas() {
   const termo = norm(q).trim()
   const todas = dado ?? []
   const lista = todas.filter((u) => !termo || norm(u.nome + ' ' + u.login).includes(termo))
-  const pg = usePaginacao('sis:contas', lista, 20, 'Páginas das contas')
+  const rotCampanhas = Vm('campanhas')
+  const colunas = useMemo(() => colunasDasContas(rotCampanhas), [rotCampanhas])
+  const ord = useOrdemDaTabela('sis:contas', lista, colunas)
+  const pg = usePaginacao('sis:contas', ord.lista, 20, 'Páginas das contas', { fixa: true })
 
   async function mudaAdmin(c: Conta): Promise<void> {
     try {
@@ -100,17 +121,17 @@ export function Contas() {
   else if (dado) {
     corpo = (
       <>
+        {pg.nav}
         <div className="sis-tabw">
           <table className="sis-tab">
             <caption className="sr-only">Contas</caption>
             <thead>
               <tr>
-                <th scope="col">Conta</th>
-                <th scope="col" className="num">
-                  {Vm('campanhas')}
-                </th>
-                <th scope="col">Acesso</th>
-                <th scope="col">Apoiador</th>
+                {ord.cab('conta')}
+                {ord.cab('campanhas', { className: 'num' })}
+                {ord.cab('criada')}
+                {ord.cab('acesso')}
+                {ord.cab('apoiador')}
                 <th scope="col">
                   <span className="sr-only">Ações</span>
                 </th>
@@ -126,6 +147,7 @@ export function Contas() {
                   <td className="num" data-rot={Vm('campanhas')}>
                     {u.campanhas}
                   </td>
+                  <td data-rot="Criada">{u.criadaEm ? dataCurta(u.criadaEm) : '—'}</td>
                   <td data-rot="Acesso">
                     {u.admin && <span className="chip g">admin</span>}
                     {!u.ativo && <span className="chip b">desativada</span>}
@@ -179,7 +201,6 @@ export function Contas() {
             </tbody>
           </table>
         </div>
-        {pg.nav}
       </>
     )
   }
@@ -187,7 +208,7 @@ export function Contas() {
   return (
     <>
       <p className="lead" data-monta>
-        Crie contas, troque senhas, dê acesso à administração e marque quem apoia o Grimório.
+        Troque senhas, dê acesso à administração e marque quem apoia o Grimório.
       </p>
       <div className="sis-filtro" data-monta>
         <label className="rotulo cresce">
@@ -208,6 +229,7 @@ export function Contas() {
         <span className="sm muted" id="sisUsN" aria-live="polite">
           {termo ? lista.length + ' de ' + todas.length : todas.length + ' conta(s)'}
         </span>
+        {ord.escolha}
       </div>
       <div id="sisUs" data-monta>
         {corpo}

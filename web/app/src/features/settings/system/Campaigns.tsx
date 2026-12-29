@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { usePaginacao } from '@/shared/ui/pagination'
+import { useOrdemDaTabela } from '@/shared/ui/table-sort'
+import type { ColunaOrdenavel } from '@/shared/lib/table-order'
 import { api } from '@/shared/lib/api'
 import { paginaInicial } from '@/shared/state/pages'
 import { useVocab } from '@/shared/state/state'
@@ -24,6 +26,19 @@ type CampanhaSis = {
   arquivada?: boolean
 }
 
+type Rotulos = { campanha: string; mestre: string; jogadores: string }
+
+function colunasDasCampanhas(r: Rotulos): ColunaOrdenavel<CampanhaSis>[] {
+  return [
+    { id: 'campanha', rotulo: r.campanha, valor: (c) => c.nome },
+    { id: 'mestre', rotulo: r.mestre, valor: (c) => (c.mestres ?? []).join(', ') },
+    { id: 'jogadores', rotulo: r.jogadores, valor: (c) => c.jogadores ?? 0 },
+    { id: 'midia', rotulo: 'Mídia', valor: (c) => c.bytes ?? 0 },
+    { id: 'criada', rotulo: 'Criada', valor: (c) => c.criadaEm },
+    { id: 'acesso', rotulo: 'Último acesso', valor: (c) => c.acessadaEm },
+  ]
+}
+
 export function CampanhasDoSistema() {
   const { Vm, vmin } = useVocab()
   const { dado, erro, recarrega } = useCarga<CampanhaSis[]>('/api/admin/campanhas', emLista)
@@ -34,7 +49,15 @@ export function CampanhasDoSistema() {
     (c) => !termo || norm([c.nome, c.sistema ?? '', ...(c.mestres ?? [])].join(' ')).includes(termo),
   )
   const contagem = todas.length + ' ' + plural(todas.length, vmin('campanha'), vmin('campanhas'))
-  const pg = usePaginacao('sis:campanhas', lista, 20, 'Páginas das ' + vmin('campanhas'))
+  const rotCampanha = Vm('campanha')
+  const rotMestre = Vm('mestre')
+  const rotJogadores = Vm('jogadores')
+  const colunas = useMemo(
+    () => colunasDasCampanhas({ campanha: rotCampanha, mestre: rotMestre, jogadores: rotJogadores }),
+    [rotCampanha, rotMestre, rotJogadores],
+  )
+  const ord = useOrdemDaTabela('sis:campanhas', lista, colunas)
+  const pg = usePaginacao('sis:campanhas', ord.lista, 20, 'Páginas das ' + vmin('campanhas'), { fixa: true })
   const orfas = lista.some((c) => !(c.mestres ?? []).length)
 
   async function apaga(c: CampanhaSis): Promise<void> {
@@ -63,21 +86,18 @@ export function CampanhasDoSistema() {
   else if (dado) {
     corpo = (
       <>
+        {pg.nav}
         <div className="sis-tabw">
           <table className="sis-tab">
             <caption className="sr-only">{Vm('campanhas')}</caption>
             <thead>
               <tr>
-                <th scope="col">{Vm('campanha')}</th>
-                <th scope="col">{Vm('mestre')}</th>
-                <th scope="col" className="num">
-                  {Vm('jogadores')}
-                </th>
-                <th scope="col" className="num">
-                  Mídia
-                </th>
-                <th scope="col">Criada</th>
-                <th scope="col">Último acesso</th>
+                {ord.cab('campanha')}
+                {ord.cab('mestre')}
+                {ord.cab('jogadores', { className: 'num' })}
+                {ord.cab('midia', { className: 'num' })}
+                {ord.cab('criada')}
+                {ord.cab('acesso')}
                 <th scope="col">
                   <span className="sr-only">Ações</span>
                 </th>
@@ -134,7 +154,6 @@ export function CampanhasDoSistema() {
             </tbody>
           </table>
         </div>
-        {pg.nav}
         {orfas && (
           <p className="sm muted">
             {Vm('campanha')} sem {vmin('mestre')} pode ser apagada daqui.
@@ -168,6 +187,7 @@ export function CampanhasDoSistema() {
         <span className="sm muted" id="sisCaN" aria-live="polite">
           {termo ? lista.length + ' de ' + todas.length : contagem}
         </span>
+        {ord.escolha}
       </div>
       <div id="sisCa" data-monta>
         {corpo}

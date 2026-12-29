@@ -1874,6 +1874,12 @@ else {
     r = await mestre.get("/api/admin/config");
     ok(r.d?.iaConfigurada === true && !JSON.stringify(r.d).includes(CHAVE_IA), "a chave gravada liga a IA e nunca volta ao navegador", r.d);
     ok(r.d?.iaModelo === "claude-sonnet-5-5", "modelo em branco volta ao padrao", r.d?.iaModelo);
+    await mestre.put("/api/admin/config", { iaLigada: "0" });
+    r = await pergunta(jogador, { pergunta: "Teste" });
+    ok(r.s === 503, "IA desligada responde que nao esta disponivel, com a chave guardada", r.s);
+    r = await mestre.get("/api/admin/config");
+    ok(r.d?.iaLigada === false && r.d?.iaConfigurada === true, "desligar a IA nao apaga a chave", r.d);
+    await mestre.put("/api/admin/config", { iaLigada: "1" });
 
     let usadas = 0;
     r = await pergunta(jogador, { pergunta: "Como funciona o ataque?", sistema: " Sistema X ", campanha: " Mesa ", trechos: [{ livro: "Livro", pagina: 1, secao: "Combate", texto: "Ataque rola 1d20." }, { livro: "Vazio", pagina: 2, texto: "  " }] });
@@ -2240,6 +2246,17 @@ async function discordFalso(ana, bia, dani) {
     ok(/\/api\/publico\/discord\/volta$/.test(r.d?.discordVolta || ""), "a tela mostra o endereco de volta", r.d?.discordVolta);
     r = await anonimo.get("/api/publico/discord");
     ok(r.d?.ligado === true, "o login sabe que da para entrar com o Discord", r.d);
+    r = await mestre.put("/api/admin/config", { discordLigado: "0" });
+    ok(r.s === 200, "a administracao desliga o Discord sem apagar os campos", r.d);
+    r = await anonimo.get("/api/publico/discord");
+    ok(r.d?.ligado === false, "desligado, o login nao oferece o Discord", r.d);
+    r = await mestre.get("/api/admin/config");
+    ok(r.d?.discordLigado === false && r.d?.discordId === "123456" && r.d?.discordSegredoSalvo === true, "desligar guarda o Client ID e o segredo", r.d);
+    r = await mestre.put("/api/admin/config", { discordLigado: "talvez" });
+    ok(r.s === 400, "ligado so aceita 1 ou 0", r.s);
+    await mestre.put("/api/admin/config", { discordLigado: "1" });
+    r = await anonimo.get("/api/publico/discord");
+    ok(r.d?.ligado === true, "ligar de novo volta a oferecer o Discord", r.d);
     const estadoDe = (loc) => new URL(loc, "http://x").searchParams.get("state");
 
     r = await ana.p.get("/api/discord/ligar");

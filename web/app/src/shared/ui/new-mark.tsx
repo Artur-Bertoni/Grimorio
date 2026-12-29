@@ -1,16 +1,16 @@
 import { useSyncExternalStore } from 'react'
 import { inscreveNovidades, temNovidade } from '@/shared/lib/news-marks'
 
-function useNovidade(chave: string): boolean {
+function useNovidade(chaves: readonly string[]): boolean {
   return useSyncExternalStore(
     inscreveNovidades,
-    () => temNovidade(chave),
+    () => chaves.some(temNovidade),
     () => false,
   )
 }
 
-export function MarcaNova({ chave }: Readonly<{ chave: string }>) {
-  const nova = useNovidade(chave)
+export function MarcaNova({ chave, chaves }: Readonly<{ chave?: string; chaves?: readonly string[] }>) {
+  const nova = useNovidade(chaves ?? (chave ? [chave] : []))
   if (!nova) return null
   return (
     <>

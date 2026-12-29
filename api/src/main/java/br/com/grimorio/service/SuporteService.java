@@ -74,6 +74,10 @@ public class SuporteService {
         return PROVEDORES.contains(p) ? p : "smtp";
     }
     public boolean envioConfigurado() {
+        return envioPreenchido() && config.ligada(ConfigService.EMAIL_LIGADO);
+    }
+
+    public boolean envioPreenchido() {
         return provedor().equals("smtp") ? !config.get(SMTP_HOST, "").isBlank() : !config.get(EMAIL_CHAVE, "").isBlank();
     }
 
@@ -151,8 +155,9 @@ public class SuporteService {
     }
 
     public void testar(String siteDoPedido) {
-        if (!envioConfigurado()) throw new IllegalStateException(provedor().equals("smtp")
+        if (!envioPreenchido()) throw new IllegalStateException(provedor().equals("smtp")
                 ? "preencha o servidor SMTP primeiro" : "cole a chave do provedor primeiro");
+        if (!envioConfigurado()) throw new IllegalStateException("ligue o envio de e-mail primeiro");
         enviar(destino(), null, modelos.monta("teste", Map.of("site", siteDoPedido == null ? "" : siteDoPedido)));
     }
 

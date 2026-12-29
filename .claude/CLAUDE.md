@@ -290,6 +290,12 @@ Os nomes curtos abaixo (`shared/state/guide.ts`, `styles/tokens.css`) são relat
   telas, a primeira delas. As setas alcançam o resto. Ação ou tela nova que alguém procuraria entra ali, e o teste de
   unidade ao lado confere o que cada papel vê. Navegação feita pelo código para uma seção de Configurações usa o id novo
   (`navega` não passa por `atualizaRota`).
+- **A busca de Configurações** (`#ajBusca`, no alto do menu, pedido do dono, 29/12/2026): filtra o menu enquanto se escreve,
+  pelo nome da seção e pelas opções dela, que moram em `features/settings/settings-index.ts` (`TERMOS_DAS_SECOES`, os rótulos
+  como a tela os mostra, mais um ou outro sinônimo); a regra pura (sem acento, sem maiúscula, os trechos achados) está em
+  `settings-search.ts`. O termo sai marcado no menu (`mark.ajmarca`) e, na seção aberta, pelo CSS Custom Highlight API
+  (`::highlight(ajachado)`, sem mexer no DOM), até a pessoa clicar ou teclar na seção ou limpar a busca (Esc limpa). Abrir a
+  seção pela busca rola até o primeiro achado. Opção nova numa seção de Configurações entra em `TERMOS_DAS_SECOES`.
 
 ### Escalas, controles e camadas
 
@@ -417,6 +423,12 @@ Os nomes curtos abaixo (`shared/state/guide.ts`, `styles/tokens.css`) são relat
   em `grim_nov_marcas` (`shared/lib/news-marks.ts`, `marcaVisto`, `piscaNovidade`; nas páginas públicas, `immersion/site.ts`).
   O teste de tela começa com tudo visto; `novoContexto({marcas:true})` deixa aparecer. **O rodapé do app** (`Rodape`, em
   `App.tsx`) só aparece fora das campanhas; dentro, os mesmos links estão em Configurações › Sobre o Grimório.
+  **Sub-aba e seção** (29/12/2026): o link `/#/ir/{aba}/{parte}#{id}` marca a aba (`c:{aba}`) e a parte (`c:{aba}/{parte}`)
+  em separado: abrir a aba tira o losango dela, a `SubNav` (`shared/ui/subnav.tsx`) mostra o da parte e só abrir a parte
+  destaca o elemento dela. As seções de Configurações fazem o mesmo (`configuracoes/{seção}`, `administracao/{seção}`, com o
+  losango no item do menu e no grupo fechado), e `#/configuracoes/{seção}#{id}` também leva ao elemento (`seguirIr`). O
+  destaque (`piscaNovidade`) espera o elemento aparecer, visível, por até 20 s, rola até ele se está fora da tela e fica até o
+  primeiro clique ou tecla (no máximo 12 s).
 - **Com uma faixa tocando (`#nowbar`) o topo cede espaço numa ordem** (`styles/base.css`): o botão da Trilha some na hora
   (decisão do dono, 28/12/2026: o nome da faixa, `#nbName`, abre a janela da trilha), e o `/` da busca também; depois o nome
   da faixa (reticências; a faixa encolhe antes de tudo); até 1280px também o Repetir
@@ -429,6 +441,14 @@ Os nomes curtos abaixo (`shared/state/guide.ts`, `styles/tokens.css`) são relat
   para a lista inteira vem de `comIndice(lista)` (o índice do `map` conta só a página). Busca ou filtro novo chama
   `paginaInicial(nome)`; item criado no fim da lista, `paginaFinal(nome)` (`shared/state/pages.ts`). A página de cada lista
   zera ao entrar em outra campanha. Não pagina o que se reordena arrastando nem os painéis do mapa.
+- **Tabela de listagem se ordena pelo cabeçalho e pagina em cima** (pedido do dono, 29/12/2026; hoje as três da
+  Administração: Contas, Campanhas e o espaço por campanha da Visão geral): `useOrdemDaTabela(nome, lista, colunas)`
+  (`shared/ui/table-sort.tsx`, a regra pura em `shared/lib/table-order.ts`) devolve a lista ordenada, `cab(id)` (o `th` com o
+  botão `.ordcol`, as setas e o `aria-sort`; o clique passa por crescente, decrescente e padrão, e volta à primeira página) e
+  `escolha` (o *Ordenar por* que aparece até 600px, onde o `thead` some e a tabela vira cartão). Texto compara sem acento
+  nem maiúscula, número como número, e o vazio vai para o fim nos dois sentidos. A paginação dessas tabelas é
+  `usePaginacao(…, { fixa: true })`: o `nav` vai antes da tabela e gruda embaixo do topo (`.pags.fixa`); trocar de página
+  rola só o bastante para o começo da tabela aparecer abaixo dele. Tabela nova segue o mesmo.
 - Imagem em lista ou miniatura usa `IMG(caminho, "mini")` (`shared/lib/media.ts`): o servidor gera e guarda a versão de
   até 512px (`Miniaturas`, em `img/.mini/`) na primeira vez que alguém pede.
 
@@ -646,7 +666,11 @@ públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a ú
   por token: o `theme.css` de outro tema não está carregado. O
   Client ID e o Client Secret de cada um ficam em Administração › Integrações (`discord.clientId`,
   `discord.segredo`, `google.clientId`, `google.segredo`, os segredos em `SEGREDOS`), que mostra o endereço de volta a
-  cadastrar. Os endereços dos provedores vêm de `DISCORD_URL` e `GOOGLE_URL` (só o teste os troca; `GOOGLE_URL` vazia é o
+  cadastrar. **Cada integração tem um interruptor** (IA, e-mail, Discord e Google, pedido do dono, 29/12/2026):
+  `ia.ligada`, `email.ligado`, `discord.ligado` e `google.ligado` na `config` (`"0"` desliga; sem a linha, ligada), gravados na
+  hora pelo `PUT /api/admin/config` (`iaLigada`… com `1` ou `0`, `CHAVES_DE_LIGAR`). Desligada vale como não configurada em
+  todo lugar (`IaService.configurada`, `SuporteService.envioConfigurado`, `EntradaExterna.configurado`, o `publico()` da
+  sessão), e os campos ficam guardados; a tela de Integrações lê o preenchido à parte (`chaveSalva`, `envioPreenchido`). Os endereços dos provedores vêm de `DISCORD_URL` e `GOOGLE_URL` (só o teste os troca; `GOOGLE_URL` vazia é o
   Google de verdade). Provedor novo é uma classe que estende `EntradaExterna`, o nome dele no padrão do caminho e um ramo
   em `UsuarioService.poeFora`/`achaPorFora`.
 - **Conquistas** (migração `013-achievements.sql`, pedido do dono, 27/12/2026): o servidor conta o uso direto das tabelas

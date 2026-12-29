@@ -21,6 +21,12 @@ public class ConfigService {
     public static final String DISCORD_SEGREDO = "discord.segredo";
     public static final String GOOGLE_ID = "google.clientId";
     public static final String GOOGLE_SEGREDO = "google.segredo";
+    public static final String IA_LIGADA = "ia.ligada";
+    public static final String EMAIL_LIGADO = "email.ligado";
+    public static final String DISCORD_LIGADO = "discord.ligado";
+    public static final String GOOGLE_LIGADO = "google.ligado";
+    public static final Map<String, String> CHAVES_DE_LIGAR = Map.of("iaLigada", IA_LIGADA, "emailLigado", EMAIL_LIGADO,
+            "discordLigado", DISCORD_LIGADO, "googleLigado", GOOGLE_LIGADO);
     static final Set<String> SEGREDOS = Set.of(IA_CHAVE, LEMBRAR, PUSH_PRIVADA, DISCORD_SEGREDO, GOOGLE_SEGREDO,
             SuporteService.SMTP_SENHA, SuporteService.EMAIL_CHAVE);
 
@@ -42,6 +48,11 @@ public class ConfigService {
                 .map(v -> SEGREDOS.contains(chave) ? cifra.decifra(chave, v) : v)
                 .filter(v -> v != null && !v.isBlank())
                 .orElse(padrao);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean ligada(String chave) {
+        return !"0".equals(valor(chave, ""));
     }
 
     @Transactional
@@ -71,10 +82,10 @@ public class ConfigService {
     public Map<String, Object> publico() {
         Map<String, Object> m = new LinkedHashMap<>();
         String k = valor(IA_CHAVE, "");
-        m.put("iaConfigurada", !k.isBlank());
+        m.put("iaConfigurada", !k.isBlank() && ligada(IA_LIGADA));
         m.put("iaModelo", valor(IA_MODELO, IaService.MODELO_PADRAO));
-        m.put("discordDisponivel", !valor(DISCORD_ID, "").isBlank() && !valor(DISCORD_SEGREDO, "").isBlank());
-        m.put("googleDisponivel", !valor(GOOGLE_ID, "").isBlank() && !valor(GOOGLE_SEGREDO, "").isBlank());
+        m.put("discordDisponivel", ligada(DISCORD_LIGADO) && !valor(DISCORD_ID, "").isBlank() && !valor(DISCORD_SEGREDO, "").isBlank());
+        m.put("googleDisponivel", ligada(GOOGLE_LIGADO) && !valor(GOOGLE_ID, "").isBlank() && !valor(GOOGLE_SEGREDO, "").isBlank());
         return m;
     }
 }

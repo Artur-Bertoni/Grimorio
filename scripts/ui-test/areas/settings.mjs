@@ -231,6 +231,29 @@ async function secoesDaCampanha() {
   const lembrados = await pg.locator('#view .ajmenu .ajgt').evaluateAll((l) => l.map((b) => b.dataset.ajg + ':' + b.getAttribute('aria-expanded')));
   ok(lembrados.join(',') === 'voce:true,campanha:false,sistema:true', 'a escolha dos grupos abertos fica lembrada', lembrados);
   await pg.evaluate(() => sessionStorage.removeItem('grim_aj_grupos'));
+
+  titulo('busca no menu das configuracoes');
+  await vaiPara('#/c/1/configuracoes/geral');
+  await pg.locator('#ajBusca').waitFor({ timeout: 4000 }).catch(() => {});
+  await pg.locator('#ajBusca').fill('claro ou');
+  await espera(300);
+  const vistas = await pg.locator('#view .ajmenu [data-aj]').evaluateAll((l) => l.map((b) => b.dataset.aj));
+  ok(vistas.join(',') === 'aparencia', 'a busca deixa so a secao que tem a opcao', vistas);
+  ok(/claro ou/i.test(await pg.locator('#view [data-aj=aparencia] mark').first().innerText().catch(() => '')), 'o termo achado fica marcado no menu');
+  await pg.locator('#view [data-aj=aparencia]').click();
+  await pg.locator('#view .ajbody .flb').first().waitFor({ timeout: 4000 }).catch(() => {});
+  await espera(400);
+  const marcado = () => pg.evaluate(() => globalThis.CSS?.highlights?.get('ajachado')?.size ?? 0);
+  ok((await marcado()) > 0, 'na secao aberta, o termo fica marcado na tela');
+  await pg.locator('#view .ajbody h2').first().click();
+  await espera(200);
+  ok((await marcado()) === 0 && (await pg.locator('#ajBusca').inputValue()) === 'claro ou', 'clicar na secao tira a marca, e a busca continua');
+  await pg.locator('#ajBusca').fill('xyzw');
+  await espera(200);
+  ok((await pg.locator('#view .ajnada').isVisible()) && (await pg.locator('#view .ajmenu [data-aj]').count()) === 0, 'sem nada parecido, o menu diz que nao achou');
+  await pg.locator('#ajBusca').press('Escape');
+  await espera(200);
+  ok((await pg.locator('#ajBusca').inputValue()) === '' && (await pg.locator('#view .ajmenu [data-aj]').count()) > 5, 'Esc limpa a busca e o menu volta inteiro');
   await vaiPara('#/c/1/configuracoes/geral');
 }
 

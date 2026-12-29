@@ -714,10 +714,10 @@ const sistemaDeTeste = () => ({
   deploy: { servico: 'Grimório', ambiente: 'production', commit: 'dafd2931c0ffee', ramo: 'main', mensagem: 'web acha a api pela rede privada',
     privado: 'grimorio.railway.internal' } });
 const USUARIOS = [
-  { id: 1, login: 'mestre', nome: 'Mestre de teste', admin: true, ativo: true, campanhas: 2 },
-  { id: 2, login: 'jogadora', nome: 'Jogadora de teste', admin: false, ativo: true, campanhas: 1 },
-  { id: 3, login: 'antiga', nome: 'Conta antiga', admin: false, ativo: false, campanhas: 0 }];
-const CONFIG_ADMIN = { iaConfigurada: true, iaModelo: '', emailProvedor: 'smtp', smtpHost: 'smtp.exemplo.com', smtpPorta: '587', smtpSenhaSalva: true, emailChaveSalva: false, emailConfigurado: true, discordId: '', discordSegredoSalvo: false, discordVolta: 'http://127.0.0.1:8099/api/publico/discord/volta', googleId: '', googleSegredoSalvo: false, googleVolta: 'http://127.0.0.1:8099/api/publico/google/volta' };
+  { id: 1, login: 'mestre', nome: 'Mestre de teste', admin: true, ativo: true, campanhas: 2, criadaEm: Date.UTC(2026, 10, 3) },
+  { id: 2, login: 'jogadora', nome: 'Jogadora de teste', admin: false, ativo: true, campanhas: 1, criadaEm: Date.UTC(2026, 11, 20) },
+  { id: 3, login: 'antiga', nome: 'Conta antiga', admin: false, ativo: false, campanhas: 0, criadaEm: Date.UTC(2026, 0, 15) }];
+const CONFIG_ADMIN = { iaConfigurada: true, iaModelo: '', emailProvedor: 'smtp', smtpHost: 'smtp.exemplo.com', smtpPorta: '587', smtpSenhaSalva: true, emailChaveSalva: false, emailConfigurado: true, discordId: '', discordSegredoSalvo: false, discordVolta: 'http://127.0.0.1:8099/api/publico/discord/volta', googleId: '', googleSegredoSalvo: false, googleVolta: 'http://127.0.0.1:8099/api/publico/google/volta', iaLigada: true, emailLigado: true, discordLigado: true, googleLigado: true };
 const ROLAGEM_BASE = { minha: false, formula: '1d20', lados: 20, extremo: 0, publica: true, pedidoId: null };
 
 /* ---------- rotas da campanha ---------- */

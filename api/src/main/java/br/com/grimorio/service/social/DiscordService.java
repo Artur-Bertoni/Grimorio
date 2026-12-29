@@ -26,7 +26,8 @@ public class DiscordService extends EntradaExterna {
 
     @Override
     public boolean configurado() {
-        return !config.get(ConfigService.DISCORD_ID, "").isBlank() && !config.get(ConfigService.DISCORD_SEGREDO, "").isBlank();
+        return config.ligada(ConfigService.DISCORD_LIGADO) && !config.get(ConfigService.DISCORD_ID, "").isBlank()
+                && !config.get(ConfigService.DISCORD_SEGREDO, "").isBlank();
     }
 
     @Override

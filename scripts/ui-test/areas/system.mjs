@@ -152,6 +152,19 @@ async function campanhasEContas() {
   await apoio.uncheck();
   await espera(600);
   ok(!(await (await ctx.request.get(B + '/api/eu/conquistas')).json()).conquistas.some((c) => c.id === 'apoio'), 'desligar tira a conquista');
+  ok(/2026/.test(await pg.locator('#sisUs tbody tr td[data-rot="Criada"]').first().innerText()), 'cada conta mostra quando foi criada');
+  const cabCriada = pg.locator('#sisUs [data-ordcol="criada"]');
+  const thCriada = pg.locator('#sisUs th:has([data-ordcol="criada"])');
+  const primeira = async () => (await pg.locator('#sisUs tbody tr td:first-child b').allInnerTexts())[0];
+  await cabCriada.click();
+  await espera(200);
+  ok((await primeira()) === 'Conta antiga' && (await thCriada.getAttribute('aria-sort')) === 'ascending', 'clicar no nome da coluna ordena em ordem crescente');
+  await cabCriada.click();
+  await espera(200);
+  ok((await primeira()) === 'Jogadora de teste' && (await thCriada.getAttribute('aria-sort')) === 'descending', 'o segundo clique ordena em ordem decrescente');
+  await cabCriada.click();
+  await espera(200);
+  ok((await primeira()) === 'Mestre de teste' && (await thCriada.getAttribute('aria-sort')) === null, 'o terceiro clique volta a ordem padrao');
 }
 
 async function modelos() {
@@ -225,6 +238,15 @@ async function integracoesETextos() {
   await espera(600);
   uc = await ultConfig();
   ok(uc.googleId === 'cliente.apps.googleusercontent.com' && uc.googleSegredo === 'segredo-g' && /ligado/i.test(await pg.locator('#ggEstado').innerText()), 'salvar o Google manda o Client ID e o segredo', uc);
+  const ligaDc = pg.locator('[data-intliga="sisDiscordT"]');
+  ok((await pg.locator('[data-intliga]').count()) === 4 && (await ligaDc.isChecked()), 'cada integracao tem o proprio interruptor, ligado de saida');
+  await ligaDc.uncheck();
+  await espera(600);
+  uc = await ultConfig();
+  ok(uc.discordLigado === '0' && /ningu[eé]m entra pelo Discord/i.test(await pg.locator('#dcEstado').innerText()), 'desligar o Discord grava na hora e diz que ninguem entra por ele', uc);
+  await ligaDc.check();
+  await espera(600);
+  ok((await ultConfig()).discordLigado === '1', 'ligar de novo grava na hora');
 
 }
 

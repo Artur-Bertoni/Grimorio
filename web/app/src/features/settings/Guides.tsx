@@ -93,7 +93,7 @@ export function GuiasDaConta() {
           />
           <span>Música medieval de fundo durante os tours</span>
           <span className="dica" id="guiaMusD">
-            {som ? 'Segue o volume dos sons, em Movimento e sons.' : 'Ligue os sons em Movimento e sons para ouvir.'}
+            {som ? 'Segue o volume dos sons, em Imersão.' : 'Ligue os sons em Imersão para ouvir.'}
           </span>
         </label>
       </div>

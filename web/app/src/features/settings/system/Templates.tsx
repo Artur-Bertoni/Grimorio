@@ -215,7 +215,7 @@ function SalvaComoModelo({ depois }: Readonly<{ depois: () => void }>) {
   return (
     <div className="addrow">
       <label className="rotulo cresce">
-        <span>Ou salve como modelo uma {vmin('campanha')} que você mestra</span>
+        <span>Salvar como modelo uma {vmin('campanha')}</span>
         <select
           className="inp"
           id="sisModCa"
@@ -301,10 +301,9 @@ export function Modelos() {
           >
             Enviar pacotes (.zip)
           </button>
-          <span className="sm muted">Dá para escolher vários.</span>
+          <span className="sm muted">Seleção múltipla.</span>
         </div>
         <SalvaComoModelo depois={depois} />
-        <p className="sm muted">O modelo guarda a {vmin('campanha')} como ela está agora.</p>
       </section>
     </>
   )

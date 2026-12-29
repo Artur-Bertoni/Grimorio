@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { usePaginacao } from '@/shared/ui/pagination'
+import { useOrdemDaTabela } from '@/shared/ui/table-sort'
+import type { ColunaOrdenavel } from '@/shared/lib/table-order'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { useVocab } from '@/shared/state/state'
 import { mb } from '@/shared/lib/transfer'
@@ -256,10 +258,22 @@ function Servicos({ e, recarrega }: Readonly<{ e: Estado; recarrega: () => void 
   )
 }
 
+function colunasDoEspaco(campanha: string): ColunaOrdenavel<PorCampanha>[] {
+  return [
+    { id: 'campanha', rotulo: campanha, valor: (c) => c.nome },
+    { id: 'arquivos', rotulo: 'Arquivos', valor: (c) => c.arquivos },
+    { id: 'tamanho', rotulo: 'Tamanho', valor: (c) => c.bytes },
+    { id: 'compartilhados', rotulo: 'Compartilhados', valor: (c) => c.compartilhados },
+  ]
+}
+
 function EspacoUsado({ a }: Readonly<{ a: Armazenamento }>) {
   const { Vm, vmin } = useVocab()
   const lista = a.porCampanha ?? []
-  const pg = usePaginacao('sis:arm', lista, 10, 'Páginas do espaço por ' + vmin('campanha'))
+  const rotCampanha = Vm('campanha')
+  const colunas = useMemo(() => colunasDoEspaco(rotCampanha), [rotCampanha])
+  const ord = useOrdemDaTabela('sis:arm', lista, colunas)
+  const pg = usePaginacao('sis:arm', ord.lista, 10, 'Páginas do espaço por ' + vmin('campanha'), { fixa: true })
   return (
     <>
       <p className="sm m0">
@@ -278,22 +292,18 @@ function EspacoUsado({ a }: Readonly<{ a: Armazenamento }>) {
         )}
       </p>
       {lista.length > 0 && (
-        <>
+        <div className="sis-armtab">
+          {ord.escolha}
+          {pg.nav}
           <div className="sis-tabw">
             <table className="sis-tab">
               <caption className="sr-only">Espaço por {vmin('campanha')}</caption>
               <thead>
                 <tr>
-                  <th scope="col">{Vm('campanha')}</th>
-                  <th scope="col" className="num">
-                    Arquivos
-                  </th>
-                  <th scope="col" className="num">
-                    Tamanho
-                  </th>
-                  <th scope="col" className="num">
-                    Compartilhados
-                  </th>
+                  {ord.cab('campanha')}
+                  {ord.cab('arquivos', { className: 'num' })}
+                  {ord.cab('tamanho', { className: 'num' })}
+                  {ord.cab('compartilhados', { className: 'num' })}
                 </tr>
               </thead>
               <tbody>
@@ -314,9 +324,8 @@ function EspacoUsado({ a }: Readonly<{ a: Armazenamento }>) {
               </tbody>
             </table>
           </div>
-          {pg.nav}
           <p className="sm muted">Inclui arquivos divididos com outras {vmin('campanhas')}.</p>
-        </>
+        </div>
       )}
     </>
   )

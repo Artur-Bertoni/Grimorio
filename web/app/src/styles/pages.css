@@ -1704,3 +1704,117 @@ div.sis-acoes {
   break-inside: avoid;
   margin: 0 0 var(--s-6);
 }
+
+/* ---------- ORDENAR AS COLUNAS ---------- */
+.sis-tab th:has(> .ordcol) {
+  padding: 0;
+}
+.ordcol {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  width: 100%;
+  min-height: var(--ctl-m);
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.sis-tab th.num .ordcol {
+  justify-content: flex-end;
+}
+.ordcol:hover,
+.ordcol.on {
+  color: var(--fg);
+}
+.ordcol:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+.ordsetas {
+  flex: none;
+  width: 0.5rem;
+  height: 0.875rem;
+  fill: currentcolor;
+}
+.ordsetas path {
+  opacity: 0.35;
+}
+.ordsetas.asc .sobe,
+.ordsetas.desc .desce {
+  opacity: 1;
+}
+.ordsetas.asc .desce,
+.ordsetas.desc .sobe {
+  opacity: 0.15;
+}
+.ordsel {
+  display: none;
+}
+@media (max-width: 600px) {
+  .ordsel {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-2);
+    color: var(--fg3);
+  }
+  .ordsel select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+.sis-intcab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  margin: 0 0 var(--s-2);
+}
+.sis-intcab > .flb {
+  margin: 0;
+}
+
+/* ---------- BUSCA NAS CONFIGURAÇÕES ---------- */
+.ajbusca {
+  display: block;
+  margin: 0 0 var(--s-3);
+}
+.ajbusca .inp {
+  width: 100%;
+}
+.ajnada {
+  margin: 0 0 var(--s-3);
+}
+.ajmenu .mesanav button:has(.ajtermos) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+}
+.ajtermos {
+  display: block;
+  font-size: var(--fs-1);
+  font-weight: var(--fw-texto);
+  color: var(--fg3);
+  line-height: var(--lh-ui);
+  text-align: left;
+}
+mark.ajmarca {
+  padding: 0;
+}
+::highlight(ajachado) {
+  background-color: var(--bg4);
+  color: var(--fg);
+  text-decoration: underline 2px var(--gold);
+  text-underline-offset: 0.15em;
+}
+.ajgt:disabled {
+  cursor: default;
+  opacity: 1;
+}

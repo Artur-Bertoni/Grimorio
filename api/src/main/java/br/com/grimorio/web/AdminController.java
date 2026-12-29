@@ -75,6 +75,7 @@ public class AdminController {
             m.put("ativo", u.isAtivo());
             m.put("apoiador", u.isApoiador());
             m.put("campanhas", porConta.getOrDefault(u.getId(), 0L).intValue());
+            m.put("criadaEm", u.getCriadoEm() == null ? null : u.getCriadoEm().toEpochMilli());
             out.add(m);
         }
         return out;
@@ -185,8 +186,9 @@ public class AdminController {
         m.put("smtpSenhaSalva", !config.get(SuporteService.SMTP_SENHA, "").isBlank());
         m.put(EMAIL_PROVEDOR, suporte.provedor());
         m.put("emailChaveSalva", !config.get(SuporteService.EMAIL_CHAVE, "").isBlank());
-        m.put("emailConfigurado", suporte.envioConfigurado());
-        m.put("iaConfigurada", ia.configurada());
+        m.put("emailConfigurado", suporte.envioPreenchido());
+        m.put("iaConfigurada", ia.chaveSalva());
+        for (Map.Entry<String, String> e : ConfigService.CHAVES_DE_LIGAR.entrySet()) m.put(e.getKey(), config.ligada(e.getValue()));
         m.put(IA_MODELO, config.get(ConfigService.IA_MODELO, IaService.MODELO_PADRAO));
         m.put(LIMITE_COFRE, config.get(AdminSistemaController.LIMITE_COFRE, ""));
         m.put(DISCORD_ID, config.get(ConfigService.DISCORD_ID, ""));
@@ -203,6 +205,9 @@ public class AdminController {
         if (body.containsKey("iaApiKey")) config.set(ConfigService.IA_CHAVE, aparado(body.get("iaApiKey")));
         if (body.containsKey(IA_MODELO)) config.set(ConfigService.IA_MODELO, aparado(body.get(IA_MODELO)));
         gravarEmail(body);
+        for (Map.Entry<String, String> e : ConfigService.CHAVES_DE_LIGAR.entrySet()) {
+            if (body.containsKey(e.getKey())) config.set(e.getValue(), ligado(body.get(e.getKey())) ? "1" : "0");
+        }
         if (body.containsKey(DISCORD_ID)) config.set(ConfigService.DISCORD_ID, aparado(body.get(DISCORD_ID)));
         String segredo = body.get("discordSegredo");
         if (segredo != null && !segredo.isBlank()) config.set(ConfigService.DISCORD_SEGREDO, segredo.trim());
@@ -241,6 +246,13 @@ public class AdminController {
         } catch (NumberFormatException _) {
             throw new IllegalArgumentException("o limite do bucket precisa ser um número de GB");
         }
+    }
+
+    private static boolean ligado(String s) {
+        String v = aparado(s).toLowerCase(Locale.ROOT);
+        if (v.equals("1") || v.equals("true")) return true;
+        if (v.equals("0") || v.equals("false")) return false;
+        throw new IllegalArgumentException("ligado precisa ser 1 ou 0");
     }
 
     private static String aparado(String s) {

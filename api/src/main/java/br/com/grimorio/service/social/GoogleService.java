@@ -31,7 +31,8 @@ public class GoogleService extends EntradaExterna {
 
     @Override
     public boolean configurado() {
-        return !config.get(ConfigService.GOOGLE_ID, "").isBlank() && !config.get(ConfigService.GOOGLE_SEGREDO, "").isBlank();
+        return config.ligada(ConfigService.GOOGLE_LIGADO) && !config.get(ConfigService.GOOGLE_ID, "").isBlank()
+                && !config.get(ConfigService.GOOGLE_SEGREDO, "").isBlank();
     }
 
     @Override

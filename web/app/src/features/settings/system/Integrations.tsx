@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { api, mensagemDeErro } from '@/shared/lib/api'
@@ -25,6 +25,61 @@ type Config = {
   googleId?: string
   googleSegredoSalvo?: boolean
   googleVolta?: string
+  iaLigada?: boolean
+  emailLigado?: boolean
+  discordLigado?: boolean
+  googleLigado?: boolean
+}
+
+type ChaveDeLigar = 'iaLigada' | 'emailLigado' | 'discordLigado' | 'googleLigado'
+
+function useLigada(c: Config, chave: ChaveDeLigar, rotulo: string, aoMudar?: (v: boolean) => void) {
+  const [ligada, setLigada] = useState(c[chave] !== false)
+  const muda = async (v: boolean): Promise<void> => {
+    setLigada(v)
+    try {
+      await api('/api/admin/config', { method: 'PUT', body: { [chave]: v ? '1' : '0' } })
+      aoMudar?.(v)
+      aviso(rotulo + (v ? ' ligado' : ' desligado'), 'ok')
+    } catch (e) {
+      setLigada(!v)
+      falhou(e)
+    }
+  }
+  return [ligada, muda] as const
+}
+
+type PropsCabeca = {
+  id: string
+  titulo: ReactNode
+  rotulo: string
+  ligada: boolean
+  muda: (v: boolean) => Promise<void>
+}
+
+function CabecaDaIntegracao({ id, titulo, rotulo, ligada, muda }: Readonly<PropsCabeca>) {
+  return (
+    <div className="sis-intcab">
+      <h3 className="flb fora-tit" id={id}>
+        {titulo}
+      </h3>
+      <label className="sw">
+        <input
+          type="checkbox"
+          role="switch"
+          data-intliga={id}
+          checked={ligada}
+          onChange={(e) => {
+            void muda(e.target.checked)
+          }}
+        />
+        <span>
+          {ligada ? 'Ligado' : 'Desligado'}
+          <span className="sr-only"> · {rotulo}</span>
+        </span>
+      </label>
+    </div>
+  )
 }
 
 const DICAS_EMAIL: Record<string, string> = {
@@ -75,6 +130,8 @@ function Ia({ c }: Readonly<{ c: Config }>) {
   const [chave, setChave] = useState(c.iaConfigurada ? MASCARA : '')
   const [modelo, setModelo] = useState(c.iaModelo ?? '')
   const [salva, setSalva] = useState(!!c.iaConfigurada)
+  const poeNaConta = (tem: boolean) => lojaApp.set((e) => ({ eu: e.eu ? { ...e.eu, iaConfigurada: tem } : e.eu }))
+  const [ligada, liga] = useLigada(c, 'iaLigada', 'IA', (v) => poeNaConta(v && salva))
 
   async function grava(): Promise<void> {
     const k = segredo(chave)
@@ -85,7 +142,7 @@ function Ia({ c }: Readonly<{ c: Config }>) {
       if (k !== null) {
         const tem = !!k.trim()
         setSalva(tem)
-        lojaApp.set((e) => ({ eu: e.eu ? { ...e.eu, iaConfigurada: tem } : e.eu }))
+        poeNaConta(tem && ligada)
       }
       aviso('IA salva', 'ok')
     } catch (e) {
@@ -94,10 +151,8 @@ function Ia({ c }: Readonly<{ c: Config }>) {
   }
 
   return (
-    <section className="fld sis-sec" aria-labelledby="sisIaT">
-      <h3 className="flb" id="sisIaT">
-        IA (Anthropic)
-      </h3>
+    <section className={'fld sis-sec' + (ligada ? '' : ' desligada')} aria-labelledby="sisIaT">
+      <CabecaDaIntegracao id="sisIaT" titulo="IA (Anthropic)" rotulo="IA" ligada={ligada} muda={liga} />
       <div className="addrow">
         <CampoSecreto
           id="iaK"
@@ -129,6 +184,7 @@ function Ia({ c }: Readonly<{ c: Config }>) {
       </div>
       <p className="sm muted" id="iaKst">
         {salva ? 'Chave salva.' : 'Nenhuma chave salva.'}
+        {!ligada && ' Desligada: ninguém usa a IA.'}
       </p>
     </section>
   )
@@ -158,6 +214,7 @@ function EntradaDeFora({ c, f }: Readonly<{ c: Config; f: Fora }>) {
   const [id, setId] = useState(c[`${f.p}Id`] ?? '')
   const [chave, setChave] = useState(salvo ? MASCARA : '')
   const [pronto, setPronto] = useState(!!c[`${f.p}Id`] && salvo)
+  const [ligada, liga] = useLigada(c, `${f.p}Ligado`, f.rotulo)
 
   async function grava(): Promise<void> {
     const k = segredo(chave)
@@ -174,11 +231,19 @@ function EntradaDeFora({ c, f }: Readonly<{ c: Config; f: Fora }>) {
 
   const t = 'sis' + f.rotulo + 'T'
   return (
-    <section className="fld sis-sec" aria-labelledby={t}>
-      <h3 className="flb fora-tit" id={t}>
-        {f.p === 'google' ? <LogoGoogle /> : <LogoDiscord />}
-        {f.rotulo}
-      </h3>
+    <section className={'fld sis-sec' + (ligada ? '' : ' desligada')} aria-labelledby={t}>
+      <CabecaDaIntegracao
+        id={t}
+        titulo={
+          <>
+            {f.p === 'google' ? <LogoGoogle /> : <LogoDiscord />}
+            {f.rotulo}
+          </>
+        }
+        rotulo={f.rotulo}
+        ligada={ligada}
+        muda={liga}
+      />
       <p className="sm muted m0">
         Para entrar com o {f.rotulo} e ligar a conta a ele. {f.como}
       </p>
@@ -209,10 +274,15 @@ function EntradaDeFora({ c, f }: Readonly<{ c: Config; f: Fora }>) {
         </button>
       </div>
       <p className="sm muted" id={f.sigla + 'Estado'}>
-        {pronto ? 'Entrar com o ' + f.rotulo + ' está ligado.' : 'Desligado: falta o Client ID ou o Client Secret.'}
+        {estadoDaEntrada(f.rotulo, ligada, pronto)}
       </p>
     </section>
   )
+}
+
+function estadoDaEntrada(rotulo: string, ligada: boolean, pronto: boolean): string {
+  if (!ligada) return 'Desligado: ninguém entra pelo ' + rotulo + '.'
+  return pronto ? 'Entrar com o ' + rotulo + ' está ligado.' : 'Desligado: falta o Client ID ou o Client Secret.'
 }
 
 function situacaoDoEmail(c: Config): string {
@@ -236,6 +306,7 @@ function Email({ c }: Readonly<{ c: Config }>) {
   const [chave, setChave] = useState(c.emailChaveSalva ? MASCARA : '')
   const [estado, setEstado] = useState(situacaoDoEmail(c))
   const [testando, setTestando] = useState(false)
+  const [ligada, liga] = useLigada(c, 'emailLigado', 'E-mail')
   const muda = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }))
   const smtp = f.emailProvedor === 'smtp'
 
@@ -267,10 +338,8 @@ function Email({ c }: Readonly<{ c: Config }>) {
   }
 
   return (
-    <section className="fld sis-sec" aria-labelledby="sisMailT">
-      <h3 className="flb" id="sisMailT">
-        E-mail
-      </h3>
+    <section className={'fld sis-sec' + (ligada ? '' : ' desligada')} aria-labelledby="sisMailT">
+      <CabecaDaIntegracao id="sisMailT" titulo="E-mail" rotulo="E-mail" ligada={ligada} muda={liga} />
       <p className="sm muted m0">Para as mensagens de suporte e a redefinição de senha.</p>
       <div className="fgrid">
         <label className="rotulo fc fc-m">
@@ -363,7 +432,7 @@ function Email({ c }: Readonly<{ c: Config }>) {
           type="button"
           className="btn fant m"
           id="smT"
-          disabled={testando}
+          disabled={testando || !ligada}
           onClick={() => {
             void testa()
           }}
@@ -375,7 +444,7 @@ function Email({ c }: Readonly<{ c: Config }>) {
         {DICAS_EMAIL[f.emailProvedor] ?? ''}
       </p>
       <p className="sm muted" id="smSt" aria-live="polite">
-        {estado}
+        {ligada ? estado : 'Desligado: nenhum e-mail sai.'}
       </p>
     </section>
   )

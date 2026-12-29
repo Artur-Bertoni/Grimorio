@@ -45,6 +45,10 @@ public class IaService {
     }
 
     public boolean configurada() {
+        return chaveSalva() && config.ligada(ConfigService.IA_LIGADA);
+    }
+
+    public boolean chaveSalva() {
         return !config.get(ConfigService.IA_CHAVE, "").isBlank();
     }
 
@@ -65,7 +69,7 @@ public class IaService {
 
     public String responder(Pergunta p) {
         String chave = config.get(ConfigService.IA_CHAVE, "");
-        if (chave.isBlank()) throw new IllegalStateException("a IA não está disponível agora");
+        if (!configurada()) throw new IllegalStateException("a IA não está disponível agora");
         if (p == null || p.pergunta == null || p.pergunta.isBlank())
             throw new IllegalArgumentException("pergunta vazia");
         if (p.pergunta.length() > MAX_PERGUNTA) throw new IllegalArgumentException("pergunta comprida demais");
@@ -133,7 +137,7 @@ public class IaService {
 
     public String estruturarFicha(String texto, List<String> imagens) {
         String chave = config.get(ConfigService.IA_CHAVE, "");
-        if (chave.isBlank()) throw new IllegalStateException("a IA não está disponível agora");
+        if (!configurada()) throw new IllegalStateException("a IA não está disponível agora");
         String t = texto == null ? "" : texto;
         t = CorteDeTexto.corta(t, 40000);
         ArrayNode conteudo = paginasDaFicha(imagens);

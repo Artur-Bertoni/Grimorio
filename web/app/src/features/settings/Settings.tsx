@@ -10,6 +10,8 @@ import { campanhaAtual, useApp, useVocab } from '@/shared/state/state'
 import { ESTREITA, useMedia } from '@/shared/lib/viewport'
 import { useNivel } from '@/motion/level'
 import { mola } from '@/motion/tokens'
+import { MarcaNova } from '@/shared/ui/new-mark'
+import { marcaVisto, piscaNovidade } from '@/shared/lib/news-marks'
 import { Sobre } from './About'
 import { Conta } from './Account'
 import { Aparencia } from './Appearance'
@@ -28,6 +30,9 @@ import { VisaoGeral } from './system/Overview'
 import { MensagensDeSuporte } from './system/SupportInbox'
 import { Modelos } from './system/Templates'
 import { Uso } from './system/Usage'
+import { procuraNasSecoes, type Achado } from './settings-search'
+import { TERMOS_DAS_SECOES } from './settings-index'
+import { CampoDaBusca, Marcado, mudaBusca, useBuscaAj, useDestaqueNoCorpo, vaiAoAchado } from './settings-search-ui'
 
 type GrupoId = 'voce' | 'campanha' | 'sistema'
 
@@ -38,6 +43,8 @@ type Secao = { id: string; rotulo: string; guia?: boolean; corpo: (c: Contexto) 
 type Grupo = { id: GrupoId; titulo: string; secoes: Secao[] }
 
 type Vocab = ReturnType<typeof useVocab>
+
+const chaveDaSecao = (g: GrupoId, id: string): string => (g === 'sistema' ? 'administracao/' : 'configuracoes/') + id
 
 const GRUPOS: readonly GrupoId[] = ['voce', 'campanha', 'sistema']
 
@@ -164,6 +171,24 @@ function usePedidoDeConquistas(pediu: boolean, volta: () => void): void {
 
 /* ---------- PARTES ---------- */
 
+function achadosDe(grupos: Grupo[], q: string): Map<string, Achado> | null {
+  if (!q.trim()) return null
+  const secoes = grupos
+    .flatMap((g) => g.secoes)
+    .map((s) => ({ id: s.id, rotulo: s.rotulo, termos: TERMOS_DAS_SECOES[s.id] ?? [] }))
+  return new Map(procuraNasSecoes(secoes, q).map((a) => [a.id, a]))
+}
+
+function textoDoResultado(q: string, n: number): string {
+  const termo = '“' + q.trim() + '”'
+  if (!n) return 'Nada com ' + termo + '.'
+  return n + (n === 1 ? ' seção com ' : ' seções com ') + termo
+}
+
+function ResultadoDaBusca({ q, n }: Readonly<{ q: string; n: number }>) {
+  return <output className={n ? 'sr-only' : 'ajnada sm muted'}>{textoDoResultado(q, n)}</output>
+}
+
 function Menu({
   grupos,
   abertos,
@@ -180,10 +205,16 @@ function Menu({
   vai: (id: string) => void
 }>) {
   const nivel = useNivel()
+  const q = useBuscaAj()
+  const achados = achadosDe(grupos, q)
+  const visiveis = achados ? grupos.filter((g) => g.secoes.some((s) => achados.has(s.id))) : grupos
   return (
     <div className="ajmenu">
-      {grupos.map((g) => {
-        const aberto = abertos.has(g.id)
+      <CampoDaBusca />
+      {achados && <ResultadoDaBusca q={q} n={achados.size} />}
+      {visiveis.map((g) => {
+        const aberto = !!achados || abertos.has(g.id)
+        const secoes = achados ? g.secoes.filter((s) => achados.has(s.id)) : g.secoes
         const temAtual = g.secoes.some((s) => s.id === atual)
         return (
           <div key={g.id} className={'ajgrupo' + (aberto ? ' aberto' : '')}>
@@ -194,34 +225,55 @@ function Menu({
               data-ajg={g.id}
               aria-expanded={aberto}
               aria-controls={'ajl-' + g.id}
+              disabled={!!achados}
               onClick={() => alterna(g.id)}
             >
               <span>{g.titulo}</span>
               {!aberto && temAtual && !emLista && <span className="sr-only">, com a seção aberta</span>}
               {!aberto && temAtual && !emLista && <i className="ajgponto" aria-hidden="true" />}
+              {!aberto && <MarcaNova chaves={g.secoes.map((s) => chaveDaSecao(g.id, s.id))} />}
               <i className="ajgseta" aria-hidden="true" />
             </button>
             <nav className="mesanav" id={'ajl-' + g.id} aria-labelledby={'ajg-' + g.id} hidden={!aberto}>
-              {g.secoes.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  data-aj={s.id}
-                  aria-pressed={s.id === atual}
-                  aria-current={s.id === atual ? 'true' : undefined}
-                  onClick={() => vai(s.id)}
-                >
-                  {!emLista && aberto && s.id === atual && (
-                    <motion.i
-                      layoutId="traco-aj"
-                      className="subtraco"
-                      aria-hidden="true"
-                      transition={mola(nivel, 'firme')}
-                    />
-                  )}
-                  <span className="subrot">{s.rotulo}</span>
-                </button>
-              ))}
+              {secoes.map((s) => {
+                const achado = achados?.get(s.id)
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    data-aj={s.id}
+                    aria-pressed={s.id === atual}
+                    aria-current={s.id === atual ? 'true' : undefined}
+                    onClick={() => {
+                      if (achado) vaiAoAchado()
+                      vai(s.id)
+                    }}
+                  >
+                    {!emLista && aberto && s.id === atual && (
+                      <motion.i
+                        layoutId="traco-aj"
+                        className="subtraco"
+                        aria-hidden="true"
+                        transition={mola(nivel, 'firme')}
+                      />
+                    )}
+                    <span className="subrot">
+                      {achado ? <Marcado texto={s.rotulo} q={q} /> : s.rotulo}
+                      <MarcaNova chave={chaveDaSecao(g.id, s.id)} />
+                    </span>
+                    {!!achado?.termos.length && (
+                      <span className="ajtermos">
+                        {achado.termos.map((t, i) => (
+                          <span key={t}>
+                            {i > 0 && ' · '}
+                            <Marcado texto={t} q={q} />
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
             </nav>
           </div>
         )
@@ -308,6 +360,12 @@ export function Configuracoes({ rota }: Readonly<{ rota: Rota }>) {
   usePedidoDeConquistas(pedida === 'conquistas', voltaAoInicio)
 
   const ctx: Contexto = { cid, mestre, vai }
+  const corpoRef = useRef<HTMLElement | null>(null)
+  useDestaqueNoCorpo(corpoRef, atual)
+  useEffect(() => () => mudaBusca(''), [])
+  useEffect(() => {
+    if (grupoAtual && atual) piscaNovidade(marcaVisto(chaveDaSecao(grupoAtual, atual)))
+  }, [grupoAtual, atual])
   const menu = <Menu grupos={grupos} abertos={abertos} alterna={alterna} atual={atual} emLista={emLista} vai={vai} />
   let corpo: ReactNode = secao ? <Corpo s={secao} ctx={ctx} /> : null
   if (negado) corpo = <p className="empty">Esta área é só de quem administra o Grimório.</p>
@@ -329,7 +387,7 @@ export function Configuracoes({ rota }: Readonly<{ rota: Rota }>) {
               </button>
             )}
             {menu}
-            <section className="ajbody" aria-label="Seção de configurações">
+            <section className="ajbody" aria-label="Seção de configurações" ref={corpoRef}>
               {corpo}
             </section>
           </div>
@@ -337,7 +395,7 @@ export function Configuracoes({ rota }: Readonly<{ rota: Rota }>) {
       ) : (
         <div className="ajgrade com-secao">
           {menu}
-          <section className="ajbody" aria-label="Seção de configurações">
+          <section className="ajbody" aria-label="Seção de configurações" ref={corpoRef}>
             <Troca chave={atual || 'nada'} dir={troca.dir} modo="parte">
               {corpo}
             </Troca>
