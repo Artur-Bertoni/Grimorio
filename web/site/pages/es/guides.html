@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es-419">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guías para másteres de rol · Grimório</title>
+<meta name="description" content="Guías prácticas para másteres y jugadores de rol: cómo preparar una sesión, organizar la campaña, los NPC y las pistas, en cualquier sistema.">
+<link rel="canonical" href="{{env "URL_PUBLICA"}}/es/guias/">
+{{include "/components/site-alternates.html"}}
+<meta name="theme-color" content="#130d0f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_LA">
+<meta property="og:site_name" content="Grimório">
+<meta property="og:url" content="{{env "URL_PUBLICA"}}/es/guias/">
+<meta property="og:title" content="Guías para másteres de rol">
+<meta property="og:description" content="Cómo preparar sesiones, organizar la campaña y dirigir la mesa, en cualquier sistema.">
+<meta property="og:image" content="{{env "URL_PUBLICA"}}/images/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/app/estilo.css">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site-theme.js"></script>
+<script src="/js/site-textos-es.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-count.js" defer></script>
+<script src="/js/site-nav.js" defer></script>
+</head>
+<body>
+{{include "/components/es/site-header.html" "guias"}}
+<main id="conteudo">
+  <div class="heroi curto larg">
+    <p class="eyebrow">Guías</p>
+    <h1>Guías para másteres de rol</h1>
+    <p class="lead">Cómo preparar sesiones, organizar la campaña y dirigir la mesa. Sirve para cualquier sistema, con o sin Grimório.</p>
+  </div>
+  <section class="larg" aria-labelledby="t-todos">
+    <h2 class="sr-only" id="t-todos">Todas las guías</h2>
+    {{- $lista := include "/components/es/site-guides.html"}}
+    {{- if regexMatch "\t" $lista}}
+    {{include "/components/es/site-guide-list.html" $lista 0 ""}}
+    {{- else}}
+    <p class="sub">Las primeras guías llegan pronto.</p>
+    {{- end}}
+  </section>
+  <div class="fim larg">
+    <h2>Organiza tu campaña en un solo lugar</h2>
+    <p class="sub">Sesiones, elenco, libros, mapa y la mesa de los jugadores. Gratis y para cualquier sistema.</p>
+    <div class="acoes">{{if .Cookie "GRIMORIO_LEMBRAR"}}<a class="btn" href="/#/campanhas">Abrir mis campañas</a>{{else}}<a class="btn" href="/es/login?criar=1">Crear cuenta gratis</a>{{end}}</div>
+  </div>
+</main>
+{{include "/components/es/site-footer.html"}}
+</body>
+</html>

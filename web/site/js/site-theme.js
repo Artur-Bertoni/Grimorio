@@ -1,7 +1,70 @@
 "use strict";
-(function(){
+(function(){ // NOSONAR
   var r=document.documentElement;
   var pele=null;
+  var noApp=!!document.currentScript&&"app" in document.currentScript.dataset;
+
+  /* ---------- TEXTOS ---------- */
+
+  function lingua(){ return r.lang.slice(0,2).toLowerCase(); }
+  globalThis.T=function(texto){
+    var valores=Array.prototype.slice.call(arguments,1);
+    var s=globalThis.SITE_TEXTOS?.[lingua()]?.[texto]||texto;
+    return s.replace(/\{(\d)\}/g,function(m,n){ return valores[n]===undefined?m:String(valores[n]); });
+  };
+  function semRegex(s){ return s.replace(/[$()*+.?[\\\]^{|}]/g,String.raw`\$&`); }
+  globalThis.daApi=function(msg){
+    var d=globalThis.GRIM_TEXTOS?.[lingua()];
+    if(!d||!msg)return msg;
+    if(d[msg])return d[msg];
+    for(var k in d){
+      if(!d[k]||!k.includes("{{1}}"))continue;
+      var m=new RegExp("^"+semRegex(k).replace(/\\\{\\\{\d\\\}\\\}/g,"(.*)")+"$").exec(msg);
+      if(m)return d[k].replace(/\{\{(\d)\}\}/g,function(x,n){ return m[n]||""; }); // NOSONAR
+    }
+    return msg;
+  };
+  globalThis.marcaIdioma=function(){
+    try{
+      var m=/^\/(pt|en|es)(?=\/|$)/.exec(location.pathname);
+      if(m)sessionStorage.setItem("grim_idioma_pagina",m[1]);
+    }catch(error_){ /* ignorado */ }
+  };
+  globalThis.marcaIdioma();
+  function casa(){ var x="pt"; try{ x=idioma(); }catch(error_){ /* ignorado */ } return "/"+x+"/"; }
+  if(noApp&&location.pathname==="/"&&!location.search&&location.hash.length<2){
+    globalThis.GRIM_SAINDO=true;
+    location.replace(casa());
+  }
+  function idioma(){
+    var l=[localStorage.getItem("grim_idioma")||"",sessionStorage.getItem("grim_idioma_pagina")||""].concat(navigator.languages||[navigator.language||""]);
+    return l.map(function(x){ return String(x).slice(0,2).toLowerCase(); }).find(function(x){ return x==="pt"||x==="en"||x==="es"; })||"pt";
+  }
+  function preparaIdioma(){
+    var x=idioma();
+    if(noApp&&x!=="pt"){
+      var s=document.createElement("script");
+      s.src="/app/textos-"+x+".js"; s.async=false; s.setAttribute("blocking","render");
+      s.onerror=function(){ s.dataset.falhou=""; };
+      document.head.appendChild(s);
+    }
+    var m=/^\/(pt|en|es)\/login$/.exec(location.pathname);
+    if(m&&m[1]!==x)location.replace("/"+x+"/login"+location.search+location.hash);
+  }
+  try{ preparaIdioma(); }catch(error_){ /* ignorado */ }
+  function sorteado(){
+    var nova=!sessionStorage.getItem("grim_entrou");
+    sessionStorage.setItem("grim_entrou","1");
+    var s=JSON.parse(localStorage.getItem("grim_sorteio")||"null");
+    if(s?.prox?.ate&&s.prox.ate<new Date().toISOString().slice(0,10))return;
+    if(!nova||!s?.prox?.pele||(document.referrer&&new URL(document.referrer).origin===location.origin))return;
+    localStorage.setItem("grim_pele",s.prox.pele);
+    localStorage.setItem("grim_tema",s.prox.tema);
+    s.vistos=(s.vistos||[]).concat([s.prox.tema]);
+    s.prox=null;
+    localStorage.setItem("grim_sorteio",JSON.stringify(s));
+  }
+  try{ sorteado(); }catch(error_){ /* ignorado */ }
   function lePele(){
     var p=JSON.parse(localStorage.getItem("grim_pele")||"null");
     var trocou=p?.sistema&&p.outro?.v&&matchMedia("(prefers-color-scheme: light)").matches!==(p.esquema==="light");

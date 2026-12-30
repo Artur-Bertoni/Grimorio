@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { api } from '@/shared/lib/api'
 import { lojaGuia } from './guide'
 import { lojaApp } from './app-store'
@@ -43,7 +44,7 @@ const VAZIO = {
   imagens: [],
 }
 
-export const SEM_CATEGORIA = 'Sem categoria'
+export const SEM_CATEGORIA = () => t('Sem categoria')
 
 export const lojaBiblioteca = criaLoja<Estado>({ cid: null, ...VAZIO })
 

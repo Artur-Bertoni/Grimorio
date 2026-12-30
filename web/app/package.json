@@ -12,8 +12,10 @@
     "lint:fix": "cd ../.. && node scripts/lint/node_modules/eslint/bin/eslint.js -c scripts/lint/eslint.config.mjs --max-warnings 6 web/app/src web/app/vite.config.ts web/app/vitest.config.ts web/site/js scripts --fix",
     "format": "node ../../scripts/lint/node_modules/prettier/bin/prettier.cjs --config .prettierrc.json --write \"src/**/*.{ts,tsx,css}\" \"*.ts\" \"../site/css/*.css\"",
     "format:check": "node ../../scripts/lint/node_modules/prettier/bin/prettier.cjs --config .prettierrc.json --check \"src/**/*.{ts,tsx,css}\" \"*.ts\" \"../site/css/*.css\"",
+    "i18n": "node ../../scripts/tools/i18n.mjs",
+    "i18n:site": "node ../../scripts/tools/site-i18n.mjs",
     "cycles": "node ../../scripts/tools/cycles.mjs src",
-    "check": "npm run typecheck && npm run test:unit && npm run lint && npm run format:check && npm run cycles",
+    "check": "npm run typecheck && npm run test:unit && npm run lint && npm run format:check && npm run cycles && npm run i18n -- --confere && npm run i18n:site -- --confere",
     "test:unit": "vitest run",
     "test": "npm run test:e2e",
     "test:e2e": "npm --prefix ../../scripts/ui-test test"
@@ -21,6 +23,7 @@
   "dependencies": {
     "cannon-es": "^0.20.0",
     "country-flag-icons": "^1.6.20",
+    "i18next": "^27.2.17",
     "libphonenumber-js": "^1.13.19",
     "motion": "^15.0.2",
     "pdfjs-dist": "^6.5.438",

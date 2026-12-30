@@ -260,8 +260,8 @@ html[data-tema='maldicao'] .evcena.mlcena {
 }
 html[data-tema='maldicao'] .mlcena .ml-circulo {
   position: absolute;
-  top: 14%;
-  width: min(22rem, 70vw);
+  bottom: calc(50% + var(--s-3));
+  width: min(22rem, 70vw, 42vh);
   aspect-ratio: 1;
   pointer-events: none;
   animation: mlgira var(--mlms, 3200ms) linear both;
@@ -290,7 +290,7 @@ html[data-tema='maldicao'] .mlcena .mc-marca {
 }
 html[data-tema='maldicao'] .mlcena .ml-runas {
   position: absolute;
-  top: 18%;
+  bottom: calc(50% + var(--s-3));
   display: flex;
   gap: var(--s-4);
   font-size: clamp(1.5rem, 4vw, 2.5rem);
@@ -305,7 +305,7 @@ html[data-tema='maldicao'] .mlcena .ml-runas span {
 }
 html[data-tema='maldicao'] .mlcena .ml-letreiro {
   position: absolute;
-  top: 64%;
+  top: calc(50% + var(--s-3));
   left: 50%;
   translate: -50% 0;
   display: flex;

@@ -48,11 +48,19 @@ public class MidiaArquivoController {
         this.descobrir = descobrir;
     }
 
+    @GetMapping("/api/publico/descobrir/{cid}/capa")
+    public void capaSemConta(@PathVariable long cid, HttpServletRequest req, HttpServletResponse res) throws IOException {
+        enviaCapa(cid, descobrir.capaPublica(DescobrirService.NINGUEM, cid, null).getCapa(), req, res);
+    }
+
     @GetMapping("/api/descobrir/{cid}/capa")
     public void capaPublica(@PathVariable long cid, @RequestParam(required = false) String k, HttpServletRequest req,
                             HttpServletResponse res) throws IOException {
+        enviaCapa(cid, descobrir.capaPublica(atual.id(), cid, k).getCapa(), req, res);
+    }
+
+    private void enviaCapa(long cid, String rel, HttpServletRequest req, HttpServletResponse res) throws IOException {
         res.setHeader("Content-Security-Policy", CSP_MIDIA);
-        String rel = descobrir.capaPublica(atual.id(), cid, k).getCapa();
         Midia m = midias.findFirstByCampanhaIdAndArquivo(cid, rel).orElse(null);
         if (m == null) {
             naoAchei(res);

@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import {
   encosta,
   janelas,
@@ -25,25 +26,25 @@ const ALAS_DO_CASTELO: Record<string, (p: Planta, s: Sala) => void> = {
     noMeio(p, s, 'mesa', 2, 1)
     varios(p, s, 'cadeira', 3, noMeio)
     encosta(p, s, 'estante', 1, 2)
-    naSala(p, s, 'Guarda', 2)
-    marca(p, 'Guarda', s.x + s.w / 2, s.y + 0.5)
+    naSala(p, s, t('Guarda'), 2)
+    marca(p, t('Guarda'), s.x + s.w / 2, s.y + 0.5)
   },
   arsenal: (p, s) => {
     encosta(p, s, 'estante', 1, 3)
     encosta(p, s, 'estante', 1, 3)
     varios(p, s, 'bau', 2, encosta)
-    marca(p, 'Arsenal', s.x + s.w / 2, s.y + 0.5)
+    marca(p, t('Arsenal'), s.x + s.w / 2, s.y + 0.5)
   },
   biblioteca: (p, s) => {
     for (let k = 0; k < 4; k++) encosta(p, s, 'estante', 1, 2)
     noMeio(p, s, 'mesa', 2, 1)
-    naSala(p, s, 'Conselheiro', 1)
-    marca(p, 'Biblioteca', s.x + s.w / 2, s.y + 0.5)
+    naSala(p, s, t('Conselheiro'), 1)
+    marca(p, t('Biblioteca'), s.x + s.w / 2, s.y + 0.5)
   },
   capela: (p, s) => {
     encosta(p, s, 'altar', 2, 1)
     varios(p, s, 'vaso', 2, encosta)
-    marca(p, 'Capela', s.x + s.w / 2, s.y + 0.5)
+    marca(p, t('Capela'), s.x + s.w / 2, s.y + 0.5)
   },
 }
 
@@ -94,10 +95,10 @@ export function castelo(r: Sorteio): Planta {
   const tipos = r.mistura(['guarda', 'arsenal', 'biblioteca', 'capela'])
   for (const [i, s] of [esq1, esq2, dir1, dir2].entries()) ALAS_DO_CASTELO[tipos[i] ?? 'capela']?.(p, s)
   varios(p, atrio, 'vaso', 2, encosta)
-  p.tokens.push({ nome: 'Monarca', x: salao.x + meio - 1, y: salao.y + 1, npc: true, tam: 1 })
+  p.tokens.push({ nome: t('Monarca'), x: salao.x + meio - 1, y: salao.y + 1, npc: true, tam: 1 })
   p.mob.set(salao.x + meio - 1, salao.y + 1, true)
-  npcs(p, 'Guarda real', 2, salao.x + meio - 3, salao.y + 1, 6, 3)
-  npcs(p, 'Sentinela', 2, atrio.x, atrio.y, atrio.w, atrio.h)
+  npcs(p, t('Guarda real'), 2, salao.x + meio - 3, salao.y + 1, 6, 3)
+  npcs(p, t('Sentinela'), 2, atrio.x, atrio.y, atrio.w, atrio.h)
   pjs(p, atrio.x + meio - 3, R - 3, 6, 3)
   return p
 }

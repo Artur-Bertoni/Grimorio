@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { abafaPaisagem, paraPaisagem, tocaPaisagem, volumeDaPaisagem } from '@/immersion/soundscape'
 import { ehTema } from '@/immersion/registry'
 import { aviso } from '@/shared/layers/layers'
@@ -117,10 +118,10 @@ export async function tocar(nome: string): Promise<void> {
   if (cid !== null) await carregaCatalogo(cid)
   const f = faixaPorNome(nome)
   if (!f) {
-    if (lojaBiblioteca.get().ok) aviso('Faixa não encontrada: ' + nome, 'aviso')
+    if (lojaBiblioteca.get().ok) aviso(traduz('Faixa não encontrada: {{nome}}', { nome }), 'aviso')
     else {
       import('./soundtrack').then((m) => m.abrirTrilha()).catch(() => undefined)
-      aviso('Nenhuma trilha enviada ainda', 'aviso')
+      aviso(traduz('Nenhuma trilha enviada ainda'), 'aviso')
     }
     return
   }
@@ -128,7 +129,7 @@ export async function tocar(nome: string): Promise<void> {
   try {
     await a.play()
   } catch {
-    aviso('Não consegui tocar essa faixa', 'erro')
+    aviso(traduz('Não consegui tocar essa faixa'), 'erro')
     return
   }
   assume(a)
@@ -331,7 +332,7 @@ function ouveAMesa(): void {
 ouveATrilhaDaMesa(ouveAMesa)
 
 export function alternaRepetir(): void {
-  aviso(alternaLoop() ? 'Repetir a faixa: ligado' : 'Repetir a faixa: desligado')
+  aviso(alternaLoop() ? traduz('Repetir a faixa: ligado') : traduz('Repetir a faixa: desligado'))
 }
 
 /* ---------- ABAFAR NOS MOMENTOS ---------- */
@@ -354,7 +355,7 @@ export function abafaTrilha(ms: number): void {
 /* ---------- TRILHA DO MUNDO ---------- */
 
 const CHAVE_MUNDO = 'grim_trilha_base'
-const NOME_DO_MUNDO = 'Trilha do mundo'
+const NOME_DO_MUNDO = () => traduz('Trilha do mundo')
 
 function temaVestido(): string {
   return document.documentElement.dataset.tema ?? ''
@@ -362,7 +363,7 @@ function temaVestido(): string {
 
 export function nomeDoMundo(tema = temaVestido()): string {
   const t = TEMAS[tema]?.nome
-  return t ? NOME_DO_MUNDO + ' · ' + t : NOME_DO_MUNDO
+  return t ? NOME_DO_MUNDO() + ' · ' + t : NOME_DO_MUNDO()
 }
 
 function mundoQuerido(): boolean {

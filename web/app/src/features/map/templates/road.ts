@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import {
   cada,
   type Casa,
@@ -43,7 +44,7 @@ function rioComPonte(p: Planta, cy: number[]): void {
     ocupa(p, rio - 1, y, 4, 1)
   }
   poeChao(p, rio, emY(cy, rio) - 1, 2, 3, 'madeira')
-  marca(p, 'Ponte', rio + 1, emY(cy, rio) - 1.6, 'ouro', true)
+  marca(p, traduz('Ponte'), rio + 1, emY(cy, rio) - 1.6, 'ouro', true)
 }
 
 function temArvoreEm(p: Planta, x: number, y: number, raio: number): boolean {
@@ -75,7 +76,13 @@ function bandidos(p: Planta, cy: number[], mx: number): void {
     .slice(0, 5)
     .forEach((c, i) => {
       p.mob.set(c[0], c[1], true)
-      p.tokens.push({ nome: i === 0 ? 'Líder dos bandidos' : 'Bandido ' + i, x: c[0], y: c[1], npc: true, tam: 1 })
+      p.tokens.push({
+        nome: i === 0 ? traduz('Líder dos bandidos') : traduz('Bandido {{i}}', { i }),
+        x: c[0],
+        y: c[1],
+        npc: true,
+        tam: 1,
+      })
     })
 }
 
@@ -87,10 +94,10 @@ export function estrada(r: Sorteio): Planta {
   const mx = r.int(16, 22)
   const ym = emY(cy, mx)
   obj(p, 'carroca', mx, ym - 1, 2, 1, { bloq: 'janela' })
-  marca(p, 'Carroça tombada', mx + 1, ym - 1.5, 'aviso')
-  poe(p, 'Viajante ferido', [mx - 1, ym - 1, 3, 3], true)
+  marca(p, traduz('Carroça tombada'), mx + 1, ym - 1.5, 'aviso')
+  poe(p, traduz('Viajante ferido'), [mx - 1, ym - 1, 3, 3], true)
   bandidos(p, cy, mx)
-  marca(p, 'Emboscada', mx + 1, ym + 2.2, 'sangue')
+  marca(p, traduz('Emboscada'), mx + 1, ym + 2.2, 'sangue')
   pjs(p, 0, emY(cy, 0) - 1, 4, 3)
   if (r.chance(0.5)) espelha(p)
   return p

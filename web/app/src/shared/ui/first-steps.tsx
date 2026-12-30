@@ -1,10 +1,11 @@
+import { t } from '@/shared/i18n/i18n'
 /* ---------- PRIMEIROS PASSOS ---------- */
 
 export type PassoInicial = { ok: boolean | null; t: string; d: string; b: string; faz: () => void }
 
 export function PrimeirosPassosLista({
   id,
-  titulo = 'Primeiros passos',
+  titulo = t('Primeiros passos'),
   passos,
   dispensa,
   classe = '',
@@ -22,7 +23,7 @@ export function PrimeirosPassosLista({
           {titulo}
         </h2>
         <button type="button" className="tbtn" onClick={dispensa}>
-          Dispensar
+          {t('Dispensar')}
         </button>
       </div>
       <ol className="passos">
@@ -35,7 +36,7 @@ export function PrimeirosPassosLista({
               <div>
                 <b>
                   {p.t}
-                  <span className="sr-only"> (feito)</span>
+                  <span className="sr-only"> {t('(feito)')}</span>
                 </b>
               </div>
             </li>

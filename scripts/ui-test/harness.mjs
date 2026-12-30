@@ -39,7 +39,7 @@ async function recolhe(p, deNovo) {
   if (deNovo) await p.coverage.startJSCoverage({ resetOnNavigation: false });
   else medidas.delete(p);
 }
-export const NOVIDADE = readdirSync(join(RAIZ, 'web', 'site', 'texts', 'updates')).filter((a) => a.endsWith('.md')).sort((a, b) => a.localeCompare(b)).at(-1)?.slice(0, -3) ?? '';
+export const NOVIDADE = readdirSync(join(RAIZ, 'web', 'site', 'texts', 'pt', 'updates')).filter((a) => a.endsWith('.md')).sort((a, b) => a.localeCompare(b)).at(-1)?.slice(0, -3) ?? '';
 if (FOTOS) mkdirSync(FOTOS, { recursive: true });
 
 function acharNavegador() {
@@ -195,6 +195,7 @@ const GUIAS = ['inicio-m', 'inicio-j', 'inicio-prologo', ...GUIAS_MESTRE, ...GUI
 
 export async function novoContexto(o = {}) {
   const c = await nav.newContext({
+    locale: o.locale ?? process.env.LOCALE ?? 'pt-BR',
     viewport: { width: o.largura ?? (+process.env.LARGURA || 1366), height: o.altura ?? (+process.env.ALTURA || 900) },
     hasTouch: !!o.toque,
   });
@@ -209,6 +210,16 @@ export async function novoContexto(o = {}) {
     const vistos = [...telas.map((t) => 'c:' + t), ...site.map((t) => 'site:/' + t), 'campanhas', 'configuracoes', 'administracao'];
     localStorage.setItem('grim_nov_marcas', JSON.stringify({ nota: id, vistos }));
   }, NOVIDADE);
+  if (!o.mundos) await c.addInitScript(() => localStorage.setItem('grim_mundo_visto', '1'));
+  if (o.dia) await c.addInitScript((alvo) => {
+    const Real = Date;
+    const passo = Real.parse(alvo + 'T12:00:00') - Real.now();
+    globalThis.Date = class extends Real {
+      constructor(...a) { if (a.length) super(...a); else super(Real.now() + passo); }
+      static now() { return Real.now() + passo; }
+    };
+  }, o.dia);
+  if (o.visitante) await c.addCookies([{ name: 'VISITANTE', value: '1', url: B }]);
   if (!o.instalar) await c.addInitScript(() => { for (const u of [1, 2, 3, 4, 5]) localStorage.setItem('grim_tour_aviso-instalar_' + u, '1'); });
   if (!o.mundo) await c.addInitScript(() => { if (localStorage.getItem('grim_trilha_base') === null) localStorage.setItem('grim_trilha_base', '0'); });
   const p = await c.newPage();

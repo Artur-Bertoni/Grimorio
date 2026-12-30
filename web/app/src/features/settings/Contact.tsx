@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { recarregaSessao, useApp } from '@/shared/state/state'
@@ -15,12 +17,12 @@ type Exibicao = { mostraWhatsapp?: boolean; mostraDiscord?: boolean; mostraGoogl
 
 function voltas(r: string): Record<string, [string, 'ok' | 'erro' | 'aviso']> {
   return {
-    ligado: [r + ' ligado à conta.', 'ok'],
-    'em-uso': ['Esse ' + r + ' já está ligado a outra conta.', 'erro'],
-    cancelado: ['Você cancelou no ' + r + '. Nada mudou.', 'aviso'],
-    vencido: ['O pedido demorou demais. Tente de novo.', 'erro'],
-    erro: ['O ' + r + ' não respondeu. Tente de novo.', 'erro'],
-    fora: ['Entrar com o ' + r + ' não está disponível agora.', 'aviso'],
+    ligado: [t('{{r}} ligado à conta.', { r }), 'ok'],
+    'em-uso': [t('Esse {{r}} já está ligado a outra conta.', { r }), 'erro'],
+    cancelado: [t('Você cancelou no {{r}}. Nada mudou.', { r }), 'aviso'],
+    vencido: [t('O pedido demorou demais. Tente de novo.'), 'erro'],
+    erro: [t('O {{r}} não respondeu. Tente de novo.', { r }), 'erro'],
+    fora: [t('Entrar com o {{r}} não está disponível agora.', { r }), 'aviso'],
   }
 }
 
@@ -41,7 +43,7 @@ async function desligaFora(nome: keyof typeof ROTULOS): Promise<void> {
   try {
     await api('/api/' + nome, { method: 'DELETE' })
     await recarregaSessao().catch(() => undefined)
-    aviso(ROTULOS[nome] + ' desligado da conta.', 'ok')
+    aviso(t('{{x}} desligado da conta.', { x: ROTULOS[nome] }), 'ok')
   } catch (e) {
     aviso(mensagemDeErro(e), 'erro')
   }
@@ -90,7 +92,7 @@ export function ContatoDaConta() {
   async function salvaTelefone(): Promise<void> {
     setErro('')
     if (!tel.valido) {
-      setErro('Esse número parece incompleto para o país escolhido.')
+      setErro(t('Esse número parece incompleto para o país escolhido.'))
       requestAnimationFrame(() => focar(document.getElementById('cnTel')))
       return
     }
@@ -98,7 +100,7 @@ export function ContatoDaConta() {
     try {
       const r = await api<{ telefone: string }>('/api/perfil', { method: 'PUT', body: { telefone: tel.e164 } })
       await recarregaSessao().catch(() => undefined)
-      aviso(r.telefone ? 'WhatsApp salvo' : 'WhatsApp tirado da conta', 'ok')
+      aviso(r.telefone ? t('WhatsApp salvo') : t('WhatsApp tirado da conta'), 'ok')
     } catch (e) {
       setErro(mensagemDeErro(e))
       requestAnimationFrame(() => focar(document.getElementById('cnTel')))
@@ -117,9 +119,9 @@ export function ContatoDaConta() {
   return (
     <FormDaConta titulo="cnContatoT">
       <h3 className="flb" id="cnContatoT">
-        Contato
+        {t('Contato')}
       </h3>
-      <p className="sm muted m0">Só amigos e quem divide mesa com você veem, para chamar fora do Grimório.</p>
+      <p className="sm muted m0">{t('Só amigos e quem divide mesa com você veem, para chamar fora do Grimório.')}</p>
       <div className="fgrid">
         <Suspense fallback={null}>
           <CampoTelefone
@@ -143,7 +145,7 @@ export function ContatoDaConta() {
             salvaTelefone().catch(() => undefined)
           }}
         >
-          Salvar o WhatsApp
+          {t('Salvar o WhatsApp')}
         </button>
       </div>
       {eu?.telefone ? (
@@ -152,7 +154,7 @@ export function ContatoDaConta() {
           ligado={eu.mostraWhatsapp !== false}
           muda={(v) => void gravaExibicao({ mostraWhatsapp: v })}
         >
-          Mostrar o WhatsApp no perfil
+          {t('Mostrar o WhatsApp no perfil')}
         </MostrarNoPerfil>
       ) : null}
       {(discord || eu?.discordDisponivel) && (
@@ -160,13 +162,23 @@ export function ContatoDaConta() {
           <TituloDeFora logo={<LogoDiscord />} nome="Discord" />
           {discord ? (
             <p className="sm m0">
-              Ligado como <b>{discord.nome || 'sua conta'}</b>.{' '}
               {eu?.semSenha
-                ? 'Para desligar, crie uma senha antes: é ela que vai abrir a conta.'
-                : 'Você também entra no Grimório por ele.'}
+                ? frase(
+                    t(
+                      'Ligado como <1>{{nome}}</1>. Para desligar, crie uma senha antes: é ela que vai abrir a conta.',
+                      { nome: discord.nome || t('sua conta') },
+                    ),
+                    [(x) => <b>{x}</b>],
+                  )
+                : frase(
+                    t('Ligado como <1>{{nome}}</1>. Você também entra no Grimório por ele.', {
+                      nome: discord.nome || t('sua conta'),
+                    }),
+                    [(x) => <b>{x}</b>],
+                  )}
             </p>
           ) : (
-            <p className="sm m0 muted">Ligue para entrar com o Discord e para a mesa chamar você por lá.</p>
+            <p className="sm m0 muted">{t('Ligue para entrar com o Discord e para a mesa chamar você por lá.')}</p>
           )}
           {discord && (
             <MostrarNoPerfil
@@ -174,7 +186,7 @@ export function ContatoDaConta() {
               ligado={eu?.mostraDiscord !== false}
               muda={(v) => void gravaExibicao({ mostraDiscord: v })}
             >
-              Mostrar o Discord no perfil
+              {t('Mostrar o Discord no perfil')}
             </MostrarNoPerfil>
           )}
           <div className="linha">
@@ -188,12 +200,12 @@ export function ContatoDaConta() {
                   desliga().catch(() => undefined)
                 }}
               >
-                Desligar o Discord
+                {t('Desligar o Discord')}
               </button>
             ) : (
               <a className="btn sec m fora-btn" id="cnDiscordLiga" href="/api/discord/ligar">
                 <LogoDiscord />
-                Ligar o Discord
+                {t('Ligar o Discord')}
               </a>
             )}
           </div>
@@ -217,16 +229,17 @@ export function GoogleDaConta() {
       <div className="cndiscord" id="cnGoogle">
         {google ? (
           <p className="sm m0">
-            Ligado como <b>{google.nome || 'sua conta'}</b>
+            {frase(t('Ligado como <1>{{nome}}</1>', { nome: google.nome || t('sua conta') }), [(x) => <b>{x}</b>])}
             {google.email ? <> ({google.email})</> : null}.{' '}
             {eu?.semSenha
-              ? 'Para desligar, crie uma senha antes: é ela que vai abrir a conta.'
-              : 'Você também entra no Grimório por ele.'}
+              ? t('Para desligar, crie uma senha antes: é ela que vai abrir a conta.')
+              : t('Você também entra no Grimório por ele.')}
           </p>
         ) : (
           <p className="sm m0 muted">
-            Ligue para entrar com o Google, sem digitar a senha. Se a conta ainda não tem e-mail, ela passa a usar o do
-            Google.
+            {t(
+              'Ligue para entrar com o Google, sem digitar a senha. Se a conta ainda não tem e-mail, ela passa a usar o do Google.',
+            )}
           </p>
         )}
         {google && (
@@ -240,14 +253,17 @@ export function GoogleDaConta() {
                 })
               }
             >
-              Mostrar o e-mail do Google no perfil
+              {t('Mostrar o e-mail do Google no perfil')}
             </MostrarNoPerfil>
             {eu?.mostraGoogle && !google.email ? (
               <p className="sm m0 muted">
-                Ainda não sabemos o e-mail dessa conta Google.{' '}
-                <a className="dourado" href="/api/google/ligar" id="cnGoogleEmail">
-                  Buscar no Google
-                </a>
+                {frase(t('Ainda não sabemos o e-mail dessa conta Google. <1>Buscar no Google</1>'), [
+                  (x) => (
+                    <a className="dourado" href="/api/google/ligar" id="cnGoogleEmail">
+                      {x}
+                    </a>
+                  ),
+                ])}
               </p>
             ) : null}
           </>
@@ -264,12 +280,12 @@ export function GoogleDaConta() {
                 void desligaFora('google').finally(() => setOcupado(false))
               }}
             >
-              Desligar o Google
+              {t('Desligar o Google')}
             </button>
           ) : (
             <a className="btn sec m fora-btn" id="cnGoogleLiga" href="/api/google/ligar">
               <LogoGoogle />
-              Ligar o Google
+              {t('Ligar o Google')}
             </a>
           )}
         </div>

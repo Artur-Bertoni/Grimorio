@@ -51,7 +51,8 @@ export default async function areaCampanhas() {
   titulo('como comecar: de um modelo');
   if (await pg.locator('#ncAbreCriar').getAttribute('aria-expanded') !== 'true') { await pg.click('#ncAbreCriar'); await espera(500); }
   await pg.locator('.origem').nth(2).waitFor({ timeout: 5000 });
-  ok((await pg.locator('.origem').count()) === 3, 'em branco, o modelo cadastrado e pacote');
+  const origens = await pg.locator('.origem:has([name=ncOrigem])').allInnerTexts();
+  ok(origens.length === 4 && /exemplo/i.test(origens.join(' ')), 'em branco, a aventura de exemplo, o modelo cadastrado e pacote', origens);
   await pg.locator('.origem', { hasText: 'Modelo de teste' }).click();
   ok(await pg.getByLabel('Sistema de regras').inputValue() === 'd20 genérico', 'escolher o modelo preenche o sistema');
   await pg.locator('.origem', { hasText: 'De um pacote' }).click();
@@ -88,8 +89,8 @@ export default async function areaCampanhas() {
   ok(await pg.evaluate(() => document.activeElement?.matches('h1.page')), 'a troca de tela leva o foco ao titulo');
 
   titulo('a logo leva a pagina inicial do site');
-  await Promise.all([pg.waitForURL('**/inicio', { timeout: 5000 }).catch(() => {}), pg.click('#brandHome')]);
-  ok(new URL(pg.url()).pathname === '/inicio', 'a logo do app leva a /inicio', pg.url());
+  await Promise.all([pg.waitForURL('**/pt/', { timeout: 5000 }).catch(() => {}), pg.click('#brandHome')]);
+  ok(new URL(pg.url()).pathname === '/pt/', 'a logo do app leva ao Inicio', pg.url());
   await pg.goto(B + '/#/campanhas');
   await espera(1200);
 }

@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import type { Direcao } from '@/shared/navigation/routes'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type {
@@ -282,15 +283,17 @@ const manifesto: Manifesto = {
       som: 'max',
       flash: { cor: 'blood2', forca: 0.35 },
       rajada: IRIS,
-      banner: (d) => ({ titulo: 'O destino sorri', sub: comValor('Crítico', d), ms: 1600 }),
-      cinema: cartaVirada('O destino sorri', 'Crítico', 0),
+      banner: (d) => ({ titulo: t('O destino sorri'), sub: comValor(t('Crítico'), d), ms: 1600 }),
+      get cinema() {
+        return cartaVirada(t('O destino sorri'), t('Crítico'), 0)
+      },
     },
     'dado:falha': {
       som: 'min',
       flash: { cor: 'blood', forca: 0.3 },
       tremor: 3,
       rajada: BRUMA,
-      banner: (d) => ({ titulo: 'O véu se fecha', sub: comValor('Falha', d), ms: 1500 }),
+      banner: (d) => ({ titulo: t('O véu se fecha'), sub: comValor(t('Falha'), d), ms: 1500 }),
     },
     'sessao:inicio': {
       som: 'capitulo',
@@ -305,14 +308,14 @@ const manifesto: Manifesto = {
       abafa: 2400,
       rajada: RUNAS,
       onde: 'bordas',
-      banner: () => ({ titulo: 'Confronto', sub: 'O véu se rasga', ms: 1800 }),
+      banner: () => ({ titulo: t('Confronto'), sub: t('O véu se rasga'), ms: 1800 }),
     },
     'combate:fim': {
       som: 'vitoria',
       clima: 'normal',
       rajada: { ...IRIS, n: 30, gravidade: -110 },
       onde: 'base',
-      banner: () => ({ titulo: 'A névoa assenta', sub: 'Fim do combate', ms: 1600 }),
+      banner: () => ({ titulo: t('A névoa assenta'), sub: t('Fim do combate'), ms: 1600 }),
     },
     dano: {
       som: 'dano',
@@ -327,15 +330,19 @@ const manifesto: Manifesto = {
       som: 'nivel',
       flash: { cor: 'blood2', forca: 0.3 },
       rajada: { ...IRIS, n: 70, gravidade: -70 },
-      banner: (d) => ({ titulo: 'Novo arcano', sub: d.quem ? d.quem + ' subiu de nível' : 'Subiu de nível', ms: 2600 }),
+      banner: (d) => ({
+        titulo: t('Novo arcano'),
+        sub: d.quem ? t('{{quem}} subiu de nível', { quem: d.quem }) : t('Subiu de nível'),
+        ms: 2600,
+      }),
     },
     queda: {
       som: 'queda',
       clima: 'luto',
       abafa: 4000,
       banner: (d) => ({
-        titulo: d.quem ?? 'Atravessou o véu',
-        sub: d.texto ?? (d.quem ? 'Atravessou o véu' : ''),
+        titulo: d.quem ?? t('Atravessou o véu'),
+        sub: d.texto ?? (d.quem ? t('Atravessou o véu') : ''),
         solene: true,
         ms: 3600,
       }),
@@ -343,7 +350,7 @@ const manifesto: Manifesto = {
     descanso: {
       som: 'descanso',
       clima: 'descanso',
-      banner: () => ({ titulo: 'Repouso na névoa', sub: 'Descanso', ms: 2600 }),
+      banner: () => ({ titulo: t('Repouso na névoa'), sub: t('Descanso'), ms: 2600 }),
     },
     mensagem: {
       som: 'mensagem',
@@ -351,7 +358,7 @@ const manifesto: Manifesto = {
         d.texto
           ? {
               titulo: d.texto,
-              sub: d.privado ? 'Um sussurro só para você' : 'Um sussurro',
+              sub: d.privado ? t('Um sussurro só para você') : t('Um sussurro'),
               classe: 'mensagem',
               ms: 7000,
             }
@@ -364,38 +371,66 @@ const manifesto: Manifesto = {
     erro: { som: 'fecha' },
   },
   rotulos: {
-    critico: 'O destino sorri',
-    falha: 'O véu se fecha',
-    combate: 'Confronto',
-    vitoria: 'A névoa assenta',
-    nivel: 'Novo arcano',
-    queda: 'Atravessou o véu',
-    descanso: 'Repouso na névoa',
-    mensagem: 'Um sussurro',
-    carregando: 'Consultando a névoa',
-    despertando: 'O véu se ergue',
-    salvou: 'Selado',
+    get critico() {
+      return t('O destino sorri')
+    },
+    get falha() {
+      return t('O véu se fecha')
+    },
+    get combate() {
+      return t('Confronto')
+    },
+    get vitoria() {
+      return t('A névoa assenta')
+    },
+    get nivel() {
+      return t('Novo arcano')
+    },
+    get queda() {
+      return t('Atravessou o véu')
+    },
+    get descanso() {
+      return t('Repouso na névoa')
+    },
+    get mensagem() {
+      return t('Um sussurro')
+    },
+    get carregando() {
+      return t('Consultando a névoa')
+    },
+    get despertando() {
+      return t('O véu se ergue')
+    },
+    get salvou() {
+      return t('Selado')
+    },
   },
-  dicas: [
-    'A névoa sussurra: dentro de uma campanha, Ctrl+K ou / abre a busca.',
-    'Algo sumiu sem querer? Ctrl+Z desfaz a remoção enquanto o aviso estiver na tela.',
-    'Cada bloco tem o próprio lápis: o texto se edita ali mesmo, sem abrir janela.',
-    'O botão ? ao lado do título abre o tour daquela aba.',
-    'No mapa, R mede distâncias e I marca um ponto para toda a mesa ver.',
-    'O mestre pode levar a visão de todos até um ponto do mapa.',
-    'A névoa do mapa só se abre onde os tokens enxergam.',
-    'Para reordenar, arraste pela alça de três barrinhas.',
-    'Em Configurações › Imersão você escolhe quanto o véu se move.',
-  ],
-  vazio: [
-    'Nenhuma carta foi tirada ainda.',
-    'A névoa ainda não revelou nada aqui.',
-    'O baralho espera a primeira carta.',
-    'Nada se move atrás do véu.',
-    'A bola de cristal segue turva.',
-    'Nenhum sinal nas margens, por enquanto.',
-  ],
-  prologo: 'Afaste o véu: do outro lado, as cartas já sabem o seu nome.',
+  get dicas() {
+    return [
+      t('A névoa sussurra: dentro de uma campanha, Ctrl+K ou / abre a busca.'),
+      t('Algo sumiu sem querer? Ctrl+Z desfaz a remoção enquanto o aviso estiver na tela.'),
+      t('Cada bloco tem o próprio lápis: o texto se edita ali mesmo, sem abrir janela.'),
+      t('O botão ? ao lado do título abre o tour daquela aba.'),
+      t('No mapa, R mede distâncias e I marca um ponto para toda a mesa ver.'),
+      t('O mestre pode levar a visão de todos até um ponto do mapa.'),
+      t('A névoa do mapa só se abre onde os tokens enxergam.'),
+      t('Para reordenar, arraste pela alça de três barrinhas.'),
+      t('Em Configurações › Imersão você escolhe quanto o véu se move.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('Nenhuma carta foi tirada ainda.'),
+      t('A névoa ainda não revelou nada aqui.'),
+      t('O baralho espera a primeira carta.'),
+      t('Nada se move atrás do véu.'),
+      t('A bola de cristal segue turva.'),
+      t('Nenhum sinal nas margens, por enquanto.'),
+    ]
+  },
+  get prologo() {
+    return t('Afaste o véu: do outro lado, as cartas já sabem o seu nome.')
+  },
   dado,
   quique: {
     n: 6,

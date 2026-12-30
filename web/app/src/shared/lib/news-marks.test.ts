@@ -3,9 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('virtual:novidades', () => ({
   ULTIMA_NOVIDADE: {
     id: '999-teste',
-    titulo: 'Teste',
+    titulo: { pt: 'Teste', en: 'Test', es: 'Prueba' },
     data: '2026-12-29',
-    destinos: ['/#/ir/mapa#mpTranca', '/#/ir/elenco/fichas#fxNova', '/#/configuracoes/movimento#mvNivel', '/novidades'],
+    destinos: [
+      '/#/ir/mapa#mpTranca',
+      '/#/ir/elenco/fichas#fxNova',
+      '/#/configuracoes/movimento#mvNivel',
+      '/pt/novidades',
+    ],
   },
   TEXTOS_LEGAIS: { privacidade: '', termos: '' },
 }))
@@ -32,7 +37,9 @@ describe('destinoDoEndereco', () => {
       sub: 'movimento',
       seletor: '',
     })
-    expect(destinoDoEndereco('/sobre#instalar')).toEqual({ chave: 'site:/sobre', sub: '', seletor: 'instalar' })
+    for (const x of ['/sobre#instalar', '/pt/sobre#instalar', '/en/sobre#instalar'])
+      expect(destinoDoEndereco(x)).toEqual({ chave: 'site:/sobre', sub: '', seletor: 'instalar' })
+    expect(destinoDoEndereco('/pt/')?.chave).toBe('site:/inicio')
     expect(destinoDoEndereco('https://exemplo.com')).toBeNull()
   })
 

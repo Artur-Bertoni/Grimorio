@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { formulario } from '@/shared/forms/form'
 import { mudaCampanha, useGuia, type CampanhaGuia } from '@/shared/state/guide'
 import { publicaCampanhaNaMesa } from '@/shared/state/state'
@@ -11,7 +12,7 @@ type Certa = { termo: string; paginas: string[] }
 function grava(fn: (c: CampanhaGuia) => CampanhaGuia): void {
   mudaCampanha(fn)
   publicaCampanhaNaMesa()
-  aviso('Busca atualizada', 'ok')
+  aviso(t('Busca atualizada'), 'ok')
 }
 
 function linhas(v: unknown): string[] {
@@ -27,22 +28,22 @@ function assuntos(c: CampanhaGuia): Assunto[] {
 
 function editaAssuntos(c: CampanhaGuia, origem: Element): void {
   formulario(
-    'Assuntos da busca',
+    t('Assuntos da busca'),
     [
       {
         k: 'l',
-        rot: 'Assuntos',
+        rot: t('Assuntos'),
         tipo: 'grupo',
-        um: 'assunto',
+        um: t('assunto'),
         novo: () => ({ nome: '', termos: [] }),
         campos: [
-          { k: 'nome', rot: 'Nome do filtro', ph: 'ex.: Combate, Magia, Criaturas' },
+          { k: 'nome', rot: t('Nome do filtro'), ph: t('ex.: Combate, Magia, Criaturas') },
           {
             k: 'termos',
-            rot: 'Palavras que marcam esse assunto',
+            rot: t('Palavras que marcam esse assunto'),
             tipo: 'linhas',
             linhas: 5,
-            dica: 'Uma palavra ou expressão por linha.',
+            dica: t('Uma palavra ou expressão por linha.'),
           },
         ],
       },
@@ -64,17 +65,23 @@ function editaAssuntos(c: CampanhaGuia, origem: Element): void {
 function editaSinonimos(c: CampanhaGuia, origem: Element): void {
   const l: Sinonimo[] = Object.entries(c.sinonimos ?? {}).map(([termo, v]) => ({ termo, iguais: linhas(v) }))
   formulario(
-    'Sinônimos',
+    t('Sinônimos'),
     [
       {
         k: 'l',
-        rot: 'Termos',
+        rot: t('Termos'),
         tipo: 'grupo',
-        um: 'termo',
+        um: t('termo'),
         novo: () => ({ termo: '', iguais: [] }),
         campos: [
-          { k: 'termo', rot: 'Quando buscarem por', ph: 'ex.: pv' },
-          { k: 'iguais', rot: 'Achar também', tipo: 'linhas', linhas: 3, dica: 'Um por linha. Ex.: pontos de vida' },
+          { k: 'termo', rot: t('Quando buscarem por'), ph: t('ex.: pv') },
+          {
+            k: 'iguais',
+            rot: t('Achar também'),
+            tipo: 'linhas',
+            linhas: 3,
+            dica: t('Um por linha. Ex.: pontos de vida'),
+          },
         ],
       },
     ],
@@ -105,22 +112,24 @@ function editaCertas(c: CampanhaGuia, origem: Element): void {
     }),
   }))
   formulario(
-    'Páginas certas',
+    t('Páginas certas'),
     [
       {
         k: 'l',
-        rot: 'Termos',
+        rot: t('Termos'),
         tipo: 'grupo',
-        um: 'termo',
+        um: t('termo'),
         novo: () => ({ termo: '', paginas: [] }),
         campos: [
-          { k: 'termo', rot: 'Quando buscarem por', ph: 'ex.: agarrar' },
+          { k: 'termo', rot: t('Quando buscarem por'), ph: t('ex.: agarrar') },
           {
             k: 'paginas',
-            rot: 'Mostrar primeiro',
+            rot: t('Mostrar primeiro'),
             tipo: 'linhas',
             linhas: 3,
-            dica: 'Uma por linha: abreviação do livro, página e, se quiser, um rótulo. Ex.: LB 78 | Manobras de combate',
+            dica: t(
+              'Uma por linha: abreviação do livro, página e, se quiser, um rótulo. Ex.: LB 78 | Manobras de combate',
+            ),
           },
         ],
       },
@@ -167,33 +176,34 @@ export function OpcoesDaBusca() {
   const blocos = [
     {
       id: 'bsCat',
-      titulo: 'Assuntos',
+      titulo: t('Assuntos'),
       n: assuntos(c).length,
       edita: editaAssuntos,
-      texto:
+      texto: t(
         'Viram filtros na busca. Uma página entra no assunto quando tem uma dessas palavras no título ou no começo.',
+      ),
     },
     {
       id: 'bsSin',
-      titulo: 'Sinônimos',
+      titulo: t('Sinônimos'),
       n: Object.keys(c.sinonimos ?? {}).length,
       edita: editaSinonimos,
-      texto: 'Quem busca um termo também acha os outros. Bom para siglas e apelidos de regra.',
+      texto: t('Quem busca um termo também acha os outros. Bom para siglas e apelidos de regra.'),
     },
     {
       id: 'bsCan',
-      titulo: 'Páginas certas',
+      titulo: t('Páginas certas'),
       n: Object.keys(c.canonicas ?? {}).length,
       edita: editaCertas,
-      texto: 'Para um termo, a página que deve aparecer sempre em primeiro lugar.',
+      texto: t('Para um termo, a página que deve aparecer sempre em primeiro lugar.'),
     },
   ]
   return (
     <section className="fld" aria-labelledby="bsT" data-monta>
       <h3 className="flb" id="bsT">
-        Busca
+        {t('Busca')}
       </h3>
-      <p className="sm muted m0">Ensine a busca a falar a língua do seu sistema.</p>
+      <p className="sm muted m0">{t('Ensine a busca a falar a língua do seu sistema.')}</p>
       {blocos.map((b) => (
         <div key={b.id} className="npcrow entre">
           <div className="minw0">
@@ -207,8 +217,8 @@ export function OpcoesDaBusca() {
               type="button"
               className="btn sec ico"
               id={b.id}
-              title={'Editar ' + b.titulo.toLowerCase()}
-              aria-label={'Editar ' + b.titulo.toLowerCase()}
+              title={t('Editar {{x}}', { x: b.titulo.toLowerCase() })}
+              aria-label={t('Editar {{x}}', { x: b.titulo.toLowerCase() })}
               onClick={(e) => b.edita(c, e.currentTarget)}
             >
               {LAPIS}

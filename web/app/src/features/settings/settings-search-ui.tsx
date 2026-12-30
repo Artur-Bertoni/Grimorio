@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { useEffect, useRef, type RefObject } from 'react'
 import { criaLoja, useLoja } from '@/shared/state/store'
 import { partesDoTexto, termoDaBusca, trechosAchados } from './settings-search'
@@ -38,12 +39,12 @@ export function CampoDaBusca() {
   const q = useBuscaAj()
   return (
     <label className="ajbusca">
-      <span className="sr-only">Buscar nas configurações</span>
+      <span className="sr-only">{traduz('Buscar nas configurações')}</span>
       <input
         className="inp"
         id="ajBusca"
         type="search"
-        placeholder="Buscar nas configurações"
+        placeholder={traduz('Buscar nas configurações')}
         autoComplete="off"
         value={q}
         onChange={(e) => mudaBusca(e.target.value)}

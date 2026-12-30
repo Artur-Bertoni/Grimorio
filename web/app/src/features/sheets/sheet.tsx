@@ -1,3 +1,5 @@
+import { numeroNoComeco } from '@/shared/i18n/format'
+import { t as traduz } from '@/shared/i18n/i18n'
 import { Vazio } from '@/shared/ui/empty'
 import { CarregandoLista } from '@/shared/ui/loading'
 import {
@@ -18,12 +20,10 @@ import { moverNaLista } from '@/shared/lib/paths'
 import {
   alternaCondicao,
   apagaFicha,
-  carregaFichas,
   conteudoDe,
   FICHA_TIPOS,
   itensDoInventario,
   linhas,
-  fichaDaLista,
   formulaDaMesa,
   gravaPendente,
   iconeDe,
@@ -34,6 +34,7 @@ import {
   nomeDaSecao,
   passoDaBarra,
   rolagemDoCampo,
+  secaoNova,
   secoesDe,
   trocaDono,
   useFichas,
@@ -46,8 +47,8 @@ import {
   type TipoCampoFicha,
   type Variante,
 } from './sheets'
-import { lojaApp, salvarMesa, useApp, useVocab, vocabAgora } from '@/shared/state/state'
-import { inicial } from '@/shared/lib/text'
+import { useApp, useVocab, vocabAgora } from '@/shared/state/state'
+import { corta, inicial } from '@/shared/lib/text'
 import { upload } from '@/shared/lib/transfer'
 import {
   abreEdicao,
@@ -58,6 +59,7 @@ import {
   Lapis,
   LinhaNl,
   pedeFoco,
+  TUDO,
   teclaDoBloco,
   TextoNl,
   useBloco,
@@ -68,7 +70,8 @@ import { Contador } from '@/motion/Counter'
 import { escolheDaLista } from '@/shared/layers/chooser'
 import { confirmar } from '@/shared/layers/confirm'
 import { abrirDados } from '@/features/dice/dice-window'
-import { aviso, avisoAcao, janela, menu, mudaJanela, type ItemMenu } from '@/shared/layers/layers'
+import { aviso, avisoAcao, menu, type ItemMenu } from '@/shared/layers/layers'
+import { passaPara, pessoaDaFicha, renomeiaPessoa } from '@/features/cast/cast-state'
 import { DonoDaFicha } from './sheet-owner'
 
 type TokenDaFicha = {
@@ -91,7 +94,7 @@ type Elemento = {
   dados?: { nome?: string; img?: string; fichaId?: number | null }
 }
 
-type Ctx = {
+export type CtxFicha = {
   f: FichaResumo
   c: ConteudoFicha
   cid: number
@@ -100,62 +103,11 @@ type Ctx = {
   tira: (msg: string, c: ConteudoFicha) => void
   tokensMudaram: () => void
   fechar: () => void
+  modelo?: boolean
 }
 
-/* ---------- ABRIR ---------- */
-
-function chaveFx(id: number, parte: string): string {
+export function chaveFx(id: number, parte: string): string {
   return 'fx:' + id + ':' + parte
-}
-
-function tituloDa(f: FichaResumo, mestre: boolean): string {
-  return f.nome + (mestre && !f.minha && f.dono ? ' · ' + f.dono : '')
-}
-
-export function abrirFicha(f: FichaResumo, o: { editar?: boolean; origem?: Element | null } = {}): void {
-  const mestre = lojaApp.get().papel === 'MESTRE'
-  const alca = { id: 0 }
-  const j = janela(tituloDa(f, mestre), (fechar) => <FichaAberta id={f.id} alca={alca} fechar={fechar} />, {
-    larga: true,
-    classe: 'fichasheet',
-    origem: o.origem,
-    cabeca: mestre ? () => <UsarComoModelo id={f.id} /> : undefined,
-    aoFechar: () => {
-      if (edicaoAberta().startsWith(chaveFx(f.id, ''))) fechaEdicao(false)
-      void gravaPendente(f.id)
-    },
-  })
-  alca.id = j.id
-  if (o.editar) abreEdicao(chaveFx(f.id, 'topo'))
-}
-
-export function usarComoModelo(id: number): void {
-  const f = fichaDaLista(id)
-  if (!f) return
-  const antes = lojaApp.get().mesaBruta?.fichaModelo
-  const modelo = conteudoDe(f)
-    .campos.map(({ sec, rot, tipo }) => ({ sec, rot, tipo }))
-    .filter((x) => x.rot)
-  salvarMesa({ fichaModelo: modelo })
-  avisoAcao('Modelo trocado: ' + modelo.length + ' campos. As fichas que já existem não mudam.', 'Desfazer', () => {
-    salvarMesa({ fichaModelo: antes })
-    aviso('Desfeito', 'ok')
-  })
-}
-
-function UsarComoModelo({ id }: Readonly<{ id: number }>) {
-  const usa = () => usarComoModelo(id)
-  return (
-    <button
-      type="button"
-      className="ibtn"
-      id="fxMod"
-      title="Os campos desta ficha viram o modelo das próximas"
-      onClick={usa}
-    >
-      Usar como modelo
-    </button>
-  )
 }
 
 /* ---------- TOPO ---------- */
@@ -163,8 +115,8 @@ function UsarComoModelo({ id }: Readonly<{ id: number }>) {
 function opcoesDeDono(f: FichaResumo, membros: [string, string][]): [string, string][] {
   const { vmin } = vocabAgora()
   const atual = f.jogador ? String(f.donoId) : '0'
-  const l: [string, string][] = [['0', 'Ninguém (ficha de ' + vmin('npc') + ')'], ...membros]
-  if (!l.some(([v]) => v === atual)) l.push([atual, f.dono || 'Outra pessoa'])
+  const l: [string, string][] = [['0', traduz('Ninguém (ficha de {{npc}})', { npc: vmin('npc') })], ...membros]
+  if (!l.some(([v]) => v === atual)) l.push([atual, f.dono || traduz('Outra pessoa')])
   return l
 }
 
@@ -176,7 +128,7 @@ function subidaDaFicha(cid: number, id: number): (arq: File) => Promise<{ arquiv
   }
 }
 
-function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
+function Topo({ x, tokens }: Readonly<{ x: CtxFicha; tokens: ReactNode }>) {
   const { f, c, cid, mestre } = x
   const { Vm, vmin } = useVocab()
   const raiz = useRef<HTMLDivElement>(null)
@@ -223,10 +175,12 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
       const r = await trocaDono(cid, f.id, Number(v) || 0)
       aviso(
         r.jogador
-          ? 'A ' + vmin('ficha') + ' agora é de ' + r.dono + '.'
-          : 'A ' + vmin('ficha') + ' virou ficha de ' + vmin('npc') + '.',
+          ? traduz('A {{ficha}} agora é de {{dono}}.', { ficha: vmin('ficha'), dono: r.dono })
+          : traduz('A {{ficha}} virou ficha de {{npc}}.', { ficha: vmin('ficha'), npc: vmin('npc') }),
         'ok',
       )
+      const p = r.jogador ? pessoaDaFicha(f.id) : null
+      if (p?.tp === 'npcs' && p.item) passaPara(p.item, 'personagens')
       x.tokensMudaram()
     } catch (e) {
       aviso(mensagemDeErro(e), 'erro')
@@ -234,9 +188,9 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
   }
 
   async function apaga(): Promise<void> {
-    const sim = await confirmar('Não dá para desfazer.', {
-      titulo: 'Apagar esta ficha?',
-      sim: 'Apagar a ficha',
+    const sim = await confirmar(traduz('Não dá para desfazer.'), {
+      titulo: traduz('Apagar esta ficha?'),
+      sim: traduz('Apagar a ficha'),
       perigo: true,
     })
     if (!sim) return
@@ -244,7 +198,7 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
       encerraSemLimpar()
       await apagaFicha(cid, f.id)
       x.fechar()
-      aviso('Ficha apagada', 'ok')
+      aviso(traduz('Ficha apagada'), 'ok')
     } catch (e) {
       aviso(mensagemDeErro(e), 'erro')
     }
@@ -252,7 +206,11 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
 
   const ava = (
     <span className="fxavaimg">
-      {img ? <img src={img} alt={'Ícone de ' + f.nome} /> : <span aria-hidden="true">{inicial(f.nome)}</span>}
+      {img ? (
+        <img src={img} alt={traduz('Ícone de {{nome}}', { nome: f.nome })} />
+      ) : (
+        <span aria-hidden="true">{inicial(f.nome)}</span>
+      )}
     </span>
   )
 
@@ -268,11 +226,11 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
         {ed && (
           <span className="addrow">
             <button type="button" className="btn sec m" id="fxIcone" onClick={icone}>
-              {c.img ? 'Trocar ícone' : '+ Ícone'}
+              {c.img ? traduz('Trocar ícone') : traduz('+ Ícone')}
             </button>
             {c.img && (
               <button type="button" className="tbtn d" id="fxIconeX" onClick={() => poeIcone('')}>
-                Tirar
+                {traduz('Tirar')}
               </button>
             )}
           </span>
@@ -286,12 +244,13 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
               id="fxNome"
               data-nl="nome"
               value={f.nome}
-              placeholder="Nome do personagem"
-              aria-label="Nome do personagem"
+              placeholder={traduz('Nome do personagem')}
+              aria-label={traduz('Nome do personagem')}
               autoComplete="off"
               onChange={(e) => mudaFicha(f.id, { nome: e.target.value })}
               onBlur={() => {
-                if (!f.nome.trim()) mudaFicha(f.id, { nome: 'Sem nome' })
+                if (!f.nome.trim()) mudaFicha(f.id, { nome: traduz('Sem nome') })
+                else if (mestre) renomeiaPessoa(f.id, f.nome.trim())
               }}
             />
           </h3>
@@ -301,7 +260,10 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
                 className="nl"
                 id="fxDono"
                 value={f.jogador ? String(f.donoId) : '0'}
-                aria-label={Vm('jogador') + ' dono da ficha (sem ninguém, é ficha de ' + vmin('npc') + ')'}
+                aria-label={traduz('{{jogador}} dono da ficha (sem ninguém, é ficha de {{npc}})', {
+                  jogador: Vm('jogador'),
+                  npc: vmin('npc'),
+                })}
                 onChange={(e) => {
                   void dono(e.target.value)
                 }}
@@ -315,7 +277,7 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
             </p>
           )}
           <p className="muted sm m0">
-            Enxerga{' '}
+            {traduz('Enxerga')}{' '}
             <input
               className="nl curto"
               id="fxVisao"
@@ -325,11 +287,11 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
               step={1}
               inputMode="numeric"
               value={visao}
-              placeholder="o padrão"
-              aria-label="Enxerga quantas casas na névoa (vazio usa o padrão do mapa; 0 é cego)"
+              placeholder={traduz('o padrão')}
+              aria-label={traduz('Enxerga quantas casas na névoa (vazio usa o padrão do mapa; 0 é cego)')}
               onChange={(e) => visaoMuda(e.target.value)}
             />{' '}
-            casas na névoa
+            {traduz('casas na névoa')}
           </p>
           <div className="fxfim">
             <button
@@ -340,10 +302,10 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
                 void apaga()
               }}
             >
-              Apagar a ficha
+              {traduz('Apagar a ficha')}
             </button>
             <button type="button" className="btn sec m" data-nl-pronto onClick={() => fechaEdicao()}>
-              Pronto
+              {traduz('Pronto')}
             </button>
           </div>
         </div>
@@ -355,13 +317,15 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
           )}
           {visao !== '' && (
             <p className="muted sm m0">
-              Enxerga {visao} {visao === '1' ? 'casa' : 'casas'} na névoa
+              {visao === '1'
+                ? traduz('Enxerga {{visao}} casa na névoa', { visao })
+                : traduz('Enxerga {{visao}} casas na névoa', { visao })}
             </p>
           )}
         </div>
       )}
       <span className="fxlapis">
-        <Lapis k={k} rotulo="o nome e o ícone" />
+        <Lapis k={k} rotulo={traduz('o nome e o ícone')} />
       </span>
       {tokens}
     </div>
@@ -370,11 +334,11 @@ function Topo({ x, tokens }: Readonly<{ x: Ctx; tokens: ReactNode }>) {
 
 /* ---------- TOKENS ---------- */
 
-function Variacoes({ x, vs, ed }: Readonly<{ x: Ctx; vs: Variante[]; ed: boolean }>) {
+function Variacoes({ x, vs, ed }: Readonly<{ x: CtxFicha; vs: Variante[]; ed: boolean }>) {
   const { f, c, cid } = x
   const ord = useOrdena<HTMLUListElement>({
     n: vs.length,
-    rotulo: (i) => vs[i]?.nome || 'Variação ' + (i + 1),
+    rotulo: (i) => vs[i]?.nome || traduz('Variação {{i}}', { i: i + 1 }),
     move: (de, para) => {
       x.muda({ ...c, tokens: moverNaLista(vs, de, para) })
       x.tokensMudaram()
@@ -402,7 +366,10 @@ function Variacoes({ x, vs, ed }: Readonly<{ x: Ctx; vs: Variante[]; ed: boolean
     const v = vs[i]
     const sem = { ...c }
     delete sem.token
-    x.tira('Variação ' + (v?.nome || i + 1) + ' tirada', { ...sem, tokens: vs.filter((_, n) => n !== i) })
+    x.tira(traduz('Variação {{nome}} tirada', { nome: v?.nome || i + 1 }), {
+      ...sem,
+      tokens: vs.filter((_, n) => n !== i),
+    })
     x.tokensMudaram()
   }
 
@@ -417,7 +384,7 @@ function Variacoes({ x, vs, ed }: Readonly<{ x: Ctx; vs: Variante[]; ed: boolean
         return (
           <li key={v.id} className="fxvar" data-item={ed ? i : undefined} {...(ed ? ord.cabeca(i) : {})}>
             {ed && (
-              <button {...ord.alca(i)} aria-label={'Mover a variação ' + nome}>
+              <button {...ord.alca(i)} aria-label={traduz('Mover a variação {{nome}}', { nome })}>
                 {ALCA}
               </button>
             )}
@@ -428,20 +395,20 @@ function Variacoes({ x, vs, ed }: Readonly<{ x: Ctx; vs: Variante[]; ed: boolean
                   <LinhaNl
                     nl={'vars.' + i}
                     valor={v.nome}
-                    placeholder="Nome (ex.: armado)"
-                    rotulo={'Nome (ex.: armado) da variação ' + (i + 1)}
-                    muda={(n) => troca(i, { nome: n.slice(0, 30) }, false)}
+                    placeholder={traduz('Nome (ex.: armado)')}
+                    rotulo={traduz('Nome (ex.: armado) da variação {{i}}', { i: i + 1 })}
+                    muda={(n) => troca(i, { nome: corta(n, 30) }, false)}
                   />
                 </span>
                 <button type="button" className="tbtn" data-fvimg={i} onClick={(e) => imagem(i, e)}>
-                  Imagem
+                  {traduz('Imagem')}
                 </button>
                 <button
                   type="button"
                   className="tbtn d ico"
                   data-fvx={i}
-                  title={'Tirar a variação ' + nome}
-                  aria-label={'Tirar a variação ' + nome}
+                  title={traduz('Tirar a variação {{nome}}', { nome })}
+                  aria-label={traduz('Tirar a variação {{nome}}', { nome })}
                   onClick={() => tira(i)}
                 >
                   {ICONE_TIRAR}
@@ -449,8 +416,8 @@ function Variacoes({ x, vs, ed }: Readonly<{ x: Ctx; vs: Variante[]; ed: boolean
               </>
             ) : (
               <span className="cresce">
-                {v.nome || 'Variação ' + (i + 1)}
-                {i === 0 && <span className="muted sm"> · padrão</span>}
+                {v.nome || traduz('Variação {{i}}', { i: i + 1 })}
+                {i === 0 && <span className="muted sm"> {traduz('· padrão')}</span>}
               </span>
             )}
           </li>
@@ -460,7 +427,7 @@ function Variacoes({ x, vs, ed }: Readonly<{ x: Ctx; vs: Variante[]; ed: boolean
   )
 }
 
-function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | null; carrega: () => void }>) {
+function Tokens({ x, toks, carrega }: Readonly<{ x: CtxFicha; toks: TokenDaFicha[] | null; carrega: () => void }>) {
   const { f, c, cid, mestre } = x
   const { Vm, vmin } = useVocab()
   const raiz = useRef<HTMLElement>(null)
@@ -494,16 +461,20 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
     if (!l.length) {
       aviso(
         mestre
-          ? 'Nenhum ' + vmin('mapa') + ' nesta ' + vmin('campanha') + ' ainda.'
-          : 'Nenhum ' + vmin('mapa') + ' aberto agora.',
+          ? traduz('Nenhum {{mapa}} nesta {{campanha}} ainda.', { mapa: vmin('mapa'), campanha: vmin('campanha') })
+          : traduz('Nenhum {{mapa}} aberto agora.', { mapa: vmin('mapa') }),
         'aviso',
       )
       return null
     }
     if (l.length === 1) return l[0] ?? null
     const id = await escolheDaLista(
-      'Em qual ' + vmin('mapa'),
-      l.map((m) => ({ id: m.id, nome: m.nome, sub: m.ativo ? 'os ' + vmin('jogadores') + ' veem agora' : '' })),
+      traduz('Em qual {{mapa}}', { mapa: vmin('mapa') }),
+      l.map((m) => ({
+        id: m.id,
+        nome: m.nome,
+        sub: m.ativo ? traduz('os {{jogadores}} veem agora', { jogadores: vmin('jogadores') }) : '',
+      })),
       '',
     )
     return l.find((m) => String(m.id) === id) ?? null
@@ -514,7 +485,7 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
       const m = await escolheMapa()
       if (!m) return
       await api('/api/c/' + cid + '/fichas/' + f.id + '/tokens', { method: 'POST', body: { mapa: m.id } })
-      aviso(Vm('token') + ' posto em ' + m.nome + '.', 'ok')
+      aviso(traduz('{{token}} posto em {{nome}}.', { token: Vm('token'), nome: m.nome }), 'ok')
       carrega()
     } catch (e) {
       aviso(mensagemDeErro(e), 'erro')
@@ -531,20 +502,20 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
       const itens = ts.map((e) => {
         const d = e.dados ?? {}
         let sub = ''
-        if (mestre && d.fichaId != null) sub = 'ligado a outra ' + vmin('ficha')
-        else if (e.visivel === false) sub = 'oculto'
+        if (mestre && d.fichaId != null) sub = traduz('ligado a outra {{ficha}}', { ficha: vmin('ficha') })
+        else if (e.visivel === false) sub = traduz('oculto')
         return { id: e.id, nome: d.nome || Vm('token'), sub, img: d.img ? IMG(d.img, 'mini') : '' }
       })
       const vazio = mestre
-        ? 'Nenhum ' + vmin('token') + ' para ligar neste ' + vmin('mapa') + '.'
-        : 'Você não controla nenhum ' + vmin('token') + ' neste ' + vmin('mapa') + '.'
-      const eid = await escolheDaLista('Ligar a ' + f.nome, itens, vazio)
+        ? traduz('Nenhum {{token}} para ligar neste {{mapa}}.', { token: vmin('token'), mapa: vmin('mapa') })
+        : traduz('Você não controla nenhum {{token}} neste {{mapa}}.', { token: vmin('token'), mapa: vmin('mapa') })
+      const eid = await escolheDaLista(traduz('Ligar a {{nome}}', { nome: f.nome }), itens, vazio)
       if (!eid) return
       await api('/api/c/' + cid + '/fichas/' + f.id + '/tokens', {
         method: 'POST',
         body: { mapa: m.id, elemento: Number(eid) },
       })
-      aviso(Vm('token') + ' ligado a ' + f.nome + '.', 'ok')
+      aviso(traduz('{{token}} ligado a {{nome}}.', { token: Vm('token'), nome: f.nome }), 'ok')
       carrega()
     } catch (e) {
       aviso(mensagemDeErro(e), 'erro')
@@ -554,7 +525,7 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
   async function solta(id: number): Promise<void> {
     try {
       await api('/api/c/' + cid + '/fichas/' + f.id + '/tokens/' + id, { method: 'DELETE' })
-      aviso(Vm('token') + ' desligado. Ele continua no ' + vmin('mapa') + '.', 'ok')
+      aviso(traduz('{{token}} desligado. Ele continua no {{mapa}}.', { token: Vm('token'), mapa: vmin('mapa') }), 'ok')
       carrega()
     } catch (e) {
       aviso(mensagemDeErro(e), 'erro')
@@ -566,7 +537,11 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
   else if (!toks.length)
     lista = (
       <p className="muted sm m0">
-        Nenhum {vmin('token')} desta {vmin('ficha')} num {vmin('mapa')} ainda.
+        {traduz('Nenhum {{token}} desta {{ficha}} num {{mapa}} ainda.', {
+          token: vmin('token'),
+          ficha: vmin('ficha'),
+          mapa: vmin('mapa'),
+        })}
       </p>
     )
   else {
@@ -575,7 +550,9 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
         {toks.map((t) => {
           const nome = t.nome || f.nome
           const ativo = t.ativo ? ' (ativo)' : ''
-          const onde = t.mapaNome ? Vm('mapa') + ' ' + t.mapaNome + ativo : 'Em outro ' + vmin('mapa')
+          const onde = t.mapaNome
+            ? Vm('mapa') + ' ' + t.mapaNome + ativo
+            : traduz('Em outro {{mapa}}', { mapa: vmin('mapa') })
           return (
             <li key={t.id}>
               {t.img ? (
@@ -586,20 +563,20 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
               <span className="cresce">
                 <b>{nome}</b>
                 <span className="muted sm"> · {onde}</span>{' '}
-                {mestre && !t.visivel && <span className="chip">oculto</span>}{' '}
-                {!t.vinculo && <span className="chip">não segue a ficha</span>}
+                {mestre && !t.visivel && <span className="chip">{traduz('oculto')}</span>}{' '}
+                {!t.vinculo && <span className="chip">{traduz('não segue a ficha')}</span>}
               </span>
               {t.podeSoltar && (
                 <button
                   type="button"
                   className="tbtn"
                   data-fxsolta={t.id}
-                  aria-label={'Desligar ' + nome + ' desta ficha'}
+                  aria-label={traduz('Desligar {{nome}} desta ficha', { nome })}
                   onClick={() => {
                     void solta(t.id)
                   }}
                 >
-                  Desligar
+                  {traduz('Desligar')}
                 </button>
               )}
             </li>
@@ -612,8 +589,8 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
   let semVariacao = ''
   if (!vs.length && !ed)
     semVariacao = img
-      ? 'Sem variações: o ' + vmin('token') + ' usa o ícone.'
-      : 'Sem imagem de ' + vmin('token') + '. Use o lápis para adicionar uma ou mais variações.'
+      ? traduz('Sem variações: o {{token}} usa o ícone.', { token: vmin('token') })
+      : traduz('Sem imagem de {{token}}. Use o lápis para adicionar uma ou mais variações.', { token: vmin('token') })
 
   return (
     <section // NOSONAR
@@ -625,7 +602,7 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
     >
       <div className="fxbhd">
         <h4 id={'fxTokT' + f.id}>{Vm('tokens')}</h4>
-        <Lapis k={k} rotulo={'as variações do ' + vmin('token')} />
+        <Lapis k={k} rotulo={traduz('as variações do {{token}}', { token: vmin('token') })} />
       </div>
       {semVariacao && <p className="muted sm m0">{semVariacao}</p>}
       <Variacoes x={x} vs={vs} ed={ed} />
@@ -633,18 +610,21 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
         <>
           <div className="fxfim">
             <button type="button" className="addbtn" id="fxVarNova" onClick={nova}>
-              + Variação
+              {traduz('+ Variação')}
             </button>
             <button type="button" className="btn sec m" data-nl-pronto onClick={() => fechaEdicao()}>
-              Pronto
+              {traduz('Pronto')}
             </button>
           </div>
           <p className="dica m0">
-            A primeira é a padrão. No {vmin('mapa')}, selecione o {vmin('token')} para trocar.
+            {traduz('A primeira é a padrão. No {{mapa}}, selecione o {{token}} para trocar.', {
+              mapa: vmin('mapa'),
+              token: vmin('token'),
+            })}
           </p>
         </>
       )}
-      <h5 className="fxsub">No {vmin('mapa')}</h5>
+      <h5 className="fxsub">{traduz('No {{mapa}}', { mapa: vmin('mapa') })}</h5>
       <div id="fxTokList">{lista}</div>
       <div className="addrow">
         <button
@@ -655,7 +635,7 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
             void por()
           }}
         >
-          Adicionar num {vmin('mapa')}
+          {traduz('Adicionar num {{mapa}}', { mapa: vmin('mapa') })}
         </button>
         <button
           type="button"
@@ -665,7 +645,7 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
             void liga()
           }}
         >
-          Ligar um {vmin('token')} já posto
+          {traduz('Ligar um {{token}} já posto', { token: vmin('token') })}
         </button>
       </div>
     </section>
@@ -676,9 +656,9 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: Ctx; toks: TokenDaFicha[] | 
 
 function useReacaoDaBarra(val: string, max: string): RefObject<HTMLDivElement | null> {
   const trilho = useRef<HTMLDivElement>(null)
-  const antes = useRef(Number.parseFloat(val))
+  const antes = useRef(numeroNoComeco(val))
   useEffect(() => {
-    const agora = Number.parseFloat(val)
+    const agora = numeroNoComeco(val)
     const de = antes.current
     antes.current = agora
     const el = trilho.current
@@ -689,7 +669,7 @@ function useReacaoDaBarra(val: string, max: string): RefObject<HTMLDivElement | 
     el.classList.add(classe)
     globalThis.setTimeout(() => el.classList.remove(classe), 1500)
     const r = el.getBoundingClientRect()
-    const m = Number.parseFloat(max)
+    const m = numeroNoComeco(max)
     emite(classe, {
       quanto: Math.abs(agora - de),
       fracao: m > 0 ? Math.min(1, Math.abs(agora - de) / m) : undefined,
@@ -701,7 +681,7 @@ function useReacaoDaBarra(val: string, max: string): RefObject<HTMLDivElement | 
   return trilho
 }
 
-function Barra({ o, nome, x }: Readonly<{ o: ItemDaSecao; nome: string; x: Ctx }>) {
+function Barra({ o, nome, x }: Readonly<{ o: ItemDaSecao; nome: string; x: CtxFicha }>) {
   const trilho = useReacaoDaBarra(o.x.val, o.x.max)
   const [rastro, setRastro] = useState(o.pc)
   useEffect(() => {
@@ -718,8 +698,8 @@ function Barra({ o, nome, x }: Readonly<{ o: ItemDaSecao; nome: string; x: Ctx }
     x.muda({ ...x.c, campos: x.c.campos.map((y, i) => (i === o.i ? { ...y, val: passoDaBarra(y, n) } : y)) })
   }
 
-  const num = Number.parseFloat(o.x.val)
-  const max = Number.parseFloat(o.x.max)
+  const num = numeroNoComeco(o.x.val)
+  const max = numeroNoComeco(o.x.max)
   return (
     <div className="fxbar">
       <span>{o.x.rot}</span>
@@ -739,7 +719,7 @@ function Barra({ o, nome, x }: Readonly<{ o: ItemDaSecao; nome: string; x: Ctx }
         className="tbtn"
         data-fb={o.i}
         data-d="-1"
-        aria-label={'Menos ' + (o.x.rot || nome)}
+        aria-label={traduz('Menos {{rot}}', { rot: o.x.rot || nome })}
         onClick={(e) => passo(e, -1)}
       >
         −
@@ -753,7 +733,7 @@ function Barra({ o, nome, x }: Readonly<{ o: ItemDaSecao; nome: string; x: Ctx }
         className="tbtn"
         data-fb={o.i}
         data-d="1"
-        aria-label={'Mais ' + (o.x.rot || nome)}
+        aria-label={traduz('Mais {{rot}}', { rot: o.x.rot || nome })}
         onClick={(e) => passo(e, 1)}
       >
         +
@@ -766,7 +746,7 @@ function marcado(x: CampoFicha): boolean {
   return !!x.val && x.val !== '0'
 }
 
-function CampoEmJogo({ o, x }: Readonly<{ o: ItemDaSecao; x: Ctx }>) {
+function CampoEmJogo({ o, x }: Readonly<{ o: ItemDaSecao; x: CtxFicha }>) {
   const t = o.x
   if (t.tipo === 'barra') return <Barra o={o} nome={x.f.nome} x={x} />
   if (t.tipo === 'check') {
@@ -804,7 +784,7 @@ function CampoEmJogo({ o, x }: Readonly<{ o: ItemDaSecao; x: Ctx }>) {
   )
 }
 
-function Condicoes({ o, x }: Readonly<{ o: ItemDaSecao; x: Ctx }>) {
+function Condicoes({ o, x }: Readonly<{ o: ItemDaSecao; x: CtxFicha }>) {
   const ops = linhas(o.x.max)
   const ativas = new Set(linhas(o.x.val))
   function alterna(nome: string, e: MouseEvent<HTMLButtonElement>): void {
@@ -816,7 +796,7 @@ function Condicoes({ o, x }: Readonly<{ o: ItemDaSecao; x: Ctx }>) {
   return (
     <div className="fxcondw">
       <span>{o.x.rot}</span>
-      <div className="fxcond" role="group" aria-label={o.x.rot || 'Condições'}>
+      <div className="fxcond" role="group" aria-label={o.x.rot || traduz('Condições')}>
         {ops.length ? (
           ops.map((c) => (
             <button
@@ -832,14 +812,14 @@ function Condicoes({ o, x }: Readonly<{ o: ItemDaSecao; x: Ctx }>) {
             </button>
           ))
         ) : (
-          <span className="muted sm">Nenhuma condição. Edite a seção para criar.</span>
+          <span className="muted sm">{traduz('Nenhuma condição. Edite a seção para criar.')}</span>
         )}
       </div>
     </div>
   )
 }
 
-function Inventario({ o, x }: Readonly<{ o: ItemDaSecao; x: Ctx }>) {
+function Inventario({ o, x }: Readonly<{ o: ItemDaSecao; x: CtxFicha }>) {
   const itens = itensDoInventario(o.x.val)
   const bruto = linhas(o.x.val)
   const ord = useOrdena<HTMLUListElement>({
@@ -866,13 +846,13 @@ function Inventario({ o, x }: Readonly<{ o: ItemDaSecao; x: Ctx }>) {
           ))}
         </ul>
       ) : (
-        <span className="muted sm">Vazio.</span>
+        <span className="muted sm">{traduz('Vazio.')}</span>
       )}
     </div>
   )
 }
 
-function NumeroEmJogo({ o, x, formula }: Readonly<{ o: ItemDaSecao; x: Ctx; formula: string }>) {
+function NumeroEmJogo({ o, x, formula }: Readonly<{ o: ItemDaSecao; x: CtxFicha; formula: string }>) {
   const r = rolagemDoCampo(o.x, x.f.nome, formula)
   const valor = o.x.val === '' ? '–' : o.x.val
   return (
@@ -881,7 +861,7 @@ function NumeroEmJogo({ o, x, formula }: Readonly<{ o: ItemDaSecao; x: Ctx; form
       className={'fxnum' + (o.rola ? ' dados' : '')}
       data-fn={o.i}
       disabled={!r}
-      title={r ? 'Clique para rolar' : undefined}
+      title={r ? traduz('Clique para rolar') : undefined}
       onClick={(e) => {
         if (r) abrirDados({ ...r, auto: true, origem: e.currentTarget })
       }}
@@ -901,28 +881,31 @@ function escolheTipo(
   remover: boolean,
   fn: (t: string) => void,
 ): void {
-  const itens: ItemMenu[] = FICHA_TIPOS.map(([valor, rotulo]) => ({
+  const itens: ItemMenu[] = FICHA_TIPOS().map(([valor, rotulo]) => ({
     valor,
     rotulo,
-    dica: valor === atual ? 'o tipo de agora' : undefined,
+    dica: valor === atual ? traduz('o tipo de agora') : undefined,
     desligado: valor === atual,
   }))
-  if (remover) itens.push({ valor: 'rm', rotulo: 'Remover o campo', perigo: true })
+  if (remover) itens.push({ valor: 'rm', rotulo: traduz('Remover o campo'), perigo: true })
   menu(ancora, titulo, itens, fn, { alinha: 'esquerda' })
 }
 
-type PropsEd = { o: ItemDaSecao; x: Ctx; k: string; cabeca: object; alca: object }
+type PropsEd = { o: ItemDaSecao; x: CtxFicha; k: string; cabeca: object; alca: object }
 
-function mudaCampo(x: Ctx, i: number, parte: Partial<CampoFicha>): void {
+function mudaCampo(x: CtxFicha, i: number, parte: Partial<CampoFicha>): void {
   x.muda({ ...x.c, campos: x.c.campos.map((y, n) => (n === i ? { ...y, ...parte } : y)) })
 }
 
 function AcoesDoCampo({ o, x, k, cabeca, alca }: Readonly<PropsEd>) {
   const rot = o.x.rot || 'campo'
   function abre(e: MouseEvent<HTMLButtonElement>): void {
-    escolheTipo(e.currentTarget, o.x.rot || 'Campo', o.x.tipo, true, (t) => {
+    escolheTipo(e.currentTarget, o.x.rot || traduz('Campo'), o.x.tipo, true, (t) => {
       if (t === 'rm') {
-        x.tira('Campo ' + o.x.rot + ' removido', { ...x.c, campos: x.c.campos.filter((_, n) => n !== o.i) })
+        x.tira(traduz('Campo {{rot}} removido', { rot: o.x.rot }), {
+          ...x.c,
+          campos: x.c.campos.filter((_, n) => n !== o.i),
+        })
         return
       }
       pedeFoco(k, 'c.' + o.i + '.rot')
@@ -931,15 +914,15 @@ function AcoesDoCampo({ o, x, k, cabeca, alca }: Readonly<PropsEd>) {
   }
   return (
     <span className="fxedac" {...cabeca}>
-      <button {...alca} aria-label={'Mover o campo ' + (o.x.rot || o.k + 1)}>
+      <button {...alca} aria-label={traduz('Mover o campo {{rot}}', { rot: o.x.rot || o.k + 1 })}>
         {ALCA}
       </button>
       <button
         type="button"
         className="tbtn ico"
         data-fmenu={o.i}
-        title={'Tipo e remover: ' + rot}
-        aria-label={'Tipo e remover: ' + rot}
+        title={traduz('Tipo e remover: {{rot}}', { rot })}
+        aria-label={traduz('Tipo e remover: {{rot}}', { rot })}
         onClick={abre}
       >
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -952,15 +935,15 @@ function AcoesDoCampo({ o, x, k, cabeca, alca }: Readonly<PropsEd>) {
   )
 }
 
-function Rotulo({ o, x, curto }: Readonly<{ o: ItemDaSecao; x: Ctx; curto?: boolean }>) {
+function Rotulo({ o, x, curto }: Readonly<{ o: ItemDaSecao; x: CtxFicha; curto?: boolean }>) {
   return (
     <LinhaNl
       nl={'c.' + o.i + '.rot'}
       valor={o.x.rot}
-      placeholder="Rótulo"
-      rotulo="Rótulo do campo"
+      placeholder={traduz('Rótulo')}
+      rotulo={traduz('Rótulo do campo')}
       curto={curto}
-      muda={(v) => mudaCampo(x, o.i, { rot: v.slice(0, 80) })}
+      muda={(v) => mudaCampo(x, o.i, { rot: corta(v, 80) })}
     />
   )
 }
@@ -969,7 +952,7 @@ function CampoEmEdicao(p: Readonly<PropsEd>) {
   const { o, x } = p
   const t = o.x
   const nome = t.rot || 'campo'
-  const valor = (v: string) => mudaCampo(x, o.i, { val: v.slice(0, 4000) })
+  const valor = (v: string) => mudaCampo(x, o.i, { val: corta(v, 4000) })
   let corpo: ReactNode
   if (t.tipo === 'barra') {
     corpo = (
@@ -986,7 +969,7 @@ function CampoEmEdicao(p: Readonly<PropsEd>) {
             valor={t.val}
             curto
             numerico
-            rotulo={'Valor atual de ' + nome}
+            rotulo={traduz('Valor atual de {{nome}}', { nome })}
             muda={valor}
           />
           {' / '}
@@ -995,9 +978,9 @@ function CampoEmEdicao(p: Readonly<PropsEd>) {
             valor={t.max}
             curto
             numerico
-            placeholder="máx."
-            rotulo={'máx. de ' + nome}
-            muda={(v) => mudaCampo(x, o.i, { max: v.slice(0, 12) })}
+            placeholder={traduz('máx.')}
+            rotulo={traduz('máx. de {{nome}}', { nome })}
+            muda={(v) => mudaCampo(x, o.i, { max: corta(v, 12) })}
           />
         </b>
       </div>
@@ -1009,7 +992,7 @@ function CampoEmEdicao(p: Readonly<PropsEd>) {
           type="checkbox"
           data-fc={o.i}
           checked={marcado(t)}
-          aria-label={'Marcado: ' + nome}
+          aria-label={traduz('Marcado: {{nome}}', { nome })}
           onChange={(e) => valor(e.target.checked ? '1' : '')}
         />
         <Rotulo o={o} x={x} />
@@ -1026,14 +1009,14 @@ function CampoEmEdicao(p: Readonly<PropsEd>) {
             <TextoNl
               nl={'c.' + o.i + '.max'}
               valor={t.max}
-              rotulo={'Condições possíveis de ' + nome + ', uma por linha'}
-              muda={(v) => mudaCampo(x, o.i, { max: v.slice(0, 1000) })}
+              rotulo={traduz('Condições possíveis de {{nome}}, uma por linha', { nome })}
+              muda={(v) => mudaCampo(x, o.i, { max: corta(v, 1000) })}
             />
           ) : (
             <TextoNl
               nl={'c.' + o.i + '.val'}
               valor={t.val}
-              rotulo={'Itens de ' + nome + ', um por linha'}
+              rotulo={traduz('Itens de {{nome}}, um por linha', { nome })}
               muda={valor}
             />
           )}
@@ -1047,7 +1030,7 @@ function CampoEmEdicao(p: Readonly<PropsEd>) {
           <Rotulo o={o} x={x} />
         </span>
         <p>
-          <TextoNl nl={'c.' + o.i + '.val'} valor={t.val} rotulo={'Valor de ' + nome} muda={valor} />
+          <TextoNl nl={'c.' + o.i + '.val'} valor={t.val} rotulo={traduz('Valor de {{nome}}', { nome })} muda={valor} />
         </p>
       </div>
     )
@@ -1058,7 +1041,7 @@ function CampoEmEdicao(p: Readonly<PropsEd>) {
           <Rotulo o={o} x={x} curto />
         </span>
         <b>
-          <LinhaNl nl={'c.' + o.i + '.val'} valor={t.val} rotulo={'Valor de ' + nome} muda={valor} />
+          <LinhaNl nl={'c.' + o.i + '.val'} valor={t.val} rotulo={traduz('Valor de {{nome}}', { nome })} muda={valor} />
         </b>
       </div>
     )
@@ -1079,8 +1062,8 @@ function NumeroEmEdicao(p: Readonly<PropsEd>) {
         <LinhaNl
           nl={'c.' + o.i + '.val'}
           valor={o.x.val}
-          rotulo={'Valor de ' + (o.x.rot || 'campo')}
-          muda={(v) => mudaCampo(x, o.i, { val: v.slice(0, 4000) })}
+          rotulo={traduz('Valor de {{rot}}', { rot: o.x.rot || traduz('campo') })}
+          muda={(v) => mudaCampo(x, o.i, { val: corta(v, 4000) })}
         />
       </b>
       <span>
@@ -1091,11 +1074,11 @@ function NumeroEmEdicao(p: Readonly<PropsEd>) {
   )
 }
 
-function ListaEditavel({ s, x, k, grupo }: Readonly<{ s: SecaoFicha; x: Ctx; k: string; grupo: 'n' | 'r' }>) {
+function ListaEditavel({ s, x, k, grupo }: Readonly<{ s: SecaoFicha; x: CtxFicha; k: string; grupo: 'n' | 'r' }>) {
   const itens = grupo === 'n' ? s.nums : s.resto
   const ord = useOrdena<HTMLDivElement>({
     n: itens.length,
-    rotulo: (i) => itens[i]?.x.rot || 'Campo ' + (i + 1),
+    rotulo: (i) => itens[i]?.x.rot || traduz('Campo {{i}}', { i: i + 1 }),
     move: (de, para) => x.muda({ ...x.c, campos: moveCampo(x.c, s.si, grupo, de, para) }),
   })
   if (!itens.length) return null
@@ -1112,7 +1095,7 @@ function ListaEditavel({ s, x, k, grupo }: Readonly<{ s: SecaoFicha; x: Ctx; k: 
 
 /* ---------- SECOES ---------- */
 
-type PropsSecao = { s: SecaoFicha; x: Ctx; formula: string; cabeca: object; alca: object }
+type PropsSecao = { s: SecaoFicha; x: CtxFicha; formula: string; cabeca: object; alca: object }
 
 function Secao({ s, x, formula, cabeca, alca }: Readonly<PropsSecao>) {
   const raiz = useRef<HTMLElement>(null)
@@ -1121,31 +1104,35 @@ function Secao({ s, x, formula, cabeca, alca }: Readonly<PropsSecao>) {
   const [nome, setNome] = useState(s.nome)
   useEffect(() => setNome(s.nome), [s.nome])
 
-  function renomeia(): void {
-    const novo = nome.trim().slice(0, 60)
-    if (novo === s.nome || (!novo && s.nome === 'Geral')) {
+  function renomeia(foiPara: Element | null = null): void {
+    const novo = corta(nome.trim(), 60)
+    if (novo === s.nome || (!novo && s.nome === traduz('Geral'))) {
       setNome(s.nome)
       return
     }
-    const final = novo || 'Geral'
+    const final = novo || traduz('Geral')
     x.muda({ ...x.c, campos: x.c.campos.map((y) => (nomeDaSecao(y) === s.nome ? { ...y, sec: novo } : y)) })
     if (edicaoAberta() !== k) return
     encerraSemLimpar()
-    pedeFoco(chaveFx(x.f.id, 's:' + final), 'sec')
+    if (!foiPara || raiz.current?.contains(foiPara))
+      pedeFoco(chaveFx(x.f.id, 's:' + final), (foiPara as HTMLElement | null)?.dataset.nl ?? 'sec')
     abreEdicao(chaveFx(x.f.id, 's:' + final))
   }
 
   function tira(): void {
     encerraSemLimpar()
-    x.tira('Seção ' + s.nome + ' removida', { ...x.c, campos: x.c.campos.filter((y) => nomeDaSecao(y) !== s.nome) })
+    x.tira(traduz('Seção {{nome}} removida', { nome: s.nome }), {
+      ...x.c,
+      campos: x.c.campos.filter((y) => nomeDaSecao(y) !== s.nome),
+    })
   }
 
   function campoNovo(e: MouseEvent<HTMLButtonElement>): void {
-    escolheTipo(e.currentTarget, 'Tipo do campo novo', null, false, (t) => {
+    escolheTipo(e.currentTarget, traduz('Tipo do campo novo'), null, false, (t) => {
       const ult = x.c.campos.reduce((a, y, i) => (nomeDaSecao(y) === s.nome ? i : a), -1)
       const campos = [...x.c.campos]
       campos.splice(ult + 1, 0, {
-        sec: s.nome === 'Geral' ? '' : s.nome,
+        sec: s.nome === traduz('Geral') ? '' : s.nome,
         rot: '',
         tipo: t as TipoCampoFicha,
         val: '',
@@ -1172,7 +1159,7 @@ function Secao({ s, x, formula, cabeca, alca }: Readonly<PropsSecao>) {
       onKeyDown={ed ? teclaDoBloco : undefined}
     >
       <div className="fxsechd" {...cabeca}>
-        <button {...alca} aria-label={'Mover a seção ' + s.nome}>
+        <button {...alca} aria-label={traduz('Mover a seção {{nome}}', { nome: s.nome })}>
           {ALCA}
         </button>
         {ed ? (
@@ -1182,11 +1169,11 @@ function Secao({ s, x, formula, cabeca, alca }: Readonly<PropsSecao>) {
               data-nl="sec"
               data-fs={s.si}
               value={nome}
-              placeholder="Nome da seção"
-              aria-label="Nome da seção"
+              placeholder={traduz('Nome da seção')}
+              aria-label={traduz('Nome da seção')}
               autoComplete="off"
               onChange={(e) => setNome(e.target.value)}
-              onBlur={renomeia}
+              onBlur={(e) => renomeia(e.relatedTarget)}
               onKeyDown={teclaNome}
             />
           </h4>
@@ -1198,14 +1185,14 @@ function Secao({ s, x, formula, cabeca, alca }: Readonly<PropsSecao>) {
             type="button"
             className="tbtn d ico"
             data-fsx={s.si}
-            title={'Remover a seção ' + s.nome}
-            aria-label={'Remover a seção ' + s.nome}
+            title={traduz('Remover a seção {{nome}}', { nome: s.nome })}
+            aria-label={traduz('Remover a seção {{nome}}', { nome: s.nome })}
             onClick={tira}
           >
             {ICONE_TIRAR}
           </button>
         )}
-        <Lapis k={k} rotulo={'a seção ' + s.nome} />
+        <Lapis k={k} rotulo={traduz('a seção {{nome}}', { nome: s.nome })} />
       </div>
       {ed ? (
         <>
@@ -1213,10 +1200,10 @@ function Secao({ s, x, formula, cabeca, alca }: Readonly<PropsSecao>) {
           <ListaEditavel s={s} x={x} k={k} grupo="n" />
           <div className="fxfim">
             <button type="button" className="addbtn" data-fadd={s.si} onClick={campoNovo}>
-              + Campo
+              {traduz('+ Campo')}
             </button>
             <button type="button" className="btn sec m" data-nl-pronto onClick={() => fechaEdicao()}>
-              Pronto
+              {traduz('Pronto')}
             </button>
           </div>
         </>
@@ -1238,14 +1225,14 @@ function Secao({ s, x, formula, cabeca, alca }: Readonly<PropsSecao>) {
   )
 }
 
-function Secoes({ x, formula }: Readonly<{ x: Ctx; formula: string }>) {
+export function SecoesDaFicha({ x, formula }: Readonly<{ x: CtxFicha; formula: string }>) {
   const secoes = secoesDe(x.c)
   const ord = useOrdena<HTMLDivElement>({
     n: secoes.length,
     rotulo: (i) => secoes[i]?.nome ?? '',
     move: (de, para) => x.muda({ ...x.c, campos: moveSecao(x.c, de, para) }),
   })
-  if (!secoes.length) return <Vazio chave="ficha">Ficha vazia. Use “+ Seção” para começar.</Vazio>
+  if (!secoes.length) return <Vazio chave="ficha">{traduz('Ficha vazia. Use “+ Seção” para começar.')}</Vazio>
   return (
     <div className="fxsecs" ref={ord.lista}>
       {ord.ordem().map((i) => {
@@ -1258,7 +1245,7 @@ function Secoes({ x, formula }: Readonly<{ x: Ctx; formula: string }>) {
 
 /* ---------- FICHA ---------- */
 
-function FichaAberta({ id, alca, fechar }: Readonly<{ id: number; alca: { id: number }; fechar: () => void }>) {
+export function CorpoDaFicha({ id, fechar }: Readonly<{ id: number; fechar: () => void }>) {
   const f = useFichas((e) => e.lista.find((y) => y.id === id))
   const cid = useFichas((e) => e.cid)
   const mestre = useApp((e) => e.papel === 'MESTRE')
@@ -1280,15 +1267,10 @@ function FichaAberta({ id, alca, fechar }: Readonly<{ id: number; alca: { id: nu
     carrega()
   }, [carrega])
 
-  const titulo = f ? tituloDa(f, mestre) : ''
-  useEffect(() => {
-    if (titulo && alca.id) mudaJanela(alca.id, { titulo })
-  }, [titulo, alca])
-
-  if (!f || cid === null) return <p className="empty">Essa ficha não existe mais.</p>
+  if (!f || cid === null) return <p className="empty">{traduz('Essa ficha não existe mais.')}</p>
 
   const c = conteudoDe(f)
-  const x: Ctx = {
+  const x: CtxFicha = {
     f,
     c,
     cid,
@@ -1297,9 +1279,9 @@ function FichaAberta({ id, alca, fechar }: Readonly<{ id: number; alca: { id: nu
     tira: (msg, nc) => {
       const antes = f.json ?? '{}'
       mudaFicha(id, { c: nc })
-      avisoAcao(msg, 'Desfazer', () => {
+      avisoAcao(msg, traduz('Desfazer'), () => {
         mudaFicha(id, { c: conteudoDe({ json: antes }) })
-        aviso('Desfeito', 'ok')
+        aviso(traduz('Desfeito'), 'ok')
         void gravaPendente(id).then(carrega)
       })
     },
@@ -1310,13 +1292,9 @@ function FichaAberta({ id, alca, fechar }: Readonly<{ id: number; alca: { id: nu
   }
 
   function novaSecao(): void {
-    const nomes = new Set(secoesDe(c).map((s) => s.nome))
-    const nome = (i: number) => (i > 1 ? 'Nova seção ' + i : 'Nova seção')
-    let i = 1
-    while (nomes.has(nome(i))) i += 1
-    const n = nome(i)
+    const n = secaoNova(c)
     const k = chaveFx(id, 's:' + n)
-    pedeFoco(k, 'sec')
+    pedeFoco(k, 'sec', TUDO)
     x.muda({ ...c, campos: [...c.campos, { sec: n, rot: '', tipo: 'texto', val: '', max: '' }] })
     abreEdicao(k)
   }
@@ -1324,22 +1302,12 @@ function FichaAberta({ id, alca, fechar }: Readonly<{ id: number; alca: { id: nu
   return (
     <div id="fxBody">
       <Topo x={x} tokens={<Tokens x={x} toks={toks} carrega={carrega} />} />
-      <Secoes x={x} formula={formula} />
+      <SecoesDaFicha x={x} formula={formula} />
       <div className="fxfim fxbase">
         <button type="button" className="btn sec m" id="fxAddSec" onClick={novaSecao}>
-          + Seção
+          {traduz('+ Seção')}
         </button>
       </div>
     </div>
   )
-}
-
-export async function abrirFichaPorId(cid: number, id: number, origem?: Element | null): Promise<void> {
-  let f = fichaDaLista(id)
-  if (!f) {
-    await carregaFichas(cid, true)
-    f = fichaDaLista(id)
-  }
-  if (f) abrirFicha(f, { origem })
-  else aviso('Essa ' + vocabAgora().vmin('ficha') + ' não existe mais ou não é sua.', 'aviso')
 }

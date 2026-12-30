@@ -31,12 +31,13 @@ import java.util.function.ToLongFunction;
 
 @Service
 public class ConquistaService {
-    public static final int MAX_INSIGNIAS = 3;
+    public static final int MAX_INSIGNIAS = 5;
     public static final int NIVEL_MAXIMO = 3;
     private static final ObjectMapper JSON = JsonMapper.builder().build();
     private static final String ID = "id";
     private static final String NIVEL = "nivel";
     public static final String APOIO = "apoio";
+    public static final String ADMIN = "admin";
 
     public record Conquista(String id, List<Long> limiares, ToLongFunction<Contagem> conta, boolean unica) {
         Conquista(String id, List<Long> limiares, ToLongFunction<Contagem> conta) {
@@ -77,7 +78,8 @@ public class ConquistaService {
                 new Conquista("mensagens", List.of(10L, 100L, 1000L),
                         c -> p.mensagens().countByDeId(c.uid()) + p.mensagensDeGrupo().countByDeId(c.uid())),
                 new Conquista("guias", List.of(1L, 5L, 10L), ConquistaService::guiasVistos),
-                new Conquista(APOIO, List.of(1L), c -> c.conta().isApoiador() ? 1 : 0, true));
+                new Conquista(APOIO, List.of(1L), c -> c.conta().isApoiador() ? 1 : 0, true),
+                new Conquista(ADMIN, List.of(1L), c -> c.conta().isAdmin() ? 1 : 0, true));
     }
 
     /* ---------- CONTAGENS ---------- */
@@ -142,6 +144,10 @@ public class ConquistaService {
         return List.of(s.split(","));
     }
 
+    private boolean escolhivel(String id) {
+        return lista.stream().anyMatch(q -> q.id().equals(id) && !q.unica());
+    }
+
     private ConquistaConta daConta(Long uid) {
         return repo.findById(uid).orElseGet(() -> new ConquistaConta(uid));
     }
@@ -193,21 +199,27 @@ public class ConquistaService {
         Map<String, Integer> avisados = leNiveis(c.conta().getAvisados());
         List<Map<String, Object>> conquistas = new ArrayList<>();
         List<Map<String, Object>> novas = new ArrayList<>();
+        List<Map<String, Object>> selos = new ArrayList<>();
         for (Conquista q : lista) {
             int nivel = c.niveis().get(q.id());
-            if (q.unica() && nivel < 1) continue;
+            if (nivel > avisados.getOrDefault(q.id(), 0)) novas.add(Map.of(ID, q.id(), NIVEL, nivel));
+            if (q.unica()) {
+                selos.add(Map.of(ID, q.id(), "tem", nivel > 0));
+                continue;
+            }
             Map<String, Object> x = new LinkedHashMap<>();
             x.put(ID, q.id());
             x.put("valor", c.valores().get(q.id()));
             x.put(NIVEL, nivel);
             x.put("limiares", q.limiares());
-            if (q.unica()) x.put("unica", true);
             conquistas.add(x);
-            if (nivel > avisados.getOrDefault(q.id(), 0)) novas.add(Map.of(ID, q.id(), NIVEL, nivel));
         }
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("conquistas", conquistas);
-        m.put("insignias", leInsignias(c.conta().getInsignias()).stream().filter(i -> c.niveis().getOrDefault(i, 0) > 0).toList());
+        m.put("selos", selos);
+        m.put("mostraApoio", u.isMostraApoio());
+        m.put("insignias", leInsignias(c.conta().getInsignias()).stream()
+                .filter(i -> escolhivel(i) && c.niveis().getOrDefault(i, 0) > 0).toList());
         m.put("esconde", c.conta().isEsconde());
         m.put("maximo", MAX_INSIGNIAS);
         m.put("novas", novas);
@@ -229,7 +241,7 @@ public class ConquistaService {
             if (escolhidas.size() > MAX_INSIGNIAS)
                 throw new IllegalArgumentException("escolha até " + MAX_INSIGNIAS + " insígnias");
             for (String i : escolhidas) {
-                if (c.niveis().getOrDefault(i, 0) < 1) throw new IllegalArgumentException("essa insígnia ainda não foi conquistada");
+                if (!escolhivel(i) || c.niveis().getOrDefault(i, 0) < 1) throw new IllegalArgumentException("essa insígnia ainda não foi conquistada");
             }
             conta.setInsignias(String.join(",", escolhidas));
         }
@@ -246,7 +258,7 @@ public class ConquistaService {
         List<Map<String, Object>> out = new ArrayList<>();
         for (String i : leInsignias(c.getInsignias())) {
             int n = niveis.getOrDefault(i, 0);
-            if (n > 0 && lista.stream().anyMatch(q -> q.id().equals(i))) out.add(Map.of(ID, i, NIVEL, n));
+            if (n > 0 && escolhivel(i)) out.add(Map.of(ID, i, NIVEL, n));
         }
         return out;
     }

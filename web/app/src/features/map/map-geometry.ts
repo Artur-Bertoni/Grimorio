@@ -1,3 +1,5 @@
+import { leNumero, numero as formata } from '@/shared/i18n/format'
+import { t as traduz } from '@/shared/i18n/i18n'
 import { primeiraLetra } from '@/shared/lib/text'
 
 /* ---------- TIPOS ---------- */
@@ -142,9 +144,7 @@ export function arredPts(pts: readonly Pt[]): Pt[] {
   return pts.map((q) => [arred(q[0]), arred(q[1])])
 }
 
-export function fmt(n: number): string {
-  return String(Math.round(n * 100) / 100).replace('.', ',')
-}
+export const fmt = (n: number): string => formata(n)
 
 export function limita(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v))
@@ -159,7 +159,7 @@ export function ladoDe(g: Grade): number {
 }
 
 export function escalaDe(g: Grade): number {
-  const e = Number(String(g.escala ?? '').replace(',', '.'))
+  const e = leNumero(g.escala)
   return Number.isFinite(e) && e > 0 ? e : 1
 }
 
@@ -266,9 +266,9 @@ export function distTrilha(t: readonly Pt[], g: Grade): number {
 }
 
 export function distTexto(casas: number, g: Grade): string {
-  const t = (fmt(casas * escalaDe(g)) + ' ' + String(g.unidade || '')).trim()
-  const c = fmt(casas)
-  return t + ' · ' + c + (c === '1' ? ' casa' : ' casas')
+  const medida = (fmt(casas * escalaDe(g)) + ' ' + String(g.unidade || '')).trim()
+  const n = fmt(casas)
+  return medida + ' · ' + (n === '1' ? traduz('1 casa') : traduz('{{n}} casas', { n }))
 }
 
 /* ---------- FORMAS ---------- */
@@ -573,7 +573,7 @@ export function formaDaArea(a: Area, g: Grade): FormaArea | null {
   if (L < 1) return null
   const ang = Math.atan2(a.b.y - a.a.y, a.b.x - a.a.x)
   const medida = (px: number) => (fmt((px / T) * escalaDe(g)) + ' ' + String(g.unidade || '')).trim()
-  if (a.tipo === 'circulo') return { k: 'c', x: a.a.x, y: a.a.y, r: L, txt: 'raio ' + medida(L) }
+  if (a.tipo === 'circulo') return { k: 'c', x: a.a.x, y: a.a.y, r: L, txt: traduz('raio {{n}}', { n: medida(L) }) }
   if (a.tipo === 'cone') {
     const meia = Math.atan(0.5)
     const R = L / Math.cos(meia)

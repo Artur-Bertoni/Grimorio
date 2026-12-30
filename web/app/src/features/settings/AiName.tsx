@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { useState } from 'react'
 import { iaArt, iaPergunta } from '@/features/library/search'
 import { lojaApp, salvarMesa } from '@/shared/state/state'
@@ -12,29 +14,29 @@ export function NomeDaIa() {
 
   function salva(): void {
     salvarMesa({ iaNome: nome.trim(), iaArt: art })
-    aviso('Nome salvo', 'ok')
+    aviso(t('Nome salvo'), 'ok')
   }
 
   return (
     <div className="fld" data-monta>
-      <span className="flb">Nome da IA</span>
+      <span className="flb">{t('Nome da IA')}</span>
       <div className="addrow">
         <label className="rotulo">
-          {'Artigo'}
+          {t('Artigo')}
           <select
             id="iaA"
             className="selmini iaart"
-            aria-label="Artigo antes do nome (ao, à, a)"
+            aria-label={t('Artigo antes do nome (ao, à, a)')}
             value={art}
             onChange={(e) => setArt(e.target.value)}
           >
-            <option value="ao">ao</option>
+            <option value="ao">{t('ao')}</option>
             <option value="à">à</option>
             <option value="a">a</option>
           </select>
         </label>
         <label className="rotulo cresce ianome">
-          {'Nome'}
+          {t('Nome')}
           <input
             id="iaN"
             className="inp"
@@ -45,15 +47,20 @@ export function NomeDaIa() {
           />
         </label>
         <button type="button" className="btn sec m" id="iaOk" onClick={salva}>
-          Salvar
+          {t('Salvar')}
         </button>
       </div>
       <p className="sm muted">
-        No botão da busca:{' '}
-        <b id="iaPrev" className="dourado">
-          {iaPergunta(nome.trim() || 'Claude', art)}
-        </b>
-        .
+        {frase(
+          t('No botão da busca: <1>{{iaPergunta}}</1>.', { iaPergunta: iaPergunta(nome.trim() || 'Claude', art) }),
+          [
+            (x) => (
+              <b id="iaPrev" className="dourado">
+                {x}
+              </b>
+            ),
+          ],
+        )}
       </p>
     </div>
   )

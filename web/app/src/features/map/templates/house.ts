@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { ultimoObj } from './molds-common'
 import {
   cada,
@@ -153,7 +154,7 @@ export function mansao(r: Sorteio): Planta {
   const porao = r.pick(salas.filter((s) => s.tipo !== 'banheiro'))
   if (porao && encosta(p, porao, 'escada', 1, 2)) {
     const es = ultimoObj(p)
-    if (es) marca(p, 'Escada para o porão', es.x + 0.5, es.y + es.h + 0.3, 'sangue')
+    if (es) marca(p, t('Escada para o porão'), es.x + 0.5, es.y + es.h + 0.3, 'sangue')
   }
   for (let k = 0; k < 40; k++) {
     const ax = r.int(1, C - 2)
@@ -163,8 +164,8 @@ export function mansao(r: Sorteio): Planta {
     }
   }
   const sl = salas.find((s) => s.tipo === 'sala') ?? salas[0]
-  if (sl) naSala(p, sl, 'Morador', 1)
-  if (porao) naSala(p, porao, 'Figura misteriosa', 1)
+  if (sl) naSala(p, sl, t('Morador'), 1)
+  if (porao) naSala(p, porao, t('Figura misteriosa'), 1)
   pjs(p, fx - 2, R - 3, 5, 2)
   if (r.chance(0.5)) espelha(p)
   return p

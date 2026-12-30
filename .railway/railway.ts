@@ -1,4 +1,4 @@
-import { bucket, defineRailway, github, postgres, preserve, project, ref, service, volume } from "railway/iac";
+import { bucket, defineRailway, github, image, postgres, preserve, project, ref, service, volume } from "railway/iac";
 
 const REPOSITORIO = "Artur-Bertoni/Grimorio";
 const DOMINIO = "rpggrimorio.com.br";
@@ -68,8 +68,20 @@ export default defineRailway(() => {
     },
   });
 
+  const relogio = service("RELOGIO", {
+    source: image("curlimages/curl:8.21.0"),
+    deploy: {
+      startCommand: '/bin/sh -c "curl -fsS --retry 20 --retry-delay 10 --retry-all-errors --max-time 60 $API_PING"',
+      cronSchedule: "10 20 * * *",
+      restartPolicyType: "NEVER",
+    },
+    env: {
+      API_PING: "http://${{API.RAILWAY_PRIVATE_DOMAIN}}:8080/api/ping",
+    },
+  });
+
   return project("Grimório", {
     environments: ["production"],
-    resources: [banco, midia, arquivos, api, web],
+    resources: [banco, midia, arquivos, api, web, relogio],
   });
 });

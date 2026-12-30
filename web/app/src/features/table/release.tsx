@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { navega } from '@/shared/navigation/navigation'
 import { Vazio } from '@/shared/ui/empty'
 import { alternaLib, EL, jaLib, type TipoElenco } from '@/features/cast/cast-state'
@@ -29,7 +30,7 @@ function Item({ tp, x, daSessao }: Readonly<{ tp: TipoElenco; x: ItemElenco; daS
         {on ? '✓' : ''}
       </span>
       <span className="cresce">{x.nome}</span>
-      {daSessao && <span className="mini">nesta {vmin('sessao')}</span>}
+      {daSessao && <span className="mini">{t('nesta {{sessao}}', { sessao: vmin('sessao') })}</span>}
     </button>
   )
 }
@@ -50,12 +51,12 @@ function Corpo({ sessaoId, fechar }: Readonly<{ sessaoId: string | null; fechar:
         if (cid !== null) navega({ tela: 'campanha', cid, view: 'elenco', sub: 'pistas', extra: '' })
       }}
     >
-      Criar {vmin('evidencias')} no Elenco
+      {t('Criar {{evidencias}} no Elenco', { evidencias: vmin('evidencias') })}
     </button>
   )
   return (
     <>
-      <p className="lead">Marque o que os {vmin('jogadores')} podem ver.</p>
+      <p className="lead">{t('Marque o que os {{jogadores}} podem ver.', { jogadores: vmin('jogadores') })}</p>
       {grupos.map((tp) => {
         const ids = idsDaSessao(sessao, tp)
         const lista = [...(elenco?.[tp] ?? [])].sort((a, b) => Number(ids.includes(b.id)) - Number(ids.includes(a.id)))
@@ -73,7 +74,7 @@ function Corpo({ sessaoId, fechar }: Readonly<{ sessaoId: string | null; fechar:
       {grupos.length > 0 && <p className="mt-4">{criar}</p>}
       {!grupos.length && (
         <Vazio chave="liberar" acao={criar}>
-          Nada no Elenco para liberar ainda.
+          {t('Nada no Elenco para liberar ainda.')}
         </Vazio>
       )}
     </>

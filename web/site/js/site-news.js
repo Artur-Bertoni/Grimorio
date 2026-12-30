@@ -13,7 +13,7 @@
   var todos=[];
   itens.forEach(function(d){ topicos(d).forEach(function(t){ if(!todos.includes(t))todos.push(t); }); });
   if(!todos.length)return;
-  todos.sort(function(a,b){ return a.localeCompare(b,"pt-BR"); });
+  todos.sort(function(a,b){ return a.localeCompare(b,document.documentElement.lang); });
   todos.forEach(function(t){ var o=document.createElement("option"); o.value=t; o.textContent=t; sel.appendChild(o); });
   function filtra(){
     var t=sel.value, vistos=[];
@@ -25,7 +25,7 @@
       d.querySelectorAll(".texto h3").forEach(function(h){ h.classList.toggle("nvfoco",!!t&&h.textContent.trim()===t); });
     });
     if(vistos.length&&!vistos.some(function(d){ return d.open; }))vistos[0].open=true;
-    conta.textContent=t?(vistos.length===1?"1 atualização":vistos.length+" atualizações"):"";
+    conta.textContent=t?(vistos.length===1?T("1 atualização"):T("{0} atualizações",vistos.length)):"";
   }
   sel.addEventListener("change",filtra);
   caixa.hidden=false;

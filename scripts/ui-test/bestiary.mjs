@@ -30,7 +30,7 @@ let n = 0;
 
 for (const tema of TEMAS) {
   for (const int of INT) {
-    const ctx = await nav.newContext({ viewport: { width: LARGURA, height: 900 } });
+    const ctx = await nav.newContext({ locale: 'pt-BR', viewport: { width: LARGURA, height: 900 } });
     await ctx.addInitScript(([t, i, g]) => {
       for (const id of g) localStorage.setItem('grim_tour_guia-' + id + '_1', '1');
       localStorage.setItem('grim_tema', t);

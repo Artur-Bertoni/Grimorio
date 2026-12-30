@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import type { Intensidade } from '@/immersion/types'
 
 export type Recomendacao = { nivel: Intensidade; motivos: string[] }
@@ -43,19 +44,19 @@ export async function recomendaIntensidade(): Promise<Recomendacao> {
   const n = navigator as NavegadorRico
   const motivos: string[] = []
   if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-    return { nivel: 'minimo', motivos: ['o aparelho pede menos movimento'] }
+    return { nivel: 'minimo', motivos: [t('o aparelho pede menos movimento')] }
   }
   const nucleos = n.hardwareConcurrency || 2
   const memoria = n.deviceMemory
   const gpu = placaDeVideo()
-  motivos.push(nucleos + ' núcleos')
-  if (memoria) motivos.push((memoria >= 8 ? '8 GB ou mais' : memoria + ' GB') + ' de memória')
+  motivos.push(t('{{nucleos}} núcleos', { nucleos }))
+  if (memoria) motivos.push(t('{{x}} de memória', { x: memoria >= 8 ? t('8 GB ou mais') : memoria + ' GB' }))
   let nivel: Intensidade
   if (!gpu.webgl2 || gpu.software) {
-    motivos.push('sem aceleração de vídeo')
+    motivos.push(t('sem aceleração de vídeo'))
     nivel = 'minimo'
   } else {
-    motivos.push('com aceleração de vídeo')
+    motivos.push(t('com aceleração de vídeo'))
     const mem = memoria ?? 8
     if (nucleos >= 8 && mem >= 8) nivel = 'epico'
     else if (nucleos >= 4 && mem >= 4) nivel = 'equilibrado'
@@ -63,15 +64,15 @@ export async function recomendaIntensidade(): Promise<Recomendacao> {
   }
   const telaGrande = screen.width * screen.height * devicePixelRatio ** 2 > 3840 * 2160
   if (telaGrande && nivel === 'epico' && nucleos < 12) {
-    motivos.push('tela muito grande')
+    motivos.push(t('tela muito grande'))
     nivel = 'equilibrado'
   }
   if (n.connection?.saveData) {
-    motivos.push('economia de dados ligada')
+    motivos.push(t('economia de dados ligada'))
     nivel = desce(nivel)
   }
   if (await bateriaFraca(n)) {
-    motivos.push('bateria fraca')
+    motivos.push(t('bateria fraca'))
     nivel = desce(nivel)
   }
   return { nivel, motivos }

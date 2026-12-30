@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Rajada, SkinDado, TokenCor } from '@/immersion/types'
 import ambiente from './ambient'
@@ -119,17 +120,39 @@ const dado: SkinDado = {
 /* ---------- MANIFESTO ---------- */
 
 const rotulos: Manifesto['rotulos'] = {
-  critico: 'Sobrecarga',
-  falha: 'Pane',
-  combate: 'Alerta de combate',
-  vitoria: 'Ameaça neutralizada',
-  nivel: 'Atualização instalada',
-  queda: 'Sinal perdido',
-  descanso: 'Modo de espera',
-  mensagem: 'Transmissão',
-  carregando: 'Sincronizando',
-  despertando: 'Religando a rede',
-  salvou: 'Gravado',
+  get critico() {
+    return traduz('Sobrecarga')
+  },
+  get falha() {
+    return traduz('Pane')
+  },
+  get combate() {
+    return traduz('Alerta de combate')
+  },
+  get vitoria() {
+    return traduz('Ameaça neutralizada')
+  },
+  get nivel() {
+    return traduz('Atualização instalada')
+  },
+  get queda() {
+    return traduz('Sinal perdido')
+  },
+  get descanso() {
+    return traduz('Modo de espera')
+  },
+  get mensagem() {
+    return traduz('Transmissão')
+  },
+  get carregando() {
+    return traduz('Sincronizando')
+  },
+  get despertando() {
+    return traduz('Religando a rede')
+  },
+  get salvou() {
+    return traduz('Gravado')
+  },
 }
 
 const valor = (v: number | undefined) => (v === undefined ? '' : String(v))
@@ -216,7 +239,12 @@ const manifesto: Manifesto = {
       som: 'mensagem',
       banner: (d) =>
         d.texto
-          ? { titulo: d.texto, sub: d.privado ? 'Transmissão privada' : rotulos.mensagem, classe: 'mensagem', ms: 6000 }
+          ? {
+              titulo: d.texto,
+              sub: d.privado ? traduz('Transmissão privada') : rotulos.mensagem,
+              classe: 'mensagem',
+              ms: 6000,
+            }
           : null,
     },
     revela: { som: 'revela' },
@@ -226,25 +254,31 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos,
-  dicas: [
-    'Atalho de rede: Ctrl+K ou / abre a busca dentro da campanha.',
-    'Apagou sem querer? Ctrl+Z desfaz a remoção por alguns segundos.',
-    'No mapa, R mede a distância, V volta a mover e I escolhe o ping.',
-    'Esc fecha a janela de cima; o Voltar do navegador também.',
-    'Sinal pesado demais? Mais ações › Imersão troca a intensidade na hora.',
-    'Clarões, tremor e cursor do tema desligam um a um em Configurações › Imersão.',
-    'Arraste pelas três barrinhas para reordenar qualquer lista.',
-    'Cada aba tem um tour: o botão ? ao lado do título o abre.',
-  ],
-  vazio: [
-    'Nenhum sinal neste setor.',
-    'Diretório vazio.',
-    'Só estática por aqui.',
-    'Nada no buffer ainda.',
-    'Canal aberto, nenhum dado.',
-    'A varredura não achou nada.',
-  ],
-  prologo: 'A chuva de dados não para: conecte-se e grave seu nome na rede.',
+  get dicas() {
+    return [
+      traduz('Atalho de rede: Ctrl+K ou / abre a busca dentro da campanha.'),
+      traduz('Apagou sem querer? Ctrl+Z desfaz a remoção por alguns segundos.'),
+      traduz('No mapa, R mede a distância, V volta a mover e I escolhe o ping.'),
+      traduz('Esc fecha a janela de cima; o Voltar do navegador também.'),
+      traduz('Sinal pesado demais? Mais ações › Imersão troca a intensidade na hora.'),
+      traduz('Clarões, tremor e cursor do tema desligam um a um em Configurações › Imersão.'),
+      traduz('Arraste pelas três barrinhas para reordenar qualquer lista.'),
+      traduz('Cada aba tem um tour: o botão ? ao lado do título o abre.'),
+    ]
+  },
+  get vazio() {
+    return [
+      traduz('Nenhum sinal neste setor.'),
+      traduz('Diretório vazio.'),
+      traduz('Só estática por aqui.'),
+      traduz('Nada no buffer ainda.'),
+      traduz('Canal aberto, nenhum dado.'),
+      traduz('A varredura não achou nada.'),
+    ]
+  },
+  get prologo() {
+    return traduz('A chuva de dados não para: conecte-se e grave seu nome na rede.')
+  },
   dado,
   quique: {
     n: 12,

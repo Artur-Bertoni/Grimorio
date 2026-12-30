@@ -4,8 +4,9 @@ import { logoTexto } from '@/shared/ui/Logo'
 import { contextoTransicao } from '@/immersion'
 import { ativaTema, temaCarregado } from '@/immersion/registry'
 import { nivelAgora } from '@/motion/level'
-import { esquemaDe, paletaDe, prefEsquema } from './scheme'
-import { CORPO, ESTILOS, TEMAS } from './themes'
+import { paletaDe } from './scheme'
+import { peleDe, vesteDe } from './skin'
+import { TEMAS } from './themes'
 
 type Origem = { x: number; y: number }
 
@@ -42,34 +43,18 @@ function atualizaFavicon(pele: Record<string, string>): void {
 }
 
 export function aplicarTema(id: string, foraDeCampanha: boolean): void {
-  const tema = TEMAS[id] ?? (TEMAS[PADRAO] as NonNullable<(typeof TEMAS)[string]>)
-  const estilo = ESTILOS[tema.estilo] ?? (ESTILOS.terror as NonNullable<(typeof ESTILOS)[string]>)
+  const { tema, estilo, esquema, v: pele } = vesteDe(id)
   const r = document.documentElement
-  const fontes = { disp: estilo.disp, body: estilo.body ?? CORPO }
-  const esquema = esquemaDe(tema)
-  const outro = esquema === 'dark' ? 'light' : 'dark'
-  const pele: Record<string, string> = { ...(esquema === tema.esquema ? tema.v : tema.alt), ...fontes }
   for (const [k, v] of Object.entries(pele)) r.style.setProperty('--' + k, v)
   atualizaFavicon(pele)
   r.style.setProperty('color-scheme', esquema)
-  r.dataset.tema = TEMAS[id] ? id : PADRAO
-  ativaTema(r.dataset.tema)
-  r.dataset.estilo = tema.estilo
+  r.dataset.tema = tema
+  ativaTema(tema)
+  r.dataset.estilo = estilo
   r.dataset.esquema = esquema
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', esquema)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', pele.bg2 ?? '')
-  if (foraDeCampanha)
-    gravarLocal(
-      'grim_pele',
-      JSON.stringify({
-        v: pele,
-        estilo: tema.estilo,
-        esquema,
-        tema: r.dataset.tema,
-        sistema: prefEsquema() === 'sistema',
-        outro: { v: { ...(outro === tema.esquema ? tema.v : tema.alt), ...fontes }, esquema: outro },
-      }),
-    )
+  if (foraDeCampanha) gravarLocal('grim_pele', peleDe(tema))
 }
 
 function temaSegue(): boolean {

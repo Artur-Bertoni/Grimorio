@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { type Elipse } from './camp'
 import {
   type Area,
@@ -83,8 +84,8 @@ export function arena(r: Sorteio): Planta {
   reservaPortas(p)
   coberturas(p, el, gy, zonas.piso)
   obj(p, 'estatua', Math.floor(el.cx) - 1, Math.floor(el.cy) - 1, 2, 2, { bloq: 'parede', folga: 0.3 })
-  marca(p, 'Camarote', el.cx, 1, 'ouro', true)
-  npcs(p, 'Oponente', 3, C - 5, gy - 1, 5, 4)
+  marca(p, traduz('Camarote'), el.cx, 1, 'ouro', true)
+  npcs(p, traduz('Oponente'), 3, C - 5, gy - 1, 5, 4)
   pjs(p, 0, gy - 1, 5, 4)
   return p
 }

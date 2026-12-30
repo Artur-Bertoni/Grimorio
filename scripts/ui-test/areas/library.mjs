@@ -153,8 +153,16 @@ export default async function areaBiblioteca() {
   await pg.locator('#bbList [data-pub]').first().waitFor({ timeout: 10000 }).catch(() => {});
   ok(/Livro de regras/.test(await pg.locator('#bbList').innerText()), 'lista o livro');
   ok((await pg.locator('[data-pub]').getAttribute('aria-pressed')) === 'false', 'o livro comeca privado');
-  ok((await pg.locator('#bbList [data-del], #bbList [data-ren], #bbList [data-reidx]').count()) === 0 && (await pg.locator('#bbList .arow button').count()) === 3,
-    'cada livro tem so o olho, Abrir e o menu');
+  ok((await pg.locator('#bbList [data-del], #bbList [data-ren], #bbList [data-reidx]').count()) === 0 && (await pg.locator('#bbList .lvcard [data-abrir]').count()) >= 1,
+    'cada livro e um cartao com a capa, o nome, o olho e o menu');
+  await pg.locator('[data-lv="lista"]').click();
+  await espera(300);
+  ok((await pg.locator('#bbList .arow button').count()) === 3, 'em lista, cada livro tem o nome, o olho e o menu');
+  await pg.reload();
+  await espera(1500);
+  ok((await pg.locator('[data-lv="lista"]').getAttribute('aria-pressed')) === 'true', 'a escolha entre capas e lista fica guardada');
+  await pg.locator('[data-lv="capas"]').click();
+  await espera(300);
   await pg.locator('[data-pub]').click();
   await pg.locator('[data-pub][aria-pressed="true"]').waitFor({ timeout: 5000 }).catch(() => {});
   ok(/veem\. Clique para esconder/i.test(await pg.locator('[data-pub]').getAttribute('title')) && (await pg.locator('[data-pub]').getAttribute('aria-pressed')) === 'true',
@@ -220,6 +228,7 @@ export default async function areaBiblioteca() {
   await pg.locator('#bbList [data-ver]').first().click();
   await espera(600);
   ok((await pg.locator('.proj img').count()) === 1, 'a imagem abre em tela cheia');
+  ok(/Esc/.test(await pg.locator('.projdica').innerText().catch(() => '')), 'por uns segundos a tela diz como fechar');
   await fecha();
   await foto('43-biblioteca-imagens');
   await evidenciaDaImagem();
@@ -363,8 +372,12 @@ export default async function areaBiblioteca() {
   await ctx.request.post(B + '/__ia/0');
 
   titulo('ficha pelos livros');
-  await vaiPara('#/c/1/elenco/fichas');
-  await acao(pg.locator('#fxNova'), 'Pelos livros');
+  await vaiPara('#/c/1/elenco');
+  await pg.locator('#elNovo').click();
+  await espera(900);
+  await pg.locator('.ov [data-f="nome"]').fill('Bruma');
+  await pg.locator('.ov [data-f="base"]').selectOption('livros');
+  await pg.keyboard.press('Control+Enter');
   await pg.locator('.ov .flcampo').first().waitFor({ timeout: 5000 });
   const lidos = await pg.locator('.ov .flcampo').allInnerTexts();
   ok(lidos.some((x) => /Agilidade/.test(x)) && lidos.some((x) => /Acrobacia/.test(x)) && lidos.some((x) => x.includes('Pontos de vida (PV)')) && lidos.some((x) => /Defesa/.test(x)),
@@ -379,13 +392,11 @@ export default async function areaBiblioteca() {
     && mod.some((c) => /Pontos de vida/i.test(c.rot) && c.tipo === 'barra'), 'usar como modelo grava so os campos marcados, com secao e tipo');
   await pg.locator('#flFicha').click();
   await espera(1200);
-  await pg.locator('#fxNome').fill('Bruma');
-  await espera(1400);
   await fecha();
   await fecha();
   const bruma = JSON.parse(((await fichas()).find((f) => f.nome === 'Bruma') || { json: '{"campos":[]}' }).json).campos;
   ok(bruma.some((c) => c.rot === 'Acrobacia' && c.sec === 'Perícias'), 'criar uma ficha com isso cria a ficha com os campos achados');
-  ok(await semJanela(), 'Esc fecha a edicao e depois a ficha');
+  ok(await semJanela(), 'Esc fecha a janela');
   await pg.unroute('**/api/c/1/indice');
   await mundoSozinho();
   await trilhaDoJogador();

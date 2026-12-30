@@ -32,7 +32,7 @@ export default async function areaCasca() {
   ok(y > 100 && Math.abs(yVolta - y) < 30, 'Voltar devolve a rolagem (' + y + ' -> ' + yVolta + ')');
 
   titulo('ir a outra aba e voltar antes de a troca terminar');
-  await vaiPara('#/c/1/elenco/npcs');
+  await vaiPara('#/c/1/elenco/locais');
   await pg.locator('#view h1').first().waitFor({ timeout: 5000 }).catch(() => {});
   await pg.evaluate(async () => {
     const vai = (a) => document.querySelector('.tabs [data-aba="' + a + '"]').click();

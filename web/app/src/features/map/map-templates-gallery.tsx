@@ -4,9 +4,10 @@ import { criaMapa } from './map-actions'
 import { CASA_MOLDE, FILTROS, gera, MOLDES, type Molde } from './map-templates'
 import { pinta } from './templates/paint'
 import { elementos, sementeNova, type Planta } from './templates/plan'
-import { lojaApp, vocabAgora } from '@/shared/state/state'
-import { norm } from '@/shared/lib/text'
-import { upload } from '@/shared/lib/transfer'
+import { t } from '@/shared/i18n/i18n'
+import { vocabAgora } from '@/shared/state/state'
+import { enviaImagemDoMapa, imagemDaPlanta } from './map-image'
+import { importaMapa } from './map-import-window'
 import { novoMapaBranco, novoMapaImagem } from './map-forms'
 import { aviso, janela } from '@/shared/layers/layers'
 
@@ -34,57 +35,26 @@ function resumo(p: Planta): string {
   const els = elementos(p)
   const portas = els.filter((e) => e.tipo === 'PAREDE' && e.dados.kind === 'porta').length
   const npcs = els.filter((e) => e.tipo === 'TOKEN' && !e.visivel).length
-  return (
-    portas +
-    ' portas, ' +
-    npcs +
-    ' ' +
-    Vm(npcs === 1 ? 'npc' : 'npcs') +
-    ' escondidos dos ' +
-    vmin('jogadores') +
-    ' e 4 lugares para ' +
-    vmin('personagens') +
-    '. A névoa começa pela visão: ligue cada ' +
-    vmin('personagem') +
-    ' a uma ' +
-    vmin('ficha') +
-    ' ou a um ' +
-    vmin('jogador') +
-    ' no formulário do ' +
-    vmin('token') +
-    '.'
+  return t(
+    '{{portas}} portas, {{npcs}} {{Vm}} escondidos dos {{jogadores}} e 4 lugares para {{personagens}}. A névoa começa pela visão: ligue cada {{personagem}} a uma {{ficha}} ou a um {{jogador}} no formulário do {{token}}.',
+    {
+      portas,
+      npcs,
+      Vm: Vm(npcs === 1 ? 'npc' : 'npcs'),
+      jogadores: vmin('jogadores'),
+      personagens: vmin('personagens'),
+      personagem: vmin('personagem'),
+      ficha: vmin('ficha'),
+      jogador: vmin('jogador'),
+      token: vmin('token'),
+    },
   )
-}
-
-async function imagemDe(p: Planta): Promise<Blob> {
-  const cv = document.createElement('canvas')
-  pinta(cv, p, 1, false)
-  const b = await new Promise<Blob | null>((ok) => cv.toBlob(ok, 'image/webp', 0.86))
-  if (!b) throw new Error('Não consegui desenhar o ' + vocabAgora().vmin('mapa'))
-  return b
-}
-
-async function enviaImagem(p: Planta, nome: string): Promise<string> {
-  const b = await imagemDe(p)
-  const ext = b.type === 'image/webp' ? 'webp' : 'png'
-  const arquivo =
-    (norm(nome)
-      .replaceAll(/[^a-z0-9]+/g, '-')
-      .replaceAll(/(^-)|(-$)/g, '') || 'mapa') +
-    '.' +
-    ext
-  const fd = new FormData()
-  fd.append('nome', nome)
-  fd.append('arquivo', new File([b], arquivo, { type: b.type }))
-  const r = await upload<{ arquivo?: string }>('/api/c/' + (lojaApp.get().cid ?? 0) + '/midia/img', fd)
-  if (!r?.arquivo) throw new Error('A imagem do ' + vocabAgora().vmin('mapa') + ' não foi enviada')
-  return r.arquivo
 }
 
 async function criaDoMolde(p: Planta, nome: string): Promise<boolean> {
   let imagem: string
   try {
-    imagem = await enviaImagem(p, nome)
+    imagem = await enviaImagemDoMapa(await imagemDaPlanta(p), nome)
   } catch (e) {
     if ((e as { status?: number })?.status !== 507) aviso(mensagemDeErro(e), 'erro')
     return false
@@ -105,6 +75,15 @@ async function criaDoMolde(p: Planta, nome: string): Promise<boolean> {
 
 /* ---------- GALERIA ---------- */
 
+function IconeParedes() {
+  return (
+    <svg viewBox="0 0 48 32" className="mmicone" aria-hidden="true">
+      <path d="M4 4h40v24H28M20 28H4V4M24 4v9M24 19v3M4 18h12" />
+      <path className="fina" d="M20 28a8 8 0 0 1 8-8" />
+    </svg>
+  )
+}
+
 function Galeria({ fechar }: Readonly<{ fechar: () => void }>) {
   const { vmin } = vocabAgora()
   const [filtro, setFiltro] = useState(filtroAtual)
@@ -113,7 +92,7 @@ function Galeria({ fechar }: Readonly<{ fechar: () => void }>) {
   useEffect(() => {
     const cvs = [...(lista.current?.querySelectorAll<HTMLCanvasElement>('canvas[data-mm-prev]') ?? [])]
     let i = 0
-    let t = 0
+    let relogio = 0
     const proxima = () => {
       const cv = cvs[i++]
       if (!cv) return
@@ -122,10 +101,10 @@ function Galeria({ fechar }: Readonly<{ fechar: () => void }>) {
         const p = gera(m, sementeDe(m.id))
         pinta(cv, p, (300 * dpr()) / (p.cols * CASA_MOLDE), true)
       }
-      t = globalThis.setTimeout(proxima, 0)
+      relogio = globalThis.setTimeout(proxima, 0)
     }
-    t = globalThis.setTimeout(proxima, 0)
-    return () => globalThis.clearTimeout(t)
+    relogio = globalThis.setTimeout(proxima, 0)
+    return () => globalThis.clearTimeout(relogio)
   }, [])
 
   const filtra = (f: string) => {
@@ -136,6 +115,7 @@ function Galeria({ fechar }: Readonly<{ fechar: () => void }>) {
     fechar()
     if (k === 'branco') novoMapaBranco(voltar)
     else if (k === 'imagem') novoMapaImagem(voltar)
+    else if (k === 'pronto') importaMapa(voltar)
     else {
       const m = MOLDES.find((x) => x.id === k)
       if (m) abreMolde(m)
@@ -144,9 +124,9 @@ function Galeria({ fechar }: Readonly<{ fechar: () => void }>) {
 
   return (
     <>
-      <p className="sm muted m0">Os moldes vêm prontos e podem ser editados à vontade.</p>
-      <fieldset className="fchips" aria-label="Filtrar os moldes por estilo">
-        {FILTROS.map(([v, rot]) => (
+      <p className="sm muted m0">{t('Os moldes vêm prontos e podem ser editados à vontade.')}</p>
+      <fieldset className="fchips" aria-label={t('Filtrar os moldes por estilo')}>
+        {FILTROS().map(([v, rot]) => (
           <button
             key={v}
             type="button"
@@ -166,8 +146,8 @@ function Galeria({ fechar }: Readonly<{ fechar: () => void }>) {
               +
             </span>
             <span className="mmtx">
-              <b>Grade em branco</b>
-              <span>Para desenhar do zero.</span>
+              <b>{t('Grade em branco')}</b>
+              <span>{t('Para desenhar do zero.')}</span>
             </span>
           </button>
         </li>
@@ -177,8 +157,19 @@ function Galeria({ fechar }: Readonly<{ fechar: () => void }>) {
               ↑
             </span>
             <span className="mmtx">
-              <b>Enviar uma imagem</b>
-              <span>Use um {vmin('mapa')} que você já tem.</span>
+              <b>{t('Enviar uma imagem')}</b>
+              <span>{t('Use um {{mapa}} que você já tem.', { mapa: vmin('mapa') })}</span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button type="button" className="mmcard" data-mm="pronto" onClick={() => escolhe('pronto')}>
+            <span className="mmprev mmsem" aria-hidden="true">
+              <IconeParedes />
+            </span>
+            <span className="mmtx">
+              <b>{t('Importar com paredes')}</b>
+              <span>{t('Arquivo .dd2vtt ou .uvtt, do Dungeondraft e de outros.')}</span>
             </span>
           </button>
         </li>
@@ -199,7 +190,10 @@ function Galeria({ fechar }: Readonly<{ fechar: () => void }>) {
 }
 
 export function abrirMoldes(origem?: Element | null): void {
-  janela('Novo ' + vocabAgora().vmin('mapa'), (fechar) => <Galeria fechar={fechar} />, { larga: true, origem })
+  janela(t('Novo {{mapa}}', { mapa: vocabAgora().vmin('mapa') }), (fechar) => <Galeria fechar={fechar} />, {
+    larga: true,
+    origem,
+  })
 }
 
 /* ---------- UM MOLDE ---------- */
@@ -227,7 +221,7 @@ function UmMolde({ m, fechar }: Readonly<{ m: Molde; fechar: () => void }>) {
     const n = nome.trim()
     if (!n) {
       campo.current?.focus()
-      aviso('Dê um nome ao ' + vmin('mapa') + '.', 'aviso')
+      aviso(t('Dê um nome ao {{mapa}}.', { mapa: vmin('mapa') }), 'aviso')
       return
     }
     setCriando(true)
@@ -238,14 +232,12 @@ function UmMolde({ m, fechar }: Readonly<{ m: Molde; fechar: () => void }>) {
       }
       fechar()
       aviso(
-        Vm('mapa') +
-          ' criado. Os ' +
-          Vm('npcs') +
-          ' estão escondidos; os ' +
-          vmin('personagens') +
-          ' esperam a ' +
-          vmin('ficha') +
-          ' de cada um.',
+        t('{{mapa}} criado. Os {{npcs}} estão escondidos; os {{personagens}} esperam a {{ficha}} de cada um.', {
+          mapa: Vm('mapa'),
+          npcs: Vm('npcs'),
+          personagens: vmin('personagens'),
+          ficha: vmin('ficha'),
+        }),
         'ok',
       )
     })
@@ -258,7 +250,7 @@ function UmMolde({ m, fechar }: Readonly<{ m: Molde; fechar: () => void }>) {
         id="mmGrande"
         ref={tela}
         role="img"
-        aria-label={'Prévia do ' + vmin('mapa') + ' ' + m.nome}
+        aria-label={t('Prévia do {{mapa}} {{nome}}', { mapa: vmin('mapa'), nome: m.nome })}
       />
       <p className="sm muted m0" id="mmResumo">
         {resumo(planta)}
@@ -266,7 +258,7 @@ function UmMolde({ m, fechar }: Readonly<{ m: Molde; fechar: () => void }>) {
       <div className="form">
         <label>
           <span className="frotx">
-            Nome
+            {t('Nome')}
             <span className="obrig" aria-hidden="true">
               *
             </span>
@@ -291,10 +283,10 @@ function UmMolde({ m, fechar }: Readonly<{ m: Molde; fechar: () => void }>) {
       </div>
       <div className="linha">
         <button type="button" className="btn" id="mmCria" disabled={criando} onClick={cria}>
-          {criando ? 'Criando…' : 'Criar o ' + vmin('mapa')}
+          {criando ? t('Criando…') : t('Criar o {{mapa}}', { mapa: vmin('mapa') })}
         </button>
         <button type="button" className="btn sec" id="mmOutro" disabled={criando} onClick={outro}>
-          Gerar outro
+          {t('Gerar outro')}
         </button>
       </div>
     </div>
@@ -302,5 +294,9 @@ function UmMolde({ m, fechar }: Readonly<{ m: Molde; fechar: () => void }>) {
 }
 
 function abreMolde(m: Molde): void {
-  janela('Molde · ' + m.nome, (fechar) => <UmMolde m={m} fechar={fechar} />, { larga: true, voltar, foco: '#mmNome' })
+  janela(t('Molde · {{nome}}', { nome: m.nome }), (fechar) => <UmMolde m={m} fechar={fechar} />, {
+    larga: true,
+    voltar,
+    foco: '#mmNome',
+  })
 }

@@ -68,6 +68,10 @@ public class SegundaEtapaController {
             etapa.esquece(req);
             return ResponseEntity.status(401).body(Map.of(ERRO, "esta conta foi desativada", CODIGO, "conta-desativada"));
         }
+        if (u.estaBloqueada()) {
+            etapa.esquece(req);
+            return ResponseEntity.status(401).body(br.com.grimorio.security.Bloqueio.corpo(u));
+        }
         String codigo = c == null || c.codigo == null ? "" : c.codigo.replaceAll("\\s", "");
         if (codigo.isEmpty()) return ResponseEntity.status(400).body(Map.of(ERRO, "digite o código do app autenticador", CODIGO, "duas-etapas"));
         if (!duasEtapas.confere(u.getId(), codigo)) {

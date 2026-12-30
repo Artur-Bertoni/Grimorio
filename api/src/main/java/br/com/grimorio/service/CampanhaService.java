@@ -89,6 +89,7 @@ public class CampanhaService {
                 m.put("resumoPublico", c.getResumoPublico() == null ? "" : c.getResumoPublico());
                 m.put("frequencia", c.getFrequencia() == null ? "" : c.getFrequencia());
                 m.put("escondeLotada", c.isEscondeLotada());
+                m.put("publicaResumos", c.isPublicaResumos());
                 m.put("temaPublico", c.getTemaPublico() == null ? "" : c.getTemaPublico());
                 m.put("jogadores", membros.findByCampanhaIdOrderByPapelAscIdAsc(c.getId()).stream().filter(x -> x.getPapel() == Papel.JOGADOR).count());
             }
@@ -112,7 +113,7 @@ public class CampanhaService {
     @Transactional
     public Campanha criar(Long donoId, String nome, String sistema) {
         String n = nome == null ? "" : nome.trim();
-        if (n.length() < 2) throw new IllegalArgumentException("de um nome a campanha");
+        if (n.length() < 2) throw new IllegalArgumentException("dê um nome à campanha");
         Campanha c = new Campanha();
         c.setNome(n);
         c.setSistema(sistema == null ? "" : sistema.trim());
@@ -126,7 +127,7 @@ public class CampanhaService {
     public record Edicao(String nome, String sistema, String descricao, String tema,
                          Boolean arquivada, String capa, Boolean rolagensAbertas) { }
 
-    public record Divulgacao(Boolean publica, Integer vagas, String resumo, String frequencia, Boolean escondeLotada, String tema) { }
+    public record Divulgacao(Boolean publica, Integer vagas, String resumo, String frequencia, Boolean escondeLotada, String tema, Boolean publicaResumos) { }
 
     private static final java.util.regex.Pattern TEMA = java.util.regex.Pattern.compile("[a-z][a-z0-9-]{0,39}");
 
@@ -149,6 +150,7 @@ public class CampanhaService {
         }
         if (d.vagas() != null) c.setVagas(Math.clamp(d.vagas(), 0, 99));
         if (d.escondeLotada() != null) c.setEscondeLotada(d.escondeLotada());
+        if (d.publicaResumos() != null) c.setPublicaResumos(d.publicaResumos());
         if (d.tema() != null) {
             String t = d.tema().strip();
             if (!t.isEmpty() && !TEMA.matcher(t).matches()) throw new IllegalArgumentException("tema inválido");
@@ -209,6 +211,7 @@ public class CampanhaService {
             x.put("papel", m.getPapel().name());
             x.put("dono", Objects.equals(c.getDonoId(), u.getId()));
             x.put("foto", br.com.grimorio.service.social.PerfilService.versao(u));
+            x.put("selos", u.selos());
             out.add(x);
         }
         return out;

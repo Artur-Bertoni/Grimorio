@@ -1,3 +1,6 @@
+import { doSite } from '@/shared/i18n/site'
+import { t } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { useState } from 'react'
 import { Formulario } from '@/shared/forms/form'
 import { ASSUNTOS, camposSuporte, enviaSuporte, type PedidoSuporte } from '@/features/support/support'
@@ -9,26 +12,28 @@ export function Suporte() {
   return (
     <>
       <p className="lead" data-monta>
-        Conte o que aconteceu.
+        {t('Conte o que aconteceu.')}
       </p>
-      <div data-monta>
+      <div className="colunaform" data-monta>
         <Formulario
           key={n}
           campos={camposSuporte()}
           valor={VAZIO}
           fechar={() => setN((x) => x + 1)}
           o={{
-            rotSalvar: 'Enviar',
-            rotOcupado: 'Enviando…',
+            rotSalvar: t('Enviar'),
+            rotOcupado: t('Enviando…'),
             espera: true,
             naPagina: true,
             intro: (
               <>
-                Quer ajudar a manter o Grimório no ar?{' '}
-                <a href="/sobre#apoie" target="_blank" rel="noopener">
-                  Apoie o projeto
-                </a>
-                .
+                {frase(t('Quer ajudar a manter o Grimório no ar? <1>Apoie o projeto</1>.'), [
+                  (x) => (
+                    <a href={doSite('/sobre#apoie')} target="_blank" rel="noopener">
+                      {x}
+                    </a>
+                  ),
+                ])}
               </>
             ),
             salvar: enviaSuporte,

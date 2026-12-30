@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { useIsPresent } from 'motion/react'
 import { useRef } from 'react'
 import { useRota } from '@/shared/navigation/navigation'
@@ -20,8 +21,8 @@ export function BotaoGuia() {
       type="button"
       className="ibtn ico guiab"
       data-guia={id}
-      title={'Tour: ' + g.nome}
-      aria-label={'Abrir o tour: ' + g.nome}
+      title={t('Tour: {{nome}}', { nome: g.nome })}
+      aria-label={t('Abrir o tour: {{nome}}', { nome: g.nome })}
       onClick={() => {
         void abrirGuia(id)
       }}

@@ -4,6 +4,7 @@ import br.com.grimorio.model.Papel;
 import br.com.grimorio.repo.*;
 import br.com.grimorio.service.map.MapaService;
 import br.com.grimorio.service.media.MidiaService;
+import br.com.grimorio.service.social.AgendaService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,12 +25,13 @@ public class ApagaCampanhaService {
     private final FichaRepo fichas;
     private final UsuarioRepo usuarios;
     private final PedidoEntradaRepo pedidos;
+    private final AgendaService agenda;
 
     public ApagaCampanhaService(CampanhaService camp, MidiaService midia, MapaService mapas, // NOSONAR
                                 CampanhaRepo campanhas, DocumentoRepo documentos, AnotacaoRepo anotacoes,
                                 MuralRepo mural, MembroRepo membros, ConviteRepo convites,
                                 RolagemRepo rolagens, FichaRepo fichas, UsuarioRepo usuarios,
-                                PedidoEntradaRepo pedidos) {
+                                PedidoEntradaRepo pedidos, AgendaService agenda) {
         this.camp = camp;
         this.midia = midia;
         this.mapas = mapas;
@@ -43,6 +45,7 @@ public class ApagaCampanhaService {
         this.fichas = fichas;
         this.usuarios = usuarios;
         this.pedidos = pedidos;
+        this.agenda = agenda;
     }
 
     @Transactional(rollbackFor = IOException.class)
@@ -69,6 +72,7 @@ public class ApagaCampanhaService {
         mapas.apagarDaCampanha(cid);
         convites.deleteByCampanhaId(cid);
         pedidos.deleteByCampanhaId(cid);
+        agenda.apagaDaCampanha(cid);
         membros.deleteByCampanhaId(cid);
         midia.apagarTudoDaCampanha(cid);
         campanhas.deleteById(cid);

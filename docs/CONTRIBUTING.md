@@ -25,7 +25,8 @@ A api precisa do JDK 25 e do Maven. Como subir tudo está no `README.md`.
 | `npm run lint` / `lint:fix` | ESLint no app, em `web/site/js` e em `scripts/` (com a fronteira entre áreas) |
 | `npm run format` / `format:check` | Prettier no TS, no TSX e no CSS do app, e no `site.css` |
 | `npm run cycles` | ciclos de import que rodam na carga |
-| `npm run check` | tipos, testes de unidade, lint, formato e ciclos juntos: é o que o CI roda no job `qualidade` |
+| `npm run i18n` | junta os textos do `t` nos dicionários; com `-- --confere`, só diz se falta rodar |
+| `npm run check` | tipos, testes de unidade, lint, formato, ciclos e textos juntos: é o que o CI roda no job `qualidade` |
 | `npm test` / `test:e2e` | o teste de tela (precisa do stub rodando: `node stub.mjs` em `scripts/ui-test`) |
 
 O lint mora em `scripts/lint/` e traz o TypeScript 6.0 só para o `typescript-eslint`, que ainda não aceita o 7. O app
@@ -110,5 +111,5 @@ compilador. Se ele entrar, elas entram junto. `eslint-disable`, `@ts-ignore` e `
 
 Quem commita é o dono, na `main`.
 
-Mudança que a pessoa vê entra na nota do dia em `web/site/texts/updates/` (uma por dia, no máximo). O formato está no
+Mudança que a pessoa vê entra na nota do dia em `web/site/texts/pt/updates/` (uma por dia, no máximo). O formato está no
 `.claude/CLAUDE.md`, em "Novidades".

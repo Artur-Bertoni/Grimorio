@@ -41,10 +41,10 @@ const ARESTAS =
 
 const css = (k: string) => `var(--${k})`
 
-export function Logo({ className }: Readonly<{ className?: string }>) {
+export function Logo({ className, solta }: Readonly<{ className?: string; solta?: boolean }>) {
   return (
     <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-      <ellipse cx="12" cy="23.1" rx="7.5" ry=".9" fill={css('bg')} fillOpacity=".55" />
+      {!solta && <ellipse cx="12" cy="23.1" rx="7.5" ry=".9" fill={css('bg')} fillOpacity=".55" />}
       {POLIGONOS.map((p) => (
         <polygon key={p.pontos + p.cor} points={p.pontos} fill={css(p.cor)} fillOpacity={p.opacidade ?? undefined} />
       ))}

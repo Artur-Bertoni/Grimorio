@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { lojaGuia, mudaGuia, type CenaGuia, type Guia, type SessaoGuia } from '@/shared/state/guide'
 import { sincronizaTurno } from '@/features/map/map-turn'
 import { moverNaLista, uid } from '@/shared/lib/paths'
@@ -11,24 +12,24 @@ import { ESTREITA } from '@/shared/lib/viewport'
 
 type TipoBloco = 'leitura' | 'lista' | 'quem' | 'avancar' | 'dialogo' | 'nota' | 'testes' | 'trilha' | 'imagens'
 
-export const TIPOS_BLOCO: [TipoBloco, string][] = [
-  ['leitura', 'Leitura em voz alta'],
-  ['lista', 'Lista'],
-  ['quem', 'Quem está lá'],
-  ['avancar', 'Para avançar'],
-  ['dialogo', 'Diálogo'],
-  ['nota', 'Segredo só seu'],
-  ['testes', 'Testes'],
-  ['trilha', 'Trilha'],
-  ['imagens', 'Imagens'],
+export const TIPOS_BLOCO = (): [TipoBloco, string][] => [
+  ['leitura', traduz('Leitura em voz alta')],
+  ['lista', traduz('Lista')],
+  ['quem', traduz('Quem está lá')],
+  ['avancar', traduz('Para avançar')],
+  ['dialogo', traduz('Diálogo')],
+  ['nota', traduz('Segredo só seu')],
+  ['testes', traduz('Testes')],
+  ['trilha', traduz('Trilha')],
+  ['imagens', traduz('Imagens')],
 ]
 
-export const MARCAS: [string, string][] = [
-  ['nota', 'sem marca'],
+export const MARCAS = (): [string, string][] => [
+  ['nota', traduz('sem marca')],
   ['gancho', 'gancho'],
   ['pista', 'pista'],
   ['item', 'item'],
-  ['forcado', 'obrigatório'],
+  ['forcado', traduz('obrigatório')],
 ]
 
 export type ItemQuem = { t: string; motiva?: string; img?: string }
@@ -51,7 +52,7 @@ export type Territorio = { id: string; nome: string; cor?: string; x?: number; y
 type Obrigatorio = { cid: string; n: string; texto: string }
 
 export function nomeTipo(t: string): string {
-  return TIPOS_BLOCO.find((x) => x[0] === t)?.[1] ?? t
+  return TIPOS_BLOCO().find((x) => x[0] === t)?.[1] ?? t
 }
 
 export function txt(v: unknown): string {

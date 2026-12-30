@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Rajada, Rotulos } from '@/immersion/types'
 import ambiente from './ambient'
@@ -11,17 +12,39 @@ import './theme.css'
 /* ---------- PALAVRAS ---------- */
 
 const ROTULOS: Rotulos = {
-  critico: 'Rodada da casa',
-  falha: 'Caneca no chão',
-  combate: 'Às armas',
-  vitoria: 'A poeira assentou',
-  nivel: 'Nova marca na viga',
-  queda: 'Uma cadeira vazia',
-  descanso: 'Junto à lareira',
-  mensagem: 'Recado no balcão',
-  carregando: 'Enchendo as canecas',
-  despertando: 'Abrindo as portas da taverna',
-  salvou: 'Anotado na lousa',
+  get critico() {
+    return t('Rodada da casa')
+  },
+  get falha() {
+    return t('Caneca no chão')
+  },
+  get combate() {
+    return t('Às armas')
+  },
+  get vitoria() {
+    return t('A poeira assentou')
+  },
+  get nivel() {
+    return t('Nova marca na viga')
+  },
+  get queda() {
+    return t('Uma cadeira vazia')
+  },
+  get descanso() {
+    return t('Junto à lareira')
+  },
+  get mensagem() {
+    return t('Recado no balcão')
+  },
+  get carregando() {
+    return t('Enchendo as canecas')
+  },
+  get despertando() {
+    return t('Abrindo as portas da taverna')
+  },
+  get salvou() {
+    return t('Anotado na lousa')
+  },
 }
 
 /* ---------- RAJADAS ---------- */
@@ -176,25 +199,31 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos: ROTULOS,
-  dicas: [
-    'Perdeu algo na estalagem? Dentro da campanha, a tecla / ou Ctrl+K abre a busca.',
-    'Derrubou a caneca? Ctrl+Z desfaz o que acabou de remover.',
-    'Cada bloco tem o próprio lápis: edita ali mesmo e grava sozinho.',
-    'Arraste pelas três barrinhas para mudar a ordem das coisas.',
-    'O ? ao lado do título abre o tour daquela aba.',
-    'Na Biblioteca, o chip Veem ou Não veem decide quem lê cada livro.',
-    'Em Configurações › Imersão a lareira arde mais forte ou mais calma.',
-    'No painel da sessão, o ✓ do elenco libera a pessoa para a mesa na hora.',
-  ],
-  vazio: [
-    'Esta mesa ainda não recebeu ninguém.',
-    'Nem uma moeda no balcão.',
-    'O barril está seco por aqui.',
-    'Só poeira e serragem nesta prateleira.',
-    'Nenhum recado preso no quadro.',
-    'As canecas esperam alguém.',
-  ],
-  prologo: 'Puxe um banco perto da lareira: a próxima história começa com um brinde.',
+  get dicas() {
+    return [
+      t('Perdeu algo na estalagem? Dentro da campanha, a tecla / ou Ctrl+K abre a busca.'),
+      t('Derrubou a caneca? Ctrl+Z desfaz o que acabou de remover.'),
+      t('Cada bloco tem o próprio lápis: edita ali mesmo e grava sozinho.'),
+      t('Arraste pelas três barrinhas para mudar a ordem das coisas.'),
+      t('O ? ao lado do título abre o tour daquela aba.'),
+      t('Na Biblioteca, o olho de cada livro decide quem lê.'),
+      t('Em Configurações › Imersão a lareira arde mais forte ou mais calma.'),
+      t('No painel da sessão, o olho do elenco mostra a pessoa à mesa na hora.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('Esta mesa ainda não recebeu ninguém.'),
+      t('Nem uma moeda no balcão.'),
+      t('O barril está seco por aqui.'),
+      t('Só poeira e serragem nesta prateleira.'),
+      t('Nenhum recado preso no quadro.'),
+      t('As canecas esperam alguém.'),
+    ]
+  },
+  get prologo() {
+    return t('Puxe um banco perto da lareira: a próxima história começa com um brinde.')
+  },
   dado: DADO,
   quique: {
     n: 9,

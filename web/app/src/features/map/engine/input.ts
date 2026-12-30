@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import {
   acertaDesenho,
   acertaParede,
@@ -78,6 +79,9 @@ type AcoesDoMapa = {
 }
 
 type Tecla = { altKey: boolean; clientX: number; clientY: number }
+
+export const PASSO_DO_ZOOM = 1.25
+const PASSO_DA_RODA = 90
 
 let avisouEm = 0
 
@@ -253,16 +257,11 @@ export function fixaArea(): void {
   if (!f || !gm()) return
   MP.area = null
   if (f.k === 'c')
-    criaDesenho(
-      'circulo',
-      [
-        [f.x, f.y],
-        [f.x + f.r, f.y],
-      ],
-      '',
-      MP.areaEfeito,
-    )
-  else criaDesenho('poligono', f.pts, '', MP.areaEfeito)
+    criaDesenho('circulo', [
+      [f.x, f.y],
+      [f.x + f.r, f.y],
+    ])
+  else criaDesenho('poligono', f.pts)
   desenha()
   mudou()
 }
@@ -337,7 +336,7 @@ function soltaGrupo(a: ArrasteDe<'g'>, solto: boolean): void {
     aplicaSnap(s, f.x, f.y)
     return itemMovido(s.el)
   })
-  lote(itens, 'Não consegui mover').catch(() => restauraGrupo(a))
+  lote(itens, traduz('Não consegui mover')).catch(() => restauraGrupo(a))
 }
 
 export function anda(dx: number, dy: number, esquerda: boolean): void {
@@ -367,7 +366,7 @@ export function anda(dx: number, dy: number, esquerda: boolean): void {
     aplicaSnap(sn, 0, 0)
     return it
   })
-  lote(itens, 'Não consegui mover').catch(() => undefined)
+  lote(itens, traduz('Não consegui mover')).catch(() => undefined)
 }
 
 /* ---------- TOKEN ---------- */
@@ -423,7 +422,7 @@ function soltaToken(a: ArrasteDe<'t'>, solto: boolean): void {
   const rota = rotaDoServidor(el, s.x, s.y, [...a.trilha, [s.x, s.y]])
   if (rota === false) {
     desenha()
-    aviso('Não há por onde passar: tem parede no caminho.', 'aviso')
+    aviso(traduz('Não há por onde passar: tem parede no caminho.'), 'aviso')
     return
   }
   void mover(el, arred(s.x), arred(s.y), rota ? rota.slice(1, -1) : a.trilha.slice(1))
@@ -563,7 +562,8 @@ export function ligaEntrada(motor: MotorMapa, cv: HTMLCanvasElement, acoes: Acoe
   function comecaJogador(e: PointerEvent, p: Xy): Arraste {
     const t = tokenEm(p.x, p.y)
     selecionaIds(t ? [t.id] : [])
-    if (t?.esperaVez) avisaUmaVez('Ainda não é a vez de ' + (t.dados.nome || vocabAgora().Vm('token')) + '.')
+    if (t?.esperaVez)
+      avisaUmaVez(traduz('Ainda não é a vez de {{nome}}.', { nome: t.dados.nome || vocabAgora().Vm('token') }))
     if (t && movivel(t)) {
       const c = centro(t)
       return {
@@ -607,7 +607,7 @@ export function ligaEntrada(motor: MotorMapa, cv: HTMLCanvasElement, acoes: Acoe
           moveu: false,
         }
       }
-      if (!ehPorta(el)) avisaUmaVez('Está trancado: destranque para mexer.')
+      if (!ehPorta(el)) avisaUmaVez(traduz('Está trancado: destranque para mexer.'))
       return fundo(e)
     }
     if (MP.ferramenta === 'selecionar' || aditivo) {
@@ -774,6 +774,16 @@ export function ligaEntrada(motor: MotorMapa, cv: HTMLCanvasElement, acoes: Acoe
     motor.posiciona(v.x + (par[0].x + par[1].x) / 2 - r.left - p.cx, v.y + (par[0].y + par[1].y) / 2 - r.top - p.cy)
   }
 
+  function mostraAlvo(e: PointerEvent): void {
+    if (mira() || e.pointerType !== 'mouse') {
+      cv.removeAttribute('data-pega')
+      return
+    }
+    const p = motor.mundoDe(e.clientX, e.clientY)
+    const el = gm() ? elementoEm(p.x, p.y) : tokenEm(p.x, p.y)
+    cv.toggleAttribute('data-pega', !!el && movivel(el))
+  }
+
   function move(e: PointerEvent): void {
     if (toques.has(e.pointerId)) toques.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (MP.ferramenta === 'pincel' && !arr) {
@@ -787,8 +797,10 @@ export function ligaEntrada(motor: MotorMapa, cv: HTMLCanvasElement, acoes: Acoe
     }
     if (arr) {
       segue(arr, e)
+      cv.toggleAttribute('data-arrasta', arr.moveu && 'tgp'.includes(arr.m))
       return
     }
+    mostraAlvo(e)
     if (ehPoli(MP.rascunho) && MP.rascunho) {
       MP.rascunho.cursor = pontoDesenho(e, motor.mundoDe(e.clientX, e.clientY))
       desenha()
@@ -804,6 +816,7 @@ export function ligaEntrada(motor: MotorMapa, cv: HTMLCanvasElement, acoes: Acoe
     if (!toques.size) MP.segurando = false
     const a = arr
     arr = null
+    cv.removeAttribute('data-arrasta')
     if (a) termina(a, e, cancelou)
     else MP.arrastando = null
     MP.medida = null
@@ -844,19 +857,29 @@ export function ligaEntrada(motor: MotorMapa, cv: HTMLCanvasElement, acoes: Acoe
     if (el) acoes.edita(el)
   }
 
+  function daRoda(e: WheelEvent, dx: number, dy: number): boolean {
+    if (e.deltaMode !== 0) return true
+    const passo = (e as WheelEvent & { wheelDelta?: number }).wheelDelta ?? 0
+    if (dx !== 0 && dy !== 0) return false
+    const d = dx || dy
+    return (passo !== 0 && passo % 120 === 0) || (Math.abs(d) >= 50 && Number.isInteger(d))
+  }
+
   function roda(e: WheelEvent): void {
     e.preventDefault()
     const r = cv.getBoundingClientRect()
-    const linha = e.deltaMode === 1 ? 16 : 1
+    const linha = e.deltaMode === 0 ? 1 : 16
     const dx = e.deltaX * linha
     const dy = e.deltaY * linha
-    const deMouse = e.deltaMode === 1 || (dx === 0 && Math.abs(dy) >= 50 && Number.isInteger(dy))
-    if (e.ctrlKey || deMouse) {
-      const fator = deMouse ? Math.pow(1.15, -Math.sign(dy)) : Math.exp(-dy * 0.01)
-      motor.zoomEm(e.clientX - r.left, e.clientY - r.top, fator)
+    if (daRoda(e, dx, dy)) {
+      const d = dy || dx
+      if (e.shiftKey) motor.move(-Math.sign(d) * PASSO_DA_RODA, 0)
+      else if (e.ctrlKey || e.metaKey) motor.move(0, -Math.sign(d) * PASSO_DA_RODA)
+      else motor.zoomEm(e.clientX - r.left, e.clientY - r.top, d < 0 ? PASSO_DO_ZOOM : 1 / PASSO_DO_ZOOM)
       return
     }
-    motor.move(-dx, -dy)
+    if (e.ctrlKey) motor.zoomEm(e.clientX - r.left, e.clientY - r.top, Math.exp(-dy * 0.01))
+    else motor.move(-dx, -dy)
   }
 
   cv.addEventListener('pointerdown', desce)

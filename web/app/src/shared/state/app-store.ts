@@ -1,4 +1,6 @@
 import { criaLoja, useLoja } from './store'
+import type { Idioma } from '@/shared/i18n/i18n'
+import type { Selo } from '@/shared/ui/seals'
 
 export type Papel = 'MESTRE' | 'JOGADOR'
 
@@ -16,6 +18,7 @@ export type Campanha = {
   resumoPublico?: string
   frequencia?: string
   escondeLotada?: boolean
+  publicaResumos?: boolean
   temaPublico?: string
   tema?: string
   jogadores?: number
@@ -30,6 +33,7 @@ export type Sessao = {
   emailConfirmado?: boolean
   envioEmail?: boolean
   foto?: string | null
+  selos?: Selo[]
   bio?: string
   sistemas?: string[]
   perfilTodas?: boolean
@@ -44,6 +48,8 @@ export type Sessao = {
   mostraGoogle?: boolean
   perfilTema?: string
   notificacoes?: Record<string, boolean>
+  idioma?: Idioma | null
+  fuso?: string
   admin: boolean
   duasEtapas?: boolean
   iaConfigurada?: boolean
@@ -60,6 +66,7 @@ export type Mesa = {
 type Estado = {
   fase: 'carregando' | 'pronto' | 'erro'
   erro: string
+  visitante: boolean
   eu: Sessao | null
   campanhas: Campanha[]
   cid: number | null
@@ -71,6 +78,7 @@ type Estado = {
 export const lojaApp = criaLoja<Estado>({
   fase: 'carregando',
   erro: '',
+  visitante: false,
   eu: null,
   campanhas: [],
   cid: null,

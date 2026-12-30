@@ -51,6 +51,7 @@ function liga(cid: number): void {
     if (!d) return
     if (d.tipo === 'ola' || (d.tipo === 'mesa' && d.versao !== versaoDaMesa())) atualizaMesa()
     if (d.tipo === 'ola' || d.tipo === 'rolagem') avisaRolagem()
+    if (d.tipo === 'ola' || d.tipo === 'agenda') lojaAoVivo.set((e) => ({ agenda: e.agenda + 1 }))
     if (d.tipo === 'momento') recebeMomento(d)
     if (d.tipo === 'ola' || d.tipo === 'trilha') trilhaMudou()
   })

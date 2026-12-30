@@ -5,6 +5,7 @@ import br.com.grimorio.repo.UsuarioRepo;
 import br.com.grimorio.service.DuasEtapasService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -20,8 +21,22 @@ public class LoginComDuasEtapas extends DaoAuthenticationProvider {
                               DuasEtapasService duasEtapas) {
         super(contas);
         setPasswordEncoder(enc);
+        setPreAuthenticationChecks(ud -> {
+            if (!ud.isEnabled()) throw new DisabledException("conta desativada");
+        });
         this.usuarios = usuarios;
         this.duasEtapas = duasEtapas;
+    }
+
+    public static class ContaBloqueada extends BadCredentialsException {
+        private final transient Usuario conta;
+
+        public ContaBloqueada(Usuario conta) {
+            super("conta bloqueada");
+            this.conta = conta;
+        }
+
+        public Usuario conta() { return conta; }
     }
 
     public static class CodigoNecessario extends BadCredentialsException {
@@ -65,6 +80,7 @@ public class LoginComDuasEtapas extends DaoAuthenticationProvider {
         super.additionalAuthenticationChecks(conta, pedido);
         Usuario u = usuarios.findByLoginIgnoreCase(conta.getUsername())
                 .orElseThrow(() -> new BadCredentialsException("conta não encontrada"));
+        if (u.estaBloqueada()) throw new ContaBloqueada(u);
         if (!u.temDuasEtapas()) return;
         String codigo = pedido.getDetails() instanceof Detalhes d ? d.codigo() : null;
         if (codigo == null || codigo.isBlank()) throw new CodigoNecessario(u.getId());

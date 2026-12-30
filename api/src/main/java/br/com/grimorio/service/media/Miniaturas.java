@@ -127,7 +127,7 @@ public final class Miniaturas {
 
     private static Path gera(Path arq, Path raizCampanha, String relImg, String pasta, int lado, int passo) throws IOException {
         BufferedImage src = lerReduzido(arq, passo);
-        if (src == null) throw new IOException("formato que nao sei ler");
+        if (src == null) throw new IOException("formato que não sei ler");
         boolean alfa = src.getColorModel().hasAlpha();
         Path d = destino(raizCampanha, relImg, pasta, alfa);
         Files.createDirectories(d.getParent());

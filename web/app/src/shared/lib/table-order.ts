@@ -1,3 +1,4 @@
+import { porIdioma } from '@/shared/i18n/i18n'
 export type Direcao = 'asc' | 'desc'
 
 export type Ordem = { col: string; dir: Direcao } | null
@@ -6,7 +7,7 @@ export type ValorDeColuna = string | number | boolean | null | undefined
 
 export type ColunaOrdenavel<T> = { id: string; rotulo: string; valor: (item: T) => ValorDeColuna }
 
-const TEXTO = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true })
+const TEXTO = porIdioma((l) => new Intl.Collator(l, { sensitivity: 'base', numeric: true }))
 
 function vazio(v: ValorDeColuna): boolean {
   return v === null || v === undefined || v === '' || (typeof v === 'number' && Number.isNaN(v))
@@ -15,7 +16,7 @@ function vazio(v: ValorDeColuna): boolean {
 export function comparaValores(a: ValorDeColuna, b: ValorDeColuna): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b
   if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b)
-  return TEXTO.compare(String(a), String(b))
+  return TEXTO().compare(String(a), String(b))
 }
 
 export function ordena<T>(lista: readonly T[], colunas: readonly ColunaOrdenavel<T>[], ordem: Ordem): T[] {

@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { createServer as servidorTcp } from "node:net";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -160,20 +160,42 @@ const mestre = new Pessoa("mestre"), jogador = new Pessoa("jogador"), anonimo = 
 console.log("\n=== publico e CSRF ===");
 {
   let r = await anonimo.get("/");
+  ok(r.s === 302 && r.h.get("location") === "/pt/" && /cookie/i.test(r.h.get("vary") || "") && /accept-language/i.test(r.h.get("vary") || ""),
+     "/ sem login leva a pagina inicial no idioma do aparelho, e varia pelo cookie e pelo idioma", [r.h.get("location"), r.h.get("vary")]);
+  {
+    const vai = async (c, idioma) => {
+      const x = await fetch(B + c, { headers: { Accept: "text/html", ...(idioma ? { "Accept-Language": idioma } : {}) }, redirect: "manual" });
+      return [x.status, x.headers.get("location")].join(" ");
+    };
+    const DO_APARELHO = [["/", "en-US,en;q=0.9", "/en/"], ["/", "es-MX", "/es/"], ["/", "fr-FR,fr;q=0.9,es;q=0.8", "/es/"], ["/", "fr", "/pt/"],
+                         ["/login?x=1", "en-GB", "/en/login?x=1"], ["/?convite=abc", "es", "/es/login?convite=abc"]];
+    const la = await Promise.all(DO_APARELHO.map(([c, i]) => vai(c, i)));
+    ok(la.every((x, i) => x === "302 " + DO_APARELHO[i][2]), "/ e /login seguem o idioma do aparelho", la);
+    const ANTIGOS = [["/inicio", "/pt/"], ["/sobre?a=1", "/pt/sobre?a=1"], ["/novidades", "/pt/novidades"], ["/privacidade", "/pt/privacidade"], ["/termos", "/pt/termos"],
+                     ["/guias", "/pt/guias/"], ["/guias/", "/pt/guias/"], ["/guias/como-preparar-uma-sessao-de-rpg", "/pt/guias/como-preparar-uma-sessao-de-rpg"],
+                     ["/campanha/12", "/pt/campanha/12"], ["/cafe", "/pt/cafe"], ["/pt", "/pt/"], ["/en", "/en/"], ["/pt/guias", "/pt/guias/"], ["/es/inicio", "/es/"]];
+    const velhos = await Promise.all(ANTIGOS.map(([c]) => vai(c, "en")));
+    ok(velhos.every((x, i) => x === "301 " + ANTIGOS[i][1]), "os enderecos antigos levam aos de /pt/, com a busca junto", velhos);
+    const corpos = await Promise.all([["/nada", "es", "es"], ["/pt/nada", "en", "pt"], ["/en/nada", "es", "en"], ["/es/cafe", "en", "es"]].map(async ([c, i, quer]) =>
+      new RegExp('<html lang="' + quer).test(await (await fetch(B + c, { headers: { Accept: "text/html", "Accept-Language": i } })).text())));
+    ok(corpos.every(Boolean), "as paginas de erro saem no idioma do endereco ou do aparelho", corpos);
+  }
+  r = await anonimo.get("/pt/");
   ok(r.s === 200 && /<h1>/.test(r.bruto.toString()) && !/noindex/.test(r.bruto.toString()) && !/id="view"/.test(r.bruto.toString()),
-     "/ sem login mostra a pagina inicial publica, indexavel", r.s);
-  ok(/rel="canonical" href="https?:\/\/[^"/]+\/"/.test(r.bruto.toString()), "a pagina inicial leva canonical absoluto",
+     "/pt/ mostra a pagina inicial publica, indexavel", r.s);
+  ok(/rel="canonical" href="https?:\/\/[^"/]+\/pt\/"/.test(r.bruto.toString()), "a pagina inicial leva canonical absoluto",
      (r.bruto.toString().match(/rel="canonical" href="[^"]*"/) || [])[0]);
-  ok(/cookie/i.test(r.h.get("vary") || ""), "/ varia pelo cookie (casca ou pagina inicial)", r.h.get("vary"));
+  ok(/cookie/i.test(r.h.get("vary") || ""), "a pagina inicial varia pelo cookie", r.h.get("vary"));
+  ok(["pt", "en", "es"].every((i) => new RegExp('hreflang="' + i + '" href="https?://[^"/]+/' + i + '/"').test(r.bruto.toString())), "cada idioma tem o proprio endereco no hreflang");
   r = await anonimo.get("/?convite=abc");
-  ok(r.s === 302 && (r.h.get("location") || "").endsWith("/login?convite=abc"), "link de convite sem login vai ao login com o token", r.h.get("location"));
+  ok(r.s === 302 && (r.h.get("location") || "").endsWith("/pt/login?convite=abc"), "link de convite sem login vai ao login com o token", r.h.get("location"));
   r = await anonimo.get("/robots.txt");
   ok(r.s === 200 && /Sitemap: https?:\/\/[^\s/]+\/sitemap\.xml/.test(r.bruto.toString()) && !/^Disallow: \/$/m.test(r.bruto.toString()),
      "robots.txt libera a pagina inicial e aponta o sitemap", r.bruto.toString());
   r = await anonimo.get("/sitemap.xml");
-  ok(r.s === 200 && /<loc>https?:\/\/[^</]+\/<\/loc>/.test(r.bruto.toString()), "sitemap.xml com enderecos absolutos", r.bruto.toString().slice(0, 200));
-  ok(/<loc>https?:\/\/[^<]+\/novidades<\/loc>/.test(r.bruto.toString()), "o sitemap lista as novidades");
-  r = await anonimo.get("/novidades");
+  ok(r.s === 200 && /<loc>https?:\/\/[^</]+\/pt\/<\/loc>/.test(r.bruto.toString()), "sitemap.xml com enderecos absolutos", r.bruto.toString().slice(0, 200));
+  ok(/<loc>https?:\/\/[^</]+\/pt\/novidades<\/loc>/.test(r.bruto.toString()), "o sitemap lista as novidades");
+  r = await anonimo.get("/pt/novidades");
   {
     const html = r.bruto.toString();
     const abertos = [...html.matchAll(/<details class="novidade" name="novidades"(?: data-topicos="[^"]*")?( open)?>/g)].map((m) => !!m[1]);
@@ -187,13 +209,13 @@ console.log("\n=== publico e CSRF ===");
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     ok(ids.length === new Set(ids).size, "nenhum id se repete na pagina", ids);
   }
-  r = await anonimo.get("/guias/");
+  r = await anonimo.get("/pt/guias/");
   ok(r.s === 200 && /<h1>/.test(r.bruto.toString()), "/guias/ abre", r.s);
-  const proibidos = [["/guias/nao-existe", "guia inexistente"], ["/pages/guide.html", "o modelo pedido direto"],
-                     ["/components/site-header.html", "pedaco de pagina"], ["/texts/updates/001-immersion.md", "arquivo de novidade"], ["/texts/privacy.md", "texto da privacidade"],
-                     ["/texts/guides/como-organizar-npcs-da-campanha.md", "arquivo de guia"]];
+  const proibidos = [["/pt/guias/nao-existe", "guia inexistente"], ["/pages/pt/guide.html", "o modelo pedido direto"],
+                     ["/components/pt/site-header.html", "pedaco de pagina"], ["/components/site-idiomas.html", "pedaco comum"], ["/texts/pt/updates/001-17122026.md", "arquivo de novidade"], ["/texts/pt/privacy.md", "texto da privacidade"],
+                     ["/texts/pt/guides/como-organizar-npcs-da-campanha.md", "arquivo de guia"]];
   r = await anonimo.get("/apoie");
-  ok(r.s === 301 && r.h.get("location") === "/sobre#apoie", "/apoie (o link da campanha do Apoia.se) leva a parte do apoio em /sobre", r.h.get("location"));
+  ok(r.s === 301 && r.h.get("location") === "/pt/sobre#apoie", "/apoie (o link da campanha do Apoia.se) leva a parte do apoio em /sobre", r.h.get("location"));
   r = await anonimo.get("/login;GRIMORIO=ABC123");
   ok(r.s === 301 && r.h.get("location") === "/login", "link antigo com a sessao no endereco perde o ;GRIMORIO e abre o login", r.h.get("location"));
   {
@@ -203,24 +225,23 @@ console.log("\n=== publico e CSRF ===");
     ok(html.status === 406 && /json/.test(html.headers.get("content-type") || "") && (await html.json()).erro,
        "pedido de navegador numa rota da api recebe o erro em JSON (o /error da api nao procura pagina)", html.status);
   }
-  r = await anonimo.get("/sobre");
+  r = await anonimo.get("/pt/sobre");
   {
     const { crc16 } = await import("../tools/pix.mjs");
     const pix = (r.bruto.toString().match(/id="pixCodigo">([^<]+)</) || [])[1] || "";
     ok(r.s === 200 && /^000201.*6304[0-9A-F]{4}$/.test(pix) && crc16(pix.slice(0, -4)) === pix.slice(-4),
        "/sobre mostra o Pix copia e cola com o CRC certo", pix.slice(-12));
-    ok(!/id="apoiadores"/.test(r.bruto.toString()) && !/\{\{/.test(r.bruto.toString()), "/sobre nao traz a parte dos apoiadores enquanto a lista do repositorio esta vazia");
+    const temNomes = /^- \S/m.test(readFileSync(new URL("../../web/site/texts/supporters.md", import.meta.url), "utf8"));
+    ok(/id="apoiadores"/.test(r.bruto.toString()) === temNomes && !/\{\{/.test(r.bruto.toString()), "/sobre so traz a parte dos apoiadores quando a lista do repositorio tem nomes", temNomes);
   }
   const respostas = await Promise.all(proibidos.map(([c]) => anonimo.get(c)));
   proibidos.forEach(([c, por], i) => ok(respostas[i].s === 404, `${por} da 404`, `${c} -> ${respostas[i].s}`));
   r = await anonimo.get("/login.html?convite=abc");
-  ok(r.s >= 300 && r.s < 400 && (r.h.get("location") || "").startsWith("/login?") && /convite=abc/.test(r.h.get("location") || ""),
+  ok(r.s >= 300 && r.s < 400 && (r.h.get("location") || "").startsWith("/pt/login?") && /convite=abc/.test(r.h.get("location") || ""),
      "/login.html redireciona para /login preservando ?convite=", r.h.get("location"));
   r = await anonimo.get("/pages/login.html?redefinir=x");
-  ok(r.s >= 300 && r.s < 400 && r.h.get("location") === "/login?redefinir=x", "o endereco antigo do login leva a /login", r.h.get("location"));
-  r = await anonimo.get("/guias");
-  ok(r.s >= 300 && r.s < 400 && r.h.get("location") === "/guias/", "/guias leva a /guias/", r.h.get("location"));
-  r = await anonimo.get("/login");
+  ok(r.s >= 300 && r.s < 400 && r.h.get("location") === "/pt/login?redefinir=x", "o endereco antigo do login leva a /login", r.h.get("location"));
+  r = await anonimo.get("/pt/login");
   ok(r.s === 200, "login.html e publico");
   ok(/og:image" content="https?:\/\/[^"/]+\/images\/preview\.png"/.test(r.bruto.toString()),
      "a previa do convite leva endereco absoluto (URL_PUBLICA no servico web)", (r.bruto.toString().match(/og:image" content="[^"]*"/) || [])[0]);
@@ -232,7 +253,7 @@ console.log("\n=== publico e CSRF ===");
   ok(r.s === 301 && r.h.get("location") === "/images/preview.png", "previa no endereco antigo leva a nova", r.h.get("location"));
   ok(/script-src 'self'/.test(r.h.get("content-security-policy") || ""), "pagina publica sai com a CSP", r.h.get("content-security-policy"));
   {
-    const csp = (await anonimo.get("/sobre")).h.get("content-security-policy") || "";
+    const csp = (await anonimo.get("/pt/sobre")).h.get("content-security-policy") || "";
     ok(["default-src 'self'", "connect-src 'self'", "worker-src 'self'", "media-src 'self'", "font-src 'self'"].every(d => csp.includes(d)) && !/unsafe-eval/.test(csp),
        "S-16: a CSP prende conexao, worker, audio, fonte e o resto ao proprio site", csp);
   }
@@ -297,7 +318,7 @@ console.log("\n=== cadastro e login ===");
   r = await anonimo.get("/api/publico/qr-do-site");
   ok(r.s === 200 && /image\/svg\+xml/.test(r.tipo) && /<svg/.test(r.bruto.toString()) && /sandbox/.test(r.h.get("content-security-policy") || ""),
      "o codigo QR do site sai como imagem, com a CSP em sandbox", r.tipo);
-  r = await anonimo.get("/sobre");
+  r = await anonimo.get("/pt/sobre");
   ok(/id="instalar"/.test(r.bruto.toString()) && /rel="manifest"/.test(r.bruto.toString()), "/sobre ensina a instalar e cita o manifesto", r.s);
   r = await mestre.get("/sw.js");
   ok(r.s === 200 && /javascript/.test(r.tipo) && /no-cache/.test(r.h.get("cache-control") || ""),
@@ -1336,7 +1357,7 @@ console.log("\n=== midia, PDF e indice ===");
   ok(r.s === 200, "reescanear volume", r.d);
   if (process.env.MIDIA_LOCAL) {
     const nome = "legado-" + Date.now() + ".png";
-    const conteudo = Buffer.concat([PNG, Buffer.from(String(Math.random()))]);
+    const conteudo = Buffer.concat([PNG, Buffer.from(randomUUID())]);
     const pasta = join(process.env.MIDIA_LOCAL, "c" + cid, "img");
     mkdirSync(pasta, { recursive: true });
     writeFileSync(join(pasta, nome), conteudo);
@@ -1506,29 +1527,29 @@ console.log("\n=== guias do site ===");
   const NPCS = "como-organizar-npcs-da-campanha";
   const DO_REPO = ["como-mestrar-misterio-sem-entregar-as-pistas", NPCS, "como-organizar-uma-campanha-de-rpg",
                    "como-preparar-uma-sessao-de-rpg", "ficha-de-rpg-online-para-qualquer-sistema"];
-  let r = await anonimo.get("/guias/" + NPCS);
+  let r = await anonimo.get("/pt/guias/" + NPCS);
   const g = r.bruto.toString();
   ok(r.s === 200 && /<h1>Como criar e organizar os NPCs da sua campanha<\/h1>/.test(g) && /<h2[^>]*>A ficha de NPC em duas camadas<\/h2>/.test(g) && !/noindex/.test(g),
      "o guia do repositorio abre montado do Markdown, indexavel", r.s);
   ok(!/\{\{/.test(g), "nada do modelo sobra na pagina do guia");
-  ok(new RegExp('rel="canonical" href="https?://[^"/]+/guias/' + NPCS + '"').test(g), "o guia leva canonical absoluto",
+  ok(new RegExp('rel="canonical" href="https?://[^"/]+/pt/guias/' + NPCS + '"').test(g), "o guia leva canonical absoluto",
      (g.match(/rel="canonical" href="[^"]*"/) || [])[0]);
   let ld = null;
   try { ld = JSON.parse((g.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1]); } catch { /* ignorado */ }
   ok(ld?.["@graph"]?.some(x => x["@type"] === "Article" && x.headline === "Como criar e organizar os NPCs da sua campanha"),
      "o guia leva dado estruturado de artigo valido");
-  ok(DO_REPO.some(n => n !== NPCS && g.includes('href="/guias/' + n + '"')), "o guia mostra outros guias");
-  r = await anonimo.get("/guias/");
+  ok(DO_REPO.some(n => n !== NPCS && g.includes('href="/pt/guias/' + n + '"')), "o guia mostra outros guias");
+  r = await anonimo.get("/pt/guias/");
   const lista = r.bruto.toString();
-  ok(r.s === 200 && DO_REPO.every(n => lista.includes('href="/guias/' + n + '"')), "/guias/ lista os guias do repositorio", r.s);
-  const ordem = DO_REPO.map(n => lista.indexOf('href="/guias/' + n + '"'));
+  ok(r.s === 200 && DO_REPO.every(n => lista.includes('href="/pt/guias/' + n + '"')), "/guias/ lista os guias do repositorio", r.s);
+  const ordem = DO_REPO.map(n => lista.indexOf('href="/pt/guias/' + n + '"'));
   ok(ordem.every((p, i) => !i || ordem[i - 1] < p), "/guias/ em ordem alfabetica do nome", ordem);
-  const md = readFileSync(new URL("../../web/site/texts/guides/" + NPCS + ".md", import.meta.url), "utf8");
+  const md = readFileSync(new URL("../../web/site/texts/pt/guides/" + NPCS + ".md", import.meta.url), "utf8");
   const atualizado = (md.match(/^atualizado:\s*"?(\d{4}-\d{2}-\d{2})/m) || [])[1];
   r = await anonimo.get("/sitemap.xml");
-  ok(atualizado && new RegExp("/guias/" + NPCS + "</loc>\\s*<lastmod>" + atualizado + "</lastmod>").test(r.bruto.toString()),
+  ok(atualizado && new RegExp("/pt/guias/" + NPCS + String.raw`</loc>\s*<lastmod>` + atualizado + "</lastmod>").test(r.bruto.toString()),
      "o sitemap lista o guia com a data", r.bruto.toString().slice(0, 500));
-  r = await mestre.get("/guias/" + NPCS);
+  r = await mestre.get("/pt/guias/" + NPCS);
   ok(r.s === 200 && !/noindex/.test(r.bruto.toString()), "a administracao ve o mesmo guia que os outros", r.s);
   const fora = await Promise.all(["/api/publico/guias", "/api/publico/guias/" + NPCS].map(c => anonimo.get(c)));
   ok(fora.every(x => x.s === 404), "os guias nao saem mais pela api", fora.map(x => x.s));
@@ -1623,14 +1644,14 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   r = await jogador.get(`/midia/c${camp}/img/../pdf/x.pdf?mini=1`);
   ok(r.s !== 200, "miniatura nao escapa da pasta img", r.s);
 
-  r = await anonimo.get("/privacidade");
+  r = await anonimo.get("/pt/privacidade");
   ok(r.s === 200 && /text\/html/.test(r.tipo), "/privacidade e uma pagina publica", r.s);
   ok(/class="top fora"/.test(r.bruto.toString()) && !/\{\{/.test(r.bruto.toString()), "/privacidade sai montada, com o topo do site", r.s);
   ok(/Lei Geral de Proteção de Dados/.test(r.bruto.toString()) && /<h1 id="tit">Privacidade<\/h1>/.test(r.bruto.toString()), "/privacidade traz o texto do arquivo do repositorio", r.s);
-  ok(/<title>Política de privacidade do Grimório/.test(r.bruto.toString()) && /rel="canonical" href="[^"]*\/privacidade"/.test(r.bruto.toString()), "/privacidade tem titulo e canonical proprios", r.s);
-  r = await anonimo.get("/termos");
+  ok(/<title>Política de privacidade do Grimório/.test(r.bruto.toString()) && /rel="canonical" href="[^"]*\/pt\/privacidade"/.test(r.bruto.toString()), "/privacidade tem titulo e canonical proprios", r.s);
+  r = await anonimo.get("/pt/termos");
   ok(r.s === 200 && /text\/html/.test(r.tipo), "/termos e uma pagina publica", r.s);
-  ok(/<title>Termos de uso do Grimório/.test(r.bruto.toString()) && /<h1 id="tit">Termos de uso<\/h1>/.test(r.bruto.toString()) && /rel="canonical" href="[^"]*\/termos"/.test(r.bruto.toString()), "/termos tem titulo, h1 e canonical proprios", r.s);
+  ok(/<title>Termos de uso do Grimório/.test(r.bruto.toString()) && /<h1 id="tit">Termos de uso<\/h1>/.test(r.bruto.toString()) && /rel="canonical" href="[^"]*\/pt\/termos"/.test(r.bruto.toString()), "/termos tem titulo, h1 e canonical proprios", r.s);
   ok(/painel para mesas de RPG/.test(r.bruto.toString()), "/termos traz o texto do arquivo do repositorio", r.s);
   r = await anonimo.get("/api/publico/texto/privacidade");
   ok(r.s !== 200, "o texto nao sai mais pela api", r.s);
@@ -1684,12 +1705,12 @@ console.log("\n=== miniatura, textos publicos, 404, uso e recuperacao de senha =
   await jogador.put("/api/perfil", { tourVisto: "qualquer-coisa" });
   r = await jogador.get("/api/sessao");
   ok((r.d?.toursVistos || []).includes("guia-j-fichas") && !(r.d?.toursVistos || []).includes("qualquer-coisa"), "guia visto fica na conta, e nome desconhecido nao entra", r.d?.toursVistos);
-  await jogador.put("/api/perfil", { tourVisto: "novidades-001-immersion" });
-  await jogador.put("/api/perfil", { tourVisto: "novidades-002-table-soundtrack" });
+  await jogador.put("/api/perfil", { tourVisto: "novidades-001-17122026" });
+  await jogador.put("/api/perfil", { tourVisto: "novidades-002-18122026" });
   r = await jogador.get("/api/sessao");
   {
     const n = (r.d?.toursVistos || []).filter((t) => t.startsWith("novidades-"));
-    ok(n.length === 1 && n[0] === "novidades-002-table-soundtrack" && r.d.toursVistos.includes("guia-j-fichas"), "a conta guarda so a ultima novidade vista", r.d?.toursVistos);
+    ok(n.length === 1 && n[0] === "novidades-002-18122026" && r.d.toursVistos.includes("guia-j-fichas"), "a conta guarda so a ultima novidade vista", r.d?.toursVistos);
   }
   await anonimo.ping();
   r = await anonimo.post("/api/publico/senha/esqueci", { conta: "jogador" });
@@ -1723,7 +1744,7 @@ console.log("\n=== mesa: membros, papeis, convites e a lista de campanhas ===");
   r = await ana.p.get(`/api/descobrir/${cm}`);
   ok(r.s === 404, "sem o link, a campanha fechada nao aparece", r.s);
   r = await ana.p.get(`/api/descobrir/${cm}?k=${link}`);
-  ok(r.s === 200 && r.d?.id === cm && r.d?.convidado === false, "com o link, a campanha aparece para pedir entrada", r.d);
+  ok(r.s === 200 && r.d?.id === cm && r.d?.convidado === false && r.d?.aberta === false, "com o link, a campanha aparece para pedir entrada, marcada como fechada", r.d);
   r = await ana.p.post(`/api/descobrir/${cm}/pedido`, { mensagem: "oi", k: link });
   ok(r.s === 200 && r.d?.situacao === "pedido", "pede entrada pelo link", r.d);
   r = await mestre.get(`/api/campanhas/${cm}/pedidos`);
@@ -1735,11 +1756,11 @@ console.log("\n=== mesa: membros, papeis, convites e a lista de campanhas ===");
   r = await mestre.post(`/api/campanhas/${cm}/convidar`, { login: "beto-mesa" });
   ok(r.s === 200 && r.d?.para?.id === beto.id, "mestre convida quem nao e amigo pelo login", r.d);
   r = await beto.p.get(`/api/conversas/${idMestre}`);
-  ok(r.s === 200 && r.d?.mensagens?.some((m) => m.convite?.id === cm && m.convite?.membro === false) && r.d?.podeEscrever === false, "o convite chega na conversa, e sem mesa em comum so ele aparece", r.d);
+  ok(r.s === 200 && r.d?.mensagens?.some((m) => m.convite?.id === cm && m.convite?.membro === false) && r.d?.podeEscrever === true, "o convite chega na conversa, e quem administra pode ser respondido", r.d);
   r = await beto.p.get("/api/amigos");
-  ok(r.s === 200 && r.d?.outras?.some((p) => p.id === idMestre && p.podeEscrever === false), "a conversa entra em Outras conversas", r.d?.outras);
+  ok(r.s === 200 && r.d?.outras?.some((p) => p.id === idMestre && p.podeEscrever === true), "a conversa entra em Outras conversas", r.d?.outras);
   r = await beto.p.post(`/api/conversas/${idMestre}`, { texto: "oi" });
-  ok(r.s === 400, "sem amizade nem mesa, nao da para escrever", r.s);
+  ok(r.s === 200, "e a pessoa responde a administracao", r.s);
   r = await beto.p.get(`/api/descobrir/${cm}`);
   ok(r.s === 200 && r.d?.convidado === true, "o convidado ve a campanha fechada, com Entrar", r.d);
   r = await beto.p.post(`/api/descobrir/${cm}/entrar`, {});
@@ -2093,7 +2114,7 @@ console.log("\n=== seguranca (regressao) ===");
       c.on("error", () => {});
     });
     await new Promise((f) => smtp.listen(Number(process.env.SMTP_FALSO), "127.0.0.1", f));
-    const legivel = (t) => t.replace(/=\n/g, "").replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCodePoint(Number.parseInt(h, 16)));
+    const legivel = (t) => t.replaceAll("=\n", "").replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCodePoint(Number.parseInt(h, 16)));
     const vistas = new Set();
     const chega = async (casa) => {
       for (let i = 0; i < 50; i++) {
@@ -2114,14 +2135,14 @@ console.log("\n=== seguranca (regressao) ===");
     ok(/<!doctype html>/i.test(cru) && /\/images\/icon-192\.png/.test(cru) && /Grim/.test(cru), "o HTML vem do modelo, com a logo do Grimorio");
     ok((carta?.auth || "").split("\0").slice(-2).join("|") === "grim|" + SENHA_SMTP, "P-02: o SMTP recebe o usuario e a senha gravados (a senha guardada cifrada volta inteira)", carta?.auth?.length);
     await anonimo.post("/api/publico/senha/esqueci", { conta: "jogador" });
-    carta = await chega((t) => /\/login\?redefinir=/.test(t));
+    carta = await chega((t) => /\/pt\/login\?redefinir=/.test(t));
     ok(/\/login\?redefinir=[\w-]{20,}/.test(legivel(carta?.texto || "")) && carta?.para.some((p) => /jogador@exemplo\.com/i.test(p)),
        "P-02: esqueci a senha manda o link de redefinicao para o e-mail da conta", { para: carta?.para });
     const sc = await novaConta("seg-confirma");
     await sc.p.entrar("seg-confirma", SENHA);
     await sc.p.ping();
     r = await sc.p.put("/api/perfil", { email: "confirma@exemplo.com", senhaAtual: SENHA });
-    carta = await chega((t) => /\/login\?confirmar=/.test(t));
+    carta = await chega((t) => /\/pt\/login\?confirmar=/.test(t));
     const tokenConf = (legivel(carta?.texto || "").match(/\/login\?confirmar=([\w-]{20,})/) || [])[1];
     ok(r.s === 200 && !!tokenConf && carta?.para.some((p) => /confirma@exemplo\.com/i.test(p)), "o e-mail novo recebe o link de confirmacao", { s: r.s, para: carta?.para });
     r = await sc.p.get("/api/sessao");
@@ -2134,6 +2155,19 @@ console.log("\n=== seguranca (regressao) ===");
     ok(r.d?.emailConfirmado === true, "depois do link, o e-mail fica confirmado", r.d);
     r = await anonimo.post("/api/publico/email/confirmar", { token: tokenConf });
     ok(r.s === 400, "o link de confirmacao vale uma vez so", r.s);
+    r = await sc.p.put("/api/perfil", { idioma: "xx" });
+    ok(r.s === 400, "idioma que nao existe e recusado", r.s);
+    await sc.p.put("/api/perfil", { idioma: "en", fuso: "America/Mexico_City" });
+    await sc.p.put("/api/perfil", { fuso: "Lua/Mar" });
+    r = await sc.p.get("/api/sessao");
+    ok(r.d?.idioma === "en" && r.d?.fuso === "America/Mexico_City", "a conta guarda o idioma e o fuso, e ignora um fuso inventado", { idioma: r.d?.idioma, fuso: r.d?.fuso });
+    for (const [idioma, assunto, oi] of [["en", /Confirm your email/, /Hi, /], ["es", /Confirma tu correo/, /Hola, /]]) {
+      await sc.p.put("/api/perfil", { idioma });
+      await sc.p.put("/api/perfil", { email: `confirma-${idioma}@exemplo.com`, senhaAtual: SENHA });
+      carta = await chega((t) => t.includes(`/${idioma}/login?confirmar=`));
+      const t = legivel(carta?.texto || "");
+      ok(assunto.test(t) && oi.test(t) && new RegExp('<html lang="' + idioma).test(t) && !/Olá|Se o botão/.test(t), "o e-mail sai no idioma da conta: " + idioma, t.slice(0, 200));
+    }
     if (sc.id) await mestre.put(`/api/admin/usuarios/${sc.id}`, { ativo: false });
     await mestre.put("/api/admin/config", { smtpHost: "", smtpUsuario: "", smtpRemetente: "", suporteEmail: "" });
     smtp.close();
@@ -2243,7 +2277,7 @@ async function discordFalso(ana, bia, dani) {
     ok(r.s === 200, "a administracao configura o Discord", r.d);
     r = await mestre.get("/api/admin/config");
     ok(r.d?.discordSegredoSalvo === true && !JSON.stringify(r.d).includes("segredo-dc"), "o segredo do Discord nao volta para a tela", r.d);
-    ok(/\/api\/publico\/discord\/volta$/.test(r.d?.discordVolta || ""), "a tela mostra o endereco de volta", r.d?.discordVolta);
+    ok((r.d?.discordVolta || "").endsWith("/api/publico/discord/volta"), "a tela mostra o endereco de volta", r.d?.discordVolta);
     r = await anonimo.get("/api/publico/discord");
     ok(r.d?.ligado === true, "o login sabe que da para entrar com o Discord", r.d);
     r = await mestre.put("/api/admin/config", { discordLigado: "0" });
@@ -2285,15 +2319,15 @@ async function discordFalso(ana, bia, dani) {
     const fora = new Pessoa("discord-fora");
     r = await fora.get("/api/publico/discord/entrar");
     r = await fora.get("/api/publico/discord/volta?code=dc-ana&state=" + estadoDe(r.h.get("location")));
-    ok(r.s === 302 && (r.h.get("location") || "") === "/", "entrar com o Discord ligado abre a conta", r.h.get("location"));
+    ok(r.s === 302 && (r.h.get("location") || "") === "/#/campanhas", "entrar com o Discord ligado abre a conta", r.h.get("location"));
     ok(!!fora.cookies.GRIMORIO_LEMBRAR, "e deixa a pessoa conectada", Object.keys(fora.cookies));
     r = await fora.get("/api/sessao");
     ok(r.s === 200 && r.d?.login === "soc-ana", "a sessao e da conta ligada", r.d?.login);
 
     const nova = new Pessoa("discord-nova");
-    r = await nova.get("/api/publico/discord/entrar");
+    r = await nova.get("/api/publico/discord/entrar?idioma=es");
     r = await nova.get("/api/publico/discord/volta?code=dc-novo&state=" + estadoDe(r.h.get("location")));
-    ok(/\/login\?discord=novo/.test(r.h.get("location") || ""), "Discord sem conta leva a criar uma", r.h.get("location"));
+    ok((r.h.get("location") || "").startsWith("/es/login?discord=novo"), "Discord sem conta leva a criar uma, no idioma da pagina de onde saiu", r.h.get("location"));
     r = await nova.get("/api/sessao");
     ok(r.s === 401, "antes de criar, nao ha sessao", r.s);
     r = await nova.get("/api/publico/discord/novo");
@@ -2364,7 +2398,7 @@ async function googleFalso(ana, bia) {
     ok(r.s === 200, "a administracao configura o Google", r.d);
     r = await mestre.get("/api/admin/config");
     ok(r.d?.googleSegredoSalvo === true && !JSON.stringify(r.d).includes("segredo-g"), "o segredo do Google nao volta para a tela", r.d);
-    ok(/\/api\/publico\/google\/volta$/.test(r.d?.googleVolta || ""), "a tela mostra o endereco de volta do Google", r.d?.googleVolta);
+    ok((r.d?.googleVolta || "").endsWith("/api/publico/google/volta"), "a tela mostra o endereco de volta do Google", r.d?.googleVolta);
     r = await anonimo.get("/api/publico/google");
     ok(r.d?.ligado === true, "o login sabe que da para entrar com o Google", r.d);
     r = await anonimo.get("/api/publico/facebook");
@@ -2394,13 +2428,13 @@ async function googleFalso(ana, bia) {
 
     r = await volta(bia.p, "gg-ana", "ligar");
     ok(/google=em-uso/.test(r.h.get("location") || ""), "o mesmo Google nao liga em duas contas", r.h.get("location"));
-    r = await volta(bia.p, "gg-bia", "ligar");
+    await volta(bia.p, "gg-bia", "ligar");
     r = await bia.p.get("/api/sessao");
     ok(r.d?.email === "bia.google@exemplo.com" && r.d?.emailConfirmado === true, "a conta sem e-mail passa a usar o do Google, ja confirmado", r.d);
 
     const fora = new Pessoa("google-fora");
     r = await volta(fora, "gg-ana");
-    ok(r.s === 302 && (r.h.get("location") || "") === "/", "entrar com o Google ligado abre a conta", r.h.get("location"));
+    ok(r.s === 302 && (r.h.get("location") || "") === "/#/campanhas", "entrar com o Google ligado abre a conta", r.h.get("location"));
     r = await fora.get("/api/sessao");
     ok(r.s === 200 && r.d?.login === "soc-ana", "a sessao e da conta ligada", r.d?.login);
 
@@ -2411,7 +2445,7 @@ async function googleFalso(ana, bia) {
     ok(r.s === 404, "e nao deixa conta pendente", r.s);
 
     const nv = new Pessoa("google-nv");
-    r = await volta(nv, "gg-nv");
+    await volta(nv, "gg-nv");
     r = await nv.get("/api/publico/google/novo");
     ok(r.s === 200 && r.d?.email === "" && r.d?.sugestao === "sem", "e-mail nao verificado pelo Google nao entra na conta", r.d);
 
@@ -2428,7 +2462,7 @@ async function googleFalso(ana, bia) {
       "ja entra, numa conta sem senha e com o e-mail do Google", r.d);
     r = await nova.del("/api/google");
     ok(r.s === 400, "sem senha, nao desliga o Google", r.s);
-    r = await nova.put("/api/perfil", { senhaNova: "uma frase longa de teste 43" });
+    await nova.put("/api/perfil", { senhaNova: "uma frase longa de teste 43" });
     r = await nova.del("/api/google");
     ok(r.s === 200, "com senha, desliga o Google", r.s);
     r = await nova.get("/api/sessao");
@@ -2536,16 +2570,21 @@ console.log("\n=== social: perfil, amigos, conversa, descobrir e pedidos ===");
   r = await mestre.get("/api/admin/usuarios");
   ok(r.d?.find?.((x) => x.id === ana.id)?.apoiador === true, "a lista de contas mostra quem apoia", r.s);
   r = await ana.p.get("/api/eu/conquistas");
-  ok(cq("apoio")?.nivel === 1 && cq("apoio")?.unica === true && r.d?.novas?.some((x) => x.id === "apoio"),
-    "a conta marcada ganha a conquista de apoiador, de um nivel so, e ela vem para avisar", r.d);
+  ok(r.d?.selos?.some((x) => x.id === "apoio" && x.tem) && !cq("apoio") && r.d?.novas?.some((x) => x.id === "apoio"),
+    "a conta marcada ganha o selo de apoiador, fora das insignias, e ele vem para avisar", r.d);
   r = await ana.p.put("/api/eu/conquistas", { insignias: ["mestra", "apoio"] });
+  ok(r.s === 400, "o selo nao ocupa o lugar de uma insignia", r.s);
+  await ana.p.put("/api/eu/conquistas", { insignias: ["mestra"] });
   r = await bia.p.get(`/api/usuarios/${ana.id}/perfil`);
-  ok(r.d?.insignias?.some((x) => x.id === "apoio" && x.nivel === 1), "a insignia de apoiador vai para o perfil", r.d?.insignias);
+  ok(r.d?.selos?.join() === "apoio", "o selo de apoiador vai para o perfil", r.d?.selos);
+  await ana.p.put("/api/eu/conquistas", { mostraApoio: false });
+  ok((await bia.p.get(`/api/usuarios/${ana.id}/perfil`)).d?.selos === undefined, "e a pessoa pode esconde-lo");
+  await ana.p.put("/api/eu/conquistas", { mostraApoio: true });
   await mestre.put(`/api/admin/usuarios/${ana.id}`, { apoiador: false });
   r = await bia.p.get(`/api/usuarios/${ana.id}/perfil`);
-  ok(!r.d?.insignias?.some((x) => x.id === "apoio"), "desmarcar tira a insignia de apoiador do perfil", r.d?.insignias);
+  ok(r.s === 200 && r.d?.selos === undefined, "desmarcar tira o selo de apoiador do perfil", r.d?.selos);
   r = await ana.p.get("/api/eu/conquistas");
-  ok(!cq("apoio") && r.d?.insignias?.join() === "mestra", "e a conquista sai da lista", r.d);
+  ok(r.d?.selos?.some((x) => x.id === "apoio" && !x.tem) && r.d?.insignias?.join() === "mestra", "e nas conquistas ele volta a ficar por ganhar", r.d);
   await ana.p.put("/api/eu/conquistas", { insignias: ["mestra", "amigos"] });
 
   r = await ana.p.put(`/api/campanhas/${cAb}/divulgacao`, { publica: true, resumo: "Uma cripta antiga", vagas: 1 });
@@ -2565,6 +2604,8 @@ console.log("\n=== social: perfil, amigos, conversa, descobrir e pedidos ===");
   ok(!JSON.stringify(r.d).includes("apresentacao") && !("guia" in (aberta || {})), "o Descobrir nao manda nada do guia");
   r = await caio.p.get(`/api/usuarios/${ana.id}/perfil`);
   ok(r.s === 200 && r.d?.campanhas?.some((x) => x.id === cAb), "quem mestra campanha aberta tem o perfil visivel, com ela", r.d);
+  r = await caio.p.get(`/api/descobrir/${cAb}`);
+  ok(r.s === 200 && r.d?.aberta === true, "a campanha aberta se diz aberta, para o compartilhar", r.d);
   r = await caio.p.get(`/api/descobrir/${cid}`);
   ok(r.s === 404, "campanha fechada nao abre pelo Descobrir", r.s);
   r = await caio.p.post(`/api/descobrir/${cAb}/pedido`, { mensagem: "posso?" });
@@ -2682,22 +2723,266 @@ console.log("\n=== social: perfil, amigos, conversa, descobrir e pedidos ===");
 
   r = await ana.p.get("/api/push/chave");
   ok(r.s === 200 && (r.d?.chave || "").length > 80, "a chave publica das notificacoes sai", r.d);
-  for (const endpoint of ["https://exemplo.com/x", "http://fcm.googleapis.com/x", "https://127.0.0.1:8123/api/ping", "https://fcm.googleapis.com:8443/x", "https://a@fcm.googleapis.com/x"]) {
+  for (const endpoint of ["https://exemplo.com/x", "http://fcm.googleapis.com/x", "https://127.0.0.1:8123/api/ping", "https://fcm.googleapis.com:8443/x", "https://a@fcm.googleapis.com/x"]) { // NOSONAR
     r = await ana.p.post("/api/push/inscricao", { endpoint, keys: { p256dh: "BAAA", auth: "AAAA" } });
     ok(r.s === 400, "endereco de notificacao fora dos servicos conhecidos e recusado: " + endpoint, r.s);
   }
 
+  r = await ana.p.post(`/api/conversas/${bia.id}`, { texto: "antes do bloqueio" });
+  const antesDoBloqueio = r.d?.id;
   r = await bia.p.post(`/api/amigos/${ana.id}/bloquear`);
   ok(r.s === 200, "bloqueia", r.s);
   r = await bia.p.get("/api/amigos");
   ok(r.d?.bloqueados?.some((x) => x.id === ana.id) && !r.d?.amigos?.some((x) => x.id === ana.id), "bloquear desfaz a amizade", r.d);
   r = await ana.p.post(`/api/conversas/${bia.id}`, { texto: "oi" });
   ok(r.s === 400, "quem foi bloqueado nao manda mensagem", r.s);
+  r = await ana.p.put(`/api/conversas/${bia.id}/${antesDoBloqueio}`, { texto: "depois do bloqueio" });
+  ok(antesDoBloqueio && r.s === 400, "nem muda o que ja tinha mandado", r.s);
   r = await ana.p.post("/api/amigos", { login: "soc-bia" });
   ok(r.s >= 400, "nem pede amizade de novo", r.s);
   r = await ana.p.get(`/api/usuarios/${bia.id}/perfil`);
   ok(r.s === 404, "nem ve o perfil de quem bloqueou", r.s);
   for (const c of [ana, bia, caio]) if (c.id) await mestre.put(`/api/admin/usuarios/${c.id}`, { ativo: false }); // NOSONAR
+}
+
+/* ---------- MODERACAO, AGENDA, DISCORD E PAGINA PUBLICA ---------- */
+
+async function webhookFalso() {
+  const chegou = [];
+  if (!process.env.DISCORD_FALSO) return { chegou, fecha: () => undefined };
+  const { createServer } = await import("node:http");
+  const falso = createServer((req, res) => {
+    let corpo = "";
+    req.on("data", (c) => { corpo += c; });
+    req.on("end", () => {
+      chegou.push({ url: req.url, corpo: JSON.parse(corpo || "{}") });
+      res.writeHead(req.url.includes("/api/webhooks/404") ? 404 : 204);
+      res.end();
+    });
+  });
+  await new Promise((pronto) => falso.listen(Number(process.env.DISCORD_FALSO), "0.0.0.0", pronto));
+  return { chegou, fecha: () => falso.close() };
+}
+
+async function ate(condicao, ms = 6000) {
+  for (const fim = Date.now() + ms; Date.now() < fim;) {
+    if (condicao()) return true;
+    await new Promise((x) => setTimeout(x, 100)); // NOSONAR
+  }
+  return condicao();
+}
+
+console.log("\n=== moderacao: editar, denunciar, ler e bloquear ===");
+{
+  const conta = async (login) => {
+    const c = await mestre.post("/api/admin/usuarios", { login, nome: login, senha: SENHA, admin: false });
+    const p = new Pessoa(login);
+    await p.entrar(login, SENHA);
+    await p.ping();
+    return { id: c.d?.id, p, login };
+  };
+  const eva = await conta("mod-eva"), ivo = await conta("mod-ivo"), leo = await conta("mod-leo");
+  await eva.p.post("/api/amigos", { login: "mod-ivo" });
+  await ivo.p.post("/api/amigos", { login: "mod-eva" });
+  let r = await eva.p.post(`/api/conversas/${ivo.id}`, { texto: "primeira versao" });
+  const msg = r.d?.id ?? r.d?.mensagem?.id;
+  ok(r.s === 200 && msg, "manda a mensagem", r.d);
+  r = await ivo.p.put(`/api/conversas/${eva.id}/${msg}`, { texto: "nao e minha" });
+  ok(r.s === 400 || r.s === 404 || r.s === 403, "so quem escreveu edita", r.s);
+  r = await eva.p.put(`/api/conversas/${ivo.id}/${msg}`, { texto: "segunda versao" });
+  ok(r.s === 200, "quem escreveu edita logo depois", r.d);
+  r = await ivo.p.get(`/api/conversas/${eva.id}`);
+  const vista = JSON.stringify(r.d);
+  ok(vista.includes("segunda versao") && !vista.includes("primeira versao") && /editada/.test(vista), "o outro ve a nova, marcada como editada, e nunca a antiga", r.d);
+
+  r = await leo.p.post(`/api/usuarios/${eva.id}/denuncia`, { tipo: "ofensa" });
+  ok(r.s === 404, "quem nao ve o perfil nao denuncia", r.s);
+  r = await ivo.p.post(`/api/usuarios/${eva.id}/denuncia`, { tipo: "nada-disso" });
+  ok(r.s === 400, "motivo fora da lista e recusado", r.s);
+  r = await ivo.p.post(`/api/usuarios/${eva.id}/denuncia`, { tipo: "ofensa", texto: "Me xingou", mensagem: msg, quantas: 5 });
+  ok(r.s === 200 && r.d?.anexadas === 1, "a denuncia leva o trecho da conversa", r.d);
+  r = await ivo.p.post(`/api/usuarios/${eva.id}/denuncia`, { tipo: "ofensa" });
+  ok(r.s === 400, "denuncia repetida em seguida e recusada", r.s);
+  r = await ivo.p.get("/api/admin/denuncias/1");
+  ok(r.s === 403, "quem nao administra nao le denuncia", r.s);
+  r = await mestre.get("/api/admin/suporte");
+  const lista = Array.isArray(r.d) ? r.d : r.d?.chamados ?? [];
+  const chamado = lista.find((c) => c.denuncia);
+  ok(chamado && /Me xingou/.test(JSON.stringify(chamado)), "ela vira um chamado para a administracao", lista[0]);
+  r = await mestre.get("/api/admin/denuncias/" + chamado?.denuncia);
+  ok(r.s === 200 && r.d?.mensagens?.[0]?.texto === "segunda versao" && r.d?.mensagens?.[0]?.original === "primeira versao", "o trecho anexado mostra o texto de antes da edicao", r.d);
+
+  r = await ivo.p.post("/api/admin/conversas/ler", { a: "mod-eva", b: "mod-ivo", motivo: "um motivo comprido de teste", senha: SENHA });
+  ok(r.s === 403, "so a administracao pede a leitura formal", r.s);
+  r = await mestre.post("/api/admin/conversas/ler", { a: "mod-eva", b: "mod-ivo", motivo: "um motivo comprido de teste", senha: "errada" });
+  ok(r.s === 403 && r.d?.codigo === "senha-atual", "sem a senha certa, nao abre", r.d);
+  r = await mestre.post("/api/admin/conversas/ler", { a: "mod-eva", b: "mod-ivo", motivo: "curto", senha: SENHA });
+  ok(r.s === 400, "sem motivo escrito, nao abre", r.s);
+  r = await mestre.post("/api/admin/conversas/ler", { a: "mod-eva", b: "mod-ivo", motivo: "Ordem judicial 123, caso de teste", senha: SENHA });
+  ok(r.s === 200 && r.d?.mensagens?.length === 1, "com motivo e senha, abre", r.d);
+  r = await mestre.get("/api/admin/registro");
+  ok(JSON.stringify(r.d).includes("Ordem judicial 123"), "e fica registrado quem leu e por que", r.d?.[0]);
+
+  await mestre.put("/api/admin/config", { discordId: "1", discordSegredo: "segredo-do-olho" });
+  r = await mestre.post("/api/admin/segredo", { qual: "discord", senha: "errada" });
+  ok(r.s === 403 && !JSON.stringify(r.d).includes("segredo-do-olho"), "ver um segredo pede a senha", r.d);
+  r = await mestre.post("/api/admin/segredo", { qual: "discord", senha: SENHA });
+  ok(r.s === 200 && r.d?.valor === "segredo-do-olho" && /no-store/.test(r.h.get("cache-control") || ""), "com a senha, mostra e nao fica guardado", r.d);
+  await mestre.put("/api/admin/config", { discordId: "" });
+
+  r = await mestre.post(`/api/conversas/${leo.id}`, { texto: "Ola, aqui e a administracao" });
+  ok(r.s === 200, "quem administra escreve para qualquer conta", r.d);
+  r = await mestre.get(`/api/usuarios/${leo.id}/perfil`);
+  ok(r.s === 200, "e ve qualquer perfil", r.s);
+
+  r = await ivo.p.post(`/api/admin/usuarios/${eva.id}/bloqueio`, { motivo: "x" });
+  ok(r.s === 403, "so a administracao bloqueia", r.s);
+  const fim = Date.now() + 3 * 86_400_000;
+  r = await mestre.post(`/api/admin/usuarios/${eva.id}/bloqueio`, { ate: fim, motivo: "Ofensas na conversa" });
+  ok(r.s === 200, "bloqueia ate uma data, com motivo", r.d);
+  r = await eva.p.get("/api/sessao");
+  ok(r.s === 401 && r.d?.codigo === "conta-bloqueada" && r.d?.motivo === "Ofensas na conversa", "quem estava dentro cai no pedido seguinte", r.d);
+  const volta = new Pessoa("mod-eva");
+  r = await volta.entrar("mod-eva", SENHA);
+  ok(r.s === 401 && r.d?.codigo === "conta-bloqueada" && r.d?.ate === fim, "o login diz o motivo e ate quando", r.d);
+  r = await volta.entrar("mod-eva", "senha errada qualquer");
+  ok(r.s === 401 && r.d?.codigo !== "conta-bloqueada", "com a senha errada, nao conta que esta bloqueada", r.d);
+  await mestre.del(`/api/admin/usuarios/${eva.id}/bloqueio`);
+  r = await volta.entrar("mod-eva", SENHA);
+  ok(r.s === 200, "desbloqueada, entra de novo", r.s);
+  const eu = (await mestre.get("/api/sessao")).d.id;
+  r = await mestre.post(`/api/admin/usuarios/${eu}/bloqueio`, { motivo: "eu mesmo" });
+  ok(r.s === 400, "ninguem se bloqueia", r.s);
+
+  console.log("\n=== agenda, Discord e pagina publica ===");
+  const falso = await webhookFalso();
+  try {
+    r = await ivo.p.post("/api/campanhas", { nome: "Mesa da agenda", sistema: "Livre" });
+    const cx = r.d.id;
+    await ivo.p.get(`/api/campanhas/${cx}/link`);
+    await ivo.p.put(`/api/campanhas/${cx}/divulgacao`, { publica: true, resumo: "Um farol acende sozinho", vagas: 4, frequencia: "Sextas" });
+    r = await anonimo.get(`/api/publico/campanhas/${cx}/pagina`);
+    ok(r.s === 200 && r.d?.existe === false, "sem divulgar, a pagina publica nao existe", r.d);
+    await ivo.p.put("/api/perfil", { email: "ivo@exemplo.com", senhaAtual: SENHA });
+    r = await ivo.p.put(`/api/campanhas/${cx}/divulgacao`, { publica: true, resumo: "Um farol acende sozinho", vagas: 4, frequencia: "Sextas" });
+    const aberta = r.s === 200;
+    if (aberta) {
+      r = await anonimo.get(`/api/publico/campanhas/${cx}/pagina`);
+      ok(r.d?.existe === true && !JSON.stringify(r.d).includes("mod-ivo"), "aberta, a pagina existe e nao diz quem mestra", r.d);
+      const pg = await anonimo.get("/pt/campanha/" + cx);
+      ok(pg.s === 200 && /Mesa da agenda/.test(pg.bruto.toString()) && /<link rel="canonical"/.test(pg.bruto.toString()), "o Caddy monta a pagina da campanha", pg.s);
+      const m = await ivo.p.get(`/api/c/${cx}/mesa`);
+      await ivo.p.put(`/api/c/${cx}/mesa`, { versao: m.d.versao, json: JSON.stringify({ titulo: "Mesa da agenda", resumos: [{ n: "1", titulo: "A chegada", texto: "Chovia <script>x</script> muito." }] }) });
+      r = await anonimo.get(`/api/publico/campanhas/${cx}/pagina`);
+      ok(!JSON.stringify(r.d).includes("Chovia"), "os resumos ficam de fora ate o mestre ligar", r.d);
+      await ivo.p.put(`/api/campanhas/${cx}/divulgacao`, { publica: true, resumo: "Um farol acende sozinho", vagas: 4, publicaResumos: true });
+      const html = (await anonimo.get("/pt/campanha/" + cx)).bruto.toString();
+      ok(/Chovia &lt;script&gt;/.test(html) && !/<script>x/.test(html), "ligados, aparecem escapados na pagina", html.length);
+      r = await leo.p.get(`/api/descobrir/${cx}`);
+      ok(r.s === 200, "a campanha aberta se ve no Descobrir", r.s);
+      await mestre.post(`/api/admin/usuarios/${ivo.id}/bloqueio`, { motivo: "teste" });
+      r = await leo.p.get(`/api/descobrir/${cx}`);
+      ok(r.s === 404, "com quem mestra bloqueado, ela sai do Descobrir", r.s);
+      await mestre.del(`/api/admin/usuarios/${ivo.id}/bloqueio`);
+      await ivo.p.entrar(ivo.login, SENHA);
+      await ivo.p.ping();
+    } else ok(false, "abre a campanha no Descobrir", r.d);
+    r = await anonimo.get("/pt/campanha/99999999");
+    ok(r.s === 404, "campanha que nao existe da 404", r.s);
+
+    r = await leo.p.get(`/api/c/${cx}/agenda`);
+    ok(r.s === 403 || r.s === 404, "quem nao e da mesa nao ve a agenda", r.s);
+    await ivo.p.post(`/api/campanhas/${cx}/convidar`, { login: "mod-leo" });
+    r = await leo.p.get(`/api/conversas/${ivo.id}`);
+    ok(r.d?.podeEscrever === false && r.d?.mensagens?.some((m) => m.convite?.id === cx), "convite de quem nao administra: sem mesa em comum, so o cartao", r.d);
+    r = await leo.p.post(`/api/conversas/${ivo.id}`, { texto: "oi" });
+    ok(r.s === 400, "sem amizade nem mesa, nao da para escrever", r.s);
+    r = await leo.p.post(`/api/descobrir/${cx}/entrar`, {});
+    ok(r.s === 200, "a mesa ganha um jogador", r.d);
+    r = await ivo.p.put(`/api/c/${cx}/discord`, { endereco: "https://exemplo.com/api/webhooks/1/abc", avisos: ["agenda"] });
+    ok(r.s === 400, "webhook fora do Discord e recusado", r.d);
+    r = await ivo.p.put(`/api/c/${cx}/discord`, { endereco: "https://discord.com/api/webhooks/123456789/" + "a".repeat(40), avisos: ["agenda", "resumo"] });
+    ok(r.s === 200 && r.d?.ligado && !JSON.stringify(r.d).includes("aaaa"), "o canal liga e o endereco nao volta", r.d);
+    r = await leo.p.get(`/api/c/${cx}/discord`);
+    ok(r.s === 403, "o jogador nao ve o canal", r.s);
+
+    const quando = new Date(Date.now() + 30 * 3_600_000).toISOString();
+    r = await leo.p.post(`/api/c/${cx}/agenda`, { titulo: "Minha", quando });
+    ok(r.s === 403, "so quem mestra marca", r.s);
+    r = await ivo.p.post(`/api/c/${cx}/agenda`, { titulo: "", quando });
+    ok(r.s === 400, "encontro sem nome e recusado", r.s);
+    await ivo.p.put("/api/perfil", { idioma: "en" });
+    r = await ivo.p.post(`/api/c/${cx}/agenda`, { titulo: "Sessao 1", quando, minutos: 180, nota: "Tragam, dados; sim", sessaoId: "s-secreta" });
+    const eid = r.d?.id;
+    ok(r.s === 200 && eid, "marca a data", r.d);
+    if (process.env.DISCORD_FALSO) {
+      await ate(() => falso.chegou.length > 0);
+      ok(/webhooks\/123456789\//.test(falso.chegou[0]?.url) && /Sessao 1/.test(JSON.stringify(falso.chegou[0]?.corpo)) && falso.chegou[0]?.corpo?.allowed_mentions?.parse?.length === 0,
+        "o canal recebe o aviso, sem poder marcar ninguem", falso.chegou[0]);
+      ok(/Sessao 1 was scheduled/.test(JSON.stringify(falso.chegou[0]?.corpo)), "o aviso do canal sai no idioma de quem mestra", falso.chegou[0]);
+    }
+    await ivo.p.put("/api/perfil", { idioma: "pt" });
+    r = await leo.p.get(`/api/c/${cx}/agenda`);
+    ok(r.s === 200 && r.d?.[0]?.pessoas?.length === 2 && !JSON.stringify(r.d).includes("s-secreta"), "o jogador ve a data e quem e da mesa, sem a sessao do mestre", r.d);
+    r = await leo.p.put(`/api/c/${cx}/agenda/${eid}/presenca`, { resposta: "vou" });
+    ok(r.s === 200, "responde que vai", r.s);
+    r = await leo.p.put(`/api/c/${cx}/agenda/${eid}/presenca`, { resposta: "quem-sabe" });
+    ok(r.s === 400, "resposta fora da lista e recusada", r.s);
+    r = await ivo.p.get(`/api/c/${cx}/agenda`);
+    ok(r.d?.[0]?.pessoas?.find((x) => x.id === leo.id)?.resposta === "vou" && r.d?.[0]?.sessaoId === "s-secreta", "quem mestra ve a resposta", r.d);
+    r = await leo.p.get("/api/eu/agenda");
+    ok(r.d?.some((x) => x.campanha === "Mesa da agenda" && x.minha === "vou"), "a data entra na lista da conta", r.d);
+    r = await leo.p.get(`/api/c/${cx}/agenda/${eid}/sessao.ics`);
+    const ics = r.bruto.toString();
+    ok(/text\/calendar/.test(r.tipo) && ics.includes("BEGIN:VEVENT") && ics.includes(String.raw`Tragam\, dados\; sim`) && ics.includes("\r\n"), "o arquivo do calendario sai certo", ics.slice(0, 200));
+    r = await eva.p.get(`/api/c/${cx}/agenda/${eid}/sessao.ics`);
+    ok(r.s >= 400, "e so para quem e da mesa", r.s);
+    await ivo.p.put(`/api/c/${cx}/agenda/${eid}`, { titulo: "Sessao 1", quando: new Date(Date.now() + 90 * 3_600_000).toISOString(), minutos: 180 });
+    r = await leo.p.get(`/api/c/${cx}/agenda`);
+    ok(r.d?.[0]?.minha === "", "remarcar para outro dia pede a resposta de novo", r.d?.[0]);
+    if (process.env.DISCORD_FALSO) {
+      const n = falso.chegou.length;
+      r = await ivo.p.post(`/api/c/${cx}/discord/resumo`, { n: 1, titulo: "A chegada", texto: "O **grupo** chegou." });
+      await ate(() => falso.chegou.slice(n).some((x) => /A chegada/.test(JSON.stringify(x.corpo))));
+      ok(r.s === 200 && falso.chegou.slice(n).some((x) => /grupo/.test(JSON.stringify(x.corpo))), "o resumo vai para o canal quando o mestre manda", falso.chegou.at(-1));
+      await ivo.p.put(`/api/c/${cx}/discord`, { avisos: ["lembrete"] });
+      const antes = falso.chegou.length;
+      const marca = async (titulo, daqui) => (await ivo.p.post(`/api/c/${cx}/agenda`, { titulo, quando: new Date(Date.now() + daqui).toISOString() })).d.id;
+      const horaEmBrasilia = Number(new Date(Date.now() + 30_000).toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
+      const ids = [await marca("Daqui a pouco", 3_605_000)];
+      if (horaEmBrasilia < 17) ids.push(await marca("Amanha tem", 86_405_000));
+      await ate(() => falso.chegou.length > antes, 9000);
+      await new Promise((x) => setTimeout(x, 1500));
+      const lembretes = falso.chegou.slice(antes).map((x) => JSON.stringify(x.corpo));
+      ok(!lembretes.some((x) => /Daqui a pouco/.test(x)), "uma hora antes nao sai lembrete", lembretes);
+      if (horaEmBrasilia < 17) ok(lembretes.filter((x) => /Amanha tem est/.test(x)).length === 1, "um dia antes, o lembrete sai na hora e uma vez so", lembretes);
+      for (const x of ids) await ivo.p.del(`/api/c/${cx}/agenda/${x}`);
+      await ivo.p.put(`/api/c/${cx}/discord`, { endereco: "https://discord.com/api/webhooks/404404/" + "b".repeat(40), avisos: ["agenda"] });
+      r = await ivo.p.post(`/api/c/${cx}/discord/teste`);
+      ok(r.d?.ok === false && /webhook/.test(r.d?.canal?.falha || ""), "webhook apagado la avisa aqui", r.d);
+    }
+    r = await leo.p.del(`/api/c/${cx}/agenda/${eid}`);
+    ok(r.s === 403, "o jogador nao desmarca", r.s);
+    r = await ivo.p.del(`/api/c/${cx}/agenda/${eid}`);
+    ok(r.s === 200 && (await ivo.p.get(`/api/c/${cx}/agenda`)).d?.length === 0, "quem mestra desmarca", r.s);
+    r = await ivo.p.del(`/api/campanhas/${cx}`);
+    ok(r.s === 204 && !(await leo.p.get("/api/eu/agenda")).d?.some((x) => x.campanhaId === cx), "apagar a campanha leva a agenda junto", r.s);
+  } finally {
+    falso.fecha();
+  }
+
+  console.log("\n=== visitante sem conta ===");
+  r = await anonimo.get("/api/publico/sessao");
+  ok(r.s === 200 && r.d?.logado === false, "sem conta, a sessao publica diz que nao ha ninguem", r.d);
+  r = await leo.p.get("/api/publico/sessao");
+  ok(r.d?.logado === true, "com conta, diz que ha", r.d);
+  r = await anonimo.get("/api/publico/descobrir");
+  ok(r.s === 200 && Array.isArray(r.d) && r.d.every((c) => !c.mestre), "o Descobrir abre sem conta, sem dizer quem mestra", r.d?.[0]);
+  r = await anonimo.get("/campanhas");
+  ok(r.s === 200 && /\/app\/assets\//.test(r.bruto.toString()), "/campanhas abre o app", r.s);
+  r = await anonimo.get("/pt/cafe");
+  ok(r.s === 418 && /bule|caf/i.test(r.bruto.toString()), "/cafe responde 418", r.s);
+  for (const c of [eva, ivo, leo]) if (c.id) await mestre.put(`/api/admin/usuarios/${c.id}`, { ativo: false }); // NOSONAR
 }
 
 console.log("\n=== sair ===");

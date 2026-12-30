@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import type { Guia, SessaoGuia } from '@/shared/state/guide'
 import { uid } from '@/shared/lib/paths'
 import { iniDe, mudaIni, primeiroDaVez, type Ini } from '@/features/sessions/session-state'
@@ -9,14 +10,54 @@ import { criaElemento, mudaElemento } from './map-actions'
 /* ---------- EFEITOS ---------- */
 
 export const EFEITOS_PADRAO: MarcaToken[] = [
-  { t: 'Caído', c: 'neutro' },
-  { t: 'Atordoado', c: 'aviso' },
-  { t: 'Envenenado', c: 'ok' },
-  { t: 'Preso', c: 'neutro' },
-  { t: 'Amedrontado', c: 'aviso' },
-  { t: 'Inconsciente', c: 'sangue' },
-  { t: 'Invisível', c: 'neutro' },
-  { t: 'Protegido', c: 'ouro' },
+  {
+    get t() {
+      return traduz('Caído')
+    },
+    c: 'neutro',
+  },
+  {
+    get t() {
+      return traduz('Atordoado')
+    },
+    c: 'aviso',
+  },
+  {
+    get t() {
+      return traduz('Envenenado')
+    },
+    c: 'ok',
+  },
+  {
+    get t() {
+      return traduz('Preso')
+    },
+    c: 'neutro',
+  },
+  {
+    get t() {
+      return traduz('Amedrontado')
+    },
+    c: 'aviso',
+  },
+  {
+    get t() {
+      return traduz('Inconsciente')
+    },
+    c: 'sangue',
+  },
+  {
+    get t() {
+      return traduz('Invisível')
+    },
+    c: 'neutro',
+  },
+  {
+    get t() {
+      return traduz('Protegido')
+    },
+    c: 'ouro',
+  },
 ]
 
 export function efeitosDe(bruto: unknown): MarcaToken[] {
@@ -27,7 +68,7 @@ export function efeitosDe(bruto: unknown): MarcaToken[] {
     const t = String(x?.t ?? '').trim()
     if (!t || vistos.has(t)) continue
     vistos.add(t)
-    out.push({ t, c: CORES.some(([c]) => c === x.c) ? String(x.c) : 'aviso' })
+    out.push({ t, c: CORES().some(([c]) => c === x.c) ? String(x.c) : 'aviso' })
   }
   return out
 }

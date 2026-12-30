@@ -3,7 +3,7 @@
   if(!history.pushState||typeof DOMParser!=="function")return;
   var r=document.documentElement;
   var FIXOS=new Set(["/js/site-theme.js","/js/site-count.js","/js/site-nav.js","/app/ambiente.js"]);
-  var PAGINAS=/^\/(inicio|sobre|novidades|privacidade|termos|login|guias(\/[a-z0-9-]*)?)?\/?$/;
+  var PAGINAS=/^\/(?:pt|en|es)\/(sobre|novidades|privacidade|termos|login|guias(\/[a-z0-9-]*)?|campanha\/\d+)?\/?$/; // NOSONAR
   var guardados={}, vez=0, atual=location.pathname+location.search, mira=0;
 
   /* ---------- QUAL LINK ---------- */
@@ -102,7 +102,9 @@
     h.focus({preventScroll:true});
   }
   function conta(){
+    globalThis.marcaIdioma?.();
     if(typeof globalThis.contarVisita==="function")globalThis.contarVisita();
+    ofereceIdioma();
   }
   function quieto(){ /* ignorado */ }
   function troca(doc,u,rolagem){
@@ -154,6 +156,65 @@
     p.prompt().then(function(){ return p.userChoice; }).catch(quieto);
   });
 
+  /* ---------- IDIOMA ---------- */
+
+  function guardaIdioma(x){
+    try{ localStorage.setItem("grim_idioma",x); localStorage.setItem("grim_idioma_novo","1"); }catch(error_){ /* ignorado */ }
+    document.getElementById("idiomas")?.hidePopover?.();
+    document.getElementById("ofertaIdioma")?.remove();
+  }
+  function abreMenu(e){
+    var m=e.target;
+    if(m?.id!=="idiomas"||e.newState!=="open")return;
+    var b=document.getElementById("btnIdioma").getBoundingClientRect(), w=m.offsetWidth;
+    m.style.top=(b.bottom+6)+"px";
+    m.style.left=Math.max(8,Math.min(b.right-w,innerWidth-w-8))+"px";
+    (m.querySelector("[aria-current]")||m.querySelector("a")).focus();
+  }
+  document.addEventListener("toggle",abreMenu,true);
+  document.addEventListener("keydown",function(e){
+    var m=e.target instanceof Element?e.target.closest("#idiomas"):null;
+    if(!m)return;
+    var l=Array.from(m.querySelectorAll("a")), i=l.indexOf(document.activeElement);
+    var para={ArrowDown:(i+1)%l.length,ArrowUp:(i-1+l.length)%l.length,Home:0,End:l.length-1}[e.key];
+    if(para===undefined)return;
+    e.preventDefault();
+    l[para].focus();
+  });
+  var OFERTAS={
+    pt:["Esta página existe em português.","Ver em português","Fechar"],
+    en:["This page is available in English.","View in English","Close"],
+    es:["Esta página está en español.","Ver en español","Cerrar"]
+  };
+  function lingua(){ return r.lang.slice(0,2).toLowerCase(); }
+  function daPessoa(){
+    var l=[];
+    try{
+      if(localStorage.getItem("grim_idioma_oferta"))return "";
+      l.push(localStorage.getItem("grim_idioma")||"");
+    }catch(error_){ return ""; } // NOSONAR
+    return l.concat(navigator.languages||[navigator.language||""]).map(function(x){ return String(x).slice(0,2).toLowerCase(); })
+      .find(function(x){ return !!OFERTAS[x]; })||"";
+  }
+  function ofereceIdioma(){
+    document.getElementById("ofertaIdioma")?.remove();
+    var x=daPessoa(), a=document.querySelector('#idiomas a[data-idioma="'+x+'"]');
+    if(!x||x===lingua()||!a||!document.querySelector("header.top"))return;
+    var tx=OFERTAS[x], c=document.createElement("aside"), p=document.createElement("p"), i=document.createElement("img"),
+      ir=document.createElement("a"), fecha=document.createElement("button");
+    c.id="ofertaIdioma"; c.className="oferta"; c.lang=a.lang; c.setAttribute("aria-label",tx[1]);
+    i.src="/images/flags/"+x+".svg"; i.alt=""; i.className="bandeira"; i.width=21; i.height=14;
+    p.textContent=tx[0];
+    ir.className="btn sec m"; ir.href=a.getAttribute("href"); ir.textContent=tx[1]; ir.dataset.idioma=x;
+    fecha.type="button"; fecha.className="xb"; fecha.setAttribute("aria-label",tx[2]); fecha.title=tx[2]; fecha.textContent="×";
+    fecha.addEventListener("click",function(){
+      c.remove();
+      try{ localStorage.setItem("grim_idioma_oferta","1"); }catch(error_){ /* ignorado */ }
+    });
+    c.append(i,p,ir,fecha);
+    document.body.appendChild(c);
+  }
+
   /* ---------- ESCUTAS ---------- */
 
   document.addEventListener("click",function(e){
@@ -161,6 +222,7 @@
     var a=e.target instanceof Element?e.target.closest("a[href]"):null, u=endereco(a);
     if(!u)return;
     e.preventDefault();
+    if(a.dataset.idioma){ guardaIdioma(a.dataset.idioma); void vai(u,true,scrollY); return; }
     void vai(u,true);
   });
   function antecipa(e){
@@ -180,4 +242,5 @@
     if(!PAGINAS.test(u.pathname)){ location.reload(); return; }
     void vai(u,false,e.state?.rolagem);
   });
+  ofereceIdioma();
 })();

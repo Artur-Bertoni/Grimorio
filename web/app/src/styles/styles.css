@@ -97,6 +97,7 @@ html[data-estilo='misterio'] {
   --r: 0.75rem;
   --rc: 1.25rem;
   --rb: 62rem;
+  --rp: 0.875rem;
   --gli: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z'/%3E%3C/svg%3E");
   --faixa: linear-gradient(90deg, transparent, var(--blood2) 30%, var(--gold) 50%, var(--blood2) 70%, transparent);
   --po-cor: var(--fg);
@@ -345,12 +346,12 @@ html[data-estilo='steampunk'] :is(.ccard, .pc, .cad, .evcard)::after {
     var(--st-rebite) left bottom/0.5rem 0.5rem no-repeat,
     var(--st-rebite) right bottom/0.5rem 0.5rem no-repeat;
 }
-html[data-estilo='steampunk'] .btn:not(.sec):not(.dang) {
+html[data-estilo='steampunk'] .btn:not(.sec):not(.dang):not(.fant) {
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--fg) 35%, transparent),
     inset 0 -2px 0 color-mix(in srgb, var(--sobre-gold) 35%, transparent);
 }
-html[data-estilo='steampunk'] .btn:not(.sec):not(.dang):hover {
+html[data-estilo='steampunk'] .btn:not(.sec):not(.dang):not(.fant):hover {
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--fg) 45%, transparent),
     inset 0 -2px 0 color-mix(in srgb, var(--sobre-gold) 35%, transparent),
@@ -619,9 +620,6 @@ html[data-estilo='misterio']:is([data-int='epico'], [data-int='equilibrado']) :i
 }
 html[data-estilo='misterio'] :is(button, a):hover > .xis path {
   animation: none;
-}
-html[data-estilo='misterio'] .toast {
-  border-radius: 1rem;
 }
 
 /* ---------- INVESTIGACAO: arquivo, tecla e carimbo ---------- */

@@ -1,0 +1,7 @@
+{{- $p := html (trim (include "/components/site-caminho.html"))}}
+{{- $aqui := index (splitList "/" .OriginalReq.URL.Path) 1}}
+<div class="menu idiomas" id="idiomas" popover aria-labelledby="btnIdioma">
+  <a class="mi" lang="pt-BR" hreflang="pt" data-idioma="pt" href="/pt{{$p}}"{{if eq $aqui "pt"}} aria-current="true"{{end}}><img class="mibandeira" src="/images/flags/pt.svg" alt="" width="21" height="14"><span class="mt">Português</span></a>
+  <a class="mi" lang="en-US" hreflang="en" data-idioma="en" href="/en{{$p}}"{{if eq $aqui "en"}} aria-current="true"{{end}}><img class="mibandeira" src="/images/flags/en.svg" alt="" width="21" height="14"><span class="mt">English</span></a>
+  <a class="mi" lang="es-419" hreflang="es" data-idioma="es" href="/es{{$p}}"{{if eq $aqui "es"}} aria-current="true"{{end}}><img class="mibandeira" src="/images/flags/es.svg" alt="" width="21" height="14"><span class="mt">Español</span></a>
+</div>

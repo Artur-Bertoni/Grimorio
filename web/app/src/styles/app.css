@@ -93,17 +93,101 @@ html[data-estilo='ficcao'] .tabtraco {
     background-position: 0 0;
   }
 }
-.ccard.esqueleto {
-  min-height: 15rem;
-}
-.esqlista {
+
+/* ---- o d20 da logo rolando ---- */
+.dadocarrega {
+  --dc: 4.5rem;
   display: grid;
-  gap: var(--s-3);
+  justify-items: center;
+  align-content: center;
+  gap: var(--s-1);
+  min-height: 14rem;
+  animation: npEsmaece var(--dur-3) ease 120ms both;
 }
-.esqlinha {
+.dadocarrega.p {
+  --dc: 2.75rem;
+  min-height: 6.5rem;
+}
+.dcdado {
+  width: var(--dc);
+  height: var(--dc);
+  animation: dcRola 1.7s var(--ease-mola, ease-in-out) infinite;
+}
+.dcdado svg {
   display: block;
-  height: var(--ctl-g);
-  border-radius: var(--rb);
+  width: 100%;
+  height: 100%;
+}
+.dcsombra {
+  width: calc(var(--dc) * 0.72);
+  height: calc(var(--dc) * 0.1);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fg) 26%, transparent), transparent);
+  animation: dcSombra 1.7s var(--ease-mola, ease-in-out) infinite;
+}
+@keyframes dcRola {
+  0% {
+    transform: translate(-55%, 0) rotate(-240deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  22% {
+    transform: translate(-14%, -46%) rotate(-120deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  42% {
+    transform: translate(14%, 0) rotate(-30deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  54% {
+    transform: translate(9%, -12%) rotate(-8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  66%,
+  78% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translate(-55%, 0) rotate(-240deg);
+  }
+}
+@keyframes dcSombra {
+  0%,
+  100% {
+    transform: translateX(-76%);
+  }
+  22% {
+    transform: translateX(-20%) scaleX(0.6);
+    opacity: 0.5;
+  }
+  42% {
+    transform: translateX(20%);
+    opacity: 1;
+  }
+  54% {
+    transform: translateX(12%) scaleX(0.85);
+  }
+  66%,
+  78% {
+    transform: none;
+  }
+}
+html[data-int='minimo'] .dadocarrega > * {
+  animation: dcPulsa 1.6s ease-in-out infinite alternate;
+}
+html[data-int='desligado'] .dadocarrega,
+html[data-int='desligado'] .dadocarrega > * {
+  animation: none;
+}
+@keyframes dcPulsa {
+  from {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-fx='on']) .dadocarrega > * {
+    animation: dcPulsa 1.6s ease-in-out infinite alternate;
+  }
 }
 .errocarga {
   display: flex;
@@ -159,7 +243,8 @@ html[data-estilo='ficcao'] .tabtraco {
   border-radius: var(--r-pill);
   background: var(--line2);
   touch-action: none;
-  cursor: grab;
+  cursor: var(--cursor-pega, grab);
+  --cursor-leitura: var(--cursor-pega);
 }
 .puxador::after {
   content: '';
@@ -226,12 +311,7 @@ html:is([data-int='epico'], [data-int='equilibrado']) .toast .tamb {
   overflow: visible;
   pointer-events: none;
 }
-.toast .tcontorno rect {
-  x: 1px;
-  y: 1px;
-  width: calc(100% - 2px);
-  height: calc(100% - 2px);
-  rx: var(--trx, 0px);
+.toast .tcontorno path {
   fill: none;
   stroke: var(--fg2);
   stroke-width: 2;
@@ -240,32 +320,31 @@ html:is([data-int='epico'], [data-int='equilibrado']) .toast .tamb {
   stroke-dashoffset: 0;
   animation: conta linear forwards;
 }
-.toast.ok .tcontorno rect {
+.toast.ok .tcontorno path {
   stroke: var(--ok);
 }
-.toast.erro .tcontorno rect {
+.toast.erro .tcontorno path {
   stroke: var(--blood2);
 }
-.toast.aviso .tcontorno rect {
+.toast.aviso .tcontorno path {
   stroke: var(--warn);
 }
 .toast .tponta {
   top: 0;
   left: 0;
-  offset-path: border-box;
   offset-rotate: 0deg;
   offset-distance: 100%;
   transition: none;
   animation: contaponta linear forwards;
 }
-.toast.pausa .tcontorno rect,
+.toast.pausa .tcontorno path,
 .toast.pausa .tponta {
   animation-play-state: paused;
 }
 html:is([data-int='minimo'], [data-int='desligado']) .toast .tponta {
   display: none;
 }
-@supports not (offset-path: border-box) {
+@supports not (offset-path: path('M0 0H1') border-box) {
   .toast .tponta {
     display: none;
   }
@@ -345,7 +424,8 @@ html.vt-doc::view-transition-image-pair(d20) {
   border: 1px solid var(--line2);
   border-radius: var(--r-xs);
   background: none;
-  cursor: zoom-in;
+  cursor: var(--cursor-amplia, zoom-in);
+  --cursor-leitura: var(--cursor-amplia);
   line-height: 0;
 }
 .itemel.largo .itemimg {
@@ -377,7 +457,7 @@ html.vt-doc::view-transition-image-pair(d20) {
 .pc .quem {
   color: var(--fg2);
 }
-.cad .cadabre {
+.cadabre {
   background: none;
   border: 0;
   padding: 0;
@@ -386,22 +466,88 @@ html.vt-doc::view-transition-image-pair(d20) {
   color: inherit;
   letter-spacing: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
 }
-.cad .cadabre::after {
+.cadabre::after {
   content: '';
   position: absolute;
   inset: 0;
 }
-.cad .cadabre:focus-visible {
+.cadabre:focus-visible {
   outline: none;
 }
-.cad:has(.cadabre:focus-visible) {
+:is(.cad, .pc, .lvcard, .lvlinha):has(.cadabre:focus-visible) {
   outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
 .cad .ct2 > button {
   position: relative;
+}
+.pc.pessoa {
+  position: relative;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
+}
+.pessoa :is(.row > button, .quem button) {
+  position: relative;
+  z-index: 1;
+}
+.pessoa .semfoto {
+  font: var(--fw-enfase) var(--fs-7) / var(--lh-solida) var(--disp);
+  letter-spacing: 0;
+}
+.pessoa .bd b {
+  overflow-wrap: anywhere;
+}
+.pcbarras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+.pctexto {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.evsessao + .evsessao {
+  margin-top: var(--s-5);
+}
+.evcard .tbtn[data-evmuda] {
+  align-self: flex-start;
+  margin-top: var(--s-1);
+}
+.pessoanav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-4);
+}
+.pessoavazia {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-4);
+  padding: var(--s-5) 0;
+}
+.itemimg.parada {
+  cursor: inherit;
+}
+.itemimg.parada:hover {
+  border-color: var(--line2);
+}
+.fxmodtopo {
+  align-items: end;
+}
+.fxmodtopo > .lead {
+  flex: 1 1 18rem;
+}
+.fxmodf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  flex: 0 1 20rem;
 }
 .regblk.nlit {
   position: relative;
@@ -519,7 +665,7 @@ html.vt-doc::view-transition-image-pair(d20) {
   color: var(--fg);
   border: 1px solid var(--borda-bloco);
   border-left: 3px solid var(--gold);
-  border-radius: var(--rb);
+  border-radius: var(--rp);
   box-shadow: var(--e2);
 }
 .novaviso a {
@@ -705,7 +851,7 @@ html:is([data-int='epico'], [data-int='equilibrado']) .desptexto {
   inline-size: calc(var(--s-8) * 4);
   block-size: auto;
   margin: var(--s-3) 0;
-  border-radius: var(--rb);
+  border-radius: var(--rp);
 }
 .chave2e {
   letter-spacing: var(--tr-fino);
@@ -719,9 +865,12 @@ html:is([data-int='epico'], [data-int='equilibrado']) .desptexto {
 /* ---------- PRÉVIA DO TEMA (Aparência) ---------- */
 .temasvit {
   display: grid;
-  grid-template-columns: minmax(0, 52rem) minmax(21rem, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
   gap: var(--s-8);
   align-items: start;
+}
+.temascol {
+  min-width: 0;
 }
 .vitrine {
   position: sticky;
@@ -877,7 +1026,7 @@ html:is([data-int='epico'], [data-int='equilibrado']) .desptexto {
   padding: var(--s-1);
   background: var(--bg4);
   border: 1px solid var(--borda-bloco);
-  border-radius: var(--rb);
+  border-radius: var(--rp);
 }
 @media (max-width: 600px) {
   .inscel {
@@ -908,7 +1057,7 @@ html:is([data-int='epico'], [data-int='equilibrado']) .desptexto {
   gap: var(--s-2);
   padding: var(--s-2) var(--s-3);
   border: 1px solid var(--line2);
-  border-radius: var(--rb);
+  border-radius: var(--rp);
   background: var(--bg3);
   box-shadow: var(--e2);
   font-size: var(--fs-2);
@@ -924,8 +1073,8 @@ html:is([data-int='epico'], [data-int='equilibrado']) .desptexto {
   position: relative;
   display: grid;
   place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
+  width: 4rem;
+  height: 4rem;
   color: var(--gold);
 }
 .npdado svg {
@@ -936,10 +1085,10 @@ html:is([data-int='epico'], [data-int='equilibrado']) .desptexto {
   animation: npDado calc(var(--dur-3) * 3) var(--ease) both;
 }
 .npdado b {
-  position: relative;
-  font-family: var(--disp);
-  font-size: var(--fs-3);
-  color: var(--fg);
+  font-size: var(--fs-6);
+}
+.colunaform {
+  max-width: 44rem;
 }
 @keyframes npToast {
   from {

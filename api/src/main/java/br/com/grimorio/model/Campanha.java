@@ -64,6 +64,11 @@ public class Campanha {
     @Column(name = "esconde_lotada", nullable = false, columnDefinition = "boolean not null default false")
     private boolean escondeLotada = false;
 
+    @Column(name = "publica_resumos", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean publicaResumos = false;
+
+    public boolean isPublicaResumos() { return publicaResumos; }
+    public void setPublicaResumos(boolean v) { this.publicaResumos = v; }
     public boolean isPublica() { return publica; }
     public void setPublica(boolean v) { this.publica = v; }
     public int getVagas() { return vagas; }

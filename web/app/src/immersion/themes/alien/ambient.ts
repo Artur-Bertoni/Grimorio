@@ -1,5 +1,6 @@
 import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import { ceuAlheio } from './passes'
 import CEU from './sky'
 
 /* ---------- RITMO POR CLIMA ---------- */
@@ -113,6 +114,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
     gold: nevoa(c, 'gold'),
     fg3: nevoa(c, 'fg3'),
   }
+  const ovni = ceuAlheio(c)
   let rede = shader ? null : veias(c, w, h)
 
   const n = Math.min(MAX, Math.round(ESPOROS_BASE * densa))
@@ -198,6 +200,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
         passaNevoa(t, r)
         passaVeias(t, r)
       }
+      ovni(dt, w, h, t)
       passaEsporos(dt, t, r)
       passaMouse(r)
       ctx.globalAlpha = 1

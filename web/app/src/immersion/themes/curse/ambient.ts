@@ -1,5 +1,8 @@
+import { comPassagem } from '@/immersion/kit/passage'
 import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import { assombra } from './passes'
+import { bloco } from './block'
 import CEU from './sky'
 
 /* ---------- RITMO POR CLIMA ---------- */
@@ -276,6 +279,6 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo: comCeu(CEU, fundo) }
+const ambiente: Ambiente = { fundo: comCeu(CEU, comPassagem(fundo, assombra)), miniatura: comCeu(CEU, fundo) }
 
-export default ambiente
+export default { ...ambiente, bloco }

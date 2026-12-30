@@ -19,7 +19,7 @@ type MarcaMolde = { rotulo: string; x: number; y: number; cor: string; vis: bool
 type Trecho = { k: string; est: string }
 export type Aresta = Trecho & { a: Casa; b: Casa }
 
-type ElementoMolde = {
+export type ElementoMolde = {
   tipo: 'PAREDE' | 'DESENHO' | 'TOKEN'
   visivel?: boolean
   camada?: string

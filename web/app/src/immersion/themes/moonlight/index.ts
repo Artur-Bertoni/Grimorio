@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Rajada, SkinDado, TokenCor } from '@/immersion/types'
 import ambiente from './ambient'
@@ -94,17 +95,39 @@ const dado: SkinDado = {
 /* ---------- MANIFESTO ---------- */
 
 const ROTULOS = {
-  critico: 'Lua cheia',
-  falha: 'Eclipse',
-  combate: 'Combate',
-  vitoria: 'O céu se abre',
-  nivel: 'Nova constelação',
-  queda: 'Uma estrela se apaga',
-  descanso: 'Sob o luar',
-  mensagem: 'Recado ao luar',
-  carregando: 'Contando as fases da lua',
-  despertando: 'A lua se levanta',
-  salvou: 'Guardado sob a lua',
+  get critico() {
+    return traduz('Lua cheia')
+  },
+  get falha() {
+    return traduz('Eclipse')
+  },
+  get combate() {
+    return traduz('Combate')
+  },
+  get vitoria() {
+    return traduz('O céu se abre')
+  },
+  get nivel() {
+    return traduz('Nova constelação')
+  },
+  get queda() {
+    return traduz('Uma estrela se apaga')
+  },
+  get descanso() {
+    return traduz('Sob o luar')
+  },
+  get mensagem() {
+    return traduz('Recado ao luar')
+  },
+  get carregando() {
+    return traduz('Contando as fases da lua')
+  },
+  get despertando() {
+    return traduz('A lua se levanta')
+  },
+  get salvou() {
+    return traduz('Guardado sob a lua')
+  },
 }
 
 const valor = (v: number | undefined) => (v === undefined ? '' : String(v))
@@ -157,14 +180,14 @@ const manifesto: Manifesto = {
       flash: { cor: 'blood', forca: 0.3 },
       tremor: 3,
       abafa: 2400,
-      banner: () => ({ titulo: ROTULOS.combate, sub: 'As nuvens cobrem a lua', ms: 2000 }),
+      banner: () => ({ titulo: ROTULOS.combate, sub: traduz('As nuvens cobrem a lua'), ms: 2000 }),
     },
     'combate:fim': {
       som: 'vitoria',
       clima: 'normal',
       rajada: POEIRA_PRATA,
       onde: 'base',
-      banner: () => ({ titulo: ROTULOS.vitoria, sub: 'Fim do combate', ms: 2000 }),
+      banner: () => ({ titulo: ROTULOS.vitoria, sub: traduz('Fim do combate'), ms: 2000 }),
     },
     dano: { som: 'dano', flash: { cor: 'blood', forca: 0.25 }, tremor: 3 },
     cura: {
@@ -192,7 +215,7 @@ const manifesto: Manifesto = {
       clima: 'descanso',
       rajada: VAGALUMES,
       onde: 'base',
-      banner: () => ({ titulo: ROTULOS.descanso, sub: 'A lua segue suas fases', ms: 2800 }),
+      banner: () => ({ titulo: ROTULOS.descanso, sub: traduz('A lua segue suas fases'), ms: 2800 }),
     },
     mensagem: {
       som: 'mensagem',
@@ -200,7 +223,7 @@ const manifesto: Manifesto = {
         d.texto
           ? {
               titulo: d.texto,
-              sub: d.privado ? ROTULOS.mensagem + ' · só para você' : ROTULOS.mensagem,
+              sub: d.privado ? traduz('{{mensagem}} · só para você', { mensagem: ROTULOS.mensagem }) : ROTULOS.mensagem,
               classe: 'mensagem',
               ms: 8000,
             }
@@ -213,26 +236,32 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos: ROTULOS,
-  dicas: [
-    'Aperte / ou Ctrl+K para procurar, como quem segue uma estrela no escuro.',
-    'Ctrl+Z desfaz a última ação enquanto o aviso ainda brilha.',
-    'Remover não pergunta: você tem sete segundos para desfazer.',
-    'No mapa, R abre a régua e I deixa um sinal de luz para a mesa.',
-    'Na ficha, Shift com + ou − move a barra de cinco em cinco.',
-    'O ? ao lado do título de cada aba acende o caminho com um tour.',
-    'Na sessão, Momentos chama um descanso para toda a mesa, e a lua corre suas fases.',
-    'Configurações › Imersão escolhe entre Épico, Equilibrado, Mínimo e Desligado.',
-    'Arraste pelas três barrinhas para mudar a ordem das coisas.',
-  ],
-  vazio: [
-    'Nenhuma estrela neste canto do céu.',
-    'Só o luar, por enquanto.',
-    'O céu aqui ainda está limpo.',
-    'Nada além de nuvens passando.',
-    'Esta constelação ainda não tem estrelas.',
-    'A noite guarda espaço para mais.',
-  ],
-  prologo: 'A lua acompanha cada passo: siga a luz prateada e veja o que a noite revela.',
+  get dicas() {
+    return [
+      traduz('Aperte / ou Ctrl+K para procurar, como quem segue uma estrela no escuro.'),
+      traduz('Ctrl+Z desfaz a última ação enquanto o aviso ainda brilha.'),
+      traduz('Remover não pergunta: você tem sete segundos para desfazer.'),
+      traduz('No mapa, R abre a régua e I deixa um sinal de luz para a mesa.'),
+      traduz('Na ficha, Shift com + ou − move a barra de cinco em cinco.'),
+      traduz('O ? ao lado do título de cada aba acende o caminho com um tour.'),
+      traduz('Na sessão, Momentos chama um descanso para toda a mesa, e a lua corre suas fases.'),
+      traduz('Configurações › Imersão escolhe entre Épico, Equilibrado, Mínimo e Desligado.'),
+      traduz('Arraste pelas três barrinhas para mudar a ordem das coisas.'),
+    ]
+  },
+  get vazio() {
+    return [
+      traduz('Nenhuma estrela neste canto do céu.'),
+      traduz('Só o luar, por enquanto.'),
+      traduz('O céu aqui ainda está limpo.'),
+      traduz('Nada além de nuvens passando.'),
+      traduz('Esta constelação ainda não tem estrelas.'),
+      traduz('A noite guarda espaço para mais.'),
+    ]
+  },
+  get prologo() {
+    return traduz('A lua acompanha cada passo: siga a luz prateada e veja o que a noite revela.')
+  },
   dado,
   quique: {
     n: 10,

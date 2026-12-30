@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { espalha, semprePorta } from './molds-common'
 import {
   cada,
@@ -25,11 +26,19 @@ import {
 /* ---------- ESTACAO ---------- */
 
 const NOME_MODULO: Record<string, string> = {
-  hangar: 'Hangar',
+  get hangar() {
+    return traduz('Hangar')
+  },
   controle: 'Controle',
-  laboratorio: 'Laboratório',
-  alojamento: 'Alojamento',
-  gerador: 'Gerador',
+  get laboratorio() {
+    return traduz('Laboratório')
+  },
+  get alojamento() {
+    return traduz('Alojamento')
+  },
+  get gerador() {
+    return traduz('Gerador')
+  },
 }
 
 const MOBILIA_MODULO: Record<string, (p: Planta, m: Sala) => void> = {
@@ -41,13 +50,13 @@ const MOBILIA_MODULO: Record<string, (p: Planta, m: Sala) => void> = {
     encosta(p, m, 'console', 3, 1, { bloq: 'janela' })
     encosta(p, m, 'console', 1, 2)
     noMeio(p, m, 'mesa', 2, 1)
-    naSala(p, m, 'Comandante', 1)
+    naSala(p, m, traduz('Comandante'), 1)
   },
   laboratorio: (p, m) => {
     encosta(p, m, 'bancada', 2, 1)
     encosta(p, m, 'bancada', 2, 1)
     encosta(p, m, 'tanque', 1, 1)
-    naSala(p, m, 'Técnico', 2)
+    naSala(p, m, traduz('Técnico'), 2)
   },
   alojamento: (p, m) => {
     for (let k = 0; k < 3; k++) encosta(p, m, 'cama', 1, 2, { cor: '#3d4c5c' })
@@ -108,7 +117,7 @@ export function estacao(r: Sorteio): Planta {
   for (let q = 0; q < 3; q++) portaSala(p, hangar, lado, pos + q - 1, 'porta')
   marca(
     p,
-    'Portão do hangar',
+    traduz('Portão do hangar'),
     hangar.x + hangar.w / 2,
     lado === 's' ? hangar.y + hangar.h + 0.5 : hangar.y - 0.5,
     'aviso',
@@ -124,9 +133,9 @@ export function estacao(r: Sorteio): Planta {
   if (an) obj(p, 'antena', an[0], an[1], 1, 1, { bloq: 'parede', forma: 'circ', folga: 0.2 })
   const ro = r.pick(fora)
   if (ro && mobLivre(p, ro[0], ro[1], 2, 1)) obj(p, 'carro', ro[0], ro[1], 2, 1, { bloq: 'janela', cor: '#c9a04a' })
-  poe(p, 'Segurança', [hangar.x, hangar.y, hangar.w, hangar.h], true)
+  poe(p, traduz('Segurança'), [hangar.x, hangar.y, hangar.w, hangar.h], true)
   const vul = r.pick(fora)
-  if (vul) poe(p, 'Presença desconhecida', [vul[0], vul[1], 1, 1], true)
+  if (vul) poe(p, traduz('Presença desconhecida'), [vul[0], vul[1], 1, 1], true)
   pjs(p, hangar.x, hangar.y, hangar.w, hangar.h)
   return p
 }

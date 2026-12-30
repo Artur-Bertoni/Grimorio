@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import type { Cinema, DadosEvento, KitEfeitos } from '@/immersion/types'
 
 /* ---------- DIRECAO ---------- */
@@ -67,7 +68,7 @@ export function contagem(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos): C
   const num = peca('b', 'nrc-num', lider, '3')
   const bloco = peca('div', 'nrc-bloco', palco)
   if (d.numero) peca('span', 'nrc-sub', bloco, d.numero)
-  const tit = peca('b', 'nrc-tit', bloco, d.titulo || 'Um novo caso')
+  const tit = peca('b', 'nrc-tit', bloco, d.titulo || t('Um novo caso'))
 
   dir.anima(fundo, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'both' })
   dir.anima(ponteiro, [{ transform: 'rotate(0turn)' }, { transform: 'rotate(3turn)' }], {
@@ -106,7 +107,7 @@ export function obito(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos): Cine
   palco.classList.add('nrcena', 'nrc-queda')
   const iris = peca('div', 'nrc-iris', palco)
   const bloco = peca('div', 'nrc-bloco', palco)
-  const tit = peca('b', 'nrc-tit', bloco, d.quem || 'Fora de cena')
+  const tit = peca('b', 'nrc-tit', bloco, d.quem || t('Fora de cena'))
   if (d.texto) peca('span', 'nrc-epi', bloco, d.texto)
 
   const longe = Math.hypot(innerWidth, innerHeight) / 2 + 10

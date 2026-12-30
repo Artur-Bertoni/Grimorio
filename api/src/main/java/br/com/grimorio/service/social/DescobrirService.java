@@ -32,6 +32,7 @@ import java.util.Set;
 
 @Service
 public class DescobrirService {
+    public static final long NINGUEM = 0L;
     public static final int MENSAGEM_MAX = 500;
     private static final int PEDIDOS_POR_DIA = 20;
 
@@ -85,7 +86,7 @@ public class DescobrirService {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Campanha c : publicas) {
             Usuario dono = donos.get(c.getDonoId());
-            if (dono == null || !dono.isAtivo() || bloqueios.findByQuemIdAndAlvoId(c.getDonoId(), eu).isPresent()) continue;
+            if (dono == null || !dono.isAtivo() || dono.estaBloqueada() || bloqueios.findByQuemIdAndAlvoId(c.getDonoId(), eu).isPresent()) continue;
             if (!s.isEmpty() && !normal(c.getSistema()).contains(s)) continue;
             if (!q.isEmpty() && !(normal(c.getNome()) + " " + normal(c.getResumoPublico()) + " " + normal(c.getSistema())).contains(q)) continue;
             int j = jogadores(membros.findByCampanhaIdOrderByPapelAscIdAsc(c.getId()));
@@ -102,13 +103,33 @@ public class DescobrirService {
     @Transactional(readOnly = true)
     public Map<String, Object> detalhe(Long eu, Long cid, String k) {
         Campanha c = acessivel(eu, cid, k);
-        Usuario dono = usuarios.findById(c.getDonoId()).filter(Usuario::isAtivo).orElseThrow(PerfilService.NaoAchado::new);
+        Usuario dono = usuarios.findById(c.getDonoId()).filter(u -> u.isAtivo() && !u.estaBloqueada()).orElseThrow(PerfilService.NaoAchado::new);
         if (bloqueios.findByQuemIdAndAlvoId(c.getDonoId(), eu).isPresent()) throw new PerfilService.NaoAchado();
         int j = jogadores(membros.findByCampanhaIdOrderByPapelAscIdAsc(cid));
         boolean membro = membros.findByCampanhaIdAndUsuarioId(cid, eu).isPresent();
         boolean pedi = pedidos.findFirstByCampanhaIdAndUsuarioIdAndEstado(cid, eu, PedidoEntrada.PENDENTE).isPresent();
         Map<String, Object> m = cartao(c, dono, j, membro, pedi);
         m.put("convidado", !membro && convidado(eu, cid));
+        m.put("aberta", c.isPublica());
+        return m;
+    }
+
+    /* ---------- SEM CONTA ---------- */
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> listaPublica() {
+        return lista(NINGUEM, "", "").stream().map(DescobrirService::semMestre).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> detalhePublico(Long cid) {
+        return semMestre(detalhe(NINGUEM, cid, null));
+    }
+
+    private static Map<String, Object> semMestre(Map<String, Object> cartao) {
+        Map<String, Object> m = new LinkedHashMap<>(cartao);
+        m.remove("recente");
+        m.put("mestre", null);
         return m;
     }
 

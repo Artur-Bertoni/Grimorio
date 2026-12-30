@@ -1,0 +1,5 @@
+{{- $u := env "URL_PUBLICA"}}{{$p := html (trim (include "/components/site-caminho.html"))}}
+{{- range $i := list "pt" "en" "es"}}
+<link rel="alternate" hreflang="{{$i}}" href="{{$u}}/{{$i}}{{$p}}">
+{{- end}}
+<link rel="alternate" hreflang="x-default" href="{{$u}}/en{{$p}}">

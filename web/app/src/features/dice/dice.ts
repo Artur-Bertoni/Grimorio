@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { api } from '@/shared/lib/api'
 import { lojaApp } from '@/shared/state/state'
 import { criaLoja, gravarLocal, lerLocal, useLoja } from '@/shared/state/store'
@@ -117,7 +118,7 @@ export function mostraNoHistorico(r: Pick<Rolagem, 'id'>): void {
 
 export async function rolar(c: PedidoRolagem): Promise<Rolagem> {
   const { cid, papel } = lojaApp.get()
-  if (cid === null) throw new Error('Abra uma campanha para rolar.')
+  if (cid === null) throw new Error(t('Abra uma campanha para rolar.'))
   const r = await api<Rolagem>('/api/c/' + cid + '/rolagens', {
     method: 'POST',
     body: {
@@ -134,7 +135,7 @@ export async function rolar(c: PedidoRolagem): Promise<Rolagem> {
 
 export async function pedeTeste(formula: string, rotulo: string): Promise<Rolagem> {
   const cid = lojaApp.get().cid
-  if (cid === null) throw new Error('Abra uma campanha para pedir um teste.')
+  if (cid === null) throw new Error(t('Abra uma campanha para pedir um teste.'))
   const r = await api<Rolagem>('/api/c/' + cid + '/rolagens/pedido', { method: 'POST', body: { formula, rotulo } })
   if (lojaDados.get().cid === cid) poeNoHist(r)
   return r

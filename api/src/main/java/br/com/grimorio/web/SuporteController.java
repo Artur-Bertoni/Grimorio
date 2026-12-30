@@ -1,5 +1,6 @@
 package br.com.grimorio.web;
 
+import br.com.grimorio.service.Idioma;
 import br.com.grimorio.service.SuporteService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -47,7 +48,8 @@ public class SuporteController {
     @PostMapping("/admin/suporte/teste")
     public ResponseEntity<Map<String, Object>> testar() {
         try {
-            suporte.testar(ServletUriComponentsBuilder.fromCurrentContextPath().toUriString());
+            suporte.testar(ServletUriComponentsBuilder.fromCurrentContextPath().toUriString(),
+                    Idioma.de(atual.usuario().getIdioma()));
             return ResponseEntity.ok(Map.of("ok", true, "para", suporte.destino()));
         } catch (RuntimeException e) {
             return ResponseEntity.status(502).body(Map.of("erro", "o e-mail não saiu: " + suporte.explicar(e)));

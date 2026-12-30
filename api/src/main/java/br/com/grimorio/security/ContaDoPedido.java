@@ -48,6 +48,11 @@ public class ContaDoPedido extends OncePerRequestFilter {
             encerra(req, res, "esta conta foi desativada", "conta-desativada");
             return;
         }
+        if (u.get().estaBloqueada()) {
+            encerra(req, res, Bloqueio.json(u.get()));
+            Bloqueio.lembra(req, u.get().getId());
+            return;
+        }
         HttpSession s = req.getSession(false);
         if (s != null) {
             String digital = digital(u.get().getSenhaHash());
@@ -78,11 +83,15 @@ public class ContaDoPedido extends OncePerRequestFilter {
     }
 
     private static void encerra(HttpServletRequest req, HttpServletResponse res, String msg, String codigo) throws IOException {
+        encerra(req, res, "{\"erro\":\"" + msg + "\",\"codigo\":\"" + codigo + "\"}");
+    }
+
+    private static void encerra(HttpServletRequest req, HttpServletResponse res, String corpo) throws IOException {
         HttpSession s = req.getSession(false);
         if (s != null) s.invalidate();
         SecurityContextHolder.clearContext();
         res.setStatus(401);
         res.setContentType("application/json;charset=UTF-8");
-        res.getWriter().write("{\"erro\":\"" + msg + "\",\"codigo\":\"" + codigo + "\"}");
+        res.getWriter().write(corpo);
     }
 }

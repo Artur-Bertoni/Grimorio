@@ -39,6 +39,13 @@ const VOZES: Record<IdTema, () => Promise<Modulo>> = {
   ouro: () => import('./themes/gold/murmur'),
   maldicao: () => import('./themes/curse/murmur'),
   vapor: () => import('./themes/steampunk/murmur'),
+  pirata: () => import('./themes/pirate/murmur'),
+  hacker: () => import('./themes/hacker/murmur'),
+  esqueleto: () => import('./themes/skeleton/murmur'),
+  natal: () => import('./themes/christmas/murmur'),
+  halloween: () => import('./themes/halloween/murmur'),
+  anonovo: () => import('./themes/new-year/murmur'),
+  pascoa: () => import('./themes/easter/murmur'),
 }
 
 const prontas = new Map<IdTema, VozMurmurio>()

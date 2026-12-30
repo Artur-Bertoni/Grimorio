@@ -1,3 +1,5 @@
+import { editaNumero, numeroNoComeco } from '@/shared/i18n/format'
+import { t as traduz } from '@/shared/i18n/i18n'
 import { api } from '@/shared/lib/api'
 import { corta } from '@/shared/lib/text'
 import type { PedidoRolagem } from '@/features/dice/dice'
@@ -38,25 +40,89 @@ type CampoModelo = { sec: string; rot: string; tipo: TipoCampoFicha }
 
 type Estado = { cid: number | null; carregado: boolean; lista: FichaResumo[] }
 
-export const FICHA_TIPOS: [TipoCampoFicha, string][] = [
-  ['texto', 'Texto curto'],
-  ['num', 'Número ou dados (clicar rola)'],
-  ['barra', 'Barra (atual / máximo)'],
-  ['area', 'Texto longo'],
-  ['check', 'Caixa de marcar'],
-  ['cond', 'Condições (marcadores)'],
-  ['inv', 'Inventário (um item por linha)'],
+export const FICHA_TIPOS = (): [TipoCampoFicha, string][] => [
+  ['texto', traduz('Texto curto')],
+  ['num', traduz('Número ou dados (clicar rola)')],
+  ['barra', traduz('Barra (atual / máximo)')],
+  ['area', traduz('Texto longo')],
+  ['check', traduz('Caixa de marcar')],
+  ['cond', traduz('Condições (marcadores)')],
+  ['inv', traduz('Inventário (um item por linha)')],
 ]
 
 export const FICHA_PADRAO: CampoModelo[] = [
-  { sec: 'Identidade', rot: 'Conceito', tipo: 'texto' },
-  { sec: 'Identidade', rot: 'Jogador', tipo: 'texto' },
-  { sec: 'Recursos', rot: 'Vida', tipo: 'barra' },
-  { sec: 'Recursos', rot: 'Energia', tipo: 'barra' },
-  { sec: 'Atributos', rot: 'Atributo', tipo: 'num' },
-  { sec: 'Perícias', rot: 'Perícia', tipo: 'num' },
-  { sec: 'Equipamento', rot: 'Itens', tipo: 'area' },
-  { sec: 'Anotações', rot: 'Notas', tipo: 'area' },
+  {
+    get sec() {
+      return traduz('Identidade')
+    },
+    get rot() {
+      return traduz('Conceito')
+    },
+    tipo: 'texto',
+  },
+  {
+    get sec() {
+      return traduz('Identidade')
+    },
+    get rot() {
+      return traduz('Jogador')
+    },
+    tipo: 'texto',
+  },
+  {
+    get sec() {
+      return traduz('Recursos')
+    },
+    get rot() {
+      return traduz('Vida')
+    },
+    tipo: 'barra',
+  },
+  {
+    get sec() {
+      return traduz('Recursos')
+    },
+    get rot() {
+      return traduz('Energia')
+    },
+    tipo: 'barra',
+  },
+  {
+    get sec() {
+      return traduz('Atributos')
+    },
+    get rot() {
+      return traduz('Atributo')
+    },
+    tipo: 'num',
+  },
+  {
+    get sec() {
+      return traduz('Perícias')
+    },
+    get rot() {
+      return traduz('Perícia')
+    },
+    tipo: 'num',
+  },
+  {
+    get sec() {
+      return traduz('Equipamento')
+    },
+    get rot() {
+      return traduz('Itens')
+    },
+    tipo: 'area',
+  },
+  {
+    get sec() {
+      return traduz('Anotações')
+    },
+    get rot() {
+      return traduz('Notas')
+    },
+    tipo: 'area',
+  },
 ]
 
 const ROLAGEM = /^\d{0,2}d\d{1,4}([+-]\d{0,2}d?\d{1,4})*$/i
@@ -74,6 +140,10 @@ export function modeloDaMesa(m: Record<string, unknown> | null): CampoModelo[] {
   return Array.isArray(v) && v.length ? (v as CampoModelo[]) : FICHA_PADRAO
 }
 
+export function camposDoModelo(m: Record<string, unknown> | null): CampoFicha[] {
+  return modeloDaMesa(m).map((x) => ({ ...campoLimpo(x), rot: corta(String(x.rot ?? ''), 80) }))
+}
+
 export function formulaDaMesa(m: Record<string, unknown> | null): string {
   const v = m?.fichaFormula
   return typeof v === 'string' ? v : '1d20+{v}'
@@ -86,7 +156,7 @@ export function campoLimpo(x: Partial<CampoFicha> | null | undefined): CampoFich
   return {
     sec: corta(String(x?.sec ?? '').trim(), 60),
     rot: corta(String(x?.rot ?? '').trim(), 80),
-    tipo: FICHA_TIPOS.some(([k]) => k === t) ? t : 'texto',
+    tipo: FICHA_TIPOS().some(([k]) => k === t) ? t : 'texto',
     val: corta(String(x?.val ?? ''), 4000),
     max: corta(String(x?.max ?? ''), t === 'cond' ? 1000 : 12),
   }
@@ -136,7 +206,7 @@ export type ItemDaSecao = { x: CampoFicha; i: number; k: number; pc: number; rol
 export type SecaoFicha = { nome: string; si: number; resto: ItemDaSecao[]; nums: ItemDaSecao[] }
 
 export function nomeDaSecao(x: CampoFicha): string {
-  return x.sec || 'Geral'
+  return x.sec || traduz('Geral')
 }
 
 export function secoesDe(c: ConteudoFicha): SecaoFicha[] {
@@ -151,8 +221,8 @@ export function secoesDe(c: ConteudoFicha): SecaoFicha[] {
       secs.push(s)
     }
     const g = x.tipo === 'num' ? s.nums : s.resto
-    const mx = Number.parseFloat(x.max) || 0
-    const v = Number.parseFloat(x.val) || 0
+    const mx = numeroNoComeco(x.max) || 0
+    const v = numeroNoComeco(x.val) || 0
     g.push({
       x,
       i,
@@ -162,6 +232,14 @@ export function secoesDe(c: ConteudoFicha): SecaoFicha[] {
     })
   })
   return secs
+}
+
+export function secaoNova(c: ConteudoFicha): string {
+  const nomes = new Set(secoesDe(c).map((s) => s.nome))
+  const nome = (i: number) => (i > 1 ? traduz('Nova seção {{i}}', { i }) : traduz('Nova seção'))
+  let i = 1
+  while (nomes.has(nome(i))) i += 1
+  return nome(i)
 }
 
 export function moveSecao(c: ConteudoFicha, de: number, para: number): CampoFicha[] {
@@ -186,10 +264,10 @@ export function moveCampo(c: ConteudoFicha, si: number, grupo: 'n' | 'r', de: nu
 }
 
 export function passoDaBarra(x: CampoFicha, passo: number): string {
-  const mx = Number.parseFloat(x.max)
-  let v = Math.max(0, (Number.parseFloat(x.val) || 0) + passo)
+  const mx = numeroNoComeco(x.max)
+  let v = Math.max(0, (numeroNoComeco(x.val) || 0) + passo)
   if (Number.isFinite(mx) && mx > 0 && v > mx) v = mx
-  return String(v)
+  return editaNumero(v)
 }
 
 export function rolagemDoCampo(x: CampoFicha, nome: string, formula: string): PedidoRolagem | null {

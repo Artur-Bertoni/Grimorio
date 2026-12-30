@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { useMemo, useState, type ReactNode } from 'react'
 import { paginaInicial } from '@/shared/state/pages'
 import { ordena, proximaOrdem, type ColunaOrdenavel, type Ordem } from '@/shared/lib/table-order'
@@ -46,7 +47,7 @@ export function useOrdemDaTabela<T>(
           type="button"
           className={'ordcol' + (dir ? ' on' : '')}
           data-ordcol={id}
-          title={'Ordenar por ' + col.rotulo.toLowerCase()}
+          title={t('Ordenar por {{x}}', { x: col.rotulo.toLowerCase() })}
           onClick={() => muda(proximaOrdem(ordem, id))}
         >
           {o.conteudo ?? col.rotulo}
@@ -59,7 +60,7 @@ export function useOrdemDaTabela<T>(
   const valor = ordem ? ordem.col + ':' + ordem.dir : ''
   const escolha = (
     <label className="ordsel">
-      <span>Ordenar por</span>
+      <span>{t('Ordenar por')}</span>
       <select
         className="inp"
         data-ordsel={nome}
@@ -69,13 +70,13 @@ export function useOrdemDaTabela<T>(
           muda(col && (dir === 'asc' || dir === 'desc') ? { col, dir } : null)
         }}
       >
-        <option value="">Padrão</option>
+        <option value="">{t('Padrão')}</option>
         {colunas.flatMap((c) => [
           <option key={c.id + ':asc'} value={c.id + ':asc'}>
-            {c.rotulo} (crescente)
+            {t('{{rotulo}} (crescente)', { rotulo: c.rotulo })}
           </option>,
           <option key={c.id + ':desc'} value={c.id + ':desc'}>
-            {c.rotulo} (decrescente)
+            {t('{{rotulo}} (decrescente)', { rotulo: c.rotulo })}
           </option>,
         ])}
       </select>

@@ -84,8 +84,8 @@ html[data-tema='vapor']
     linear-gradient(90deg, transparent, var(--gold2), transparent) top / 100% 2px no-repeat,
     linear-gradient(
       to top,
-      color-mix(in srgb, var(--fg2) 55%, transparent),
-      color-mix(in srgb, var(--fg3) 26%, transparent)
+      color-mix(in srgb, var(--fg2) 34%, transparent),
+      color-mix(in srgb, var(--fg3) 15%, transparent)
     );
   mask:
     linear-gradient(black 0 2px, transparent 2px),
@@ -109,6 +109,22 @@ html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado'])
     .resitem
   ):hover::before {
   animation: vpvapor 7s linear infinite;
+}
+html[data-tema='vapor'][data-esquema='light']
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  ):hover::before {
+  opacity: 0.5;
 }
 html[data-tema='vapor']
   :is(
@@ -293,8 +309,10 @@ html[data-tema='vapor'] .evcena.vpcena {
 }
 html[data-tema='vapor'] .vpcena .vp-manometro {
   position: absolute;
-  top: 16%;
-  width: min(16rem, 60vw);
+  bottom: calc(50% + var(--s-2));
+  left: 50%;
+  translate: -50% 0;
+  width: min(16rem, 60vw, 40vh);
   aspect-ratio: 1;
   pointer-events: none;
   animation: vpsurge var(--vpms, 2600ms) linear both;
@@ -357,27 +375,27 @@ html[data-tema='vapor'] .vpcena .vr-eixo {
   fill: var(--warn);
 }
 html[data-tema='vapor'] .vpcena .vp-r1 {
-  top: 14%;
-  left: calc(50% - 9rem);
+  top: calc(50% - 14.5rem);
+  left: calc(50% - 11.2rem);
   width: 11rem;
   height: 11rem;
 }
 html[data-tema='vapor'] .vpcena .vp-r2 {
-  top: calc(14% + 1.4rem);
-  left: calc(50% + 1.6rem);
+  top: calc(50% - 13.1rem);
+  left: calc(50% - 0.6rem);
   width: 8rem;
   height: 8rem;
   --vpgiro: -1;
 }
 html[data-tema='vapor'] .vpcena .vp-r3 {
-  top: calc(14% + 7.6rem);
-  left: calc(50% + 6.4rem);
+  top: calc(50% - 6.9rem);
+  left: calc(50% + 4.2rem);
   width: 5.5rem;
   height: 5.5rem;
 }
 html[data-tema='vapor'] .vpcena .vp-letreiro {
   position: absolute;
-  top: 62%;
+  top: calc(50% + var(--s-4));
   left: 50%;
   translate: -50% 0;
   display: flex;

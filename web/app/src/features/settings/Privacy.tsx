@@ -1,80 +1,57 @@
-import { useState } from 'react'
-import { lerLocal } from '@/shared/state/store'
-import { aviso } from '@/shared/layers/layers'
-
-function Interruptor({
-  id,
-  ligado,
-  muda,
-  rotulo,
-  dica,
-}: Readonly<{ id: string; ligado: boolean; muda: (v: boolean) => void; rotulo: string; dica: string }>) {
-  return (
-    <label className="sw">
-      <input
-        type="checkbox"
-        role="switch"
-        id={id}
-        checked={ligado}
-        aria-describedby={id + 'D'}
-        onChange={(e) => muda(e.target.checked)}
-      />
-      <span>{rotulo}</span>
-      <span className="dica" id={id + 'D'}>
-        {dica}
-      </span>
-    </label>
-  )
-}
+import { doSite } from '@/shared/i18n/site'
+import { frase } from '@/shared/i18n/phrase'
+import { t } from '@/shared/i18n/i18n'
+import { CHAVE_OFENSAS } from '@/shared/lib/profanity'
+import { useApp } from '@/shared/state/state'
+import { SenhaDaConta } from './password'
+import { PreferenciaLigada } from './switch-pref'
+import { DuasEtapas } from './TwoFactor'
 
 export function Privacidade() {
-  const [metricas, setMetricas] = useState(() => lerLocal('grim_metricas') !== '0')
-  const [atalhos, setAtalhos] = useState(() => lerLocal('grim_atalhos') !== '0')
-
-  function grava(chave: string, ligado: boolean): void {
-    try {
-      localStorage.setItem(chave, ligado ? '1' : '0')
-    } catch {
-      aviso('Não consegui guardar a escolha neste aparelho.', 'erro')
-    }
-  }
-
+  const logado = useApp((e) => !!e.eu)
+  const admin = useApp((e) => e.eu?.admin === true)
   return (
     <>
-      <div className="form" data-monta>
-        <Interruptor
+      {logado && <SenhaDaConta />}
+      {admin && <DuasEtapas />}
+      {logado && (
+        <section className="fld form" aria-labelledby="pvConversasT" data-monta>
+          <h3 className="flb" id="pvConversasT">
+            {t('Conversas')}
+          </h3>
+          <PreferenciaLigada
+            id="pvOfensas"
+            chave={CHAVE_OFENSAS}
+            padrao={false}
+            rotulo={t('Cobrir palavras ofensivas')}
+            dica={t('Nas conversas e nos grupos, elas aparecem com asteriscos. Só você vê assim.')}
+          />
+        </section>
+      )}
+      <section className="fld form" aria-labelledby="pvUsoT" data-monta>
+        <h3 className="flb" id="pvUsoT">
+          {t('Contagem de uso')}
+        </h3>
+        <PreferenciaLigada
           id="pvMetricas"
-          ligado={metricas}
-          rotulo="Contar meu uso de forma anônima"
-          dica="Ajuda a equipe do Grimório a saber o que é mais usado. Ninguém é identificado."
-          muda={(v) => {
-            setMetricas(v)
-            grava('grim_metricas', v)
-            aviso(v ? 'Contagem de uso ligada' : 'Contagem de uso desligada', 'ok')
-          }}
+          chave="grim_metricas"
+          rotulo={t('Contar meu uso de forma anônima')}
+          dica={t('Ajuda a equipe do Grimório a saber o que é mais usado. Ninguém é identificado.')}
         />
-        <Interruptor
-          id="pvAtalhos"
-          ligado={atalhos}
-          rotulo="Atalhos de uma tecla (a tecla / abre a busca)"
-          dica="Desligue se usa leitor de tela ou comando de voz. Ctrl+K continua abrindo a busca."
-          muda={(v) => {
-            setAtalhos(v)
-            grava('grim_atalhos', v)
-            aviso(v ? 'Atalhos de uma tecla ligados' : 'Atalhos de uma tecla desligados', 'ok')
-          }}
-        />
-      </div>
+      </section>
       <p className="sm muted mt-4" data-monta>
-        Vale para este aparelho. Veja a{' '}
-        <a className="dourado" href="/privacidade" target="_blank" rel="noopener">
-          política de privacidade
-        </a>{' '}
-        e os{' '}
-        <a className="dourado" href="/termos" target="_blank" rel="noopener">
-          termos de uso
-        </a>
-        .
+        {frase(t('Veja a <1>política de privacidade</1> e os <2>termos de uso</2>.'), [
+          (x) => (
+            <a className="dourado" href={doSite('/privacidade')} target="_blank" rel="noopener">
+              {x}
+            </a>
+          ),
+          (x) => (
+            <a className="dourado" href={doSite('/termos')} target="_blank" rel="noopener">
+              {x}
+            </a>
+          ),
+        ])}
       </p>
     </>
   )

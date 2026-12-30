@@ -29,7 +29,7 @@ web/app/src/immersion/themes/{pasta}/
 | maldicao | curse | misterio | escuro |
 | noir | noir | investigacao | escuro |
 | dossie | dossier | investigacao | **claro** |
-| cinza (Aço) | steel | ficcao | escuro |
+| cinza (Aço) | steel | steampunk | escuro |
 | neon | neon | ficcao | escuro |
 | alien | alien | ficcao | escuro |
 | vapor | steampunk | steampunk | escuro |
@@ -67,7 +67,7 @@ const manifesto: Manifesto = {
 
 ### 2.2 Ambiente (`ambient.ts`)
 
-`Ambiente = { fundo, frente?, miniatura? }`. Cada um é uma fábrica `(c: ContextoAmbiente) => PintorAmbiente`:
+`Ambiente = { fundo, frente?, miniatura?, bloco? }`. Cada um é uma fábrica `(c: ContextoAmbiente) => PintorAmbiente`:
 
 - `c.ctx`, `c.w`, `c.h` (em px CSS; o dpr já está no transform), `c.intensidade`, `c.densidade` (multiplicador:
   Épico 2,2, Equilibrado 1, Mínimo e Desligado 0), `c.claro` (tema claro), `c.cor(token, alfa)` (a cor do tema em
@@ -77,6 +77,10 @@ const manifesto: Manifesto = {
 - `fundo` vai atrás do conteúdo (dentro de `.atmo`); `frente` vai por cima do conteúdo e embaixo das janelas
   (`--z-frente`), e só para coisa leve e rara (chuva no vidro, folha que cai na frente). `miniatura` é a prévia no
   cartão do tema na Aparência (canvas pequeno, mesma API): se faltar, usa-se `fundo`.
+- `bloco` é a cena do bloco sob o mouse (`FabricaBloco`, um canvas atrás do conteúdo dele): desenha nas bordas, nunca
+  atrapalha o texto, e usa `q.p` (0 a 1) para nascer e sumir.
+- As passagens entram com `comPassagem(fabrica, (c) => passagem(c, a, b, d))`: três por tema, 40 a 95 s entre elas, sem mexer em `FORCA` nem `RITMO`. Só a criatura do Abismo (`themes/abyss/devourer.ts`, um shader de volume) usa `forca`, a força própria de uma passagem, porque ela escurece o fundo ao engolir a tela.
+- A imersão é um extra: devagar, pouco saturada, nas bordas e no pé. Se chama mais atenção que o conteúdo, está forte demais.
 - **Orçamento**: no máximo 60 partículas vivas × `densidade` somando fundo e frente (Equilibrado ≤ 60, Épico ≤ 132),
   nenhuma alocação por quadro (pré-aloque arrays), sem `filter` nem `shadowBlur` no canvas (brilho é gradiente radial
   pré-desenhado num canvas pequeno e reaproveitado com `drawImage`), e o quadro inteiro abaixo de 2 ms num notebook
@@ -165,7 +169,7 @@ A voz sem palavras do tema (`VozMurmurio`, em `immersion/murmur-plan.ts`; `expor
 momento. Soa só no crítico, na falha crítica, nos Momentos do mestre (menos a mensagem) e no *Ver um crítico* de
 Configurações › Imersão, nunca no nível Desligado, de 0,8 a 2 s, sem grave
 abaixo de 40 Hz e abaixo dos efeitos (o volume do tema iguala a altura entre os temas). O teste de unidade confere
-os dezesseis. Sem arquivo o `VOZ_PADRAO` (`immersion/default.ts`) vale.
+todos. Sem arquivo o `VOZ_PADRAO` (`immersion/default.ts`) vale.
 
 ## 3. O CSS do tema (`theme.css`)
 
@@ -228,6 +232,7 @@ os dezesseis. Sem arquivo o `VOZ_PADRAO` (`immersion/default.ts`) vale.
 ## 5. Lista de conferência do tema
 
 - [ ] Ambiente de fundo vivo no Equilibrado, mais rico no Épico, vazio no Mínimo; reage ao clima.
+- [ ] Cenário na borda ou no pé, três passagens que se revezam e efeito de bloco: igual aos outros temas.
 - [ ] Orçamento de partículas e de tempo por quadro respeitado; nada alocado por quadro.
 - [ ] Movimento com curva e durações próprias; transição de tela, janela, documento e aviso próprias.
 - [ ] Cortina da tela (se houver) termina invisível e dura ≤ 600 ms.

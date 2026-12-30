@@ -1,20 +1,18 @@
+import { t } from '@/shared/i18n/i18n'
+import { compara } from '@/shared/i18n/format'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FundoDoMundo, useVestePele } from '@/features/social/profile-window'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { norm } from '@/shared/lib/text'
+import { navega, useRota } from '@/shared/navigation/navigation'
 import { useVocab } from '@/shared/state/state'
 import { paginaInicial } from '@/shared/state/pages'
 import { Vazio } from '@/shared/ui/empty'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { usePaginacao } from '@/shared/ui/pagination'
-import {
-  abreCampanhaPublica,
-  CapaPublica,
-  CorpoDoCartao,
-  tomaFocoDoDescobrir,
-  type CampanhaPublica,
-} from './discover-window'
+import { abreCampanhaPublica, CapaPublica, CorpoDoCartao, tomaFocoDoDescobrir } from './discover-window'
+import { rotaDoDescobrir, type CampanhaPublica } from './discover-data'
 
 const POR_PAGINA = 12
 
@@ -35,7 +33,7 @@ function Cartao({ c, mudou }: Readonly<{ c: CampanhaPublica; mudou: () => void }
       onClick={(e) => abreCampanhaPublica(c.id, e.currentTarget, mudou)}
     >
       <FundoDoMundo tema={c.tema} vivo={vivo} />
-      <span className="sr-only">Ver </span>
+      <span className="sr-only">{t('Ver')} </span>
       <CorpoDoCartao c={c} capa={<CapaPublica c={c} />} />
     </button>
   )
@@ -51,16 +49,25 @@ export function Descobrir() {
 
   const carrega = useCallback(() => {
     setErro('')
-    api<CampanhaPublica[]>('/api/descobrir')
+    api<CampanhaPublica[]>(rotaDoDescobrir())
       .then(setLista)
       .catch((e: unknown) => setErro(mensagemDeErro(e)))
   }, [])
   useEffect(carrega, [carrega])
 
+  const rota = useRota()
+  const pedida = rota.tela === 'campanhas' ? (rota.id ?? 0) : 0
+  const pronta = !!lista
+  useEffect(() => {
+    if (!pedida || !pronta) return
+    navega({ tela: 'campanhas', sub: 'descobrir' }, { substitui: true })
+    abreCampanhaPublica(pedida, null, carrega)
+  }, [pedida, pronta, carrega])
+
   const sistemas = useMemo(() => {
     const m = new Map<string, string>()
     for (const c of lista ?? []) if (c.sistema.trim()) m.set(norm(c.sistema), c.sistema.trim())
-    return [...m.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+    return [...m.values()].sort((a, b) => compara(a, b))
   }, [lista])
 
   const filtrada = useMemo(() => {
@@ -70,19 +77,22 @@ export function Descobrir() {
     return (lista ?? []).filter(
       (c) =>
         (!s || norm(c.sistema) === s) &&
-        (!q || norm(c.nome + ' ' + c.resumo + ' ' + c.sistema + ' ' + c.mestre.nome).includes(q)),
+        (!q || norm(c.nome + ' ' + c.resumo + ' ' + c.sistema + ' ' + (c.mestre?.nome ?? '')).includes(q)),
     )
   }, [lista, busca, sistema, foco])
 
-  const pag = usePaginacao('descobrir', filtrada, POR_PAGINA, 'Páginas do Descobrir')
+  const pag = usePaginacao('descobrir', filtrada, POR_PAGINA, t('Páginas do Descobrir'))
 
   if (erro) return <ErroAoCarregar texto={erro} tentar={carrega} />
-  if (!lista) return <CarregandoLista linhas={4} rotulo={'Carregando as ' + vmin('campanhas')} />
+  if (!lista)
+    return <CarregandoLista linhas={4} rotulo={t('Carregando as {{campanhas}}', { campanhas: vmin('campanhas') })} />
   if (!lista.length) {
     return (
       <Vazio chave="descobrir" monta>
-        Nenhuma {vmin('campanha')} aberta a novos {vmin('jogadores')} agora. Quem mestra pode abrir a sua nas
-        Configurações da {vmin('campanha')}, em Divulgação.
+        {t(
+          'Nenhuma {{campanha}} aberta a novos {{jogadores}} agora. Quem mestra pode abrir a sua nas Configurações da {{campanha}}, em Divulgação.',
+          { campanha: vmin('campanha'), jogadores: vmin('jogadores') },
+        )}
       </Vazio>
     )
   }
@@ -93,11 +103,11 @@ export function Descobrir() {
         <div className="dcfoco linha" data-monta>
           <span className="muted">
             {achada
-              ? 'Mostrando só ' + achada.nome + '.'
-              : 'Esta ' + vmin('campanha') + ' não está no Descobrir agora.'}
+              ? t('Mostrando só {{nome}}.', { nome: achada.nome })
+              : t('Esta {{campanha}} não está no Descobrir agora.', { campanha: vmin('campanha') })}
           </span>
           <button type="button" className="btn sec m" id="dcTodas" onClick={() => setFoco(null)}>
-            Ver todas
+            {t('Ver todas')}
           </button>
         </div>
         {achada && (
@@ -112,14 +122,14 @@ export function Descobrir() {
     <>
       <div className="dcfiltros" data-monta>
         <label className="sr-only" htmlFor="dcBusca">
-          Procurar {vmin('campanhas')}
+          {t('Procurar {{campanhas}}', { campanhas: vmin('campanhas') })}
         </label>
         <input
           id="dcBusca"
           className="inp"
           type="search"
           value={busca}
-          placeholder={'Procurar por nome, ' + vmin('mestre') + ' ou tema'}
+          placeholder={t('Procurar por nome, {{mestre}} ou tema', { mestre: vmin('mestre') })}
           onChange={(e) => {
             setBusca(e.target.value)
             paginaInicial('descobrir')
@@ -127,7 +137,7 @@ export function Descobrir() {
         />
         {sistemas.length > 1 && (
           <fieldset className="fchips m0">
-            <legend className="sr-only">Sistema</legend>
+            <legend className="sr-only">{t('Sistema')}</legend>
             <button
               type="button"
               className="fchip"
@@ -137,7 +147,7 @@ export function Descobrir() {
                 paginaInicial('descobrir')
               }}
             >
-              Todos
+              {t('Todos')}
             </button>
             {sistemas.map((s) => (
               <button
@@ -163,7 +173,7 @@ export function Descobrir() {
           ))}
         </div>
       ) : (
-        <p className="muted">Nada encontrado com esse filtro.</p>
+        <p className="muted">{t('Nada encontrado com esse filtro.')}</p>
       )}
       {pag.nav}
     </>

@@ -18,6 +18,8 @@ async function novaSecao(tipo) {
 export default async function areaCampanhaInicio() {
   titulo('aba Campanha monta');
   await vaiPara('#/c/1/campanha');
+  await pg.locator(SECOES).first().waitFor({ timeout: 8000 }).catch(() => {});
+  await espera(400);
   ok((await nSecoes()) === 8, 'as oito secoes do guia aparecem', await nSecoes());
   ok(await pg.locator('.proxima h2').innerText() === 'Começo' || (await pg.locator('.proxima').count()) === 1, 'mostra a proxima sessao');
   ok(await pg.locator('.seccols.arranjada').count() === 1, 'em tela larga a grade se arranja em colunas');
@@ -172,7 +174,7 @@ export default async function areaCampanhaInicio() {
   await vaiPara('#/c/2/campanha');
   await pg.locator('.passo', { hasText: /fichas/i }).getByRole('button').click();
   await espera(800);
-  ok(/#\/c\/2\/elenco\/fichas/.test(pg.url()) && (await pg.locator('#fxNova').count()) === 1, 'o passo das fichas abre as fichas no elenco');
+  ok(/#\/c\/2\/elenco/.test(pg.url()) && (await pg.locator('#elNovo').count()) === 1, 'o passo das fichas abre os personagens no elenco');
   await vaiPara('#/c/2/campanha');
   await pg.locator('.passo', { hasText: /Convide/i }).getByRole('button').click();
   await espera(800);

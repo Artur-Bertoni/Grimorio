@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Rotulos, SkinDado } from '@/immersion/types'
 import ambiente from './ambient'
@@ -11,17 +12,39 @@ import './theme.css'
 /* ---------- PALAVRAS ---------- */
 
 const ROTULOS: Rotulos = {
-  critico: 'Luz no abismo',
-  falha: 'A pressão vence',
-  combate: 'Algo se move',
-  vitoria: 'As águas se acalmam',
-  nivel: 'Mais fundo',
-  queda: 'Afundou',
-  descanso: 'Maré mansa',
-  mensagem: 'Sinal do fundo',
-  carregando: 'Descendo',
-  despertando: 'Subindo das profundezas',
-  salvou: 'Lacrado',
+  get critico() {
+    return t('Luz no abismo')
+  },
+  get falha() {
+    return t('A pressão vence')
+  },
+  get combate() {
+    return t('Algo se move')
+  },
+  get vitoria() {
+    return t('As águas se acalmam')
+  },
+  get nivel() {
+    return t('Mais fundo')
+  },
+  get queda() {
+    return t('Afundou')
+  },
+  get descanso() {
+    return t('Maré mansa')
+  },
+  get mensagem() {
+    return t('Sinal do fundo')
+  },
+  get carregando() {
+    return t('Descendo')
+  },
+  get despertando() {
+    return t('Subindo das profundezas')
+  },
+  get salvou() {
+    return t('Lacrado')
+  },
 }
 
 const valor = (v?: number) => (v === undefined ? '' : String(v))
@@ -155,26 +178,32 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos: ROTULOS,
-  dicas: [
-    'Ctrl+K ou / abre a busca e sonda a campanha inteira.',
-    'Ctrl+Z desfaz a última remoção enquanto o aviso ainda boia na tela.',
-    'Esc fecha a janela de cima e traz você de volta à tona.',
-    'No mapa, R mede a distância e I lança um ping para a mesa.',
-    'Arraste pelas três barrinhas para mudar a ordem de uma lista.',
-    'Cada bloco tem o próprio lápis: edite no lugar, sem abrir janela.',
-    'No leitor de PDF, as setas do teclado viram as páginas.',
-    'O mestre pode levar a visão de todos até um ponto do mapa.',
-    'Em Configurações › Imersão você decide o quanto o abismo se mexe.',
-  ],
-  vazio: [
-    'Só água escura por aqui.',
-    'O sonar não encontrou nada.',
-    'Nenhum eco volta deste fundo.',
-    'Nem um peixe passa por aqui.',
-    'Areia e silêncio, nada mais.',
-    'Este fundo ainda está vazio.',
-  ],
-  prologo: 'Desça devagar: lá embaixo, algo já sabe o seu nome.',
+  get dicas() {
+    return [
+      t('Ctrl+K ou / abre a busca e sonda a campanha inteira.'),
+      t('Ctrl+Z desfaz a última remoção enquanto o aviso ainda boia na tela.'),
+      t('Esc fecha a janela de cima e traz você de volta à tona.'),
+      t('No mapa, R mede a distância e I lança um ping para a mesa.'),
+      t('Arraste pelas três barrinhas para mudar a ordem de uma lista.'),
+      t('Cada bloco tem o próprio lápis: edite no lugar, sem abrir janela.'),
+      t('No leitor de PDF, as setas do teclado viram as páginas.'),
+      t('O mestre pode levar a visão de todos até um ponto do mapa.'),
+      t('Em Configurações › Imersão você decide o quanto o abismo se mexe.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('Só água escura por aqui.'),
+      t('O sonar não encontrou nada.'),
+      t('Nenhum eco volta deste fundo.'),
+      t('Nem um peixe passa por aqui.'),
+      t('Areia e silêncio, nada mais.'),
+      t('Este fundo ainda está vazio.'),
+    ]
+  },
+  get prologo() {
+    return t('Desça devagar: lá embaixo, algo já sabe o seu nome.')
+  },
   dado,
   quique: {
     n: 9,

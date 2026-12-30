@@ -295,6 +295,12 @@ html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='ficcao
 html:is([data-int='epico'], [data-int='equilibrado']) .perfiljan[data-pe='steampunk']::before {
   animation: pfengrenagem 40s linear infinite;
 }
+@media (hover: none), (max-width: 900px) {
+  html[data-int] .perfiljan[data-pe],
+  html[data-int] .perfiljan[data-pe]::before {
+    animation: none;
+  }
+}
 @keyframes pfpoeira {
   to {
     background-position: 0 -220px;

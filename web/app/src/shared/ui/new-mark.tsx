@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { useSyncExternalStore } from 'react'
 import { inscreveNovidades, temNovidade } from '@/shared/lib/news-marks'
 
@@ -15,7 +16,7 @@ export function MarcaNova({ chave, chaves }: Readonly<{ chave?: string; chaves?:
   return (
     <>
       <span className="marcanova" aria-hidden="true" />
-      <span className="sr-only"> (novidade)</span>
+      <span className="sr-only"> {t('(novidade)')}</span>
     </>
   )
 }

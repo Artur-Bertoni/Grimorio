@@ -1,14 +1,25 @@
+import { frase } from '@/shared/i18n/phrase'
 import { useEffect, useState } from 'react'
 import { api, mensagemDeErro } from '@/shared/lib/api'
-import { aviso } from '@/shared/layers/layers'
+import { aviso, avisoAcao } from '@/shared/layers/layers'
+import { navega } from '@/shared/navigation/navigation'
+import { t } from '@/shared/i18n/i18n'
 import { recarregaSessao, useApp } from '@/shared/state/state'
 import { desligaPush, estadoPush, ligaPush, type EstadoPush } from '@/features/social/push'
 
 const DICA_PUSH: Record<EstadoPush, string> = {
-  'sem-suporte': 'Este navegador não mostra notificações. No iPhone, instale o Grimório na tela de início primeiro.',
-  negado: 'As notificações estão bloqueadas para este site. Libere nas permissões do navegador e volte aqui.',
-  ligado: 'Pedidos para entrar nas suas campanhas, pedidos de amizade e mensagens chegam mesmo com o site fechado.',
-  desligado: 'Pedidos para entrar nas suas campanhas, pedidos de amizade e mensagens chegam mesmo com o site fechado.',
+  get 'sem-suporte'() {
+    return t('Este navegador não mostra notificações. No iPhone, instale o Grimório na tela de início primeiro.')
+  },
+  get negado() {
+    return t('As notificações estão bloqueadas para este site. Libere nas permissões do navegador e volte aqui.')
+  },
+  get ligado() {
+    return t('Pedidos para entrar nas suas campanhas, pedidos de amizade e mensagens chegam mesmo com o site fechado.')
+  },
+  get desligado() {
+    return t('Pedidos para entrar nas suas campanhas, pedidos de amizade e mensagens chegam mesmo com o site fechado.')
+  },
 }
 
 function NesteAparelho() {
@@ -36,15 +47,15 @@ function NesteAparelho() {
           faz()
             .then((novo) => {
               setEstado(novo)
-              if (novo === 'ligado') aviso('Notificações ligadas neste aparelho', 'ok')
-              else if (novo === 'negado') aviso('O navegador bloqueou as notificações.', 'aviso')
-              else if (!liga) aviso('Notificações desligadas neste aparelho', 'ok')
+              if (novo === 'ligado') aviso(t('Notificações ligadas neste aparelho'), 'ok')
+              else if (novo === 'negado') aviso(t('O navegador bloqueou as notificações.'), 'aviso')
+              else if (!liga) aviso(t('Notificações desligadas neste aparelho'), 'ok')
             })
-            .catch(() => aviso('Não consegui ligar as notificações agora.', 'erro'))
+            .catch(() => aviso(t('Não consegui ligar as notificações agora.'), 'erro'))
             .finally(() => setOcupado(false))
         }}
       />
-      <span>Notificações neste aparelho</span>
+      <span>{t('Notificações neste aparelho')}</span>
       <span className="dica" id="pvPushD">
         {DICA_PUSH[estado]}
       </span>
@@ -55,11 +66,52 @@ function NesteAparelho() {
 type Tipo = { k: string; rot: string; email?: boolean }
 
 const TIPOS: Tipo[] = [
-  { k: 'pedido', rot: 'Pedidos para entrar nas suas campanhas', email: true },
-  { k: 'decidido', rot: 'Resposta aos seus pedidos de entrada', email: true },
-  { k: 'amizade', rot: 'Pedidos de amizade' },
-  { k: 'mensagem', rot: 'Mensagens de amigos' },
-  { k: 'grupo', rot: 'Mensagens nos grupos' },
+  {
+    k: 'pedido',
+    get rot() {
+      return t('Pedidos para entrar nas suas campanhas')
+    },
+    email: true,
+  },
+  {
+    k: 'decidido',
+    get rot() {
+      return t('Resposta aos seus pedidos de entrada')
+    },
+    email: true,
+  },
+  {
+    k: 'sessao',
+    get rot() {
+      return t('Datas das sessões: marcada, remarcada e chegando')
+    },
+    email: true,
+  },
+  {
+    k: 'amizade',
+    get rot() {
+      return t('Pedidos de amizade')
+    },
+  },
+  {
+    k: 'mensagem',
+    get rot() {
+      return t('Mensagens de amigos')
+    },
+  },
+  {
+    k: 'grupo',
+    get rot() {
+      return t('Mensagens nos grupos')
+    },
+  },
+  {
+    k: 'festa',
+    get rot() {
+      return t('Datas festivas e os temas que abrem com elas')
+    },
+    email: true,
+  },
 ]
 
 function Chave({
@@ -101,6 +153,16 @@ export function Notificacoes() {
   const temEmail = !!eu?.email && (eu.emailConfirmado || !eu.envioEmail)
   const semEnvio = !eu?.envioEmail
 
+  function semEmail(): void {
+    const falta = eu?.email ? t('Confirme o seu e-mail para receber por ele.') : t('Sua conta ainda não tem e-mail.')
+    avisoAcao(
+      falta,
+      eu?.email ? t('Confirmar o e-mail') : t('Adicionar um e-mail'),
+      () => navega({ tela: 'configuracoes', sub: 'conta' }),
+      { tipo: 'aviso', duracao: 9000 },
+    )
+  }
+
   function muda(chave: string, v: boolean): void {
     const antes = escolhas
     setEscolhas((x) => ({ ...x, [chave]: v }))
@@ -115,33 +177,33 @@ export function Notificacoes() {
   return (
     <>
       <div className="fld form" data-monta>
-        <h3 className="flb">Neste aparelho</h3>
+        <h3 className="flb">{t('Neste aparelho')}</h3>
         <NesteAparelho />
       </div>
       <div className="fld form" data-monta>
         <h3 className="flb" id="ntTiposT">
-          O que avisar
+          {t('O que avisar')}
         </h3>
         <ul className="ntlista">
-          {TIPOS.map((t) => (
-            <li key={t.k} className="ntlinha" data-nt={t.k}>
-              <span className="ntrot">{t.rot}</span>
+          {TIPOS.map((tipo) => (
+            <li key={tipo.k} className="ntlinha" data-nt={tipo.k}>
+              <span className="ntrot">{tipo.rot}</span>
               <span className="ntchaves">
                 <Chave
-                  id={'nt-push-' + t.k}
-                  ligado={escolhas['push.' + t.k] !== false}
-                  rotulo="Notificação"
-                  contexto={t.rot}
-                  muda={(v) => muda('push.' + t.k, v)}
+                  id={'nt-push-' + tipo.k}
+                  ligado={escolhas['push.' + tipo.k] !== false}
+                  rotulo={t('Notificação')}
+                  contexto={tipo.rot}
+                  muda={(v) => muda('push.' + tipo.k, v)}
                 />
-                {t.email && (
+                {tipo.email && (
                   <Chave
-                    id={'nt-email-' + t.k}
-                    ligado={escolhas['email.' + t.k] !== false}
-                    rotulo="E-mail"
-                    contexto={t.rot}
-                    desligado={!temEmail || semEnvio}
-                    muda={(v) => muda('email.' + t.k, v)}
+                    id={'nt-email-' + tipo.k}
+                    ligado={temEmail && escolhas['email.' + tipo.k] !== false}
+                    rotulo={t('E-mail')}
+                    contexto={tipo.rot}
+                    desligado={semEnvio}
+                    muda={(v) => (temEmail ? muda('email.' + tipo.k, v) : semEmail())}
                   />
                 )}
               </span>
@@ -150,11 +212,13 @@ export function Notificacoes() {
         </ul>
         {!semEnvio && !temEmail && (
           <p className="sm muted m0">
-            Para receber por e-mail, ponha um e-mail confirmado em{' '}
-            <a className="dourado" href="#/configuracoes/conta">
-              Conta
-            </a>
-            .
+            {frase(t('Para receber por e-mail, ponha um e-mail confirmado em <1>Conta</1>.'), [
+              (x) => (
+                <a className="dourado" href="#/configuracoes/conta">
+                  {x}
+                </a>
+              ),
+            ])}
           </p>
         )}
       </div>

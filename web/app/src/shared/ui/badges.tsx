@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import type { ReactNode } from 'react'
 import { criaVocab } from '@/shared/lib/vocab'
 
@@ -7,7 +8,7 @@ export type InsigniaDoPerfil = { id: string; nivel: number }
 
 export type InfoConquista = { nome: string; oque: string; traco: ReactNode; unica?: boolean }
 
-export const NIVEIS = ['', 'Bronze', 'Prata', 'Ouro'] as const
+export const NIVEIS = () => ['', t('Bronze'), t('Prata'), t('Ouro')] as const
 
 const TRACOS: Record<string, ReactNode> = {
   sessoes: (
@@ -79,29 +80,38 @@ export function catalogoDeConquistas(): Record<string, InfoConquista> {
   const { Vm, vmin } = criaVocab(undefined)
   return {
     sessoes: {
-      nome: 'Crônicas',
-      oque: Vm('sessoes') + ' encerradas como ' + vmin('mestre'),
+      nome: t('Crônicas'),
+      oque: t('{{sessoes}} encerradas como {{mestre}}', { sessoes: Vm('sessoes'), mestre: vmin('mestre') }),
       traco: TRACOS.sessoes,
     },
-    mestra: { nome: 'Mundos', oque: Vm('campanhas') + ' que você mestra', traco: TRACOS.mestra },
-    joga: { nome: 'Jornadas', oque: Vm('campanhas') + ' em que você joga', traco: TRACOS.joga },
-    dados: { nome: 'Sorte lançada', oque: 'Rolagens de dados', traco: TRACOS.dados },
+    mestra: {
+      nome: t('Mundos'),
+      oque: t('{{campanhas}} que você mestra', { campanhas: Vm('campanhas') }),
+      traco: TRACOS.mestra,
+    },
+    joga: {
+      nome: t('Jornadas'),
+      oque: t('{{campanhas}} em que você joga', { campanhas: Vm('campanhas') }),
+      traco: TRACOS.joga,
+    },
+    dados: { nome: t('Sorte lançada'), oque: t('Rolagens de dados'), traco: TRACOS.dados },
     mapas: {
-      nome: 'Cartografia',
-      oque: Vm('mapas') + ' nas ' + vmin('campanhas') + ' que você mestra',
+      nome: t('Cartografia'),
+      oque: t('{{mapas}} nas {{campanhas}} que você mestra', { mapas: Vm('mapas'), campanhas: vmin('campanhas') }),
       traco: TRACOS.mapas,
     },
-    fichas: { nome: 'Galeria', oque: Vm('fichas') + ' que são suas', traco: TRACOS.fichas },
-    amigos: { nome: 'Companhia', oque: 'Amigos no Grimório', traco: TRACOS.amigos },
-    mensagens: { nome: 'Boa prosa', oque: 'Mensagens enviadas a amigos e grupos', traco: TRACOS.mensagens },
-    guias: { nome: 'Estudo', oque: 'Guias vistos', traco: TRACOS.guias },
-    apoio: { nome: 'Mecenas', oque: 'Apoia o Grimório', traco: TRACOS.apoio, unica: true },
+    fichas: { nome: t('Galeria'), oque: t('{{fichas}} que são suas', { fichas: Vm('fichas') }), traco: TRACOS.fichas },
+    amigos: { nome: t('Companhia'), oque: t('Amigos no Grimório'), traco: TRACOS.amigos },
+    mensagens: { nome: t('Boa prosa'), oque: t('Mensagens enviadas a amigos e grupos'), traco: TRACOS.mensagens },
+    guias: { nome: t('Estudo'), oque: t('Guias vistos'), traco: TRACOS.guias },
+    apoio: { nome: t('Apoiador'), oque: t('Apoia o Grimório'), traco: TRACOS.apoio, unica: true },
+    admin: { nome: t('Administração'), oque: t('Cuida do Grimório'), traco: TRACOS.apoio, unica: true },
   }
 }
 
 export function nomeDoNivel(nivel: number, unica = false): string {
-  if (unica) return nivel > 0 ? 'Conquistada' : 'Ainda não'
-  return NIVEIS[Math.max(0, Math.min(3, nivel))] || 'Ainda não'
+  if (unica) return nivel > 0 ? t('Conquistada') : t('Ainda não')
+  return NIVEIS()[Math.max(0, Math.min(3, nivel))] || t('Ainda não')
 }
 
 /* ---------- INSIGNIA ---------- */
@@ -114,8 +124,8 @@ export function Insignia({
 }: Readonly<{ id: string; nivel: number; tam?: 'p' | 'm' | 'g'; rotulo?: boolean }>) {
   const info = catalogoDeConquistas()[id]
   if (!info) return null
-  let nome = info.nome + (nivel > 0 ? ', ' + nomeDoNivel(nivel).toLowerCase() : ', ainda não conquistada')
-  if (info.unica) nome = info.nome + (nivel > 0 ? '' : ', ainda não conquistada')
+  let nome = info.nome + (nivel > 0 ? ', ' + nomeDoNivel(nivel).toLowerCase() : t(', ainda não conquistada'))
+  if (info.unica) nome = info.nome + (nivel > 0 ? '' : t(', ainda não conquistada'))
   return (
     <span className={'insig ' + tam + ' n' + nivel + (info.unica ? ' unica' : '')} title={rotulo ? nome : undefined}>
       <svg viewBox="0 0 32 32" aria-hidden="true">

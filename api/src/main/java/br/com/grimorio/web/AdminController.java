@@ -8,6 +8,7 @@ import br.com.grimorio.repo.DocumentoRepo;
 import br.com.grimorio.repo.MembroRepo;
 import br.com.grimorio.repo.MidiaRepo;
 import br.com.grimorio.service.*;
+import br.com.grimorio.service.social.AgendaService;
 import br.com.grimorio.service.social.GrupoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -37,6 +38,8 @@ public class AdminController {
     private final DocumentoRepo documentos;
     private final GrupoService grupos;
     private final ConquistaService conquistas;
+    private final AgendaService agenda;
+    private final br.com.grimorio.service.social.ModeracaoService moderacao;
     private static final String DISCORD_ID = "discordId";
     private static final String GOOGLE_ID = "googleId";
     private final br.com.grimorio.config.AppProps props;
@@ -44,11 +47,13 @@ public class AdminController {
     public AdminController(UsuarioService usuarios, ConfigService config, IaService ia, // NOSONAR
                            CampanhaRepo campanhas, MembroRepo membros, SuporteService suporte,
                            MidiaRepo midias, List<CanalSse> canais, ApagaCampanhaService apagador,
-                           DocumentoRepo documentos, GrupoService grupos, ConquistaService conquistas,
-                           br.com.grimorio.config.AppProps props) {
+                           DocumentoRepo documentos, GrupoService grupos, ConquistaService conquistas, AgendaService agenda,
+                           br.com.grimorio.config.AppProps props, br.com.grimorio.service.social.ModeracaoService moderacao) {
+        this.moderacao = moderacao;
         this.documentos = documentos;
         this.grupos = grupos;
         this.conquistas = conquistas;
+        this.agenda = agenda;
         this.props = props;
         this.midias = midias;
         this.canais = canais;
@@ -65,6 +70,7 @@ public class AdminController {
     public List<Map<String, Object>> listar() {
         Map<Long, Long> porConta = new HashMap<>();
         for (Object[] l : membros.campanhasPorUsuario()) porConta.put((Long) l[0], (Long) l[1]);
+        Map<Long, Long> denuncias = moderacao.denunciasPorConta();
         List<Map<String, Object>> out = new ArrayList<>();
         for (Usuario u : usuarios.todos()) {
             Map<String, Object> m = new LinkedHashMap<>();
@@ -74,6 +80,13 @@ public class AdminController {
             m.put("admin", u.isAdmin());
             m.put("ativo", u.isAtivo());
             m.put("apoiador", u.isApoiador());
+            m.put("foto", br.com.grimorio.service.social.PerfilService.versao(u));
+            m.put("denuncias", denuncias.getOrDefault(u.getId(), 0L));
+            if (u.estaBloqueada()) {
+                m.put("bloqueada", true);
+                m.put("bloqueadaAte", u.getBloqueadaAte() == null ? null : u.getBloqueadaAte().toEpochMilli());
+                m.put("bloqueioMotivo", u.getBloqueioMotivo());
+            }
             m.put("campanhas", porConta.getOrDefault(u.getId(), 0L).intValue());
             m.put("criadaEm", u.getCriadoEm() == null ? null : u.getCriadoEm().toEpochMilli());
             out.add(m);
@@ -111,6 +124,7 @@ public class AdminController {
         usuarios.remover(id);
         grupos.saiDeTodos(id);
         conquistas.apagaDe(id);
+        agenda.apagaDe(id);
         return ResponseEntity.noContent().build();
     }
 

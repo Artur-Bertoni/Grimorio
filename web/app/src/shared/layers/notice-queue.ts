@@ -3,9 +3,9 @@ import { lojaTour } from '@/tour/state'
 
 /* ---------- FILA DOS AVISOS DA ENTRADA ---------- */
 
-export type AvisoDaEntrada = 'pedidos' | 'novidades' | 'conquistas' | 'instalar'
+export type AvisoDaEntrada = 'pedidos' | 'agenda' | 'novidades' | 'conquistas' | 'instalar'
 
-export const ORDEM_DOS_AVISOS: readonly AvisoDaEntrada[] = ['pedidos', 'novidades', 'conquistas', 'instalar']
+export const ORDEM_DOS_AVISOS: readonly AvisoDaEntrada[] = ['pedidos', 'agenda', 'novidades', 'conquistas', 'instalar']
 
 const PRAZO = 6000
 

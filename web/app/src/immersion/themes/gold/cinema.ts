@@ -128,7 +128,7 @@ export function coroa(rotulo: string) {
       agenda(total * 0.42, () => {
         kit.som('nivel')
         kit.flash('gold2', 0.25)
-        kit.rajada(BRILHO, { x: innerWidth / 2, y: innerHeight * 0.3 })
+        kit.rajada(BRILHO, { x: innerWidth / 2, y: innerHeight * 0.4 })
         void kit.revela(tit)
       })
       agenda(total * 0.5, () => kit.rajada({ ...CHUVA, n: 26 }, 'topo'))

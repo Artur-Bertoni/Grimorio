@@ -169,7 +169,7 @@ Severidade: P0 crítico, P1 alto, P2 médio, P3 baixo.
 - **Categoria:** OWASP A07 · CWE-308 (autenticação de um fator)
 - **Onde:** novos `service/DuasEtapasService.java`, `web/DuasEtapasController.java`, `security/LoginComDuasEtapas.java`,
   `screens/settings/TwoFactor.tsx`; `security/SecurityConfig.java`, `model/Usuario.java`, `repo/UsuarioRepo.java`,
-  `js/site-login.js`, `pages/login.html`; migração `004-admin-two-factor.sql`; dependência `com.google.zxing:core` 3.5.3
+  `js/site-login.js`, `pages/login.html`; migração `004-19122026-0831.sql`; dependência `com.google.zxing:core` 3.5.3
 - **Descrição:** a conta que controla tudo (chave da IA, SMTP, contas, campanhas) entrava só com a senha.
 - **Impacto:** senha vazada = sistema inteiro.
 - **Severidade:** P2
@@ -264,7 +264,7 @@ Severidade: P0 crítico, P1 alto, P2 médio, P3 baixo.
 
 - **Categoria:** OWASP A02 Falhas de criptografia · CWE-312
 - **Onde:** novo `api/.../service/CifraDeConfig.java`, `ConfigService`, `DuasEtapasService`, `Usuario`, `UsuarioRepo`,
-  `config/Inicializacao`, migração `005-two-factor-secret-size.sql`, `.railway/railway.ts`, `config/.env.example`,
+  `config/Inicializacao`, migração `005-22122026-2343.sql`, `.railway/railway.ts`, `config/.env.example`,
   `.github/workflows/tests.yml`
 - **Descrição:** a chave da IA, a senha do SMTP, a chave da API de e-mail e a chave que assina o cookie "lembrar de mim"
   ficavam na tabela `config` em texto puro, e o segredo das duas etapas na `usuario`: um backup vazado entregava as três

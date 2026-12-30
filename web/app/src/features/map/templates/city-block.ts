@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { CORES_CARRO } from './hospital'
 import {
   type Area,
@@ -36,12 +37,24 @@ const TIPOS_PREDIO: [string, ...string[]] = [
   'escritorio',
 ]
 const NOME_PREDIO: Record<string, string> = {
-  loja: 'Loja',
-  bar: 'Bar',
-  lanchonete: 'Lanchonete',
-  farmacia: 'Farmácia',
-  apartamento: 'Prédio',
-  escritorio: 'Escritório',
+  get loja() {
+    return t('Loja')
+  },
+  get bar() {
+    return t('Bar')
+  },
+  get lanchonete() {
+    return t('Lanchonete')
+  },
+  get farmacia() {
+    return t('Farmácia')
+  },
+  get apartamento() {
+    return t('Prédio')
+  },
+  get escritorio() {
+    return t('Escritório')
+  },
 }
 
 function cruzamento(p: Planta, ry: number, vx: number): void {
@@ -161,10 +174,10 @@ export function rua(r: Sorteio): Planta {
   ]
   for (const [x, y] of postes) if (mobLivre(p, x, y, 1, 1)) obj(p, 'poste', x, y, 1, 1)
   carrosNaRua(p, ry, vx)
-  npcs(p, 'Pedestre', 2, 0, ry - 2, C, 2)
-  poe(p, 'Suspeito', [vx - 2, ry + 4, 8, 4], true)
+  npcs(p, t('Pedestre'), 2, 0, ry - 2, C, 2)
+  poe(p, t('Suspeito'), [vx - 2, ry + 4, 8, 4], true)
   const loja = r.pick(predios)
-  if (loja) naSala(p, loja, 'Lojista', 1)
+  if (loja) naSala(p, loja, t('Lojista'), 1)
   pjs(p, 0, ry + 4, 4, 2)
   return p
 }

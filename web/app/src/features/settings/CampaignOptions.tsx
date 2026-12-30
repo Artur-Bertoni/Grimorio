@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { navega } from '@/shared/navigation/navigation'
 import { Campo } from '@/shared/ui/page'
@@ -22,9 +23,12 @@ import { confirmar } from '@/shared/layers/confirm'
 import { focar } from '@/shared/layers/focus'
 import { aviso } from '@/shared/layers/layers'
 import { tarefaLonga } from '@/shared/layers/task'
-import { ESTILOS, TEMAS } from '@/theme/themes'
+import { gruposDeTemas } from '@/theme/seasons'
+import { nomeDosFestivos, opcoesDeTema, useSouAdmin } from '@/theme/season-texts'
+import { TEMAS } from '@/theme/themes'
 import { Capa } from '@/features/campaigns/CampaignList'
 import { ColunaComPrevia } from './column-preview'
+import { CanalDoDiscord } from './DiscordChannel'
 import { Divulgacao, PreviaDoDescobrir, rascunhoDe } from './Divulgation'
 import { NomeDaIa } from './AiName'
 import { OpcoesDaBusca } from './SearchOptions'
@@ -44,7 +48,7 @@ function Identificacao({ cid }: Readonly<{ cid: number }>) {
     const agora = n + '\u0000' + s
     if (agora === gravado.current) return
     if (!n) {
-      setErro('A ' + V('campanha').toLowerCase() + ' precisa de um nome.')
+      setErro(t('A {{x}} precisa de um nome.', { x: V('campanha').toLowerCase() }))
       requestAnimationFrame(() => focar(document.getElementById('caNome')))
       return
     }
@@ -68,12 +72,12 @@ function Identificacao({ cid }: Readonly<{ cid: number }>) {
 
   return (
     <div className="fld" data-monta onBlur={grava}>
-      <span className="flb">Identificação</span>
+      <span className="flb">{t('Identificação')}</span>
       <div className="campos2">
         <Campo
           id="caNome"
           className="rotulo cresce"
-          rotulo="Nome"
+          rotulo={t('Nome')}
           obrig
           valor={nome}
           erro={erro}
@@ -83,13 +87,13 @@ function Identificacao({ cid }: Readonly<{ cid: number }>) {
         <Campo
           id="caSis"
           className="rotulo cresce"
-          rotulo="Sistema de regras"
+          rotulo={t('Sistema de regras')}
           valor={sistema}
           muda={setSistema}
           aoEnter={grava}
         />
       </div>
-      <p className="sm muted">Tudo aqui salva sozinho.</p>
+      <p className="sm muted">{t('Tudo aqui salva sozinho.')}</p>
     </div>
   )
 }
@@ -101,14 +105,14 @@ function CapaDaCampanha({ cid }: Readonly<{ cid: number }>) {
   function grava(rel: string): void {
     api('/api/campanhas/' + cid, { method: 'PUT', body: { capa: rel } })
       .then(() => recarregaSessao())
-      .then(() => aviso(rel ? 'Capa salva' : 'Capa tirada', 'ok'))
+      .then(() => aviso(rel ? t('Capa salva') : t('Capa tirada'), 'ok'))
       .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
   }
 
   if (!c) return null
   return (
     <div className="fld" data-monta>
-      <span className="flb">Capa</span>
+      <span className="flb">{t('Capa')}</span>
       <div className="capapick">
         <Capa c={c} />
         <div className="addrow">
@@ -124,33 +128,36 @@ function CapaDaCampanha({ cid }: Readonly<{ cid: number }>) {
                 .catch(() => undefined)
             }}
           >
-            Escolher imagem
+            {t('Escolher imagem')}
           </button>
           {c.capa && (
             <button type="button" className="btn sec" id="caCapaTira" onClick={() => grava('')}>
-              Tirar a capa
+              {t('Tirar a capa')}
             </button>
           )}
         </div>
       </div>
-      <p className="sm muted">Aparece no cartão da {vmin('campanha')}. Imagem larga (16:9) fica melhor.</p>
+      <p className="sm muted">
+        {t('Aparece no cartão da {{campanha}}. Imagem larga (16:9) fica melhor.', { campanha: vmin('campanha') })}
+      </p>
     </div>
   )
 }
 
 function escolheTema(k: string): void {
   salvarMesa({ tema: k })
-  aviso(k ? 'Tema sugerido: ' + (TEMAS[k]?.nome ?? k) : 'Sem tema sugerido', 'ok')
+  aviso(k ? t('Tema sugerido: {{nome}}', { nome: TEMAS[k]?.nome ?? k }) : t('Sem tema sugerido'), 'ok')
 }
 
 function TemaSugerido() {
   const id = useId()
   const tema = useApp((e) => e.mesa?.tema ?? '')
+  const opcoes = opcoesDeTema(useSouAdmin(), tema)
 
   return (
     <div className="fld" data-monta>
       <span className="flb" id={id}>
-        Tema sugerido
+        {t('Tema sugerido')}
       </span>
       <select
         id="caTema"
@@ -159,22 +166,20 @@ function TemaSugerido() {
         value={tema}
         onChange={(e) => escolheTema(e.target.value)}
       >
-        <option value="">sem sugestão</option>
-        {Object.entries(ESTILOS).map(([est, e]) => {
-          const ks = Object.keys(TEMAS).filter((k) => TEMAS[k]?.estilo === est)
-          if (!ks.length) return null
-          return (
-            <optgroup key={est} label={e.nome}>
-              {ks.map((k) => (
-                <option key={k} value={k}>
-                  {TEMAS[k]?.nome}
+        <option value="">{t('sem sugestão')}</option>
+        {gruposDeTemas(nomeDosFestivos()).map(({ id: grupo, nome, ks }) => (
+          <optgroup key={grupo} label={nome}>
+            {opcoes
+              .filter((x) => ks.includes(x.id))
+              .map((x) => (
+                <option key={x.id} value={x.id} disabled={x.trancado}>
+                  {x.nome}
                 </option>
               ))}
-            </optgroup>
-          )
-        })}
+          </optgroup>
+        ))}
       </select>
-      <p className="sm muted">Cada pessoa escolhe se usa.</p>
+      <p className="sm muted">{t('Cada pessoa escolhe se usa.')}</p>
     </div>
   )
 }
@@ -184,10 +189,12 @@ function Pacote({ cid }: Readonly<{ cid: number }>) {
   const [substituir, setSubstituir] = useState(false)
 
   function exporta(): void {
-    const h = tarefaLonga('Exportando o pacote', 'Preparando o pacote…')
+    const h = tarefaLonga(t('Exportando o pacote'), t('Preparando o pacote…'))
     baixarComProgresso('/api/c/' + cid + '/pacote', 'campanha-' + cid + '.zip', h)
-      .then((n) => h.fim('Pacote exportado (' + mb(n) + ').', 'ok'))
-      .catch((e: unknown) => h.fim('A exportação falhou: ' + mensagemDeErro(e), 'erro'))
+      .then((n) => h.fim(t('Pacote exportado ({{mb}}).', { mb: mb(n) }), 'ok'))
+      .catch((e: unknown) =>
+        h.fim(t('A exportação falhou: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }), 'erro'),
+      )
   }
 
   async function importa(): Promise<void> {
@@ -196,12 +203,12 @@ function Pacote({ cid }: Readonly<{ cid: number }>) {
     const fd = new FormData()
     fd.append('arquivo', f)
     fd.append('substituir', substituir ? 'true' : 'false')
-    const h = tarefaLonga('Importando o pacote', f.name)
+    const h = tarefaLonga(t('Importando o pacote'), f.name)
     try {
       const r = await upload<ResultadoPacote>(
         '/api/c/' + cid + '/pacote',
         fd,
-        h.envio('Enviando ' + f.name, 'Pacote enviado. Preparando tudo…'),
+        h.envio(t('Enviando {{name}}', { name: f.name }), t('Pacote enviado. Preparando tudo…')),
       )
       carregaCatalogo(cid, true).catch(() => undefined)
       h.fim(
@@ -215,16 +222,16 @@ function Pacote({ cid }: Readonly<{ cid: number }>) {
           : undefined,
       )
     } catch (e) {
-      h.fim('A importação falhou: ' + mensagemDeErro(e), 'erro')
+      h.fim(t('A importação falhou: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }), 'erro')
     }
   }
 
   return (
     <div className="fld" data-monta>
-      <span className="flb">Pacote da {vmin('campanha')}</span>
+      <span className="flb">{t('Pacote da {{campanha}}', { campanha: vmin('campanha') })}</span>
       <div className="addrow">
         <button type="button" className="btn sec" id="caExp" onClick={exporta}>
-          Exportar pacote
+          {t('Exportar pacote')}
         </button>
         <button
           type="button"
@@ -234,7 +241,7 @@ function Pacote({ cid }: Readonly<{ cid: number }>) {
             importa().catch(() => undefined)
           }}
         >
-          Importar pacote
+          {t('Importar pacote')}
         </button>
         <label className="sw">
           <input
@@ -244,12 +251,14 @@ function Pacote({ cid }: Readonly<{ cid: number }>) {
             checked={substituir}
             onChange={(e) => setSubstituir(e.target.checked)}
           />
-          <span>Substituir guia e mesa ao importar</span>
+          <span>{t('Substituir guia e mesa ao importar')}</span>
         </label>
       </div>
       <p className="sm muted">
-        O pacote leva a {vmin('campanha')} inteira, com livros, trilha e imagens. Sem substituir, a importação traz só
-        os arquivos e as fichas.
+        {t(
+          'O pacote leva a {{campanha}} inteira, com livros, trilha e imagens. Sem substituir, a importação traz só os arquivos e as fichas.',
+          { campanha: vmin('campanha') },
+        )}
       </p>
     </div>
   )
@@ -259,10 +268,10 @@ function ZonaDeRisco({ cid }: Readonly<{ cid: number }>) {
   const { V, vmin } = useVocab()
 
   async function apaga(): Promise<void> {
-    const sim = await confirmar('Tudo da ' + vmin('campanha') + ' será apagado para sempre.', {
-      titulo: 'Apagar a ' + V('campanha').toLowerCase() + ' inteira?',
-      sim: 'Apagar para sempre',
-      detalhe: 'Se quiser guardar uma cópia, exporte o pacote antes.',
+    const sim = await confirmar(t('Tudo da {{campanha}} será apagado para sempre.', { campanha: vmin('campanha') }), {
+      titulo: t('Apagar a {{x}} inteira?', { x: V('campanha').toLowerCase() }),
+      sim: t('Apagar para sempre'),
+      detalhe: t('Se quiser guardar uma cópia, exporte o pacote antes.'),
       perigo: true,
     })
     if (!sim) return
@@ -277,7 +286,7 @@ function ZonaDeRisco({ cid }: Readonly<{ cid: number }>) {
 
   return (
     <div className="fld" data-monta>
-      <span className="flb">Zona de risco</span>
+      <span className="flb">{t('Zona de risco')}</span>
       <div className="addrow">
         <button
           type="button"
@@ -287,20 +296,22 @@ function ZonaDeRisco({ cid }: Readonly<{ cid: number }>) {
             apaga().catch(() => undefined)
           }}
         >
-          Apagar esta {vmin('campanha')}
+          {t('Apagar esta {{campanha}}', { campanha: vmin('campanha') })}
         </button>
       </div>
-      <p className="sm muted">Apaga tudo da {vmin('campanha')}. Não dá para desfazer.</p>
+      <p className="sm muted">
+        {t('Apaga tudo da {{campanha}}. Não dá para desfazer.', { campanha: vmin('campanha') })}
+      </p>
     </div>
   )
 }
 
-const PREVIA = 'Como aparece no Descobrir'
+const PREVIA = () => t('Como aparece no Descobrir')
 
 export function GeralDaCampanha({ cid }: Readonly<{ cid: number }>) {
   const c = useApp((e) => e.campanhas.find((x) => x.id === cid))
   return (
-    <ColunaComPrevia rotulo={PREVIA} previa={<PreviaDoDescobrir cid={cid} r={rascunhoDe(c)} />}>
+    <ColunaComPrevia rotulo={PREVIA()} previa={<PreviaDoDescobrir cid={cid} r={rascunhoDe(c)} />}>
       <Identificacao cid={cid} />
       <CapaDaCampanha cid={cid} />
       <TemaSugerido />
@@ -312,8 +323,9 @@ export function DivulgacaoDaCampanha({ cid }: Readonly<{ cid: number }>) {
   const c = useApp((e) => e.campanhas.find((x) => x.id === cid))
   const [r, setR] = useState(() => rascunhoDe(c))
   return (
-    <ColunaComPrevia rotulo={PREVIA} previa={<PreviaDoDescobrir cid={cid} r={r} />}>
+    <ColunaComPrevia rotulo={PREVIA()} previa={<PreviaDoDescobrir cid={cid} r={r} />}>
       <Divulgacao cid={cid} r={r} setR={setR} />
+      <CanalDoDiscord cid={cid} />
     </ColunaComPrevia>
   )
 }
@@ -329,7 +341,7 @@ function ComOGuia({
     if (carrega && c && fase === 'fora') carregaGuia(cid, c).catch(() => undefined)
   }, [cid, fase, carrega])
   if (fase === 'pronto') return children
-  if (fase === 'erro') return <p className="muted sm">Não consegui abrir agora. Tente de novo em instantes.</p>
+  if (fase === 'erro') return <p className="muted sm">{t('Não consegui abrir agora. Tente de novo em instantes.')}</p>
   return <CarregandoLista />
 }
 

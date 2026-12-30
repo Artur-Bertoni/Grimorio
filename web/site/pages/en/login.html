@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sign in · Grimório</title>
+<meta name="description" content="Grimório: a tabletop RPG dashboard for game masters and players. Campaign, sessions, cast, book library and the shared table.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#130d0f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Grimório">
+<meta property="og:title" content="You've been invited to a table on Grimório">
+<meta property="og:description" content="Sign in or create your account and see what the game master revealed to the table.">
+<meta property="og:image" content="{{env "URL_PUBLICA"}}/images/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A twenty-sided die and the name Grimório">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="manifest" href="/meta/manifest.webmanifest">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<style>
+.ambsite{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html:is([data-int="minimo"],[data-int="desligado"]) .ambsite{display:none}
+:root{--bg:#0a0708;--bg2:#130d0f;--bg3:#1c1416;--line:#322328;--line2:#48313a;--fg:#ece4d9;--fg2:#b7a9a2;--fg3:#8f817d;
+--gold:#c9a227;--gold2:#e8c45a;--blood:#b3122a;--blood2:#e75064;--blood-dim:#5e0f1c;--ok:#7ba36f;--sobre-blood:#ffffff;--sobre-gold:#140e02;--campo-borda:#736063;
+--sombra:#000;--disp:"Cinzel",Georgia,serif;--body:"Spectral",Georgia,serif;--ui:"Barlow Condensed","Arial Narrow",sans-serif;
+--rc:.3125rem;color-scheme:dark}
+html[data-estilo="fantasia"]{--rc:.625rem}
+html[data-estilo="misterio"]{--rc:1.25rem}
+html[data-estilo="investigacao"]{--rc:.25rem}
+html[data-estilo="ficcao"]{--rc:1.125rem .25rem 1.125rem .25rem}
+*{box-sizing:border-box}
+html{font-size:clamp(16px,calc(11px + .36vw),18px)}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--fg);font:1rem/1.5 var(--body);
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem 1rem}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(70% 55% at 50% 0%,color-mix(in srgb,var(--blood) 26%,transparent),transparent 70%),
+  radial-gradient(60% 45% at 50% 110%,color-mix(in srgb,var(--gold) 10%,transparent),transparent 70%)}
+.card{position:relative;width:100%;max-width:24rem;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--rc);
+padding:2.25rem 1.75rem 1.75rem;box-shadow:0 1.5rem 4rem -1.5rem color-mix(in srgb,var(--sombra) 60%,transparent);
+background-image:linear-gradient(90deg,transparent,var(--blood) 18%,var(--gold) 50%,var(--blood) 82%,transparent);
+background-size:100% 3px;background-repeat:no-repeat;animation:chega .6s cubic-bezier(.2,.7,.2,1) backwards}
+.selo{display:block;width:3.5rem;height:3.5rem;filter:drop-shadow(0 .375rem .75rem color-mix(in srgb,var(--sombra) 50%,transparent));margin:0 auto 1rem;animation:chega .7s cubic-bezier(.2,.7,.2,1) .1s backwards}
+@keyframes chega{from{opacity:0;transform:translateY(1rem) scale(.98)}}
+h1,p.sub{text-align:center}
+h1{font:800 1.9rem/1.1 var(--disp);letter-spacing:.1em;margin:0 0 .25rem;
+text-shadow:0 0 1.75rem color-mix(in srgb,var(--blood2) 45%,transparent)}
+h1 i{color:var(--blood2);font-style:normal}
+h2{font:700 1.15rem/1.2 var(--disp);margin:0 0 .5rem;text-align:center}
+p.sub{color:var(--fg2);font:600 .8125rem/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;margin:0 0 1.375rem}
+label{display:block;font:600 .8125rem/1.3 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--fg2);margin:1rem 0 .3125rem}
+input{width:100%;min-height:2.75rem;background:var(--bg);color:var(--fg);border:1px solid var(--campo-borda);border-radius:.1875rem;
+padding:.625rem .6875rem;font-size:1rem;font-family:inherit;transition:border-color .18s,box-shadow .22s}
+input:hover{border-color:var(--fg3)}
+.comolho{position:relative;display:block}
+.comolho input{padding-right:3rem}
+.comolho input::-ms-reveal{display:none}
+.olho{position:absolute;right:.125rem;top:50%;translate:0 -50%;width:2.5rem;height:2.5rem;display:grid;place-items:center;border:0;background:none;color:var(--fg2);cursor:var(--cursor-ponteiro,pointer)}
+.olho:hover{color:var(--fg)}
+.olho svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.olho[aria-pressed="true"] .risco{display:none}
+.blqmotivo{margin:0 0 1rem;padding:.75rem 1rem;border-left:2px solid var(--blood2);background:var(--bg);color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere}
+#blqTit:focus{outline:none}
+input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+input[aria-invalid="true"]{border-color:var(--blood2);box-shadow:0 0 0 1px var(--blood2)}
+.erro{display:block;margin-top:.375rem;color:var(--blood2);font-size:.875rem;font-weight:600;line-height:1.35}
+.erro:empty{display:none}
+.erro::before{content:"! ";font-weight:800}
+.dica{display:block;margin-top:.3125rem;color:var(--fg3);font-size:.875rem;line-height:1.35}
+.btn{width:100%;min-height:2.75rem;margin-top:1.25rem;background:var(--gold);color:var(--sobre-gold);border:1px solid var(--gold);
+border-radius:.1875rem;padding:.6875rem;font:600 1rem/1 var(--ui);letter-spacing:.03em;cursor:var(--cursor-ponteiro,pointer);--cursor-leitura:var(--cursor-ponteiro);transition:background-color .18s,box-shadow .22s,transform .12s}
+.btn:hover{background:var(--gold2);border-color:var(--gold2);box-shadow:0 .375rem 1.25rem -.375rem var(--gold)}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.55;cursor:var(--cursor-espera,progress);--cursor-leitura:var(--cursor-espera)}
+a.btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.btn.outro{background:transparent;color:var(--fg);border-color:var(--campo-borda);margin-top:.75rem}
+.btn.outro:hover{background:var(--bg3);border-color:var(--fg3);box-shadow:none}
+a.btn.outro:not([hidden]){display:flex;align-items:center;justify-content:center;gap:.625rem}
+.btn.outro .marca{width:1.125rem;height:1.125rem;flex:0 0 auto}
+.ou{display:flex;align-items:center;gap:.75rem;margin:1.25rem 0 0;color:var(--fg3);font-size:.875rem}
+.ou::before,.ou::after{content:"";flex:1;border-top:1px solid var(--campo-borda)}
+.lnk{background:none;border:0;padding:.375rem 0;font:inherit;color:var(--gold);text-decoration:underline;text-underline-offset:3px;cursor:var(--cursor-ponteiro,pointer);--cursor-leitura:var(--cursor-ponteiro)}
+.lnk:hover{color:var(--gold2)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html[data-fx="off"] *{animation:none!important;transition:none!important}
+html[data-fx="suave"] *{animation-name:esmaece!important}
+@keyframes esmaece{from{opacity:0}}
+html[data-fx="suave"] .treme{animation:none!important}
+@media (prefers-reduced-motion:reduce){html:not([data-fx="on"]) *{animation-name:esmaece!important}.regras.falta,input.treme{animation:none!important}.btn{transition:background-color .18s,box-shadow .22s}}
+@view-transition{navigation:auto}
+html[data-fx="on"] .selo{view-transition-name:d20}
+html.vt-doc .selo{animation:none}
+::view-transition-group(*){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-group(d20){animation-duration:.72s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+::view-transition-image-pair(d20){animation:d20-rola .72s cubic-bezier(.32,.72,0,1)}
+@keyframes d20-rola{from{rotate:-1turn}}
+html[data-fx="off"]::view-transition-group(*),html[data-fx="off"]::view-transition-image-pair(*),html[data-fx="off"]::view-transition-old(*),html[data-fx="off"]::view-transition-new(*){animation:none!important}
+.aviso{display:flex;gap:.625rem;align-items:flex-start;margin:0 0 1rem;padding:.75rem .875rem .75rem 1rem;background:var(--bg3);color:var(--fg);
+  border:1px solid var(--blood2);border-left:4px solid var(--blood2);border-radius:var(--rc);font-size:.9375rem;line-height:1.45;animation:avisoin .35s cubic-bezier(.2,.7,.2,1)}
+.aviso.ok{border-color:var(--ok)}
+.aviso.ok b{color:var(--ok)}
+.aviso[hidden]{display:none}
+.aviso b{font:600 .8125rem/1.3 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--blood2);display:block;margin-bottom:.125rem}
+.aviso p{margin:0;flex:1}
+.aviso button{width:2rem;height:2rem;margin:-.25rem -.25rem 0 0;padding:0;background:none;border:0;color:var(--fg3);font-size:1rem;line-height:1;cursor:var(--cursor-ponteiro,pointer);--cursor-leitura:var(--cursor-ponteiro);border-radius:50%}
+.aviso button:hover{color:var(--fg);background:var(--bg2)}
+@keyframes avisoin{from{opacity:0;transform:translateY(-.5rem)}}
+@keyframes treme{20%{transform:translateX(-.375rem)}40%{transform:translateX(.3rem)}60%{transform:translateX(-.2rem)}80%{transform:translateX(.1rem)}}
+.regras{list-style:none;margin:.5rem 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.25rem .75rem;font-size:.875rem;color:var(--fg2)}
+.regras[hidden]{display:none}
+.regras li{display:flex;align-items:center;gap:.375rem;transition:color .2s}
+.regras li::before{content:"";flex:0 0 auto;width:.875rem;height:.875rem;border-radius:50%;border:1.5px solid var(--fg3);
+  transition:background-color .2s,border-color .2s}
+.regras li.ok{color:var(--ok)}
+.regras li.ok::before{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
+.regras.falta li:not(.ok){color:var(--blood2)}
+.regras.falta li:not(.ok)::before{border-color:var(--blood2)}
+.regras.falta,input.treme{animation:treme .45s}
+label.aceite{display:flex;gap:.625rem;align-items:flex-start;margin:1.125rem 0 0;font:400 .9375rem/1.45 var(--body);letter-spacing:0;text-transform:none;color:var(--fg2);cursor:var(--cursor-ponteiro,pointer);--cursor-leitura:var(--cursor-ponteiro)}
+label.aceite a{color:var(--gold)}
+.dcfoto{width:2.5rem;height:2.5rem;border-radius:50%;object-fit:cover;flex:0 0 auto;margin-top:-.5rem;border:1px solid var(--campo-borda)}
+#codigo{font:600 1.5rem/1 var(--ui);letter-spacing:.4em;text-align:center}
+label.aceite input{appearance:none;flex:0 0 auto;width:1.25rem;height:1.25rem;min-height:0;margin:.125rem 0 0;padding:0;border:1.5px solid var(--campo-borda);border-radius:.1875rem;background:var(--bg);cursor:var(--cursor-ponteiro,pointer);--cursor-leitura:var(--cursor-ponteiro)}
+label.aceite input:checked{background:var(--fg2) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M4 8.5l2.5 2.5L12 5.5%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/85% no-repeat;border-color:var(--fg2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hint{margin:1rem 0 0;font-size:.9375rem;color:var(--fg2);line-height:1.45}
+.hint[hidden]{display:none}
+.hint a{color:var(--gold)}
+.acoes{display:flex;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;margin-top:.75rem}
+[hidden]{display:none!important}
+#btnIdioma{position:fixed;top:.75rem;right:.75rem;z-index:5;width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;border-radius:var(--rc);background:none;cursor:var(--cursor-ponteiro,pointer)}
+#btnIdioma:hover{background:var(--bg3)}
+.bandeira,.mibandeira{display:block;width:1.3125rem;height:.875rem;border-radius:.125rem;object-fit:cover;box-shadow:0 0 0 1px var(--line2)}
+.idiomas{position:fixed;inset:auto;top:3.75rem;right:.75rem;width:13rem;margin:0;padding:.25rem;border:1px solid var(--line2);border-radius:.25rem;background:var(--bg2);color:var(--fg);box-shadow:0 1rem 2.5rem -1rem color-mix(in srgb,var(--sombra) 60%,transparent)}
+.idiomas[style*="left"]{right:auto}
+@supports not selector(:popover-open){.idiomas{display:none}}
+.idiomas .mi{display:flex;align-items:center;gap:.75rem;min-height:2.5rem;padding:0 .75rem;border-radius:.1875rem;color:var(--fg);font:600 .9375rem/1.3 var(--ui);text-decoration:none}
+.idiomas .mi:hover{background:var(--bg3)}
+.idiomas .mi[aria-current]{background:var(--bg3)}
+footer{display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;justify-content:center;font:600 .8125rem/1.4 var(--ui);color:var(--fg2)}
+footer a{color:var(--gold)}
+.desp{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:auto;padding:2rem 1.25rem;
+  background:radial-gradient(55% 45% at 50% 45%,color-mix(in srgb,var(--blood) 14%,transparent),transparent 70%),color-mix(in srgb,var(--bg) 74%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:despsurge .7s cubic-bezier(.2,.7,.2,1)}
+.desp>div{display:flex;flex-direction:column;align-items:center;gap:1rem;max-width:34rem;text-align:center;outline:none}
+html:not([data-fx="off"]):not([data-fx="suave"]) .desp>div{animation:despflutua 6s ease-in-out infinite}
+.desp p{margin:0;color:var(--fg2);font-size:1rem;line-height:1.6}
+.desp .desptit{font:600 1.625rem/1.15 var(--disp);color:var(--fg);text-shadow:0 0 1.5rem color-mix(in srgb,var(--blood) 50%,transparent)}
+.desp .despapoio{margin-top:1rem;font-size:.875rem}
+.desp b{color:var(--fg)}
+.desp a{display:inline-flex;align-items:center;min-height:2.5rem;padding:0 1rem;border:1px solid var(--line2);border-radius:var(--rc);color:var(--fg);font:600 .9375rem/1 var(--ui);text-decoration:none}
+.desp a:hover{background:var(--bg2);border-color:var(--fg3)}
+.desp svg{width:4.5rem;height:4.5rem;overflow:visible}
+.desp circle{fill:none;stroke-width:2.5;stroke-linecap:round;transform-box:fill-box;transform-origin:center}
+.desp .trilho{stroke:color-mix(in srgb,var(--fg3) 30%,transparent)}
+.desp .arco{stroke:var(--blood2);stroke-dasharray:28 72;animation:despgira 1.4s linear infinite}
+.desp .arco.dois{stroke:var(--gold2);stroke-width:2;stroke-dasharray:14 86;animation-duration:2.2s;animation-direction:reverse}
+@keyframes despgira{to{transform:rotate(1turn)}}
+@keyframes despflutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-.5rem)}}
+@keyframes despsurge{from{opacity:0}}
+@media (max-width:600px){.desp .desptit{font-size:1.25rem}.desp a{align-self:stretch;justify-content:center}}
+</style>
+<script src="/js/site-theme.js"></script>
+<script src="/js/site-textos-en.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-count.js" defer></script>
+<script src="/js/site-nav.js" defer></script>
+<script src="/app/textos-en.js" defer></script>
+</head>
+<body>
+<main class="card" id="cartao">
+  {{include "/components/site-logo.html" "selo"}}
+  <h1>Grim<i>ório</i></h1>
+  <p class="sub">RPG table</p>
+  <div class="aviso" id="aviso" role="alert" hidden><p><b id="avisoTit">Oops</b><span id="avisoTxt"></span></p><button type="button" id="avisoX" aria-label="Close the notice">✕</button></div>
+
+  <form id="f" autocomplete="on" novalidate>
+    <label for="login">Username</label>
+    <input id="login" name="login" autocapitalize="none" autocomplete="username" required aria-describedby="loginErro">
+    <span class="erro" id="loginErro"></span>
+    <label for="senha">Password</label>
+    <span class="comolho"><input id="senha" name="senha" type="password" autocomplete="current-password" required aria-describedby="regras senhaErro"><button type="button" class="olho" data-de="senha" aria-pressed="false" title="Show"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="risco" d="M4 20 20 4"/></svg><span class="sr">Show the password</span></button></span>
+    <span class="erro" id="senhaErro"></span>
+    <ul class="regras" id="regras" hidden aria-live="polite">
+      <li data-r="tam">8 characters or more<span class="sr"> (missing)</span></li><li data-r="login">different from the username<span class="sr"> (missing)</span></li>
+    </ul>
+    <div id="campoNome" hidden>
+      <label for="nome">Your name at the table</label>
+      <input id="nome" name="nome" autocomplete="name" aria-describedby="nomeErro">
+      <span class="erro" id="nomeErro"></span>
+      <label for="email">Email (optional)</label>
+      <input id="email" name="email" type="email" autocomplete="email" aria-describedby="emailDica emailErro">
+      <span class="dica" id="emailDica">To recover your password. Nobody at the table sees it.</span>
+      <span class="erro" id="emailErro"></span>
+      <label class="aceite" for="aceite"><input id="aceite" name="aceite" type="checkbox" aria-describedby="aceiteErro"><span>I have read and accept the <a href="/en/termos" target="_blank" rel="noopener">terms of use</a> and the <a href="/en/privacidade" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+      <span class="erro" id="aceiteErro"></span>
+    </div>
+    <button class="btn" id="b" type="submit">Sign in</button>
+    <div class="acoes"><button type="button" class="lnk" id="alt">Create an account</button><button type="button" class="lnk" id="esqueci">Forgot password</button></div>
+    <p class="hint" id="hint"></p>
+    <div id="dcBloco" hidden><p class="ou">or</p><a class="btn outro" id="gg" href="/api/publico/google/entrar" hidden><svg class="marca" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Sign in with Google</a><a class="btn outro" id="dc" href="/api/publico/discord/entrar" hidden><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg>Sign in with Discord</a></div>
+  </form>
+
+  <form id="fDc" novalidate hidden>
+    <h2 id="dcTitulo">Create the account</h2>
+    <p class="hint" id="dcTexto">Choose the username for your Grimório account.</p>
+    <label for="dcLogin">Username</label>
+    <input id="dcLogin" autocapitalize="none" autocomplete="username" aria-describedby="dcLoginDica dcLoginErro">
+    <span class="dica" id="dcLoginDica">No spaces, 3 to 40 letters or numbers.</span>
+    <span class="erro" id="dcLoginErro"></span>
+    <label class="aceite" for="dcNome" id="dcNomeL"><input id="dcNome" type="checkbox" checked><span id="dcNomeTx">Use my name from there as my name at the table</span></label>
+    <label class="aceite" for="dcFoto" id="dcFotoL" hidden><input id="dcFoto" type="checkbox" checked><span id="dcFotoTx">Use my photo from there on the profile</span><img class="dcfoto" id="dcFotoImg" alt="" referrerpolicy="no-referrer"></label>
+    <label class="aceite" for="dcAceite"><input id="dcAceite" type="checkbox" aria-describedby="dcAceiteErro"><span>I have read and accept the <a href="/en/termos" target="_blank" rel="noopener">terms of use</a> and the <a href="/en/privacidade" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+    <span class="erro" id="dcAceiteErro"></span>
+    <button class="btn" id="dcB" type="submit">Create the account</button>
+    <div class="acoes"><button type="button" class="lnk" id="dcVolta">Back to sign in</button></div>
+  </form>
+
+  <form id="fCod" novalidate hidden>
+    <h2>Two-step verification</h2>
+    <p class="hint" id="codTexto">Open your authenticator app and type the 6 digits it shows now.</p>
+    <label for="codigo">Code</label>
+    <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-describedby="codigoErro">
+    <span class="erro" id="codigoErro"></span>
+    <button class="btn" id="codB" type="submit">Confirm</button>
+    <div class="acoes"><button type="button" class="lnk" id="codVolta">Back to sign in</button></div>
+  </form>
+
+  <section id="fBlq" aria-labelledby="blqTit" hidden>
+    <h2 id="blqTit" tabindex="-1">Blocked account</h2>
+    <p class="hint">Reason</p>
+    <p class="blqmotivo" id="blqMotivo"></p>
+    <p class="hint" id="blqTempo" role="status"></p>
+    <p class="hint">Think it was a mistake? Write to <a href="mailto:contato@rpggrimorio.com.br">contato@rpggrimorio.com.br</a>.</p>
+    <div class="acoes"><button type="button" class="lnk" id="blqVolta">Sign in with another account</button></div>
+  </section>
+
+  <form id="fEsq" novalidate hidden>
+    <h2>Forgot password</h2>
+    <p class="hint" id="esqTexto">Type your username or email and we'll send a link to create a new password.</p>
+    <label for="esqConta">Username or email</label>
+    <input id="esqConta" autocapitalize="none" autocomplete="username" aria-describedby="esqErro">
+    <span class="erro" id="esqErro"></span>
+    <button class="btn" id="esqB" type="submit">Send the link</button>
+    <div class="acoes"><button type="button" class="lnk" id="esqVolta">Back to sign in</button></div>
+  </form>
+
+  <form id="fRed" novalidate hidden>
+    <h2>Choose a new password</h2>
+    <label for="redSenha">New password</label>
+    <span class="comolho"><input id="redSenha" type="password" autocomplete="new-password" aria-describedby="redDica redErro"><button type="button" class="olho" data-de="redSenha" aria-pressed="false" title="Show"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="risco" d="M4 20 20 4"/></svg><span class="sr">Show the password</span></button></span>
+    <span class="dica" id="redDica">8 characters or more. A phrase that's easy to remember works well.</span>
+    <span class="erro" id="redErro"></span>
+    <label for="redSenha2">Repeat the new password</label>
+    <span class="comolho"><input id="redSenha2" type="password" autocomplete="new-password" aria-describedby="red2Erro"><button type="button" class="olho" data-de="redSenha2" aria-pressed="false" title="Show"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="risco" d="M4 20 20 4"/></svg><span class="sr">Show the password</span></button></span>
+    <span class="erro" id="red2Erro"></span>
+    <button class="btn" id="redB" type="submit">Change the password</button>
+  </form>
+</main>
+<div class="desp" id="desp" role="status" aria-live="polite" hidden><div id="despCorpo" tabindex="-1"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="trilho" cx="24" cy="24" r="20"/><circle class="arco" cx="24" cy="24" r="20" pathLength="100"/><circle class="arco dois" cx="24" cy="24" r="14" pathLength="100"/></svg><p class="desptit" id="despTit">Waking up Grimório…</p><p>When the table is empty, Grimório takes a nap. It's already waking up and only needs a few seconds.</p><p class="despapoio"><b>For now, keeping Grimório awake all the time costs more than the project can afford.</b> With support from the people who play, this wait can go away for everyone.</p><a href="/en/sobre#apoie" target="_blank" rel="noopener">Support Grimório</a></div></div>
+<button type="button" id="btnIdioma" popovertarget="idiomas" aria-label="Language: English" title="Language"><img class="bandeira" src="/images/flags/en.svg" alt="" width="21" height="14"></button>{{include "/components/site-idiomas.html"}}
+<footer><a href="/en/privacidade">Privacy</a><a href="/en/termos">Terms of use</a></footer>
+<script src="/js/site-login.js"></script>
+</body>
+</html>

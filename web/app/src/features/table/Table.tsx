@@ -1,3 +1,4 @@
+import { corta } from '@/shared/lib/text'
 import { Vazio } from '@/shared/ui/empty'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
@@ -18,6 +19,8 @@ import { Cabeca } from '@/shared/ui/page'
 import { usePaginacao } from '@/shared/ui/pagination'
 import { SubNav, useDirecaoSub } from '@/shared/ui/subnav'
 import { Jogadores } from './Players'
+import { Agenda } from '@/features/schedule/Schedule'
+import { Anteriormente } from './PreviouslyCard'
 import { PassosDoJogador } from './player-steps'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { lojaGuia, mudaCampanha, useGuia } from '@/shared/state/guide'
@@ -27,6 +30,7 @@ import { paginaInicial } from '@/shared/state/pages'
 import { lojaApp, publicaCampanhaNaMesa, salvarMesa, useApp, useVocab } from '@/shared/state/state'
 import { gravarLocal, lerLocal } from '@/shared/state/store'
 import { tomaResumo } from '@/features/sessions/summaries'
+import { useCanalDoDiscord } from '@/shared/state/discord-channel'
 import { comDesfazer } from '@/shared/state/undo'
 import {
   abreEdicao,
@@ -40,15 +44,18 @@ import {
   TextoNl,
   useBloco,
 } from '@/shared/edit/inline'
-import { aviso } from '@/shared/layers/layers'
+import { t } from '@/shared/i18n/i18n'
+import { dataDoIdioma, dataGuardada, diaEHora } from '@/shared/i18n/format'
+import { porSessao, sessaoVigente, type SessaoDaEvidencia } from '@/shared/lib/evidence-sessions'
+import { aviso, menu } from '@/shared/layers/layers'
 import { abrirLiberar } from './release'
 import { projetar } from '@/features/cast/viewer'
-import { FichasDaMesa } from '@/features/sheets/SheetList'
+import { MinhasFichas } from '@/features/sheets/SheetList'
 
 const PARADA: Direcao = { tipo: 'nenhuma' }
 
 type Resumo = { n?: number | string; titulo?: string; data?: string; texto?: string }
-type Retrato = { id?: string; nome: string; img?: string; desc?: string; texto?: string }
+type Retrato = { id?: string; nome: string; img?: string; desc?: string; texto?: string; ses?: SessaoDaEvidencia }
 type Grupo = { t: string; itens: string[] }
 type Post = { id: number; usuarioId?: number; autor?: string; em?: string; texto?: string }
 
@@ -102,11 +109,7 @@ function mascaraData(v: string): string {
 function quando(t: string | undefined): string {
   if (!t) return ''
   const d = new Date(t)
-  return (
-    d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) +
-    ' ' +
-    d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-  )
+  return diaEHora(d)
 }
 
 /* ---------- RESUMOS ---------- */
@@ -128,11 +131,12 @@ type PropsResumo = {
   ix: number
   aberto: boolean
   mestre: boolean
+  canal: boolean
   abre: (ix: number) => void
   fecha: (ix: number) => void
 }
 
-function ItemResumo({ r, ix, aberto, mestre, abre, fecha }: Readonly<PropsResumo>) {
+function ItemResumo({ r, ix, aberto, mestre, canal, abre, fecha }: Readonly<PropsResumo>) {
   const { Vm, vmin } = useVocab()
   const raiz = useRef<HTMLDetailsElement>(null)
   const k = 'res:' + ix
@@ -150,7 +154,7 @@ function ItemResumo({ r, ix, aberto, mestre, abre, fecha }: Readonly<PropsResumo
       if (!x) return
       let data = txt(x.data)
       if (data && !dataValida(data)) {
-        aviso('A data não ficou certa e saiu do resumo. Use dd/mm/aaaa.', 'aviso')
+        aviso(t('A data não ficou certa e saiu do resumo. Use dd/mm/aaaa.'), 'aviso')
         data = ''
       }
       const limpo = { titulo: txt(x.titulo).trim(), n: Number(x.n) || 1, data }
@@ -158,7 +162,16 @@ function ItemResumo({ r, ix, aberto, mestre, abre, fecha }: Readonly<PropsResumo
     },
   })
 
-  const remove = () => comDesfazer('Resumo removido', () => tiraResumo(ix))
+  const remove = () => comDesfazer(t('Resumo removido'), () => tiraResumo(ix))
+
+  function manda(): void {
+    api('/api/c/' + lojaApp.get().cid + '/discord/resumo', {
+      method: 'POST',
+      body: { n: Number(r.n) || null, titulo, texto },
+    })
+      .then(() => aviso(t('Resumo mandado ao Discord'), 'ok'))
+      .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
+  }
 
   return (
     <details // NOSONAR
@@ -182,7 +195,7 @@ function ItemResumo({ r, ix, aberto, mestre, abre, fecha }: Readonly<PropsResumo
             <LinhaNl
               nl="n"
               valor={String(r.n ?? '')}
-              rotulo={'Número da ' + vmin('sessao')}
+              rotulo={t('Número da {{sessao}}', { sessao: vmin('sessao') })}
               curto
               numerico
               muda={(v) => mudaResumo(ix, { n: v.replaceAll(/\D/g, '').slice(0, 4) })}
@@ -196,29 +209,29 @@ function ItemResumo({ r, ix, aberto, mestre, abre, fecha }: Readonly<PropsResumo
             <LinhaNl
               nl="titulo"
               valor={titulo}
-              placeholder="Título"
-              rotulo="Título"
+              placeholder={t('Título')}
+              rotulo={t('Título')}
               foco
               muda={(v) => mudaResumo(ix, { titulo: v })}
             />
           ) : (
-            titulo || 'Sem título'
+            titulo || t('Sem título')
           )}
         </b>
         {ed && (
           <span className="rsdata">
             <LinhaNl
               nl="data"
-              valor={txt(r.data)}
-              placeholder="dd/mm/aaaa"
-              rotulo="Data, dd/mm/aaaa"
+              valor={dataDoIdioma(txt(r.data))}
+              placeholder={t('dd/mm/aaaa')}
+              rotulo={t('Data, dd/mm/aaaa')}
               curto
               numerico
-              muda={(v) => mudaResumo(ix, { data: mascaraData(v) })}
+              muda={(v) => mudaResumo(ix, { data: dataGuardada(mascaraData(v)) })}
             />
           </span>
         )}
-        {!ed && r.data && <span className="rsdata">{r.data}</span>}
+        {!ed && r.data && <span className="rsdata">{dataDoIdioma(txt(r.data))}</span>}
       </summary>
       <div className="resbody">
         <div className="restxt">
@@ -226,20 +239,25 @@ function ItemResumo({ r, ix, aberto, mestre, abre, fecha }: Readonly<PropsResumo
             <TextoNl
               nl="texto"
               valor={texto}
-              placeholder="O que aconteceu"
-              rotulo="O que aconteceu"
+              placeholder={t('O que aconteceu')}
+              rotulo={t('O que aconteceu')}
               muda={(v) => mudaResumo(ix, { texto: v })}
             />
           )}
-          {!ed && (texto ? <span className="sectxt">{texto}</span> : <span className="muted">Sem texto.</span>)}
+          {!ed && (texto ? <span className="sectxt">{texto}</span> : <span className="muted">{t('Sem texto.')}</span>)}
         </div>
-        {ed && <FimEdicao tira={{ rot: 'Remover resumo', faz: remove }} />}
+        {ed && <FimEdicao tira={{ rot: t('Remover resumo'), faz: remove }} />}
         {!ed && mestre && (
           <div className="resacts">
-            <Lapis k={k} rotulo={'o resumo ' + (titulo || 'sem título')} />
+            <Lapis k={k} rotulo={t('o resumo {{titulo}}', { titulo: titulo || t('sem título') })} />
             <button type="button" className="tbtn d" data-mresd={ix} onClick={remove}>
-              Remover
+              {t('Remover')}
             </button>
+            {canal && !!texto && (
+              <button type="button" className="tbtn" data-resdisc={ix} onClick={manda}>
+                {t('Mandar ao Discord')}
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -247,8 +265,9 @@ function ItemResumo({ r, ix, aberto, mestre, abre, fecha }: Readonly<PropsResumo
   )
 }
 
-function Resumos({ mestre }: Readonly<{ mestre: boolean }>) {
+function Resumos({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>) {
   const { vmin } = useVocab()
+  const canal = !!useCanalDoDiscord(cid, mestre)?.avisos.includes('resumo')
   const bruta = useApp((e) => e.mesaBruta)
   const resumos = useMemo(() => listaDa<Resumo>(bruta, 'resumos'), [bruta])
   const ordem = useMemo(
@@ -260,7 +279,7 @@ function Resumos({ mestre }: Readonly<{ mestre: boolean }>) {
   )
   const [aberto, setAberto] = useState<number | null>(null)
   const abertoAgora = aberto ?? ordem[0]?.ix ?? -1
-  const pg = usePaginacao('mesa:resumos', ordem, 10, 'Páginas dos resumos')
+  const pg = usePaginacao('mesa:resumos', ordem, 10, t('Páginas dos resumos'))
 
   function novo(pre?: Resumo): void {
     const l = resumosAgora()
@@ -289,7 +308,7 @@ function Resumos({ mestre }: Readonly<{ mestre: boolean }>) {
       {mestre && (
         <div className="addrow mb-3" data-monta>
           <button type="button" className="btn sec" id="mAddRes" onClick={() => novo()}>
-            + Resumo de {vmin('sessao')}
+            {t('+ Resumo de {{sessao}}', { sessao: vmin('sessao') })}
           </button>
         </div>
       )}
@@ -302,6 +321,7 @@ function Resumos({ mestre }: Readonly<{ mestre: boolean }>) {
               ix={o.ix}
               aberto={abertoAgora === o.ix}
               mestre={mestre}
+              canal={canal}
               abre={setAberto}
               fecha={fecha}
             />
@@ -309,7 +329,7 @@ function Resumos({ mestre }: Readonly<{ mestre: boolean }>) {
         </div>
       ) : (
         <Vazio chave="resumos" monta>
-          Nenhum resumo publicado ainda.
+          {t('Nenhum resumo publicado ainda.')}
         </Vazio>
       )}
       {pg.nav}
@@ -324,10 +344,13 @@ function chaveDe(x: Retrato, i: number): string {
 }
 
 function Evidencias({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>) {
-  const { vmin } = useVocab()
+  const { Vm, vmin } = useVocab()
   const bruta = useApp((e) => e.mesaBruta)
   const ev = useMemo(() => listaDa<Retrato>(bruta, 'ev'), [bruta])
-  const pg = usePaginacao('mesa:ev', ev, 24, 'Páginas de ' + vmin('evidencias'))
+  const grupos = useMemo(() => porSessao(ev), [ev])
+  const emOrdem = useMemo(() => grupos.flatMap((g) => g.itens), [grupos])
+  const pg = usePaginacao('mesa:ev', emOrdem, 24, t('Páginas de {{evidencias}}', { evidencias: vmin('evidencias') }))
+  const sessoes = useGuia((e) => e.guia?.sessoes)
   if (!ev.length && mestre) {
     return (
       <Vazio
@@ -340,44 +363,78 @@ function Evidencias({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>)
             id="mEvCriar"
             onClick={() => navega({ tela: 'campanha', cid, view: 'elenco', sub: 'pistas', extra: '' })}
           >
-            Criar no Elenco
+            {t('Criar no Elenco')}
           </button>
         }
       >
-        Nenhuma {vmin('evidencia')} liberada. Crie no Elenco e libere quando a {vmin('mesa')} encontrar.
+        {t('Nenhuma {{evidencia}} liberada. Crie no Elenco e libere quando a {{mesa}} encontrar.', {
+          evidencia: vmin('evidencia'),
+          mesa: vmin('mesa'),
+        })}
       </Vazio>
     )
   }
   if (!ev.length)
     return (
       <Vazio chave="evidencias" monta>
-        Nada encontrado ainda.
+        {t('Nada encontrado ainda.')}
       </Vazio>
     )
+
+  function mudaSessao(x: Retrato, ancora: HTMLElement): void {
+    menu(
+      ancora,
+      t('Apareceu em qual {{sessao}}?', { sessao: vmin('sessao') }),
+      (sessoes ?? []).map((s, i) => ({
+        valor: s.id,
+        rotulo: Vm('sessao') + ' ' + (s.numero ?? i + 1),
+        dica: s.titulo,
+        desligado: x.ses?.id === s.id,
+      })),
+      (id) => {
+        const s = sessaoVigente(sessoes ?? [], id)
+        if (s) salvarMesa({ ev: ev.map((y) => (y === x ? { ...y, ses: s } : y)) })
+      },
+    )
+  }
+
   return (
     <>
-      <div className="evgrid">
-        {pg.itens.map((x, i) => (
-          <figure key={chaveDe(x, pg.ini + i)} className="evcard" data-monta>
-            {x.img ? (
-              <button
-                type="button"
-                className="evimg"
-                aria-label={'Ver em tela cheia: ' + x.nome}
-                onClick={(e) => projetar(txt(x.img), x.nome, { origem: e.currentTarget })}
-              >
-                <img src={IMG(x.img, 'mini')} alt="" loading="lazy" />
-              </button>
-            ) : (
-              <div className="evno">sem imagem</div>
-            )}
-            <figcaption>
-              <b>{x.nome}</b>
-              {x.texto && <p>{x.texto}</p>}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
+      {porSessao(pg.itens).map((g) => (
+        <section key={g.id || 'sem'} className="evsessao" data-evses={g.n ?? ''}>
+          <h2 className="fxgtit">
+            {g.n === null ? t('Sem {{sessao}}', { sessao: vmin('sessao') }) : Vm('sessao') + ' ' + g.n}
+            <span className="chip">{grupos.find((y) => y.id === g.id)?.itens.length}</span>
+          </h2>
+          <div className="evgrid">
+            {g.itens.map((x, i) => (
+              <figure key={chaveDe(x, i)} className="evcard" data-monta>
+                {x.img ? (
+                  <button
+                    type="button"
+                    className="evimg"
+                    aria-label={t('Ver em tela cheia: {{nome}}', { nome: x.nome })}
+                    onClick={(e) => projetar(txt(x.img), x.nome, { origem: e.currentTarget, so: true })}
+                  >
+                    <img src={IMG(x.img, 'mini')} alt="" loading="lazy" />
+                  </button>
+                ) : (
+                  <div className="evno">{t('sem imagem')}</div>
+                )}
+                <figcaption>
+                  <b>{x.nome}</b>
+                  {x.texto && <p>{x.texto}</p>}
+                  {mestre && !!sessoes?.length && (
+                    <button type="button" className="tbtn" data-evmuda onClick={(e) => mudaSessao(x, e.currentTarget)}>
+                      {t('Trocar a {{sessao}}', { sessao: vmin('sessao') })}
+                    </button>
+                  )}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      ))}
       {pg.nav}
     </>
   )
@@ -387,18 +444,20 @@ function QuemEQuem() {
   const bruta = useApp((e) => e.mesaBruta)
   const npcs = useMemo(() => listaDa<Retrato>(bruta, 'npcs'), [bruta])
   const locais = useMemo(() => listaDa<Retrato>(bruta, 'locais'), [bruta])
-  const pn = usePaginacao('mesa:npcs', npcs, 24, 'Páginas das pessoas')
-  const pl = usePaginacao('mesa:locais', locais, 24, 'Páginas dos lugares')
+  const pn = usePaginacao('mesa:npcs', npcs, 24, t('Páginas das pessoas'))
+  const pl = usePaginacao('mesa:locais', locais, 24, t('Páginas dos lugares'))
   return (
     <>
       <h2 className="sec" data-monta>
-        Pessoas
+        {t('Pessoas')}
       </h2>
       {npcs.length ? (
         <div className="qgrid">
           {pn.itens.map((x, i) => (
             <div key={chaveDe(x, pn.ini + i)} className="qcard" data-monta>
-              {x.img && <img src={IMG(x.img, 'mini')} alt={'Retrato de ' + x.nome} loading="lazy" />}
+              {x.img && (
+                <img src={IMG(x.img, 'mini')} alt={t('Retrato de {{nome}}', { nome: x.nome })} loading="lazy" />
+              )}
               <div>
                 <b>{x.nome}</b>
                 <p>{x.desc ?? ''}</p>
@@ -407,11 +466,11 @@ function QuemEQuem() {
           ))}
         </div>
       ) : (
-        <Vazio chave="quem">Ninguém conhecido ainda.</Vazio>
+        <Vazio chave="quem">{t('Ninguém conhecido ainda.')}</Vazio>
       )}
       {pn.nav}
       <h2 className="sec mt-6" data-monta>
-        Lugares
+        {t('Lugares')}
       </h2>
       {locais.length ? (
         <div className="cadgrid">
@@ -421,13 +480,13 @@ function QuemEQuem() {
                 <button
                   type="button"
                   className="ci"
-                  aria-label={'Ver em tela cheia: ' + x.nome}
+                  aria-label={t('Ver em tela cheia: {{nome}}', { nome: x.nome })}
                   onClick={(e) => projetar(txt(x.img), x.nome, { origem: e.currentTarget })}
                 >
                   <img src={IMG(x.img, 'mini')} alt="" loading="lazy" />
                 </button>
               ) : (
-                <div className="ci">sem imagem</div>
+                <div className="ci">{t('sem imagem')}</div>
               )}
               <div className="cb">
                 <b>{x.nome}</b>
@@ -437,7 +496,7 @@ function QuemEQuem() {
           ))}
         </div>
       ) : (
-        <Vazio chave="locais">Nenhum lugar registrado ainda.</Vazio>
+        <Vazio chave="locais">{t('Nenhum lugar registrado ainda.')}</Vazio>
       )}
       {pl.nav}
     </>
@@ -473,7 +532,7 @@ function GrupoEditavel({ g, i, total }: Readonly<{ g: Grupo; i: number; total: n
 
   function tiraGrupo(): void {
     pedeFoco('ref', total > 1 ? 'referencia.' + Math.max(0, i - 1) + '.t' : '')
-    comDesfazer('Grupo removido', () => mudaRef(refAgora().filter((_, j) => j !== i)))
+    comDesfazer(t('Grupo removido'), () => mudaRef(refAgora().filter((_, j) => j !== i)))
   }
 
   return (
@@ -482,8 +541,8 @@ function GrupoEditavel({ g, i, total }: Readonly<{ g: Grupo; i: number; total: n
         <LinhaNl
           nl={'referencia.' + i + '.t'}
           valor={g.t}
-          placeholder="Título do grupo"
-          rotulo={'Título do grupo ' + (i + 1)}
+          placeholder={t('Título do grupo')}
+          rotulo={t('Título do grupo {{i}}', { i: i + 1 })}
           muda={(v) => mudaGrupo({ t: v })}
         />
       </h2>
@@ -494,11 +553,16 @@ function GrupoEditavel({ g, i, total }: Readonly<{ g: Grupo; i: number; total: n
               <TextoNl
                 nl={base + '.' + j}
                 valor={x}
-                rotulo={'Item ' + (j + 1)}
+                rotulo={t('Item {{j}}', { j: j + 1 })}
                 muda={(v) => mudaItens(g.itens.map((t, n) => (n === j ? v : t)))}
                 onKeyDown={(e) => teclaDeLista(e, 'ref', base, g.itens, j, mudaItens)}
               />
-              <button type="button" className="nlx" aria-label={'Tirar o item ' + (j + 1)} onClick={() => tiraItem(j)}>
+              <button
+                type="button"
+                className="nlx"
+                aria-label={t('Tirar o item {{j}}', { j: j + 1 })}
+                onClick={() => tiraItem(j)}
+              >
                 {ICONE_TIRAR}
               </button>
             </span>
@@ -513,9 +577,14 @@ function GrupoEditavel({ g, i, total }: Readonly<{ g: Grupo; i: number; total: n
           mudaItens([...g.itens, ''])
         }}
       >
-        + item
+        {t('+ item')}
       </button>
-      <button type="button" className="nlx" aria-label={'Tirar o grupo ' + (g.t || i + 1)} onClick={tiraGrupo}>
+      <button
+        type="button"
+        className="nlx"
+        aria-label={t('Tirar o grupo {{t}}', { t: g.t || i + 1 })}
+        onClick={tiraGrupo}
+      >
         {ICONE_TIRAR}
       </button>
     </section>
@@ -572,27 +641,29 @@ function Consulta({ mestre, lista }: Readonly<{ mestre: boolean; lista: Grupo[] 
     >
       {(lista.length > 0 || mestre) && (
         <p className="lead" data-monta>
-          Resumo das mecânicas para não travar a {vmin('mesa')}. Em caso de dúvida, o livro manda.
+          {t('Resumo das mecânicas para não travar a {{mesa}}. Em caso de dúvida, o livro manda.', {
+            mesa: vmin('mesa'),
+          })}
           {mestre && (
             <>
               {' '}
-              <Lapis k="ref" rotulo={'a ' + vmin('referencia')} />
+              <Lapis k="ref" rotulo={t('a {{referencia}}', { referencia: vmin('referencia') })} />
             </>
           )}
         </p>
       )}
       {!lista.length && !ed && mestre && (
         <p className="empty" data-monta>
-          Nada aqui ainda. Use o lápis para escrever o resumo de regras da sua {vmin('mesa')}.
+          {t('Nada aqui ainda. Use o lápis para escrever o resumo de regras da sua {{mesa}}.', { mesa: vmin('mesa') })}
         </p>
       )}
       {!lista.length && !mestre && (
         <Vazio chave="consulta" monta>
-          Quando o {vmin('mestre')} escrever o resumo de regras, ele aparece aqui.
+          {t('Quando o {{mestre}} escrever o resumo de regras, ele aparece aqui.', { mestre: vmin('mestre') })}
         </Vazio>
       )}
       {corpo}
-      {ed && <FimEdicao adds={[{ rot: 'grupo', faz: poeGrupo }]} />}
+      {ed && <FimEdicao adds={[{ rot: t('grupo'), faz: poeGrupo }]} />}
     </div>
   )
 }
@@ -639,10 +710,10 @@ function Notas({ cid }: Readonly<{ cid: number }>) {
       .then((r) => {
         if (!vivo) return
         if (typeof r?.texto === 'string' && !mexeu.current) setTexto(r.texto)
-        setEstado('na sua conta')
+        setEstado(t('na sua conta'))
       })
       .catch(() => {
-        if (vivo) setEstado('guardado só neste aparelho')
+        if (vivo) setEstado(t('guardado só neste aparelho'))
       })
     return () => {
       vivo = false
@@ -662,10 +733,10 @@ function Notas({ cid }: Readonly<{ cid: number }>) {
 
   function salva(): void {
     gravarLocal(chave, texto)
-    setEstado('salvando…')
+    setEstado(t('salvando…'))
     api('/api/c/' + cid + '/notas', { method: 'PUT', body: { texto } })
       .then(() => setEstado('salvo'))
-      .catch(() => setEstado('não consegui salvar na conta, ficou neste aparelho'))
+      .catch(() => setEstado(t('não consegui salvar na conta, ficou neste aparelho')))
   }
 
   function padrao(): void {
@@ -682,10 +753,10 @@ function Notas({ cid }: Readonly<{ cid: number }>) {
   return (
     <>
       <p className="lead" id="mNotasDica" data-monta>
-        Só você vê isto, nem o {vmin('mestre')}.
+        {t('Só você vê isto, nem o {{mestre}}.', { mestre: vmin('mestre') })}
       </p>
       <label className="sr-only" htmlFor="mNotas">
-        Minhas anotações
+        {t('Minhas anotações')}
       </label>
       <textarea
         ref={caixa}
@@ -693,7 +764,7 @@ function Notas({ cid }: Readonly<{ cid: number }>) {
         className="nota"
         data-monta
         aria-describedby="mNotasDica"
-        placeholder="Teorias, nomes, números de telefone, o que for…"
+        placeholder={t('Teorias, nomes, números de telefone, o que for…')}
         value={texto}
         style={tam ? { width: tam.w, height: tam.h } : undefined}
         onPointerDown={() => {
@@ -706,7 +777,7 @@ function Notas({ cid }: Readonly<{ cid: number }>) {
       />
       <div className="notaft">
         <button type="button" className="btn" id="mNotaSave" onClick={salva}>
-          Salvar
+          {t('Salvar')}
         </button>
         <output className="muted sm" id="mNotaSt">
           {estado}
@@ -716,10 +787,10 @@ function Notas({ cid }: Readonly<{ cid: number }>) {
           type="button"
           className="tbtn"
           id="mNotaTam"
-          title="Arraste o canto da caixa para mudar o tamanho"
+          title={t('Arraste o canto da caixa para mudar o tamanho')}
           onClick={padrao}
         >
-          Tamanho padrão
+          {t('Tamanho padrão')}
         </button>
       </div>
     </>
@@ -735,7 +806,7 @@ function Mural({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>) {
   const [falhou, setFalhou] = useState(false)
   const [texto, setTexto] = useState('')
   const [enviando, setEnviando] = useState(false)
-  const pg = usePaginacao('mural', posts ?? [], 10, 'Páginas do mural')
+  const pg = usePaginacao('mural', posts ?? [], 10, t('Páginas do mural'))
 
   const carrega = useCallback(() => {
     api<Post[]>('/api/c/' + cid + '/mural')
@@ -751,30 +822,30 @@ function Mural({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>) {
   }, [carrega])
 
   function publica(): void {
-    const t = texto.trim()
-    if (!t || enviando) return
+    const msg = texto.trim()
+    if (!msg || enviando) return
     setEnviando(true)
-    api('/api/c/' + cid + '/mural', { method: 'POST', body: { texto: t.slice(0, 2000) } })
+    api('/api/c/' + cid + '/mural', { method: 'POST', body: { texto: corta(msg, 2000) } })
       .then(() => {
         setTexto('')
         paginaInicial('mural')
         carrega()
       })
-      .catch((e: unknown) => aviso(mensagemDeErro(e) || 'Não consegui postar', 'erro'))
+      .catch((e: unknown) => aviso(mensagemDeErro(e) || t('Não consegui postar'), 'erro'))
       .finally(() => setEnviando(false))
   }
 
   function apaga(id: number): void {
     api('/api/c/' + cid + '/mural/' + encodeURIComponent(id), { method: 'DELETE' })
       .then(carrega)
-      .catch(() => aviso('Não consegui apagar', 'erro'))
+      .catch(() => aviso(t('Não consegui apagar'), 'erro'))
   }
 
   let lista: ReactNode
   if (falhou && !posts)
     lista = (
       <ErroAoCarregar
-        texto="Não consegui ler o mural."
+        texto={t('Não consegui ler o mural.')}
         tentar={() => {
           setFalhou(false)
           carrega()
@@ -782,18 +853,18 @@ function Mural({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>) {
       />
     )
   else if (!posts) lista = <CarregandoLista />
-  else if (!posts.length) lista = <Vazio chave="mural">Nenhum recado ainda. Começa você.</Vazio>
+  else if (!posts.length) lista = <Vazio chave="mural">{t('Nenhum recado ainda. Começa você.')}</Vazio>
   else {
     lista = (
       <>
         {pg.itens.map((p) => (
           <article key={p.id} className="post" data-monta>
             <header>
-              <b>{p.autor || 'Alguém'}</b>
+              <b>{p.autor || t('Alguém')}</b>
               <span className="muted sm">{quando(p.em)}</span>
               {(mestre || String(p.usuarioId) === String(eu)) && (
                 <button type="button" className="tbtn d" data-mdel={p.id} onClick={() => apaga(p.id)}>
-                  Apagar
+                  {t('Apagar')}
                 </button>
               )}
             </header>
@@ -808,22 +879,25 @@ function Mural({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>) {
   return (
     <>
       <p className="lead" id="mPostDica" data-monta>
-        Visível para todo mundo da {vmin('mesa')}, inclusive o {vmin('mestre')}.
+        {t('Visível para todo mundo da {{mesa}}, inclusive o {{mestre}}.', {
+          mesa: vmin('mesa'),
+          mestre: vmin('mestre'),
+        })}
       </p>
       <div className="composer" data-monta>
         <label className="sr-only" htmlFor="mPost">
-          Novo recado no mural
+          {t('Novo recado no mural')}
         </label>
         <textarea
           id="mPost"
           aria-describedby="mPostDica"
-          placeholder="Uma teoria, uma pergunta, um lembrete…"
+          placeholder={t('Uma teoria, uma pergunta, um lembrete…')}
           value={texto}
           maxLength={2000}
           onChange={(e) => setTexto(e.target.value)}
         />
         <button type="button" className="btn" id="mPostGo" disabled={enviando} onClick={publica}>
-          {enviando ? 'Publicando…' : 'Publicar'}
+          {enviando ? t('Publicando…') : t('Publicar')}
         </button>
       </div>
       <div id="mural" className="mural" aria-live="polite">
@@ -839,15 +913,17 @@ function Secao({ k, cid, mestre }: Readonly<{ k: string; cid: number; mestre: bo
   if (k === 'ev') return <Evidencias cid={cid} mestre={mestre} />
   if (k === 'quem') return <QuemEQuem />
   if (k === 'regras') return mestre ? <ConsultaDoMestre /> : <ConsultaDaMesa />
-  if (k === 'fichas') return <FichasDaMesa cid={cid} mestre={mestre} />
+  if (k === 'fichas') return <MinhasFichas cid={cid} />
   if (k === 'notas') return <Notas cid={cid} />
   if (k === 'mural') return <Mural cid={cid} mestre={mestre} />
   if (k === 'jogadores') return <Jogadores cid={cid} />
-  if (mestre) return <Resumos mestre />
+  if (mestre) return <Resumos cid={cid} mestre />
   return (
     <>
+      <Anteriormente cid={cid} />
+      <Agenda cid={cid} />
       <PassosDoJogador cid={cid} />
-      <Resumos mestre={false} />
+      <Resumos cid={cid} mestre={false} />
     </>
   )
 }
@@ -859,7 +935,7 @@ function MesaDoMestre({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
   const ids = secoes.map(([id]) => id)
   const atual = ids.includes(sub) ? sub : 'resumos'
   const dir = useDirecaoSub(ids, atual)
-  const mostrar = 'Mostrar aos ' + vmin('jogadores')
+  const mostrar = t('Mostrar aos {{jogadores}}', { jogadores: vmin('jogadores') })
 
   return (
     <>
@@ -867,7 +943,9 @@ function MesaDoMestre({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
       <IniciativaPublica />
       <div className="gmstrip" data-monta>
         <span>
-          {atual === 'notas' ? 'Só você vê estas anotações.' : 'Isto é o que os ' + vmin('jogadores') + ' veem.'}
+          {atual === 'notas'
+            ? t('Só você vê estas anotações.')
+            : t('Isto é o que os {{jogadores}} veem.', { jogadores: vmin('jogadores') })}
         </span>
         <button
           type="button"
@@ -880,7 +958,7 @@ function MesaDoMestre({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
       </div>
       <div data-monta>
         <SubNav
-          rotulo={'Partes da ' + rotuloDaVisao(vmin).toLowerCase()}
+          rotulo={t('Partes da {{x}}', { x: rotuloDaVisao(vmin).toLowerCase() })}
           itens={secoes.map(([id, rotulo]) => ({ id, rotulo }))}
           atual={atual}
           traco="traco-mesa"
@@ -900,7 +978,7 @@ function MesaDoMestre({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
 function tituloDaTela(view: ViewDoJogador, Vm: Vocab): string {
   if (view === 'personagem') return Vm('meuPersonagem')
   if (view === 'consulta') return Vm('consulta')
-  return view === 'diario' ? 'Diário' : 'Descobertas'
+  return view === 'diario' ? t('Diário') : t('Descobertas')
 }
 
 function PartesDoJogador({ cid, view, sub }: Readonly<{ cid: number; view: ViewDoJogador; sub: string }>) {
@@ -919,7 +997,7 @@ function PartesDoJogador({ cid, view, sub }: Readonly<{ cid: number; view: ViewD
     <>
       <div data-monta>
         <SubNav
-          rotulo={'Partes de ' + tituloDaTela(view, Vm)}
+          rotulo={t('Partes de {{view}}', { view: tituloDaTela(view, Vm) })}
           itens={secoes.map(([id, rotulo]) => ({ id, rotulo }))}
           atual={atual}
           traco={'traco-' + view}

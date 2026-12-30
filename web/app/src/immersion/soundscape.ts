@@ -1,4 +1,5 @@
 import { audioDoSom, sintetizador } from '@/motion/sounds'
+import { ouveAsPassagens } from './kit/passage'
 import type { IdTema, Sintetizador } from './types'
 
 /* ---------- TIPOS ---------- */
@@ -14,10 +15,13 @@ type Ruido = {
 }
 type Zumbido = { freqs: readonly number[]; vol: number; tipo?: OscillatorType; corte?: number; onda?: Onda }
 type Vez = { cada: readonly [number, number]; vol?: number; faz: (s: Sintetizador, k: number) => void }
+export type Estudio = { c: AudioContext; saida: AudioNode; agora: number }
+type Cena = { cada: readonly [number, number]; primeira?: number; faz: (e: Estudio, k: number) => number | void }
 export type Palco = {
   ruido: (o: Ruido) => void
   zumbido: (o: Zumbido) => void
   vez: (o: Vez) => void
+  cena: (o: Cena) => void
   sorte: (de?: number, ate?: number) => number
 }
 export type Paisagem = (p: Palco) => void
@@ -41,6 +45,13 @@ const PAISAGENS: Record<IdTema, () => Promise<Modulo>> = {
   ouro: () => import('./themes/gold/soundscape'),
   maldicao: () => import('./themes/curse/soundscape'),
   vapor: () => import('./themes/steampunk/soundscape'),
+  pirata: () => import('./themes/pirate/soundscape'),
+  hacker: () => import('./themes/hacker/soundscape'),
+  esqueleto: () => import('./themes/skeleton/soundscape'),
+  natal: () => import('./themes/christmas/soundscape'),
+  halloween: () => import('./themes/halloween/soundscape'),
+  anonovo: () => import('./themes/new-year/soundscape'),
+  pascoa: () => import('./themes/easter/soundscape'),
 }
 
 const VOLUME_DO_MUNDO = 0.55
@@ -109,7 +120,8 @@ function bufferDe(c: AudioContext, cor: Ruido['cor']): AudioBuffer {
 
 /* ---------- UMA PAISAGEM TOCANDO ---------- */
 
-type Instancia = { entra: (ms: number) => void; sai: (ms: number) => void }
+type Toque = (s: Sintetizador, k: number) => void
+type Instancia = { entra: (ms: number) => void; sai: (ms: number) => void; toca: (faz: Toque, vol: number) => void }
 
 function tenta(fn: () => void): boolean {
   try {
@@ -145,6 +157,22 @@ function monta(c: AudioContext, destino: AudioNode, paisagem: Paisagem): Instanc
     f.frequency.value = freq
     if (q) f.Q.value = q
     return f
+  }
+
+  function repete([de, ate]: readonly [number, number], faz: () => number | void, primeira?: number): void {
+    const agenda = (espera: number): void => {
+      const id = globalThis.setTimeout(() => {
+        relogios.delete(id)
+        if (!vivo) return
+        let dura = 0
+        tenta(() => {
+          dura = faz() || 0
+        })
+        agenda(dura + sorte(de, ate))
+      }, espera * 1000)
+      relogios.add(id)
+    }
+    agenda(primeira ?? sorte(de, ate))
   }
 
   const palco: Palco = {
@@ -184,21 +212,10 @@ function monta(c: AudioContext, destino: AudioNode, paisagem: Paisagem): Instanc
         ondula(g.gain, (o.vol / Math.sqrt(o.freqs.length)) * o.onda.prof, o.onda.taxa)
     },
     vez(o) {
-      const agenda = (): void => {
-        if (!vivo) return
-        const [de, ate] = o.cada
-        const id = globalThis.setTimeout(
-          () => {
-            relogios.delete(id)
-            if (!vivo) return
-            tenta(() => o.faz(sintetizador(c, bus, o.vol ?? 0.5, { o: 'sine', f: 1 }), sorte()))
-            agenda()
-          },
-          sorte(de, ate) * 1000,
-        )
-        relogios.add(id)
-      }
-      agenda()
+      repete(o.cada, () => o.faz(sintetizador(c, bus, o.vol ?? 0.5, { o: 'sine', f: 1 }), sorte()))
+    },
+    cena(o) {
+      repete(o.cada, () => o.faz({ c, saida: bus, agora: c.currentTime + 0.05 }, sorte()), o.primeira)
     },
     sorte,
   }
@@ -206,6 +223,9 @@ function monta(c: AudioContext, destino: AudioNode, paisagem: Paisagem): Instanc
   tenta(() => paisagem(palco))
 
   return {
+    toca(faz, vol) {
+      tenta(() => faz(sintetizador(c, bus, vol, { o: 'sine', f: 1 }), sorte()))
+    },
     entra(ms) {
       const t = c.currentTime
       bus.gain.cancelScheduledValues(t)
@@ -234,6 +254,10 @@ let saida: GainNode | null = null
 let atual: Instancia | null = null
 let pedido = 0
 let abafo = 0
+
+ouveAsPassagens((faz, vol) => {
+  if (!document.hidden) atual?.toca(faz, vol)
+})
 
 function saidaDe(c: AudioContext): GainNode {
   if (!saida) {

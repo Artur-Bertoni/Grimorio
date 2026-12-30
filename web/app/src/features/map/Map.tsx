@@ -1,3 +1,4 @@
+import { frase } from '@/shared/i18n/phrase'
 import { marcaQuadro } from '@/shared/ui/board'
 import { Vazio } from '@/shared/ui/empty'
 import { CarregandoLista } from '@/shared/ui/loading'
@@ -5,9 +6,11 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { navega } from '@/shared/navigation/navigation'
 import { BotaoGuia } from '@/shared/ui/guide-button'
 import { ComGuia, EsqueletoLista } from '@/shared/ui/guide-gate'
+import { useParte } from '@/shared/state/parts'
 import { IniciativaMestre, IniciativaPublica } from '@/features/sessions/initiative'
 import { abreAjustesDoMapa, PainelDoMapa } from './map-panel'
-import { IconeEngrenagem } from '@/shared/ui/icons'
+import { IconeCadeado, IconeEngrenagem, IconeOlho } from '@/shared/ui/icons'
+import { t } from '@/shared/i18n/i18n'
 import { lojaGuia, useGuia, type Guia, type SessaoGuia } from '@/shared/state/guide'
 import type { Elemento } from './map-geometry'
 import { FORMAS_DESENHO, type Ferramenta } from './map-options'
@@ -33,6 +36,7 @@ import {
   sincroniza,
   useMapa,
 } from './map-state'
+import { abreLocalDoMapa, localDoMapa } from './map-place'
 import { usaConexao } from './map-live'
 import { acaoSelecao, alternaTrancaTudo, ativa, desfaz, leva, novoTurno, salvaRegras } from './map-actions'
 import { iniDe, iniOrdem, lojaSessao, mudaIni, txt, useSessaoUi } from '@/features/sessions/session-state'
@@ -40,7 +44,7 @@ import { atalho } from '@/shared/lib/shortcuts'
 import { CELULAR, useMedia } from '@/shared/lib/viewport'
 import { useApp, useVocab, vocabAgora } from '@/shared/state/state'
 import { criaLoja, useLoja } from '@/shared/state/store'
-import { AcoesRapidas, IconeCadeado } from './quick-actions'
+import { AcoesRapidas } from './quick-actions'
 import { sessaoDoMapa } from './quick-state'
 import { abreHistorico, editaElemento, editaMeuToken, mostraAtalhos, novaMarca, novoToken } from './map-forms'
 import { emCampoDeTexto } from '@/shared/layers/focus'
@@ -57,6 +61,7 @@ import {
   ligaEntrada,
   limpaRascunhos,
   mira,
+  PASSO_DO_ZOOM,
   reguaModo,
   terminaTrajeto,
   tiraUltimoPonto,
@@ -127,7 +132,7 @@ function novoTurnoDaTela(): void {
 function trocaEncaixe(): void {
   const liga = !encaixando()
   salvaRegras({ encaixe: liga })
-    .then(() => aviso(liga ? 'Encaixe na grade: ligado para todos' : 'Posição livre: ligada para todos', 'ok'))
+    .then(() => aviso(liga ? t('Encaixe na grade: ligado para todos') : t('Posição livre: ligada para todos'), 'ok'))
     .catch(() => undefined)
 }
 
@@ -136,7 +141,7 @@ function levaTodos(): void {
   if (!c) return
   const { vmin } = vocabAgora()
   leva({ x: c.x, y: c.y, z: camera().z })
-    .then(() => aviso('Os ' + vmin('jogadores') + ' foram levados até aqui', 'ok'))
+    .then(() => aviso(t('Os {{jogadores}} foram levados até aqui', { jogadores: vmin('jogadores') }), 'ok'))
     .catch(() => undefined)
 }
 
@@ -148,44 +153,64 @@ function menuMais(ancora: HTMLElement, barra: DaBarra): void {
   const itens = [
     {
       valor: 'hist',
-      rotulo: 'Histórico',
-      dica: mestre ? 'Tudo o que foi feito, e desfazer' : 'O que você fez, e desfazer',
+      rotulo: t('Histórico'),
+      dica: mestre ? t('Tudo o que foi feito, e desfazer') : t('O que você fez, e desfazer'),
     },
   ]
   if (mestre) {
     itens.unshift(
-      { valor: 'token', rotulo: 'Novo ' + vmin('token'), dica: 'Avulso, de uma ' + vmin('ficha') + ' ou do elenco' },
+      {
+        valor: 'token',
+        rotulo: t('Novo {{token}}', { token: vmin('token') }),
+        dica: t('Avulso, de uma {{ficha}} ou do elenco', { ficha: vmin('ficha') }),
+      },
       {
         valor: 'encaixe',
-        rotulo: encaixando() ? 'Encaixar na grade: ligado' : 'Encaixar na grade: desligado',
-        dica: 'Segure Alt para inverter',
+        rotulo: encaixando() ? t('Encaixar na grade: ligado') : t('Encaixar na grade: desligado'),
+        dica: t('Segure Alt para inverter'),
       },
     )
     if (barra.celular)
-      itens.unshift({ valor: 'ajustes', rotulo: 'Ajustes do ' + vmin('mapa'), dica: 'Grade, névoa, clima e camadas' })
-    itens.push({ valor: 'turno', rotulo: 'Novo ' + vmin('turno'), dica: 'Zera o deslocamento gasto de todos' })
+      itens.unshift({
+        valor: 'ajustes',
+        rotulo: t('Ajustes do {{mapa}}', { mapa: vmin('mapa') }),
+        dica: t('Grade, névoa, clima e camadas'),
+      })
+    itens.push({
+      valor: 'turno',
+      rotulo: t('Novo {{turno}}', { turno: vmin('turno') }),
+      dica: t('Zera o deslocamento gasto de todos'),
+    })
+    if (MP.mapa) {
+      const local = localDoMapa(MP.mapa.id)
+      itens.push({
+        valor: 'local',
+        rotulo: local ? t('Abrir o local') : t('Ligar a um local'),
+        dica: local ? local.nome : t('Do Elenco, com um atalho para voltar aqui'),
+      })
+    }
     if (MP.mapa?.ativo)
       itens.push({
         valor: 'leva',
-        rotulo: 'Levar todos até aqui',
-        dica: 'A tela dos ' + vmin('jogadores') + ' vai para onde você está olhando',
+        rotulo: t('Levar todos até aqui'),
+        dica: t('A tela dos {{jogadores}} vai para onde você está olhando', { jogadores: vmin('jogadores') }),
       })
   }
   if (barra.celular && barra.ini)
     itens.unshift({
       valor: 'ini',
-      rotulo: barra.ini.aberta ? 'Esconder a iniciativa' : 'Mostrar a iniciativa',
-      dica: 'A ordem da vez',
+      rotulo: barra.ini.aberta ? t('Esconder a iniciativa') : t('Mostrar a iniciativa'),
+      dica: t('A ordem da vez'),
     })
   itens.push(
     {
       valor: 'segue',
-      rotulo: segueVez() ? 'Parar de seguir a vez' : 'Seguir a vez',
-      dica: 'A tela vai até o ' + vmin('token') + ' de quem tem a vez',
+      rotulo: segueVez() ? t('Parar de seguir a vez') : t('Seguir a vez'),
+      dica: t('A tela vai até o {{token}} de quem tem a vez', { token: vmin('token') }),
     },
-    { valor: 'atalhos', rotulo: 'Atalhos e gestos', dica: 'Tecla ?' },
+    { valor: 'atalhos', rotulo: t('Atalhos e gestos'), dica: t('Tecla ?') },
   )
-  menu(ancora, 'Mais ações do ' + vmin('mapa'), itens, (v) => {
+  menu(ancora, t('Mais ações do {{mapa}}', { mapa: vmin('mapa') }), itens, (v) => {
     if (v === 'ini') lojaSessao.set((e) => ({ ...e, ini: !e.ini }))
     else if (v === 'ajustes') abreAjustesDoMapa(ancora)
     else if (v === 'token') novoToken(ancora, centroDaTela())
@@ -193,49 +218,22 @@ function menuMais(ancora: HTMLElement, barra: DaBarra): void {
     else if (v === 'hist') abreHistorico(ancora)
     else if (v === 'turno') novoTurnoDaTela()
     else if (v === 'leva') levaTodos()
+    else if (v === 'local' && MP.id) abreLocalDoMapa(MP.id, ancora).catch(() => undefined)
     else if (v === 'segue') alternaSegueVez()
     else if (v === 'atalhos') mostraAtalhos(ancora)
   })
 }
 
-const NOME_EFEITO: Record<string, string> = {
-  '': 'Nenhum',
-  fogo: 'Fogo',
-  gelo: 'Gelo',
-  raio: 'Raio',
-  acido: 'Ácido',
-  trevas: 'Trevas',
-  luz: 'Luz',
-  veneno: 'Veneno',
-}
-
 function menuArea(ancora: HTMLElement): void {
   menu(
     ancora,
-    'Medir uma área',
+    t('Medir uma área'),
     [
-      { valor: 'a-cone', rotulo: 'Cone', dica: 'A largura no fim é igual ao comprimento' },
-      { valor: 'a-circulo', rotulo: 'Círculo', dica: 'Do centro até onde você arrastar' },
-      { valor: 'a-linha', rotulo: 'Linha', dica: 'Uma casa de largura' },
-      { valor: 'efeito', rotulo: 'Efeito da área', dica: NOME_EFEITO[MP.areaEfeito] ?? 'Nenhum' },
+      { valor: 'a-cone', rotulo: t('Cone'), dica: t('A largura no fim é igual ao comprimento') },
+      { valor: 'a-circulo', rotulo: t('Círculo'), dica: t('Do centro até onde você arrastar') },
+      { valor: 'a-linha', rotulo: t('Linha'), dica: t('Uma casa de largura') },
     ],
     (v) => {
-      if (v === 'efeito') {
-        menu(
-          ancora,
-          'Efeito da área',
-          Object.entries(NOME_EFEITO).map(([valor, rotulo]) => ({
-            valor,
-            rotulo,
-            dica: valor === MP.areaEfeito ? 'agora' : undefined,
-          })),
-          (ef) => {
-            MP.areaEfeito = ef
-          },
-          { alinha: 'esquerda' },
-        )
-        return
-      }
       abreFly(false)
       ferramenta(v as Ferramenta)
     },
@@ -280,8 +278,13 @@ function precisaEscape(): boolean {
 function ligaAtalhos(): () => void {
   const mestre = () => noMapa() && gm()
   const l: (() => void)[] = []
-  const tecla = (t: string, quando: (e: KeyboardEvent) => boolean, faz: (e: KeyboardEvent) => void, ctrl = false) => {
-    l.push(atalho({ tecla: t, ctrl, quando, faz }))
+  const tecla = (
+    qual: string,
+    quando: (e: KeyboardEvent) => boolean,
+    faz: (e: KeyboardEvent) => void,
+    ctrl = false,
+  ) => {
+    l.push(atalho({ tecla: qual, ctrl, quando, faz }))
   }
   tecla('r', noMapa, () => escolhe('regua'))
   tecla('v', noMapa, () => escolhe('mover'))
@@ -331,9 +334,9 @@ function ligaAtalhos(): () => void {
     },
   )
   tecla('Backspace', (e) => mestre() && focoLivre(e) && ehPoli(MP.rascunho), tiraUltimoPonto)
-  for (const t of ['Delete', 'Backspace'])
+  for (const k of ['Delete', 'Backspace'])
     tecla(
-      t,
+      k,
       (e) => mestre() && focoLivre(e) && !MP.rascunho && selecao().length > 0,
       () => acaoSelecao('remover'),
     )
@@ -353,9 +356,9 @@ function ligaAtalhos(): () => void {
   )
   tecla('0', noMapa, () => motor?.alternaEnquadre())
   tecla('?', noMapa, () => mostraAtalhos())
-  tecla('+', noMapa, () => zoom(1.25))
-  tecla('=', noMapa, () => zoom(1.25))
-  tecla('-', noMapa, () => zoom(0.8))
+  tecla('+', noMapa, () => zoom(PASSO_DO_ZOOM))
+  tecla('=', noMapa, () => zoom(PASSO_DO_ZOOM))
+  tecla('-', noMapa, () => zoom(1 / PASSO_DO_ZOOM))
   tecla(
     'z',
     (e) => noMapa() && !emCampoDeTexto(e.target),
@@ -401,9 +404,15 @@ function Svg({ children, cheio }: Readonly<{ children: ReactNode; cheio?: boolea
 }
 
 const ICONES: Record<string, ReactNode> = {
-  selecionar: (
+  mover: (
     <Svg>
       <path d="M3.5 2.2 12.5 8 8.6 8.9l2 3.9-1.6.8-2-3.9-2.9 2.2z" fill="currentColor" />
+    </Svg>
+  ),
+  selecionar: (
+    <Svg>
+      <path d="M10.5 13H2.8a.8.8 0 0 1-.8-.8V3.3a.8.8 0 0 1 .8-.8h9.4a.8.8 0 0 1 .8.8V9" strokeDasharray="2.1 2" />
+      <path d="M13 10.7v4.6M10.7 13h4.6" />
     </Svg>
   ),
   ping: (
@@ -512,14 +521,14 @@ const ICONES: Record<string, ReactNode> = {
   ),
 }
 
-const NOMES_FORMA: Record<string, [string, string]> = {
-  linha: ['Linha', 'L'],
-  circulo: ['Círculo', 'O'],
-  retangulo: ['Retângulo', 'B'],
-  poligono: ['Polígono: um clique por vértice, Enter ou duplo clique fecha', 'P'],
-  marca: ['Marcação', 'M'],
-  livre: ['Desenho livre: arraste para traçar à mão', 'D'],
-}
+const NOMES_FORMA = (): Record<string, [string, string]> => ({
+  linha: [t('Linha'), 'L'],
+  circulo: [t('Círculo'), 'O'],
+  retangulo: [t('Retângulo'), 'B'],
+  poligono: [t('Polígono: um clique por vértice, Enter ou duplo clique fecha'), 'P'],
+  marca: [t('Marcação'), 'M'],
+  livre: [t('Desenho livre: arraste para traçar à mão'), 'D'],
+})
 
 function BotaoFerr({
   f,
@@ -556,10 +565,10 @@ function BotaoTranca() {
       aria-pressed={on}
       title={
         on
-          ? 'Destrancar paredes, portas, desenhos e objetos'
-          : 'Trancar paredes, portas, desenhos e objetos: só os personagens se movem'
+          ? t('Destrancar paredes, portas, desenhos e objetos')
+          : t('Trancar paredes, portas, desenhos e objetos: só os personagens se movem')
       }
-      aria-label="Trancar os elementos do mapa"
+      aria-label={t('Trancar os elementos do mapa')}
       onClick={alternaTrancaTudo}
     >
       <IconeCadeado fechado={on} />
@@ -572,20 +581,27 @@ function Ferramentas() {
   useMapa((e) => e.v)
   const mestre = gm()
   const inteiro = camera().modo === 'inteiro'
-  const enquadre = inteiro ? 'Preencher a tela com o ' + vmin('mapa') : 'Ver o ' + vmin('mapa') + ' inteiro'
+  const enquadre = inteiro
+    ? t('Preencher a tela com o {{mapa}}', { mapa: vmin('mapa') })
+    : t('Ver o {{mapa}} inteiro', { mapa: vmin('mapa') })
   return (
     <fieldset className="cvtools">
-      <legend className="sr-only">Ferramentas do {vmin('mapa')}</legend>
+      <legend className="sr-only">{t('Ferramentas do {{mapa}}', { mapa: vmin('mapa') })}</legend>
+      <BotaoFerr f="mover" titulo={t('Voltar ao cursor (V)')} rotulo={t('Cursor')} />
       {mestre && (
-        <BotaoFerr f="selecionar" titulo="Selecionar (S). Arraste para pegar vários; Shift soma." rotulo="Selecionar" />
+        <BotaoFerr
+          f="selecionar"
+          titulo={t('Selecionar (S). Arraste para pegar vários; Shift soma.')}
+          rotulo={t('Selecionar')}
+        />
       )}
-      <BotaoFerr f="ping" titulo="Apontar um ponto do mapa para todos verem (I)" rotulo="Apontar" />
-      <BotaoFerr f="regua" id="mpRegua" titulo="Régua: arraste para medir (R)" rotulo="Régua" />
+      <BotaoFerr f="ping" titulo={t('Apontar um ponto do mapa para todos verem (I)')} rotulo={t('Apontar')} />
+      <BotaoFerr f="regua" id="mpRegua" titulo={t('Régua: arraste para medir (R)')} rotulo={t('Régua')} />
       <button
         type="button"
         id="mpDesfaz"
-        title="Desfazer a sua última ação (Ctrl+Z)"
-        aria-label="Desfazer"
+        title={t('Desfazer a sua última ação (Ctrl+Z)')}
+        aria-label={t('Desfazer')}
         onClick={() => {
           void desfaz()
         }}
@@ -594,10 +610,22 @@ function Ferramentas() {
       </button>
       {mestre && <BotaoTranca />}
       <span className="cvsep" aria-hidden="true" />
-      <button type="button" data-mpz="+" title="Aproximar (+)" aria-label="Aproximar" onClick={() => zoom(1.25)}>
+      <button
+        type="button"
+        data-mpz="+"
+        title={t('Aproximar (+)')}
+        aria-label={t('Aproximar')}
+        onClick={() => zoom(PASSO_DO_ZOOM)}
+      >
         +
       </button>
-      <button type="button" data-mpz="-" title="Afastar (−)" aria-label="Afastar" onClick={() => zoom(0.8)}>
+      <button
+        type="button"
+        data-mpz="-"
+        title={t('Afastar (−)')}
+        aria-label={t('Afastar')}
+        onClick={() => zoom(1 / PASSO_DO_ZOOM)}
+      >
         −
       </button>
       <button
@@ -616,8 +644,8 @@ function Ferramentas() {
       <button
         type="button"
         id="mpAtalhos"
-        title="Atalhos e gestos (?)"
-        aria-label="Atalhos e gestos"
+        title={t('Atalhos e gestos (?)')}
+        aria-label={t('Atalhos e gestos')}
         onClick={(e) => mostraAtalhos(e.currentTarget)}
       >
         {ICONES.atalhos}
@@ -636,7 +664,7 @@ function Desenho() {
   const areaAtiva = f.startsWith('a-')
   return (
     <fieldset className="cvtools mpdesenho">
-      <legend className="sr-only">Desenhar e medir áreas</legend>
+      <legend className="sr-only">{t('Desenhar e medir áreas')}</legend>
       {mestre && (
         <>
           <button
@@ -647,56 +675,60 @@ function Desenho() {
             aria-haspopup="true"
             aria-expanded={fly}
             aria-pressed={desAtiva}
-            title="Desenhar: linha (L), círculo (O), retângulo (B), polígono (P), marcação (M) e desenho livre (D)"
-            aria-label="Desenhar"
+            title={t('Desenhar: linha (L), círculo (O), retângulo (B), polígono (P), marcação (M) e desenho livre (D)')}
+            aria-label={t('Desenhar')}
             onClick={() => abreFly(!fly)}
           >
             {ICONES.desenho}
           </button>
-          <fieldset className="mpflyout" id="mpFlyout" hidden={!fly} aria-label="Formas de desenho">
+          <fieldset className="mpflyout" id="mpFlyout" hidden={!fly} aria-label={t('Formas de desenho')}>
             {FORMAS_DESENHO.map((k) => {
-              const [nome, t] = NOMES_FORMA[k] ?? [k, '']
+              const [nome, t] = NOMES_FORMA()[k] ?? [k, '']
               return <BotaoFerr key={k} f={k as Ferramenta} titulo={nome + ' (' + t + ')'} rotulo={nome} />
             })}
           </fieldset>
           <BotaoFerr
             f="parede"
-            titulo="Parede: um clique por ponto, Enter ou duplo clique termina (W). Barra o movimento e a visão."
-            rotulo="Parede"
+            titulo={t('Parede: um clique por ponto, Enter ou duplo clique termina (W). Barra o movimento e a visão.')}
+            rotulo={t('Parede')}
           />
           <BotaoFerr
             f="pincel"
-            titulo="Pincel de névoa: pinte por cima do mapa onde revelar ou esconder (F). Diâmetro e formato estão no painel."
-            rotulo="Pincel de névoa"
+            titulo={t(
+              'Pincel de névoa: pinte por cima do mapa onde revelar ou esconder (F). Diâmetro e formato estão no painel.',
+            )}
+            rotulo={t('Pincel de névoa')}
           />
           <BotaoFerr
             f="fog"
-            titulo="Névoa: desenhe uma área para revelar ou cobrir (N). A forma fica no painel; o tipo de névoa, nos ajustes."
-            rotulo="Névoa"
+            titulo={t(
+              'Névoa: desenhe uma área para revelar ou cobrir (N). A forma fica no painel; o tipo de névoa, nos ajustes.',
+            )}
+            rotulo={t('Névoa')}
           />
           <span className="cvsep" aria-hidden="true" />
         </>
       )}
-      <fieldset className="mpregmodo" id="mpRegModo" aria-label="Como medir com a régua" hidden={f !== 'regua'}>
+      <fieldset className="mpregmodo" id="mpRegModo" aria-label={t('Como medir com a régua')} hidden={f !== 'regua'}>
         <button
           type="button"
           className={MP.reguaModo === 'reta' ? 'on' : ''}
           data-mp-rmodo="reta"
           aria-pressed={MP.reguaModo === 'reta'}
-          title="Em linha reta: arraste de um ponto a outro"
+          title={t('Em linha reta: arraste de um ponto a outro')}
           onClick={() => reguaModo('reta')}
         >
-          Reta
+          {t('Reta')}
         </button>
         <button
           type="button"
           className={MP.reguaModo === 'trajeto' ? 'on' : ''}
           data-mp-rmodo="trajeto"
           aria-pressed={MP.reguaModo === 'trajeto'}
-          title="Pelo caminho: um clique por ponto, Enter ou duplo clique termina"
+          title={t('Pelo caminho: um clique por ponto, Enter ou duplo clique termina')}
           onClick={() => reguaModo('trajeto')}
         >
-          Trajeto
+          {t('Trajeto')}
         </button>
       </fieldset>
       <button
@@ -706,8 +738,8 @@ function Desenho() {
         data-mpf="area"
         aria-haspopup="menu"
         aria-pressed={areaAtiva}
-        title="Medir uma área: cone, círculo, linha ou explosão (A)"
-        aria-label={'Medir área no ' + vmin('mapa')}
+        title={t('Medir uma área: cone, círculo, linha ou explosão (A)')}
+        aria-label={t('Medir área no {{mapa}}', { mapa: vmin('mapa') })}
         onClick={(e) => menuArea(e.currentTarget)}
       >
         {ICONES.area}
@@ -721,16 +753,12 @@ function Desenho() {
 function textoDoCanvas(): string {
   const { Vm, vmin } = vocabAgora()
   const n = MP.els.filter((e) => e.tipo === 'TOKEN').length
-  return (
-    Vm('mapa') +
-    ' ' +
-    (MP.mapa?.nome ?? '') +
-    ', ' +
-    n +
-    ' ' +
-    (n === 1 ? vmin('token') : vmin('tokens')) +
-    '. A lista está no painel.'
-  )
+  return t('{{mapa}} {{nome}}, {{n}} {{x}}. A lista está no painel.', {
+    mapa: Vm('mapa'),
+    nome: MP.mapa?.nome ?? '',
+    n,
+    x: n === 1 ? vmin('token') : vmin('tokens'),
+  })
 }
 
 function Quadro({ novoMapa }: Readonly<{ novoMapa: (origem: Element) => void }>) {
@@ -776,6 +804,7 @@ function Quadro({ novoMapa }: Readonly<{ novoMapa: (origem: Element) => void }>)
     if (!cv) return
     cv.setAttribute('aria-label', textoDoCanvas())
     cv.classList.toggle('regua', mira())
+    ;(cv as HTMLElement).dataset['ferr'] = MP.ferramenta.startsWith('a-') ? 'area' : MP.ferramenta
   }, [v])
 
   useEffect(() => {
@@ -784,7 +813,12 @@ function Quadro({ novoMapa }: Readonly<{ novoMapa: (origem: Element) => void }>)
 
   return (
     <div className="cvwrap mpwrap" id="mpWrap" ref={wrap}>
-      <aside className="mppainel" id="mpPainel" aria-label={'Painel do ' + vmin('mapa')} hidden={!painel}>
+      <aside
+        className="mppainel"
+        id="mpPainel"
+        aria-label={t('Painel do {{mapa}}', { mapa: vmin('mapa') })}
+        hidden={!painel}
+      >
         <PainelDoMapa
           novoMapa={novoMapa}
           novoToken={(origem) => novoToken(origem, centroDaTela())}
@@ -824,6 +858,29 @@ function useFundoDaBarra(ref: RefObject<HTMLDivElement | null>): void {
   }, [ref])
 }
 
+function BotaoVisao() {
+  const { vmin } = useVocab()
+  const on = MP.comoJogador
+  const rotulo = t('Ver como os {{jogadores}} veem', { jogadores: vmin('jogadores') })
+  return (
+    <button
+      type="button"
+      className={'ibtn ico' + (on ? ' on' : '')}
+      id="mpFogComo"
+      aria-pressed={on}
+      title={rotulo}
+      aria-label={rotulo}
+      onClick={() => {
+        MP.comoJogador = !on
+        desenha()
+        mudou()
+      }}
+    >
+      <IconeOlho aberto={on} />
+    </button>
+  )
+}
+
 function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }>) {
   const barra = useRef<HTMLDivElement>(null)
   useFundoDaBarra(barra)
@@ -834,19 +891,26 @@ function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }
   const m = MP.mapa
   const mestre = gm()
   const cena = mestre ? cenaLigada(guia, m?.cenaId) : null
+  const comIni = useParte('iniciativa')
   const iniAberta = !!s && (iniUi || iniDe(s).lista.length > 0)
   const celular = useMedia(CELULAR)
   return (
     <div className="boardbar mpbar" data-monta ref={barra}>
       <h1 tabIndex={-1}>{m ? m.nome : Vm('mapa')}</h1>
       <BotaoGuia />
-      {m?.ativo && mestre && <span className="chip ok">{'Os ' + vmin('jogadores') + ' veem'}</span>}
+      {m?.ativo && mestre && (
+        <span className="chip ok">{t('Os {{jogadores}} veem', { jogadores: vmin('jogadores') })}</span>
+      )}
       {m && cena && (
         <button
           type="button"
           className="btn fant m mpcena"
           id="mpCena"
-          title={'Abrir a ' + vmin('cena') + ' ligada a este ' + vmin('mapa') + ': ' + cena.rotulo}
+          title={t('Abrir a {{cena}} ligada a este {{mapa}}: {{rotulo}}', {
+            cena: vmin('cena'),
+            mapa: vmin('mapa'),
+            rotulo: cena.rotulo,
+          })}
           onClick={(e) => abrirCena(cena.sid, cena.id, { origem: e.currentTarget })}
         >
           {ICONES.cena} <span>{cena.rotulo}</span>
@@ -855,7 +919,7 @@ function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }
       <span className="esp" />
       {m && (
         <div className="bbacoes">
-          {s && !celular && (
+          {s && !celular && (comIni || iniAberta) && (
             <button
               type="button"
               className={'ibtn' + (iniAberta ? ' on' : '')}
@@ -863,17 +927,18 @@ function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }
               aria-pressed={iniAberta}
               onClick={() => lojaSessao.set((e) => ({ ...e, ini: !e.ini }))}
             >
-              Iniciativa
+              {t('Iniciativa')}
             </button>
           )}
+          {mestre && <BotaoVisao />}
           <button
             type="button"
             className={'ibtn ico' + (painel ? ' on' : '')}
             id="mpPainelBtn"
             aria-pressed={painel}
             aria-controls="mpPainel"
-            title="Painel"
-            aria-label="Painel"
+            title={t('Painel')}
+            aria-label={t('Painel')}
             onClick={() => lojaTela.set((e) => ({ ...e, painel: !e.painel }))}
           >
             {ICONES.painel}
@@ -888,10 +953,12 @@ function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }
               }}
             >
               {m.ativo ? (
-                'Parar de mostrar'
+                t('Parar de mostrar')
               ) : (
                 <span>
-                  Mostrar<span className="mpaos"> aos {vmin('jogadores')}</span>
+                  {frase(t('Mostrar<1> aos {{jogadores}}</1>', { jogadores: vmin('jogadores') }), [
+                    (x) => <span className="mpaos">{x}</span>,
+                  ])}
                 </span>
               )}
             </button>
@@ -901,8 +968,8 @@ function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }
               type="button"
               className="ibtn ico"
               id="mpAjustes"
-              title={'Ajustes do ' + vmin('mapa') + ': grade, névoa, clima e camadas'}
-              aria-label={'Ajustes do ' + vmin('mapa')}
+              title={t('Ajustes do {{mapa}}: grade, névoa, clima e camadas', { mapa: vmin('mapa') })}
+              aria-label={t('Ajustes do {{mapa}}', { mapa: vmin('mapa') })}
               onClick={(e) => abreAjustesDoMapa(e.currentTarget)}
             >
               <IconeEngrenagem />
@@ -916,15 +983,16 @@ function Barra({ s, guia }: Readonly<{ s: SessaoGuia | null; guia: Guia | null }
             aria-expanded="false"
             title={
               mestre
-                ? 'Mais: novo ' +
-                  vmin('token') +
-                  ', encaixar na grade, histórico, novo ' +
-                  vmin('turno') +
-                  ', seguir a vez e atalhos'
-                : 'Mais: histórico, seguir a vez e atalhos'
+                ? t('Mais: novo {{token}}, encaixar na grade, histórico, novo {{turno}}, seguir a vez e atalhos', {
+                    token: vmin('token'),
+                    turno: vmin('turno'),
+                  })
+                : t('Mais: histórico, seguir a vez e atalhos')
             }
-            aria-label={'Mais ações do ' + vmin('mapa')}
-            onClick={(e) => menuMais(e.currentTarget, { celular, ini: s ? { aberta: iniAberta } : null })}
+            aria-label={t('Mais ações do {{mapa}}', { mapa: vmin('mapa') })}
+            onClick={(e) =>
+              menuMais(e.currentTarget, { celular, ini: s && (comIni || iniAberta) ? { aberta: iniAberta } : null })
+            }
           >
             {ICONES.mais}
           </button>
@@ -949,10 +1017,12 @@ function Corpo({ novoMapa }: Readonly<{ novoMapa: (origem: Element) => void }>) 
     return (
       <div className="mpvazio" data-monta>
         <Vazio chave="mapas">
-          Nenhum {vmin('mapa')} ainda. Comece por um molde pronto, uma grade em branco ou uma imagem.
+          {t('Nenhum {{mapa}} ainda. Comece por um molde pronto, uma grade em branco ou uma imagem.', {
+            mapa: vmin('mapa'),
+          })}
         </Vazio>
         <button type="button" className="btn" id="mpNovo" onClick={(e) => novoMapa(e.currentTarget)}>
-          Criar o primeiro {vmin('mapa')}
+          {t('Criar o primeiro {{mapa}}', { mapa: vmin('mapa') })}
         </button>
       </div>
     )
@@ -961,7 +1031,7 @@ function Corpo({ novoMapa }: Readonly<{ novoMapa: (origem: Element) => void }>) 
     return (
       <div className="mpvazio" data-monta>
         <Vazio chave="mapa-jogador">
-          O {vmin('mestre')} ainda não mostrou nenhum {vmin('mapa')}.
+          {t('O {{mestre}} ainda não mostrou nenhum {{mapa}}.', { mestre: vmin('mestre'), mapa: vmin('mapa') })}
         </Vazio>
       </div>
     )

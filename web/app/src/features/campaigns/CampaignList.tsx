@@ -1,8 +1,11 @@
+import { CarregandoLista } from '@/shared/ui/loading'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Abre, Cabeca, Campo } from '@/shared/ui/page'
 import { Paginas } from '@/shared/ui/pagination'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { IMG } from '@/shared/lib/media'
+import { comecaEssencial } from '@/shared/state/parts'
+import { EscolheModo, type ModoDaCampanha } from './campaign-parts'
 import { resumoPacote, type ResultadoPacote } from './package'
 import { lojaApp, recarregaSessao, useApp, useVocab, type Campanha } from '@/shared/state/state'
 import { inicial } from '@/shared/lib/text'
@@ -16,10 +19,16 @@ import { abreConviteDoLink } from './discover-window'
 import { Troca } from '@/shared/ui/stage'
 import type { Direcao, Rota } from '@/shared/navigation/routes'
 import { aviso } from '@/shared/layers/layers'
+import { BotoesDeEntrar } from '@/shared/layers/login-invite'
+import { Vazio } from '@/shared/ui/empty'
+import { IconeCalendario } from '@/shared/ui/date-picker'
+import { dataEHora } from '@/shared/lib/when'
+import { useLoja } from '@/shared/state/store'
+import { lojaMinhaAgenda } from '@/features/schedule/schedule-state'
+import { t } from '@/shared/i18n/i18n'
 import { som } from '@/motion/sounds'
 
 const POR_PAGINA = 12
-const ESQUELETOS = ['e1', 'e2', 'e3', 'e4', 'e5', 'e6']
 let paginaGuardada = 0
 
 function capaUrl(c: Campanha): string {
@@ -35,7 +44,13 @@ function linhaDaSessao(txt: string | null | undefined): string {
   }
   if (!s?.n) return ''
   const rot = s.rotulo || VOCAB_PADRAO.sessao
-  return (s.tipo === 'proxima' ? 'Próxima: ' : 'Última: ') + rot + ' ' + s.n + (s.titulo ? ' · ' + s.titulo : '')
+  return (
+    (s.tipo === 'proxima' ? t('Próxima:') + ' ' : t('Última:') + ' ') +
+    rot +
+    ' ' +
+    s.n +
+    (s.titulo ? ' · ' + s.titulo : '')
+  )
 }
 
 function chaveDoTexto(t: string): string {
@@ -70,6 +85,7 @@ export function Capa({ c }: Readonly<{ c: Campanha }>) {
 function Cartao({ c }: Readonly<{ c: Campanha }>) {
   const mestre = c.papel === 'MESTRE'
   const sessao = linhaDaSessao(c.sessao)
+  const quando = useLoja(lojaMinhaAgenda, (e) => e.por[c.id])
   return (
     <button
       type="button"
@@ -80,13 +96,18 @@ function Cartao({ c }: Readonly<{ c: Campanha }>) {
     >
       <Capa c={c} />
       <span className="ccb">
-        <span className="sr-only">Abrir </span>
+        <span className="sr-only">{t('Abrir')} </span>
         <b>{c.nome}</b>
-        <span className="ccsis">{c.sistema || 'sem sistema definido'}</span>
+        <span className="ccsis">{c.sistema || t('sem sistema definido')}</span>
         {sessao && <span className="ccses">{sessao}</span>}
+        {quando && (
+          <span className="agdata">
+            <IconeCalendario /> {dataEHora(Date.parse(quando))}
+          </span>
+        )}
         <span className="ccft">
-          <span className={'chip' + (mestre ? ' g' : '')}>{mestre ? 'você mestra' : 'você joga'}</span>
-          {c.arquivada && <span className="chip">arquivada</span>}
+          <span className={'chip' + (mestre ? ' g' : '')}>{mestre ? t('você mestra') : t('você joga')}</span>
+          {c.arquivada && <span className="chip">{t('arquivada')}</span>}
         </span>
       </span>
     </button>
@@ -151,6 +172,16 @@ function Origem({ valor, escolhido, escolhe, titulo, desc, sistema, chip, img }:
   )
 }
 
+function IconeFarol() {
+  return (
+    <svg viewBox="0 0 160 90" className="modesenho" aria-hidden="true">
+      <path d="M80 24 8 6v30zM80 24l72-18v30z" className="farluz" />
+      <path d="M72 34h16l5 40H67zM70 34h20M74 18h12v16H74zM72 18l8-7 8 7z" className="fartorre" />
+      <path d="M0 78q10-6 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0" className="mdlinha" />
+    </svg>
+  )
+}
+
 function Origens({
   modelos,
   escolhido,
@@ -159,15 +190,24 @@ function Origens({
   const { vmin } = useVocab()
   return (
     <fieldset className="origens">
-      <legend className="frotx">Como começar</legend>
+      <legend className="frotx">{t('Como começar')}</legend>
       <div className="origgrid">
         <Origem
           valor="branco"
           escolhido={escolhido}
           escolhe={escolhe}
-          titulo="Em branco"
-          desc="Comece do zero, com os primeiros passos guiados."
+          titulo={t('Em branco')}
+          desc={t('Comece do zero, com os primeiros passos guiados.')}
           img={<span className="ccini">+</span>}
+        />
+        <Origem
+          valor="exemplo"
+          escolhido={escolhido}
+          escolhe={escolhe}
+          titulo={t('Aventura de exemplo')}
+          chip={t('para conhecer')}
+          desc={t('Uma noite pronta, com cenas, elenco, pistas e mapa, para mexer sem medo.')}
+          img={<IconeFarol />}
         />
         {modelos.map((m) => (
           <Origem
@@ -176,7 +216,7 @@ function Origens({
             escolhido={escolhido}
             escolhe={escolhe}
             titulo={m.nome}
-            chip="modelo"
+            chip={t('modelo')}
             sistema={m.sistema}
             desc={m.descricao}
             img={
@@ -192,12 +232,16 @@ function Origens({
           valor="pacote"
           escolhido={escolhido}
           escolhe={escolhe}
-          titulo="De um pacote"
-          desc={'Um .zip exportado de outra ' + vmin('campanha') + '.'}
-          img={<span className="ccini">.zip</span>}
+          titulo={t('De um pacote')}
+          desc={t('Um .zip exportado de outra {{campanha}}.', { campanha: vmin('campanha') })}
+          img={<span className="ccini">{t('.zip')}</span>}
         />
       </div>
-      {modelos.length > 0 && <p className="dica">Depois de criada, a {vmin('campanha')} é toda sua para editar.</p>}
+      {modelos.length > 0 && (
+        <p className="dica">
+          {t('Depois de criada, a {{campanha}} é toda sua para editar.', { campanha: vmin('campanha') })}
+        </p>
+      )}
     </fieldset>
   )
 }
@@ -211,8 +255,13 @@ async function preencheCriada(
   h: ReturnType<typeof tarefaLonga>,
 ): Promise<{ msg: string; falhou: boolean }> {
   try {
+    if (origem === 'exemplo') {
+      h.passo(t('Abrindo a aventura…'), 0.05)
+      await (await import('./example')).montaExemplo(r.id, h)
+      return { msg: t('A aventura está pronta'), falhou: false }
+    }
     if (origem.startsWith('m:')) {
-      h.passo('Montando a partir do modelo…', null)
+      h.passo(t('Montando a partir do modelo…'), null)
       const imp = await api<ResultadoPacote>('/api/c/' + r.id + '/modelo/' + encodeURIComponent(origem.slice(2)), {
         method: 'POST',
       })
@@ -225,14 +274,21 @@ async function preencheCriada(
     const imp = await upload<ResultadoPacote>(
       '/api/c/' + r.id + '/pacote',
       fd,
-      h.envio('Enviando ' + pacote.name, 'Pacote enviado. Preparando tudo…'),
+      h.envio(t('Enviando {{name}}', { name: pacote.name }), t('Pacote enviado. Preparando tudo…')),
     )
     return { msg: resumoPacote(imp), falhou: false }
   } catch (e) {
-    const oque = origem.startsWith('m:') ? 'o modelo não entrou' : 'o pacote falhou'
-    return { msg: 'A campanha foi criada, mas ' + oque + ': ' + mensagemDeErro(e), falhou: true }
+    let oque = t('o pacote falhou')
+    if (origem === 'exemplo') oque = t('a aventura não entrou inteira')
+    else if (origem.startsWith('m:')) oque = t('o modelo não entrou')
+    return {
+      msg: t('A campanha foi criada, mas {{oque}}: {{mensagemDeErro}}', { oque, mensagemDeErro: mensagemDeErro(e) }),
+      falhou: true,
+    }
   }
 }
+
+const NOME_DO_EXEMPLO = () => t('O farol que acende sozinho')
 
 function CriarCampanha({ aoCriar }: Readonly<{ aoCriar: (id: number) => void }>) {
   const [nome, setNome] = useState('')
@@ -245,10 +301,15 @@ function CriarCampanha({ aoCriar }: Readonly<{ aoCriar: (id: number) => void }>)
   const botaoPacote = useRef<HTMLButtonElement>(null)
   const sistemaAuto = useRef('')
   const modelos = useModelos()
+  const [modo, setModo] = useState<ModoDaCampanha>(() =>
+    lojaApp.get().campanhas.some((c) => c.papel === 'MESTRE') ? 'completo' : 'essencial',
+  )
   const vale = origem.startsWith('m:') && !modelos.some((m) => 'm:' + m.id === origem) ? 'branco' : origem
 
   function escolhe(v: string): void {
     setOrigem(v)
+    if (v === 'exemplo' && !nome.trim()) setNome(NOME_DO_EXEMPLO())
+    else if (nome === NOME_DO_EXEMPLO()) setNome('')
     const m = modelos.find((x) => 'm:' + x.id === v)
     if (!sistema.trim() || sistema === sistemaAuto.current) {
       sistemaAuto.current = m?.sistema ?? ''
@@ -263,26 +324,29 @@ function CriarCampanha({ aoCriar }: Readonly<{ aoCriar: (id: number) => void }>)
 
   async function cria(): Promise<void> {
     if (!nome.trim()) {
-      setErro('Dê um nome à campanha.')
+      setErro(t('Dê um nome à campanha.'))
       campo.current?.focus()
       return
     }
     if (vale === 'pacote' && !pacote) {
-      aviso('Escolha o pacote .zip, ou outra forma de começar.', 'aviso')
+      aviso(t('Escolha o pacote .zip, ou outra forma de começar.'), 'aviso')
       botaoPacote.current?.focus()
       return
     }
     setOcupado(true)
-    const h = vale === 'branco' ? null : tarefaLonga('Criando a campanha', 'Criando “' + nome.trim() + '”…')
+    const h =
+      vale === 'branco' ? null : tarefaLonga(t('Criando a campanha'), t('Criando “{{nome}}”…', { nome: nome.trim() }))
     let r: Criada
     try {
       r = await api<Criada>('/api/campanhas', { method: 'POST', body: { nome, sistema } })
     } catch (e) {
       setOcupado(false)
-      if (h) h.fim('Não consegui criar a campanha: ' + mensagemDeErro(e), 'erro')
+      if (h)
+        h.fim(t('Não consegui criar a campanha: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }), 'erro')
       else aviso(mensagemDeErro(e), 'erro')
       return
     }
+    if (vale === 'branco' && modo === 'essencial') comecaEssencial(r.id)
     const fim = h ? await preencheCriada(r, vale, pacote, h) : null
     await recarregaSessao().catch(() => undefined)
     if (!h || !fim) {
@@ -290,17 +354,17 @@ function CriarCampanha({ aoCriar }: Readonly<{ aoCriar: (id: number) => void }>)
       return
     }
     if (fim.falhou) h.fim(fim.msg, 'aviso', null, () => aoCriar(r.id))
-    else h.fim('Campanha criada. ' + fim.msg + '.', 'ok', null, () => aoCriar(r.id))
+    else h.fim(t('Campanha criada. {{msg}}.', { msg: fim.msg }), 'ok', null, () => aoCriar(r.id))
   }
 
   return (
     <section className="caixa" aria-labelledby="cxCriarT">
       <h2 className="flb" id="cxCriarT">
-        Criar uma campanha
+        {t('Criar uma campanha')}
       </h2>
       <div className="form">
         <Campo
-          rotulo="Nome da campanha"
+          rotulo={t('Nome da campanha')}
           obrig
           valor={nome}
           muda={(v) => {
@@ -308,19 +372,20 @@ function CriarCampanha({ aoCriar }: Readonly<{ aoCriar: (id: number) => void }>)
             setErro('')
           }}
           erro={erro}
-          placeholder="A Maldição de Strahd, Mesa de sexta…"
+          placeholder={t('A Maldição de Strahd, Mesa de sexta…')}
           campoRef={campo}
           aoEnter={cria}
         />
         <Campo
-          rotulo="Sistema de regras"
+          rotulo={t('Sistema de regras')}
           valor={sistema}
           muda={setSistema}
-          dica="Opcional."
-          placeholder="D&D 5e, Call of Cthulhu, Pathfinder…"
+          dica={t('Opcional.')}
+          placeholder={t('D&D 5e, Call of Cthulhu, Pathfinder…')}
           aoEnter={cria}
         />
         <Origens modelos={modelos} escolhido={vale} escolhe={escolhe} />
+        {vale === 'branco' && <EscolheModo modo={modo} muda={setModo} />}
         {vale === 'pacote' && (
           <div className="linha">
             <button
@@ -332,10 +397,10 @@ function CriarCampanha({ aoCriar }: Readonly<{ aoCriar: (id: number) => void }>)
                 escolhePacote().catch(() => undefined)
               }}
             >
-              Escolher pacote (.zip)
+              {t('Escolher pacote (.zip)')}
             </button>
             <output className="sm muted" id="ncPacNome">
-              {pacote?.name ?? 'Nenhum pacote escolhido'}
+              {pacote?.name ?? t('Nenhum pacote escolhido')}
             </output>
           </div>
         )}
@@ -350,7 +415,7 @@ function CriarCampanha({ aoCriar }: Readonly<{ aoCriar: (id: number) => void }>)
               cria().catch(() => undefined)
             }}
           >
-            {ocupado ? 'Criando…' : 'Criar campanha'}
+            {ocupado ? t('Criando…') : t('Criar campanha')}
           </button>
         </div>
       </div>
@@ -367,7 +432,7 @@ function EntrarComConvite() {
   async function entra(): Promise<void> {
     const k = chaveDoTexto(chave)
     if (!k) {
-      setErro('Cole a chave ou o link que quem mestra te passou.')
+      setErro(t('Cole a chave ou o link que quem mestra te passou.'))
       campo.current?.focus()
       return
     }
@@ -383,25 +448,25 @@ function EntrarComConvite() {
   return (
     <section className="caixa" aria-labelledby="cxEntrarT">
       <h2 className="flb" id="cxEntrarT">
-        Tenho um link de convite
+        {t('Tenho um link de convite')}
       </h2>
       <div className="form">
         <Campo
-          rotulo="Chave ou link do convite"
+          rotulo={t('Chave ou link do convite')}
           obrig
           valor={chave}
           muda={(v) => {
             setChave(v)
             setErro('')
           }}
-          dica="Abre a campanha para você pedir para entrar."
+          dica={t('Abre a campanha para você pedir para entrar.')}
           erro={erro}
           campoRef={campo}
           aoEnter={entra}
         />
         <div className="linha">
           <button type="button" className="btn" disabled={ocupado} aria-busy={ocupado || undefined} onClick={entra}>
-            Abrir o convite
+            {t('Abrir o convite')}
           </button>
         </div>
       </div>
@@ -412,12 +477,8 @@ function EntrarComConvite() {
 function Esqueleto() {
   return (
     <>
-      <Cabeca eyebrow="Grimório" titulo="Suas campanhas" />
-      <div className="campgrid" aria-busy="true" aria-label="Carregando as campanhas">
-        {ESQUELETOS.map((id) => (
-          <div key={id} className="ccard esqueleto" data-monta aria-hidden="true" />
-        ))}
-      </div>
+      <Cabeca eyebrow={t('Grimório')} titulo={t('Suas campanhas')} />
+      <CarregandoLista rotulo={t('Carregando as campanhas')} />
     </>
   )
 }
@@ -437,11 +498,13 @@ function Lista({ abas }: Readonly<{ abas: ReactNode }>) {
   if (!campanhas.length) {
     return (
       <>
-        <p className="eyebrow">Grimório</p>
+        <p className="eyebrow">{t('Grimório')}</p>
         <h1 className="page" tabIndex={-1}>
-          Comece pela sua campanha
+          {t('Comece pela sua campanha')}
         </h1>
-        <p className="lead">Crie a sua, entre numa com o convite de quem mestra ou procure uma aberta em Descobrir.</p>
+        <p className="lead">
+          {t('Crie a sua, entre numa com o convite de quem mestra ou procure uma aberta em Descobrir.')}
+        </p>
         {abas}
         <div className="campforms">
           <div data-monta>
@@ -472,7 +535,7 @@ function Lista({ abas }: Readonly<{ abas: ReactNode }>) {
 
   return (
     <>
-      <Cabeca eyebrow="Grimório" titulo={'Suas ' + vmin('campanhas')}>
+      <Cabeca eyebrow={t('Grimório')} titulo={t('Suas {{campanhas}}', { campanhas: vmin('campanhas') })}>
         <div className="linha">
           <button
             type="button"
@@ -481,7 +544,7 @@ function Lista({ abas }: Readonly<{ abas: ReactNode }>) {
             aria-expanded={aberta === 'criar'}
             onClick={() => alterna('criar')}
           >
-            + Nova campanha
+            {t('+ Nova campanha')}
           </button>
           <button
             type="button"
@@ -490,7 +553,7 @@ function Lista({ abas }: Readonly<{ abas: ReactNode }>) {
             aria-expanded={aberta === 'entrar'}
             onClick={() => alterna('entrar')}
           >
-            Entrar com convite
+            {t('Entrar com convite')}
           </button>
         </div>
       </Cabeca>
@@ -516,7 +579,7 @@ function Lista({ abas }: Readonly<{ abas: ReactNode }>) {
         n={n}
         total={campanhas.length}
         por={POR_PAGINA}
-        rotulo="Páginas das suas campanhas"
+        rotulo={t('Páginas das suas campanhas')}
         vai={trocaPagina}
       />
     </>
@@ -532,8 +595,8 @@ function AbasDasCampanhas({ atual }: Readonly<{ atual: string }>) {
       <SubNav
         rotulo={Vm('campanhas')}
         itens={[
-          { id: 'minhas', rotulo: 'Minhas ' + Vm('campanhas').toLowerCase() },
-          { id: 'descobrir', rotulo: 'Descobrir' },
+          { id: 'minhas', rotulo: t('Minhas {{x}}', { x: Vm('campanhas').toLowerCase() }) },
+          { id: 'descobrir', rotulo: t('Descobrir') },
         ]}
         atual={atual}
         traco="traco-camp"
@@ -548,7 +611,37 @@ function AbasDasCampanhas({ atual }: Readonly<{ atual: string }>) {
   )
 }
 
+function SemConta({ abas }: Readonly<{ abas: ReactNode }>) {
+  const { vmin } = useVocab()
+  return (
+    <>
+      <Cabeca eyebrow={t('Grimório')} titulo={t('Suas {{campanhas}}', { campanhas: vmin('campanhas') })} />
+      {abas}
+      <Vazio
+        chave="campanhas"
+        monta
+        acao={
+          <>
+            <BotoesDeEntrar ir="#/campanhas" />
+            <button
+              type="button"
+              className="btn fant"
+              id="scDescobrir"
+              onClick={() => navega({ tela: 'campanhas', sub: 'descobrir' })}
+            >
+              {t('Ver campanhas abertas')}
+            </button>
+          </>
+        }
+      >
+        {t('Entre para ver as suas campanhas, criar uma ou aceitar um convite.')}
+      </Vazio>
+    </>
+  )
+}
+
 export function Campanhas() {
+  const visitante = useApp((e) => e.visitante)
   const carregando = useApp((e) => e.fase === 'carregando')
   const { vmin } = useVocab()
   const rota = useRota()
@@ -558,7 +651,7 @@ export function Campanhas() {
   if (atual === 'descobrir') {
     return (
       <>
-        <Cabeca eyebrow="Grimório" titulo={'Descobrir ' + vmin('campanhas')} />
+        <Cabeca eyebrow={t('Grimório')} titulo={t('Descobrir {{campanhas}}', { campanhas: vmin('campanhas') })} />
         {abas}
         <Troca chave="descobrir" dir={dir} modo="parte">
           <div>
@@ -570,7 +663,8 @@ export function Campanhas() {
   }
   return (
     <Troca chave={carregando ? 'esqueleto' : 'lista'} dir={dir} modo="parte">
-      {carregando ? <Esqueleto /> : <Lista abas={abas} />}
+      {carregando && <Esqueleto />}
+      {!carregando && (visitante ? <SemConta abas={abas} /> : <Lista abas={abas} />)}
     </Troca>
   )
 }

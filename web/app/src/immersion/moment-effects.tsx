@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { emite } from './bus'
 import { murmura } from './murmur'
 import { manifestoAgora } from './registry'
@@ -80,7 +81,7 @@ function CartaoPedido({ r }: Readonly<{ r: Rolagem }>) {
     <div className="pedido" aria-live="polite">
       <D20 />
       <div>
-        <span>{r.autor} pede um teste</span>
+        <span>{traduz('{{autor}} pede um teste', { autor: r.autor })}</span>
         <b>{r.rotulo || r.formula}</b>
         {r.rotulo && <i>{r.formula}</i>}
       </div>
@@ -93,9 +94,9 @@ function CartaoPedido({ r }: Readonly<{ r: Rolagem }>) {
           rolarPedido(r)
         }}
       >
-        Rolar
+        {traduz('Rolar')}
       </button>
-      <button type="button" className="x" data-p="x" aria-label="Agora não" onClick={fecha}>
+      <button type="button" className="x" data-p="x" aria-label={traduz('Agora não')} onClick={fecha}>
         ✕
       </button>
     </div>
@@ -121,7 +122,12 @@ export function avisaTurno(rodada: number): void {
   if (agora - avisouTurno < 4000) return
   avisouTurno = agora
   const { Vm, vmin } = vocabAgora()
-  aviso(rodada > 0 ? Vm('turno') + ' ' + rodada + ' começou' : 'Novo ' + vmin('turno') + ' começou', 'ok')
+  aviso(
+    rodada > 0
+      ? traduz('{{turno}} {{rodada}} começou', { turno: Vm('turno'), rodada })
+      : traduz('Novo {{turno}} começou', { turno: vmin('turno') }),
+    'ok',
+  )
   emite('turno', { valor: rodada })
 }
 
@@ -202,9 +208,7 @@ function CartaRevelacao({ x }: Readonly<{ x: Revelacao }>) {
               <D20 />
             </div>
           )}
-          <span>
-            {x.tp} · agora na {vmin('mesa')}
-          </span>
+          <span>{traduz('{{tp}} · agora na {{mesa}}', { tp: x.tp, mesa: vmin('mesa') })}</span>
           <b ref={nome}>{x.nome}</b>
           {x.desc && <p>{x.desc}</p>}
         </div>
@@ -246,7 +250,10 @@ function SugereTema({ tema }: Readonly<{ tema: string }>) {
   function usa(): void {
     if (cid !== null) gravaPreferencia('grim_tema_c' + cid, tema)
     fecha()
-    aviso('Tema do ' + vmin('mestre') + ' aplicado nesta ' + vmin('campanha'), 'ok')
+    aviso(
+      traduz('Tema do {{mestre}} aplicado nesta {{campanha}}', { mestre: vmin('mestre'), campanha: vmin('campanha') }),
+      'ok',
+    )
   }
 
   if (!t || guia) return null
@@ -256,28 +263,32 @@ function SugereTema({ tema }: Readonly<{ tema: string }>) {
         <CartaoTema k={tema} ativo={false} estatico etiquetas={{ escolhido: false, sugerido: false, seu: false }} />
       </div>
       <div className="sugtxt">
-        <span>Tema sugerido pelo {vmin('mestre')}</span>
+        <span>{traduz('Tema sugerido pelo {{mestre}}', { mestre: vmin('mestre') })}</span>
         <b>
           {t.nome} · {ESTILOS[t.estilo]?.nome ?? ''}
         </b>
         {igual ? (
           <>
-            <p>Dá para trocar em Configurações › Aparência.</p>
+            <p>{traduz('Dá para trocar em Configurações › Aparência.')}</p>
             <div className="addrow">
               <button type="button" className="btn" data-s="ok" onClick={fecha}>
-                Entendi
+                {traduz('Entendi')}
               </button>
             </div>
           </>
         ) : (
           <>
-            <p>Você está com outro tema. Quer usar o sugerido nesta {vmin('campanha')}?</p>
+            <p>
+              {traduz('Você está com outro tema. Quer usar o sugerido nesta {{campanha}}?', {
+                campanha: vmin('campanha'),
+              })}
+            </p>
             <div className="addrow">
               <button type="button" className="btn" data-s="usar" onClick={usa}>
-                Usar nesta {vmin('campanha')}
+                {traduz('Usar nesta {{campanha}}', { campanha: vmin('campanha') })}
               </button>
               <button type="button" className="btn sec" data-s="ok" onClick={fecha}>
-                Manter o meu
+                {traduz('Manter o meu')}
               </button>
             </div>
           </>

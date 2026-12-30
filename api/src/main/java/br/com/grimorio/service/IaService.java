@@ -67,7 +67,7 @@ public class IaService {
         public String texto;
     }
 
-    public String responder(Pergunta p) {
+    public String responder(Pergunta p, Idioma idioma) {
         String chave = config.get(ConfigService.IA_CHAVE, "");
         if (!configurada()) throw new IllegalStateException("a IA não está disponível agora");
         if (p == null || p.pergunta == null || p.pergunta.isBlank())
@@ -75,7 +75,7 @@ public class IaService {
         if (p.pergunta.length() > MAX_PERGUNTA) throw new IllegalArgumentException("pergunta comprida demais");
 
         String modelo = config.get(ConfigService.IA_MODELO, MODELO_PADRAO);
-        String sistema = instrucoes(p);
+        String sistema = instrucoes(p, idioma);
         String ctx = trechosDosLivros(p.trechos);
         if (!ctx.isEmpty()) sistema += "\n\n--- TRECHOS DOS LIVROS ---\n" + ctx;
 
@@ -97,7 +97,7 @@ public class IaService {
         return ctx.toString();
     }
 
-    private static String instrucoes(Pergunta p) {
+    private static String instrucoes(Pergunta p, Idioma idioma) {
         String nomeSistema = p.sistema == null ? "" : p.sistema.trim();
         String nomeCampanha = p.campanha == null ? "" : p.campanha.trim();
         StringBuilder sb = new StringBuilder();
@@ -105,7 +105,7 @@ public class IaService {
         if (!nomeSistema.isEmpty()) sb.append(", no sistema ").append(nomeSistema);
         if (!nomeCampanha.isEmpty()) sb.append(", na campanha ").append(nomeCampanha);
         sb.append(".\n")
-          .append("Responda em portugues do Brasil, direto, sem enrolacao e sem repetir a pergunta.\n")
+          .append("Responda em ").append(NOME_DO_IDIOMA.get(idioma)).append(", direto, sem enrolacao e sem repetir a pergunta.\n")
           .append("Use os trechos dos livros abaixo como fonte principal e cite o livro e a pagina\n")
           .append("entre parenteses quando afirmar uma regra, no formato (Nome do Livro p.123).\n")
           .append("Se os trechos nao cobrirem a pergunta, diga isso em uma linha e responda com o que sabe\n")
@@ -117,6 +117,8 @@ public class IaService {
         return sb.toString();
     }
 
+    private static final java.util.Map<Idioma, String> NOME_DO_IDIOMA = java.util.Map.of(
+            Idioma.PT, "portugues do Brasil", Idioma.EN, "ingles", Idioma.ES, "espanhol da America Latina, com tu");
     private static final int MAX_IMAGENS = 4;
     private static final int MAX_PERGUNTA = 4000;
     private static final int MAX_IMAGEM = 5_000_000;

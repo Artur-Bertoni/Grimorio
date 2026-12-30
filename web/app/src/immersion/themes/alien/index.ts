@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Rajada, SkinDado, TokenCor } from '@/immersion/types'
 import ambiente from './ambient'
@@ -105,17 +106,39 @@ const dado: SkinDado = {
 /* ---------- MANIFESTO ---------- */
 
 const rotulos: Manifesto['rotulos'] = {
-  critico: 'Florada',
-  falha: 'Colapso',
-  combate: 'A colmeia desperta',
-  vitoria: 'A ameaça foi absorvida',
-  nivel: 'Mutação',
-  queda: 'O pulso cessou',
-  descanso: 'Casulo',
-  mensagem: 'Sinal da colmeia',
-  carregando: 'Germinando',
-  despertando: 'Os esporos despertam',
-  salvou: 'Absorvido',
+  get critico() {
+    return traduz('Florada')
+  },
+  get falha() {
+    return traduz('Colapso')
+  },
+  get combate() {
+    return traduz('A colmeia desperta')
+  },
+  get vitoria() {
+    return traduz('A ameaça foi absorvida')
+  },
+  get nivel() {
+    return traduz('Mutação')
+  },
+  get queda() {
+    return traduz('O pulso cessou')
+  },
+  get descanso() {
+    return traduz('Casulo')
+  },
+  get mensagem() {
+    return traduz('Sinal da colmeia')
+  },
+  get carregando() {
+    return traduz('Germinando')
+  },
+  get despertando() {
+    return traduz('Os esporos despertam')
+  },
+  get salvou() {
+    return traduz('Absorvido')
+  },
 }
 
 const valor = (v: number | undefined) => (v === undefined ? '' : String(v))
@@ -202,7 +225,12 @@ const manifesto: Manifesto = {
       som: 'mensagem',
       banner: (d) =>
         d.texto
-          ? { titulo: d.texto, sub: d.privado ? 'Sinal só para você' : rotulos.mensagem, classe: 'mensagem', ms: 6000 }
+          ? {
+              titulo: d.texto,
+              sub: d.privado ? traduz('Sinal só para você') : rotulos.mensagem,
+              classe: 'mensagem',
+              ms: 6000,
+            }
           : null,
     },
     revela: { som: 'revela' },
@@ -212,25 +240,31 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos,
-  dicas: [
-    'Ctrl+K ou / abre a busca dentro da campanha.',
-    'Removeu sem querer? Ctrl+Z desfaz por alguns segundos.',
-    'No mapa, R mede a distância, V volta a mover e I escolhe o ping.',
-    'Esc fecha a janela de cima; o Voltar do navegador também.',
-    'Luz demais? Mais ações › Imersão troca a intensidade na hora.',
-    'Clarões, tremor e cursor do tema desligam um a um em Configurações › Imersão.',
-    'Arraste pelas três barrinhas para reordenar qualquer lista.',
-    'Cada aba tem um tour: o botão ? ao lado do título o abre.',
-  ],
-  vazio: [
-    'Nenhum esporo germinou aqui.',
-    'O casulo está vazio.',
-    'Só silêncio na colmeia.',
-    'Nada cresceu por aqui ainda.',
-    'A membrana não guarda nada.',
-    'Terreno estéril, por enquanto.',
-  ],
-  prologo: 'Sob a luz que pulsa, tudo aqui está vivo: até as paredes respiram.',
+  get dicas() {
+    return [
+      traduz('Ctrl+K ou / abre a busca dentro da campanha.'),
+      traduz('Removeu sem querer? Ctrl+Z desfaz por alguns segundos.'),
+      traduz('No mapa, R mede a distância, V volta a mover e I escolhe o ping.'),
+      traduz('Esc fecha a janela de cima; o Voltar do navegador também.'),
+      traduz('Luz demais? Mais ações › Imersão troca a intensidade na hora.'),
+      traduz('Clarões, tremor e cursor do tema desligam um a um em Configurações › Imersão.'),
+      traduz('Arraste pelas três barrinhas para reordenar qualquer lista.'),
+      traduz('Cada aba tem um tour: o botão ? ao lado do título o abre.'),
+    ]
+  },
+  get vazio() {
+    return [
+      traduz('Nenhum esporo germinou aqui.'),
+      traduz('O casulo está vazio.'),
+      traduz('Só silêncio na colmeia.'),
+      traduz('Nada cresceu por aqui ainda.'),
+      traduz('A membrana não guarda nada.'),
+      traduz('Terreno estéril, por enquanto.'),
+    ]
+  },
+  get prologo() {
+    return traduz('Sob a luz que pulsa, tudo aqui está vivo: até as paredes respiram.')
+  },
   dado,
   quique: {
     n: 12,

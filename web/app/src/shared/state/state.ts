@@ -1,9 +1,11 @@
+import { t } from '@/shared/i18n/i18n'
 import { useMemo } from 'react'
 import { api, ErroApi, mensagemDeErro } from '@/shared/lib/api'
 import { carregaGuia, lojaGuia, soltaGuia } from './guide'
 import { esperaAcordar } from './wakeup'
 import { soltaCatalogo } from './catalog'
 import { zeraPaginas } from './pages'
+import { acertaIdioma } from './language'
 import { aviso } from '@/shared/layers/layers'
 import { gravarLocal, lerLocal, useLoja } from './store'
 import { criaVocab } from '@/shared/lib/vocab'
@@ -46,6 +48,12 @@ function limpaParametros(): void {
   history.replaceState(history.state, '', location.pathname + location.hash)
 }
 
+/* ---------- QUEM ABRIU ---------- */
+
+const VITRINE = '/campanhas'
+
+export const naVitrine = (): boolean => location.pathname === VITRINE
+
 export async function recarregaSessao(): Promise<Sessao> {
   const eu = await api<Sessao>('/api/sessao')
   lojaApp.set({ eu, campanhas: eu.campanhas ?? [] })
@@ -56,7 +64,14 @@ type Partida = { convite: string | null; aviso: string }
 
 export async function carregaSessao(): Promise<Partida> {
   try {
+    const semConta = naVitrine() && !(await esperaAcordar(() => api<{ logado: boolean }>('/api/publico/sessao'))).logado
+    if (semConta) {
+      lojaApp.set({ fase: 'pronto', visitante: true })
+      return { convite: null, aviso: '' }
+    }
     await esperaAcordar(recarregaSessao)
+    await acertaIdioma()
+    if (naVitrine()) history.replaceState(history.state, '', '/' + location.hash)
     const convite = parametro('convite')
     if (convite) limpaParametros()
     lojaApp.set({ fase: 'pronto' })
@@ -175,7 +190,7 @@ async function enviaMesa(cid: number, repetir: boolean): Promise<void> {
       return
     }
     mesaPendente = false
-    aviso('Não consegui publicar para a mesa', 'erro')
+    aviso(t('Não consegui publicar para a mesa'), 'erro')
   }
 }
 

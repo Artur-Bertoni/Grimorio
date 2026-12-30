@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import {
   AnimatePresence,
   motion,
@@ -17,6 +18,7 @@ import {
   type PointerEvent as EventoPonteiro,
 } from 'react'
 import { D20, IconeFechar } from '@/shared/ui/icons'
+import { ContornoDoAviso } from '@/shared/ui/toast-outline'
 import { entraAviso, entraJanela, saiAviso, saiJanela, temAvisoDoTema } from '@/immersion'
 import { CELULAR, useMedia } from '@/shared/lib/viewport'
 import { nivelAgora, useNivel, type Nivel } from '@/motion/level'
@@ -247,7 +249,7 @@ function Janela({ c, topo, atras }: Readonly<{ c: CamadaJanela; topo: boolean; a
         <div className="shead" onPointerDown={puxa}>
           {c.o.voltar && (
             <button type="button" className="backb" data-back onClick={() => volta(c)}>
-              ‹ Voltar
+              {traduz('‹ Voltar')}
             </button>
           )}
           <h2 id={tid} className="stit">
@@ -255,7 +257,13 @@ function Janela({ c, topo, atras }: Readonly<{ c: CamadaJanela; topo: boolean; a
           </h2>
           {c.o.cabeca?.()}
           {!c.o.travada && (
-            <button type="button" className="x" aria-label="Fechar" title="Fechar (Esc)" onClick={fechar}>
+            <button
+              type="button"
+              className="x"
+              aria-label={traduz('Fechar')}
+              title={traduz('Fechar (Esc)')}
+              onClick={fechar}
+            >
               <IconeFechar />
             </button>
           )}
@@ -369,6 +377,8 @@ function posiciona(m: HTMLElement, ancora: HTMLElement, alinha: CamadaMenu['alin
   m.dataset.lado = acima ? 'acima' : 'abaixo'
 }
 
+const ITEM_DO_MENU = '[role^=menuitem]:not([disabled])'
+
 const TECLA_MENU: Record<string, (i: number, n: number) => number> = {
   ArrowDown: (i, n) => (i + 1) % n,
   ArrowUp: (i, n) => (i - 1 + n) % n,
@@ -409,7 +419,7 @@ function Menu({ c }: Readonly<{ c: CamadaMenu }>) {
     } else if (nivel === 'suave') {
       m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(DUR.curta), fill: 'backwards' })
     }
-    focar(m.querySelector('[role=menuitem]:not([disabled])'))
+    focar(m.querySelector('[aria-checked=true]') ?? m.querySelector(ITEM_DO_MENU))
   }, [c])
 
   useLayoutEffect(() => {
@@ -446,7 +456,7 @@ function Menu({ c }: Readonly<{ c: CamadaMenu }>) {
   }, [presente, c, fecha])
 
   function tecla(e: EventoTecla<HTMLDivElement>): void {
-    const itens = [...(ref.current?.querySelectorAll<HTMLElement>('[role=menuitem]:not([disabled])') ?? [])]
+    const itens = [...(ref.current?.querySelectorAll<HTMLElement>(ITEM_DO_MENU) ?? [])]
     const anda = TECLA_MENU[e.key]
     if (anda && itens.length) {
       e.preventDefault()
@@ -468,13 +478,16 @@ function Menu({ c }: Readonly<{ c: CamadaMenu }>) {
             key={x.rotulo + i}
             type="button"
             className={'mi' + (x.perigo ? ' dang' : '')}
-            role="menuitem"
+            role={x.marcado === undefined ? 'menuitem' : 'menuitemradio'}
+            aria-checked={x.marcado}
+            lang={x.idioma}
             disabled={x.desligado}
             onClick={() => {
               fecha(true)
               c.escolheu(x.valor)
             }}
           >
+            {x.imagem && <img className="mibandeira" src={x.imagem} alt="" />}
             <span className="mt">{x.rotulo}</span>
             {x.dica && <span className="ms">{x.dica}</span>}
           </button>
@@ -541,13 +554,6 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
   useLayoutEffect(() => {
     if (tematico && el.current) entraAviso(el.current)
   }, [tematico])
-
-  useLayoutEffect(() => {
-    const t = el.current
-    if (!t) return
-    const raio = Number.parseFloat(getComputedStyle(t).borderTopRightRadius) || 0
-    t.style.setProperty('--trx', Math.min(raio, t.offsetHeight / 2) + 'px')
-  }, [])
 
   useLayoutEffect(() => {
     if (presente) return
@@ -630,13 +636,10 @@ function AvisoItem({ a }: Readonly<{ a: Aviso }>) {
           {a.acao.rotulo}
         </button>
       )}
-      <button type="button" className="tx" aria-label="Fechar aviso" onClick={() => tiraAviso(a.id)}>
+      <button type="button" className="tx" aria-label={traduz('Fechar aviso')} onClick={() => tiraAviso(a.id)}>
         <IconeFechar />
       </button>
-      <svg className="tcontorno" aria-hidden="true">
-        <rect pathLength={100} style={{ animationDuration: a.duracao + 'ms' }} />
-      </svg>
-      <span className="tarefaponta tponta" style={{ animationDuration: a.duracao + 'ms' }} aria-hidden="true" />
+      <ContornoDoAviso duracao={a.duracao} />
     </motion.div>
   )
 }

@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { mensagemDeErro } from '@/shared/lib/api'
 import { ligaPausaEmSegundoPlano } from './background-pause'
 import { aviso } from '@/shared/layers/layers'
@@ -7,11 +8,11 @@ import { aviso } from '@/shared/layers/layers'
 function ligaConexao(): void {
   addEventListener('online', () => {
     document.body.classList.remove('offline')
-    aviso('Conexão de volta.', 'ok')
+    aviso(t('Conexão de volta.'), 'ok')
   })
   addEventListener('offline', () => {
     document.body.classList.add('offline')
-    aviso('Sem internet. O que você mudar será salvo quando ela voltar.', 'aviso')
+    aviso(t('Sem internet. O que você mudar será salvo quando ela voltar.'), 'aviso')
   })
 }
 
@@ -69,7 +70,7 @@ function ligaErros(): void {
   addEventListener('error', (e) => {
     if (!e.message || e.message.startsWith('ResizeObserver loop')) return
     if (!e.filename.startsWith(location.origin + '/')) return
-    aviso('Algo falhou nesta tela. Se continuar, recarregue a página.', 'erro')
+    aviso(t('Algo falhou nesta tela. Se continuar, recarregue a página.'), 'erro')
   })
   addEventListener('unhandledrejection', (e) => aviso(mensagemDeErro(e.reason), 'erro'))
 }

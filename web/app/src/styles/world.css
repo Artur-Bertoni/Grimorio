@@ -12,6 +12,11 @@
 .amb-fundo {
   position: absolute;
 }
+@media (max-width: 600px) {
+  .amb-fundo {
+    opacity: 0.78;
+  }
+}
 .amb-frente {
   z-index: var(--z-frente);
 }
@@ -135,7 +140,7 @@ html[data-clima='luto'] .palco::before {
   margin-top: calc(var(--hh, 56px) + var(--s-4));
   padding: var(--s-2) var(--s-5);
   border: 1px solid var(--line2);
-  border-radius: var(--rb);
+  border-radius: var(--rp);
   background-color: var(--bg2);
   box-shadow: var(--e2);
 }
@@ -197,7 +202,8 @@ html[data-clima='luto'] .palco::before {
   height: 100%;
   background: none;
   border: 0;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
 }
 @keyframes evfaixa {
   0% {
@@ -219,11 +225,24 @@ html[data-clima='luto'] .palco::before {
   position: fixed;
   inset: 0;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   overflow: hidden;
 }
 
 /* ---------- revelacao de texto ---------- */
+rv-letra.rvfixa {
+  display: inline-flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+rv-letra.rvfixa.rvsorte {
+  font-size: 0.64em;
+}
+rv-palavra {
+  display: inline-block;
+  white-space: nowrap;
+}
 .rvch {
   display: inline-block;
   white-space: pre;
@@ -308,7 +327,8 @@ html:is([data-int='epico'], [data-int='equilibrado']) .carrega-tema .ctfig {
   background: var(--bg3);
   color: var(--fg2);
   font-size: var(--fs-2);
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   transition:
     background var(--mo-micro, var(--dur-1)) var(--mo-entra, var(--ease)),
     color var(--mo-micro, var(--dur-1)),
@@ -355,7 +375,7 @@ html:is([data-int='epico'], [data-int='equilibrado']) .fxcond .cond[aria-pressed
   min-height: 2.25rem;
   padding: 0 var(--s-2);
   border: 1px solid var(--line);
-  border-radius: var(--rb);
+  border-radius: var(--rp);
   background: var(--bg3);
 }
 .fxinv .inv .invnome {
@@ -464,7 +484,8 @@ html[data-int='desligado'] .palco .evfaixa:not(.mensagem) {
   background: var(--bg2);
   color: var(--fg);
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
 }
 .bstcard .bstrot {
   font-size: var(--fs-1);
@@ -516,6 +537,7 @@ html[data-int='desligado'] .palco .evfaixa:not(.mensagem) {
 .temacard .minimundo {
   position: absolute;
   inset: 0;
+  z-index: -2;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -523,7 +545,7 @@ html[data-int='desligado'] .palco .evfaixa:not(.mensagem) {
   transition: opacity var(--dur-2) var(--ease);
 }
 .temacard .minimundo.vivo {
-  opacity: 0.9;
+  opacity: 1;
 }
 html:is([data-int='minimo'], [data-int='desligado']) .temacard .minimundo {
   display: none;
@@ -541,11 +563,6 @@ html:is([data-int='minimo'], [data-int='desligado']) .temacard .minimundo {
   line-height: var(--lh-texto);
   color: var(--fg2);
 }
-.prologo .prmundos {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-4);
-}
 .prologo .prlista {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
@@ -558,9 +575,9 @@ html:is([data-int='minimo'], [data-int='desligado']) .temacard .minimundo {
 }
 .prologo .prmundo .temacard {
   width: 100%;
-  min-height: 6.5rem;
 }
 .prologo .prfrase {
+  flex: 1 1 16rem;
   margin: 0;
   font-size: var(--fs-2);
   line-height: var(--lh-texto);
@@ -570,12 +587,25 @@ html:is([data-int='minimo'], [data-int='desligado']) .temacard .minimundo {
 .prologo .prfim {
   position: sticky;
   bottom: 0;
+  z-index: 1;
+  align-items: center;
+  gap: var(--s-3);
   padding-top: var(--s-3);
   background: var(--bg2);
+  box-shadow: 0 1.25rem 0 var(--bg2);
+}
+.prologosheet:has(.visitante) {
+  max-width: 54rem;
+}
+.prologo.visitante .prlista {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 @media (max-width: 600px) {
   .prologo .prlista {
     grid-template-columns: 1fr;
+  }
+  .prologo.visitante .prlista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -658,7 +688,11 @@ html.imx-sem-tremor .fxtrilho.dano {
   z-index: 1;
 }
 :is(.perfiljan, .dcjan) > .fundomundo {
-  inset: calc(var(--s-4) * -1);
+  inset: 0 0 auto;
+  height: min(100%, 26rem);
+  overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
   -webkit-mask: linear-gradient(to bottom, black 0%, black 30%, transparent 80%);
   mask: linear-gradient(to bottom, black 0%, black 30%, transparent 80%);
   opacity: 0.8;

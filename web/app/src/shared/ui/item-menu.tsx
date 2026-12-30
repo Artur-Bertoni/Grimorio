@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import type { ButtonHTMLAttributes } from 'react'
 import { menu } from '@/shared/layers/layers'
 import { IconeMais } from './icons'
@@ -40,8 +41,8 @@ export function BotaoMais({ nome, acoes, className, ...resto }: Readonly<Props>)
       className={'tbtn ico mais' + (className ? ' ' + className : '')}
       aria-haspopup="menu"
       aria-expanded="false"
-      title="Mais ações"
-      aria-label={'Mais ações: ' + nome}
+      title={t('Mais ações')}
+      aria-label={t('Mais ações: {{nome}}', { nome })}
       onClick={(e) => {
         e.stopPropagation()
         abreAcoes(e.currentTarget, nome, acoes)

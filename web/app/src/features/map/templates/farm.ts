@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { comodos, janelasExternas, mobiliaCasa } from './house'
 import {
   type Casa,
@@ -86,7 +87,7 @@ export function fazenda(r: Sorteio): Planta {
   const fy = qd(3)[1] + 1
   poeChao(p, fx, fy, fw, fh, 'plantacao')
   ocupa(p, fx, fy, fw, fh)
-  marca(p, 'Plantação', fx + fw / 2, fy - 0.3, 'ok')
+  marca(p, t('Plantação'), fx + fw / 2, fy - 0.3, 'ok')
   reservaPortas(p)
   for (const s of salas) mobiliaCasa(p, s)
   for (let i = 0; i < 4; i++) encosta(p, celeiro, 'feno', 1, 1)
@@ -111,9 +112,9 @@ export function fazenda(r: Sorteio): Planta {
     }
   }
   const sl = salas.find((s) => s.tipo === 'sala') ?? salas[0]
-  if (sl) naSala(p, sl, 'Fazendeiro', 1)
-  naSala(p, celeiro, 'Peão', 2)
-  npcs(p, 'Algo no milharal', 1, fx, fy, fw, fh)
+  if (sl) naSala(p, sl, t('Fazendeiro'), 1)
+  naSala(p, celeiro, t('Peão'), 2)
+  npcs(p, t('Algo no milharal'), 1, fx, fy, fw, fh)
   pjs(p, 0, cy - 1, 4, 2)
   return p
 }

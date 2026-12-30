@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Rajada, Rotulos, SkinDado } from '@/immersion/types'
 import ambiente from './ambient'
@@ -98,17 +99,39 @@ const POEIRA: Rajada = {
 /* ---------- PALAVRAS ---------- */
 
 const rotulos: Rotulos = {
-  critico: 'A copa se abre',
-  falha: 'Galho partido',
-  combate: 'A mata se agita',
-  vitoria: 'A mata se acalma',
-  nivel: 'Novos ramos',
-  queda: 'Volta à terra',
-  descanso: 'Sombra e descanso',
-  mensagem: 'Recado no vento',
-  carregando: 'A semente brota',
-  despertando: 'A floresta desperta',
-  salvou: 'Guardado na casca',
+  get critico() {
+    return t('A copa se abre')
+  },
+  get falha() {
+    return t('Galho partido')
+  },
+  get combate() {
+    return t('A mata se agita')
+  },
+  get vitoria() {
+    return t('A mata se acalma')
+  },
+  get nivel() {
+    return t('Novos ramos')
+  },
+  get queda() {
+    return t('Volta à terra')
+  },
+  get descanso() {
+    return t('Sombra e descanso')
+  },
+  get mensagem() {
+    return t('Recado no vento')
+  },
+  get carregando() {
+    return t('A semente brota')
+  },
+  get despertando() {
+    return t('A floresta desperta')
+  },
+  get salvou() {
+    return t('Guardado na casca')
+  },
 }
 
 const valor = (d: { valor?: number }, nome: string) => (d.valor === undefined ? nome : nome + ' · ' + d.valor)
@@ -172,7 +195,7 @@ const manifesto: Manifesto = {
       som: 'max',
       flash: { cor: 'gold2', forca: 0.35 },
       rajada: FOLHAS_DOURADAS,
-      banner: (d) => ({ titulo: rotulos.critico, sub: valor(d, 'Crítico'), ms: 1500 }),
+      banner: (d) => ({ titulo: rotulos.critico, sub: valor(d, t('Crítico')), ms: 1500 }),
       cinema: (palco, d, kit) => copaSeAbre(palco, d, kit, rotulos.critico),
     },
     'dado:falha': {
@@ -180,7 +203,7 @@ const manifesto: Manifesto = {
       flash: { cor: 'warn', forca: 0.3 },
       tremor: 4,
       rajada: GALHOS,
-      banner: (d) => ({ titulo: rotulos.falha, sub: valor(d, 'Falha'), ms: 1500 }),
+      banner: (d) => ({ titulo: rotulos.falha, sub: valor(d, t('Falha')), ms: 1500 }),
     },
     'dado:rolou': { som: 'cai' },
     'sessao:inicio': {
@@ -195,14 +218,14 @@ const manifesto: Manifesto = {
       abafa: 2400,
       rajada: VENTANIA,
       onde: 'topo',
-      banner: () => ({ titulo: rotulos.combate, sub: 'Combate', ms: 1800 }),
+      banner: () => ({ titulo: rotulos.combate, sub: t('Combate'), ms: 1800 }),
     },
     'combate:fim': {
       som: 'vitoria',
       clima: 'normal',
       rajada: VAGALUMES,
       onde: 'base',
-      banner: () => ({ titulo: rotulos.vitoria, sub: 'Fim do combate', ms: 1700 }),
+      banner: () => ({ titulo: rotulos.vitoria, sub: t('Fim do combate'), ms: 1700 }),
     },
     dano: { som: 'dano', flash: { cor: 'warn', forca: 0.3 }, tremor: 4, rajada: FOLHAS_CAINDO },
     cura: { som: 'cura', flash: { cor: 'ok', forca: 0.2 }, rajada: BROTOS },
@@ -212,7 +235,11 @@ const manifesto: Manifesto = {
       som: 'nivel',
       flash: { cor: 'gold2', forca: 0.3 },
       rajada: FLORADA,
-      banner: (d) => ({ titulo: rotulos.nivel, sub: d.quem ? d.quem + ' subiu de nível' : 'Subiu de nível', ms: 2600 }),
+      banner: (d) => ({
+        titulo: rotulos.nivel,
+        sub: d.quem ? t('{{quem}} subiu de nível', { quem: d.quem }) : t('Subiu de nível'),
+        ms: 2600,
+      }),
     },
     queda: {
       som: 'queda',
@@ -226,7 +253,7 @@ const manifesto: Manifesto = {
       clima: 'descanso',
       rajada: { ...VAGALUMES, n: 16 },
       onde: 'base',
-      banner: () => ({ titulo: rotulos.descanso, sub: 'Descanso', ms: 2600 }),
+      banner: () => ({ titulo: rotulos.descanso, sub: t('Descanso'), ms: 2600 }),
     },
     mensagem: {
       som: 'mensagem',
@@ -239,26 +266,32 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos,
-  dicas: [
-    'Ctrl+K ou / abre a busca da campanha, como uma trilha aberta no meio da mata.',
-    'Tirou algo sem querer? Ctrl+Z desfaz logo depois, enquanto o aviso ainda está na tela.',
-    'No mapa, R mede a distância e I marca um ponto para a mesa ver.',
-    'O ? ao lado do título de cada aba abre o tour daquela parte.',
-    'Arraste pelas três barrinhas para mudar a ordem das listas.',
-    'Em Configurações › Imersão dá para deixar tudo mais calmo, ou parado.',
-    'O mestre pode levar a visão de todos até um ponto do mapa.',
-    'Dentro de uma campanha, a Aparência deixa você escolher um tema só para ela.',
-    'O F5 reabre a tela onde você estava.',
-  ],
-  vazio: [
-    'Só folhas secas por aqui.',
-    'Nenhuma trilha foi aberta ainda.',
-    'A clareira está vazia.',
-    'Nada brotou neste canto.',
-    'O musgo cobre um espaço sem nada.',
-    'Nem um vagalume por aqui.',
-  ],
-  prologo: 'Entre sob as copas, onde os vagalumes guardam as histórias antigas.',
+  get dicas() {
+    return [
+      t('Ctrl+K ou / abre a busca da campanha, como uma trilha aberta no meio da mata.'),
+      t('Tirou algo sem querer? Ctrl+Z desfaz logo depois, enquanto o aviso ainda está na tela.'),
+      t('No mapa, R mede a distância e I marca um ponto para a mesa ver.'),
+      t('O ? ao lado do título de cada aba abre o tour daquela parte.'),
+      t('Arraste pelas três barrinhas para mudar a ordem das listas.'),
+      t('Em Configurações › Imersão dá para deixar tudo mais calmo, ou parado.'),
+      t('O mestre pode levar a visão de todos até um ponto do mapa.'),
+      t('Dentro de uma campanha, a Aparência deixa você escolher um tema só para ela.'),
+      t('O F5 reabre a tela onde você estava.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('Só folhas secas por aqui.'),
+      t('Nenhuma trilha foi aberta ainda.'),
+      t('A clareira está vazia.'),
+      t('Nada brotou neste canto.'),
+      t('O musgo cobre um espaço sem nada.'),
+      t('Nem um vagalume por aqui.'),
+    ]
+  },
+  get prologo() {
+    return t('Entre sob as copas, onde os vagalumes guardam as histórias antigas.')
+  },
   dado,
   quique: {
     n: 8,

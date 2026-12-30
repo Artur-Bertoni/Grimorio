@@ -6,9 +6,9 @@
   Array.prototype.forEach.call(document.querySelectorAll("[data-copia]"),function(b){
     b.addEventListener("click",function(){
       var el=document.getElementById(b.dataset.copia), t=el.textContent.trim();
-      if(!navigator.clipboard){ seleciona(el); avisa("Texto selecionado: copie com Ctrl+C ou segurando o dedo."); return; }
-      navigator.clipboard.writeText(t).then(function(){ avisa("Copiado. Agora é só colar no app do banco, na área Pix."); },
-        function(){ seleciona(el); avisa("Não consegui copiar sozinho: o texto ficou selecionado para você copiar."); });
+      if(!navigator.clipboard){ seleciona(el); avisa(T("Texto selecionado: copie com Ctrl+C ou segurando o dedo.")); return; }
+      navigator.clipboard.writeText(t).then(function(){ avisa(T("Copiado. Agora é só colar no app do banco, na área Pix.")); },
+        function(){ seleciona(el); avisa(T("Não consegui copiar sozinho: o texto ficou selecionado para você copiar.")); });
     });
   });
 })();

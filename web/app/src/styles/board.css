@@ -49,7 +49,8 @@ main.board .cvwrap {
   gap: var(--s-2);
   flex: 0 0 auto;
   padding: var(--s-2) var(--s-2);
-  cursor: move;
+  cursor: var(--cursor-move, move);
+  --cursor-leitura: var(--cursor-move);
   touch-action: none;
   border-bottom: 1px solid var(--line2);
   background: var(--bg3);
@@ -82,7 +83,8 @@ main.board .cvwrap {
   bottom: 0;
   width: 24px;
   height: 24px;
-  cursor: nwse-resize;
+  cursor: var(--cursor-redimensiona, nwse-resize);
+  --cursor-leitura: var(--cursor-redimensiona);
   touch-action: none;
   background: linear-gradient(
     135deg,
@@ -172,7 +174,8 @@ main.board .cvwrap {
   object-fit: cover;
   border: 1px solid var(--line);
   border-radius: var(--r-xs);
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
 }
 .gal img:hover {
   border-color: var(--gold);
@@ -301,7 +304,8 @@ main.board .cvwrap {
 }
 
 .card {
-  cursor: grab;
+  cursor: var(--cursor-pega, grab);
+  --cursor-leitura: var(--cursor-pega);
 }
 .card .cabre {
   background: none;
@@ -330,13 +334,16 @@ main.board .cvwrap {
   z-index: var(--z-elevado);
 }
 .terr {
-  cursor: grab;
+  cursor: var(--cursor-pega, grab);
+  --cursor-leitura: var(--cursor-pega);
 }
 .terr:active {
-  cursor: grabbing;
+  cursor: var(--cursor-pegando, grabbing);
+  --cursor-leitura: var(--cursor-pegando);
 }
 .card.dragging {
-  cursor: grabbing;
+  cursor: var(--cursor-pegando, grabbing);
+  --cursor-leitura: var(--cursor-pegando);
   opacity: 0.9;
   box-shadow: 0 16px 38px color-mix(in srgb, var(--sombra) 65%, transparent);
   position: relative;
@@ -450,7 +457,8 @@ main.board .cvwrap {
   text-align: left;
   font: inherit;
   color: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   grid-template-columns: 2.75rem 1fr auto;
 }
 .ep .go {
@@ -507,6 +515,9 @@ body.jogador .nowbar:not(.damesa) {
   border-bottom: 1px solid var(--line);
   padding-bottom: var(--s-2);
   margin-bottom: var(--s-5);
+}
+.pagehd + div > .mesanav {
+  margin-top: var(--s-4);
 }
 @media (max-width: 600px) {
   .mesanav {
@@ -577,7 +588,8 @@ body.jogador .nowbar:not(.damesa) {
   border-radius: var(--r);
   background: var(--bg2);
   overflow: hidden;
-  cursor: zoom-in;
+  cursor: var(--cursor-amplia, zoom-in);
+  --cursor-leitura: var(--cursor-amplia);
 }
 .evcard:hover {
   border-color: var(--gold);
@@ -593,7 +605,8 @@ body.jogador .nowbar:not(.damesa) {
   width: 100%;
   padding: 0;
   border: 0;
-  cursor: zoom-in;
+  cursor: var(--cursor-amplia, zoom-in);
+  --cursor-leitura: var(--cursor-amplia);
   background: none;
 }
 .evno {
@@ -668,7 +681,7 @@ body.jogador .nowbar:not(.damesa) {
   color: var(--gold);
   margin-bottom: var(--s-2);
 }
-.nota {
+textarea.nota {
   width: 100%;
   min-height: 21.25rem;
   background: var(--bg2);

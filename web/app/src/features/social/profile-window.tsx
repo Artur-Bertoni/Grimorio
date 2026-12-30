@@ -9,11 +9,14 @@ import { Avatar, type Pessoa } from '@/shared/ui/avatar'
 import { Insignia, type InsigniaDoPerfil } from '@/shared/ui/badges'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
+import { Selos } from '@/shared/ui/seals'
+import { t, porIdioma } from '@/shared/i18n/i18n'
 import { MiniMundo } from '@/immersion/preview'
-import { IconeConversa, LogoDiscord, LogoGmail, LogoGoogle, LogoWhatsapp } from '@/shared/ui/icons'
+import { IconeAlerta, IconeConversa, LogoDiscord, LogoGmail, LogoGoogle, LogoWhatsapp } from '@/shared/ui/icons'
 import { peleLocal, vestePele } from '@/theme/scoped'
 import { TEMAS } from '@/theme/themes'
 import { abreConquistas } from './achievements'
+import { abreDenuncia } from './report'
 import { aceitaAmizade, bloqueia, desbloqueia, desfazAmizade, pedeAmizade } from './social-state'
 
 /* ---------- PERFIL ---------- */
@@ -39,41 +42,66 @@ export type Perfil = Pessoa & {
   tema?: string
   emComum?: Pessoa[]
   insignias?: InsigniaDoPerfil[]
+  falaComAdmin?: boolean
 }
 
 export type Contato = { whatsapp?: string; discord?: string; discordNome?: string; email?: string }
 
-const ANO = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
+const ANO = porIdioma((l) => new Intl.DateTimeFormat(l, { month: 'long', year: 'numeric' }))
 
 export function CartaoDoPerfil({
   p,
   acoes,
+  escolher,
 }: Readonly<{
   p: Omit<Perfil, 'campanhas' | 'amizade' | 'eu' | 'todas' | 'desde'> & { desde?: number }
   acoes?: ReactNode
+  escolher?: (origem: Element) => void
 }>) {
+  const insignias = p.insignias ?? []
   return (
     <div className="perfilcab">
       <Avatar p={p} tam="g" />
       <div className="perfilid">
         <b className="perfilnome">{p.nome}</b>
+        <Selos selos={p.selos} />
         {p.login && <span className="muted sm">@{p.login}</span>}
-        {p.desde ? <span className="muted sm">No Grimório desde {ANO.format(p.desde)}</span> : null}
-        {p.insignias && p.insignias.length > 0 && (
-          <ul className="perfilins" aria-label="Insígnias">
-            {p.insignias.map((i) => (
-              <li key={i.id}>
-                <Insignia id={i.id} nivel={i.nivel} tam="p" />
-              </li>
-            ))}
-          </ul>
+        {p.desde ? (
+          <span className="muted sm">{t('No Grimório desde {{ANO}}', { ANO: ANO().format(p.desde) })}</span>
+        ) : null}
+        {(insignias.length > 0 || escolher) && (
+          <div className="perfilinsl">
+            {insignias.length > 0 ? (
+              <ul className="perfilins" aria-label={t('Insígnias')}>
+                {insignias.map((i) => (
+                  <li key={i.id}>
+                    <Insignia id={i.id} nivel={i.nivel} tam="p" />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <span className="sm muted">{t('Nenhuma insígnia escolhida')}</span>
+            )}
+            {escolher && (
+              <button
+                type="button"
+                className="edb ico"
+                id="pfConquistas"
+                title={t('Conquistas e insígnias')}
+                aria-label={t('Conquistas e insígnias')}
+                onClick={(e) => escolher(e.currentTarget)}
+              >
+                {LAPIS}
+              </button>
+            )}
+          </div>
         )}
       </div>
       {acoes}
       {p.bio ? <p className="perfilbio">{p.bio}</p> : null}
       {p.sistemas.length > 0 && (
         <div className="perfilsis">
-          <span className="flb">Sistemas que conhece</span>
+          <span className="flb">{t('Sistemas que conhece')}</span>
           <ul className="chips">
             {p.sistemas.map((s) => (
               <li key={s} className="chip">
@@ -109,7 +137,7 @@ function Campanhas({ p, fechar }: Readonly<{ p: Perfil; fechar: () => void }>) {
   if (!p.campanhas.length) {
     return (
       <p className="muted sm">
-        {p.eu ? 'Quem não joga com você não vê nenhuma campanha.' : 'Nenhuma campanha para mostrar.'}
+        {p.eu ? t('Quem não joga com você não vê nenhuma campanha.') : t('Nenhuma campanha para mostrar.')}
       </p>
     )
   }
@@ -124,13 +152,13 @@ function Campanhas({ p, fechar }: Readonly<{ p: Perfil; fechar: () => void }>) {
             onClick={(e) => abreCampanha(c, fechar, e.currentTarget)}
           >
             <b>{c.nome}</b>
-            <span className="muted sm">{c.sistema || 'sem sistema definido'}</span>
+            <span className="muted sm">{c.sistema || t('sem sistema definido')}</span>
             <span className="chips">
               <span className={'chip' + (c.papel === 'MESTRE' ? ' g' : '')}>
-                {c.papel === 'MESTRE' ? 'mestra' : 'joga'}
+                {c.papel === 'MESTRE' ? t('mestra') : t('joga')}
               </span>
-              {c.comum && <span className="chip">em comum</span>}
-              {c.publica && !c.comum && <span className="chip">aberta a jogadores</span>}
+              {c.comum && <span className="chip">{t('em comum')}</span>}
+              {c.publica && !c.comum && <span className="chip">{t('aberta a jogadores')}</span>}
             </span>
           </button>
         </li>
@@ -154,8 +182,8 @@ function Acoes({ p, recarrega }: Readonly<{ p: Perfil; recarrega: () => void }>)
         type="button"
         className="edb ico perfillapis"
         id="pfEditar"
-        title="Editar o perfil"
-        aria-label="Editar o perfil"
+        title={t('Editar o perfil')}
+        aria-label={t('Editar o perfil')}
         onClick={() => {
           for (const c of lojaCamadas.get().lista) if (c.tipo === 'janela') fecharCamada(c.id, true)
           navega({ tela: 'configuracoes', sub: 'conta' })
@@ -166,23 +194,26 @@ function Acoes({ p, recarrega }: Readonly<{ p: Perfil; recarrega: () => void }>)
     )
   }
   async function bloqueiaComConfirmacao(): Promise<void> {
-    const sim = await confirmar(p.nome + ' não poderá mais pedir amizade nem mandar mensagens para você.', {
-      titulo: 'Bloquear ' + p.nome + '?',
-      sim: 'Bloquear',
-      perigo: true,
-    })
+    const sim = await confirmar(
+      t('{{nome}} não poderá mais pedir amizade nem mandar mensagens para você.', { nome: p.nome }),
+      {
+        titulo: t('Bloquear {{nome}}?', { nome: p.nome }),
+        sim: t('Bloquear'),
+        perigo: true,
+      },
+    )
     if (sim) await bloqueia(p.id)
   }
   return (
     <div className="linha perfilacoes">
       {p.amizade === 'nenhuma' && (
         <button type="button" className="btn m" disabled={ocupado} onClick={() => faz(() => pedeAmizade({ id: p.id }))}>
-          Adicionar como amigo
+          {t('Adicionar como amigo')}
         </button>
       )}
       {p.amizade === 'recebido' && (
         <button type="button" className="btn m" disabled={ocupado} onClick={() => faz(() => aceitaAmizade(p.id))}>
-          Aceitar a amizade
+          {t('Aceitar a amizade')}
         </button>
       )}
       {p.amizade === 'enviado' && (
@@ -190,9 +221,9 @@ function Acoes({ p, recarrega }: Readonly<{ p: Perfil; recarrega: () => void }>)
           type="button"
           className="btn sec m"
           disabled={ocupado}
-          onClick={() => faz(() => desfazAmizade(p.id, 'Pedido cancelado'))}
+          onClick={() => faz(() => desfazAmizade(p.id, t('Pedido cancelado')))}
         >
-          Cancelar o pedido
+          {t('Cancelar o pedido')}
         </button>
       )}
       {p.amizade === 'amigo' && (
@@ -200,20 +231,30 @@ function Acoes({ p, recarrega }: Readonly<{ p: Perfil; recarrega: () => void }>)
           type="button"
           className="btn fant m"
           disabled={ocupado}
-          onClick={() => faz(() => desfazAmizade(p.id, 'Amizade desfeita'))}
+          onClick={() => faz(() => desfazAmizade(p.id, t('Amizade desfeita')))}
         >
-          Desfazer a amizade
+          {t('Desfazer a amizade')}
         </button>
       )}
       {p.amizade === 'bloqueado' ? (
         <button type="button" className="btn sec m" disabled={ocupado} onClick={() => faz(() => desbloqueia(p.id))}>
-          Desbloquear
+          {t('Desbloquear')}
         </button>
       ) : (
         <button type="button" className="btn dang m" disabled={ocupado} onClick={() => faz(bloqueiaComConfirmacao)}>
-          Bloquear
+          {t('Bloquear')}
         </button>
       )}
+      <button
+        type="button"
+        className="tbtn ico pfdenuncia"
+        id="pfDenuncia"
+        title={t('Denunciar')}
+        aria-label={t('Denunciar {{nome}}', { nome: p.nome })}
+        onClick={(e) => abreDenuncia(p, { conversa: p.amizade === 'amigo' }, e.currentTarget)}
+      >
+        <IconeAlerta />
+      </button>
     </div>
   )
 }
@@ -249,7 +290,7 @@ function EmComum({ p }: Readonly<{ p: Perfil }>) {
   return (
     <section className="perfilsec" aria-labelledby="pfComum">
       <h3 className="flb" id="pfComum">
-        {lista.length === 1 ? '1 amigo em comum' : lista.length + ' amigos em comum'}
+        {lista.length === 1 ? t('1 amigo em comum') : t('{{n}} amigos em comum', { n: lista.length })}
       </h3>
       <ul className="perfilcomum">
         {lista.map((a) => (
@@ -266,17 +307,17 @@ function EmComum({ p }: Readonly<{ p: Perfil }>) {
 }
 
 export function Contatar({ c, previa }: Readonly<{ c: Contato; previa?: boolean }>) {
-  const t = previa ? 'pvContato' : 'pfContato'
+  const idTit = previa ? 'pvContato' : 'pfContato'
   return (
-    <section className="perfilsec" aria-labelledby={t} id={previa ? undefined : 'pfContatar'}>
-      <h3 className="flb" id={t}>
-        Contatar
+    <section className="perfilsec" aria-labelledby={idTit} id={previa ? undefined : 'pfContatar'}>
+      <h3 className="flb" id={idTit}>
+        {t('Contatar')}
       </h3>
       <div className="linha">
         {c.whatsapp && (
           <ItemDeContato href={'https://wa.me/' + c.whatsapp} externo>
             <LogoWhatsapp />
-            WhatsApp
+            {t('WhatsApp')}
           </ItemDeContato>
         )}
         {c.discord && (
@@ -288,7 +329,7 @@ export function Contatar({ c, previa }: Readonly<{ c: Contato; previa?: boolean 
         {c.email && (
           <ItemDeContato href={'mailto:' + c.email} title={c.email}>
             {GMAIL.test(c.email) ? <LogoGmail /> : <LogoGoogle />}
-            {GMAIL.test(c.email) ? 'Gmail' : 'E-mail'}
+            {GMAIL.test(c.email) ? 'Gmail' : t('E-mail')}
           </ItemDeContato>
         )}
       </div>
@@ -324,27 +365,6 @@ export function useVestePele<T extends HTMLElement>(tema: string | undefined, ac
   return ref
 }
 
-function SuasConquistas({ recarrega }: Readonly<{ recarrega: () => void }>) {
-  return (
-    <section className="perfilsec perfilcq" aria-labelledby="pfCq">
-      <h3 className="flb" id="pfCq">
-        Conquistas
-      </h3>
-      <div className="linha">
-        <span className="sm muted">O que você já fez no Grimório e as insígnias do seu perfil.</span>
-        <button
-          type="button"
-          className="btn sec m"
-          id="pfConquistas"
-          onClick={(e) => abreConquistas(e.currentTarget, recarrega)}
-        >
-          Conquistas
-        </button>
-      </div>
-    </section>
-  )
-}
-
 function CaixaDeConversa({ p, fechar }: Readonly<{ p: Perfil; fechar: () => void }>) {
   return (
     <button
@@ -353,11 +373,11 @@ function CaixaDeConversa({ p, fechar }: Readonly<{ p: Perfil; fechar: () => void
       id="pfConversa"
       onClick={() => {
         fechar()
-        import('./social-panel').then((m) => m.abrePainelSocial(null, p.id)).catch(() => undefined)
+        import('./social-panel').then((m) => m.abrePainelSocial(null, p.id, p)).catch(() => undefined)
       }}
     >
       <IconeConversa />
-      <span>{'Mandar uma mensagem para ' + p.nome + '…'}</span>
+      <span>{t('Mandar uma mensagem para {{nome}}…', { nome: p.nome })}</span>
     </button>
   )
 }
@@ -372,22 +392,29 @@ function CorpoPerfil({ id, fechar }: Readonly<{ id: number; fechar: () => void }
       .catch((e: unknown) => setErro(mensagemDeErro(e)))
   }, [id])
   useEffect(carrega, [carrega])
-  const ref = useVestePele<HTMLDivElement>(p?.tema, '.sheet')
 
   if (erro) return <ErroAoCarregar texto={erro} tentar={carrega} />
-  if (!p) return <CarregandoLista linhas={4} rotulo="Carregando o perfil" />
+  if (!p) return <CarregandoLista linhas={4} rotulo={t('Carregando o perfil')} />
+  return <PerfilAberto p={p} carrega={carrega} fechar={fechar} />
+}
+
+function PerfilAberto({ p, carrega, fechar }: Readonly<{ p: Perfil; carrega: () => void; fechar: () => void }>) {
+  const ref = useVestePele<HTMLDivElement>(p.tema, '.sheet')
   return (
     <div className="perfiljan" ref={ref}>
       <FundoDoMundo tema={p.tema} />
-      {p.eu && <p className="sm muted m0 perfilaviso">É assim que os outros veem o seu perfil.</p>}
-      <CartaoDoPerfil p={p} acoes={<Acoes p={p} recarrega={carrega} />} />
-      {p.amizade === 'amigo' && <CaixaDeConversa p={p} fechar={fechar} />}
-      {p.eu && <SuasConquistas recarrega={carrega} />}
+      {p.eu && <p className="sm muted m0 perfilaviso">{t('É assim que os outros veem o seu perfil.')}</p>}
+      <CartaoDoPerfil
+        p={p}
+        acoes={<Acoes p={p} recarrega={carrega} />}
+        escolher={p.eu ? (origem) => abreConquistas(origem, carrega) : undefined}
+      />
+      {(p.amizade === 'amigo' || p.falaComAdmin) && <CaixaDeConversa p={p} fechar={fechar} />}
       {temContato(p.contato) && <Contatar c={p.contato} />}
       <EmComum p={p} />
       <section className="perfilsec" aria-labelledby="pfCamps">
         <h3 className="flb" id="pfCamps">
-          Campanhas
+          {t('Campanhas')}
         </h3>
         <Campanhas p={p} fechar={fechar} />
       </section>
@@ -397,7 +424,7 @@ function CorpoPerfil({ id, fechar }: Readonly<{ id: number; fechar: () => void }
 
 export function abrePerfil(id: number, origem?: Element | null): void {
   const meu = id === lojaApp.get().eu?.id
-  janela(meu ? 'Seu perfil' : 'Perfil', (fechar) => <CorpoPerfil id={id} fechar={fechar} />, {
+  janela(meu ? t('Seu perfil') : t('Perfil'), (fechar) => <CorpoPerfil id={id} fechar={fechar} />, {
     origem,
     classe: 'perfilsheet',
   })

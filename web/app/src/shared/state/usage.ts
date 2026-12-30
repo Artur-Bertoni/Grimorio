@@ -27,5 +27,10 @@ export function contaUso(evento: string): void {
   const dia = diaDoUso()
   const novo = primeiraDoDia(dia)
   if (novo) gravarLocal(CHAVE, JSON.stringify({ d: dia }))
-  api('/api/metrica', { method: 'POST', body: { evento, novo } }).catch(() => undefined)
+  const semConta = location.pathname === '/campanhas'
+  if (semConta && evento !== 'tela:campanhas') return
+  api(semConta ? '/api/publico/visita' : '/api/metrica', {
+    method: 'POST',
+    body: semConta ? { pagina: 'campanhas', novo } : { evento, novo },
+  }).catch(() => undefined)
 }

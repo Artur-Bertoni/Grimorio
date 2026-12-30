@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import {
   useEffect,
   useRef,
@@ -202,27 +203,33 @@ export function useOrdena<T extends HTMLElement = HTMLElement>({ n, eixo = 'y', 
     if (para < 0 || para >= total || para === de) return
     focoDepois.current = para
     ultimo.current.move(de, para)
-    anunciar('Posição ' + (para + 1) + ' de ' + total + '.')
+    anunciar(traduz('Posição {{para}} de {{total}}.', { para: para + 1, total }))
   }
 
   function abreMenu(alca: HTMLElement, i: number): void {
     const total = ultimo.current.n
     if (total < 2) return
     const ops: ItemMenu[] = []
-    const tras = eixo === 'x' ? 'para trás' : 'acima'
-    const frente = eixo === 'x' ? 'para a frente' : 'abaixo'
+    const tras = eixo === 'x' ? traduz('para trás') : 'acima'
+    const frente = eixo === 'x' ? traduz('para a frente') : 'abaixo'
     if (i > 0)
-      ops.push({ valor: '0', rotulo: 'Para o início' }, { valor: String(i - 1), rotulo: 'Uma posição ' + tras })
+      ops.push(
+        { valor: '0', rotulo: traduz('Para o início') },
+        { valor: String(i - 1), rotulo: traduz('Uma posição {{tras}}', { tras }) },
+      )
     if (i < total - 1)
       ops.push(
-        { valor: String(i + 1), rotulo: 'Uma posição ' + frente },
-        { valor: String(total - 1), rotulo: 'Para o fim' },
+        { valor: String(i + 1), rotulo: traduz('Uma posição {{frente}}', { frente }) },
+        { valor: String(total - 1), rotulo: traduz('Para o fim') },
       )
     for (let k = 0; k < total && ops.length < 14; k++) {
       if (k === i || k === i + 1) continue
-      ops.push({ valor: String(k > i ? k - 1 : k), rotulo: 'Antes de: ' + encurta(ultimo.current.rotulo(k)) })
+      ops.push({
+        valor: String(k > i ? k - 1 : k),
+        rotulo: traduz('Antes de: {{encurta}}', { encurta: encurta(ultimo.current.rotulo(k)) }),
+      })
     }
-    menu(alca, 'Mover para', ops, (v) => moverPara(i, Number(v)), { alinha: 'esquerda' })
+    menu(alca, traduz('Mover para'), ops, (v) => moverPara(i, Number(v)), { alinha: 'esquerda' })
   }
 
   function comeca(e: EventoPonteiro<HTMLElement>, i: number): void {
@@ -282,7 +289,7 @@ export function useOrdena<T extends HTMLElement = HTMLElement>({ n, eixo = 'y', 
     alca: (i: number) => ({
       type: 'button' as const,
       className: 'alca',
-      title: 'Arraste para mudar a ordem',
+      title: traduz('Arraste para mudar a ordem'),
       onKeyDown: (e: EventoTecla<HTMLElement>) => tecla(e, i),
       onClick: (e: { currentTarget: HTMLElement; preventDefault: () => void }) => {
         e.preventDefault()

@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { VIZ4 } from './molds-common'
 import {
   cada,
@@ -160,12 +161,12 @@ export function caverna(r: Sorteio): Planta {
   if (ehMina) mina(p, ent, chao, largas)
   const agua = reg.filter((c) => p.mat.get(c[0], c[1]) === 'agua')
   const ag = agua[Math.floor(agua.length / 2)]
-  if (ag) marca(p, 'Água rasa: terreno difícil', ag[0] + 0.5, ag[1] + 0.5, 'aviso')
-  marca(p, 'Covil', longe[0] + 0.5, longe[1] - 0.3, 'sangue')
-  npcs(p, 'Criatura da caverna', 1, longe[0] - 2, longe[1] - 2, 5, 5)
+  if (ag) marca(p, traduz('Água rasa: terreno difícil'), ag[0] + 0.5, ag[1] + 0.5, 'aviso')
+  marca(p, traduz('Covil'), longe[0] + 0.5, longe[1] - 0.3, 'sangue')
+  npcs(p, traduz('Criatura da caverna'), 1, longe[0] - 2, longe[1] - 2, 5, 5)
   r.mistura(largas)
     .slice(0, 3)
-    .forEach((c, i) => poe(p, 'Habitante da gruta ' + (i + 1), [c[0], c[1], 1, 1], true))
+    .forEach((c, i) => poe(p, traduz('Habitante da gruta {{i}}', { i: i + 1 }), [c[0], c[1], 1, 1], true))
   pjs(p, 0, ent[1], 4, 2)
   return p
 }

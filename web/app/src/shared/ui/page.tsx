@@ -1,5 +1,6 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { AnimatePresence, motion } from 'motion/react'
-import { useId, useState, type ReactNode, type Ref } from 'react'
+import { useId, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useNivel } from '@/motion/level'
 import { BotaoGuia } from './guide-button'
 import { IconeOlho } from './icons'
@@ -50,11 +51,11 @@ function BotaoOlho({ rotulo, visto, troca }: Readonly<{ rotulo: string; visto: b
       type="button"
       className="ibtn ico olho"
       aria-pressed={visto}
-      title={visto ? 'Esconder' : 'Mostrar'}
+      title={visto ? traduz('Esconder') : traduz('Mostrar')}
       onClick={troca}
     >
       <IconeOlho aberto={!visto} />
-      <span className="sr-only">Mostrar {rotulo.toLowerCase()}</span>
+      <span className="sr-only">{traduz('Mostrar {{rotulo}}', { rotulo: rotulo.toLowerCase() })}</span>
     </button>
   )
 }
@@ -82,11 +83,17 @@ export function Campo({
   const [visto, setVisto] = useState(false)
   const id = idFixo ?? gerado
   const descr = [dica ? id + '-d' : '', erro ? id + '-e' : ''].filter(Boolean).join(' ') || undefined
-  const grupo = !!(sensivel || antes)
+  const grupo = !!(sensivel || antes || tipo === 'password')
   const senha = tipo === 'password'
+  const comOlho = sensivel || senha
+  const entradaRef = useRef<HTMLInputElement | null>(null)
   const entrada = (
     <input
-      ref={campoRef}
+      ref={(el) => {
+        entradaRef.current = el
+        if (typeof campoRef === 'function') campoRef(el)
+        else if (campoRef) campoRef.current = el
+      }}
       id={idFixo}
       className="inp"
       type={senha && visto ? 'text' : tipo}
@@ -122,7 +129,17 @@ export function Campo({
         <span className="inpgrupo" data-oculto={sensivel && !senha && !visto ? '' : undefined}>
           {antes}
           {entrada}
-          {sensivel && <BotaoOlho rotulo={rotulo} visto={visto} troca={() => setVisto((v) => !v)} />}
+          {comOlho && (
+            <BotaoOlho
+              rotulo={rotulo}
+              visto={visto}
+              troca={() => {
+                const naTela = entradaRef.current?.value ?? ''
+                if (senha && naTela && naTela !== valor) muda(naTela)
+                setVisto((v) => !v)
+              }}
+            />
+          )}
         </span>
       ) : (
         entrada

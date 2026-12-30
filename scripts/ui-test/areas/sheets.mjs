@@ -17,13 +17,18 @@ export default async function areaFichas() {
   await zera();
 
   titulo('fichas do mestre');
-  await vaiPara('#/c/1/elenco/fichas');
-  ok(/nenhuma ficha/i.test(await pg.locator('#fxList').innerText()), 'sem fichas, a lista diz como comecar');
-  ok((await pg.locator('#fxPdf, #fxLivros').count()) === 0 && (await pg.locator('#fxNova').getAttribute('aria-haspopup')) === 'menu', 'criar fica num botao so, com menu');
-  await escolhe('#fxNova', 'Em branco');
+  await vaiPara('#/c/1/elenco');
+  await pg.locator('#elNovo').click();
   await espera(900);
+  await pg.locator('.ov [data-f=nome]').fill('Nova');
+  await pg.keyboard.press('Control+Enter');
+  await pg.locator('.ov [data-ps=ficha]').click();
+  await espera(600);
+  ok((await pg.locator(ficha + ' .fxtopo.ed').count()) === 0 && (await pg.locator(ficha + ' .fxsec').count()) > 0, 'a ficha nasce pelo modelo, pronta para jogar');
+  await pg.locator(ficha + ' .fxtopo .edb').first().click();
+  await espera(300);
   ok(await pg.locator(ficha + ' .fxtopo.ed #fxNome').isVisible() && (await pg.locator(ficha + ' .fxsec.ed').count()) === 0,
-    'a ficha nova abre com o topo em edicao e o resto de jogo');
+    'o lapis abre so o topo');
   ok(await pg.evaluate(() => document.activeElement?.id) === 'fxNome', 'o foco vai para o nome');
   await pg.locator('#fxNome').fill('Aria');
   await pg.locator('#fxVisao').fill('9');
@@ -111,16 +116,11 @@ export default async function areaFichas() {
   await fecha();
 
   titulo('fichas: lista, dono e modelo');
-  ok((await pg.locator('#fxList [data-ficha]').count()) === 1, 'a ficha aparece na lista');
-  await pg.locator('#fxBusca').fill('zzz');
-  await espera(300);
-  ok(/com esse nome/.test(await pg.locator('#fxList').innerText()), 'a busca filtra pelo nome');
-  await pg.locator('#fxBusca').fill('ARI');
-  await espera(300);
-  ok((await pg.locator('#fxList [data-ficha]').count()) === 1, 'a busca ignora maiusculas');
-  await pg.locator('#fxBusca').fill('');
-  await pg.locator('#fxList [data-ficha]').first().click();
+  const daAria = pg.locator('#view .pc', { hasText: 'Aria' });
+  ok((await daAria.count()) === 1, 'o cartao acompanha o nome da ficha');
+  await escolhe('#view .pc:has-text("Aria") [data-elmais]', /Abrir a ficha/i);
   await espera(700);
+  ok((await pg.locator('.ov [data-ps=ficha]').getAttribute('aria-pressed')) === 'true', 'Abrir a ficha abre direto nela');
   await pg.locator(ficha + ' .fxlapis .edb').click();
   await espera(900);
   await pg.locator('#fxDono').selectOption('2');
@@ -129,43 +129,50 @@ export default async function areaFichas() {
   ok(l[0].jogador === true && l[0].donoId === 2, 'o mestre entrega a ficha a alguem da mesa');
   await fecha();
   await fecha();
-  ok((await pg.locator('#fxList .fxgtit').count()) === 1 && /personagens/i.test(await pg.locator('#fxList .fxgtit').innerText()), 'a lista separa personagens');
-  await pg.locator('#fxModelo').click();
-  await espera(500);
-  ok(await pg.locator('.ov [data-f=formula]').count() === 1, 'o modelo da ficha abre num formulario');
-  await fecha();
-  await pg.locator('#fxList [data-fxmais]').first().click();
+  ok((await pg.locator('[data-elgrupo=personagens] .pc', { hasText: 'Aria' }).count()) === 1, 'com dono, ela passa para os jogaveis');
+  await pg.locator('#view .pc', { hasText: 'Aria' }).locator('[data-elmais]').click();
   const acoes = await pg.locator('.menu [role=menuitem]').allInnerTexts();
-  ok(acoes.some((x) => /Editar/.test(x)) && acoes.some((x) => /Usar como modelo/.test(x)) && acoes.some((x) => /Apagar/.test(x)),
-    'o menu da ficha traz editar, usar como modelo e apagar', acoes);
+  ok(acoes.some((x) => /Abrir a ficha/i.test(x)) && acoes.some((x) => /Usar como modelo/.test(x)) && acoes.some((x) => /Apagar/.test(x)),
+    'o menu traz abrir a ficha, usar como modelo e apagar', acoes);
+  await pg.keyboard.press('Escape');
+  await espera(300);
+
+  titulo('ficha: o modelo, numa janela igual a dela');
+  await pg.locator('#fxModelo').click();
+  await espera(600);
+  ok((await pg.locator(ficha + ' #fxFormula').count()) === 1 && (await pg.locator(ficha + ' .fxsec').count()) > 0, 'o modelo se edita com o desenho da ficha');
+  await pg.locator('#fxModSec').click();
+  await espera(500);
+  await pg.keyboard.type('Amuletos');
+  await pg.keyboard.press('Enter');
+  await espera(1200);
+  const modelo = async () => JSON.parse((await (await ctx.request.get(B + '/api/c/1/mesa')).json()).json).fichaModelo ?? [];
+  ok((await modelo()).some((c) => c.sec === 'Amuletos'), 'a secao nova entra no modelo', await modelo());
+  await pg.locator('#fxFormula').fill('2d6+{v}');
+  await espera(1200);
+  ok(JSON.parse((await (await ctx.request.get(B + '/api/c/1/mesa')).json()).json).fichaFormula === '2d6+{v}', 'e a rolagem tambem');
+  await pg.locator('#fxFormula').fill('1d20+{v}');
+  await espera(1200);
+  await fecha();
   await fecha();
 
   titulo('fichas: importar de PDF');
   const pdf = await (await ctx.request.get(B + '/__ficha.pdf')).body();
+  await pg.locator('#elNovo').click();
+  await espera(900);
+  await pg.locator('.ov [data-f=nome]').fill('Lia');
+  await pg.locator('.ov [data-f=base]').selectOption('pdf');
   const escolha = pg.waitForEvent('filechooser');
-  await escolhe('#fxNova', 'De um PDF');
+  await pg.locator('.ov [data-ok]').click();
   await (await escolha).setFiles({ name: 'lia.pdf', mimeType: 'application/pdf', buffer: pdf });
   await pg.locator('.ov [data-fim]').waitFor({ timeout: 15000 }).catch(() => {});
   ok(/Li \d+ campos/i.test(await pg.locator('.ov .tarefafim').innerText().catch(() => '')), 'a importacao conta os campos lidos');
   await pg.locator('.ov [data-ok]').click();
   await espera(900);
-  ok((await pg.locator('#fxNome').inputValue().catch(() => '')) === 'Lia', 'a ficha importada abre para conferir, com o nome achado');
+  ok(/Lia/.test(await pg.locator('.ov .stit').innerText().catch(() => '')), 'a pessoa abre com a ficha importada');
   const lia = JSON.parse(((await fichas()).find((f) => f.nome === 'Lia') || { json: '{"campos":[]}' }).json).campos;
   ok(lia.some((c) => c.tipo === 'barra' && c.val === '7' && c.max === '10'), 'Vida 7/10 vira barra', lia);
   await fecha();
-  await fecha();
-
-  titulo('elenco: abrir a ficha');
-  const g = JSON.parse((await (await ctx.request.get(B + '/api/c/1/guia')).json()).json);
-  const doc = await (await ctx.request.get(B + '/api/c/1/guia')).json();
-  g.elenco.personagens[0].fichaId = id;
-  await ctx.request.put(B + '/api/c/1/guia', { data: { json: JSON.stringify(g), versao: doc.versao } });
-  await vaiPara('#/c/1/elenco/personagens');
-  await pg.reload();
-  await espera(1500);
-  await escolhe('[data-elmais]', /Abrir a ficha/i);
-  await espera(800);
-  ok(/Aria/.test(await pg.locator('.ov .stit').innerText().catch(() => '')), 'o cartao do personagem abre a ficha ligada');
   await fecha();
 
   await dadosERolagens();

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es-419">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soy una tetera · Grimório</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#130d0f">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<style>
+:root{--bg:#0a0708;--bg2:#130d0f;--line2:#48313a;--fg:#ece4d9;--fg2:#b7a9a2;--gold:#c9a227;--sobre-gold:#140e02;--blood:#b3122a;--blood2:#e75064;
+--disp:"Cinzel",Georgia,serif;--body:"Spectral",Georgia,serif;--ui:"Barlow Condensed","Arial Narrow",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{font-size:clamp(16px,calc(11px + .36vw),18px)}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:1rem/1.6 var(--body);padding:1.5rem 1rem;text-align:center}
+main{max-width:30rem}
+.num{font:800 clamp(4rem,16vw,7rem)/1 var(--disp);color:var(--blood2);letter-spacing:.06em;margin:0}
+h1{font:700 clamp(1.4rem,4.5vw,1.9rem)/1.2 var(--disp);margin:.5rem 0 .75rem}
+p{color:var(--fg2);margin:0 0 1.5rem}
+a.btn{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.25rem;border:1px solid var(--gold);border-radius:.5rem;color:var(--gold);
+  font:600 1rem/1 var(--ui);text-decoration:none}
+a.btn:hover{background:var(--gold);color:var(--sobre-gold)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ambsite{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html:is([data-int="minimo"],[data-int="desligado"]) .ambsite{display:none}
+.bule{position:relative;width:min(20rem,86vw);margin:0 auto .5rem}
+.bule svg{display:block;width:100%;height:auto;overflow:visible}
+.corpo{transform-box:view-box;transform-origin:96px 74px;transition:transform .7s cubic-bezier(.4,0,.2,1)}
+.jorro{stroke-dasharray:26;stroke-dashoffset:26}
+.cha{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--cha,0));transition:transform 1.1s .55s cubic-bezier(.3,0,.3,1)}
+.fumo path{opacity:0;animation:fumo 4.6s ease-in-out infinite}
+.fumo path:nth-child(2){animation-delay:1.5s}
+.fumo path:nth-child(3){animation-delay:3s}
+.serve .corpo{transform:rotate(-24deg)}
+.serve .jorro{animation:jorra 1.5s .55s ease-in-out both}
+@keyframes jorra{0%{stroke-dashoffset:26}30%,70%{stroke-dashoffset:0}100%{stroke-dashoffset:-26}}
+@keyframes fumo{0%{opacity:0;transform:translateY(6px)}35%{opacity:.5}100%{opacity:0;transform:translateY(-12px)}}
+button.btn{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.25rem;border:0;border-radius:.5rem;background:var(--gold);color:var(--sobre-gold);
+  font:600 1rem/1 var(--ui);cursor:var(--cursor-ponteiro,pointer);--cursor-leitura:var(--cursor-ponteiro)}
+.volta{display:block;margin-top:1rem;color:var(--fg2);font:1rem/1.4 var(--ui)}
+@media (prefers-reduced-motion:reduce){.dado.rola svg{animation:none}}
+html[data-fx="off"] .dado.rola svg{animation:none}
+@view-transition{navigation:auto}
+</style>
+<script src="/js/site-theme.js"></script>
+<script src="/js/site-textos-es.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-418.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="bule" id="bule"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 104" aria-hidden="true">
+    <defs>
+      <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in srgb,var(--blood) 70%,var(--fg))"/><stop offset="1" stop-color="color-mix(in srgb,var(--blood) 60%,var(--bg))"/></linearGradient>
+      <clipPath id="xicara"><path d="M16 78H48C48 91 41 97 32 97S16 91 16 78Z"/></clipPath>
+    </defs>
+    <ellipse cx="96" cy="99" rx="36" ry="3.4" fill="var(--bg)" fill-opacity=".6"/><ellipse cx="32" cy="100" rx="21" ry="2.6" fill="var(--bg)" fill-opacity=".6"/>
+    <path class="jorro" d="M39.5 66C34 66 32 71 32 86" fill="none" stroke="color-mix(in srgb,var(--gold) 80%,var(--blood))" stroke-width="2.6" stroke-linecap="round"/>
+    <g class="corpo">
+      <g class="fumo" fill="none" stroke="var(--fg2)" stroke-width="1.6" stroke-linecap="round"><path d="M50 40C46 35 53 32 49 26"/><path d="M53 41C49 34 57 30 53 23"/><path d="M47 41C44 37 49 34 46 30"/></g>
+      <path d="M121 47C143 42 149 80 118 84" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M121 47C143 42 149 80 118 84" fill="none" stroke="url(#metal)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M76 84C60 80 62 54 47 46L53 43C71 50 70 62 79 64Z" fill="url(#metal)" stroke="var(--gold)" stroke-width="1.2" stroke-linejoin="round"/>
+      <g transform="translate(61.2 27.6) scale(2.9)"><polygon points="12,1.5 7,8.5 17,8.5" fill="var(--blood)"/><polygon points="12,1.5 7,8.5 17,8.5" fill="var(--fg)" fill-opacity="0.28"/><polygon points="12,1.5 2.9,6.75 7,8.5" fill="var(--blood)"/><polygon points="12,1.5 2.9,6.75 7,8.5" fill="var(--fg)" fill-opacity="0.15"/><polygon points="12,1.5 21.1,6.75 17,8.5" fill="var(--blood)"/><polygon points="12,1.5 21.1,6.75 17,8.5" fill="var(--fg)" fill-opacity="0.06"/><polygon points="2.9,6.75 2.9,17.25 7,8.5" fill="var(--blood)"/><polygon points="2.9,6.75 2.9,17.25 7,8.5" fill="var(--bg)" fill-opacity="0.08"/><polygon points="21.1,6.75 21.1,17.25 17,8.5" fill="var(--blood)"/><polygon points="21.1,6.75 21.1,17.25 17,8.5" fill="var(--bg)" fill-opacity="0.32"/><polygon points="2.9,17.25 7,8.5 12,17.2" fill="var(--blood)"/><polygon points="2.9,17.25 7,8.5 12,17.2" fill="var(--bg)" fill-opacity="0.17"/><polygon points="21.1,17.25 17,8.5 12,17.2" fill="var(--blood)"/><polygon points="21.1,17.25 17,8.5 12,17.2" fill="var(--bg)" fill-opacity="0.38"/><polygon points="2.9,17.25 12,22.5 12,17.2" fill="var(--blood)"/><polygon points="2.9,17.25 12,22.5 12,17.2" fill="var(--bg)" fill-opacity="0.34"/><polygon points="21.1,17.25 12,22.5 12,17.2" fill="var(--blood)"/><polygon points="21.1,17.25 12,22.5 12,17.2" fill="var(--bg)" fill-opacity="0.51"/><polygon points="7,8.5 17,8.5 12,17.2" fill="var(--blood)"/><polygon points="7,8.5 17,8.5 12,17.2" fill="var(--fg)" fill-opacity="0.31"/><g fill="none" stroke="var(--gold)" stroke-width=".45" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".9"><polygon points="12,1.5 21.1,6.75 21.1,17.25 12,22.5 2.9,17.25 2.9,6.75"/><polygon points="7,8.5 17,8.5 12,17.2"/><path d="M12 1.5 7 8.5M12 1.5 17 8.5M2.9 6.75 7 8.5M21.1 6.75 17 8.5M2.9 17.25 7 8.5M2.9 17.25 12 17.2M21.1 17.25 17 8.5M21.1 17.25 12 17.2M12 22.5V17.2"/></g></g>
+      <path d="M84 33C86 24 106 24 108 33Z" fill="url(#metal)" stroke="var(--gold)" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="96" cy="22.5" r="3.6" fill="var(--gold)"/><circle cx="94.8" cy="21.3" r="1.1" fill="var(--fg)" fill-opacity=".7"/>
+    </g>
+    <g clip-path="url(#xicara)"><rect class="cha" x="14" y="81" width="36" height="17" fill="color-mix(in srgb,var(--gold) 70%,var(--blood))"/></g>
+    <path d="M16 78H48C48 91 41 97 32 97S16 91 16 78Z" fill="var(--fg)" fill-opacity=".07" stroke="var(--fg2)" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M48 82C56 80 56 91 45 90" fill="none" stroke="var(--fg2)" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M14 99.4H50" stroke="var(--fg2)" stroke-width="1.8" stroke-linecap="round"/>
+  </svg></div>
+  <h1>418: soy una tetera</h1>
+  <p id="buleFala" role="status" aria-live="polite">Café no hago. Pero la mesa se ve cansada, y té sí tengo.</p>
+  <button type="button" class="btn" id="serveCha">Servir un té</button>
+  <a class="volta" href="/es/">Volver a la mesa</a>
+</main>
+</body>
+</html>

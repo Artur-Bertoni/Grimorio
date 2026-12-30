@@ -44,6 +44,7 @@ public class PacoteService {
     private static final String DIR_INDICE = "indice/";
     private static final String EXT_JSON = ".json";
     private static final String DIR_IMG = "img/";
+    private static final String CAMPO_ID = "id";
     private static final String CAMPO_FICHAS = "fichas";
     private static final String CAMPO_NOME = "nome";
     private static final String CAMPO_MAPAS = "mapas";
@@ -156,6 +157,7 @@ public class PacoteService {
         Map<Long, String> nomes = new HashMap<>();
         for (Ficha f : fichas.findByCampanhaIdOrderByNomeAsc(campanhaId)) {
             ObjectNode o = fs.addObject();
+            o.put(CAMPO_ID, f.getId());
             o.put(CAMPO_NOME, f.getNome());
             o.put("dono", nomes.computeIfAbsent(f.getUsuarioId(),
                     k -> usuarios.findById(k).map(Usuario::getNome).orElse("")));
@@ -237,6 +239,8 @@ public class PacoteService {
         private final boolean comMapas;
         private final Map<String, ArmazenamentoMidia.Gravado> gravados = new LinkedHashMap<>();
         private final Map<String, JsonNode> meta = new HashMap<>();
+        private final Map<Long, Long> fichaNova = new HashMap<>();
+        private final Map<Long, Long> mapaNovo = new HashMap<>();
         private String nomeCampanha;
         private int indices;
         private int imagens;
@@ -284,11 +288,26 @@ public class PacoteService {
             nomeCampanha = n.path(CAMPO_NOME).asString("");
             aplicarCampanha(campanhaId, n);
             nFichas = importarFichas(campanhaId, usuarioId, n.path(CAMPO_FICHAS));
-            if (comMapas) nMapas = mapas.importar(campanhaId, n.path(CAMPO_MAPAS));
+            if (comMapas) nMapas = mapas.importar(campanhaId, n.path(CAMPO_MAPAS), mapaNovo);
             for (JsonNode m : n.path("midia")) meta.put(relDoArquivo(m.path("arquivo").asString("")), m);
             if (!substituirGuia) return;
+            religa(n.path("guia").path("elenco"));
             trocouGuia = gravarDocumento(DocumentoService.GUIA, n.get("guia"));
             trocouMesa = gravarDocumento(DocumentoService.MESA, n.get("mesa"));
+        }
+
+        private void religa(JsonNode elenco) {
+            religa(elenco.path("personagens"), "fichaId", fichaNova);
+            religa(elenco.path("npcs"), "fichaId", fichaNova);
+            religa(elenco.path("locais"), "mapaId", mapaNovo);
+        }
+
+        private void religa(JsonNode lista, String campo, Map<Long, Long> novos) {
+            for (JsonNode x : lista) {
+                if (!(x instanceof ObjectNode o) || o.path(campo).isMissingNode()) continue;
+                Long novo = novos.get(o.path(campo).asLong(-1));
+                o.put(campo, novo == null ? "" : novo.toString());
+            }
         }
 
         private boolean gravarDocumento(String chave, JsonNode conteudo) {
@@ -316,18 +335,22 @@ public class PacoteService {
 
         private int importarFichas(Long campanhaId, Long usuarioId, JsonNode lista) {
             if (usuarioId == null || !lista.isArray()) return 0;
-            Set<String> tem = new HashSet<>();
-            for (Ficha f : fichas.findByCampanhaIdOrderByNomeAsc(campanhaId)) tem.add(f.getNome());
+            Map<String, Long> tem = new HashMap<>();
+            for (Ficha f : fichas.findByCampanhaIdOrderByNomeAsc(campanhaId)) tem.putIfAbsent(f.getNome(), f.getId());
             int n = 0;
             for (JsonNode o : lista) {
                 if (n >= MAX_FICHAS) break;
                 Ficha f = fichaDoPacote(o);
-                if (f != null && tem.add(f.getNome())) {
+                if (f == null) continue;
+                Long id = tem.get(f.getNome());
+                if (id == null) {
                     f.setCampanhaId(campanhaId);
                     f.setUsuarioId(usuarioId);
-                    fichas.save(f);
+                    id = fichas.save(f).getId();
+                    tem.put(f.getNome(), id);
                     n++;
                 }
+                if (o.path(CAMPO_ID).isNumber()) fichaNova.put(o.path(CAMPO_ID).asLong(), id);
             }
             return n;
         }

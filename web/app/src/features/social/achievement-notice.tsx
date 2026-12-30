@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { useEffect } from 'react'
 import { api, ouveEscritas } from '@/shared/lib/api'
 import { avisoAcao } from '@/shared/layers/layers'
@@ -22,10 +23,11 @@ const mostradas = new Set<string>()
 export function mensagemDeConquistas(novas: Nova[]): string {
   const primeira = novas[0]
   const info = primeira ? catalogoDeConquistas()[primeira.id] : undefined
-  if (novas.length !== 1 || !primeira || !info) return novas.length + ' conquistas novas'
-  if (info.unica) return 'Conquista nova: ' + info.nome
-  if (primeira.nivel > 1) return info.nome + ' subiu para ' + nomeDoNivel(primeira.nivel).toLowerCase()
-  return 'Conquista nova: ' + info.nome + ', ' + nomeDoNivel(primeira.nivel).toLowerCase()
+  if (novas.length !== 1 || !primeira || !info) return traduz('{{n}} conquistas novas', { n: novas.length })
+  if (info.unica) return traduz('Selo novo: {{nome}}', { nome: info.nome })
+  if (primeira.nivel > 1)
+    return traduz('{{nome}} subiu para {{x}}', { nome: info.nome, x: nomeDoNivel(primeira.nivel).toLowerCase() })
+  return traduz('Conquista nova: {{nome}}, {{x}}', { nome: info.nome, x: nomeDoNivel(primeira.nivel).toLowerCase() })
 }
 
 function aindaNaoMostradas(r: MinhasConquistas): Nova[] {
@@ -34,7 +36,10 @@ function aindaNaoMostradas(r: MinhasConquistas): Nova[] {
 
 function mostra(novas: Nova[]): void {
   for (const n of novas) mostradas.add(n.id + ':' + n.nivel)
-  avisoAcao(mensagemDeConquistas(novas), 'Ver conquistas', () => abreConquistas(null), { tipo: 'ok', duracao: NA_TELA })
+  avisoAcao(mensagemDeConquistas(novas), traduz('Ver conquistas'), () => abreConquistas(null), {
+    tipo: 'ok',
+    duracao: NA_TELA,
+  })
   api('/api/eu/conquistas/avisadas', { method: 'POST' }).catch(() => undefined)
 }
 

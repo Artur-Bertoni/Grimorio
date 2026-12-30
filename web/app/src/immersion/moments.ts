@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { api } from '@/shared/lib/api'
 import { avisosAoVivo } from '@/shared/state/live-status'
 import { lojaApp, vocabAgora } from '@/shared/state/state'
@@ -55,7 +56,7 @@ async function disparaMomento(tipo: TipoMomento, x: Extra = {}): Promise<void> {
     })
     if (!avisosAoVivo()) recebeMomento({ momento: tipo, texto: x.texto, quem, privado: !!x.para })
   } catch {
-    aviso('Não consegui mostrar para a mesa agora.', 'erro')
+    aviso(t('Não consegui mostrar para a mesa agora.'), 'erro')
   }
 }
 
@@ -75,16 +76,16 @@ async function jogadores(): Promise<Membro[]> {
 }
 
 function pedeQuem(tipo: 'nivel' | 'queda', origem: HTMLElement): void {
-  const titulo = tipo === 'nivel' ? 'Subiu de nível' : 'Queda'
+  const titulo = tipo === 'nivel' ? t('Subiu de nível') : t('Queda')
   formulario(
     titulo,
     [
-      { k: 'quem', rot: 'Quem', obrig: true },
-      { k: 'texto', rot: tipo === 'nivel' ? 'O que ganhou' : 'Palavras de despedida', tipo: 'area' },
+      { k: 'quem', rot: t('Quem'), obrig: true },
+      { k: 'texto', rot: tipo === 'nivel' ? t('O que ganhou') : t('Palavras de despedida'), tipo: 'area' },
     ],
     { quem: '', texto: '' },
     {
-      rotSalvar: 'Mostrar para a mesa',
+      rotSalvar: t('Mostrar para a mesa'),
       origem,
       salvar: (c) => disparaMomento(tipo, { quem: c.quem, texto: c.texto }),
     },
@@ -95,22 +96,22 @@ async function pedeMensagem(origem: HTMLElement): Promise<void> {
   const { vmin } = vocabAgora()
   const lista = await jogadores()
   formulario(
-    'Mensagem',
+    t('Mensagem'),
     [
-      { k: 'texto', rot: 'Mensagem', tipo: 'area', obrig: true },
+      { k: 'texto', rot: t('Mensagem'), tipo: 'area', obrig: true },
       {
         k: 'para',
-        rot: 'Para',
+        rot: t('Para'),
         tipo: 'sel',
         ops: [
-          ['', 'Toda a ' + vmin('mesa')],
+          ['', t('Toda a {{mesa}}', { mesa: vmin('mesa') })],
           ...lista.map((m): [string, string] => [String(m.usuarioId), m.nome || m.login]),
         ],
       },
     ],
     { texto: '', para: '' },
     {
-      rotSalvar: 'Enviar',
+      rotSalvar: t('Enviar'),
       origem,
       salvar: (c) => disparaMomento('mensagem', { texto: c.texto, para: c.para ? Number(c.para) : null }),
     },
@@ -120,18 +121,26 @@ async function pedeMensagem(origem: HTMLElement): Promise<void> {
 export function menuMomentos(ancora: HTMLElement, sessao?: { numero?: unknown; titulo: string }): void {
   const { vmin } = vocabAgora()
   const itens = [
-    ...(sessao ? [{ valor: 'sessao', rotulo: 'Abrir a ' + vmin('sessao') + ' para todos', dica: sessao.titulo }] : []),
-    { valor: 'combate', rotulo: 'Começar um combate' },
-    { valor: 'fim-combate', rotulo: 'Encerrar o combate' },
-    { valor: 'descanso', rotulo: 'Descanso' },
-    { valor: 'nivel', rotulo: 'Subiu de nível…' },
-    { valor: 'queda', rotulo: 'Queda de um personagem…' },
-    { valor: 'mensagem', rotulo: 'Mensagem…' },
-    { valor: 'imersao', rotulo: 'Imersão', dica: ROTULO_INTENSIDADE[intensidadeAgora()] },
+    ...(sessao
+      ? [
+          {
+            valor: 'sessao',
+            rotulo: t('Abrir a {{sessao}} para todos', { sessao: vmin('sessao') }),
+            dica: sessao.titulo,
+          },
+        ]
+      : []),
+    { valor: 'combate', rotulo: t('Começar um combate') },
+    { valor: 'fim-combate', rotulo: t('Encerrar o combate') },
+    { valor: 'descanso', rotulo: t('Descanso') },
+    { valor: 'nivel', rotulo: t('Subiu de nível…') },
+    { valor: 'queda', rotulo: t('Queda de um personagem…') },
+    { valor: 'mensagem', rotulo: t('Mensagem…') },
+    { valor: 'imersao', rotulo: t('Imersão'), dica: ROTULO_INTENSIDADE[intensidadeAgora()] },
   ]
   menu(
     ancora,
-    'Momentos',
+    t('Momentos'),
     itens,
     (v) => {
       if (v === 'imersao') menuImersao(ancora)
@@ -150,10 +159,18 @@ export function menuMomentos(ancora: HTMLElement, sessao?: { numero?: unknown; t
 /* ---------- INTENSIDADE RAPIDA ---------- */
 
 export const ROTULO_INTENSIDADE: Record<Intensidade, string> = {
-  epico: 'Épico',
-  equilibrado: 'Equilibrado',
-  minimo: 'Mínimo',
-  desligado: 'Desligado',
+  get epico() {
+    return t('Épico')
+  },
+  get equilibrado() {
+    return t('Equilibrado')
+  },
+  get minimo() {
+    return t('Mínimo')
+  },
+  get desligado() {
+    return t('Desligado')
+  },
 }
 const ORDEM: Intensidade[] = ['epico', 'equilibrado', 'minimo', 'desligado']
 
@@ -161,11 +178,11 @@ export function menuImersao(ancora: HTMLElement): void {
   const agora = intensidadeAgora()
   menu(
     ancora,
-    'Imersão',
-    ORDEM.map((i) => ({ valor: i, rotulo: ROTULO_INTENSIDADE[i], dica: i === agora ? 'agora' : undefined })),
+    t('Imersão'),
+    ORDEM.map((i) => ({ valor: i, rotulo: ROTULO_INTENSIDADE[i], dica: i === agora ? t('agora') : undefined })),
     (v) => {
       escolherIntensidade(v as Intensidade)
-      aviso('Imersão: ' + ROTULO_INTENSIDADE[v as Intensidade], 'ok')
+      aviso(t('Imersão: {{x}}', { x: ROTULO_INTENSIDADE[v as Intensidade] }), 'ok')
     },
   )
 }

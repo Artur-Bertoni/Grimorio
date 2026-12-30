@@ -320,8 +320,8 @@ html[data-tema='dragao'] .dgcena .dg-calor {
 }
 html[data-tema='dragao'] .dgcena .dg-olho {
   position: absolute;
-  top: 22%;
-  width: min(26rem, 80vw);
+  bottom: calc(50% + var(--s-3));
+  width: min(26rem, 80vw, 76vh);
   aspect-ratio: 2/1;
   pointer-events: none;
   background: radial-gradient(
@@ -347,7 +347,7 @@ html[data-tema='dragao'] .dgcena .dg-pupila {
 }
 html[data-tema='dragao'] .dgcena .dg-letreiro {
   position: absolute;
-  top: 66%;
+  top: calc(50% + var(--s-3));
   left: 50%;
   translate: -50% 0;
   display: flex;
@@ -380,8 +380,10 @@ html[data-tema='dragao'] .dgcena .dg-tit {
 }
 html[data-tema='dragao'] .dgcena .dg-asa {
   position: absolute;
-  top: 18%;
-  width: min(22rem, 44vw);
+  bottom: calc(50% + var(--s-3));
+  right: 50%;
+  width: min(22rem, 44vw, 64vh);
+  transform-origin: 100% 96%;
   aspect-ratio: 160/100;
   pointer-events: none;
 }
@@ -391,13 +393,9 @@ html[data-tema='dragao'] .dgcena .dg-asa svg {
   height: 100%;
 }
 html[data-tema='dragao'] .dgcena .dg-esq {
-  right: 50%;
-  transform-origin: 100% 96%;
   animation: dgasa var(--dgms, 3000ms) var(--mo-entra) both;
 }
 html[data-tema='dragao'] .dgcena .dg-dir {
-  left: 50%;
-  transform-origin: 0 96%;
   scale: -1 1;
   animation: dgasa var(--dgms, 3000ms) var(--mo-entra) both;
 }

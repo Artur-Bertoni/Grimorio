@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type {
   ContextoJanela,
@@ -199,17 +200,39 @@ const VISTOS: Rajada = {
 /* ---------- PALAVRAS ---------- */
 
 const rotulos: Rotulos = {
-  critico: 'Confirmado',
-  falha: 'Indeferido',
-  combate: 'Alerta geral',
-  vitoria: 'Ocorrência encerrada',
-  nivel: 'Promovido',
-  queda: 'Fora de ação',
-  descanso: 'Expediente encerrado',
-  mensagem: 'Telegrama',
-  carregando: 'Consultando os arquivos',
-  despertando: 'Destrancando os arquivos',
-  salvou: 'Arquivado',
+  get critico() {
+    return t('Confirmado')
+  },
+  get falha() {
+    return t('Indeferido')
+  },
+  get combate() {
+    return t('Alerta geral')
+  },
+  get vitoria() {
+    return t('Ocorrência encerrada')
+  },
+  get nivel() {
+    return t('Promovido')
+  },
+  get queda() {
+    return t('Fora de ação')
+  },
+  get descanso() {
+    return t('Expediente encerrado')
+  },
+  get mensagem() {
+    return t('Telegrama')
+  },
+  get carregando() {
+    return t('Consultando os arquivos')
+  },
+  get despertando() {
+    return t('Destrancando os arquivos')
+  },
+  get salvou() {
+    return t('Arquivado')
+  },
 }
 
 const comValor = (rot: string, v?: number) => (v === undefined ? rot : rot + ' · ' + v)
@@ -248,21 +271,27 @@ const manifesto: Manifesto = {
       som: 'max',
       flash: { cor: 'fg', forca: 0.16 },
       rajada: TINTA_AZUL,
-      banner: (d) => ({ titulo: rotulos.critico, sub: comValor('Crítico', d.valor), ms: 1500 }),
-      cinema: cenaCarimbo('critico', rotulos.critico, 'Crítico', TINTA_AZUL),
+      banner: (d) => ({ titulo: rotulos.critico, sub: comValor(t('Crítico'), d.valor), ms: 1500 }),
+      get cinema() {
+        return cenaCarimbo('critico', rotulos.critico, t('Crítico'), TINTA_AZUL)
+      },
     },
     'dado:falha': {
       som: 'min',
       flash: { cor: 'blood', forca: 0.28 },
       tremor: 4,
       rajada: TINTA,
-      banner: (d) => ({ titulo: rotulos.falha, sub: comValor('Falha', d.valor), ms: 1500 }),
-      cinema: cenaCarimbo('falha', rotulos.falha, 'Falha', TINTA),
+      banner: (d) => ({ titulo: rotulos.falha, sub: comValor(t('Falha'), d.valor), ms: 1500 }),
+      get cinema() {
+        return cenaCarimbo('falha', rotulos.falha, t('Falha'), TINTA)
+      },
     },
     'sessao:inicio': {
       som: 'capitulo',
       banner: (d) => ({ titulo: d.titulo ?? '', sub: d.numero ?? '', classe: 'capitulo', ms: 1600 }),
-      cinema: cenaPasta('Confidencial'),
+      get cinema() {
+        return cenaPasta(t('Confidencial'))
+      },
     },
     'combate:inicio': {
       som: 'combate',
@@ -270,14 +299,14 @@ const manifesto: Manifesto = {
       flash: { cor: 'blood', forca: 0.3 },
       tremor: 4,
       abafa: 2400,
-      banner: () => ({ titulo: rotulos.combate, sub: 'Combate', ms: 1800 }),
+      banner: () => ({ titulo: rotulos.combate, sub: t('Combate'), ms: 1800 }),
     },
     'combate:fim': {
       som: 'vitoria',
       clima: 'normal',
       rajada: PAPEIS,
       onde: 'topo',
-      banner: () => ({ titulo: rotulos.vitoria, sub: 'Fim do combate', ms: 1700 }),
+      banner: () => ({ titulo: rotulos.vitoria, sub: t('Fim do combate'), ms: 1700 }),
     },
     dano: { som: 'dano', flash: { cor: 'blood', forca: 0.28 }, tremor: 4 },
     cura: { som: 'cura', rajada: VISTOS },
@@ -287,18 +316,18 @@ const manifesto: Manifesto = {
       som: 'nivel',
       rajada: { ...PAPEIS, n: 34, direcao: -Math.PI / 2, espalha: 1.3, gravidade: 260 },
       onde: 'base',
-      banner: (d) => ({ titulo: rotulos.nivel, sub: d.quem ?? 'Subiu de nível', ms: 2600 }),
+      banner: (d) => ({ titulo: rotulos.nivel, sub: d.quem ?? t('Subiu de nível'), ms: 2600 }),
     },
     queda: {
       som: 'queda',
       clima: 'luto',
       abafa: 4000,
-      banner: (d) => ({ titulo: d.quem || rotulos.queda, sub: d.texto || 'Caso encerrado', solene: true, ms: 3600 }),
+      banner: (d) => ({ titulo: d.quem || rotulos.queda, sub: d.texto || t('Caso encerrado'), solene: true, ms: 3600 }),
     },
     descanso: {
       som: 'descanso',
       clima: 'descanso',
-      banner: () => ({ titulo: rotulos.descanso, sub: 'Descanso', ms: 2600 }),
+      banner: () => ({ titulo: rotulos.descanso, sub: t('Descanso'), ms: 2600 }),
     },
     mensagem: {
       som: 'mensagem',
@@ -319,25 +348,31 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos,
-  dicas: [
-    'Nota do arquivo: Ctrl+K ou / abre a busca dentro da campanha.',
-    'Removeu uma folha por engano? Ctrl+Z desfaz por alguns segundos.',
-    'No mapa, R puxa a régua, I marca um ponto para a mesa e V volta a mover.',
-    'Na ficha, clique num número para rolá-lo; Shift no + ou − anda de 5 em 5.',
-    'Cada bloco tem o próprio lápis: edite no lugar, e Esc fecha.',
-    'Arraste pelas três barrinhas para mudar a ordem de uma lista.',
-    'F5 reabre a mesma tela em que você estava.',
-    'Configurações › Tours refaz o tour de cada aba.',
-  ],
-  vazio: [
-    'Esta pasta está vazia.',
-    'Nenhum registro no arquivo.',
-    'A gaveta ainda não tem fichas.',
-    'Nada carimbado por aqui.',
-    'Nenhuma pista anotada até agora.',
-    'O quadro de cortiça espera o primeiro alfinete.',
-  ],
-  prologo: 'Abra a pasta. Cada folha esconde uma pista, e cada pista, um nome.',
+  get dicas() {
+    return [
+      t('Nota do arquivo: Ctrl+K ou / abre a busca dentro da campanha.'),
+      t('Removeu uma folha por engano? Ctrl+Z desfaz por alguns segundos.'),
+      t('No mapa, R puxa a régua, I marca um ponto para a mesa e V volta a mover.'),
+      t('Na ficha, clique num número para rolá-lo; Shift no + ou − anda de 5 em 5.'),
+      t('Cada bloco tem o próprio lápis: edite no lugar, e Esc fecha.'),
+      t('Arraste pelas três barrinhas para mudar a ordem de uma lista.'),
+      t('F5 reabre a mesma tela em que você estava.'),
+      t('Configurações › Tours refaz o tour de cada aba.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('Esta pasta está vazia.'),
+      t('Nenhum registro no arquivo.'),
+      t('A gaveta ainda não tem fichas.'),
+      t('Nada carimbado por aqui.'),
+      t('Nenhuma pista anotada até agora.'),
+      t('O quadro de cortiça espera o primeiro alfinete.'),
+    ]
+  },
+  get prologo() {
+    return t('Abra a pasta. Cada folha esconde uma pista, e cada pista, um nome.')
+  },
   dado: {
     corpo: 'bg2',
     corpo2: 'bg3',

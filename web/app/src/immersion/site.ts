@@ -1,7 +1,8 @@
+import { iniciaBlocos } from './block-scene'
 import { corDoToken } from './colors'
 import { destinoDoEndereco, marcaVisto, piscaNovidade, temNovidade } from '@/shared/lib/news-marks'
 import { CURSORES, cursorPermitido, vesteCursor } from './cursor'
-import type { Ambiente, ContextoAmbiente, IdTema, Intensidade, PintorAmbiente, TokenCor } from './types'
+import type { Ambiente, ContextoAmbiente, FabricaBloco, IdTema, Intensidade, PintorAmbiente, TokenCor } from './types'
 
 const PASTAS: Record<string, string> = {
   floresta: 'forest',
@@ -20,6 +21,13 @@ const PASTAS: Record<string, string> = {
   ouro: 'gold',
   maldicao: 'curse',
   vapor: 'steampunk',
+  pirata: 'pirate',
+  hacker: 'hacker',
+  esqueleto: 'skeleton',
+  natal: 'christmas',
+  halloween: 'halloween',
+  anonovo: 'new-year',
+  pascoa: 'easter',
 }
 
 const AMBIENTES = import.meta.glob<{ default: Ambiente }>('./themes/*/ambient.ts')
@@ -59,13 +67,13 @@ type Camada = {
   pintor: PintorAmbiente | null
 }
 
-function camada(classe: string, i: Intensidade, d: number, mouse: ContextoAmbiente['mouse']): Camada | null {
-  const cv = document.createElement('canvas')
-  cv.className = classe
-  cv.setAttribute('aria-hidden', 'true')
-  const ctx = cv.getContext('2d')
-  if (!ctx) return null
-  const c: ContextoAmbiente = {
+function contexto(
+  ctx: CanvasRenderingContext2D,
+  i: Intensidade,
+  d: number,
+  mouse: ContextoAmbiente['mouse'],
+): ContextoAmbiente {
+  return {
     ctx,
     w: innerWidth,
     h: innerHeight,
@@ -77,6 +85,15 @@ function camada(classe: string, i: Intensidade, d: number, mouse: ContextoAmbien
     mouse,
     clima: () => 'normal',
   }
+}
+
+function camada(classe: string, i: Intensidade, d: number, mouse: ContextoAmbiente['mouse']): Camada | null {
+  const cv = document.createElement('canvas')
+  cv.className = classe
+  cv.setAttribute('aria-hidden', 'true')
+  const ctx = cv.getContext('2d')
+  if (!ctx) return null
+  const c = contexto(ctx, i, d, mouse)
   return { cv, ctx, c, pintor: null }
 }
 
@@ -89,13 +106,19 @@ function mede(k: Camada): void {
   k.pintor?.redimensiona?.(k.c.w, k.c.h)
 }
 
+let para: () => void = () => undefined
+let noBloco: { fabrica: FabricaBloco | null; i: Intensidade; d: number } = { fabrica: null, i: 'desligado', d: 0 }
+
 async function liga(): Promise<void> {
+  para()
+  noBloco = { ...noBloco, fabrica: null }
   const tema = document.documentElement.dataset.tema ?? 'sangue'
   const i = intensidade()
   const d = DENSIDADE[i] ?? 0
   const carrega = AMBIENTES[`./themes/${PASTAS[tema]}/ambient.ts`]
   if (!d || !carrega || !preferencia('particulas')) return
   const amb = (await carrega()).default
+  noBloco = { fabrica: amb.bloco ?? null, i, d }
   const mouse = { x: -1, y: -1, ativo: false }
   const camadas: Camada[] = []
   const fundo = camada('ambsite', i, d, mouse)
@@ -111,7 +134,9 @@ async function liga(): Promise<void> {
     frente.pintor = amb.frente(frente.c)
     camadas.push(frente)
   }
-  addEventListener('resize', () => camadas.forEach(mede))
+  const fim = new AbortController()
+  const { signal } = fim
+  addEventListener('resize', () => camadas.forEach(mede), { signal })
   addEventListener(
     'pointermove',
     (e) => {
@@ -119,7 +144,7 @@ async function liga(): Promise<void> {
       mouse.y = e.clientY
       mouse.ativo = true
     },
-    { passive: true },
+    { passive: true, signal },
   )
   let antes = 0
   let t = 0
@@ -131,18 +156,51 @@ async function liga(): Promise<void> {
     for (const k of camadas) k.pintor?.quadro(dt, t)
     raf = requestAnimationFrame(laco)
   }
-  document.addEventListener('visibilitychange', () => {
-    cancelAnimationFrame(raf)
-    antes = 0
-    if (!document.hidden) raf = requestAnimationFrame(laco)
-  })
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      cancelAnimationFrame(raf)
+      antes = 0
+      if (!document.hidden) raf = requestAnimationFrame(laco)
+    },
+    { signal },
+  )
   raf = requestAnimationFrame(laco)
+  para = () => {
+    fim.abort()
+    cancelAnimationFrame(raf)
+    for (const k of camadas) k.cv.remove()
+    para = () => undefined
+  }
+}
+
+/* ---------- TROCA DE TEMA SEM SAIR DA PAGINA ---------- */
+
+function ouveOTema(): void {
+  const r = document.documentElement
+  const pele = () => r.dataset.tema + ':' + r.dataset.esquema
+  let vestida = pele()
+  new MutationObserver(() => {
+    if (pele() === vestida) return
+    vestida = pele()
+    Promise.all([mundo(), cursor(), liga()]).catch(() => undefined)
+  }).observe(r, { attributes: true, attributeFilter: ['data-tema', 'data-esquema'] })
+}
+
+/* ---------- TEMA SORTEADO ---------- */
+
+async function sorteia(): Promise<void> {
+  if (!localStorage.getItem('grim_sorteio')) return
+  const m = await import('@/theme/draw')
+  m.preparaSorteio()
 }
 
 /* ---------- O MUNDO DO TEMA ---------- */
 
 function mundo(): Promise<unknown> {
   if (!document.querySelector('.atmo')) return Promise.resolve()
+  if (document.documentElement.dataset.tema === 'sangue')
+    import('./themes/blood/drip').then((m) => m.ligaEscorrido()).catch(() => undefined)
   const carrega = MUNDOS[`./themes/${PASTAS[document.documentElement.dataset.tema ?? 'sangue']}/theme.css`]
   return carrega ? carrega() : Promise.resolve()
 }
@@ -168,4 +226,9 @@ function marcasDoSite(): void {
 marcasDoSite()
 new MutationObserver(marcasDoSite).observe(document.body, { childList: true })
 
-await Promise.all([mundo(), cursor(), liga()]).catch(() => undefined)
+ouveOTema()
+iniciaBlocos({
+  fabrica: () => noBloco.fabrica,
+  contexto: (ctx, w, h, dpr) => ({ ...contexto(ctx, noBloco.i, noBloco.d, { x: -1, y: -1, ativo: false }), w, h, dpr }),
+})
+await Promise.all([mundo(), cursor(), liga(), sorteia()]).catch(() => undefined)

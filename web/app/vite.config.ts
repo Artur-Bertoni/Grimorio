@@ -12,7 +12,8 @@ const ESTILO_DO_SITE = fileURLToPath(new URL('./src/styles/site-app.css', import
 const AMIGOS_DO_SITE = fileURLToPath(new URL('./src/features/social/site-entry.ts', import.meta.url))
 const INDICE = fileURLToPath(new URL('./index.html', import.meta.url))
 const SRC = fileURLToPath(new URL('./src', import.meta.url))
-const NOVIDADES = join(SITE, 'texts', 'updates')
+const NOVIDADES = join(SITE, 'texts', 'pt', 'updates')
+const DICIONARIOS = join(SRC, 'shared', 'i18n', 'locales')
 const FIXOS = new Set(['ambiente', 'social', 'estilo'])
 
 function fimDoComposto(s: string): number {
@@ -71,12 +72,42 @@ function painelDoSite(): PostcssPlugin {
   }
 }
 
+/* ---------- DICIONARIOS ---------- */
+
+function dicionario(idioma: string): string {
+  const textos = JSON.parse(readFileSync(join(DICIONARIOS, idioma + '.json'), 'utf8')) as Record<string, string>
+  const cheios = Object.fromEntries(Object.entries(textos).filter(([k, v]) => v && v !== k))
+  return '(globalThis.GRIM_TEXTOS??={}).' + idioma + '=' + JSON.stringify(cheios)
+}
+
+function dicionarios(): Plugin {
+  return {
+    name: 'dicionarios',
+    configureServer(servidor) {
+      servidor.middlewares.use((req, res, next) => {
+        const m = /^\/app\/textos-(en|es)\.js/.exec(req.url ?? '')
+        if (!m?.[1]) return next()
+        res.setHeader('Content-Type', 'text/javascript; charset=utf-8')
+        res.end(dicionario(m[1]))
+      })
+    },
+    generateBundle() {
+      for (const idioma of ['en', 'es']) {
+        this.addWatchFile(join(DICIONARIOS, idioma + '.json'))
+        this.emitFile({ type: 'asset', fileName: 'textos-' + idioma + '.js', source: dicionario(idioma) })
+      }
+    },
+  }
+}
+
 function paginasDoSite(): Plugin {
   return {
     name: 'paginas-do-site',
     configureServer(servidor) {
       servidor.middlewares.use((req, _res, next) => {
-        if (req.url && /^\/login(\?|$)/.test(req.url)) req.url = req.url.replace('/login', '/pages/login.html')
+        if (req.url)
+          req.url = req.url.replace(/^(?:\/(pt|en|es))?\/login(?=\?|$)/, (_, i) => `/pages/${i ?? 'pt'}/login.html`)
+        if (req.url && /^\/campanhas(\?|$)/.test(req.url)) req.url = req.url.replace('/campanhas', '/')
         if (req.url?.startsWith('/app/ambiente.js')) req.url = '/src/immersion/site.ts'
         else if (req.url?.startsWith('/app/estilo.css')) req.url = '/src/styles/site-app.css'
         if (req.url?.startsWith('/app/social.js')) req.url = '/src/features/social/site-entry.ts'
@@ -111,7 +142,7 @@ function novidades(): Plugin {
     resolveId: (id) => (id === ID ? RESOLVIDO : undefined),
     load(id) {
       if (id !== RESOLVIDO) return undefined
-      this.addWatchFile(NOVIDADES)
+      if (this.environment.mode === 'build') this.addWatchFile(NOVIDADES)
       const legais = exportaLegais((a) => this.addWatchFile(a))
       const arquivos = existsSync(NOVIDADES)
         ? readdirSync(NOVIDADES)
@@ -120,16 +151,29 @@ function novidades(): Plugin {
         : []
       const ultimo = arquivos.at(-1)
       if (!ultimo) return legais + 'export const ULTIMA_NOVIDADE = null'
+      this.addWatchFile(join(NOVIDADES, ultimo))
       const texto = readFileSync(join(NOVIDADES, ultimo), 'utf8')
-      const linhas = texto.split(/\r?\n/)
-      const campo = (k: string) =>
-        (linhas.find((l) => l.startsWith(k + ':'))?.slice(k.length + 1) ?? '').trim().replace(/^(["'])(.*)\1$/, '$2')
+      const campo = (k: string, de = texto) =>
+        (
+          de
+            .split(/\r?\n/)
+            .find((l) => l.startsWith(k + ':'))
+            ?.slice(k.length + 1) ?? ''
+        )
+          .trim()
+          .replace(/^(["'])(.*)\1$/, '$2')
+      const tituloEm = (idioma: string) => {
+        const arq = join(SITE, 'texts', idioma, 'updates', ultimo)
+        if (!existsSync(arq)) return campo('titulo')
+        this.addWatchFile(arq)
+        return campo('titulo', readFileSync(arq, 'utf8'))
+      }
       return (
         legais +
         'export const ULTIMA_NOVIDADE = ' +
         JSON.stringify({
           id: ultimo.slice(0, -3),
-          titulo: campo('titulo'),
+          titulo: { pt: campo('titulo'), en: tituloEm('en'), es: tituloEm('es') },
           data: campo('data'),
           destinos: [...new Set([...texto.matchAll(/\]\((\/[^)\s]*)\)/g)].map((m) => m[1]))],
         })
@@ -152,7 +196,7 @@ function primeiroQuadroComOApp(): Plugin {
 
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? '/app/' : '/',
-  plugins: [react(), paginasDoSite(), novidades(), primeiroQuadroComOApp()],
+  plugins: [react(), paginasDoSite(), dicionarios(), novidades(), primeiroQuadroComOApp()],
   publicDir: command === 'serve' ? SITE : false,
   resolve: { alias: { '@': SRC } },
   css: { postcss: { plugins: [painelDoSite()] } },
@@ -177,6 +221,7 @@ export default defineConfig(({ command }) => ({
           groups: [
             { name: 'precarga', test: /preload-helper/ },
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'idiomas', test: /node_modules[\\/]i18next[\\/]/ },
             { name: 'motion', test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/ },
             { name: 'fisica', test: /node_modules[\\/]cannon-es[\\/]/ },
             { name: 'tres-nucleo', test: /node_modules[\\/]three[\\/]build[\\/]three\.core/ },

@@ -1,16 +1,21 @@
+import { horaCurta } from '@/shared/i18n/format'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
+import { BotaoMais } from '@/shared/ui/item-menu'
+import { cobreOfensas, cobrindoOfensas } from '@/shared/lib/profanity'
+import { t, porIdioma } from '@/shared/i18n/i18n'
 
-const HORA = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
-const DIA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' })
+const PRAZO_DE_EDICAO = 15 * 60 * 1000
+
+const DIA = porIdioma((l) => new Intl.DateTimeFormat(l, { day: '2-digit', month: 'short' }))
 
 function quando(ms: number): string {
   const d = new Date(ms)
-  return d.toDateString() === new Date().toDateString() ? HORA.format(d) : DIA.format(d) + ', ' + HORA.format(d)
+  return d.toDateString() === new Date().toDateString() ? horaCurta(d) : DIA().format(d) + ', ' + horaCurta(d)
 }
 
-type Msg = { id: number; de: number; texto: string; em: number; nome?: string; convite?: unknown }
+type Msg = { id: number; de: number; texto: string; em: number; nome?: string; editada?: boolean; convite?: unknown }
 type Conv = { mensagens: Msg[]; mais: boolean; carregando: boolean; erro: string }
 
 type Props = {
@@ -22,6 +27,8 @@ type Props = {
   comNomes?: boolean
   vazio: string
   enviar: (texto: string) => Promise<boolean>
+  editar: (id: number, texto: string) => Promise<boolean>
+  denunciar: (m: Msg, origem: Element) => void
   anteriores: () => void
   tentar: () => void
   podeEscrever?: boolean
@@ -38,6 +45,8 @@ export function Chat({
   comNomes,
   vazio,
   enviar,
+  editar,
+  denunciar,
   anteriores,
   tentar,
   podeEscrever = true,
@@ -46,6 +55,8 @@ export function Chat({
 }: Readonly<Props>) {
   const [texto, setTexto] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [editando, setEditando] = useState<number | null>(null)
+  const cobre = cobrindoOfensas()
   const rolo = useRef<HTMLOListElement>(null)
   const campo = useRef<HTMLTextAreaElement>(null)
   const total = c?.mensagens.length ?? 0
@@ -57,16 +68,32 @@ export function Chat({
   }, [ultima])
 
   useEffect(() => {
+    setEditando(null)
     campo.current?.focus()
   }, [chave])
 
+  function comecaAEditar(m: Msg): void {
+    setEditando(m.id)
+    setTexto(m.texto)
+    requestAnimationFrame(() => campo.current?.focus())
+  }
+
+  function deixaDeEditar(): void {
+    setEditando(null)
+    setTexto('')
+    campo.current?.focus()
+  }
+
   function envia(): void {
-    const t = texto.trim()
-    if (!t || enviando) return
+    const tx = texto.trim()
+    if (!tx || enviando) return
     setEnviando(true)
-    enviar(t)
+    const pedido = editando === null ? enviar(tx) : editar(editando, tx)
+    pedido
       .then((ok) => {
-        if (ok) setTexto('')
+        if (!ok) return
+        setTexto('')
+        setEditando(null)
       })
       .catch(() => undefined)
       .finally(() => {
@@ -79,6 +106,10 @@ export function Chat({
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault()
       envia()
+    } else if (e.key === 'Escape' && editando !== null) {
+      e.preventDefault()
+      e.stopPropagation()
+      deixaDeEditar()
     }
   }
 
@@ -87,14 +118,14 @@ export function Chat({
       <div className="sclchcab">{cabeca}</div>
       {c?.mais && (
         <button type="button" className="btn fant m sclantes" disabled={c.carregando} onClick={anteriores}>
-          Mensagens anteriores
+          {t('Mensagens anteriores')}
         </button>
       )}
       {c?.erro && <ErroAoCarregar texto={c.erro} tentar={tentar} />}
       {!c || (c.carregando && !total) ? (
-        <CarregandoLista linhas={3} rotulo="Carregando a conversa" />
+        <CarregandoLista linhas={3} rotulo={t('Carregando a conversa')} />
       ) : (
-        <ol className="sclmsgs" ref={rolo} aria-label={'Mensagens de ' + titulo} aria-live="polite">
+        <ol className="sclmsgs" ref={rolo} aria-label={t('Mensagens de {{titulo}}', { titulo })} aria-live="polite">
           {total === 0 && <li className="muted sm sclvazio">{vazio}</li>}
           {c.mensagens.map((m, i) => {
             const minha = m.de === eu
@@ -110,15 +141,31 @@ export function Chat({
                 </li>
               )
             return (
-              <li key={m.id} className={'sclmsg' + (minha ? ' minha' : '')}>
+              <li key={m.id} className={'sclmsg' + (minha ? ' minha' : '') + (editando === m.id ? ' editando' : '')}>
                 <span className={mostraNome ? 'sclautor' : 'sr-only'}>
-                  {minha ? 'Você' : (m.nome ?? titulo)}
+                  {minha ? t('Você') : (m.nome ?? titulo)}
                   {mostraNome ? '' : ': '}
                 </span>
-                <span className="scltexto">{m.texto}</span>
-                <time className="sclhora" dateTime={new Date(m.em).toISOString()}>
-                  {quando(m.em)}
-                </time>
+                <span className="scltexto">{cobre ? cobreOfensas(m.texto) : m.texto}</span>
+                <span className="sclpe">
+                  <BotaoMais
+                    nome={t('mensagem de {{quando}}', { quando: quando(m.em) })}
+                    className="sclmais"
+                    data-msg={m.id}
+                    acoes={[
+                      minha &&
+                        Date.now() - m.em < PRAZO_DE_EDICAO && { rotulo: t('Editar'), faz: () => comecaAEditar(m) },
+                      !minha && {
+                        rotulo: t('Denunciar'),
+                        perigo: true,
+                        faz: (ancora: HTMLElement) => denunciar(m, ancora),
+                      },
+                    ]}
+                  />
+                  <time className="sclhora" dateTime={new Date(m.em).toISOString()}>
+                    {(m.editada ? t('editada') + ' · ' : '') + quando(m.em)}
+                  </time>
+                </span>
               </li>
             )
           })}
@@ -133,8 +180,16 @@ export function Chat({
           envia()
         }}
       >
+        {editando !== null && (
+          <div className="scleditando" role="status">
+            <span>{t('Editando a mensagem')}</span>
+            <button type="button" className="btn fant p" id="sclNaoEdita" onClick={deixaDeEditar}>
+              {t('Cancelar')}
+            </button>
+          </div>
+        )}
         <label className="sr-only" htmlFor="sclTexto">
-          Mensagem para {titulo}
+          {t('Mensagem para {{titulo}}', { titulo })}
         </label>
         <textarea
           id="sclTexto"
@@ -143,12 +198,12 @@ export function Chat({
           rows={2}
           maxLength={2000}
           value={texto}
-          placeholder="Escreva uma mensagem"
+          placeholder={t('Escreva uma mensagem')}
           onChange={(e) => setTexto(e.target.value)}
           onKeyDown={tecla}
         />
         <button type="submit" className="btn m" disabled={enviando || !texto.trim()}>
-          Enviar
+          {editando === null ? t('Enviar') : t('Salvar')}
         </button>
       </form>
     </div>

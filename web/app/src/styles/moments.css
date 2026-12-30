@@ -1,7 +1,6 @@
 /* ---- tema sugerido pelo mestre ---- */
 .temacard .tetqs {
-  position: relative;
-  align-self: flex-start;
+  margin-top: auto;
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-1);
@@ -23,7 +22,8 @@
   background: var(--p-fg);
 }
 .temacard .tseu {
-  color: var(--p-fg2);
+  color: var(--p-fg);
+  background: var(--p-bg);
   border-color: var(--p-fg2);
 }
 .sugtema {
@@ -48,7 +48,8 @@
 }
 .sugtema .sugprev .temacard {
   width: 100%;
-  cursor: default;
+  cursor: var(--cursor, default);
+  --cursor-leitura: var(--cursor);
 }
 .sugtema .sugtxt {
   display: flex;
@@ -496,7 +497,8 @@ html[data-estilo='terror'] .capitulo b {
   z-index: calc(var(--z-momento) + 8);
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   perspective: 100rem;
   background: color-mix(in srgb, var(--bg) 90%, transparent);
   animation: ovin var(--dur-3) ease-out;
@@ -746,7 +748,8 @@ button.inichip:hover {
   gap: var(--s-2);
   font-size: var(--fs-4);
   color: var(--fg2);
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
 }
 .fxck input {
   width: 1rem;
@@ -794,7 +797,7 @@ button.inichip:hover {
   gap: 0.125rem;
   padding: var(--s-2) var(--s-1) var(--s-1);
   border: 1px solid var(--line2);
-  border-radius: var(--rb);
+  border-radius: var(--rp);
   background: var(--bg2);
   transition:
     border-color var(--dur-2),
@@ -830,6 +833,7 @@ button.inichip:hover {
 }
 
 .cad.fxcard {
+  position: relative;
   flex-direction: row;
   align-items: center;
   text-align: left;
@@ -1002,10 +1006,9 @@ button.inichip:hover {
   flex: 0 0 auto;
 }
 .cad.fxcard .fxmais {
-  position: relative;
-  align-self: flex-start;
-  flex: 0 0 auto;
-  margin: var(--s-2) var(--s-2) 0 0;
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
 }
 .fxbusca svg {
   width: 1rem;
@@ -1127,7 +1130,8 @@ button.inichip:hover {
 }
 .fxnum.fxnumed {
   position: relative;
-  cursor: default;
+  cursor: var(--cursor, default);
+  --cursor-leitura: var(--cursor);
 }
 .fxnum.fxnumed:hover {
   transform: none;
@@ -1185,7 +1189,8 @@ button.inichip:hover {
   gap: var(--s-2);
   flex: 0 0 auto;
   padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
-  cursor: move;
+  cursor: var(--cursor-move, move);
+  --cursor-leitura: var(--cursor-move);
   touch-action: none;
   border-bottom: 1px solid var(--line2);
   background: var(--bg3);
@@ -1283,7 +1288,8 @@ button.inichip:hover {
   bottom: 0;
   width: 24px;
   height: 24px;
-  cursor: nwse-resize;
+  cursor: var(--cursor-redimensiona, nwse-resize);
+  --cursor-leitura: var(--cursor-redimensiona);
   touch-action: none;
   background: linear-gradient(
     135deg,
@@ -1325,7 +1331,7 @@ button.inichip:hover {
   top: 50%;
   width: 0;
   height: 0;
-  border-radius: var(--rb);
+  border-radius: var(--rp);
   pointer-events: none;
   box-shadow:
     0 0 0 200vmax color-mix(in srgb, var(--bg) 76%, transparent),
@@ -1512,14 +1518,11 @@ body.board .rodape {
 }
 @media (max-width: 900px) {
   body.comabas main:not(.board) {
-    padding-bottom: var(--s-6);
-    min-height: calc(100dvh - var(--hh, 3.5rem) - 4.25rem - var(--barra-h));
+    padding-bottom: calc(var(--barra-h) + var(--s-6));
+    min-height: calc(100dvh - var(--hh, 3.5rem));
   }
   body.comabas main:not(.board):has(.sessbarra) {
-    padding-bottom: var(--s-6);
-  }
-  body.comabas:has(main .sessbarra) .rodape {
-    margin-bottom: calc(var(--barra-h) + 4.5rem);
+    padding-bottom: calc(var(--barra-h) + 4.5rem + var(--s-6));
   }
 }
 
@@ -1596,7 +1599,7 @@ body.board .rodape {
 }
 .supit {
   border: 1px solid var(--line);
-  border-radius: var(--rb);
+  border-radius: var(--rp);
   background: var(--bg2);
   padding: var(--s-2) var(--s-3);
 }

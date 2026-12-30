@@ -21,7 +21,7 @@ public class ModelosDeEmail {
 
     public record Carta(String assunto, String texto, String html) { }
 
-    private static final Pattern NOME = Pattern.compile("[a-z][a-z-]{0,40}");
+    private static final Pattern NOME = Pattern.compile("(?:[a-z]{2}/)?[a-z][a-z-]{0,40}");
     private static final Pattern SECAO = Pattern.compile("\\{\\{#([a-z]+)}}(.*?)\\{\\{/\\1}}", Pattern.DOTALL);
     private static final Pattern MARCA = Pattern.compile("\\{\\{\\{([a-z]+)}}}|\\{\\{([a-z]+)}}");
     private static final Pattern TITULO = Pattern.compile("<title>(.*?)</title>\\s*", Pattern.DOTALL);
@@ -38,8 +38,8 @@ public class ModelosDeEmail {
         this.props = props;
     }
 
-    public Carta monta(String modelo, Map<String, String> dados) {
-        String bruto = le(modelo);
+    public Carta monta(Idioma idioma, String modelo, Map<String, String> dados) {
+        String bruto = le(idioma.sigla() + "/" + modelo);
         Matcher t = TITULO.matcher(bruto);
         String tituloCru = t.find() ? t.group(1).strip() : "Grimório";
         String corpo = t.replaceFirst("");
@@ -50,7 +50,9 @@ public class ModelosDeEmail {
         Map<String, String> base = new HashMap<>();
         base.put("titulo", assunto);
         base.put("previa", assunto);
-        base.put("site", site);
+        base.put("lang", idioma.tag());
+        base.put("lema", idioma.diz("Grimório, o painel da sua mesa de RPG."));
+        base.put("site", site.isEmpty() ? "" : site + idioma.caminho("/"));
         base.put("dominio", dominio(site));
         base.put("logo", site.isEmpty() ? "" : site + "/images/icon-192.png");
         base.put("conteudo", conteudo);

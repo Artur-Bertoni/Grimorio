@@ -1,9 +1,13 @@
 import { readFileSync, readdirSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ok, titulo, RAIZ } from '../harness.mjs';
 
+const SEM_TRADUCAO = 'data:text/javascript,export const t = (x) => x; export const chave = t; export const traduz = t;';
+
 async function temas() {
+  registerHooks({ resolve: (nome, ctx, segue) => (nome.startsWith('@/shared/i18n/') ? { url: SEM_TRADUCAO, shortCircuit: true } : segue(nome, ctx)) });
   const modulo = await import(pathToFileURL(join(RAIZ, 'web', 'app', 'src', 'theme', 'themes.ts')).href);
   return modulo.TEMAS;
 }
@@ -16,7 +20,7 @@ const lum = (c) => {
 const cr = (a, b) => { const x = lum(hex(a)); const y = lum(hex(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const tinge = (cor, fundo, p) => '#' + hex(cor).map((v, i) => Math.round(v * p + hex(fundo)[i] * (1 - p)).toString(16).padStart(2, '0')).join('');
 
-export default async function areaQualidade() {
+export default async function areaQualidade() { // NOSONAR
   titulo('qualidade de cor: contraste dos temas e nenhuma cor solta');
   const T = await temas();
   const ruins = [];
@@ -29,7 +33,7 @@ export default async function areaQualidade() {
     if (cr(v['sobre-blood'], v.blood) < 4.5) ruins.push(id + ' sobre-blood');
     for (const f of ['bg', 'bg2']) if (cr(v['campo-borda'], v[f]) < 3) ruins.push(id + ' campo-borda/' + f);
   }
-  ok(Object.keys(T).length === 16, 'dezesseis temas');
+  ok(Object.keys(T).length === 23, 'vinte e tres temas');
   ok(Object.values(T).every((t) => t.alt && Object.keys(t.alt).length === Object.keys(t.v).length), 'cada tema tem a outra paleta, claro ou escuro, com os mesmos tokens');
   ok(ruins.length === 0, 'texto 4,5:1 (o de perigo inclusive sobre o fundo tingido do botao) e borda de campo 3:1 nos ' + Object.keys(T).length + ' temas, claros e escuros' + (ruins.length ? ': ' + ruins.join(', ') : ''));
 
@@ -44,7 +48,7 @@ export default async function areaQualidade() {
         .replaceAll(/\/\*[\s\S]*?\*\//g, branco)
         .replaceAll(/url\("[^"]*"\)|url\('[^']*'\)|url\([^)]*\)/g, branco); // NOSONAR
       for (const m of txt.matchAll(/[^{};]+/g)) {
-        const semDef = m[0].replaceAll(/\s+/g, ' ').replaceAll(/--[a-z0-9-]+\s*:.*/gi, '').replaceAll(/mask.*/g, '');
+        const semDef = m[0].replaceAll(/\s+/g, ' ').replaceAll(/--[a-z0-9-]+\s*:.*/gi, '').replaceAll(/mask.*/g, ''); // NOSONAR
         if (!/rgba?\(|hsla?\(|#[0-9a-f]{3,8}\b/i.test(semDef)) continue;
         const linha = txt.slice(0, m.index + m[0].search(/\S|$/)).split('\n').length;
         soltas.push(pasta.split(/[\\/]/).pop() + '/' + f + ':' + linha);

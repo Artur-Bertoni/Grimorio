@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Rajada, Rotulos } from '@/immersion/types'
 import ambiente from './ambient'
@@ -11,17 +12,39 @@ import './theme.css'
 /* ---------- PALAVRAS ---------- */
 
 const ROTULOS: Rotulos = {
-  critico: 'Tesouro!',
-  falha: 'Ouro de tolo',
-  combate: 'Defendam o tesouro',
-  vitoria: 'O cofre está seguro',
-  nivel: 'Coroado de glória',
-  queda: 'Um brilho que se apaga',
-  descanso: 'Contando as moedas',
-  mensagem: 'Carta com selo',
-  carregando: 'Polindo as moedas',
-  despertando: 'Destrancando o cofre',
-  salvou: 'Selado em ouro',
+  get critico() {
+    return t('Tesouro!')
+  },
+  get falha() {
+    return t('Ouro de tolo')
+  },
+  get combate() {
+    return t('Defendam o tesouro')
+  },
+  get vitoria() {
+    return t('O cofre está seguro')
+  },
+  get nivel() {
+    return t('Coroado de glória')
+  },
+  get queda() {
+    return t('Um brilho que se apaga')
+  },
+  get descanso() {
+    return t('Contando as moedas')
+  },
+  get mensagem() {
+    return t('Carta com selo')
+  },
+  get carregando() {
+    return t('Polindo as moedas')
+  },
+  get despertando() {
+    return t('Destrancando o cofre')
+  },
+  get salvou() {
+    return t('Selado em ouro')
+  },
 }
 
 /* ---------- RAJADAS ---------- */
@@ -163,25 +186,31 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos: ROTULOS,
-  dicas: [
-    'Procurando uma joia perdida? Dentro da campanha, a tecla / ou Ctrl+K abre a busca.',
-    'Gastou o que não devia? Ctrl+Z desfaz o que acabou de remover.',
-    'Cada bloco tem o próprio lápis: edita ali mesmo e grava sozinho.',
-    'Arraste pelas três barrinhas para mudar a ordem das coisas.',
-    'O ? ao lado do título abre o tour daquela aba.',
-    'Na Biblioteca, o chip Veem ou Não veem decide quem lê cada livro.',
-    'Em Configurações › Imersão o cofre brilha mais ou menos.',
-    'No painel da sessão, o ✓ do elenco libera a pessoa para a mesa na hora.',
-  ],
-  vazio: [
-    'O cofre está vazio por enquanto.',
-    'Nem uma moeda neste baú.',
-    'A vitrine espera a primeira joia.',
-    'Só veludo e poeira dourada por aqui.',
-    'Nenhum selo nesta gaveta.',
-    'O tesouro ainda não foi contado.',
-  ],
-  prologo: 'Abra o cofre de veludo: cada moeda guarda uma história, e todas querem ser contadas.',
+  get dicas() {
+    return [
+      t('Procurando uma joia perdida? Dentro da campanha, a tecla / ou Ctrl+K abre a busca.'),
+      t('Gastou o que não devia? Ctrl+Z desfaz o que acabou de remover.'),
+      t('Cada bloco tem o próprio lápis: edita ali mesmo e grava sozinho.'),
+      t('Arraste pelas três barrinhas para mudar a ordem das coisas.'),
+      t('O ? ao lado do título abre o tour daquela aba.'),
+      t('Na Biblioteca, o olho de cada livro decide quem lê.'),
+      t('Em Configurações › Imersão o cofre brilha mais ou menos.'),
+      t('No painel da sessão, o olho do elenco mostra a pessoa à mesa na hora.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('O cofre está vazio por enquanto.'),
+      t('Nem uma moeda neste baú.'),
+      t('A vitrine espera a primeira joia.'),
+      t('Só veludo e poeira dourada por aqui.'),
+      t('Nenhum selo nesta gaveta.'),
+      t('O tesouro ainda não foi contado.'),
+    ]
+  },
+  get prologo() {
+    return t('Abra o cofre de veludo: cada moeda guarda uma história, e todas querem ser contadas.')
+  },
   dado: DADO,
   quique: {
     n: 9,

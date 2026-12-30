@@ -24,7 +24,7 @@ public class MidiaService {
     private static final Logger log = LoggerFactory.getLogger(MidiaService.class);
     private static final String PASTA_AUDIO = "audio";
     private static final String K_TAMANHO = "tamanho";
-    private static final String NAO_ACHADA = "midia nao encontrada";
+    private static final String NAO_ACHADA = "arquivo não encontrado";
     private static final String SEM_CATEGORIA = "Sem categoria";
 
     private final MidiaRepo repo;

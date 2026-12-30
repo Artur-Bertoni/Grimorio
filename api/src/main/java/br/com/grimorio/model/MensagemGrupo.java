@@ -25,6 +25,13 @@ public class MensagemGrupo {
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm = Instant.now();
 
+    @Column(name = "editada_em")
+    private Instant editadaEm;
+
+    @Convert(converter = TextoCifrado.class)
+    @Column(name = "texto_original", length = 16000)
+    private String textoOriginal;
+
     public MensagemGrupo() { }
 
     public MensagemGrupo(Long grupoId, Long deId, String texto) {
@@ -38,4 +45,12 @@ public class MensagemGrupo {
     public Long getDeId() { return deId; }
     public String getTexto() { return texto; }
     public Instant getCriadoEm() { return criadoEm; }
+    public Instant getEditadaEm() { return editadaEm; }
+    public String getTextoOriginal() { return textoOriginal; }
+
+    public void edita(String novo) {
+        if (textoOriginal == null) this.textoOriginal = texto;
+        this.texto = novo;
+        this.editadaEm = Instant.now();
+    }
 }

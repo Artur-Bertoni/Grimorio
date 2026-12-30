@@ -1,3 +1,6 @@
+import { tela } from '@/immersion/kit/paint'
+import { comPassagem } from '@/immersion/kit/passage'
+import { naMesa } from './passes'
 import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '@/immersion/types'
 import CEU from './sky'
@@ -330,6 +333,34 @@ function aproxima(atual: Estado, alvo: Estado, k: number): void {
   atual.poeira += (alvo.poeira - atual.poeira) * k
 }
 
+/* ---------- A SOMBRA DO VENTILADOR DE TETO ---------- */
+
+const PA = new Path2D(
+  'M10-4L36-6C48-18 72-24 104-25 128-26 148-27 160-27 171-27 177-22 178-14 179-7 184-3 196 0 184 3 179 7 178 14 177 22 171 27 160 27 148 27 128 26 104 25 72 24 48 18 36 6L10 4Z',
+)
+
+function sombraDoVentilador(cor: string): HTMLCanvasElement {
+  return tela(800, 800, (g) => {
+    g.scale(2, 2)
+    g.translate(200, 200)
+    g.fillStyle = cor
+    for (let i = 0; i < 4; i++) {
+      g.rotate(Math.PI / 2)
+      for (const k of [1.03, 1.02, 1.01, 1, 0.99, 0.98, 0.97]) {
+        g.save()
+        g.scale(k, k)
+        g.globalAlpha = 0.2
+        g.fill(PA)
+        g.restore()
+      }
+    }
+    g.globalAlpha = 0.8
+    g.beginPath()
+    g.arc(0, 0, 24, 0, 7)
+    g.fill()
+  })
+}
+
 function pintor(c: ContextoAmbiente): PintorAmbiente {
   const shader = !!c.ceu
   const { ctx } = c
@@ -351,6 +382,7 @@ function pintor(c: ContextoAmbiente): PintorAmbiente {
     [0.55, c.cor('blood', 0)],
     [1, c.cor('blood', 0.1)],
   ])
+  const ventilador = sombraDoVentilador(c.cor(c.claro ? 'fg3' : 'bg', 1))
   const n = Math.min(MAX_POEIRA, Math.round(20 * c.densidade))
   const px = new Float32Array(n)
   const py = new Float32Array(n)
@@ -388,19 +420,13 @@ function pintor(c: ContextoAmbiente): PintorAmbiente {
 
   function gira(dt: number): void {
     helice += dt * 0.32 * atual.ritmo
-    const hx = w * 0.84
-    const hy = -h * 0.18
-    const rh = Math.max(w, h) * 0.9
-    ctx.globalAlpha = 0.026
-    ctx.fillStyle = cs.poeira
-    for (let p = 0; p < 3; p++) {
-      const a = helice + (p * Math.PI * 2) / 3
-      ctx.beginPath()
-      ctx.moveTo(hx, hy)
-      ctx.arc(hx, hy, rh, a, a + 0.3)
-      ctx.closePath()
-      ctx.fill()
-    }
+    const r = Math.max(w * 0.62, h * 0.95)
+    ctx.save()
+    ctx.translate(w * 0.86, h * 0.03)
+    ctx.rotate(helice)
+    ctx.globalAlpha = c.claro ? 0.13 : 0.34
+    ctx.drawImage(ventilador, -r, -r, r * 2, r * 2)
+    ctx.restore()
   }
 
   function poeira(dt: number, t: number, lx: number, ly: number, alcance: number): void {
@@ -461,7 +487,7 @@ function pintor(c: ContextoAmbiente): PintorAmbiente {
         ctx.globalAlpha = atual.alerta
         ctx.drawImage(alerta, -w * 0.2, -h * 0.2, w * 1.4, h * 1.4)
       }
-      if (rico && atual.poeira > 0.6) gira(dt)
+      if (c.intensidade !== 'minimo' && w > 480) gira(dt)
       poeira(dt, t, lx, ly, raio * 0.5)
       ctx.globalAlpha = 1
     },
@@ -473,6 +499,10 @@ function pintor(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo: comCeu(CEU, pintor), frente: quadroDePistas, miniatura: comCeu(CEU, pintor) }
+const ambiente: Ambiente = {
+  fundo: comCeu(CEU, comPassagem(pintor, naMesa)),
+  frente: quadroDePistas,
+  miniatura: comCeu(CEU, pintor),
+}
 
 export default ambiente

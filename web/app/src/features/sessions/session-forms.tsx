@@ -1,5 +1,10 @@
+import { doSite } from '@/shared/i18n/site'
+import { t as traduz } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { navega } from '@/shared/navigation/navigation'
-import { EL, type TipoElenco } from '@/features/cast/cast-state'
+import { pessoasDoElenco } from '@/features/cast/cast-people'
+import { EL, novaPessoa, type TipoElenco } from '@/features/cast/cast-state'
+import { useFichas } from '@/features/sheets/sheets'
 import { lojaGuia, mudaGuia, useGuia, type ItemElenco, type SessaoGuia } from '@/shared/state/guide'
 import { uid } from '@/shared/lib/paths'
 import { encerra, mudaSessao, sessaoDe, territoriosDe, txt, type Territorio } from './session-state'
@@ -21,18 +26,18 @@ export function editarTerritorio(sid: string, tid: string | null, origem?: Eleme
   const atual = tid ? terrs.find((x) => x.id === tid) : undefined
   const cor = atual?.cor ?? CORES_T[terrs.length % CORES_T.length]?.[0] ?? ''
   const ops: [string, string][] = [...CORES_T]
-  if (!ops.some(([v]) => v === cor)) ops.push([cor, 'cor atual'])
+  if (!ops.some(([v]) => v === cor)) ops.push([cor, traduz('cor atual')])
   formulario<{ nome: string; cor: string }>(
-    (atual ? 'Editar ' : 'Novo ') + V('territorio').toLowerCase(),
+    (atual ? traduz('Editar') + ' ' : traduz('Novo') + ' ') + V('territorio').toLowerCase(),
     [
       {
         k: 'nome',
-        rot: 'Nome',
+        rot: traduz('Nome'),
         obrig: true,
-        ph: 'um lugar, um ato, um grupo de ' + V('cenas').toLowerCase(),
+        ph: traduz('um lugar, um ato, um grupo de {{x}}', { x: V('cenas').toLowerCase() }),
         larg: 'mg',
       },
-      { k: 'cor', rot: 'Cor', tipo: 'sel', ops, larg: 'p' },
+      { k: 'cor', rot: traduz('Cor'), tipo: 'sel', ops, larg: 'p' },
     ],
     { nome: atual?.nome ?? '', cor },
     {
@@ -56,10 +61,10 @@ export function editarTerritorio(sid: string, tid: string | null, origem?: Eleme
         ? () => {
             const agora = sessaoDe(lojaGuia.get().guia, sid)
             if (agora?.cenas.some((c) => c.territorio === atual.id)) {
-              aviso('Mova ou remova as ' + V('cenas').toLowerCase() + ' dele primeiro', 'aviso')
+              aviso(traduz('Mova ou remova as {{x}} dele primeiro', { x: V('cenas').toLowerCase() }), 'aviso')
               return
             }
-            comDesfazer(Vm('territorio') + ' removido', () => {
+            comDesfazer(traduz('{{territorio}} removido', { territorio: Vm('territorio') }), () => {
               mudaSessao(sid, (x) => ({
                 ...x,
                 territorios: territoriosDe(x).filter((t: Territorio) => t.id !== atual.id),
@@ -93,14 +98,18 @@ export function tiraDaSessao(sid: string, tp: TipoElenco, id: string): void {
 
 function Adicionar({ sid, tp, fechar }: Readonly<{ sid: string; tp: TipoElenco; fechar: () => void }>) {
   const { vmin } = useVocab()
-  const todos = useGuia((e) => e.guia?.elenco[tp] ?? [])
+  const elenco = useGuia((e) => e.guia?.elenco)
+  const fichas = useFichas((e) => e.lista)
+  const soltas = tp === 'npcs' && elenco ? pessoasDoElenco(elenco, fichas).npcs.filter((p) => !p.item) : []
+  const todos = [...(elenco?.[tp] ?? []), ...soltas.map((p): ItemElenco => ({ id: p.chave, nome: p.nome }))]
   const dentro = useGuia((e) => idsDa(sessaoDe(e.guia, sid), tp).join('\n'))
   const ids = new Set(dentro.split('\n'))
   const visiveis = todos.filter((x: ItemElenco) => !ids.has(x.id))
 
   function poe(x: ItemElenco): void {
-    poeNaSessao(sid, tp, x.id)
-    aviso('Adicionado', 'ok')
+    const ficha = soltas.find((p) => p.chave === x.id)?.ficha
+    poeNaSessao(sid, tp, ficha ? novaPessoa('npcs', x.nome, ficha.id).id : x.id)
+    aviso(traduz('Adicionado'), 'ok')
   }
 
   function novo(alvo: HTMLElement): void {
@@ -112,12 +121,12 @@ function Adicionar({ sid, tp, fechar }: Readonly<{ sid: string; tp: TipoElenco; 
     <>
       <div className="addrow mb-3">
         <button type="button" className="btn" id="asNovo" onClick={(e) => novo(e.currentTarget)}>
-          Criar novo
+          {traduz('Criar novo')}
         </button>
       </div>
       {visiveis.length ? (
         <>
-          <span className="flb">Já no elenco</span>
+          <span className="flb">{traduz('Já no elenco')}</span>
           <div className="libgrid mt-2">
             {visiveis.map((x) => (
               <button key={x.id} type="button" className="libit" data-add={x.id} onClick={() => poe(x)}>
@@ -127,7 +136,9 @@ function Adicionar({ sid, tp, fechar }: Readonly<{ sid: string; tp: TipoElenco; 
           </div>
         </>
       ) : (
-        <p className="muted sm">Tudo que está no elenco já faz parte desta {vmin('sessao')}.</p>
+        <p className="muted sm">
+          {traduz('Tudo que está no elenco já faz parte desta {{sessao}}.', { sessao: vmin('sessao') })}
+        </p>
       )}
     </>
   )
@@ -137,7 +148,7 @@ export function adicionarNaSessao(sid: string, tp: TipoElenco, origem?: Element 
   const { V } = vocabAgora()
   const um = V(EL[tp].voc).toLowerCase()
   janela(
-    'Adicionar ' + um + ' à ' + V('sessao').toLowerCase(),
+    traduz('Adicionar {{um}} à {{x}}', { um, x: V('sessao').toLowerCase() }),
     (fechar) => <Adicionar sid={sid} tp={tp} fechar={fechar} />,
     { origem },
   )
@@ -160,15 +171,13 @@ function Confirma({ s, fechar, ok }: Readonly<{ s: SessaoGuia; fechar: () => voi
   return (
     <>
       <p className="lead">
-        A{' '}
-        <b>
-          {Um} {numero}
-        </b>{' '}
-        vai ser marcada como encerrada.
+        {frase(traduz('A <1>{{Um}} {{numero}}</1> vai ser marcada como encerrada.', { Um, numero }), [
+          (x) => <b>{x}</b>,
+        ])}
         {pend.length > 0 && (
           <>
             {' '}
-            O que não foi marcado como feito passa para{' '}
+            {traduz('O que não foi marcado como feito passa para')}{' '}
             {prox ? (
               <>
                 a{' '}
@@ -177,22 +186,16 @@ function Confirma({ s, fechar, ok }: Readonly<{ s: SessaoGuia; fechar: () => voi
                 </b>
               </>
             ) : (
-              <>
-                uma{' '}
-                <b>
-                  {Um} {numero + 1}
-                </b>{' '}
-                nova
-              </>
+              <>{frase(traduz('uma <1>{{Um}} {{numero}}</1> nova', { Um, numero: numero + 1 }), [(x) => <b>{x}</b>])}</>
             )}
-            , na mesma ordem.
+            {traduz(', na mesma ordem.')}
           </>
         )}
       </p>
       {pend.length ? (
         <div className="fld mt-4">
           <span className="flb">
-            Passam adiante {pend.length} de {s.cenas.length}
+            {traduz('Passam adiante {{n}} de {{n2}}', { n: pend.length, n2: s.cenas.length })}
           </span>
           <ul className="fl">
             {pend.map((c) => (
@@ -202,12 +205,18 @@ function Confirma({ s, fechar, ok }: Readonly<{ s: SessaoGuia; fechar: () => voi
             ))}
           </ul>
           <p className="sm muted">
-            Os {vmin('territorios')} delas vão junto, e o elenco desta {vmin('sessao')} fica disponível lá também.
+            {traduz('Os {{territorios}} delas vão junto, e o elenco desta {{sessao}} fica disponível lá também.', {
+              territorios: vmin('territorios'),
+              sessao: vmin('sessao'),
+            })}
           </p>
         </div>
       ) : (
         <p className="sm muted mt-3">
-          Todas as {s.cenas.length} {vmin('cenas')} estão feitas. Nada passa adiante.
+          {traduz('Todas as {{n}} {{cenas}} estão feitas. Nada passa adiante.', {
+            n: s.cenas.length,
+            cenas: vmin('cenas'),
+          })}
         </p>
       )}
       <div className="addrow mt-4">
@@ -220,10 +229,10 @@ function Confirma({ s, fechar, ok }: Readonly<{ s: SessaoGuia; fechar: () => voi
             ok()
           }}
         >
-          Encerrar
+          {traduz('Encerrar')}
         </button>
         <button type="button" className="btn sec" id="encNo" onClick={fechar}>
-          Cancelar
+          {traduz('Cancelar')}
         </button>
       </div>
     </>
@@ -250,13 +259,8 @@ function Encerrada({ r, fechar }: Readonly<{ r: Resultado; fechar: () => void }>
   return (
     <>
       <p className="lead">
-        {Um} {r.numero} encerrada.
-        {r.prox !== null && (
-          <>
-            {' '}
-            Você está agora na {Um} {r.prox}.
-          </>
-        )}
+        {traduz('{{Um}} {{numero}} encerrada.', { Um, numero: r.numero })}
+        {r.prox !== null && <> {traduz('Você está agora na {{Um}} {{prox}}.', { Um, prox: r.prox })}</>}
       </p>
       {r.blocos.map((b) => (
         <div key={b.titulo} className="fld mt-3">
@@ -271,24 +275,28 @@ function Encerrada({ r, fechar }: Readonly<{ r: Resultado; fechar: () => void }>
         </div>
       ))}
       <div className="fld mt-4">
-        <span className="flb">Resumo para os {vmin('jogadores')}</span>
-        <p className="sm muted">É o que eles leem na {Vm('mesa')} para lembrar o que aconteceu.</p>
+        <span className="flb">{traduz('Resumo para os {{jogadores}}', { jogadores: vmin('jogadores') })}</span>
+        <p className="sm muted">
+          {traduz('É o que eles leem na {{mesa}} para lembrar o que aconteceu.', { mesa: Vm('mesa') })}
+        </p>
         <div className="addrow">
           <button type="button" className="btn" id="encRes" onClick={escreve}>
-            Escrever o resumo agora
+            {traduz('Escrever o resumo agora')}
           </button>
           <button type="button" className="btn sec" id="encDep" onClick={fechar}>
-            Depois
+            {traduz('Depois')}
           </button>
         </div>
       </div>
       {r.apoio && (
         <p className="sm muted mt-4">
-          Se o Grimório está ajudando a sua mesa,{' '}
-          <a className="dourado" href="/sobre#apoie" target="_blank" rel="noopener">
-            considere apoiar o projeto
-          </a>
-          .
+          {frase(traduz('Se o Grimório está ajudando a sua mesa, <1>considere apoiar o projeto</1>.'), [
+            (x) => (
+              <a className="dourado" href={doSite('/sobre#apoie')} target="_blank" rel="noopener">
+                {x}
+              </a>
+            ),
+          ])}
         </p>
       )}
     </>
@@ -315,11 +323,14 @@ function aplica(sid: string): void {
     prox: r.prox ? Number(r.prox.numero) || 0 : null,
     apoio,
     blocos: [
-      { titulo: Vm('cenas') + ' que passaram adiante', itens: r.pend.map((c) => txt(c.n) + ' · ' + txt(c.titulo)) },
-      { titulo: Vm('territorios') + ' levados junto', itens: r.movTerr },
+      {
+        titulo: traduz('{{cenas}} que passaram adiante', { cenas: Vm('cenas') }),
+        itens: r.pend.map((c) => txt(c.n) + ' · ' + txt(c.titulo)),
+      },
+      { titulo: traduz('{{territorios}} levados junto', { territorios: Vm('territorios') }), itens: r.movTerr },
     ].filter((b) => b.itens.length),
   }
-  janela(Vm('sessao') + ' encerrada', (fechar) => <Encerrada r={res} fechar={fechar} />)
+  janela(traduz('{{sessao}} encerrada', { sessao: Vm('sessao') }), (fechar) => <Encerrada r={res} fechar={fechar} />)
 }
 
 export function mostraEncerrada(apoio: boolean): void {
@@ -329,9 +340,14 @@ export function mostraEncerrada(apoio: boolean): void {
     titulo: '',
     prox: 4,
     apoio,
-    blocos: [{ titulo: Vm('cenas') + ' que passaram adiante', itens: ['2 · A emboscada na ponte'] }],
+    blocos: [
+      {
+        titulo: traduz('{{cenas}} que passaram adiante', { cenas: Vm('cenas') }),
+        itens: [traduz('2 · A emboscada na ponte')],
+      },
+    ],
   }
-  janela(Vm('sessao') + ' encerrada', (fechar) => <Encerrada r={r} fechar={fechar} />)
+  janela(traduz('{{sessao}} encerrada', { sessao: Vm('sessao') }), (fechar) => <Encerrada r={r} fechar={fechar} />)
 }
 
 export function encerrarSessao(sid: string, origem?: Element | null): void {
@@ -339,7 +355,7 @@ export function encerrarSessao(sid: string, origem?: Element | null): void {
   if (!s) return
   const { V } = vocabAgora()
   janela(
-    'Encerrar ' + V('sessao').toLowerCase() + ' ' + (Number(s.numero) || 0),
+    traduz('Encerrar {{x}} {{Number}}', { x: V('sessao').toLowerCase(), Number: Number(s.numero) || 0 }),
     (fechar) => <Confirma s={s} fechar={fechar} ok={() => aplica(sid)} />,
     { origem },
   )

@@ -25,8 +25,8 @@ const exe = acharNavegador();
 if (!exe) { console.error('Nao achei Edge nem Chrome. Aponte um com NAVEGADOR=caminho.'); process.exit(2); }
 
 const nav = await chromium.launch({ executablePath: exe });
-const ctx = await nav.newContext({ viewport: { width: L, height: A } });
-await ctx.addInitScript((ids) => { for (const id of ids) localStorage.setItem('grim_tour_guia-' + id + '_1', '1'); }, GUIAS);
+const ctx = await nav.newContext({ locale: process.env.LOCALE || 'pt-BR', viewport: { width: L, height: A } });
+await ctx.addInitScript((ids) => { for (const id of ids) localStorage.setItem('grim_tour_guia-' + id + '_1', '1'); localStorage.setItem('grim_tour_aviso-instalar_1', '1'); }, GUIAS);
 const pg = await ctx.newPage();
 const erros = [];
 pg.on('pageerror', e => erros.push(e.message));
@@ -56,7 +56,8 @@ async function vai(hash) {
 async function janela(nome, seletor) {
   await fechaTudo();
   const alvo = pg.locator(seletor).first();
-  if (!(await alvo.count())) { console.log('  !! ' + nome + ': nao achei ' + seletor); return; }
+  await alvo.waitFor({ timeout: 4000 }).catch(() => undefined);
+  if (!(await alvo.isVisible())) { console.log('  !! ' + nome + ': nao achei ' + seletor); return; }
   await alvo.click();
   await espera(700);
   await foto(nome);
@@ -64,14 +65,14 @@ async function janela(nome, seletor) {
 }
 
 await ctx.request.get(B + '/api/zerar');
-for (const [n, sub] of [['03', 'personagens'], ['04', 'npcs'], ['05', 'locais'], ['06', 'pistas']]) {
+for (const [n, sub] of [['03', 'personagens'], ['05', 'locais'], ['06', 'pistas']]) {
   await vai('#/c/1/elenco/' + sub); // NOSONAR
   await janela(n + '-elenco-' + sub, visivel + '[data-eled]'); // NOSONAR
 }
 await vai('#/c/1/sessao/s1');
 await janela('07-sessao', '#sesEd');
 await janela('09-territorio', '[data-act="terr-ed"]');
-await vai('#/c/1/elenco/fichas');
+await vai('#/c/1/elenco');
 await janela('13-modelo-ficha', '#fxModelo');
 
 await vai('#/c/1/mapa');
@@ -111,8 +112,8 @@ for (const [s, base] of secoes) {
   console.log('  30-config-' + s);
 }
 
-await vai('#/c/1/elenco/fichas');
-await janela('40-ficha-nova', '#fxNova');
+await vai('#/c/1/elenco');
+await janela('40-ficha-nova', '#elNovo');
 
 if (erros.length) console.log('\nerros de pagina:\n' + erros.join('\n'));
 await nav.close();

@@ -1,3 +1,4 @@
+import { doSite } from '@/shared/i18n/site'
 import { useState } from 'react'
 import { api, ErroApi, mensagemDeErro } from '@/shared/lib/api'
 import { aviso, avisoAcao } from '@/shared/layers/layers'
@@ -5,14 +6,12 @@ import { navega } from '@/shared/navigation/navigation'
 import { recarregaSessao, useApp, useVocab, type Campanha } from '@/shared/state/state'
 import { Capa } from '@/features/campaigns/CampaignList'
 import { CorpoDoCartao, verNoDescobrir } from '@/features/campaigns/discover-window'
+import { BotaoCompartilhar } from '@/features/campaigns/share-window'
 import { FundoDoMundo, useVestePele } from '@/features/social/profile-window'
-import { TEMAS } from '@/theme/themes'
+import { t } from '@/shared/i18n/i18n'
+import { opcoesDeTema, useSouAdmin } from '@/theme/season-texts'
 
 const RESUMO_MAX = 1500
-
-const LISTA_DE_TEMAS = Object.entries(TEMAS)
-  .map(([id, t]) => ({ id, nome: t.nome }))
-  .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 
 export type RascunhoDaDivulgacao = {
   publica: boolean
@@ -21,6 +20,7 @@ export type RascunhoDaDivulgacao = {
   frequencia: string
   escondeLotada: boolean
   tema: string
+  publicaResumos: boolean
 }
 
 export function rascunhoDe(c: Campanha | undefined): RascunhoDaDivulgacao {
@@ -31,6 +31,7 @@ export function rascunhoDe(c: Campanha | undefined): RascunhoDaDivulgacao {
     frequencia: c?.frequencia ?? '',
     escondeLotada: !!c?.escondeLotada,
     tema: c?.temaPublico ?? '',
+    publicaResumos: !!c?.publicaResumos,
   }
 }
 
@@ -61,6 +62,26 @@ export function PreviaDoDescobrir({ cid, r }: Readonly<{ cid: number; r: Rascunh
   )
 }
 
+function PaginaPublica({ cid }: Readonly<{ cid: number }>) {
+  const { vmin } = useVocab()
+  return (
+    <div className="fc" id="caPagina">
+      <span className="flb">{t('Página pública')}</span>
+      <p className="sm muted m0">
+        {t('Uma página da {{campanha}} para mandar em qualquer lugar, com a capa, o resumo e o botão para entrar.', {
+          campanha: vmin('campanha'),
+        })}
+      </p>
+      <div className="linha">
+        <a className="btn fant m" href={doSite('/campanha/' + cid)} target="_blank" rel="noopener">
+          {t('Abrir a página')}
+        </a>
+        <BotaoCompartilhar cid={cid} id="caCompartilha" />
+      </div>
+    </div>
+  )
+}
+
 export function Divulgacao({
   cid,
   r,
@@ -73,6 +94,7 @@ export function Divulgacao({
   const { vmin } = useVocab()
   const c = useApp((e) => e.campanhas.find((x) => x.id === cid))
   const [ocupado, setOcupado] = useState(false)
+  const temas = opcoesDeTema(useSouAdmin(), c?.temaPublico ?? '')
   const jogadores = c?.jogadores ?? 0
 
   function salva(): void {
@@ -86,15 +108,23 @@ export function Divulgacao({
         frequencia: r.frequencia,
         escondeLotada: r.escondeLotada,
         tema: r.tema,
+        publicaResumos: r.publicaResumos,
       },
     })
       .then(() => recarregaSessao())
-      .then(() => aviso(r.publica ? 'A ' + vmin('campanha') + ' está no Descobrir' : 'Divulgação salva', 'ok'))
+      .then(() =>
+        aviso(
+          r.publica ? t('A {{campanha}} está no Descobrir', { campanha: vmin('campanha') }) : t('Divulgação salva'),
+          'ok',
+        ),
+      )
       .catch((e: unknown) => {
         if (e instanceof ErroApi && (e.corpo as { codigo?: string } | null)?.codigo === 'email-necessario') {
           avisoAcao(
-            'Para abrir a ' + vmin('campanha') + ', ponha um e-mail na sua conta. É por ele que chegam os pedidos.',
-            'Ir à Conta',
+            t('Para abrir a {{campanha}}, ponha um e-mail na sua conta. É por ele que chegam os pedidos.', {
+              campanha: vmin('campanha'),
+            }),
+            t('Ir à Conta'),
             () => navega({ tela: 'configuracoes', sub: 'conta' }),
             { tipo: 'aviso' },
           )
@@ -108,7 +138,7 @@ export function Divulgacao({
   return (
     <section className="fld form" aria-labelledby="caDivT" data-monta>
       <h3 className="flb" id="caDivT">
-        Divulgação
+        {t('Divulgação')}
       </h3>
       <label className="sw">
         <input
@@ -122,15 +152,17 @@ export function Divulgacao({
             setR((x) => ({ ...x, publica, vagas: publica && x.vagas < 1 ? Math.max(jogadores + 1, 4) : x.vagas }))
           }}
         />
-        <span>Aparecer no Descobrir</span>
+        <span>{t('Aparecer no Descobrir')}</span>
         <span className="dica" id="caPublicaD">
-          Quem tem conta encontra a {vmin('campanha')} em {'Campanhas › Descobrir'} e pode pedir para entrar. Os pedidos
-          chegam por e-mail e aqui no site.
+          {t(
+            'Qualquer pessoa encontra a {{campanha}} em Campanhas › Descobrir; para pedir para entrar e ver quem mestra, precisa ter conta. Os pedidos chegam por e-mail e aqui no site.',
+            { campanha: vmin('campanha') },
+          )}
         </span>
       </label>
       <div className="fc">
         <label className="flb" htmlFor="caResumo">
-          Resumo para quem procura
+          {t('Resumo para quem procura')}
         </label>
         <textarea
           id="caResumo"
@@ -138,20 +170,20 @@ export function Divulgacao({
           rows={5}
           maxLength={RESUMO_MAX}
           value={r.resumo}
-          placeholder={'O clima, o que a ' + vmin('mesa') + ' procura, o que não pode faltar'}
+          placeholder={t('O clima, o que a {{mesa}} procura, o que não pode faltar', { mesa: vmin('mesa') })}
           onChange={(e) => {
             const resumo = e.target.value
             setR((x) => ({ ...x, resumo }))
           }}
         />
         <span className="sm muted">
-          Máximo de caracteres: {r.resumo.length}/{RESUMO_MAX}
+          {t('Máximo de caracteres: {{n}}/{{RESUMO_MAX}}', { n: r.resumo.length, RESUMO_MAX })}
         </span>
       </div>
       <div className="campos2">
         <div className="fc">
           <label className="flb" htmlFor="caVagas">
-            {'Vagas de ' + vmin('jogadores')}
+            {t('Vagas de {{jogadores}}', { jogadores: vmin('jogadores') })}
           </label>
           <input
             id="caVagas"
@@ -167,19 +199,19 @@ export function Divulgacao({
             }}
           />
           <span className="sm muted" id="caVagasD">
-            {jogadores + ' já na mesa'}
+            {t('{{jogadores}} já na mesa', { jogadores })}
           </span>
         </div>
         <div className="fc">
           <label className="flb" htmlFor="caFreq">
-            Frequência
+            {t('Frequência')}
           </label>
           <input
             id="caFreq"
             className="inp"
             maxLength={120}
             value={r.frequencia}
-            placeholder="Sábados à noite, a cada 15 dias"
+            placeholder={t('Sábados à noite, a cada 15 dias')}
             onChange={(e) => {
               const frequencia = e.target.value
               setR((x) => ({ ...x, frequencia }))
@@ -189,7 +221,7 @@ export function Divulgacao({
       </div>
       <div className="fc">
         <label className="flb" htmlFor="caTema">
-          Tema da divulgação
+          {t('Tema da divulgação')}
         </label>
         <select
           id="caTema"
@@ -201,15 +233,15 @@ export function Divulgacao({
             setR((x) => ({ ...x, tema }))
           }}
         >
-          <option value="">{'O sugerido para a ' + vmin('mesa')}</option>
-          {LISTA_DE_TEMAS.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.nome}
+          <option value="">{t('O sugerido para a {{mesa}}', { mesa: vmin('mesa') })}</option>
+          {temas.map((x) => (
+            <option key={x.id} value={x.id} disabled={x.trancado}>
+              {x.nome}
             </option>
           ))}
         </select>
         <span className="dica" id="caTemaD">
-          O mundo com que o cartão e a janela aparecem no Descobrir.
+          {t('O mundo com que o cartão e a janela aparecem no Descobrir.')}
         </span>
       </div>
       <label className="sw">
@@ -224,9 +256,26 @@ export function Divulgacao({
             setR((x) => ({ ...x, escondeLotada }))
           }}
         />
-        <span>Sair do Descobrir quando lotar</span>
+        <span>{t('Sair do Descobrir quando lotar')}</span>
         <span className="dica" id="caEscondeD">
-          Desligado, ela continua aparecendo, com o botão Sem vagas.
+          {t('Desligado, ela continua aparecendo, com o botão Sem vagas.')}
+        </span>
+      </label>
+      <label className="sw">
+        <input
+          type="checkbox"
+          role="switch"
+          id="caPubRes"
+          checked={r.publicaResumos}
+          aria-describedby="caPubResD"
+          onChange={(e) => {
+            const publicaResumos = e.target.checked
+            setR((x) => ({ ...x, publicaResumos }))
+          }}
+        />
+        <span>{t('Mostrar os resumos das sessões na página pública')}</span>
+        <span className="dica" id="caPubResD">
+          {t('Qualquer pessoa com o link lê os resumos que os {{jogadores}} leem.', { jogadores: vmin('jogadores') })}
         </span>
       </label>
       <div className="linha">
@@ -238,14 +287,15 @@ export function Divulgacao({
           aria-busy={ocupado || undefined}
           onClick={salva}
         >
-          Salvar a divulgação
+          {t('Salvar a divulgação')}
         </button>
         {c?.publica && (
           <button type="button" className="btn fant m" id="caVerDesc" onClick={() => verNoDescobrir(cid)}>
-            Ver no Descobrir
+            {t('Ver no Descobrir')}
           </button>
         )}
       </div>
+      {c?.publica && <PaginaPublica cid={cid} />}
     </section>
   )
 }

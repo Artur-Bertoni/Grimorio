@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { aviso } from '@/shared/layers/layers'
 import { criaLoja, useLoja } from '@/shared/state/store'
@@ -18,7 +19,15 @@ export type ConviteNaConversa = {
   membro?: boolean
   fora?: boolean
 }
-export type Mensagem = { id: number; de: number; texto: string; em: number; lida: boolean; convite?: ConviteNaConversa }
+export type Mensagem = {
+  id: number
+  de: number
+  texto: string
+  em: number
+  lida: boolean
+  editada?: boolean
+  convite?: ConviteNaConversa
+}
 export type Conversa = {
   mensagens: Mensagem[]
   mais: boolean
@@ -27,7 +36,7 @@ export type Conversa = {
   podeEscrever?: boolean
 }
 export type Outra = Pessoa & { naoLidas: number; podeEscrever: boolean }
-export type MensagemGrupo = { id: number; de: number; nome: string; texto: string; em: number }
+export type MensagemGrupo = { id: number; de: number; nome: string; texto: string; em: number; editada?: boolean }
 export type ConversaGrupo = { mensagens: MensagemGrupo[]; mais: boolean; carregando: boolean; erro: string }
 export type Grupo = {
   id: number
@@ -57,6 +66,7 @@ type Estado = Lista & {
   gruposCarregados: boolean
   conversasG: Record<number, ConversaGrupo>
   grupoAberto: number | null
+  avulsa: Pessoa | null
 }
 
 export const lojaSocial = criaLoja<Estado>({
@@ -74,10 +84,21 @@ export const lojaSocial = criaLoja<Estado>({
   gruposCarregados: false,
   conversasG: {},
   grupoAberto: null,
+  avulsa: null,
 })
 
 export function useSocial<S>(seletor: (e: Estado) => S): S {
   return useLoja(lojaSocial, seletor)
+}
+
+export const mensagensNovas = (n: number): string =>
+  n === 1 ? t('1 mensagem nova') : t('{{n}} mensagens novas', { n })
+
+export const quantasPessoas = (n: number): string => (n === 1 ? t('1 pessoa') : t('{{n}} pessoas', { n }))
+
+export function rotuloDosAmigos(n: number): string {
+  if (!n) return t('Amigos')
+  return n === 1 ? t('Amigos, 1 novidade') : t('Amigos, {{n}} novidades', { n })
 }
 
 export function contaDoSino(e: Estado): number {
@@ -115,7 +136,7 @@ async function age(url: string, metodo: string, ok?: string, corpo?: unknown): P
 export async function pedeAmizade(alvo: { login?: string; id?: number; nota?: string }): Promise<boolean> {
   try {
     const r = await api<{ situacao: string }>('/api/amigos', { method: 'POST', body: alvo })
-    aviso(r.situacao === 'amigo' ? 'Agora vocês são amigos' : 'Pedido de amizade enviado', 'ok')
+    aviso(r.situacao === 'amigo' ? t('Agora vocês são amigos') : t('Pedido de amizade enviado'), 'ok')
     await carregaAmigos()
     return true
   } catch (e) {
@@ -124,10 +145,10 @@ export async function pedeAmizade(alvo: { login?: string; id?: number; nota?: st
   }
 }
 
-export const aceitaAmizade = (id: number) => age('/api/amigos/' + id + '/aceitar', 'POST', 'Agora vocês são amigos')
+export const aceitaAmizade = (id: number) => age('/api/amigos/' + id + '/aceitar', 'POST', t('Agora vocês são amigos'))
 export const desfazAmizade = (id: number, ok = '') => age('/api/amigos/' + id, 'DELETE', ok || undefined)
-export const bloqueia = (id: number) => age('/api/amigos/' + id + '/bloquear', 'POST', 'Conta bloqueada')
-export const desbloqueia = (id: number) => age('/api/amigos/' + id + '/bloqueio', 'DELETE', 'Conta desbloqueada')
+export const bloqueia = (id: number) => age('/api/amigos/' + id + '/bloquear', 'POST', t('Conta bloqueada'))
+export const desbloqueia = (id: number) => age('/api/amigos/' + id + '/bloqueio', 'DELETE', t('Conta desbloqueada'))
 
 /* ---------- CONVERSAS ---------- */
 
@@ -180,10 +201,27 @@ function poeMensagem(uid: number, m: Mensagem): void {
   mudaConversa(uid, (c) => (c.mensagens.some((x) => x.id === m.id) ? {} : { mensagens: [...c.mensagens, m] }))
 }
 
+function trocaMensagem(uid: number, m: Mensagem): void {
+  mudaConversa(uid, (c) => ({ mensagens: c.mensagens.map((x) => (x.id === m.id ? { ...x, ...m } : x)) }))
+}
+
+export async function editaMensagem(uid: number, id: number, texto: string): Promise<boolean> {
+  try {
+    trocaMensagem(uid, await api<Mensagem>('/api/conversas/' + uid + '/' + id, { method: 'PUT', body: { texto } }))
+    return true
+  } catch (e) {
+    aviso(mensagemDeErro(e), 'erro')
+    return false
+  }
+}
+
 export async function enviaMensagem(uid: number, texto: string): Promise<boolean> {
   try {
     const m = await api<Mensagem>('/api/conversas/' + uid, { method: 'POST', body: { texto } })
     poeMensagem(uid, m)
+    const e = lojaSocial.get()
+    if (!e.amigos.some((a) => a.id === uid) && !e.outras.some((a) => a.id === uid))
+      carregaAmigos().catch(() => undefined)
     return true
   } catch (e) {
     aviso(mensagemDeErro(e), 'erro')
@@ -253,6 +291,23 @@ function poeNoGrupo(gid: number, m: MensagemGrupo): void {
   mudaConversaG(gid, (c) => (c.mensagens.some((x) => x.id === m.id) ? {} : { mensagens: [...c.mensagens, m] }))
 }
 
+function trocaNoGrupo(gid: number, m: MensagemGrupo): void {
+  mudaConversaG(gid, (c) => ({ mensagens: c.mensagens.map((x) => (x.id === m.id ? { ...x, ...m } : x)) }))
+}
+
+export async function editaNoGrupo(gid: number, id: number, texto: string): Promise<boolean> {
+  try {
+    trocaNoGrupo(
+      gid,
+      await api<MensagemGrupo>('/api/grupos/' + gid + '/mensagens/' + id, { method: 'PUT', body: { texto } }),
+    )
+    return true
+  } catch (e) {
+    aviso(mensagemDeErro(e), 'erro')
+    return false
+  }
+}
+
 export async function enviaNoGrupo(gid: number, texto: string): Promise<boolean> {
   try {
     const m = await api<MensagemGrupo>('/api/grupos/' + gid + '/mensagens', { method: 'POST', body: { texto } })
@@ -302,32 +357,60 @@ export function ouvePendencias(fn: () => void): () => void {
   }
 }
 
+const aoMudarAgenda: (() => void)[] = []
+
+export function ouveAgendaDaConta(fn: () => void): () => void {
+  aoMudarAgenda.push(fn)
+  return () => {
+    const i = aoMudarAgenda.indexOf(fn)
+    if (i >= 0) aoMudarAgenda.splice(i, 1)
+  }
+}
+
 function avisaPendencias(): void {
   lojaSocial.set((e) => ({ pendencias: e.pendencias + 1 }))
   for (const fn of aoMudarPendencias) fn()
 }
 
-function recebeu(d: EventoConta, eu: number): void {
-  if (d.tipo === 'amizade') {
+const SINAIS: Record<string, () => void> = {
+  amizade: () => {
     carregaAmigos().catch(() => undefined)
     avisaPendencias()
     pedeConferencia()
-  } else if (d.tipo === 'conquista') {
-    pedeConferencia()
-  } else if (d.tipo === 'pedido') {
-    avisaPendencias()
-  } else if (d.tipo === 'decidido') {
+  },
+  conquista: () => pedeConferencia(),
+  pedido: () => avisaPendencias(),
+  decidido: () => {
     recarregaSessao().catch(() => undefined)
     avisaPendencias()
-  } else if (d.tipo === 'grupo') {
+  },
+  grupo: () => {
     carregaGrupos().catch(() => undefined)
-  } else if (d.tipo === 'mensagem-grupo' && d.grupo !== undefined && d.msg) {
-    recebeuNoGrupo(d.grupo, d.msg, eu)
-  } else if (d.tipo === 'lidas' && d.com !== undefined) {
-    zeraNaoLidas(d.com)
-  } else if (d.tipo === 'mensagem' && d.com !== undefined && d.msg) {
-    recebeuDoAmigo(d.com, d.msg, eu)
-  }
+  },
+  sessao: () => {
+    for (const fn of aoMudarAgenda) fn()
+  },
+  bloqueio: () => {
+    recarregaSessao().catch(() => undefined)
+  },
+}
+
+function recebeu(d: EventoConta, eu: number): void {
+  const sinal = d.tipo ? SINAIS[d.tipo] : undefined
+  if (sinal) sinal()
+  else if (d.com !== undefined) recebeuDaConversa(d, d.com, eu)
+  else if (d.grupo !== undefined) recebeuDoGrupo(d, d.grupo, eu)
+}
+
+function recebeuDaConversa(d: EventoConta, com: number, eu: number): void {
+  if (d.tipo === 'lidas') zeraNaoLidas(com)
+  else if (d.msg && d.tipo === 'mensagem') recebeuDoAmigo(com, d.msg, eu)
+  else if (d.msg && d.tipo === 'mensagem-editada') trocaMensagem(com, d.msg)
+}
+
+function recebeuDoGrupo(d: EventoConta, grupo: number, eu: number): void {
+  if (d.msg && d.tipo === 'mensagem-grupo') recebeuNoGrupo(grupo, d.msg, eu)
+  else if (d.msg && d.tipo === 'mensagem-grupo-editada') trocaNoGrupo(grupo, d.msg)
 }
 
 function recebeuDoAmigo(com: number, m: Mensagem, eu: number): void {

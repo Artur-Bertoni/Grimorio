@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guides for RPG game masters · Grimório</title>
+<meta name="description" content="Practical guides for RPG game masters and players: how to prepare a session and organize the campaign, NPCs and clues, in any system.">
+<link rel="canonical" href="{{env "URL_PUBLICA"}}/en/guias/">
+{{include "/components/site-alternates.html"}}
+<meta name="theme-color" content="#130d0f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Grimório">
+<meta property="og:url" content="{{env "URL_PUBLICA"}}/en/guias/">
+<meta property="og:title" content="Guides for RPG game masters">
+<meta property="og:description" content="How to prepare sessions, organize the campaign and run the table, in any system.">
+<meta property="og:image" content="{{env "URL_PUBLICA"}}/images/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/app/estilo.css">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site-theme.js"></script>
+<script src="/js/site-textos-en.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-count.js" defer></script>
+<script src="/js/site-nav.js" defer></script>
+</head>
+<body>
+{{include "/components/en/site-header.html" "guias"}}
+<main id="conteudo">
+  <div class="heroi curto larg">
+    <p class="eyebrow">Guides</p>
+    <h1>Guides for RPG game masters</h1>
+    <p class="lead">How to prepare sessions, organize the campaign and run the table. For any system, with or without Grimório.</p>
+  </div>
+  <section class="larg" aria-labelledby="t-todos">
+    <h2 class="sr-only" id="t-todos">All guides</h2>
+    {{- $lista := include "/components/en/site-guides.html"}}
+    {{- if regexMatch "\t" $lista}}
+    {{include "/components/en/site-guide-list.html" $lista 0 ""}}
+    {{- else}}
+    <p class="sub">The first guides are coming soon.</p>
+    {{- end}}
+  </section>
+  <div class="fim larg">
+    <h2>Organize your campaign in one place</h2>
+    <p class="sub">Sessions, cast, books, map and the players' table. Free, for any system.</p>
+    <div class="acoes">{{if .Cookie "GRIMORIO_LEMBRAR"}}<a class="btn" href="/#/campanhas">Open my campaigns</a>{{else}}<a class="btn" href="/en/login?criar=1">Create a free account</a>{{end}}</div>
+  </div>
+</main>
+{{include "/components/en/site-footer.html"}}
+</body>
+</html>

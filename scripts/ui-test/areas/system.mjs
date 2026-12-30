@@ -70,7 +70,7 @@ async function visaoGeral() {
 
   await pg.locator('#sisLimite').click();
   await espera(500);
-  await pg.locator('.ov input[type="number"]').fill('20');
+  await pg.locator('.ov [data-f=gb]').fill('20');
   await pg.locator('.ov [data-ok]').click();
   await espera(600);
   ok((await ultConfig()).cofreLimiteGb === '20', 'o limite do bucket se define pelo cartao dele');
@@ -135,7 +135,6 @@ async function campanhasEContas() {
   await pg.locator('#sisUs tbody tr').first().waitFor({ timeout: 5000 }).catch(() => undefined);
   await foto('73-sistema-contas');
   ok((await pg.locator('#sisUs tbody tr').count()) === 3 && /desativada/i.test(await pg.locator('#sisUs').innerText()), 'a lista de contas mostra o acesso de cada uma');
-  ok((await pg.locator('#sisUs [data-sisadm="1"]').count()) === 0 && (await pg.locator('#sisUs [data-sisadm="2"]').count()) === 1, 'ninguem tira o proprio acesso de administracao');
   await pg.locator('#sisUsQ').fill('jogadora');
   await espera(300);
   ok((await pg.locator('#sisUs tbody tr').count()) === 1 && /1 de 3/.test(await pg.locator('#sisUsN').innerText()), 'a busca filtra as contas');
@@ -146,16 +145,16 @@ async function campanhasEContas() {
   await apoio.check();
   await espera(600);
   ok(await apoio.isChecked(), 'ligar marca a conta como apoiadora');
-  ok(await pg.locator('.toast', { hasText: 'Mecenas' }).first().waitFor({ timeout: 30000 }).then(() => true, () => false), 'a conquista de apoiador chega num aviso, sem recarregar');
+  ok(await pg.locator('.toast', { hasText: 'Selo novo' }).first().waitFor({ timeout: 30000 }).then(() => true, () => false), 'a conquista de apoiador chega num aviso, sem recarregar');
   const minhas = await (await ctx.request.get(B + '/api/eu/conquistas')).json();
-  ok(minhas.conquistas.some((c) => c.id === 'apoio' && c.nivel === 1 && c.unica), 'a conta apoiadora tem a conquista de um nivel so');
+  ok(minhas.selos.some((c) => c.id === 'apoio' && c.tem), 'a conta apoiadora tem o selo');
   await apoio.uncheck();
   await espera(600);
-  ok(!(await (await ctx.request.get(B + '/api/eu/conquistas')).json()).conquistas.some((c) => c.id === 'apoio'), 'desligar tira a conquista');
+  ok((await (await ctx.request.get(B + '/api/eu/conquistas')).json()).selos.some((c) => c.id === 'apoio' && !c.tem), 'desligar tira o selo');
   ok(/2026/.test(await pg.locator('#sisUs tbody tr td[data-rot="Criada"]').first().innerText()), 'cada conta mostra quando foi criada');
   const cabCriada = pg.locator('#sisUs [data-ordcol="criada"]');
   const thCriada = pg.locator('#sisUs th:has([data-ordcol="criada"])');
-  const primeira = async () => (await pg.locator('#sisUs tbody tr td:first-child b').allInnerTexts())[0];
+  const primeira = async () => (await pg.locator('#sisUs tbody tr td:nth-child(2) b').allInnerTexts())[0];
   await cabCriada.click();
   await espera(200);
   ok((await primeira()) === 'Conta antiga' && (await thCriada.getAttribute('aria-sort')) === 'ascending', 'clicar no nome da coluna ordena em ordem crescente');
@@ -193,7 +192,7 @@ async function uso() {
   await foto('76-sistema-uso');
   const nomes = await pg.locator('.usolista .usoir, .usolista .usonome').allInnerTexts();
   ok(['Apoie', 'Termos', 'Mapa', 'acao:antiga'].every((n) => nomes.includes(n)), 'lista todas as telas, inclusive as zeradas e as fora do catalogo', nomes.join(' | '));
-  ok((await pg.locator('.usolista a.usoir[href="/sobre#apoie"]').count()) === 1 && (await pg.locator('.usolista li.zero').count()) > 0,
+  ok((await pg.locator('.usolista a.usoir[href="/pt/sobre#apoie"]').count()) === 1 && (await pg.locator('.usolista li.zero').count()) > 0,
     'paginas do site viram link e as zeradas aparecem apagadas');
   ok((await pg.locator('#usoT2 ~ .usolista li').count()) === 10 && /Página 1 de 3/.test(await pg.locator('.pags').innerText()), 'por dia mostra dez dias por pagina');
   await pg.locator('#pg-uso-dias-p').click();

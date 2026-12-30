@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { corta } from '@/shared/lib/text'
+import { t as traduz } from '@/shared/i18n/i18n'
+import { useState } from 'react'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { escolherArquivos, upload } from '@/shared/lib/transfer'
 import { aviso } from '@/shared/layers/layers'
@@ -13,18 +15,13 @@ import {
   useVestePele,
   type Contato,
 } from '@/features/social/profile-window'
-import { TEMAS } from '@/theme/themes'
-import type { InsigniaDoPerfil } from '@/shared/ui/badges'
-import type { MinhasConquistas } from '@/features/social/achievements'
+import { opcoesDeTema, useSouAdmin } from '@/theme/season-texts'
+import { insigniasEscolhidas, useConquistas } from '@/features/social/achievements-state'
 
 const BIO_MAX = 600
 const SISTEMAS_MAX = 12
 
 export type RascunhoDoPerfil = { bio: string; sistemas: string[]; todas: boolean; tema: string }
-
-const LISTA_DE_TEMAS = Object.entries(TEMAS)
-  .map(([id, t]) => ({ id, nome: t.nome }))
-  .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 
 export function usePerfilProprio() {
   const eu = useApp((e) => e.eu)
@@ -51,20 +48,7 @@ function contatoProprio(eu: NonNullable<ReturnType<typeof usePerfilProprio>['eu'
 export function PreviaDoPerfil({ r }: Readonly<{ r: RascunhoDoPerfil }>) {
   const eu = useApp((e) => e.eu)
   const ref = useVestePele<HTMLDivElement>(r.tema || undefined)
-  const [insignias, setInsignias] = useState<InsigniaDoPerfil[]>([])
-  useEffect(() => {
-    let vivo = true
-    api<MinhasConquistas>('/api/eu/conquistas')
-      .then((x) => {
-        if (!vivo || x.esconde) return
-        const nivel = new Map(x.conquistas.map((c) => [c.id, c.nivel]))
-        setInsignias(x.insignias.map((id) => ({ id, nivel: nivel.get(id) ?? 0 })).filter((i) => i.nivel > 0))
-      })
-      .catch(() => undefined)
-    return () => {
-      vivo = false
-    }
-  }, [])
+  const insignias = insigniasEscolhidas(useConquistas())
   if (!eu) return null
   const contato = contatoProprio(eu)
   return (
@@ -76,6 +60,7 @@ export function PreviaDoPerfil({ r }: Readonly<{ r: RascunhoDoPerfil }>) {
           nome: eu.nome || eu.login,
           login: eu.login,
           foto: eu.foto,
+          selos: eu.selos,
           bio: r.bio.trim(),
           sistemas: r.sistemas,
           insignias,
@@ -93,6 +78,7 @@ export function PerfilDaConta({
   const eu = useApp((e) => e.eu)
   const [novo, setNovo] = useState('')
   const [ocupado, setOcupado] = useState('')
+  const temas = opcoesDeTema(useSouAdmin(), eu?.perfilTema ?? '')
 
   if (!eu) return null
 
@@ -106,7 +92,7 @@ export function PerfilDaConta({
         fd.append('arquivo', blob, blob.type === 'image/webp' ? 'foto.webp' : 'foto.jpg')
         await upload('/api/perfil/foto', fd)
         await recarregaSessao()
-        aviso('Foto trocada', 'ok')
+        aviso(traduz('Foto trocada'), 'ok')
       })
       .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
       .finally(() => setOcupado(''))
@@ -116,13 +102,13 @@ export function PerfilDaConta({
     setOcupado('foto')
     api('/api/perfil/foto', { method: 'DELETE' })
       .then(() => recarregaSessao())
-      .then(() => aviso('Foto tirada', 'ok'))
+      .then(() => aviso(traduz('Foto tirada'), 'ok'))
       .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
       .finally(() => setOcupado(''))
   }
 
   function poeSistema(): void {
-    const s = novo.trim().slice(0, 40)
+    const s = corta(novo.trim(), 40)
     if (!s) return
     setR((x) =>
       x.sistemas.some((y) => y.toLowerCase() === s.toLowerCase()) || x.sistemas.length >= SISTEMAS_MAX
@@ -139,7 +125,7 @@ export function PerfilDaConta({
       body: { bio: r.bio, sistemas: r.sistemas, perfilTodas: r.todas, perfilTema: r.tema },
     })
       .then(() => recarregaSessao())
-      .then(() => aviso('Perfil salvo', 'ok'))
+      .then(() => aviso(traduz('Perfil salvo'), 'ok'))
       .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
       .finally(() => setOcupado(''))
   }
@@ -147,7 +133,7 @@ export function PerfilDaConta({
   return (
     <section className="fld form" aria-labelledby="cnPerfilT" data-monta>
       <h3 className="flb" id="cnPerfilT">
-        Perfil
+        {traduz('Perfil')}
       </h3>
       <div className="pffoto">
         <Avatar p={{ id: eu.id, nome: eu.nome || eu.login, foto: eu.foto }} tam="g" />
@@ -160,18 +146,18 @@ export function PerfilDaConta({
             aria-busy={ocupado === 'foto' || undefined}
             onClick={trocaFoto}
           >
-            {eu.foto ? 'Trocar a foto' : 'Adicionar uma foto'}
+            {eu.foto ? traduz('Trocar a foto') : traduz('Adicionar uma foto')}
           </button>
           {eu.foto && (
             <button type="button" className="btn fant m" disabled={ocupado === 'foto'} onClick={tiraFoto}>
-              Tirar a foto
+              {traduz('Tirar a foto')}
             </button>
           )}
         </div>
       </div>
       <div className="fc">
         <label className="flb" htmlFor="cnBio">
-          Sobre você
+          {traduz('Sobre você')}
         </label>
         <textarea
           id="cnBio"
@@ -179,7 +165,7 @@ export function PerfilDaConta({
           rows={4}
           maxLength={BIO_MAX}
           value={r.bio}
-          placeholder="Como você gosta de jogar, há quanto tempo, o que procura numa mesa"
+          placeholder={traduz('Como você gosta de jogar, há quanto tempo, o que procura numa mesa')}
           onChange={(e) => {
             const bio = e.target.value
             setR((x) => ({ ...x, bio }))
@@ -191,17 +177,17 @@ export function PerfilDaConta({
       </div>
       <div className="fc">
         <label className="flb" htmlFor="cnSis">
-          Sistemas que conheço
+          {traduz('Sistemas que conheço')}
         </label>
         {r.sistemas.length > 0 && (
-          <ul className="chips pfsis" aria-label="Sistemas que conheço">
+          <ul className="chips pfsis" aria-label={traduz('Sistemas que conheço')}>
             {r.sistemas.map((s) => (
               <li key={s} className="chip">
                 {s}
                 <button
                   type="button"
                   className="chipx"
-                  aria-label={'Tirar ' + s}
+                  aria-label={traduz('Tirar {{s}}', { s })}
                   onClick={() => setR((x) => ({ ...x, sistemas: x.sistemas.filter((y) => y !== s) }))}
                 >
                   ×
@@ -218,7 +204,9 @@ export function PerfilDaConta({
             value={novo}
             disabled={r.sistemas.length >= SISTEMAS_MAX}
             placeholder={
-              r.sistemas.length >= SISTEMAS_MAX ? 'Até ' + SISTEMAS_MAX + ' sistemas' : 'Escreva e aperte Enter'
+              r.sistemas.length >= SISTEMAS_MAX
+                ? traduz('Até {{SISTEMAS_MAX}} sistemas', { SISTEMAS_MAX })
+                : traduz('Escreva e aperte Enter')
             }
             onChange={(e) => setNovo(e.target.value)}
             onKeyDown={(e) => {
@@ -229,13 +217,13 @@ export function PerfilDaConta({
             }}
           />
           <button type="button" className="btn fant m" disabled={!novo.trim()} onClick={poeSistema}>
-            Adicionar
+            {traduz('Adicionar')}
           </button>
         </div>
       </div>
       <div className="fc">
         <label className="flb" htmlFor="cnTema">
-          Tema do perfil
+          {traduz('Tema do perfil')}
         </label>
         <select
           id="cnTema"
@@ -247,15 +235,15 @@ export function PerfilDaConta({
             setR((x) => ({ ...x, tema }))
           }}
         >
-          <option value="">O de quem abre o perfil</option>
-          {LISTA_DE_TEMAS.map((t) => (
-            <option key={t.id} value={t.id}>
+          <option value="">{traduz('O de quem abre o perfil')}</option>
+          {temas.map((t) => (
+            <option key={t.id} value={t.id} disabled={t.trancado}>
               {t.nome}
             </option>
           ))}
         </select>
         <span className="dica" id="cnTemaD">
-          As cores com que os outros veem o seu perfil.
+          {traduz('As cores com que os outros veem o seu perfil.')}
         </span>
       </div>
       <label className="sw">
@@ -270,11 +258,11 @@ export function PerfilDaConta({
             setR((x) => ({ ...x, todas }))
           }}
         />
-        <span>Mostrar todas as minhas campanhas no perfil</span>
+        <span>{traduz('Mostrar todas as minhas campanhas no perfil')}</span>
         <span className="dica" id="cnTodasD">
           {r.todas
-            ? 'Quem abre o seu perfil vê todas as campanhas em que você está.'
-            : 'Desligado, aparecem só as campanhas abertas e as que vocês dividem.'}
+            ? traduz('Quem abre o seu perfil vê todas as campanhas em que você está.')
+            : traduz('Desligado, aparecem só as campanhas abertas e as que vocês dividem.')}
         </span>
       </label>
       <div className="linha">
@@ -286,7 +274,7 @@ export function PerfilDaConta({
           aria-busy={ocupado === 'perfil' || undefined}
           onClick={salva}
         >
-          Salvar o perfil
+          {traduz('Salvar o perfil')}
         </button>
       </div>
     </section>

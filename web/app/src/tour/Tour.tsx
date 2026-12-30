@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useRota } from '@/shared/navigation/navigation'
@@ -212,7 +213,7 @@ function Cartao({ t }: Readonly<{ t: TourAberto }>) {
         </div>
         <div className="tourtop">
           <span className="tourn" aria-live="polite">
-            {t.nome} · {i + 1} de {t.passos.length}
+            {traduz('{{nome}} · {{n}} de {{total}}', { nome: t.nome, n: i + 1, total: t.passos.length })}
           </span>
           <span className="tourtopd">
             <button
@@ -220,15 +221,15 @@ function Cartao({ t }: Readonly<{ t: TourAberto }>) {
               className={'ibtn ico tourmus' + (musica ? ' on' : '')}
               data-t="musica"
               aria-pressed={musica}
-              title="Música de fundo"
-              aria-label="Música de fundo"
+              title={traduz('Música de fundo')}
+              aria-label={traduz('Música de fundo')}
               hidden={!somLigado()}
               onClick={trocaMusica}
             >
               {NOTA}
             </button>
             <button type="button" className="tbtn" data-t="pula" onClick={() => fecharTour()}>
-              Pular o tour
+              {traduz('Pular o tour')}
             </button>
           </span>
         </div>
@@ -239,10 +240,10 @@ function Cartao({ t }: Readonly<{ t: TourAberto }>) {
         <Pontos total={t.passos.length} atual={i} />
         <div className="tourft">
           <button type="button" className="btn sec m" data-t="volta" disabled={i === 0} onClick={() => anda(-1)}>
-            ‹ Voltar
+            {traduz('‹ Voltar')}
           </button>
           <button ref={vai} type="button" className="btn m" data-t="vai" onClick={() => anda(1)}>
-            {ultimo ? 'Concluir' : 'Próximo ›'}
+            {ultimo ? traduz('Concluir') : traduz('Próximo ›')}
           </button>
         </div>
       </div>

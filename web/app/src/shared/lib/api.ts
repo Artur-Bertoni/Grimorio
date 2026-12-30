@@ -1,14 +1,36 @@
+import { doSite } from '@/shared/i18n/site'
+import { t as traduz, traduzDaApi } from '@/shared/i18n/i18n'
 export const ERRO_HTTP: Record<number, string> = {
-  0: 'Sem conexão com o servidor. Confira a internet e tente de novo.',
-  400: 'O pedido foi recusado: confira o que foi preenchido.',
-  403: 'Você não tem permissão para isso.',
-  404: 'Não encontrado. Pode ter sido removido.',
-  409: 'Alguém mudou isto ao mesmo tempo. Recarregue para ver a versão atual.',
-  413: 'O arquivo é grande demais para enviar.',
-  500: 'O servidor falhou ao responder. Tente de novo em instantes.',
-  502: 'O servidor está reiniciando. Tente de novo em alguns segundos.',
-  503: 'O servidor está reiniciando. Tente de novo em alguns segundos.',
-  507: 'O espaço para arquivos acabou.',
+  get 0() {
+    return traduz('Sem conexão com o servidor. Confira a internet e tente de novo.')
+  },
+  get 400() {
+    return traduz('O pedido foi recusado: confira o que foi preenchido.')
+  },
+  get 403() {
+    return traduz('Você não tem permissão para isso.')
+  },
+  get 404() {
+    return traduz('Não encontrado. Pode ter sido removido.')
+  },
+  get 409() {
+    return traduz('Alguém mudou isto ao mesmo tempo. Recarregue para ver a versão atual.')
+  },
+  get 413() {
+    return traduz('O arquivo é grande demais para enviar.')
+  },
+  get 500() {
+    return traduz('O servidor falhou ao responder. Tente de novo em instantes.')
+  },
+  get 502() {
+    return traduz('O servidor está reiniciando. Tente de novo em alguns segundos.')
+  },
+  get 503() {
+    return traduz('O servidor está reiniciando. Tente de novo em alguns segundos.')
+  },
+  get 507() {
+    return traduz('O espaço para arquivos acabou.')
+  },
 }
 
 let quandoCheio: () => void = () => undefined
@@ -39,7 +61,8 @@ export function cookie(nome: string): string {
 }
 
 export function campoErro(corpo: unknown): string {
-  if (corpo && typeof corpo === 'object' && 'erro' in corpo) return String((corpo as { erro: unknown }).erro)
+  if (corpo && typeof corpo === 'object' && 'erro' in corpo)
+    return traduzDaApi(String((corpo as { erro: unknown }).erro))
   return ''
 }
 
@@ -49,7 +72,7 @@ export function codigo(corpo: unknown): string {
 }
 
 export function mensagemDeErro(e: unknown): string {
-  if (!e) return 'Algo deu errado.'
+  if (!e) return traduz('Algo deu errado.')
   if (e instanceof ErroApi) {
     const doCorpo = campoErro(e.corpo)
     if (doCorpo) return doCorpo
@@ -58,7 +81,7 @@ export function mensagemDeErro(e: unknown): string {
   }
   if (e instanceof TypeError) return ERRO_HTTP[0] as string
   if (e instanceof Error) return e.message
-  return typeof e === 'string' ? e : 'Algo deu errado.'
+  return typeof e === 'string' ? e : traduz('Algo deu errado.')
 }
 
 export async function renovaCsrf(): Promise<void> {
@@ -122,8 +145,9 @@ async function pedido<T>(url: string, opcoes: Opcoes, repetido: boolean): Promis
     throw new ErroApi(ERRO_HTTP[0] as string, 0)
   }
   if (r.status === 401) {
-    location.href = '/login'
-    throw new ErroApi('sessão expirada', 401)
+    const corpo: unknown = await r.json().catch(() => null)
+    location.href = codigo(corpo) === 'conta-bloqueada' ? doSite('/login?bloqueio=1') : doSite('/login')
+    throw new ErroApi(traduz('sessão expirada'), 401)
   }
   if (r.status === 204) return null as T
   const tipo = r.headers.get('content-type') ?? ''
@@ -134,7 +158,10 @@ async function pedido<T>(url: string, opcoes: Opcoes, repetido: boolean): Promis
   }
   if (!r.ok) {
     if (r.status === 507) faltouEspaco()
-    const msg = campoErro(corpo) || ERRO_HTTP[r.status] || (r.status >= 500 ? ERRO_HTTP[500] : 'Erro ' + r.status)
+    const msg =
+      campoErro(corpo) ||
+      ERRO_HTTP[r.status] ||
+      (r.status >= 500 ? ERRO_HTTP[500] : traduz('Erro {{status}}', { status: r.status }))
     throw new ErroApi(msg as string, r.status, corpo)
   }
   return corpo as T

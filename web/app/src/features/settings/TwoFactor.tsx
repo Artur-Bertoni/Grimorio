@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { useState } from 'react'
 import { Campo } from '@/shared/ui/page'
 import { api, mensagemDeErro } from '@/shared/lib/api'
@@ -49,7 +51,7 @@ export function DuasEtapas() {
 
   function confirmar(): void {
     if (!/^\d{6}$/.test(codigo.replace(/\s/g, ''))) {
-      erro('deCodigo', 'Escreva os 6 números que o app mostra.')
+      erro('deCodigo', t('Escreva os 6 números que o app mostra.'))
       return
     }
     faz(async () => {
@@ -58,7 +60,7 @@ export function DuasEtapas() {
         setPreparo(null)
         setCodigo('')
         await recarregaSessao().catch(() => undefined)
-        aviso('Duas etapas ligadas', 'ok')
+        aviso(t('Duas etapas ligadas'), 'ok')
       } catch (e) {
         erro('deCodigo', mensagemDeErro(e))
       }
@@ -67,11 +69,11 @@ export function DuasEtapas() {
 
   function desligar(): void {
     if (!senha) {
-      erro('deSenha', 'Escreva a senha atual.')
+      erro('deSenha', t('Escreva a senha atual.'))
       return
     }
     if (!/^\d{6}$/.test(codigo.replace(/\s/g, ''))) {
-      erro('deCodigo2', 'Escreva os 6 números que o app mostra.')
+      erro('deCodigo2', t('Escreva os 6 números que o app mostra.'))
       return
     }
     faz(async () => {
@@ -80,7 +82,7 @@ export function DuasEtapas() {
         setSenha('')
         setCodigo('')
         await recarregaSessao().catch(() => undefined)
-        aviso('Duas etapas desligadas', 'ok')
+        aviso(t('Duas etapas desligadas'), 'ok')
       } catch (e) {
         erro('deSenha', mensagemDeErro(e))
       }
@@ -91,14 +93,16 @@ export function DuasEtapas() {
     return (
       <FormDaConta titulo="deT">
         <h3 className="flb" id="deT">
-          Verificação em duas etapas
+          {t('Verificação em duas etapas')}
         </h3>
-        <p className="sm muted">Ligada: para entrar, além da senha, a conta pede o código do app autenticador.</p>
+        <p className="sm muted">
+          {t('Ligada: para entrar, além da senha, a conta pede o código do app autenticador.')}
+        </p>
         <div className="fgrid">
           <Campo
             id="deSenha"
             className="fc fc-p"
-            rotulo="Senha atual"
+            rotulo={t('Senha atual')}
             tipo="password"
             auto="current-password"
             valor={senha}
@@ -108,7 +112,7 @@ export function DuasEtapas() {
           <Campo
             id="deCodigo2"
             className="fc fc-p"
-            rotulo="Código do app"
+            rotulo={t('Código do app')}
             auto="one-time-code"
             max={8}
             valor={codigo}
@@ -126,7 +130,7 @@ export function DuasEtapas() {
             aria-busy={ocupado || undefined}
             onClick={desligar}
           >
-            Desligar as duas etapas
+            {t('Desligar as duas etapas')}
           </button>
         </div>
       </FormDaConta>
@@ -136,28 +140,30 @@ export function DuasEtapas() {
   return (
     <section className="fld form" aria-labelledby="deT" data-monta>
       <h3 className="flb" id="deT">
-        Verificação em duas etapas
+        {t('Verificação em duas etapas')}
       </h3>
-      <p className="sm muted">Além da senha, a conta passa a pedir o código de um app autenticador ao entrar.</p>
+      <p className="sm muted">{t('Além da senha, a conta passa a pedir o código de um app autenticador ao entrar.')}</p>
       {preparo ? (
         <>
           <ol className="sm passos2e">
-            <li>No app autenticador, leia o QR ou escreva a chave.</li>
-            <li>Escreva abaixo o código de 6 números que ele mostrar.</li>
+            <li>{t('No app autenticador, leia o QR ou escreva a chave.')}</li>
+            <li>{t('Escreva abaixo o código de 6 números que ele mostrar.')}</li>
           </ol>
           <img
             className="qr2e"
             src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(preparo.qr)}
-            alt="QR para o app autenticador"
+            alt={t('QR para o app autenticador')}
           />
           <p className="sm">
-            Chave: <code className="quebra chave2e">{grupos(preparo.segredo)}</code>
+            {frase(t('Chave: <1>{{grupos}}</1>', { grupos: grupos(preparo.segredo) }), [
+              (x) => <code className="quebra chave2e">{x}</code>,
+            ])}
           </p>
           <div className="fgrid">
             <Campo
               id="deCodigo"
               className="fc fc-p"
-              rotulo="Código do app"
+              rotulo={t('Código do app')}
               auto="one-time-code"
               max={8}
               valor={codigo}
@@ -175,7 +181,7 @@ export function DuasEtapas() {
               aria-busy={ocupado || undefined}
               onClick={confirmar}
             >
-              Confirmar
+              {t('Confirmar')}
             </button>
             <button
               type="button"
@@ -186,7 +192,7 @@ export function DuasEtapas() {
                 setErros({})
               }}
             >
-              Cancelar
+              {t('Cancelar')}
             </button>
           </div>
         </>
@@ -200,7 +206,7 @@ export function DuasEtapas() {
             aria-busy={ocupado || undefined}
             onClick={comecar}
           >
-            Ligar as duas etapas
+            {t('Ligar as duas etapas')}
           </button>
         </div>
       )}

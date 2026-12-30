@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { useEffect, type ReactNode } from 'react'
 import { usePagina, vaiParaPagina } from '@/shared/state/pages'
 import { som } from '@/motion/sounds'
@@ -39,9 +40,7 @@ export function Paginas({ nome, pagina, n, total, por, rotulo, vai, fixa = false
   }
   return (
     <nav className={fixa ? 'pags fixa' : 'pags'} aria-label={rotulo}>
-      <span className="pags-conta">
-        {de}–{ate} de {total}
-      </span>
+      <span className="pags-conta">{t('{{de}}–{{ate}} de {{total}}', { de, ate, total })}</span>
       <span className="pags-bts">
         <button
           type="button"
@@ -50,10 +49,10 @@ export function Paginas({ nome, pagina, n, total, por, rotulo, vai, fixa = false
           aria-disabled={pagina ? undefined : true}
           onClick={(e) => anda(pagina - 1, e)}
         >
-          Anterior
+          {t('Anterior')}
         </button>
         <span className="pags-n" aria-live="polite">
-          Página {pagina + 1} de {n}
+          {t('Página {{pagina}} de {{n}}', { pagina: pagina + 1, n })}
         </span>
         <button
           type="button"
@@ -62,7 +61,7 @@ export function Paginas({ nome, pagina, n, total, por, rotulo, vai, fixa = false
           aria-disabled={pagina < n - 1 ? undefined : true}
           onClick={(e) => anda(pagina + 1, e)}
         >
-          Próxima
+          {t('Próxima')}
         </button>
       </span>
     </nav>
@@ -77,7 +76,7 @@ export function usePaginacao<T>(
   nome: string,
   lista: readonly T[],
   por: number,
-  rotulo = 'Páginas',
+  rotulo = t('Páginas'),
   o: OpcoesPaginacao = {},
 ): Paginado<T> {
   const guardada = usePagina(nome)

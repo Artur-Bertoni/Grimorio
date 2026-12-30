@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import {
   useCallback,
   useEffect,
@@ -13,15 +14,16 @@ import { ALCA } from './sortable'
 
 export type Geo = { x: number; y: number; w: number; h: number }
 
-export const OPCOES_PAINEL = [
-  ['esq', 'Encostar à esquerda'],
-  ['dir', 'Encostar à direita'],
-  ['baixo', 'Encostar embaixo'],
-  ['p', 'Tamanho pequeno'],
-  ['m', 'Tamanho médio'],
-  ['g', 'Tamanho grande'],
-  ['padrao', 'Voltar ao lugar padrão'],
-] as const
+export const OPCOES_PAINEL = () =>
+  [
+    ['esq', traduz('Encostar à esquerda')],
+    ['dir', traduz('Encostar à direita')],
+    ['baixo', traduz('Encostar embaixo')],
+    ['p', traduz('Tamanho pequeno')],
+    ['m', traduz('Tamanho médio')],
+    ['g', traduz('Tamanho grande')],
+    ['padrao', traduz('Voltar ao lugar padrão')],
+  ] as const
 
 const TAMANHO: Record<string, [number, number]> = { p: [0.22, 0.4], m: [0.3, 0.6], g: [0.42, 0.85] }
 
@@ -127,11 +129,11 @@ export function PainelSolto({ id, prefixo, classe, rotulo, chave, cabeca, fechar
   function posicao(b: HTMLElement): void {
     menu(
       b,
-      'Posição e tamanho',
-      OPCOES_PAINEL.map(([valor, r]) => ({ valor, rotulo: r })),
+      traduz('Posição e tamanho'),
+      OPCOES_PAINEL().map(([valor, r]) => ({ valor, rotulo: r })),
       (v) => {
         poe(geometriaPainel(v, atual(), innerWidth, innerHeight), true)
-        anunciar('Painel ajustado.')
+        anunciar(traduz('Painel ajustado.'))
       },
     )
   }
@@ -154,8 +156,8 @@ export function PainelSolto({ id, prefixo, classe, rotulo, chave, cabeca, fechar
           id={prefixo + 'Pos'}
           aria-haspopup="menu"
           aria-expanded="false"
-          title="Posição e tamanho"
-          aria-label="Posição e tamanho do painel"
+          title={traduz('Posição e tamanho')}
+          aria-label={traduz('Posição e tamanho do painel')}
           onClick={(e) => posicao(e.currentTarget)}
         >
           <svg
@@ -170,7 +172,7 @@ export function PainelSolto({ id, prefixo, classe, rotulo, chave, cabeca, fechar
             <path d="M8 1.5v13M1.5 8h13M8 1.5 6 3.5M8 1.5l2 2M8 14.5l-2-2M8 14.5l2-2M1.5 8l2-2M1.5 8l2 2M14.5 8l-2-2M14.5 8l-2 2" />
           </svg>
         </button>
-        <button type="button" className="x" id={prefixo + 'X'} aria-label="Fechar o painel" onClick={fechar}>
+        <button type="button" className="x" id={prefixo + 'X'} aria-label={traduz('Fechar o painel')} onClick={fechar}>
           <IconeFechar />
         </button>
       </div>
@@ -178,7 +180,7 @@ export function PainelSolto({ id, prefixo, classe, rotulo, chave, cabeca, fechar
       <span
         className="rpgrip"
         id={prefixo + 'Grip'}
-        title="Arraste para redimensionar"
+        title={traduz('Arraste para redimensionar')}
         aria-hidden="true"
         onPointerDown={(e) => arrasta(e, (g, dx, dy) => ({ ...g, w: g.w + dx, h: g.h + dy }))}
       />

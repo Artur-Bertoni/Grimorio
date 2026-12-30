@@ -149,6 +149,6 @@ describe.each(VOZES)('murmurio do tema %s', (_nome, voz) => {
   })
 })
 
-it('os dezesseis temas têm voz', () => {
-  expect(Object.keys(modulos)).toHaveLength(16)
+it('todos os temas têm voz', () => {
+  expect(Object.keys(modulos)).toHaveLength(23)
 })

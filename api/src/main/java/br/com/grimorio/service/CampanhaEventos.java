@@ -27,6 +27,10 @@ public class CampanhaEventos extends CanalSse {
         publicar(cid, (p, u) -> para == null || p == Papel.MESTRE || Objects.equals(u, para) ? dados : null);
     }
 
+    public void agendaMudou(long cid) {
+        publicar(cid, (_, _) -> Map.of(TIPO, "agenda"));
+    }
+
     public void trilhaMudou(long cid) {
         publicar(cid, (_, _) -> Map.of(TIPO, "trilha"));
     }

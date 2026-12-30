@@ -1,3 +1,5 @@
+import { diaEHora } from '@/shared/i18n/format'
+import { t } from '@/shared/i18n/i18n'
 import { janela } from './layers'
 
 type EscolhaCopia = 'recupera' | 'descarta' | 'depois'
@@ -10,22 +12,21 @@ export function perguntaCopia(em: number, mudouDepois: boolean): Promise<Escolha
       feito = true
       fim(v)
     }
-    const quando = new Date(em).toLocaleString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
+    const quando = diaEHora(em)
     const j = janela(
-      'Mudanças não salvas',
+      t('Mudanças não salvas'),
       () => (
         <>
           <p className="lead confirmatx">
-            As mudanças que você fez nesta campanha em {quando} não chegaram a ser salvas. Elas ficaram guardadas neste
-            aparelho.
+            {t(
+              'As mudanças que você fez nesta campanha em {{quando}} não chegaram a ser salvas. Elas ficaram guardadas neste aparelho.',
+              { quando },
+            )}
           </p>
           {mudouDepois && (
-            <p className="sm muted">A campanha mudou depois disso. Recuperar troca a versão de agora por esta.</p>
+            <p className="sm muted">
+              {t('A campanha mudou depois disso. Recuperar troca a versão de agora por esta.')}
+            </p>
           )}
           <div className="formft">
             <button
@@ -37,7 +38,7 @@ export function perguntaCopia(em: number, mudouDepois: boolean): Promise<Escolha
                 j.fechar()
               }}
             >
-              Descartar
+              {t('Descartar')}
             </button>
             <span className="esp" />
             <button
@@ -49,7 +50,7 @@ export function perguntaCopia(em: number, mudouDepois: boolean): Promise<Escolha
                 j.fechar()
               }}
             >
-              Recuperar
+              {t('Recuperar')}
             </button>
           </div>
         </>

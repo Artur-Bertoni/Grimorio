@@ -1,0 +1,7 @@
+{{- range $arq := sortAlpha (listFiles "/texts/en/guides")}}{{if regexMatch "^[a-z0-9-]+\\.md$" $arq}}
+{{- $d := readFile (print "/texts/en/guides/" $arq) | splitFrontMatter}}{{$m := $d.Meta}}
+{{- $a := $m.atualizado}}{{if and $a (not (kindIs "string" $a))}}{{$a = date "2006-01-02" $a}}{{end}}
+{{- $p := $m.publicado}}{{if and $p (not (kindIs "string" $p))}}{{$p = date "2006-01-02" $p}}{{end}}{{if not $p}}{{$p = $a}}{{end}}
+{{- if and $m.titulo $m.descricao (ne (toString $m.rascunho) "true") (regexMatch "^\\d{4}-\\d{2}-\\d{2}$" (toString $a)) (regexMatch "^\\d{4}-\\d{2}-\\d{2}$" (toString $p))}}
+{{trimSuffix ".md" $arq}}	{{$a}}	{{$p}}	{{regexReplaceAll "\\s+" (toString $m.titulo) " "}}	{{regexReplaceAll "\\s+" (toString $m.descricao) " "}}
+{{- end}}{{end}}{{end}}

@@ -26,14 +26,17 @@ mapa em PixiJS · páginas públicas em HTML e JS puro, montadas pelo Caddy.
 **Para todos**
 - Dados com fórmulas (`2d6+3`, `2d20kh1`, `4d6dl1`), abertos ou só para o mestre.
 - Mudanças na mesa, rolagens e mapa em tempo real.
-- 16 temas em 6 estilos, com imersão épica, equilibrada, mínima ou desligada, iguais no app e nas páginas públicas.
+- 23 temas (quatro deles festivos, que abrem na época de cada data), com imersão épica, equilibrada, mínima ou desligada, iguais no app e nas páginas públicas.
 - Guias por aba, busca que também faz ações (Ctrl+K), atalhos de teclado e layout para celular.
-- Perfil, amigos, conversas e grupos (guardados cifrados), conquistas e campanhas abertas no Descobrir.
+- Agenda da mesa, com quem vai, lembrete e o encontro no calendário do celular.
+- Perfil, amigos, conversas e grupos (guardados cifrados), conquistas e campanhas abertas no Descobrir, que se vê sem conta.
+- Denúncia, bloqueio de conta e registro de tudo o que a administração lê.
+- Em português, inglês e espanhol, trocados na hora pela bandeira do topo.
 - Recuperação de senha por e-mail, suporte pela tela e painel de administração.
 
 O repositório não traz livros, arte nem modelos de campanha: livros e arte entram pela Biblioteca de
 cada campanha, e modelos pela Administração. Tudo fica guardado no próprio app. Os guias de `/guias/` são arquivos
-`.md` em `web/site/texts/guides/`.
+`.md` em `web/site/texts/pt/guides/` (e em `en/` e `es/`).
 
 ## Rodar na máquina
 
@@ -46,7 +49,8 @@ Sem `DATABASE_URL` a api usa H2 em `api/dados`.
 
 - **O app** (`web/app`) se desenvolve no Vite: a tela muda sozinha a cada arquivo salvo, e `/api` e `/midia` vão
   para a api (outro endereço com `API_URL=http://…`). `npm run build` confere os tipos e gera `web/app/dist`.
-- **Antes de enviar**: `npm run check` em `web/app` roda tipos, testes de unidade, lint, formato e ciclos de import, como o CI. O lint e o
+- **Antes de enviar**: `npm run check` em `web/app` roda tipos, testes de unidade, lint, formato, ciclos de import e textos dos idiomas, como o CI. Texto novo entra em
+  português, inglês e espanhol: `npm run i18n` no app e `npm run i18n:site` nas páginas públicas mostram o que falta traduzir. O lint e o
   Prettier moram em `scripts/lint` (`npm install` lá uma vez). Os scripts e as convenções estão em
   [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 - **O site inteiro** (as páginas públicas, o login e o app construído, pelo mesmo Caddy de produção) sobe pelo compose,
@@ -67,9 +71,9 @@ Abra o site e clique em **Criar uma conta**: a primeira conta vira a administrad
 
 ## Primeiros passos
 
-1. Crie a conta e uma campanha (em branco, de um modelo ou de um pacote), ou entre numa com convite.
+1. Crie a conta e uma campanha (em branco, de exemplo, de um modelo ou de um pacote), ou entre numa com convite.
 2. **Campanha**: escreva a apresentação e as seções.
-3. **Elenco**: cadastre personagens, NPCs, locais e evidências.
+3. **Elenco**: cadastre personagens e NPCs (cada um já nasce com a ficha), locais e evidências.
 4. **Biblioteca**: envie livros, trilha e imagens. Abra o olho nos livros que a mesa pode consultar.
 5. **Configurações da campanha › Jogadores e convites › Adicionar jogadores**: convide amigos, alguém pelo login ou mande
    o link da campanha.
@@ -77,12 +81,13 @@ Abra o site e clique em **Criar uma conta**: a primeira conta vira a administrad
 
 ## Como roda
 
-Três serviços no Railway, declarados em [`.railway/railway.ts`](.railway/railway.ts):
+Quatro serviços no Railway, declarados em [`.railway/railway.ts`](.railway/railway.ts):
 
 | Serviço | Pasta | O que é | Domínio público |
 |---|---|---|---|
 | `WEB` | [`web/`](web/) | O site (as páginas públicas e o app já construído), servido por Caddy, que repassa `/api` e `/midia` para a api | `rpggrimorio.com.br` |
 | `API` | [`api/`](api/) | A api Spring Boot, com volume em `/data` para índice de busca, miniaturas e cache | não |
+| `RELOGIO` | — | Uma tarefa que roda às 17h10 (Brasília), acorda a api para mandar os lembretes de sessão e termina | não |
 | `Postgres` | — | O banco | não |
 | `midia` (bucket) | — | Os arquivos enviados: PDFs, trilha, imagens e modelos | não |
 
@@ -155,8 +160,8 @@ letra, com `https` e sem barra no fim. Trocou o domínio, troque o endereço nos
 1. Crie um projeto (por exemplo, "Grimório").
 2. Em **Google Auth Platform** (ou APIs e serviços › Tela de permissão OAuth), clique em **Começar**: nome do app, e-mail
    de suporte, público **Externo** e um e-mail de contato.
-3. Em **Branding**, preencha a página inicial (`https://rpggrimorio.com.br`), a política de privacidade (`/privacidade`),
-   os termos (`/termos`) e o domínio autorizado (`rpggrimorio.com.br`). Deixe sem logotipo: enviar um logotipo pede a
+3. Em **Branding**, preencha a página inicial (`https://rpggrimorio.com.br`), a política de privacidade (`/pt/privacidade`),
+   os termos (`/pt/termos`) e o domínio autorizado (`rpggrimorio.com.br`). Deixe sem logotipo: enviar um logotipo pede a
    verificação da marca pelo Google, que leva dias.
 4. Em **Acesso a dados**, acrescente os escopos `openid`, `.../auth/userinfo.email` e `.../auth/userinfo.profile`. São
    escopos básicos: não passam por revisão.
@@ -205,7 +210,7 @@ Do `WEB`:
 | `API_URL` | onde está a api (`grimorio.railway.internal:8080` no Railway, `host.docker.internal:8080` no compose) |
 | `URL_PUBLICA` | domínio público do site |
 
-E-mail, chave da IA, Discord e Google se configuram em Administração › Integrações. Os textos legais, as novidades e os guias moram em `web/site/texts/` e os modelos dos e-mails em `api/src/main/resources/emails/`.
+E-mail, chave da IA, Discord e Google se configuram em Administração › Integrações. Os textos legais, as novidades e os guias moram em `web/site/texts/` e os modelos dos e-mails em `api/src/main/resources/emails/`, uma pasta por idioma.
 
 ## Modelo de dados
 
@@ -297,7 +302,7 @@ node test.mjs               # AREAS=map,site roda só essas partes
 
 O roteiro passa por todas as telas do mestre e do jogador, pelo mapa, pelos guias, pelas páginas públicas
 e pela troca entre elas e o app, pelo layout de 600 a 1440px e no celular, pelas janelas, pelo Voltar e pelo
-F5, e confere o contraste dos 16 temas. O stub lê a campanha de `test-campaign.json` e gera as imagens
+F5, e confere o contraste dos 23 temas. O stub lê a campanha de `test-campaign.json` e gera as imagens
 na hora.
 
 Depois de mexer em layout, rode com `FOTOS=` e olhe as capturas.
@@ -311,7 +316,7 @@ Depois de mexer em layout, rode com `FOTOS=` e olhe as capturas.
 api/                      a api: pom.xml, Dockerfile, src/
 web/                      o site: Dockerfile, config/Caddyfile, app/ e site/
   app/                    o app (React, TypeScript, Vite), servido em /app depois do build
-  site/pages/             as páginas públicas (início, sobre, guias, login, privacidade e termos, 404)
+  site/pages/             as páginas públicas (início, sobre, guias, login, privacidade e termos, 404), uma pasta por idioma
   site/components/        pedaços das páginas públicas (topo, rodapé, lista de guias)
   site/texts/             os textos em .md: privacidade, termos, apoiadores, novidades (updates/) e guias (guides/)
   site/css/, site/js/     o que é só das páginas públicas (o resto do CSS vem do app, em /app/estilo.css)

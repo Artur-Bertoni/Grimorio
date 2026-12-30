@@ -1,5 +1,7 @@
+import { comPassagem } from '@/immersion/kit/passage'
 import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, Mouse, PintorAmbiente } from '@/immersion/types'
+import { animais, vinhas } from './passes'
 import CEU from './sky'
 
 /* ---------- SPRITES ---------- */
@@ -424,6 +426,10 @@ function frente(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo: comCeu(CEU, fundo), frente }
+const ambiente: Ambiente = {
+  fundo: comCeu(CEU, comPassagem(comPassagem(fundo, animais), vinhas)),
+  frente,
+  miniatura: comCeu(CEU, fundo),
+}
 
 export default ambiente

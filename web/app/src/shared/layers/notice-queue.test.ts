@@ -38,6 +38,7 @@ describe('fila dos avisos da entrada', () => {
     const uid = novaConta()
     const vistos: string[] = []
     respondeNaEntrada(uid, 'pedidos', null)
+    respondeNaEntrada(uid, 'agenda', null)
     respondeNaEntrada(uid, 'novidades', () => vistos.push('novidades'))
     expect(vistos).toEqual(['novidades'])
     expect(lojaFilaDeAvisos.get().naTela).toBe('novidades')
@@ -56,7 +57,8 @@ describe('fila dos avisos da entrada', () => {
   it('o que chega tarde aparece se ninguém usou a vez', () => {
     const uid = novaConta()
     const vistos: string[] = []
-    for (const k of ['pedidos', 'novidades', 'instalar', 'conquistas'] as const) respondeNaEntrada(uid, k, null)
+    for (const k of ['pedidos', 'agenda', 'novidades', 'instalar', 'conquistas'] as const)
+      respondeNaEntrada(uid, k, null)
     respondeNaEntrada(uid, 'conquistas', () => vistos.push('conquistas'))
     expect(vistos).toEqual(['conquistas'])
   })
@@ -75,6 +77,7 @@ describe('fila dos avisos da entrada', () => {
     const uid = novaConta()
     const vistos: string[] = []
     respondeNaEntrada(uid, 'pedidos', null)
+    respondeNaEntrada(uid, 'agenda', null)
     respondeNaEntrada(uid, 'novidades', () => vistos.push('novidades'))
     mostraQuandoLivre(uid, 'pedidos', () => vistos.push('pedido ao vivo'))
     expect(vistos).toEqual(['novidades'])

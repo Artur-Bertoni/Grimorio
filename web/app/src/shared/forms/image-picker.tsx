@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { Vazio } from '@/shared/ui/empty'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
@@ -40,8 +41,13 @@ function Grade({
   escolhe,
 }: Readonly<{ figs: ImagemCatalogo[]; atual: string; escolhe: (rel: string) => void }>) {
   const { vmin } = useVocab()
-  const pg = usePaginacao(PAGINAS, figs, POR_PAGINA, 'Páginas das imagens')
-  if (!figs.length) return <Vazio chave="imagens-escolha">Nenhuma imagem nesta {vmin('campanha')} ainda.</Vazio>
+  const pg = usePaginacao(PAGINAS, figs, POR_PAGINA, t('Páginas das imagens'))
+  if (!figs.length)
+    return (
+      <Vazio chave="imagens-escolha">
+        {t('Nenhuma imagem nesta {{campanha}} ainda.', { campanha: vmin('campanha') })}
+      </Vazio>
+    )
   return (
     <>
       <div className="eigrid">
@@ -89,7 +95,7 @@ function EscolheImagem({ atual, subir, escolhe }: Readonly<PropsEscolha>) {
         setFigs(lista)
       })
       .catch((e) => {
-        if (vale) setErro(mensagemDeErro(e) || 'Não deu para listar as imagens.')
+        if (vale) setErro(mensagemDeErro(e) || t('Não deu para listar as imagens.'))
       })
     return () => {
       vale = false
@@ -109,7 +115,7 @@ function EscolheImagem({ atual, subir, escolhe }: Readonly<PropsEscolha>) {
         return
       }
       setVersao((v) => v + 1)
-      aviso(fs.length + ' imagens enviadas', 'ok')
+      aviso(t('{{n}} imagens enviadas', { n: fs.length }), 'ok')
     } catch (e) {
       aviso(mensagemDeErro(e), 'erro')
     } finally {
@@ -133,7 +139,7 @@ function EscolheImagem({ atual, subir, escolhe }: Readonly<PropsEscolha>) {
 
   return (
     <>
-      <p className="sm muted mb-3 mt-0">Escolha uma imagem ou envie uma nova.</p>
+      <p className="sm muted mb-3 mt-0">{t('Escolha uma imagem ou envie uma nova.')}</p>
       <div id="eiList" aria-busy={figs === null || undefined}>
         {lista}
       </div>
@@ -148,10 +154,10 @@ function EscolheImagem({ atual, subir, escolhe }: Readonly<PropsEscolha>) {
             envia().catch(() => undefined)
           }}
         >
-          {enviando ? 'Enviando…' : 'Enviar imagem nova'}
+          {enviando ? t('Enviando…') : t('Enviar imagem nova')}
         </button>
         <button type="button" className="btn sec" id="eiClr" onClick={() => escolhe('')}>
-          Deixar sem imagem
+          {t('Deixar sem imagem')}
         </button>
       </div>
     </>
@@ -165,7 +171,7 @@ export function escolherImagem(
   return new Promise((fim) => {
     let escolhido: string | null = null
     const j = janela(
-      'Escolher imagem',
+      t('Escolher imagem'),
       () => (
         <EscolheImagem
           atual={atual}

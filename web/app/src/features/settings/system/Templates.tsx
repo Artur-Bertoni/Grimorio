@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { useState } from 'react'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
@@ -35,21 +37,21 @@ function rota(m: Modelo, resto = ''): string {
 function editaModelo(m: Modelo, depois: () => void): void {
   const { vmin } = vocabAgora()
   formulario(
-    'Editar · modelo',
+    t('Editar · modelo'),
     [
-      { k: 'nome', rot: 'Nome', obrig: true },
+      { k: 'nome', rot: t('Nome'), obrig: true },
       {
         k: 'descricao',
-        rot: 'Descrição',
+        rot: t('Descrição'),
         tipo: 'area',
-        dica: 'Aparece no cartão do modelo, ao criar uma ' + vmin('campanha') + '.',
+        dica: t('Aparece no cartão do modelo, ao criar uma {{campanha}}.', { campanha: vmin('campanha') }),
       },
     ],
     { nome: m.nome, descricao: m.descricao ?? '' },
     {
       salvar: async (w) => {
         await api(rota(m), { method: 'PUT', body: { nome: w.nome, descricao: w.descricao } })
-        aviso('Modelo salvo', 'ok')
+        aviso(t('Modelo salvo'), 'ok')
         depois()
       },
     },
@@ -57,15 +59,15 @@ function editaModelo(m: Modelo, depois: () => void): void {
 }
 
 async function enviaPacotes(fs: File[], depois: () => void): Promise<void> {
-  const h = tarefaLonga('Enviando modelos')
+  const h = tarefaLonga(t('Enviando modelos'))
   const falhas: string[] = []
   let prontos = 0
   for (const [i, f] of fs.entries()) {
-    const tx = (fs.length > 1 ? 'Pacote ' + (i + 1) + ' de ' + fs.length + ': ' : '') + f.name
+    const tx = (fs.length > 1 ? t('Pacote {{i}} de {{n}}:', { i: i + 1, n: fs.length }) + ' ' : '') + f.name
     const fd = new FormData()
     fd.append('arquivo', f)
     const progresso = (fr: number) => {
-      if (fr >= 1) h.passo(tx + ' · conferindo…', null)
+      if (fr >= 1) h.passo(t('{{tx}} · conferindo…', { tx }), null)
       else h.passo(tx, (i + fr) / fs.length)
     }
     try {
@@ -75,8 +77,8 @@ async function enviaPacotes(fs: File[], depois: () => void): Promise<void> {
       falhas.push(f.name + ': ' + mensagemDeErro(e))
     }
   }
-  let msg = prontos === 1 ? '1 modelo pronto.' : prontos + ' modelos prontos.'
-  if (falhas.length) msg = (prontos ? msg + ' ' : '') + 'Não entraram:'
+  let msg = prontos === 1 ? t('1 modelo pronto.') : t('{{prontos}} modelos prontos.', { prontos })
+  if (falhas.length) msg = (prontos ? msg + ' ' : '') + t('Não entraram:')
   let tipo: 'ok' | 'aviso' | 'erro' = 'ok'
   if (falhas.length) tipo = prontos ? 'aviso' : 'erro'
   h.fim(msg, tipo, falhas)
@@ -88,16 +90,19 @@ function ItemModelo({ m, versao, depois }: Readonly<{ m: Modelo; versao: number;
 
   async function apaga(): Promise<void> {
     const sim = await confirmar(
-      '“' + m.nome + '” deixa de aparecer em Como começar. As ' + vmin('campanhas') + ' criadas com ele não mudam.',
+      t('“{{nome}}” deixa de aparecer em Como começar. As {{campanhas}} criadas com ele não mudam.', {
+        nome: m.nome,
+        campanhas: vmin('campanhas'),
+      }),
       {
-        titulo: 'Apagar este modelo?',
-        sim: 'Apagar o modelo',
+        titulo: t('Apagar este modelo?'),
+        sim: t('Apagar o modelo'),
       },
     )
     if (!sim) return
     try {
       await api(rota(m), { method: 'DELETE' })
-      aviso('Modelo apagado', 'ok')
+      aviso(t('Modelo apagado'), 'ok')
       depois()
     } catch (e) {
       falhou(e)
@@ -112,7 +117,7 @@ function ItemModelo({ m, versao, depois }: Readonly<{ m: Modelo; versao: number;
     fd.append('arquivo', f)
     try {
       await upload(rota(m, '/capa'), fd)
-      aviso('Capa de “' + m.nome + '” trocada', 'ok')
+      aviso(t('Capa de “{{nome}}” trocada', { nome: m.nome }), 'ok')
       depois()
     } catch (e) {
       falhou(e)
@@ -122,7 +127,7 @@ function ItemModelo({ m, versao, depois }: Readonly<{ m: Modelo; versao: number;
   async function tiraCapa(): Promise<void> {
     try {
       await api(rota(m, '/capa'), { method: 'DELETE' })
-      aviso('Capa tirada', 'ok')
+      aviso(t('Capa tirada'), 'ok')
       depois()
     } catch (e) {
       falhou(e)
@@ -133,12 +138,12 @@ function ItemModelo({ m, versao, depois }: Readonly<{ m: Modelo; versao: number;
   return (
     <li className="sis-mod">
       <span className="sis-modcapa" aria-hidden="true">
-        {capa ? <img src={capa} alt="" loading="lazy" /> : <span className="sis-modsem">sem capa</span>}
+        {capa ? <img src={capa} alt="" loading="lazy" /> : <span className="sis-modsem">{t('sem capa')}</span>}
       </span>
       <div className="sis-modtx">
         <b>{m.nome}</b>
         <span className="sis-sub">
-          {m.sistema || 'sem sistema'} · {mb(m.tamanho ?? 0)}
+          {m.sistema || t('sem sistema')} · {mb(m.tamanho ?? 0)}
         </span>
         {m.descricao && <p className="sm muted m0">{m.descricao}</p>}
       </div>
@@ -151,8 +156,8 @@ function ItemModelo({ m, versao, depois }: Readonly<{ m: Modelo; versao: number;
             void poeCapa()
           }}
         >
-          {capa ? 'Trocar capa' : 'Adicionar capa'}
-          <span className="sr-only"> de {m.nome}</span>
+          {capa ? t('Trocar capa') : t('Adicionar capa')}
+          <span className="sr-only"> {t('de {{nome}}', { nome: m.nome })}</span>
         </button>
         {capa && (
           <button
@@ -163,16 +168,15 @@ function ItemModelo({ m, versao, depois }: Readonly<{ m: Modelo; versao: number;
               void tiraCapa()
             }}
           >
-            {'Tirar capa'}
-            <span className="sr-only"> de {m.nome}</span>
+            {frase(t('Tirar capa<1> de {{nome}}</1>', { nome: m.nome }), [(x) => <span className="sr-only">{x}</span>])}
           </button>
         )}
         <button
           type="button"
           className="tbtn ico"
           data-moded={m.id}
-          title={'Editar ' + m.nome}
-          aria-label={'Editar ' + m.nome}
+          title={t('Editar {{nome}}', { nome: m.nome })}
+          aria-label={t('Editar {{nome}}', { nome: m.nome })}
           onClick={() => editaModelo(m, depois)}
         >
           {ICONE_LAPIS}
@@ -185,7 +189,7 @@ function ItemModelo({ m, versao, depois }: Readonly<{ m: Modelo; versao: number;
             void apaga()
           }}
         >
-          Apagar
+          {t('Apagar')}
         </button>
       </div>
     </li>
@@ -200,22 +204,22 @@ function SalvaComoModelo({ depois }: Readonly<{ depois: () => void }>) {
   const cid = escolhida || String(minhas[0]?.id ?? '')
 
   async function salva(): Promise<void> {
-    const h = tarefaLonga('Salvando como modelo', 'Preparando o modelo…')
+    const h = tarefaLonga(t('Salvando como modelo'), t('Preparando o modelo…'))
     try {
       const m = await api<{ nome?: string }>('/api/admin/modelos/campanha/' + encodeURIComponent(cid), {
         method: 'POST',
       })
-      h.fim('Modelo “' + (m?.nome ?? '') + '” pronto.', 'ok')
+      h.fim(t('Modelo “{{nome}}” pronto.', { nome: m?.nome ?? '' }), 'ok')
       depois()
     } catch (e) {
-      h.fim('Não consegui salvar o modelo: ' + mensagemDeErro(e), 'erro')
+      h.fim(t('Não consegui salvar o modelo: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }), 'erro')
     }
   }
 
   return (
     <div className="addrow">
       <label className="rotulo cresce">
-        <span>Salvar como modelo uma {vmin('campanha')}</span>
+        <span>{t('Salvar como modelo uma {{campanha}}', { campanha: vmin('campanha') })}</span>
         <select
           className="inp"
           id="sisModCa"
@@ -239,7 +243,7 @@ function SalvaComoModelo({ depois }: Readonly<{ depois: () => void }>) {
           void salva()
         }}
       >
-        Salvar como modelo
+        {t('Salvar como modelo')}
       </button>
     </div>
   )
@@ -250,7 +254,7 @@ export function Modelos() {
   const [versao, setVersao] = useState(() => Date.now())
   const { dado, erro, recarrega } = useCarga<Modelo[]>('/api/modelos', emLista)
   const lista = dado ?? []
-  const pg = usePaginacao('sis:modelos', lista, 10, 'Páginas dos modelos')
+  const pg = usePaginacao('sis:modelos', lista, 10, t('Páginas dos modelos'))
   const depois = () => {
     setVersao(Date.now())
     recarrega()
@@ -262,9 +266,13 @@ export function Modelos() {
   }
 
   let corpo = <CarregandoLista />
-  if (erro && !dado) corpo = <ErroAoCarregar texto="Não consegui listar os modelos." tentar={recarrega} />
+  if (erro && !dado) corpo = <ErroAoCarregar texto={t('Não consegui listar os modelos.')} tentar={recarrega} />
   else if (dado && !lista.length)
-    corpo = <p className="empty">Nenhum modelo ainda. Envie um pacote ou salve uma {vmin('campanha')} sua.</p>
+    corpo = (
+      <p className="empty">
+        {t('Nenhum modelo ainda. Envie um pacote ou salve uma {{campanha}} sua.', { campanha: vmin('campanha') })}
+      </p>
+    )
   else if (dado) {
     corpo = (
       <>
@@ -281,14 +289,14 @@ export function Modelos() {
   return (
     <>
       <p className="lead" data-monta>
-        Aparecem em “Como começar” para quem cria uma {vmin('campanha')}.
+        {t('Aparecem em “Como começar” para quem cria uma {{campanha}}.', { campanha: vmin('campanha') })}
       </p>
       <div id="sisMod" data-monta>
         {corpo}
       </div>
       <section className="fld sis-sec" aria-labelledby="sisModT" data-monta>
         <h3 className="flb" id="sisModT">
-          Adicionar modelos
+          {t('Adicionar modelos')}
         </h3>
         <div className="addrow">
           <button
@@ -299,9 +307,9 @@ export function Modelos() {
               envia().catch(falhou)
             }}
           >
-            Enviar pacotes (.zip)
+            {t('Enviar pacotes (.zip)')}
           </button>
-          <span className="sm muted">Seleção múltipla.</span>
+          <span className="sm muted">{t('Seleção múltipla.')}</span>
         </div>
         <SalvaComoModelo depois={depois} />
       </section>

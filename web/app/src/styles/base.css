@@ -68,7 +68,8 @@ button {
   color: inherit;
   background: none;
   border: none;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
 }
 input,
 textarea,
@@ -169,7 +170,8 @@ header.top {
   gap: var(--s-3);
   min-width: 0;
   max-width: 18rem;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   text-align: left;
   padding: 0;
   border-radius: var(--rb);
@@ -270,12 +272,12 @@ body.partida-config #abaCampanhas {
 }
 .topin > .brand {
   flex-wrap: wrap;
-  row-gap: var(--s-6);
+  row-gap: 5rem;
   height: 2.25rem;
   min-width: 2.25rem;
   max-width: min(18rem, 100%);
   overflow: clip;
-  overflow-clip-margin: var(--s-2);
+  overflow-clip-margin: 2rem;
 }
 .topin > nav.tabs,
 :is(body, header).fora .topin > .abas-site {
@@ -296,6 +298,7 @@ body.partida-config #abaCampanhas {
   display: none;
 }
 #btnAjustes,
+#btnIdioma,
 #btnTrilha {
   padding: 0;
   width: var(--alvo);
@@ -323,6 +326,21 @@ body.partida-config #abaCampanhas {
   .acts .ibtn .kbd {
     display: none;
   }
+}
+
+/* ---------- TOPO: IDIOMA ---------- */
+.bandeira,
+.mibandeira {
+  display: block;
+  flex: none;
+  width: 1.3125rem;
+  height: 0.875rem;
+  border-radius: var(--r-xs);
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.menu .mi[aria-checked='true'] {
+  background: var(--bg4);
 }
 
 /* ---------- TOPO: BOTAO DE AMIGOS ---------- */
@@ -428,6 +446,7 @@ body.partida-config #abaCampanhas {
   }
   #btnTrilha,
   #btnDados,
+  #btnIdioma,
   #btnAjustes {
     display: none;
   }
@@ -441,7 +460,7 @@ body.partida-config #abaCampanhas {
     order: -2;
     margin-right: var(--s-1);
   }
-  :is(body, header).fora #btnAjustes {
+  :is(body, header).fora :is(#btnAjustes, #btnIdioma) {
     display: inline-flex;
   }
   :is(body, header).fora #btnMais {
@@ -463,6 +482,15 @@ body.partida-config #abaCampanhas {
     flex: 1 1 0;
     justify-content: center;
     padding: 0 var(--s-1);
+  }
+}
+@media (max-width: 360px) {
+  :is(body, header).fora .abas-site {
+    font-size: var(--fs-2);
+    letter-spacing: 0;
+  }
+  :is(body, header).fora .abas-site a {
+    padding: 0;
   }
 }
 @media (max-width: 900px) and (min-width: 601px) {
@@ -597,6 +625,11 @@ body.partida-config #abaCampanhas {
   }
   .acts > .nowbar {
     margin-right: var(--s-1);
+  }
+}
+@media (min-width: 901px) and (max-width: 1280px) {
+  .topin:has(.nowbar) .acts {
+    column-gap: 0;
   }
 }
 @media (max-width: 900px) {
@@ -867,7 +900,8 @@ h2.sec::after {
   border: 1px solid var(--line);
   border-radius: var(--r);
   overflow: hidden;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   transition:
     border-color var(--dur-1) var(--ease),
     background-color var(--dur-1) var(--ease);
@@ -1003,6 +1037,11 @@ h2.sec::after {
 .pcs {
   grid-template-columns: repeat(auto-fill, minmax(11.25rem, 1fr));
 }
+@media (max-width: 600px) {
+  .pcs {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  }
+}
 .pc {
   background: var(--bg2);
   border: 1px solid var(--line);
@@ -1065,7 +1104,8 @@ h2.sec::after {
   padding: 0;
   border: 2px solid transparent;
   background: none;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   line-height: 0;
   border-radius: var(--r-xs);
 }
@@ -1130,7 +1170,8 @@ h2.sec::after {
 }
 .blur {
   filter: blur(0.3125rem);
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   transition: filter var(--dur-2);
   user-select: none;
 }
@@ -1139,7 +1180,8 @@ h2.sec::after {
 }
 .blur.rev {
   filter: none;
-  cursor: auto;
+  cursor: var(--cursor, auto);
+  --cursor-leitura: var(--cursor-texto);
 }
 
 .eps {
@@ -1254,7 +1296,8 @@ h2.sec::after {
   font-weight: var(--fw-enfase);
   color: var(--gold);
   letter-spacing: var(--tr-fino);
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   border-bottom: 1px dotted var(--gold);
   padding: 0 2px;
 }

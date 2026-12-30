@@ -1,3 +1,6 @@
+import { doSite } from '@/shared/i18n/site'
+import { t } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useLoja } from '@/shared/state/store'
@@ -48,14 +51,18 @@ function Texto() {
         {m.rotulos.despertando}…
       </p>
       <p className="despsub">
-        Quando a mesa fica vazia, o Grimório tira um cochilo. Ele já está acordando, leva só uns segundos.
+        {t('Quando a mesa fica vazia, o Grimório tira um cochilo. Ele já está acordando, leva só uns segundos.')}
       </p>
       <p className="despapoio">
-        <b>Por enquanto, manter o Grimório acordado o tempo todo custa mais do que o projeto consegue pagar.</b> Com o
-        apoio de quem joga, essa espera pode acabar para todo mundo.
+        {frase(
+          t(
+            '<1>Por enquanto, manter o Grimório acordado o tempo todo custa mais do que o projeto consegue pagar.</1> Com o apoio de quem joga, essa espera pode acabar para todo mundo.',
+          ),
+          [(x) => <b>{x}</b>],
+        )}
       </p>
-      <a className="btn sec m" href="/sobre#apoie" target="_blank" rel="noopener">
-        Apoiar o Grimório
+      <a className="btn sec m" href={doSite('/sobre#apoie')} target="_blank" rel="noopener">
+        {t('Apoiar o Grimório')}
       </a>
     </div>
   )

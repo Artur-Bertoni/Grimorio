@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { arena } from './templates/arena'
 import { acampamento } from './templates/camp'
 import { castelo } from './templates/castle'
@@ -24,116 +25,176 @@ export type Molde = { id: string; nome: string; estilos: string[]; desc: string;
 export const MOLDES: Molde[] = [
   {
     id: 'masmorra',
-    nome: 'Masmorra',
+    get nome() {
+      return t('Masmorra')
+    },
     estilos: ['fantasia'],
-    desc: 'Salas e corredores na rocha, portas, armadilhas e a sala do chefe.',
+    get desc() {
+      return t('Salas e corredores na rocha, portas, armadilhas e a sala do chefe.')
+    },
     gera: masmorra,
   },
   {
     id: 'taverna',
-    nome: 'Taverna',
+    get nome() {
+      return t('Taverna')
+    },
     estilos: ['fantasia'],
-    desc: 'Salão com mesas, balcão e lareira, cozinha e despensa com alçapão.',
+    get desc() {
+      return t('Salão com mesas, balcão e lareira, cozinha e despensa com alçapão.')
+    },
     gera: taverna,
   },
   {
     id: 'vila',
-    nome: 'Vila',
+    get nome() {
+      return t('Vila')
+    },
     estilos: ['fantasia'],
-    desc: 'Praça com poço e feira, casas, ferreiro e templo, ruas de terra.',
+    get desc() {
+      return t('Praça com poço e feira, casas, ferreiro e templo, ruas de terra.')
+    },
     gera: vila,
   },
   {
     id: 'caverna',
-    nome: 'Caverna ou mina',
+    get nome() {
+      return t('Caverna ou mina')
+    },
     estilos: ['fantasia'],
-    desc: 'Galerias irregulares, rio subterrâneo e o covil no fundo.',
+    get desc() {
+      return t('Galerias irregulares, rio subterrâneo e o covil no fundo.')
+    },
     gera: caverna,
   },
   {
     id: 'castelo',
-    nome: 'Salão do trono',
+    get nome() {
+      return t('Salão do trono')
+    },
     estilos: ['fantasia'],
-    desc: 'Trono no estrado, colunas, guarda, arsenal, biblioteca e capela.',
+    get desc() {
+      return t('Trono no estrado, colunas, guarda, arsenal, biblioteca e capela.')
+    },
     gera: castelo,
   },
   {
     id: 'estrada',
-    nome: 'Emboscada na estrada',
+    get nome() {
+      return t('Emboscada na estrada')
+    },
     estilos: ['fantasia', 'moderno'],
-    desc: 'Estrada na mata, carroça tombada e bandidos atrás das árvores.',
+    get desc() {
+      return t('Estrada na mata, carroça tombada e bandidos atrás das árvores.')
+    },
     gera: estrada,
   },
   {
     id: 'acampamento',
-    nome: 'Acampamento',
+    get nome() {
+      return t('Acampamento')
+    },
     estilos: ['fantasia'],
-    desc: 'Fogueira, barracas, cavalos e sentinelas numa clareira.',
+    get desc() {
+      return t('Fogueira, barracas, cavalos e sentinelas numa clareira.')
+    },
     gera: acampamento,
   },
   {
     id: 'navio',
-    nome: 'Navio',
+    get nome() {
+      return t('Navio')
+    },
     estilos: ['fantasia'],
-    desc: 'Convés com mastros e canhões, cabine do capitão e porão. Às vezes atracado.',
+    get desc() {
+      return t('Convés com mastros e canhões, cabine do capitão e porão. Às vezes atracado.')
+    },
     gera: navio,
   },
   {
     id: 'mansao',
-    nome: 'Casa ou mansão',
+    get nome() {
+      return t('Casa ou mansão')
+    },
     estilos: ['moderno'],
-    desc: 'Cômodos mobiliados, jardim cercado e uma escada para o porão.',
+    get desc() {
+      return t('Cômodos mobiliados, jardim cercado e uma escada para o porão.')
+    },
     gera: mansao,
   },
   {
     id: 'fazenda',
-    nome: 'Fazenda',
+    get nome() {
+      return t('Fazenda')
+    },
     estilos: ['moderno', 'fantasia'],
-    desc: 'Casa, celeiro, curral, plantação e o que se esconde no milharal.',
+    get desc() {
+      return t('Casa, celeiro, curral, plantação e o que se esconde no milharal.')
+    },
     gera: fazenda,
   },
   {
     id: 'hospital',
-    nome: 'Hospital ou laboratório',
+    get nome() {
+      return t('Hospital ou laboratório')
+    },
     estilos: ['moderno', 'scifi'],
-    desc: 'Corredor longo, alas, cirurgia, portas trancadas e estacionamento.',
+    get desc() {
+      return t('Corredor longo, alas, cirurgia, portas trancadas e estacionamento.')
+    },
     gera: hospital,
   },
   {
     id: 'rua',
-    nome: 'Quarteirão',
+    get nome() {
+      return t('Quarteirão')
+    },
     estilos: ['moderno'],
-    desc: 'Cruzamento com carros, lojas, bar, beco e postes.',
+    get desc() {
+      return t('Cruzamento com carros, lojas, bar, beco e postes.')
+    },
     gera: rua,
   },
   {
     id: 'nave',
-    nome: 'Nave espacial',
+    get nome() {
+      return t('Nave espacial')
+    },
     estilos: ['scifi'],
-    desc: 'Ponte, corredor central, engenharia, carga e câmara de descompressão.',
+    get desc() {
+      return t('Ponte, corredor central, engenharia, carga e câmara de descompressão.')
+    },
     gera: nave,
   },
   {
     id: 'base',
-    nome: 'Estação ou base',
+    get nome() {
+      return t('Estação ou base')
+    },
     estilos: ['scifi'],
-    desc: 'Módulos ligados por túneis, hangar, controle e gerador.',
+    get desc() {
+      return t('Módulos ligados por túneis, hangar, controle e gerador.')
+    },
     gera: estacao,
   },
   {
     id: 'arena',
-    nome: 'Arena',
+    get nome() {
+      return t('Arena')
+    },
     estilos: ['fantasia', 'moderno', 'scifi'],
-    desc: 'Areia, coberturas espelhadas e dois portões. Combate em qualquer sistema.',
+    get desc() {
+      return t('Areia, coberturas espelhadas e dois portões. Combate em qualquer sistema.')
+    },
     gera: arena,
   },
 ]
 
-export const FILTROS: [string, string][] = [
-  ['todos', 'Todos'],
-  ['fantasia', 'Fantasia'],
-  ['moderno', 'Moderno'],
-  ['scifi', 'Ficção científica'],
+export const FILTROS = (): [string, string][] => [
+  ['todos', t('Todos')],
+  ['fantasia', t('Fantasia')],
+  ['moderno', t('Moderno')],
+  ['scifi', t('Ficção científica')],
 ]
 
 export function gera(m: Molde, semente: number): Planta {

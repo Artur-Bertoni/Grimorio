@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { useRef } from 'react'
 
 const ICONE = (
@@ -38,7 +39,7 @@ export function Dica({ id, rotulo, texto }: Readonly<{ id: string; rotulo: strin
       <button
         type="button"
         className="dicai"
-        aria-label={'Ajuda: ' + rotulo}
+        aria-label={traduz('Ajuda: {{rotulo}}', { rotulo })}
         aria-describedby={id}
         onPointerEnter={mostra}
         onFocus={mostra}

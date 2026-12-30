@@ -1,18 +1,22 @@
+import { t } from '@/shared/i18n/i18n'
 import type { MouseEvent } from 'react'
 import { useApp, useVocab } from '@/shared/state/state'
 import { aviso } from '@/shared/layers/layers'
+import { TemaSurpresa } from './RandomTheme'
 import { VitrineDoTema } from './ThemeShowcase'
 import { CartaoTema } from '@/immersion/theme-card'
+import { PaineisDeTema } from '@/immersion/theme-panels'
 import { origemDoClique, segueMesa, temaAtivo, temaDaCampanha, temaPessoal, trocarTema } from '@/theme/apply'
 import { gravaPreferencia, mostraPrevia, useTema } from '@/theme/preference'
 import { CHAVE_ESQUEMA, prefEsquema, type PrefEsquema } from '@/theme/scheme'
-import { ESTILOS, TEMAS } from '@/theme/themes'
+import { trancado } from '@/theme/seasons'
+import { avisoDoTrancado, situacaoDoFestivo, useSouAdmin } from '@/theme/season-texts'
 
-const ESQUEMAS: ReadonlyArray<readonly [PrefEsquema, string]> = [
-  ['', 'Do tema'],
-  ['escuro', 'Escuro'],
-  ['claro', 'Claro'],
-  ['sistema', 'Como o aparelho'],
+const ESQUEMAS = (): ReadonlyArray<readonly [PrefEsquema, string]> => [
+  ['', t('Do tema')],
+  ['escuro', t('Escuro')],
+  ['claro', t('Claro')],
+  ['sistema', t('Como o aparelho')],
 ]
 
 function Esquema() {
@@ -20,9 +24,9 @@ function Esquema() {
   const atual = prefEsquema()
   return (
     <div className="fld" data-monta>
-      <span className="flb">Claro ou escuro</span>
+      <span className="flb">{t('Claro ou escuro')}</span>
       <div className="fchips m0">
-        {ESQUEMAS.map(([k, rot]) => (
+        {ESQUEMAS().map(([k, rot]) => (
           <button
             key={k || 'tema'}
             type="button"
@@ -35,7 +39,7 @@ function Esquema() {
           </button>
         ))}
       </div>
-      <p className="sm muted">Vale para todos os temas, o da mesa inclusive.</p>
+      <p className="sm muted">{t('Vale para todos os temas, o da mesa inclusive.')}</p>
     </div>
   )
 }
@@ -49,8 +53,14 @@ export function Aparencia({ cid }: Readonly<{ cid: number | null }>) {
   const pessoal = temaPessoal()
   const segue = segueMesa()
   const dentro = cid !== null
+  const admin = useSouAdmin()
+  const emUso = [pessoal, escolhido, dentro ? temaMesa : '']
 
   function escolhe(k: string, e: MouseEvent<HTMLButtonElement>): void {
+    if (trancado(k, admin, emUso)) {
+      aviso(avisoDoTrancado(k), 'aviso')
+      return
+    }
     const origem = origemDoClique(e)
     if (dentro) {
       const nova = k === temaAtivo(cid, temaMesa) ? null : k
@@ -64,59 +74,52 @@ export function Aparencia({ cid }: Readonly<{ cid: number | null }>) {
     if (cid === null) return
     gravaPreferencia('grim_tema_c' + cid, '')
     mostraPrevia(null)
-    aviso(temaMesa ? 'Voltou ao tema da mesa' : 'Voltou ao seu tema', 'ok')
+    aviso(temaMesa ? t('Voltou ao tema da mesa') : t('Voltou ao seu tema'), 'ok')
   }
 
   return (
     <>
       <Esquema />
       <div className="fld mt-4">
-        <span className="flb">Tema</span>
+        <span className="flb">{t('Tema')}</span>
         <p className="sm muted m0 mb-2">
           {dentro
-            ? 'Clique num tema para experimentar pelas telas. Defina ou cancele na barra embaixo.'
-            : 'Vale fora das ' + vmin('campanhas') + '.'}
+            ? t('Clique num tema para experimentar pelas telas. Defina ou cancele na barra embaixo.')
+            : t('Vale fora das {{campanhas}}.', { campanhas: vmin('campanhas') })}
         </p>
         <div className="temasvit">
-          <div className="temas">
-            {Object.entries(ESTILOS).map(([id, e]) => {
-              const ks = Object.keys(TEMAS).filter((k) => TEMAS[k]?.estilo === id)
-              if (!ks.length) return null
-              return (
-                <div key={id} data-monta>
-                  <span className="temagen">{e.nome}</span>
-                  <div className="temalist">
-                    {ks.map((k) => (
-                      <CartaoTema
-                        key={k}
-                        k={k}
-                        ativo={ativo === k}
-                        etiquetas={{
-                          escolhido: dentro && k === escolhido,
-                          sugerido: dentro && k === temaMesa,
-                          seu: !dentro && k === pessoal,
-                        }}
-                        escolhe={escolhe}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )
-            })}
+          <div className="temascol">
+            <PaineisDeTema
+              renderiza={(k) => (
+                <CartaoTema
+                  k={k}
+                  ativo={ativo === k}
+                  etiquetas={{
+                    escolhido: dentro && k === escolhido,
+                    sugerido: dentro && k === temaMesa,
+                    seu: !dentro && k === pessoal,
+                  }}
+                  escolhe={escolhe}
+                  situacao={situacaoDoFestivo(k, admin, emUso.includes(k))}
+                  trancado={trancado(k, admin, emUso)}
+                />
+              )}
+            />
+            {!dentro && <TemaSurpresa atual={ativo} />}
           </div>
           <VitrineDoTema tema={ativo} />
         </div>
         {dentro && escolhido && (
           <div className="addrow mt-4">
             <button type="button" className="btn fant" id="temaLimpa" onClick={limpa}>
-              {temaMesa ? 'Voltar ao tema da mesa' : 'Voltar ao meu tema'}
+              {temaMesa ? t('Voltar ao tema da mesa') : t('Voltar ao meu tema')}
             </button>
           </div>
         )}
-        <p className="sm muted">Vale só para você, neste aparelho.</p>
+        <p className="sm muted">{t('Vale só para você, neste aparelho.')}</p>
       </div>
       <div className="fld mt-4" data-monta>
-        <span className="flb">Tema das {vmin('campanhas')}</span>
+        <span className="flb">{t('Tema das {{campanhas}}', { campanhas: vmin('campanhas') })}</span>
         <div className="fchips m0">
           <button
             type="button"
@@ -125,7 +128,7 @@ export function Aparencia({ cid }: Readonly<{ cid: number | null }>) {
             aria-pressed={segue}
             onClick={() => gravaPreferencia('grim_segue', '')}
           >
-            Seguir o tema de cada mesa
+            {t('Seguir o tema de cada mesa')}
           </button>
           <button
             type="button"
@@ -134,11 +137,14 @@ export function Aparencia({ cid }: Readonly<{ cid: number | null }>) {
             aria-pressed={!segue}
             onClick={() => gravaPreferencia('grim_segue', '0')}
           >
-            Usar sempre o meu tema
+            {t('Usar sempre o meu tema')}
           </button>
         </div>
         <p className="sm muted">
-          Cada {vmin('campanha')} abre no tema sugerido pelo {vmin('mestre')}, a não ser que você tenha escolhido outro.
+          {t('Cada {{campanha}} abre no tema sugerido pelo {{mestre}}, a não ser que você tenha escolhido outro.', {
+            campanha: vmin('campanha'),
+            mestre: vmin('mestre'),
+          })}
         </p>
       </div>
     </>

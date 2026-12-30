@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import {
   cada,
   encosta,
@@ -76,7 +77,7 @@ export function navio(r: Sorteio): Planta {
   obj(p, 'mesa', cab.x + 1, cab.y + 2, 2, 1)
   encosta(p, cab, 'bau', 1, 1)
   encosta(p, cab, 'cama', 1, 2, { cor: '#2e4a7a' })
-  marca(p, 'Cabine do capitão', cab.x + cab.w / 2, cab.y - 0.3, 'ouro')
+  marca(p, traduz('Cabine do capitão'), cab.x + cab.w / 2, cab.y - 0.3, 'ouro')
   reservaPortas(p)
   obj(p, 'leme', cab.x + cab.w, cyM - 1, 1, 1)
   const mastros = [x0 + Math.floor(L * 0.38), x0 + Math.floor(L * 0.62)]
@@ -86,16 +87,16 @@ export function navio(r: Sorteio): Planta {
   const hx = x0 + Math.floor(L * 0.5)
   if (mobLivre(p, hx, cyM - 2, 2, 1)) {
     obj(p, 'alcapao', hx, cyM - 2, 2, 1)
-    marca(p, 'Escotilha do porão', hx + 1, cyM - 2.4)
+    marca(p, traduz('Escotilha do porão'), hx + 1, cyM - 2.4)
   }
   const conv: Ret = { x: cab.x + cab.w + 1, y: y0 + 1, w: L - cab.w - proa, h: B - 2 }
   varios(p, conv, 'barril', r.int(2, 4), noMeio)
   varios(p, conv, 'caixote', r.int(2, 4), noMeio)
   const comCais = r.chance(0.55)
   if (comCais) cais(p, x0 + Math.floor(L * 0.45), y0)
-  poe(p, 'Capitão', [cab.x, cab.y, cab.w, cab.h], true)
-  poe(p, 'Imediato', [cab.x + cab.w, y0, 2, B], true)
-  npcs(p, 'Marinheiro', 3, conv.x, conv.y, conv.w, conv.h)
+  poe(p, traduz('Capitão'), [cab.x, cab.y, cab.w, cab.h], true)
+  poe(p, traduz('Imediato'), [cab.x + cab.w, y0, 2, B], true)
+  npcs(p, traduz('Marinheiro'), 3, conv.x, conv.y, conv.w, conv.h)
   if (!comCais) pjs(p, x0 + L - proa - 4, y0 + 2, 4, B - 4)
   return p
 }

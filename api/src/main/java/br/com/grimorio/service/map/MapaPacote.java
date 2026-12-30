@@ -11,6 +11,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -45,6 +46,7 @@ public class MapaPacote {
         ArrayNode lista = om.createArrayNode();
         for (Mapa m : mapas.findByCampanhaIdOrderByOrdemAscIdAsc(cid)) {
             ObjectNode o = lista.addObject();
+            o.put("id", m.getId());
             o.put("nome", m.getNome());
             o.put("imagem", m.getImagem());
             o.put("largura", m.getLargura());
@@ -65,21 +67,28 @@ public class MapaPacote {
         return lista;
     }
 
-    public int importar(Long cid, JsonNode lista) {
+    public int importar(Long cid, JsonNode lista, Map<Long, Long> novos) {
         if (lista == null || !lista.isArray()) return 0;
         List<Mapa> tem = mapas.findByCampanhaIdOrderByOrdemAscIdAsc(cid);
-        Set<String> chaves = new HashSet<>();
-        for (Mapa m : tem) chaves.add(m.getNome() + "\n" + m.getImagem());
+        Map<String, Long> chaves = new HashMap<>();
+        for (Mapa m : tem) chaves.putIfAbsent(m.getNome() + "\n" + m.getImagem(), m.getId());
         int ordem = tem.stream().mapToInt(Mapa::getOrdem).max().orElse(-1) + 1;
         int n = 0;
         for (JsonNode o : lista) {
             if (n >= MAX_MAPAS || !o.isObject()) break;
             Mapa m = mapaDoPacote(cid, o, ordem);
-            if (m == null || !chaves.add(m.getNome() + "\n" + m.getImagem())) continue;
-            m = mapas.save(m);
-            gravaElementos(cid, m, o.path("elementos"));
-            ordem++;
-            n++;
+            if (m == null) continue;
+            String chave = m.getNome() + "\n" + m.getImagem();
+            Long id = chaves.get(chave);
+            if (id == null) {
+                m = mapas.save(m);
+                id = m.getId();
+                chaves.put(chave, id);
+                gravaElementos(cid, m, o.path("elementos"));
+                ordem++;
+                n++;
+            }
+            if (o.path("id").isNumber()) novos.put(o.path("id").asLong(), id);
         }
         return n;
     }

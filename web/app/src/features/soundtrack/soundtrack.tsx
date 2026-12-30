@@ -1,3 +1,6 @@
+import { compara } from '@/shared/i18n/format'
+import { t as traduz } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { abrirArquivos } from '@/features/library/open-book'
 import {
@@ -62,8 +65,8 @@ function Posicao({ tocando }: Readonly<{ tocando: boolean }>) {
         max="100"
         step="0.1"
         value={pct}
-        aria-label="Posição"
-        aria-valuetext={tempo(t.atual) + ' de ' + tempo(t.total)}
+        aria-label={traduz('Posição')}
+        aria-valuetext={traduz('{{tempo}} de {{tempo2}}', { tempo: tempo(t.atual), tempo2: tempo(t.total) })}
         style={{ '--pct': pct + '%' } as CSSProperties}
         onChange={(e) => setArrasto(Number(e.target.value))}
         onPointerUp={() => {
@@ -99,7 +102,7 @@ type Categoria = { nome: string; cor: string; faixas: FaixaCatalogo[] }
 function porCategoria(lista: FaixaCatalogo[]): Categoria[] {
   const grupos = new Map<string, FaixaCatalogo[]>()
   for (const f of lista) {
-    const c = f.cat || SEM_CATEGORIA
+    const c = f.cat || SEM_CATEGORIA()
     grupos.set(c, [...(grupos.get(c) ?? []), f])
   }
   const ordem = categoriasDaTrilha().map((c) => c.id)
@@ -108,7 +111,7 @@ function porCategoria(lista: FaixaCatalogo[]): Categoria[] {
     .map((c) => ({
       nome: c,
       cor: corDaCategoria(c),
-      faixas: [...(grupos.get(c) ?? [])].sort((a, b) => a.nome.localeCompare(b.nome)),
+      faixas: [...(grupos.get(c) ?? [])].sort((a, b) => compara(a.nome, b.nome)),
     }))
     .filter((c) => c.faixas.length > 0)
 }
@@ -133,7 +136,7 @@ function Trilha({ fechar }: Readonly<{ fechar: () => void }>) {
     <>
       {carregado && !tem && mestre && (
         <div className="libbox">
-          <p>Nenhuma faixa enviada ainda.</p>
+          <p>{traduz('Nenhuma faixa enviada ainda.')}</p>
           {mestre ? (
             <button
               type="button"
@@ -144,34 +147,41 @@ function Trilha({ fechar }: Readonly<{ fechar: () => void }>) {
                 abrirArquivos('trilha')
               }}
             >
-              Enviar a trilha sonora
+              {traduz('Enviar a trilha sonora')}
             </button>
           ) : (
-            <p className="sm muted">O {vmin('mestre')} ainda não enviou a trilha.</p>
+            <p className="sm muted">{traduz('O {{mestre}} ainda não enviou a trilha.', { mestre: vmin('mestre') })}</p>
           )}
         </div>
       )}
       <div className={'nowbox' + (tem || !carregado || !mestre ? '' : ' mt-3')}>
         <div className="nowtitle" id="plNow">
-          {nome || 'Nada tocando'}
+          {nome || traduz('Nada tocando')}
         </div>
         <div className="ctrls">
           <button
             type="button"
             className="pbtn main"
             id="plPlay"
-            aria-label={tocando ? 'Pausar' : 'Tocar'}
-            title={tocando ? 'Pausar' : 'Tocar'}
+            aria-label={tocando ? traduz('Pausar') : traduz('Tocar')}
+            title={tocando ? traduz('Pausar') : traduz('Tocar')}
             onClick={alternaPausa}
           >
             <IconeTocar tocando={tocando} />
           </button>
-          <button type="button" className="pbtn" id="plStop" aria-label="Parar" title="Parar" onClick={parar}>
+          <button
+            type="button"
+            className="pbtn"
+            id="plStop"
+            aria-label={traduz('Parar')}
+            title={traduz('Parar')}
+            onClick={parar}
+          >
             <IconeParar />
           </button>
           {base ? (
             <span className="muted sm" id="plSemFim">
-              Sem fim · muda com o tema
+              {traduz('Sem fim · muda com o tema')}
             </span>
           ) : (
             <Posicao tocando={tocando} />
@@ -179,46 +189,45 @@ function Trilha({ fechar }: Readonly<{ fechar: () => void }>) {
         </div>
         <div className="ctrls">
           <div className="volrow">
-            <span>Volume</span>
+            <span>{traduz('Volume')}</span>
             <input
               type="range"
               id="plVol"
               min="0"
               max="100"
               value={Math.round(vol * 100)}
-              aria-label="Volume"
+              aria-label={traduz('Volume')}
               style={{ '--pct': Math.round(vol * 100) + '%' } as CSSProperties}
               onChange={(e) => mudaVolume(Number(e.target.value) / 100)}
             />
           </div>
           {!base && !daMesa && (
             <button type="button" className="chip btn" id="plLoop" aria-pressed={loop} onClick={alternaLoop}>
-              Repetir {loop ? 'ligado' : 'desligado'}
+              {loop ? traduz('Repetir ligado') : traduz('Repetir desligado')}
             </button>
           )}
-          <span className="muted sm">Troca suave de 1,8 s</span>
+          <span className="muted sm">{traduz('Troca suave de 1,8 s')}</span>
         </div>
         {mestre && (
           <div className="ctrls">
             <label className="sw">
               <input type="checkbox" role="switch" id="plMesa" checked={paraMesa} onChange={alternaParaMesa} />
-              <span>Tocar para a {vmin('mesa')}</span>
+              <span>{traduz('Tocar para a {{mesa}}', { mesa: vmin('mesa') })}</span>
             </label>
-            <span className="muted sm">{paraMesa ? 'Todos ouvem o que você tocar.' : 'Só você ouve.'}</span>
+            <span className="muted sm">
+              {paraMesa ? traduz('Todos ouvem o que você tocar.') : traduz('Só você ouve.')}
+            </span>
           </div>
         )}
         {daMesa && (
           <p className="muted sm" id="plDaMesa">
-            Quem escolhe a faixa é o {vmin('mestre')}. O volume é só seu.
+            {traduz('Quem escolhe a faixa é o {{mestre}}. O volume é só seu.', { mestre: vmin('mestre') })}
           </p>
         )}
       </div>
       <div className="catgrid mt-4">
         <div className="catblk mundo">
-          <b>
-            <i aria-hidden="true" />
-            Do mundo
-          </b>
+          <b>{frase(traduz('<1/>Do mundo'), [() => <i aria-hidden="true" />])}</b>
           <div className="tracks">
             <button
               type="button"
@@ -237,7 +246,7 @@ function Trilha({ fechar }: Readonly<{ fechar: () => void }>) {
               <span>{nomeDoMundo()}</span>
             </button>
           </div>
-          <p className="muted sm">Toca por padrão e muda com o tema.</p>
+          <p className="muted sm">{traduz('Toca por padrão e muda com o tema.')}</p>
         </div>
         {cats.map((c) => (
           <div key={c.nome} className="catblk" style={{ '--cor': c.cor } as CSSProperties}>
@@ -274,5 +283,9 @@ function Trilha({ fechar }: Readonly<{ fechar: () => void }>) {
 }
 
 export function abrirTrilha(o: { origem?: Element | null; voltar?: () => void } = {}): void {
-  janela('Trilha sonora', (fechar) => <Trilha fechar={fechar} />, { larga: true, origem: o.origem, voltar: o.voltar })
+  janela(traduz('Trilha sonora'), (fechar) => <Trilha fechar={fechar} />, {
+    larga: true,
+    origem: o.origem,
+    voltar: o.voltar,
+  })
 }

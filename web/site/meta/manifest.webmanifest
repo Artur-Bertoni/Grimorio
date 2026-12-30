@@ -4,7 +4,7 @@
   "short_name": "Grimório",
   "description": "Painel de mesa de RPG: campanha, sessões, elenco, biblioteca e a mesa dos jogadores.",
   "lang": "pt-BR",
-  "start_url": "/",
+  "start_url": "/#/campanhas",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0a0708",
@@ -19,6 +19,6 @@
   ],
   "shortcuts": [
     { "name": "Campanhas", "url": "/#/campanhas", "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Novidades", "url": "/novidades", "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Novidades", "url": "/pt/novidades", "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }] }
   ]
 }

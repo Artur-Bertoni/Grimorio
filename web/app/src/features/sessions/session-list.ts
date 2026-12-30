@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { navega } from '@/shared/navigation/navigation'
 import { formulario, type CampoForm } from '@/shared/forms/form'
 import { aviso } from '@/shared/layers/layers'
@@ -20,7 +21,7 @@ export function estadoSessao(s: SessaoGuia, V: Vocab): string {
   if (s.status === 'encerrada') return 'encerrada'
   const feitas = s.cenas.filter((c) => c.feito).length
   const cenas = V('cenas').toLowerCase()
-  return s.cenas.length ? feitas + '/' + s.cenas.length + ' ' + cenas : 'sem ' + cenas
+  return s.cenas.length ? feitas + '/' + s.cenas.length + ' ' + cenas : t('sem {{cenas}}', { cenas })
 }
 
 function proximoNumero(g: Guia): number {
@@ -71,34 +72,34 @@ export function editarSessao(s: SessaoGuia | null, origem?: Element | null): voi
   const um = V('sessao').toLowerCase()
   const nova = !s
   const campos: CampoForm[] = [
-    { k: 'numero', rot: 'Número', tipo: 'num' },
-    { k: 'titulo', rot: 'Título', obrig: true, larg: 'mg' },
+    { k: 'numero', rot: t('Número'), tipo: 'num' },
+    { k: 'titulo', rot: t('Título'), obrig: true, larg: 'mg' },
     {
       k: 'resumo',
-      rot: 'O que deve acontecer',
+      rot: t('O que deve acontecer'),
       tipo: 'area',
       linhas: 4,
-      dica: 'Só você vê. O resumo para os ' + V('jogadores').toLowerCase() + ' é escrito ao encerrar.',
+      dica: t('Só você vê. O resumo para os {{x}} é escrito ao encerrar.', { x: V('jogadores').toLowerCase() }),
     },
   ]
   if (!nova) {
     campos.push({
       k: 'status',
-      rot: 'Situação',
+      rot: t('Situação'),
       tipo: 'sel',
       ops: [
-        ['planejada', 'Planejada'],
-        ['jogada', 'Em andamento'],
-        ['encerrada', 'Encerrada'],
+        ['planejada', t('Planejada')],
+        ['jogada', t('Em andamento')],
+        ['encerrada', t('Encerrada')],
       ],
     })
   }
   const valor: Dados = s
     ? { numero: s.numero ?? null, titulo: s.titulo, resumo: s.resumo, status: s.status || 'planejada' }
     : { numero: proximoNumero(g), titulo: '', resumo: '' }
-  formulario<Dados>((nova ? 'Nova ' : 'Editar ') + um, campos, valor, {
+  formulario<Dados>((nova ? t('Nova') + ' ' : t('Editar') + ' ') + um, campos, valor, {
     origem,
-    rotRemover: 'Remover ' + um,
+    rotRemover: t('Remover {{um}}', { um }),
     salvar: (w) => {
       const titulo = String(w.titulo).trim()
       if (!s) {
@@ -109,7 +110,7 @@ export function editarSessao(s: SessaoGuia | null, origem?: Element | null): voi
           return r.guia
         })
         if (criada) abrirSessao((criada as SessaoGuia).id)
-        aviso(Vm('sessao') + ' criada', 'ok')
+        aviso(t('{{sessao}} criada', { sessao: Vm('sessao') }), 'ok')
         return
       }
       mudaGuia((atual) => ({
@@ -125,12 +126,15 @@ export function editarSessao(s: SessaoGuia | null, origem?: Element | null): voi
     },
     remover: s
       ? () =>
-          comDesfazer(Vm('sessao') + ' removida, com as ' + V('cenas').toLowerCase() + ' dela', () => {
-            mudaGuia((atual) => ({ ...atual, sessoes: atual.sessoes.filter((x) => x.id !== s.id) }))
-            const cid = lojaApp.get().cid
-            if (cid !== null)
-              navega({ tela: 'campanha', cid, view: 'sessoes', sub: '', extra: '' }, { substitui: true })
-          })
+          comDesfazer(
+            t('{{sessao}} removida, com as {{x}} dela', { sessao: Vm('sessao'), x: V('cenas').toLowerCase() }),
+            () => {
+              mudaGuia((atual) => ({ ...atual, sessoes: atual.sessoes.filter((x) => x.id !== s.id) }))
+              const cid = lojaApp.get().cid
+              if (cid !== null)
+                navega({ tela: 'campanha', cid, view: 'sessoes', sub: '', extra: '' }, { substitui: true })
+            },
+          )
       : undefined,
   })
 }

@@ -5,6 +5,9 @@ import { api, mensagemDeErro } from '@/shared/lib/api'
 import { lojaApp } from '@/shared/state/state'
 import { aviso } from '@/shared/layers/layers'
 import { LogoDiscord, LogoGoogle } from '@/shared/ui/icons'
+import { EntradaSecreta } from '@/shared/ui/secret-field'
+import { formulario } from '@/shared/forms/form'
+import { t } from '@/shared/i18n/i18n'
 import { MASCARA, falhou } from './common'
 
 type Config = {
@@ -40,7 +43,7 @@ function useLigada(c: Config, chave: ChaveDeLigar, rotulo: string, aoMudar?: (v:
     try {
       await api('/api/admin/config', { method: 'PUT', body: { [chave]: v ? '1' : '0' } })
       aoMudar?.(v)
-      aviso(rotulo + (v ? ' ligado' : ' desligado'), 'ok')
+      aviso(rotulo + (v ? ' ' + t('ligado') : ' ' + t('desligado')), 'ok')
     } catch (e) {
       setLigada(!v)
       falhou(e)
@@ -74,7 +77,7 @@ function CabecaDaIntegracao({ id, titulo, rotulo, ligada, muda }: Readonly<Props
           }}
         />
         <span>
-          {ligada ? 'Ligado' : 'Desligado'}
+          {ligada ? t('Ligado') : t('Desligado')}
           <span className="sr-only"> · {rotulo}</span>
         </span>
       </label>
@@ -83,17 +86,63 @@ function CabecaDaIntegracao({ id, titulo, rotulo, ligada, muda }: Readonly<Props
 }
 
 const DICAS_EMAIL: Record<string, string> = {
-  smtp: 'Gmail: smtp.gmail.com, porta 587, com senha de app. Se der "Couldn\'t connect", a hospedagem bloqueia SMTP: use Resend ou Brevo.',
-  resend:
-    'Em resend.com › Domains, adicione o domínio com o rastreio de cliques e aberturas desligado e crie no DNS os registros que ele mostrar. Depois, API Keys › Create API Key (Sending access) e, no remetente, Grimório <nao-responda@seu-domínio>. Sem domínio, deixe o remetente vazio: os e-mails só chegam ao endereço da conta do Resend.',
-  brevo: 'brevo.com › SMTP e API › Chaves de API. Verifique o remetente em Remetentes e use o mesmo e-mail aqui.',
+  get smtp() {
+    return t(
+      'Gmail: smtp.gmail.com, porta 587, com senha de app. Se der "Couldn\'t connect", a hospedagem bloqueia SMTP: use Resend ou Brevo.',
+    )
+  },
+  get resend() {
+    return t(
+      'Em resend.com › Domains, adicione o domínio com o rastreio de cliques e aberturas desligado e crie no DNS os registros que ele mostrar. Depois, API Keys › Create API Key (Sending access) e, no remetente, Grimório <nao-responda@seu-domínio>. Sem domínio, deixe o remetente vazio: os e-mails só chegam ao endereço da conta do Resend.',
+    )
+  },
+  get brevo() {
+    return t('brevo.com › SMTP e API › Chaves de API. Verifique o remetente em Remetentes e use o mesmo e-mail aqui.')
+  },
 }
 
 function segredo(v: string): string | null {
   return v === MASCARA ? null : v
 }
 
+type QualSegredo = 'ia' | 'smtp' | 'email' | 'discord' | 'google'
+
+function pedeOSegredo(qual: QualSegredo, rotulo: string): Promise<string | null> {
+  return new Promise((pronto) => {
+    let valor: string | null = null
+    formulario(
+      t('Ver {{segredo}}', { segredo: rotulo.toLowerCase() }),
+      [
+        {
+          k: 'senha',
+          rot: t('Sua senha'),
+          tipo: 'senha',
+          obrig: true,
+          larg: 'g',
+          auto: 'current-password',
+          dica: t('Quem viu e quando ficam registrados em Mensagens de suporte.'),
+        },
+      ],
+      { senha: '' },
+      {
+        espera: true,
+        rotSalvar: t('Mostrar'),
+        rotOcupado: t('Conferindo…'),
+        aoFechar: () => pronto(valor),
+        salvar: async (w) => {
+          const r = await api<{ valor: string }>('/api/admin/segredo', {
+            method: 'POST',
+            body: { qual, senha: w.senha },
+          })
+          valor = r.valor
+        },
+      },
+    )
+  })
+}
+
 type PropsSecreto = {
+  qual: QualSegredo
   id: string
   idRotulo?: string
   rotulo: string
@@ -104,23 +153,31 @@ type PropsSecreto = {
   hidden?: boolean
 }
 
-function CampoSecreto({ id, idRotulo, rotulo, valor, muda, placeholder, className, hidden }: Readonly<PropsSecreto>) {
+function CampoSecreto({
+  qual,
+  id,
+  idRotulo,
+  rotulo,
+  valor,
+  muda,
+  placeholder,
+  className,
+  hidden,
+}: Readonly<PropsSecreto>) {
   return (
     <label className={className ?? 'rotulo cresce'} id={idRotulo} hidden={hidden}>
       <span>{rotulo}</span>
-      <input
-        className="inp"
+      <EntradaSecreta
         id={id}
-        type="password"
+        rotulo={rotulo}
         autoComplete="new-password"
         placeholder={placeholder}
-        value={valor}
-        onChange={(e) => muda(e.target.value)}
+        valor={valor}
+        muda={muda}
+        revela={valor === MASCARA ? () => pedeOSegredo(qual, rotulo) : undefined}
         onFocus={(e) => {
           if (e.currentTarget.value === MASCARA) e.currentTarget.select()
         }}
-        onCopy={(e) => e.preventDefault()}
-        onCut={(e) => e.preventDefault()}
       />
     </label>
   )
@@ -144,7 +201,7 @@ function Ia({ c }: Readonly<{ c: Config }>) {
         setSalva(tem)
         poeNaConta(tem && ligada)
       }
-      aviso('IA salva', 'ok')
+      aviso(t('IA salva'), 'ok')
     } catch (e) {
       falhou(e)
     }
@@ -152,21 +209,22 @@ function Ia({ c }: Readonly<{ c: Config }>) {
 
   return (
     <section className={'fld sis-sec' + (ligada ? '' : ' desligada')} aria-labelledby="sisIaT">
-      <CabecaDaIntegracao id="sisIaT" titulo="IA (Anthropic)" rotulo="IA" ligada={ligada} muda={liga} />
+      <CabecaDaIntegracao id="sisIaT" titulo={t('IA (Anthropic)')} rotulo="IA" ligada={ligada} muda={liga} />
       <div className="addrow">
         <CampoSecreto
+          qual="ia"
           id="iaK"
-          rotulo="Chave da API da Anthropic"
+          rotulo={t('Chave da API da Anthropic')}
           placeholder="sk-ant-..."
           valor={chave}
           muda={setChave}
         />
         <label className="rotulo cresce">
-          <span>Modelo</span>
+          <span>{t('Modelo')}</span>
           <input
             className="inp"
             id="iaM"
-            placeholder="o padrão da versão"
+            placeholder={t('o padrão da versão')}
             value={modelo}
             onChange={(e) => setModelo(e.target.value)}
           />
@@ -179,12 +237,12 @@ function Ia({ c }: Readonly<{ c: Config }>) {
             void grava()
           }}
         >
-          Salvar
+          {t('Salvar')}
         </button>
       </div>
       <p className="sm muted" id="iaKst">
-        {salva ? 'Chave salva.' : 'Nenhuma chave salva.'}
-        {!ligada && ' Desligada: ninguém usa a IA.'}
+        {salva ? t('Chave salva.') : t('Nenhuma chave salva.')}
+        {!ligada && ' ' + t('Desligada: ninguém usa a IA.')}
       </p>
     </section>
   )
@@ -198,14 +256,22 @@ const FORAS: Fora[] = [
     rotulo: 'Discord',
     sigla: 'dc',
     numerico: true,
-    como: 'Em discord.com/developers › Applications, crie um app; em OAuth2, copie o Client ID e o Client Secret e acrescente este endereço em Redirects:',
+    get como() {
+      return t(
+        'Em discord.com/developers › Applications, crie um app; em OAuth2, copie o Client ID e o Client Secret e acrescente este endereço em Redirects:',
+      )
+    },
   },
   {
     p: 'google',
     rotulo: 'Google',
     sigla: 'gg',
     numerico: false,
-    como: 'No Google Cloud Console, em APIs e serviços › Credenciais, crie um ID do cliente OAuth do tipo Aplicativo da Web e acrescente este endereço em URIs de redirecionamento autorizados:',
+    get como() {
+      return t(
+        'No Google Cloud Console, em APIs e serviços › Credenciais, crie um ID do cliente OAuth do tipo Aplicativo da Web e acrescente este endereço em URIs de redirecionamento autorizados:',
+      )
+    },
   },
 ]
 
@@ -223,17 +289,17 @@ function EntradaDeFora({ c, f }: Readonly<{ c: Config; f: Fora }>) {
     try {
       await api('/api/admin/config', { method: 'PUT', body: corpo })
       setPronto(!!id.trim() && (k === null ? salvo : !!k.trim()))
-      aviso(f.rotulo + ' salvo', 'ok')
+      aviso(t('{{rotulo}} salvo', { rotulo: f.rotulo }), 'ok')
     } catch (e) {
       falhou(e)
     }
   }
 
-  const t = 'sis' + f.rotulo + 'T'
+  const idT = 'sis' + f.rotulo + 'T'
   return (
-    <section className={'fld sis-sec' + (ligada ? '' : ' desligada')} aria-labelledby={t}>
+    <section className={'fld sis-sec' + (ligada ? '' : ' desligada')} aria-labelledby={idT}>
       <CabecaDaIntegracao
-        id={t}
+        id={idT}
         titulo={
           <>
             {f.p === 'google' ? <LogoGoogle /> : <LogoDiscord />}
@@ -245,14 +311,14 @@ function EntradaDeFora({ c, f }: Readonly<{ c: Config; f: Fora }>) {
         muda={liga}
       />
       <p className="sm muted m0">
-        Para entrar com o {f.rotulo} e ligar a conta a ele. {f.como}
+        {t('Para entrar com o {{rotulo}} e ligar a conta a ele. {{como}}', { rotulo: f.rotulo, como: f.como })}
       </p>
       <p className="sm m0">
         <code id={f.sigla + 'Volta'}>{c[`${f.p}Volta`]}</code>
       </p>
       <div className="addrow">
         <label className="rotulo cresce">
-          <span>Client ID</span>
+          <span>{t('Client ID')}</span>
           <input
             className="inp"
             id={f.sigla + 'Id'}
@@ -261,7 +327,7 @@ function EntradaDeFora({ c, f }: Readonly<{ c: Config; f: Fora }>) {
             onChange={(e) => setId(e.target.value)}
           />
         </label>
-        <CampoSecreto id={f.sigla + 'Segredo'} rotulo="Client Secret" valor={chave} muda={setChave} />
+        <CampoSecreto qual={f.p} id={f.sigla + 'Segredo'} rotulo={t('Client Secret')} valor={chave} muda={setChave} />
         <button
           type="button"
           className="btn sec m"
@@ -270,7 +336,7 @@ function EntradaDeFora({ c, f }: Readonly<{ c: Config; f: Fora }>) {
             void grava()
           }}
         >
-          Salvar
+          {t('Salvar')}
         </button>
       </div>
       <p className="sm muted" id={f.sigla + 'Estado'}>
@@ -281,16 +347,18 @@ function EntradaDeFora({ c, f }: Readonly<{ c: Config; f: Fora }>) {
 }
 
 function estadoDaEntrada(rotulo: string, ligada: boolean, pronto: boolean): string {
-  if (!ligada) return 'Desligado: ninguém entra pelo ' + rotulo + '.'
-  return pronto ? 'Entrar com o ' + rotulo + ' está ligado.' : 'Desligado: falta o Client ID ou o Client Secret.'
+  if (!ligada) return t('Desligado: ninguém entra pelo {{rotulo}}.', { rotulo })
+  return pronto
+    ? t('Entrar com o {{rotulo}} está ligado.', { rotulo })
+    : t('Desligado: falta o Client ID ou o Client Secret.')
 }
 
 function situacaoDoEmail(c: Config): string {
   const smtp = (c.emailProvedor ?? 'smtp') === 'smtp'
   const temSegredo = smtp ? c.smtpSenhaSalva : c.emailChaveSalva
-  const base = c.emailConfigurado ? 'Envio configurado. ' : 'Envio não configurado. '
+  const base = c.emailConfigurado ? t('Envio configurado.') + ' ' : t('Envio não configurado.') + ' '
   if (!temSegredo) return base
-  return base + 'Já há uma ' + (smtp ? 'senha' : 'chave') + ' salva.'
+  return smtp ? t('{{base}}Já há uma senha salva.', { base }) : t('{{base}}Já há uma chave salva.', { base })
 }
 
 function Email({ c }: Readonly<{ c: Config }>) {
@@ -306,7 +374,7 @@ function Email({ c }: Readonly<{ c: Config }>) {
   const [chave, setChave] = useState(c.emailChaveSalva ? MASCARA : '')
   const [estado, setEstado] = useState(situacaoDoEmail(c))
   const [testando, setTestando] = useState(false)
-  const [ligada, liga] = useLigada(c, 'emailLigado', 'E-mail')
+  const [ligada, liga] = useLigada(c, 'emailLigado', t('E-mail'))
   const muda = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }))
   const smtp = f.emailProvedor === 'smtp'
 
@@ -318,7 +386,7 @@ function Email({ c }: Readonly<{ c: Config }>) {
     if (ch !== null) corpo.emailChave = ch
     try {
       await api('/api/admin/config', { method: 'PUT', body: corpo })
-      aviso('E-mail salvo', 'ok')
+      aviso(t('E-mail salvo'), 'ok')
     } catch (e) {
       falhou(e)
     }
@@ -326,12 +394,12 @@ function Email({ c }: Readonly<{ c: Config }>) {
 
   async function testa(): Promise<void> {
     setTestando(true)
-    setEstado('Enviando o teste…')
+    setEstado(t('Enviando o teste…'))
     try {
       const r = await api<{ para?: string }>('/api/admin/suporte/teste', { method: 'POST' })
-      setEstado('Teste enviado para ' + (r.para ?? '') + '. Confira também o spam.')
+      setEstado(t('Teste enviado para {{para}}. Confira também o spam.', { para: r.para ?? '' }))
     } catch (e) {
-      setEstado(mensagemDeErro(e) || 'Não deu.')
+      setEstado(mensagemDeErro(e) || t('Não deu.'))
     } finally {
       setTestando(false)
     }
@@ -339,11 +407,11 @@ function Email({ c }: Readonly<{ c: Config }>) {
 
   return (
     <section className={'fld sis-sec' + (ligada ? '' : ' desligada')} aria-labelledby="sisMailT">
-      <CabecaDaIntegracao id="sisMailT" titulo="E-mail" rotulo="E-mail" ligada={ligada} muda={liga} />
-      <p className="sm muted m0">Para as mensagens de suporte e a redefinição de senha.</p>
+      <CabecaDaIntegracao id="sisMailT" titulo={t('E-mail')} rotulo={t('E-mail')} ligada={ligada} muda={liga} />
+      <p className="sm muted m0">{t('Para as mensagens de suporte e a redefinição de senha.')}</p>
       <div className="fgrid">
         <label className="rotulo fc fc-m">
-          <span>E-mail que recebe o suporte</span>
+          <span>{t('E-mail que recebe o suporte')}</span>
           <input
             className="inp"
             id="smD"
@@ -353,22 +421,23 @@ function Email({ c }: Readonly<{ c: Config }>) {
           />
         </label>
         <label className="rotulo fc fc-m">
-          <span>Envio por</span>
+          <span>{t('Envio por')}</span>
           <select
             id="smV"
             className="inp"
             value={f.emailProvedor}
             onChange={(e) => muda('emailProvedor')(e.target.value)}
           >
-            <option value="smtp">SMTP (Gmail, Outlook…)</option>
-            <option value="resend">Resend (HTTPS, grátis)</option>
-            <option value="brevo">Brevo (HTTPS, grátis)</option>
+            <option value="smtp">{t('SMTP (Gmail, Outlook…)')}</option>
+            <option value="resend">{t('Resend (HTTPS, grátis)')}</option>
+            <option value="brevo">{t('Brevo (HTTPS, grátis)')}</option>
           </select>
         </label>
         <CampoSecreto
+          qual="email"
           id="smK"
           idRotulo="smKey"
-          rotulo="Chave de API do provedor"
+          rotulo={t('Chave de API do provedor')}
           className="rotulo fc fc-m"
           hidden={smtp}
           valor={chave}
@@ -376,17 +445,17 @@ function Email({ c }: Readonly<{ c: Config }>) {
         />
         <div className="fgrid fc fc-g" id="smSmtp" hidden={!smtp}>
           <label className="rotulo fc fc-mg">
-            <span>Servidor SMTP</span>
+            <span>{t('Servidor SMTP')}</span>
             <input
               className="inp"
               id="smH"
-              placeholder="ex.: smtp.gmail.com"
+              placeholder={t('ex.: smtp.gmail.com')}
               value={f.smtpHost}
               onChange={(e) => muda('smtpHost')(e.target.value)}
             />
           </label>
           <label className="rotulo fc fc-p">
-            <span>Porta</span>
+            <span>{t('Porta')}</span>
             <input
               className="inp"
               id="smP"
@@ -396,7 +465,7 @@ function Email({ c }: Readonly<{ c: Config }>) {
             />
           </label>
           <label className="rotulo fc fc-m">
-            <span>Usuário do SMTP</span>
+            <span>{t('Usuário do SMTP')}</span>
             <input
               className="inp"
               id="smU"
@@ -405,10 +474,17 @@ function Email({ c }: Readonly<{ c: Config }>) {
               onChange={(e) => muda('smtpUsuario')(e.target.value)}
             />
           </label>
-          <CampoSecreto id="smS" rotulo="Senha do SMTP" className="rotulo fc fc-m" valor={senha} muda={setSenha} />
+          <CampoSecreto
+            qual="smtp"
+            id="smS"
+            rotulo={t('Senha do SMTP')}
+            className="rotulo fc fc-m"
+            valor={senha}
+            muda={setSenha}
+          />
         </div>
         <label className="rotulo fc fc-m">
-          <span>Remetente</span>
+          <span>{t('Remetente')}</span>
           <input
             className="inp"
             id="smR"
@@ -426,7 +502,7 @@ function Email({ c }: Readonly<{ c: Config }>) {
             void grava()
           }}
         >
-          Salvar
+          {t('Salvar')}
         </button>
         <button
           type="button"
@@ -437,14 +513,14 @@ function Email({ c }: Readonly<{ c: Config }>) {
             void testa()
           }}
         >
-          Enviar e-mail de teste
+          {t('Enviar e-mail de teste')}
         </button>
       </div>
       <p className="sm muted" id="smDica">
         {DICAS_EMAIL[f.emailProvedor] ?? ''}
       </p>
       <p className="sm muted" id="smSt" aria-live="polite">
-        {ligada ? estado : 'Desligado: nenhum e-mail sai.'}
+        {ligada ? estado : t('Desligado: nenhum e-mail sai.')}
       </p>
     </section>
   )
@@ -464,11 +540,11 @@ export function Integracoes() {
   return (
     <>
       <p className="lead" data-monta>
-        Serviços externos usados pelo Grimório. As chaves ficam só no servidor.
+        {t('Serviços externos usados pelo Grimório. As chaves ficam só no servidor.')}
       </p>
       {erro && !c && (
         <ErroAoCarregar
-          texto={'Não consegui ler: ' + erro}
+          texto={t('Não consegui ler: {{erro}}', { erro })}
           tentar={() => {
             setErro('')
             setVez((v) => v + 1)

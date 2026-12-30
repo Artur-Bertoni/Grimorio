@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>{{env "URL_PUBLICA"}}/</loc></url>
-  <url><loc>{{env "URL_PUBLICA"}}/guias/</loc></url>
-{{- range $l := splitList "\n" (include "/components/site-guides.html")}}{{$c := splitList "\t" $l}}{{if eq (len $c) 5}}
-  <url><loc>{{env "URL_PUBLICA"}}/guias/{{index $c 0}}</loc><lastmod>{{index $c 1}}</lastmod></url>
+{{- $u := env "URL_PUBLICA"}}
+{{- $lista := "/\t\n/guias/\t"}}
+{{- range $l := splitList "\n" (include "/components/pt/site-guides.html")}}{{$c := splitList "\t" $l}}{{if eq (len $c) 5}}{{$lista = print $lista "\n/guias/" (index $c 0) "\t" (index $c 1)}}{{end}}{{end}}
+{{- $lista = print $lista "\n/sobre\t\n/novidades\t\n/privacidade\t\n/termos\t"}}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{{- range $l := splitList "\n" $lista}}{{$c := splitList "\t" $l}}{{$p := index $c 0}}{{range $i := list "/pt" "/en" "/es"}}
+  <url><loc>{{$u}}{{$i}}{{$p}}</loc>{{if index $c 1}}<lastmod>{{index $c 1}}</lastmod>{{end}}<xhtml:link rel="alternate" hreflang="pt" href="{{$u}}/pt{{$p}}"/><xhtml:link rel="alternate" hreflang="en" href="{{$u}}/en{{$p}}"/><xhtml:link rel="alternate" hreflang="es" href="{{$u}}/es{{$p}}"/><xhtml:link rel="alternate" hreflang="x-default" href="{{$u}}/en{{$p}}"/></url>
 {{- end}}{{end}}
-  <url><loc>{{env "URL_PUBLICA"}}/sobre</loc></url>
-  <url><loc>{{env "URL_PUBLICA"}}/novidades</loc></url>
-  <url><loc>{{env "URL_PUBLICA"}}/privacidade</loc></url>
-  <url><loc>{{env "URL_PUBLICA"}}/termos</loc></url>
 </urlset>

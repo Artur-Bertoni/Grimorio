@@ -16,6 +16,7 @@ uniform vec3 u_cor[6];
 uniform float u_forca;
 uniform float u_claro;
 out vec4 saida;
+float g_firme = 0.0;
 
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -82,6 +83,11 @@ float luto() { return u_clima.w; }
 float combate() { return u_clima.y; }
 vec4 camada(vec3 c, float a) { a = clamp(a, 0.0, 1.0); return vec4(c * a, a); }
 vec4 sobre(vec4 b, vec4 c) { return c + b * (1.0 - c.a); }
+vec4 discreto(vec4 antes, vec4 depois, float k) {
+  float l = dot(depois.rgb, vec3(0.3, 0.59, 0.11));
+  depois.rgb = mix(vec3(l), depois.rgb, 0.82);
+  return mix(antes, depois, k * mix(1.0, 0.62, u_claro));
+}
 float raios(vec2 uv, vec2 o, float n, float t) {
   vec2 d = uv - o;
   float ang = atan(d.x, -d.y);
@@ -104,7 +110,7 @@ void main() {
   vec2 uv = gl_FragCoord.xy / u_res;
   vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec4 c = clamp(cena(uv, p), 0.0, 1.0);
-  c *= u_forca * mix(1.0, 0.5, u_claro);
+  c *= u_forca * mix(1.0, mix(0.5, 1.0, clamp(g_firme, 0.0, 1.0)), u_claro);
   float pontilha = (hash(gl_FragCoord.xy + fract(u_t) * 61.0) - 0.5) / 255.0;
   saida = vec4(clamp(c.rgb + pontilha * step(0.003, c.a), vec3(0.0), vec3(c.a)), c.a);
 }`
@@ -113,12 +119,14 @@ void main() {
 
 type Programa = { prog: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }
 
-const UNIFORMES = ['u_res', 'u_t', 'u_mouse', 'u_clima', 'u_cor', 'u_forca', 'u_claro']
+const UNIFORMES = ['u_res', 'u_t', 'u_mouse', 'u_clima', 'u_cor', 'u_forca', 'u_claro', 'u_k']
 
 let tela: HTMLCanvasElement | null = null
 let gl: WebGL2RenderingContext | null = null
 let quebrado = false
 const programas = new Map<string, Programa | null>()
+const montando = new Map<string, WebGLProgram>()
+const ceusPedidos = new Set<string>()
 
 function contexto(): WebGL2RenderingContext | null {
   if (quebrado) return null
@@ -147,54 +155,112 @@ function contexto(): WebGL2RenderingContext | null {
     e.preventDefault()
     quebrado = true
     gl = null
+    delete document.documentElement.dataset.gl
     programas.clear()
+    montando.clear()
   })
+  tela.addEventListener('webglcontextrestored', () => {
+    tela = null
+    quebrado = false
+  })
+  document.documentElement.dataset.gl = '1'
   const buf = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, buf)
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
   return gl
 }
 
-function compila(g: WebGL2RenderingContext, tipo: number, fonte: string): WebGLShader | null {
-  const s = g.createShader(tipo)
-  if (!s) return null
-  g.shaderSource(s, fonte)
-  g.compileShader(s)
-  if (g.getShaderParameter(s, g.COMPILE_STATUS)) return s
-  g.deleteShader(s)
-  return null
+function comeca(g: WebGL2RenderingContext, frag: string, rodape: string): void {
+  if (programas.has(frag) || montando.has(frag)) return
+  const prog = g.createProgram()
+  for (const [tipo, fonte] of [
+    [g.VERTEX_SHADER, VERTICE],
+    [g.FRAGMENT_SHADER, CABECA + frag + rodape],
+  ] as const) {
+    const s = g.createShader(tipo)
+    if (!s) continue
+    g.shaderSource(s, fonte)
+    g.compileShader(s)
+    g.attachShader(prog, s)
+    g.deleteShader(s)
+  }
+  g.bindAttribLocation(prog, 0, 'p')
+  g.linkProgram(prog)
+  montando.set(frag, prog)
 }
 
-function programa(g: WebGL2RenderingContext, frag: string): Programa | null {
+function programa(g: WebGL2RenderingContext, frag: string, rodape = RODAPE): Programa | null {
   if (programas.has(frag)) return programas.get(frag) ?? null
-  const v = compila(g, g.VERTEX_SHADER, VERTICE)
-  const f = compila(g, g.FRAGMENT_SHADER, CABECA + frag + RODAPE)
+  comeca(g, frag, rodape)
+  const prog = montando.get(frag)
+  montando.delete(frag)
   let pr: Programa | null = null
-  if (v && f) {
-    const prog = g.createProgram()
-    g.attachShader(prog, v)
-    g.attachShader(prog, f)
-    g.bindAttribLocation(prog, 0, 'p')
-    g.linkProgram(prog)
-    if (g.getProgramParameter(prog, g.LINK_STATUS)) {
-      const u: Programa['u'] = {}
-      for (const n of UNIFORMES) u[n] = g.getUniformLocation(prog, n)
-      pr = { prog, u }
-    }
+  if (prog && g.getProgramParameter(prog, g.LINK_STATUS)) {
+    const u: Programa['u'] = {}
+    for (const n of UNIFORMES) u[n] = g.getUniformLocation(prog, n)
+    pr = { prog, u }
   }
   programas.set(frag, pr)
   return pr
+}
+
+/* ---------- UMA PINTURA AVULSA ---------- */
+
+export function preparaPintura(frag: string, rodape: string): boolean {
+  const g = contexto()
+  if (!g) return false
+  if (programas.has(frag)) return !!programas.get(frag)
+  comeca(g, frag, rodape)
+  const prog = montando.get(frag)
+  const paralelo = g.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null
+  if (!prog || (paralelo && !g.getProgramParameter(prog, paralelo.COMPLETION_STATUS_KHR))) return false
+  return !!programa(g, frag, rodape)
+}
+
+export function pintaAvulso(
+  frag: string,
+  destino: CanvasRenderingContext2D,
+  o: { cores: readonly string[]; t: number; k: number; claro: boolean },
+): boolean {
+  const g = contexto()
+  const p = g ? programas.get(frag) : null
+  if (!g || !p || !tela) return false
+  const { width: w, height: h } = destino.canvas
+  if (tela.width < w || tela.height < h) {
+    tela.width = Math.max(tela.width, w)
+    tela.height = Math.max(tela.height, h)
+  }
+  const cores = new Float32Array(18)
+  o.cores.slice(0, 6).forEach((c, i) => cores.set(rgb01(c), i * 3))
+  g.viewport(0, 0, w, h)
+  g.useProgram(p.prog)
+  g.enableVertexAttribArray(0)
+  g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0)
+  g.uniform2f(p.u.u_res ?? null, w, h)
+  g.uniform1f(p.u.u_t ?? null, o.t)
+  g.uniform1f(p.u.u_k ?? null, o.k)
+  g.uniform3fv(p.u.u_cor ?? null, cores)
+  g.uniform1f(p.u.u_claro ?? null, o.claro ? 1 : 0)
+  g.drawArrays(g.TRIANGLES, 0, 3)
+  destino.clearRect(0, 0, w, h)
+  destino.drawImage(tela, 0, tela.height - h, w, h, 0, 0, w, h)
+  return true
 }
 
 export function ceuDisponivel(): boolean {
   return !!contexto()
 }
 
+export function ceuMontando(): boolean {
+  for (const f of ceusPedidos) if (preparaPintura(f, RODAPE) || quebrado || programas.has(f)) ceusPedidos.delete(f)
+  return ceusPedidos.size > 0
+}
+
 /* ---------- CORES E CLIMA ---------- */
 
 function rgb01(css: string): [number, number, number] {
-  const m = /(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)/.exec(css)
-  return m ? [Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255] : [0.5, 0.5, 0.5]
+  const [r = 128, g = 128, b = 128] = (css.match(/[\d.]+/g) ?? []).map(Number)
+  return [r / 255, g / 255, b / 255]
 }
 
 const ALVO: Record<Clima, [number, number, number, number]> = {
@@ -209,9 +275,11 @@ const ALVO: Record<Clima, [number, number, number, number]> = {
 export function comCeu(ceu: Ceu, fundo: FabricaPintor): FabricaPintor {
   return (c: ContextoAmbiente): PintorAmbiente => {
     const g = c.intensidade === 'epico' || c.intensidade === 'equilibrado' ? contexto() : null
-    const pr = g ? programa(g, ceu.frag) : null
-    const pintor = fundo({ ...c, ceu: !!pr })
-    if (!g || !pr || !tela) return pintor
+    if (!g || !tela || programas.get(ceu.frag) === null) return fundo({ ...c, ceu: false })
+    let pintor = fundo({ ...c, ceu: true })
+    let pronto = preparaPintura(ceu.frag, RODAPE)
+    let surge = pronto ? 1 : 0
+    if (!pronto) ceusPedidos.add(ceu.frag)
     const cores = new Float32Array(18)
     ceu.cores.slice(0, 6).forEach((t, i) => cores.set(rgb01(c.cor(t, 1)), i * 3))
     const escala = (ceu.escala ?? 0.5) * (c.intensidade === 'epico' ? 1 : 0.8)
@@ -220,6 +288,14 @@ export function comCeu(ceu: Ceu, fundo: FabricaPintor): FabricaPintor {
     let w = c.w
     let h = c.h
     let t = 0
+    let desistiu = false
+    const semCeu = (): void => {
+      if (desistiu) return
+      desistiu = true
+      pintor.fim?.()
+      pintor = fundo({ ...c, ceu: false })
+      pintor.redimensiona?.(w, h)
+    }
     return {
       redimensiona(nw, nh) {
         w = nw
@@ -229,8 +305,18 @@ export function comCeu(ceu: Ceu, fundo: FabricaPintor): FabricaPintor {
       quadro(dt, s) {
         pintor.quadro(dt, s)
         t += dt
+        if (desistiu) return
         const gg = contexto()
-        if (!gg || !tela || quebrado) return
+        if (!gg || !tela || gg !== g) {
+          semCeu()
+          return
+        }
+        pronto ||= preparaPintura(ceu.frag, RODAPE)
+        if (!pronto) {
+          if (programas.get(ceu.frag) === null) semCeu()
+          return
+        }
+        surge = Math.min(1, surge + dt * 1.6)
         const rw = Math.max(2, Math.round(w * escala))
         const rh = Math.max(2, Math.round(h * escala))
         if (tela.width < rw || tela.height < rh) {
@@ -259,7 +345,7 @@ export function comCeu(ceu: Ceu, fundo: FabricaPintor): FabricaPintor {
         ctx.save()
         ctx.setTransform(c.dpr, 0, 0, c.dpr, 0, 0)
         ctx.globalCompositeOperation = 'destination-over'
-        ctx.globalAlpha = 1
+        ctx.globalAlpha = surge
         ctx.imageSmoothingEnabled = true
         ctx.drawImage(tela, 0, tela.height - rh, rw, rh, 0, 0, w, h)
         ctx.restore()

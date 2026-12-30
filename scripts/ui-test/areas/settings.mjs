@@ -26,7 +26,7 @@ export default async function areaConfiguracoes() {
   await listaDeCampanhas();
   await pg.evaluate(() => { localStorage.removeItem('grim_tema'); localStorage.removeItem('grim_segue'); localStorage.removeItem('grim_tema_c3'); });
   await aparencia();
-  ok((await pg.locator('.temacard').count()) === 16, 'os dezesseis temas aparecem');
+  ok((await pg.locator('.temacard').count()) === 23, 'os vinte e tres temas aparecem');
   ok((await pg.locator('#temaLimpa').count()) === 0 && (await pg.locator('#temaCamp').count()) === 0, 'fora de uma campanha nao aparecem os botoes do tema da mesa');
   await pg.locator('[data-tema="pergaminho"]').click();
   await espera(900);
@@ -184,9 +184,13 @@ async function secoesDaCampanha() {
   ok(await espere(cnv.locator('.chip', { hasText: 'Convite enviado' })), 'convidar pelo login manda o convite');
   const cv = await (await pg.request.get(B + '/__ultconvidar')).json();
   ok(cv.cid === 1 && cv.id === 5, 'o convite vai para a conta escolhida', cv);
-  await cnv.locator('#cnvLink').click();
-  ok(await espere(cnv.locator('#cnvUrl')), 'o link aparece na janela');
-  ok(/\?convite=tok1$/.test(await cnv.locator('#cnvUrl').inputValue()), 'com a chave da campanha');
+  await cnv.locator('#cnvCompartilha').click();
+  const cmp = pg.locator('.cmpjan');
+  ok(await espere(cmp.locator('#cmpUrl')), 'Compartilhar abre a janela das redes');
+  ok(/\?convite=tok1$/.test(await cmp.locator('#cmpUrl').inputValue()), 'campanha fechada leva o link de convite');
+  await pg.keyboard.press('Escape');
+  await espera(400);
+  ok(await cnv.locator('#cnvOutro').count() === 1, 'e da para gerar outro link');
   await pg.keyboard.press('Escape');
   await espera(400);
 
@@ -259,7 +263,7 @@ async function secoesDaCampanha() {
 
 async function secoesDaPessoa() {
   titulo('privacidade, conta e suporte');
-  await vaiPara('#/c/1/configuracoes/privacidade');
+  await vaiPara('#/c/1/configuracoes/tours');
   await pg.locator('#pvAtalhos').click();
   await espera(300);
   ok(await guardado('grim_atalhos') === '0', 'desligar os atalhos de uma tecla');
@@ -283,6 +287,8 @@ async function secoesDaPessoa() {
   await espera(700);
   ok((await sessao()).email === 'eu@exemplo.com', 'o e-mail e salvo');
   ok(await pg.locator('#cnEmailSenha').count() === 0, 'com o e-mail salvo, o campo da senha some');
+  await vaiPara('#/c/1/configuracoes/privacidade');
+  await espera(700);
   await pg.locator('#deLiga').click();
   await pg.locator('#view img.qr2e').waitFor({ timeout: 4000 }).catch(() => {});
   ok(await pg.locator('#view img.qr2e').isVisible() && /JBSW/.test(await pg.locator('#view .chave2e').innerText()), 'ligar as duas etapas mostra o QR e a chave');
@@ -320,6 +326,8 @@ async function secoesDaPessoa() {
   await pg.locator('#tnAceito').click();
   await pg.locator('#tnAceito').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
   ok(!(await pg.locator('#tnAceito').count()) && (await sessao()).termosAceitosEm > 0, 'aceitar fecha a janela e grava o aceite');
+  await vaiPara('#/c/1/configuracoes/conta');
+  await espera(700);
   const trocaLogin = async (novo) => {
     await pg.locator('#cnTrocaLogin').click();
     await pg.locator('.formsheet [data-f=login]').waitFor({ timeout: 4000 }).catch(() => {});
@@ -345,7 +353,7 @@ async function secoesDaPessoa() {
   ok((await pg.locator('#view [data-aj=conquistas]').count()) === 0, 'as conquistas nao sao mais uma secao de Configuracoes');
   await vaiPara('#/configuracoes/conquistas');
   await pg.locator('.ov .cqitem').first().waitFor({ timeout: 4000 }).catch(() => {});
-  ok((await pg.locator('.ov .cqitem').count()) === 9 && await pg.evaluate(() => location.hash) === '#/configuracoes', 'o endereco antigo abre a janela das conquistas, com cada uma no nivel');
+  ok((await pg.locator('.ov .cqitem[data-cq]').count()) === 9 && await pg.evaluate(() => location.hash) === '#/configuracoes', 'o endereco antigo abre a janela das conquistas, com cada uma no nivel');
   ok(await pg.locator('#cq-fichas').isDisabled(), 'a que ainda nao foi conquistada nao vai para o perfil');
   await pg.locator('#cq-dados').check();
   await espera(700);

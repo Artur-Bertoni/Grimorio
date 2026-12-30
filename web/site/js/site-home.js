@@ -1,13 +1,4 @@
 "use strict";
-try{
-  var veioDoSite=!!globalThis.SITE_NAVEGOU;
-  try{ veioDoSite=veioDoSite||(!!document.referrer&&new URL(document.referrer).origin===location.origin); }
-  catch(error_){ /* ignorado */ }
-  var logado="logado" in document.documentElement.dataset;
-  if(!logado&&!veioDoSite&&localStorage.getItem("grim_pele"))location.replace("/login");
-}
-catch(error_){ /* ignorado */ }
-
 var REVELA=":is(section>h2,section>.sub,.grade>li,.passos>li,.guias>li,.perguntas>details,.mais,.fim>*)";
 var olhos=null;
 if(typeof IntersectionObserver==="function"&&document.documentElement.dataset.fx!=="off"){

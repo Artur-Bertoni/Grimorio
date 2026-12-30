@@ -1,3 +1,5 @@
+import { t as traduz } from '@/shared/i18n/i18n'
+import { CarregandoLista } from '@/shared/ui/loading'
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { api } from '@/shared/lib/api'
@@ -43,15 +45,18 @@ import { PrimeirosPassosLista, type PassoInicial } from '@/shared/ui/first-steps
 import { menu } from '@/shared/layers/layers'
 import { useNivel } from '@/motion/level'
 import { CURVA, DUR } from '@/motion/tokens'
+import { PartesParaLigar } from './campaign-parts'
+import { useParte } from '@/shared/state/parts'
 import { IndiceDosLivros } from '@/features/library/BookIndex'
 import { ComGuia, useGuiaDaTela } from '@/shared/ui/guide-gate'
+import { Agenda } from '@/features/schedule/Schedule'
 import { estadoSessao } from '@/features/sessions/session-list'
 import { carregaFichas, useFichas } from '@/features/sheets/sheets'
 
-const TIPOS_SEC: [string, string][] = [
-  ['texto', 'Texto corrido'],
-  ['lista', 'Lista de itens'],
-  ['cartoes', 'Cartões (título e explicação)'],
+const TIPOS_SEC = (): [string, string][] => [
+  ['texto', traduz('Texto corrido')],
+  ['lista', traduz('Lista de itens')],
+  ['cartoes', traduz('Cartões (título e explicação)')],
 ]
 
 /* ---------- DADOS ---------- */
@@ -96,7 +101,7 @@ function Cabecalho({ c, cid }: Readonly<{ c: CampanhaGuia; cid: number }>) {
     fecha: () => {
       const g = lojaGuia.get().guia?.campanha
       if (!g) return
-      const titulo = g.titulo.trim() || antes.current.titulo || 'Sem título'
+      const titulo = g.titulo.trim() || antes.current.titulo || traduz('Sem título')
       const sistema = g.sistema.trim()
       if (titulo !== g.titulo || sistema !== g.sistema) mudaCampanha((x) => ({ ...x, titulo, sistema }))
       publicaCampanhaNaMesa()
@@ -123,13 +128,13 @@ function Cabecalho({ c, cid }: Readonly<{ c: CampanhaGuia; cid: number }>) {
               <LinhaNl
                 nl="sistema"
                 valor={c.sistema}
-                placeholder="Sistema de regras"
-                rotulo="Sistema de regras"
+                placeholder={traduz('Sistema de regras')}
+                rotulo={traduz('Sistema de regras')}
                 curto
                 muda={(v) => muda({ sistema: v })}
               />
             ) : (
-              c.sistema || 'sistema não definido'
+              c.sistema || traduz('sistema não definido')
             )}
           </p>
           <div className="titlinha">
@@ -138,16 +143,16 @@ function Cabecalho({ c, cid }: Readonly<{ c: CampanhaGuia; cid: number }>) {
                 <LinhaNl
                   nl="titulo"
                   valor={c.titulo}
-                  placeholder="Nome da campanha"
-                  rotulo="Nome da campanha"
+                  placeholder={traduz('Nome da campanha')}
+                  rotulo={traduz('Nome da campanha')}
                   foco
                   muda={(v) => muda({ titulo: v })}
                 />
               ) : (
-                c.titulo || 'Sem título'
+                c.titulo || traduz('Sem título')
               )}
             </h1>
-            <Lapis k="cp" rotulo={'o nome e a apresentação da ' + vmin('campanha')} />
+            <Lapis k="cp" rotulo={traduz('o nome e a apresentação da {{campanha}}', { campanha: vmin('campanha') })} />
             <BotaoGuia />
           </div>
         </div>
@@ -157,8 +162,8 @@ function Cabecalho({ c, cid }: Readonly<{ c: CampanhaGuia; cid: number }>) {
           <TextoNl
             nl="apresentacao"
             valor={c.apresentacao}
-            placeholder="Uma ou duas frases: do que se trata"
-            rotulo="Uma ou duas frases: do que se trata"
+            placeholder={traduz('Uma ou duas frases: do que se trata')}
+            rotulo={traduz('Uma ou duas frases: do que se trata')}
             muda={(v) => muda({ apresentacao: v })}
           />
         </p>
@@ -177,21 +182,21 @@ function Proxima({ sessoes, cid }: Readonly<{ sessoes: SessaoGuia[]; cid: number
   if (!sessoes.length) return null
   const todas = (
     <button type="button" className="btn fant m" onClick={() => vaiPara(cid, 'sessoes')}>
-      Ver todas ({sessoes.length})
+      {traduz('Ver todas ({{n}})', { n: sessoes.length })}
     </button>
   )
   if (!prox) {
     return (
       <p className="muted sm mt-4" data-monta>
-        Todas as {vmin('sessoes')} estão encerradas. {todas}
+        {traduz('Todas as {{sessoes}} estão encerradas.', { sessoes: vmin('sessoes') })} {todas}
       </p>
     )
   }
   return (
     <section className="proxima" aria-labelledby="proxT" data-monta>
       <div className="proxtx">
-        <span className="eyebrow">Próxima {vmin('sessao')}</span>
-        <h2 id="proxT">{prox.titulo || 'Sem título'}</h2>
+        <span className="eyebrow">{traduz('Próxima {{sessao}}', { sessao: vmin('sessao') })}</span>
+        <h2 id="proxT">{prox.titulo || traduz('Sem título')}</h2>
         {prox.resumo && <p className="lead sm m0">{prox.resumo}</p>}
         <span className="sm muted">
           {Vm('sessao')} {prox.numero} · {estadoSessao(prox, V)}
@@ -199,7 +204,7 @@ function Proxima({ sessoes, cid }: Readonly<{ sessoes: SessaoGuia[]; cid: number
       </div>
       <div className="proxacoes">
         <button type="button" className="btn" onClick={() => vaiPara(cid, 'sessao', prox.id)}>
-          Abrir a {vmin('sessao')}
+          {traduz('Abrir a {{sessao}}', { sessao: vmin('sessao') })}
         </button>
         {todas}
       </div>
@@ -222,6 +227,7 @@ function PrimeirosPassos({
   const { V, vmin } = useVocab()
   const eu = useApp((e) => e.eu)
   const bibliotecaOk = useBiblioteca((e) => e.ok)
+  const comBiblioteca = useParte('biblioteca')
   const nFichas = useFichas((e) => (e.cid === cid && e.carregado ? e.lista.length : 0))
   const [dispensou, setDispensou] = useState(
     () => tourVisto('passos-' + cid) || lerLocal(chavePassos(cid, eu?.id)) === '1',
@@ -246,60 +252,66 @@ function PrimeirosPassos({
   const passos: PassoInicial[] = [
     {
       ok: !!(c.apresentacao || c.secoes.length),
-      t: 'Apresente a ' + V('campanha').toLowerCase(),
-      d: 'Uma ou duas frases sobre o que ela é. Depois, as seções que quiser: tom, regras da casa, o que for.',
-      b: 'Escrever',
+      t: traduz('Apresente a {{x}}', { x: V('campanha').toLowerCase() }),
+      d: traduz('Uma ou duas frases sobre o que ela é. Depois, as seções que quiser: tom, regras da casa, o que for.'),
+      b: traduz('Escrever'),
       faz: () => abreEdicao('cp'),
     },
-    {
-      ok: bibliotecaOk,
-      t: 'Suba livros, trilha e imagens',
-      d: 'Os PDFs entram na busca, e você decide quais os ' + vmin('jogadores') + ' veem.',
-      b: 'Abrir a biblioteca',
-      faz: () => vaiPara(cid, 'biblioteca'),
-    },
+    ...(comBiblioteca
+      ? [
+          {
+            ok: bibliotecaOk,
+            t: traduz('Suba livros, trilha e imagens'),
+            d: traduz('Os PDFs entram na busca, e você decide quais os {{jogadores}} veem.', {
+              jogadores: vmin('jogadores'),
+            }),
+            b: traduz('Abrir a biblioteca'),
+            faz: () => vaiPara(cid, 'biblioteca'),
+          },
+        ]
+      : []),
     {
       ok: nPistas > 0,
-      t: 'Monte as ' + vmin('evidencias'),
-      d: 'Imagens e textos que a ' + vmin('mesa') + ' vai descobrir. Ficam no Elenco e só aparecem quando você libera.',
-      b: 'Criar',
+      t: traduz('Monte as {{evidencias}}', { evidencias: vmin('evidencias') }),
+      d: traduz('Imagens e textos que a {{mesa}} vai descobrir. Ficam no Elenco e só aparecem quando você libera.', {
+        mesa: vmin('mesa'),
+      }),
+      b: traduz('Criar'),
       faz: () => vaiPara(cid, 'elenco', 'pistas'),
     },
     {
       ok: nFichas > 0,
-      t: 'Crie as ' + vmin('fichas'),
-      d:
-        'Uma para cada ' +
-        vmin('personagem') +
-        '. Abra a ' +
-        vmin('ficha') +
-        ' para entregá-la a quem joga e adicionar o ' +
-        vmin('token') +
-        ' no ' +
-        vmin('mapa') +
-        '.',
-      b: 'Criar',
-      faz: () => vaiPara(cid, 'elenco', 'fichas'),
+      t: traduz('Crie as {{fichas}}', { fichas: vmin('fichas') }),
+      d: traduz(
+        'Uma para cada {{personagem}}. Abra a {{ficha}} para entregá-la a quem joga e adicionar o {{token}} no {{mapa}}.',
+        { personagem: vmin('personagem'), ficha: vmin('ficha'), token: vmin('token'), mapa: vmin('mapa') },
+      ),
+      b: traduz('Criar'),
+      faz: () => vaiPara(cid, 'elenco', 'personagens'),
     },
     {
       ok: nSessoes > 0,
-      t: 'Crie a primeira ' + V('sessao').toLowerCase(),
-      d: 'Cenas num quadro, com texto para ler, ' + vmin('evidencias') + ', testes e trilha.',
-      b: 'Criar',
+      t: traduz('Crie a primeira {{x}}', { x: V('sessao').toLowerCase() }),
+      d: traduz('Cenas num quadro, com texto para ler, {{evidencias}}, testes e trilha.', {
+        evidencias: vmin('evidencias'),
+      }),
+      b: traduz('Criar'),
       faz: () => vaiPara(cid, 'sessoes'),
     },
     {
       ok: nMapas > 0,
-      t: 'Prepare um ' + vmin('mapa'),
-      d: 'Monte um a partir de um molde ou envie a sua imagem. A névoa esconde o que a ' + vmin('mesa') + ' não viu.',
-      b: 'Abrir o ' + vmin('mapa'),
+      t: traduz('Prepare um {{mapa}}', { mapa: vmin('mapa') }),
+      d: traduz('Monte um a partir de um molde ou envie a sua imagem. A névoa esconde o que a {{mesa}} não viu.', {
+        mesa: vmin('mesa'),
+      }),
+      b: traduz('Abrir o {{mapa}}', { mapa: vmin('mapa') }),
       faz: () => vaiPara(cid, 'mapa'),
     },
     {
       ok: null,
-      t: 'Convide os ' + vmin('jogadores'),
-      d: 'Um link por pessoa. Quem não tem conta cria na hora.',
-      b: 'Convidar',
+      t: traduz('Convide os {{jogadores}}', { jogadores: vmin('jogadores') }),
+      d: traduz('Um link por pessoa. Quem não tem conta cria na hora.'),
+      b: traduz('Convidar'),
       faz: () => vaiPara(cid, 'ajustes', 'jogadores'),
     },
   ]
@@ -339,11 +351,16 @@ function CorpoDaSecao({ s, ed, k, textos, tem, mudaItens, tiraItem }: Readonly<P
               <TextoNl
                 nl={'itens.' + j}
                 valor={x}
-                rotulo={'Item ' + (j + 1)}
+                rotulo={traduz('Item {{j}}', { j: j + 1 })}
                 muda={(v) => mudaItens(textos.map((t, n) => (n === j ? v : t)))}
                 onKeyDown={(e) => teclaDeLista(e, k, 'itens', textos, j, mudaItens)}
               />
-              <button type="button" className="nlx" aria-label={'Tirar o item ' + (j + 1)} onClick={() => tiraItem(j)}>
+              <button
+                type="button"
+                className="nlx"
+                aria-label={traduz('Tirar o item {{j}}', { j: j + 1 })}
+                onClick={() => tiraItem(j)}
+              >
                 {ICONE_TIRAR}
               </button>
             </span>
@@ -373,8 +390,8 @@ function CorpoDaSecao({ s, ed, k, textos, tem, mudaItens, tiraItem }: Readonly<P
               <LinhaNl
                 nl={'itens.' + j + '.t'}
                 valor={m.t}
-                placeholder="Título"
-                rotulo={'Título do cartão ' + (j + 1)}
+                placeholder={traduz('Título')}
+                rotulo={traduz('Título do cartão {{j}}', { j: j + 1 })}
                 muda={(v) => mudaCartao(j, { t: v })}
               />
             </h3>
@@ -382,12 +399,17 @@ function CorpoDaSecao({ s, ed, k, textos, tem, mudaItens, tiraItem }: Readonly<P
               <TextoNl
                 nl={'itens.' + j + '.d'}
                 valor={m.d}
-                placeholder="Explicação"
-                rotulo={'Explicação do cartão ' + (j + 1)}
+                placeholder={traduz('Explicação')}
+                rotulo={traduz('Explicação do cartão {{j}}', { j: j + 1 })}
                 muda={(v) => mudaCartao(j, { d: v })}
               />
             </p>
-            <button type="button" className="nlx" aria-label={'Tirar o cartão ' + (j + 1)} onClick={() => tiraItem(j)}>
+            <button
+              type="button"
+              className="nlx"
+              aria-label={traduz('Tirar o cartão {{j}}', { j: j + 1 })}
+              onClick={() => tiraItem(j)}
+            >
               {ICONE_TIRAR}
             </button>
           </div>
@@ -423,7 +445,7 @@ function Secao({ s, i, origem, ordem, cabeca, alca }: Readonly<PropsSecao>) {
   const raiz = useRef<HTMLElement>(null)
   const nivel = useNivel()
   const k = 'sec:' + s.id
-  const titulo = s.titulo || 'sem título'
+  const titulo = s.titulo || traduz('sem título')
 
   const ed = useBloco(k, raiz, {
     abre: () => {
@@ -460,19 +482,19 @@ function Secao({ s, i, origem, ordem, cabeca, alca }: Readonly<PropsSecao>) {
     const sem = (y: SecaoCampanha) => ({ ...y, itens: y.itens.filter((_, n) => n !== j) })
     pedeFoco(k, foco)
     if (cartoes && !itemVazio(s.itens[j] ?? '')) {
-      comDesfazer('Item removido', () => mudaSecao(s.id, sem))
+      comDesfazer(traduz('Item removido'), () => mudaSecao(s.id, sem))
       return
     }
     mudaSecao(s.id, sem)
   }
 
   const adds: { rot: string; faz: () => void }[] = []
-  if (lista) adds.push({ rot: 'item', faz: poeItem })
-  if (cartoes) adds.push({ rot: 'cartão', faz: poeItem })
+  if (lista) adds.push({ rot: traduz('item'), faz: poeItem })
+  if (cartoes) adds.push({ rot: traduz('cartão'), faz: poeItem })
 
   const corpo = <CorpoDaSecao s={s} ed={ed} k={k} textos={textos} tem={tem} mudaItens={mudaItens} tiraItem={tiraItem} />
 
-  const rotuloTexto = s.tipo === 'texto' ? 'Texto' : 'Texto de abertura (opcional)'
+  const rotuloTexto = s.tipo === 'texto' ? traduz('Texto') : traduz('Texto de abertura (opcional)')
 
   return (
     <motion.section // NOSONAR
@@ -483,14 +505,16 @@ function Secao({ s, i, origem, ordem, cabeca, alca }: Readonly<PropsSecao>) {
       className={'sec-wrap' + (ed ? ' nled' : '') + (origem ? ' ord-origem' : '')}
       data-item={i}
       data-monta
-      aria-label={s.titulo || 'Seção sem título'}
+      aria-label={s.titulo || traduz('Seção sem título')}
       data-nlb={ed ? k : undefined}
       onKeyDown={ed ? teclaDoBloco : undefined}
     >
       <div className="sechd" {...cabeca}>
         <button
           {...alca}
-          aria-label={'Mover a seção ' + titulo + ' (arraste, use as setas ou clique para escolher a posição)'}
+          aria-label={traduz('Mover a seção {{titulo}} (arraste, use as setas ou clique para escolher a posição)', {
+            titulo,
+          })}
         >
           {ALCA}
         </button>
@@ -499,17 +523,17 @@ function Secao({ s, i, origem, ordem, cabeca, alca }: Readonly<PropsSecao>) {
             <LinhaNl
               nl="titulo"
               valor={s.titulo}
-              placeholder="Título da seção"
-              rotulo="Título da seção"
+              placeholder={traduz('Título da seção')}
+              rotulo={traduz('Título da seção')}
               foco
               muda={(v) => muda({ titulo: v })}
             />
           ) : (
-            s.titulo || 'Sem título'
+            s.titulo || traduz('Sem título')
           )}
         </h2>
         <span className="blktools">
-          <Lapis k={k} rotulo={'a seção ' + titulo} />
+          <Lapis k={k} rotulo={traduz('a seção {{titulo}}', { titulo })} />
         </span>
       </div>
       {ed && (
@@ -525,11 +549,14 @@ function Secao({ s, i, origem, ordem, cabeca, alca }: Readonly<PropsSecao>) {
       )}
       {!ed && s.texto && <p className="lead sectxt m0">{s.texto}</p>}
       {corpo}
-      {!ed && !s.texto && !tem && <p className="muted sm m0">Seção vazia.</p>}
+      {!ed && !s.texto && !tem && <p className="muted sm m0">{traduz('Seção vazia.')}</p>}
       {ed && (
         <FimEdicao
           adds={adds}
-          tira={{ rot: 'Remover seção', faz: () => comDesfazer('Seção removida', () => tiraSecao(s.id)) }}
+          tira={{
+            rot: traduz('Remover seção'),
+            faz: () => comDesfazer(traduz('Seção removida'), () => tiraSecao(s.id)),
+          }}
         />
       )}
     </motion.section>
@@ -547,7 +574,7 @@ function Secoes({
   const secoes = c.secoes
   const ord = useOrdena<HTMLDivElement>({
     n: secoes.length,
-    rotulo: (i) => secoes[i]?.titulo || 'Seção sem título',
+    rotulo: (i) => secoes[i]?.titulo || traduz('Seção sem título'),
     move: (de, para) => mudaCampanha((x) => ({ ...x, secoes: moverNaLista(x.secoes, de, para) })),
   })
   useArranjo(ord.lista)
@@ -586,11 +613,11 @@ function novaSecao(tipo: string): void {
 }
 
 function escolheSecao(ancora: HTMLElement, temIndice: boolean): void {
-  const itens = TIPOS_SEC.map(([valor, rotulo]) => ({ valor, rotulo }))
-  if (!temIndice) itens.push({ valor: 'indice', rotulo: 'Índice de livro (atalhos para páginas do PDF)' })
+  const itens = TIPOS_SEC().map(([valor, rotulo]) => ({ valor, rotulo }))
+  if (!temIndice) itens.push({ valor: 'indice', rotulo: traduz('Índice de livro (atalhos para páginas do PDF)') })
   menu(
     ancora,
-    'Que tipo de seção?',
+    traduz('Que tipo de seção?'),
     itens,
     (t) => {
       if (t === 'indice') abreEdicao('idx', { novo: true })
@@ -602,23 +629,12 @@ function escolheSecao(ancora: HTMLElement, temIndice: boolean): void {
 
 /* ---------- TELA ---------- */
 
-const ESQUELETO = [
-  ['e1', 'alto'],
-  ['e2', 'medio'],
-  ['e3', 'baixo'],
-  ['e4', 'medio'],
-] as const
-
 function Esqueleto({ cid }: Readonly<{ cid: number }>) {
   const c = useApp((e) => e.campanhas.find((x) => x.id === cid))
   return (
     <>
-      <Cabeca eyebrow={c?.sistema || 'sistema não definido'} titulo={c?.nome || 'Sem título'} />
-      <div className="seccols" aria-hidden="true">
-        {ESQUELETO.map(([id, b]) => (
-          <div key={id} className={'caixa esqueleto ' + b} data-monta />
-        ))}
-      </div>
+      <Cabeca eyebrow={c?.sistema || traduz('sistema não definido')} titulo={c?.nome || traduz('Sem título')} />
+      <CarregandoLista />
     </>
   )
 }
@@ -631,6 +647,7 @@ function Pronta({ cid }: Readonly<{ cid: number }>) {
   return (
     <>
       <Cabecalho c={c} cid={cid} />
+      <Agenda cid={cid} mestre />
       <Proxima sessoes={sessoes} cid={cid} />
       <Secoes c={c} cid={cid} nPistas={nPistas} nSessoes={sessoes.length} />
       <div className="addrow mt-7" data-monta>
@@ -642,10 +659,11 @@ function Pronta({ cid }: Readonly<{ cid: number }>) {
           aria-expanded="false"
           onClick={(e) => escolheSecao(e.currentTarget, c.indiceAS.length > 0)}
         >
-          + Seção
+          {traduz('+ Seção')}
         </button>
       </div>
       <IndiceDosLivros indice={c.indiceAS} titulo={c.indiceTitulo} />
+      <PartesParaLigar />
     </>
   )
 }

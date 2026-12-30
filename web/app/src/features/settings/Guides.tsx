@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { useState } from 'react'
 import { useApp, useVocab } from '@/shared/state/state'
 import { useLoja } from '@/shared/state/store'
@@ -6,6 +7,7 @@ import { somLigado } from '@/motion/sounds'
 import { abrirGuia, gruposDeGuias, guiaInfo, guiaInicial, guiaVisto } from '@/tour/guides'
 import { musicaQuer } from '@/tour/music'
 import { lojaTour } from '@/tour/state'
+import { PreferenciaLigada } from './switch-pref'
 
 function ItemGuia({ id }: Readonly<{ id: string }>) {
   const v = useVocab()
@@ -16,17 +18,17 @@ function ItemGuia({ id }: Readonly<{ id: string }>) {
         <b>{g.nome}</b>
         <p className="sm muted m0">{g.desc}</p>
       </div>
-      {guiaVisto(id) && <span className="chip">Visto</span>}
+      {guiaVisto(id) && <span className="chip">{t('Visto')}</span>}
       <button
         type="button"
         className="btn sec m"
         data-guia={id}
-        aria-label={'Ver o tour: ' + g.nome}
+        aria-label={t('Ver o tour: {{nome}}', { nome: g.nome })}
         onClick={() => {
           void abrirGuia(id)
         }}
       >
-        Ver
+        {t('Ver')}
       </button>
     </li>
   )
@@ -45,17 +47,18 @@ export function GuiasDaConta() {
     try {
       localStorage.setItem('grim_guia_musica', on ? '1' : '0')
       setMusica(on)
-      aviso(on ? 'Música dos tours ligada' : 'Música dos tours desligada', 'ok')
+      aviso(on ? t('Música dos tours ligada') : t('Música dos tours desligada'), 'ok')
     } catch {
-      aviso('Não consegui guardar a escolha neste aparelho.', 'erro')
+      aviso(t('Não consegui guardar a escolha neste aparelho.'), 'erro')
     }
   }
 
   return (
     <>
       <p className="lead" data-monta>
-        Um tour rápido por todas as abas e um para cada aba, quando você quiser. Eles também abrem pelo botão ? ao lado
-        do título.
+        {t(
+          'Um tour rápido por todas as abas e um para cada aba, quando você quiser. Eles também abrem pelo botão ? ao lado do título.',
+        )}
       </p>
       <div className="addrow" data-monta>
         <button
@@ -66,7 +69,7 @@ export function GuiasDaConta() {
             void abrirGuia(inicial)
           }}
         >
-          Rever o tour inicial
+          {t('Rever o tour inicial')}
         </button>
       </div>
       {gruposDeGuias(papel, v).map((g) => (
@@ -80,7 +83,7 @@ export function GuiasDaConta() {
         </section>
       ))}
       <div className="fld mt-4" data-monta>
-        <span className="flb">Música</span>
+        <span className="flb">{t('Música')}</span>
         <label className="sw">
           <input
             type="checkbox"
@@ -91,11 +94,20 @@ export function GuiasDaConta() {
             aria-describedby="guiaMusD"
             onChange={(e) => trocaMusica(e.target.checked)}
           />
-          <span>Música medieval de fundo durante os tours</span>
+          <span>{t('Música medieval de fundo durante os tours')}</span>
           <span className="dica" id="guiaMusD">
-            {som ? 'Segue o volume dos sons, em Imersão.' : 'Ligue os sons em Imersão para ouvir.'}
+            {som ? t('Segue o volume dos sons, em Imersão.') : t('Ligue os sons em Imersão para ouvir.')}
           </span>
         </label>
+      </div>
+      <div className="fld form mt-4" data-monta>
+        <span className="flb">{t('Atalhos')}</span>
+        <PreferenciaLigada
+          id="pvAtalhos"
+          chave="grim_atalhos"
+          rotulo={t('Atalhos de uma tecla (a tecla / abre a busca)')}
+          dica={t('Desligue se usa leitor de tela ou comando de voz. Ctrl+K continua abrindo a busca.')}
+        />
       </div>
     </>
   )

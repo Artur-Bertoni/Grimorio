@@ -6,7 +6,7 @@ import { AQUI, B, espera, fim, novoContexto, ok } from './harness.mjs';
 
 const AXE = readFileSync(join(AQUI, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8');
 const MODO = process.env.MODO || 'temas';
-const TEMAS = (process.env.TEMAS || 'sangue,abismo,floresta,cinza,neon,alien,pergaminho,taverna,dragao,ouro,veu,luar,maldicao,noir,dossie,vapor').split(',');
+const TEMAS = (process.env.TEMAS || 'sangue,abismo,floresta,cinza,neon,alien,pergaminho,taverna,dragao,ouro,veu,luar,maldicao,noir,dossie,vapor,pirata,hacker,esqueleto,natal,halloween,anonovo,pascoa').split(',');
 const LARGURAS = (process.env.LARGURAS || '320,360,390,430,768,820,1024,1280,1366,1440,1920').split(',').map(Number);
 const SAIDA = process.env.SAIDA || 'design-audit-' + MODO + '.json';
 const FOTOS = process.env.FOTOS_AUDIT || '';
@@ -16,15 +16,16 @@ if (FOTOS) mkdirSync(FOTOS, { recursive: true });
 const CONFIG = ['', 'aparencia', 'movimento', 'notificacoes', 'privacidade', 'conta', 'suporte', 'sobre'];
 const ADMIN = ['', 'visao-geral', 'contas', 'campanhas', 'modelos', 'chamados', 'integracoes', 'uso', 'bestiario'];
 const ROTAS = [
-  ['site-inicio', '/inicio'], ['site-sobre', '/sobre'], ['site-novidades', '/novidades'], ['site-privacidade', '/privacidade'],
-  ['site-termos', '/termos'], ['site-login', '/login'], ['site-404', '/pages/404.html'],
-  ['site-guias', '/guias/'], ['site-guia', '/guias/como-preparar-uma-sessao-de-rpg'],
+  ['site-inicio', '/pt/'], ['site-sobre', '/pt/sobre'], ['site-novidades', '/pt/novidades'], ['site-privacidade', '/pt/privacidade'],
+  ['site-termos', '/pt/termos'], ['site-login', '/pt/login'], ['site-404', '/pages/pt/404.html'],
+  ['site-guias', '/pt/guias/'], ['site-guia', '/pt/guias/como-preparar-uma-sessao-de-rpg'],
   ['campanhas', '/#/campanhas'], ['campanhas-descobrir', '/#/campanhas/descobrir'],
+  ['site-campanha', '/pt/campanha/11'], ['site-418', '/pages/pt/418.html'],
   ...CONFIG.map((s) => ['config' + (s ? '-' + s : ''), '/#/configuracoes' + (s ? '/' + s : '')]),
   ...ADMIN.map((s) => ['admin' + (s ? '-' + s : ''), '/#/administracao' + (s ? '/' + s : '')]),
-  ...['', 'geral', 'divulgacao', 'jogadores', 'avancado', 'guias', 'aparencia', 'visao-geral'].map((s) => ['c1-config' + (s ? '-' + s : ''), '/#/c/1/configuracoes' + (s ? '/' + s : '')]),
+  ...['', 'geral', 'divulgacao', 'jogadores', 'partes', 'avancado', 'guias', 'aparencia', 'visao-geral'].map((s) => ['c1-config' + (s ? '-' + s : ''), '/#/c/1/configuracoes' + (s ? '/' + s : '')]),
   ['c1-campanha', '/#/c/1/campanha'], ['c1-sessoes', '/#/c/1/sessoes'], ['c1-sessao', '/#/c/1/sessao/s1'], ['c1-sessao-jogar', '/#/c/1/sessao/s1/jogar'],
-  ...['personagens', 'fichas', 'npcs', 'locais', 'pistas'].map((s) => ['c1-elenco-' + s, '/#/c/1/elenco/' + s]),
+  ...['personagens', 'locais', 'pistas'].map((s) => ['c1-elenco-' + s, '/#/c/1/elenco/' + s]),
   ...['livros', 'trilha', 'imagens'].map((s) => ['c1-biblioteca-' + s, '/#/c/1/biblioteca/' + s]),
   ['c1-mesa', '/#/c/1/mesa'], ['c1-mapa', '/#/c/1/mapa'], ['c2-vazia', '/#/c/2/campanha'],
   ...['diario', 'diario/mural', 'diario/jogadores', 'descobertas', 'descobertas/quem', 'personagem', 'personagem/notas', 'consulta'].map((s) => ['c3-' + s.replace('/', '-'), '/#/c/3/' + s]),
@@ -40,7 +41,7 @@ async function rodaAxe(p) {
       resultTypes: ['violations'],
     });
     return r.violations.map((v) => ({
-      id: v.id, impacto: v.impact, nos: v.nodes.length, wcag: v.tags.some((t) => /^wcag/.test(t)),
+      id: v.id, impacto: v.impact, nos: v.nodes.length, wcag: v.tags.some((t) => t.startsWith('wcag')),
       alvos: v.nodes.slice(0, 4).map((n) => n.target.join(' ')),
       resumo: v.nodes[0]?.failureSummary?.split('\n').slice(0, 3).join(' ') || '',
     }));
@@ -69,11 +70,12 @@ async function contexto(largura, tema) {
   const { ctx, pg } = await novoContexto({ largura, altura: largura < 600 ? 844 : 900, toque: largura < 900 });
   await ctx.addInitScript({ content: AXE });
   if (process.env.LOGADO) await ctx.addCookies([{ name: 'GRIMORIO_LEMBRAR', value: 'teste', url: B }]);
-  await ctx.addInitScript((t) => {
+  await ctx.addInitScript(([t, esquema]) => {
     localStorage.setItem('grim_tema', t);
+    localStorage.setItem('grim_esquema', esquema);
     localStorage.setItem('grim_segue', '0');
     localStorage.setItem('grim_fx', '0');
-  }, tema);
+  }, [tema, process.env.ESQUEMA || '']);
   return { ctx, pg };
 }
 

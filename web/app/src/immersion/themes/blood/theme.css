@@ -715,17 +715,16 @@ html[data-tema='sangue'] .toast .tamb > i:nth-child(3) {
   }
 }
 
-/* ---------- ESQUEMA CLARO: VEU ATRAS DO TITULO ---------- */
+/* ---------- ESQUEMA CLARO: HALO ATRAS DO TITULO ---------- */
 html[data-tema='sangue'][data-esquema='light']
   :is(
     .ccard .ccb > b,
     :is(.cad, .pc, .evcard, .caixa, .sbody > .blk, .seccols > .sec-wrap, .qcard, .post, .resitem) :is(h2, h3, h4)
   ) {
-  width: fit-content;
-  max-width: 100%;
-  padding-inline: var(--s-1);
-  margin-inline: calc(var(--s-1) * -1);
-  border-radius: var(--r-xs);
-  background: color-mix(in srgb, var(--bg2) 82%, transparent);
-  box-decoration-break: clone;
+  text-shadow:
+    0 0 0.12em var(--bg2),
+    0 0 0.2em var(--bg2),
+    0 0 0.35em var(--bg2),
+    0 0 0.5em var(--bg2),
+    0 0 0.6em var(--bg2);
 }

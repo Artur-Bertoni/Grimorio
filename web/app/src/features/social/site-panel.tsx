@@ -3,9 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { Camadas } from '@/shared/layers/LayerHost'
 import { lojaCamadas } from '@/shared/layers/layers'
 import { navegaPeloSite } from '@/shared/navigation/navigation'
-import { recarregaSessao } from '@/shared/state/state'
+import { lojaApp, recarregaSessao } from '@/shared/state/state'
+import { AvisoDeNovidades } from '@/shared/layers/news-notice'
+import { respondeNaEntrada } from '@/shared/layers/notice-queue'
+import { abrePrologo, prologoVisto } from '@/immersion/prologue'
+import { abreMundos, mundosVistos } from '@/immersion/visitor-worlds'
 import { abrePainelSocial } from './social-panel'
-import { contaDoSino, ligaConta, lojaSocial } from './social-state'
+import { contaDoSino, ligaConta, lojaSocial, rotuloDosAmigos } from './social-state'
 
 /* ---------- CONTAGEM NO BOTAO ---------- */
 
@@ -20,7 +24,7 @@ function marca(): Marca {
 function pinta(n: number): void {
   const b = document.getElementById('btnAmigos')
   if (!b) return
-  b.setAttribute('aria-label', 'Amigos' + (n ? ', ' + n + (n === 1 ? ' novidade' : ' novidades') : ''))
+  b.setAttribute('aria-label', rotuloDosAmigos(n))
   const s = b.querySelector<HTMLElement>('.ibadge')
   if (!s) return
   s.textContent = n > 9 ? '9+' : String(n)
@@ -67,7 +71,7 @@ function vigiaFundo(raiz: HTMLElement): void {
 
 let montado = false
 
-function monta(): void {
+function monta(comConta: boolean): void {
   if (montado) return
   montado = true
   navegaPeloSite()
@@ -75,8 +79,14 @@ function monta(): void {
   raiz.id = 'sclSite'
   raiz.dataset.fica = ''
   document.body.append(raiz)
-  createRoot(raiz).render(<Camadas />)
+  createRoot(raiz).render(
+    <>
+      <Camadas />
+      {comConta && <AvisoDeNovidades />}
+    </>,
+  )
   vigiaFundo(raiz)
+  if (!comConta) return
   acompanhaContagem()
   marca().vivo = true
   recarregaSessao()
@@ -84,8 +94,22 @@ function monta(): void {
     .catch(() => undefined)
 }
 
+/* ---------- ENTRADA NO INICIO ---------- */
+
+export async function recebe(comConta: boolean): Promise<void> {
+  monta(comConta)
+  if (!comConta) {
+    if (!mundosVistos()) abreMundos()
+    return
+  }
+  const eu = await recarregaSessao()
+  if (!prologoVisto()) await abrePrologo()
+  respondeNaEntrada(eu.id, 'pedidos', null)
+  lojaApp.set({ fase: 'pronto' })
+}
+
 export function abre(origem: Element | null): void {
-  monta()
+  monta(true)
   if (lojaCamadas.get().lista.some((c) => c.tipo === 'janela')) return
   abrePainelSocial(origem)
 }

@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { useState } from 'react'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { aviso, fechaTopo } from '@/shared/layers/layers'
@@ -23,7 +24,7 @@ export function CartaoDoConvite({ c, minha }: Readonly<{ c: ConviteNaConversa; m
     api<{ id: number; nome: string }>('/api/descobrir/' + c.id + '/entrar', { method: 'POST' })
       .then(async (r) => {
         await recarregaSessao()
-        aviso('Você entrou em ' + r.nome, 'ok')
+        aviso(t('Você entrou em {{nome}}', { nome: r.nome }), 'ok')
         abre(r.id, 'diario')
       })
       .catch((e: unknown) => {
@@ -35,7 +36,9 @@ export function CartaoDoConvite({ c, minha }: Readonly<{ c: ConviteNaConversa; m
   if (c.fora) {
     return (
       <div className="sclconvite fora">
-        <span className="muted sm">Convite para uma {vmin('campanha')} que não está mais disponível.</span>
+        <span className="muted sm">
+          {t('Convite para uma {{campanha}} que não está mais disponível.', { campanha: vmin('campanha') })}
+        </span>
       </div>
     )
   }
@@ -49,9 +52,9 @@ export function CartaoDoConvite({ c, minha }: Readonly<{ c: ConviteNaConversa; m
     >
       <FundoDoMundo tema={c.tema} vivo={vivo} />
       {c.capa && <img className="sclcvimg" src={'/api/descobrir/' + c.id + '/capa?mini=1'} alt="" loading="lazy" />}
-      <span className="eyebrow m0">{minha ? 'Você convidou para' : 'Convite para jogar'}</span>
+      <span className="eyebrow m0">{minha ? t('Você convidou para') : t('Convite para jogar')}</span>
       <b className="sclcvnome">{c.nome}</b>
-      <span className="muted sm">{c.sistema || 'sem sistema definido'}</span>
+      <span className="muted sm">{c.sistema || t('sem sistema definido')}</span>
       {!minha && (
         <span className="linha">
           <button
@@ -60,11 +63,11 @@ export function CartaoDoConvite({ c, minha }: Readonly<{ c: ConviteNaConversa; m
             data-cvver
             onClick={(e) => abreCampanhaPublica(c.id, e.currentTarget)}
           >
-            Ver {vmin('campanha')}
+            {t('Ver {{campanha}}', { campanha: vmin('campanha') })}
           </button>
           {c.membro ? (
             <button type="button" className="btn m" data-cvabrir onClick={() => abre(c.id, 'diario')}>
-              Abrir
+              {t('Abrir')}
             </button>
           ) : (
             <button
@@ -75,7 +78,7 @@ export function CartaoDoConvite({ c, minha }: Readonly<{ c: ConviteNaConversa; m
               aria-busy={ocupado || undefined}
               onClick={entra}
             >
-              Entrar
+              {t('Entrar')}
             </button>
           )}
         </span>

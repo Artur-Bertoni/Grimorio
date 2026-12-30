@@ -32,6 +32,18 @@ public class Usuario {
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean apoiador = false;
 
+    @Column(name = "mostra_apoio", nullable = false, columnDefinition = "boolean not null default true")
+    private boolean mostraApoio = true;
+
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean bloqueada = false;
+
+    @Column(name = "bloqueada_ate")
+    private Instant bloqueadaAte;
+
+    @Column(name = "bloqueio_motivo", length = 300)
+    private String bloqueioMotivo;
+
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm = Instant.now();
 
@@ -104,6 +116,15 @@ public class Usuario {
     @Column(name = "notificacoes_fora", nullable = false, length = 400, columnDefinition = "varchar(400) not null default ''")
     private String notificacoesFora = "";
 
+    @Column(length = 5)
+    private String idioma;
+
+    @Column(length = 60)
+    private String fuso;
+
+    @Column(name = "festa_avisada", length = 24)
+    private String festaAvisada;
+
     @Column(name = "sem_senha", nullable = false, columnDefinition = "boolean not null default false")
     private boolean semSenha = false;
 
@@ -134,6 +155,11 @@ public class Usuario {
     public boolean querNotificacao(String chave) {
         return !java.util.Arrays.asList(getNotificacoesFora().split(",")).contains(chave);
     }
+    public String getIdioma() { return idioma; }
+    public void setIdioma(String idioma) { this.idioma = idioma; }
+    public String getFuso() { return fuso; }
+    public void setFuso(String fuso) { this.fuso = fuso; }
+    public String getFestaAvisada() { return festaAvisada; }
     public boolean isMostraGoogle() { return mostraGoogle; }
     public void setMostraGoogle(boolean v) { this.mostraGoogle = v; }
     public String getPerfilTema() { return perfilTema; }
@@ -174,6 +200,29 @@ public class Usuario {
     public boolean isApoiador() { return apoiador; }
     public void setApoiador(boolean v) { this.apoiador = v; }
     public void setAtivo(boolean ativo) { this.ativo = ativo; }
+    public boolean isMostraApoio() { return mostraApoio; }
+    public void setMostraApoio(boolean v) { this.mostraApoio = v; }
+    public Instant getBloqueadaAte() { return bloqueadaAte; }
+    public String getBloqueioMotivo() { return bloqueioMotivo; }
+    public boolean estaBloqueada() {
+        return bloqueada && (bloqueadaAte == null || bloqueadaAte.isAfter(Instant.now()));
+    }
+    public void bloqueia(Instant ate, String motivo) {
+        this.bloqueada = true;
+        this.bloqueadaAte = ate;
+        this.bloqueioMotivo = motivo;
+    }
+    public void desbloqueia() {
+        this.bloqueada = false;
+        this.bloqueadaAte = null;
+        this.bloqueioMotivo = null;
+    }
+    public java.util.List<String> selos() {
+        java.util.List<String> l = new java.util.ArrayList<>(2);
+        if (admin) l.add("admin");
+        if (apoiador && mostraApoio) l.add("apoio");
+        return l;
+    }
     public Instant getCriadoEm() { return criadoEm; }
     public void setCriadoEm(Instant criadoEm) { this.criadoEm = criadoEm; }
     public String getEmail() { return email; }

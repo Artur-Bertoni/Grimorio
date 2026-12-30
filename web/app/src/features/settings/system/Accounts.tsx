@@ -8,52 +8,28 @@ import { api } from '@/shared/lib/api'
 import { paginaInicial } from '@/shared/state/pages'
 import { useApp, useVocab } from '@/shared/state/state'
 import { norm } from '@/shared/lib/text'
-import { formulario } from '@/shared/forms/form'
-import { confirmar } from '@/shared/layers/confirm'
 import { aviso } from '@/shared/layers/layers'
-import { avisoDaSenha, DICA_SENHA, faltaNaSenha } from '@/features/settings/Account'
-import { dataCurta, emLista, falhou, useCarga } from './common'
-
-type Conta = {
-  id: number
-  nome: string
-  login: string
-  campanhas: number
-  admin: boolean
-  ativo: boolean
-  apoiador?: boolean
-  criadaEm?: number | null
-}
+import { t } from '@/shared/i18n/i18n'
+import { abrePerfil } from '@/features/social/profile-window'
+import { Avatar } from '@/shared/ui/avatar'
+import { BotaoMais } from '@/shared/ui/item-menu'
+import { acoesDaConta, type Conta } from './account-actions'
+import { dataCurta, dataHora, emLista, falhou, plural, useCarga } from './common'
 
 function acessoDe(c: Conta): string {
   if (c.admin) return 'admin'
+  if (c.bloqueada) return 'bloqueada'
   return c.ativo ? 'comum' : 'desativada'
 }
 
 function colunasDasContas(campanhas: string): ColunaOrdenavel<Conta>[] {
   return [
-    { id: 'conta', rotulo: 'Conta', valor: (c) => c.nome || c.login },
+    { id: 'conta', rotulo: t('Usuário'), valor: (c) => c.nome || c.login },
     { id: 'campanhas', rotulo: campanhas, valor: (c) => c.campanhas },
-    { id: 'criada', rotulo: 'Criada', valor: (c) => c.criadaEm },
-    { id: 'acesso', rotulo: 'Acesso', valor: acessoDe },
-    { id: 'apoiador', rotulo: 'Apoiador', valor: (c) => !!c.apoiador },
+    { id: 'criada', rotulo: t('Criada'), valor: (c) => c.criadaEm },
+    { id: 'acesso', rotulo: t('Acesso'), valor: acessoDe },
+    { id: 'apoiador', rotulo: t('Apoiador'), valor: (c) => !!c.apoiador },
   ]
-}
-
-function trocaSenha(c: Conta): void {
-  const validaSenha = (v: unknown): string => avisoDaSenha(faltaNaSenha(typeof v === 'string' ? v : '', c.login))
-  formulario(
-    'Nova senha',
-    [{ k: 'senha', rot: 'Nova senha', tipo: 'senha', obrig: true, dica: DICA_SENHA, valida: validaSenha }],
-    { senha: '' },
-    {
-      rotSalvar: 'Trocar a senha',
-      salvar: async (w) => {
-        await api('/api/admin/usuarios/' + c.id, { method: 'PUT', body: { senha: w.senha } })
-        aviso('Senha trocada', 'ok')
-      },
-    },
-  )
 }
 
 export function Contas() {
@@ -68,23 +44,13 @@ export function Contas() {
   const rotCampanhas = Vm('campanhas')
   const colunas = useMemo(() => colunasDasContas(rotCampanhas), [rotCampanhas])
   const ord = useOrdemDaTabela('sis:contas', lista, colunas)
-  const pg = usePaginacao('sis:contas', ord.lista, 20, 'Páginas das contas', { fixa: true })
-
-  async function mudaAdmin(c: Conta): Promise<void> {
-    try {
-      await api('/api/admin/usuarios/' + c.id, { method: 'PUT', body: { admin: !c.admin } })
-      aviso(c.admin ? 'Deixou de ser admin' : 'Agora é admin', 'ok')
-      recarrega()
-    } catch (e) {
-      falhou(e)
-    }
-  }
+  const pg = usePaginacao('sis:contas', ord.lista, 20, t('Páginas dos usuários'), { fixa: true })
 
   async function mudaApoiador(c: Conta, v: boolean): Promise<void> {
     setApoios((a) => ({ ...a, [c.id]: v }))
     try {
       await api('/api/admin/usuarios/' + c.id, { method: 'PUT', body: { apoiador: v } })
-      aviso((v ? 'Apoio marcado: ' : 'Apoio desmarcado: ') + c.nome, 'ok')
+      aviso((v ? t('Apoio marcado:') + ' ' : t('Apoio desmarcado:') + ' ') + c.nome, 'ok')
       recarrega()
     } catch (e) {
       setApoios((a) => ({ ...a, [c.id]: !v }))
@@ -92,54 +58,52 @@ export function Contas() {
     }
   }
 
-  async function remove(c: Conta): Promise<void> {
-    const sim = await confirmar(
-      'A pessoa perde o acesso ao Grimório. As ' +
-        vmin('campanhas') +
-        ' que só ela mestrava ficam sem ' +
-        vmin('mestre') +
-        '.',
-      {
-        titulo: 'Remover essa conta?',
-        sim: 'Remover a conta',
-      },
-    )
-    if (!sim) return
-    try {
-      await api('/api/admin/usuarios/' + c.id, { method: 'DELETE' })
-      aviso('Conta removida', 'ok')
-      recarrega()
-    } catch (e) {
-      falhou(e)
-    }
-  }
+  const avisoDeExcluir = t(
+    'A pessoa perde o acesso ao Grimório. As {{campanhas}} que só ela mestrava ficam sem {{mestre}}.',
+    { campanhas: vmin('campanhas'), mestre: vmin('mestre') },
+  )
 
   let corpo = <CarregandoLista />
-  if (erro && !dado) corpo = <ErroAoCarregar texto="Não consegui listar." tentar={recarrega} />
+  if (erro && !dado) corpo = <ErroAoCarregar texto={t('Não consegui listar.')} tentar={recarrega} />
   else if (dado && !lista.length)
-    corpo = <p className="empty">{termo ? 'Nenhuma conta com esse nome.' : 'Nenhuma conta.'}</p>
+    corpo = <p className="empty">{termo ? t('Ninguém com esse nome.') : t('Ninguém ainda.')}</p>
   else if (dado) {
     corpo = (
       <>
         {pg.nav}
         <div className="sis-tabw">
           <table className="sis-tab">
-            <caption className="sr-only">Contas</caption>
+            <caption className="sr-only">{t('Usuários')}</caption>
             <thead>
               <tr>
+                <th scope="col">
+                  <span className="sr-only">{t('Foto')}</span>
+                </th>
                 {ord.cab('conta')}
                 {ord.cab('campanhas', { className: 'num' })}
                 {ord.cab('criada')}
                 {ord.cab('acesso')}
                 {ord.cab('apoiador')}
                 <th scope="col">
-                  <span className="sr-only">Ações</span>
+                  <span className="sr-only">{t('Ações')}</span>
                 </th>
               </tr>
             </thead>
             <tbody>
               {pg.itens.map((u) => (
                 <tr key={u.id}>
+                  <td className="sis-foto" data-rot="">
+                    <button
+                      type="button"
+                      className="sclfoto"
+                      data-sisperfil={u.id}
+                      title={t('Ver o perfil')}
+                      aria-label={t('Ver o perfil de {{nome}}', { nome: u.nome })}
+                      onClick={(e) => abrePerfil(u.id, e.currentTarget)}
+                    >
+                      <Avatar p={u} />
+                    </button>
+                  </td>
                   <td data-rot="">
                     <b>{u.nome}</b>
                     <span className="sis-sub">{u.login}</span>
@@ -147,13 +111,33 @@ export function Contas() {
                   <td className="num" data-rot={Vm('campanhas')}>
                     {u.campanhas}
                   </td>
-                  <td data-rot="Criada">{u.criadaEm ? dataCurta(u.criadaEm) : '—'}</td>
-                  <td data-rot="Acesso">
+                  <td data-rot={t('Criada')}>{u.criadaEm ? dataCurta(u.criadaEm) : '—'}</td>
+                  <td data-rot={t('Acesso')}>
                     {u.admin && <span className="chip g">admin</span>}
-                    {!u.ativo && <span className="chip b">desativada</span>}
-                    {!u.admin && u.ativo && <span className="muted sm">comum</span>}
+                    {!u.ativo && <span className="chip b">{t('desativada')}</span>}
+                    {u.bloqueada && (
+                      <span
+                        className="chip b"
+                        title={
+                          (u.bloqueadaAte ? t('Até {{dataHora}}.', { dataHora: dataHora(u.bloqueadaAte) }) + ' ' : '') +
+                          (u.bloqueioMotivo ?? '')
+                        }
+                      >
+                        {u.bloqueadaAte
+                          ? t('bloqueada até {{dataCurta}}', { dataCurta: dataCurta(u.bloqueadaAte) })
+                          : t('bloqueada')}
+                      </span>
+                    )}
+                    {!!u.denuncias && (
+                      <span className="chip">
+                        {u.denuncias + plural(u.denuncias, ' ' + t('denúncia'), ' ' + t('denúncias'))}
+                      </span>
+                    )}
+                    {!u.admin && u.ativo && !u.bloqueada && !u.denuncias && (
+                      <span className="muted sm">{t('comum')}</span>
+                    )}
                   </td>
-                  <td data-rot="Apoiador">
+                  <td data-rot={t('Apoiador')}>
                     <label className="sw">
                       <input
                         type="checkbox"
@@ -164,37 +148,15 @@ export function Contas() {
                           void mudaApoiador(u, e.target.checked)
                         }}
                       />
-                      <span className="sr-only">Apoiador · {u.nome}</span>
+                      <span className="sr-only">{t('Apoiador · {{nome}}', { nome: u.nome })}</span>
                     </label>
                   </td>
                   <td className="sis-acoes">
-                    <button type="button" className="tbtn" data-pw={u.id} onClick={() => trocaSenha(u)}>
-                      Trocar senha
-                    </button>
-                    {u.id !== eu && (
-                      <button
-                        type="button"
-                        className="tbtn"
-                        data-sisadm={u.id}
-                        onClick={() => {
-                          void mudaAdmin(u)
-                        }}
-                      >
-                        {u.admin ? 'Tirar admin' : 'Tornar admin'}
-                      </button>
-                    )}
-                    {!u.admin && (
-                      <button
-                        type="button"
-                        className="tbtn d"
-                        data-ur={u.id}
-                        onClick={() => {
-                          void remove(u)
-                        }}
-                      >
-                        Remover
-                      </button>
-                    )}
+                    <BotaoMais
+                      nome={u.nome}
+                      data-sisconta={u.id}
+                      acoes={acoesDaConta(u, { eu, avisoDeExcluir, depois: recarrega })}
+                    />
                   </td>
                 </tr>
               ))}
@@ -208,16 +170,16 @@ export function Contas() {
   return (
     <>
       <p className="lead" data-monta>
-        Troque senhas, dê acesso à administração e marque quem apoia o Grimório.
+        {t('Clique na foto para ver o perfil. No ⋯ de cada linha ficam mensagem, senha, acesso e bloqueio.')}
       </p>
       <div className="sis-filtro" data-monta>
         <label className="rotulo cresce">
-          <span className="sr-only">Procurar conta</span>
+          <span className="sr-only">{t('Procurar usuário')}</span>
           <input
             className="inp"
             id="sisUsQ"
             type="search"
-            placeholder="Procurar por nome ou login"
+            placeholder={t('Procurar por nome ou login')}
             autoComplete="off"
             value={q}
             onChange={(e) => {
@@ -227,7 +189,9 @@ export function Contas() {
           />
         </label>
         <span className="sm muted" id="sisUsN" aria-live="polite">
-          {termo ? lista.length + ' de ' + todas.length : todas.length + ' conta(s)'}
+          {termo
+            ? t('{{n}} de {{n2}}', { n: lista.length, n2: todas.length })
+            : todas.length + plural(todas.length, ' ' + t('usuário'), ' ' + t('usuários'))}
         </span>
         {ord.escolha}
       </div>

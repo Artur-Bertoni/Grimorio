@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { useRef, type ReactNode } from 'react'
 import { EL, type TipoElenco } from '@/features/cast/cast-state'
 import { useGuia, type ItemElenco, type SessaoGuia } from '@/shared/state/guide'
@@ -9,7 +10,8 @@ import { corta } from '@/shared/lib/text'
 import { FimEdicao, ICONE_TIRAR, Lapis, teclaDeLista, teclaDoBloco, TextoNl, useBloco } from '@/shared/edit/inline'
 import { editarElenco } from '@/features/cast/cast-forms'
 import { adicionarNaSessao, tiraDaSessao } from './session-forms'
-import { abrirItem, OlhoLiberar } from '@/features/cast/viewer'
+import { abreDoElenco } from '@/features/cast/open-item'
+import { OlhoLiberar } from '@/features/cast/viewer'
 
 /* ---------- CAIXA ---------- */
 
@@ -67,7 +69,7 @@ function ListaEd({ k, base, itens, rotulo, muda, foco }: Readonly<PropsLista>) {
             <button
               type="button"
               className="nlx"
-              aria-label={'Tirar o item ' + (j + 1)}
+              aria-label={t('Tirar o item {{j}}', { j: j + 1 })}
               onClick={() =>
                 muda(
                   base,
@@ -85,7 +87,7 @@ function ListaEd({ k, base, itens, rotulo, muda, foco }: Readonly<PropsLista>) {
 }
 
 function ListaVista({ itens }: Readonly<{ itens: readonly string[] }>) {
-  if (!itens.length) return <p className="muted sm m0">Nada ainda.</p>
+  if (!itens.length) return <p className="muted sm m0">{t('Nada ainda.')}</p>
   return (
     <ul>
       {itens.map((x, j) => (
@@ -143,7 +145,7 @@ function Obrigatorios({ s, vai }: Readonly<PropsParte & { vai: (cid: string, ori
   const { vmin } = useVocab()
   const lista = obrigatorios(s)
   return (
-    <Caixa k="obrig" titulo="Não pode faltar" vazia={!lista.length}>
+    <Caixa k="obrig" titulo={t('Não pode faltar')} vazia={!lista.length}>
       <div className="rbody">
         {lista.length ? (
           <ul>
@@ -164,7 +166,9 @@ function Obrigatorios({ s, vai }: Readonly<PropsParte & { vai: (cid: string, ori
           </ul>
         ) : (
           <p className="muted sm m0">
-            Nada marcado como obrigatório. Marque uma {vmin('cena')} ou um item de “Para avançar”.
+            {t('Nada marcado como obrigatório. Marque uma {{cena}} ou um item de “Para avançar”.', {
+              cena: vmin('cena'),
+            })}
           </p>
         )}
       </div>
@@ -179,7 +183,7 @@ function Fixos({ s }: Readonly<PropsParte>) {
   const lista = textos(fixos.lista)
   const m = muda(s.id)
   return (
-    <Caixa k="fixos" titulo="Eventos fixos" aberta={ed} vazia={!lista.length && !fixos.intro}>
+    <Caixa k="fixos" titulo={t('Eventos fixos')} aberta={ed} vazia={!lista.length && !fixos.intro}>
       <div // NOSONAR
         className="rbody"
         ref={raiz}
@@ -192,19 +196,26 @@ function Fixos({ s }: Readonly<PropsParte>) {
               <TextoNl
                 nl="eventosFixos.intro"
                 valor={txt(fixos.intro)}
-                placeholder="Explicação (opcional)"
-                rotulo="Explicação (opcional)"
+                placeholder={t('Explicação (opcional)')}
+                rotulo={t('Explicação (opcional)')}
                 muda={(v) => m('eventosFixos.intro', v)}
               />
             </p>
-            <ListaEd foco k={k} base="eventosFixos.lista" itens={lista} rotulo={(j) => 'Evento ' + (j + 1)} muda={m} />
+            <ListaEd
+              foco
+              k={k}
+              base="eventosFixos.lista"
+              itens={lista}
+              rotulo={(j) => t('Evento {{j}}', { j: j + 1 })}
+              muda={m}
+            />
             <button
               type="button"
               className="nladd"
               data-nl-add="eventosFixos.lista"
               onClick={() => m('eventosFixos.lista', [...lista, ''])}
             >
-              + item
+              {t('+ item')}
             </button>
             <FimEdicao />
           </>
@@ -213,7 +224,7 @@ function Fixos({ s }: Readonly<PropsParte>) {
             {fixos.intro && <p className="muted sm m0">{fixos.intro}</p>}
             <ListaVista itens={lista} />
             <div className="addrow">
-              <Lapis k={k} rotulo="os eventos fixos" />
+              <Lapis k={k} rotulo={t('os eventos fixos')} />
             </div>
           </>
         )}
@@ -230,14 +241,14 @@ function Prep({ s }: Readonly<PropsParte>) {
   const mec = textos(prep.mecanicas)
   const m = muda(s.id)
   return (
-    <Caixa k="prep" titulo="Preparação" aberta={ed} vazia={!ter.length && !mec.length}>
+    <Caixa k="prep" titulo={t('Preparação')} aberta={ed} vazia={!ter.length && !mec.length}>
       <div // NOSONAR
         className="rbody"
         ref={raiz}
         data-nlb={ed ? k : undefined}
         onKeyDown={ed ? teclaDoBloco : undefined}
       >
-        <b className="subtit">O que ter pronto</b>
+        <b className="subtit">{t('O que ter pronto')}</b>
         {ed ? (
           <>
             <ListaEd
@@ -245,7 +256,7 @@ function Prep({ s }: Readonly<PropsParte>) {
               k={k}
               base="prep.terPronto"
               itens={ter}
-              rotulo={(j) => 'O que ter pronto ' + (j + 1)}
+              rotulo={(j) => t('O que ter pronto {{j}}', { j: j + 1 })}
               muda={m}
             />
             <button
@@ -254,23 +265,23 @@ function Prep({ s }: Readonly<PropsParte>) {
               data-nl-add="prep.terPronto"
               onClick={() => m('prep.terPronto', [...ter, ''])}
             >
-              + item
+              {t('+ item')}
             </button>
           </>
         ) : (
           <ListaVista itens={ter} />
         )}
-        <b className="subtit">Regras que vão aparecer</b>
+        <b className="subtit">{t('Regras que vão aparecer')}</b>
         {ed ? (
           <>
-            <ListaEd k={k} base="prep.mecanicas" itens={mec} rotulo={(j) => 'Regra ' + (j + 1)} muda={m} />
+            <ListaEd k={k} base="prep.mecanicas" itens={mec} rotulo={(j) => t('Regra {{j}}', { j: j + 1 })} muda={m} />
             <button
               type="button"
               className="nladd"
               data-nl-add="prep.mecanicas"
               onClick={() => m('prep.mecanicas', [...mec, ''])}
             >
-              + item
+              {t('+ item')}
             </button>
           </>
         ) : (
@@ -280,7 +291,7 @@ function Prep({ s }: Readonly<PropsParte>) {
           <FimEdicao />
         ) : (
           <div className="addrow">
-            <Lapis k={k} rotulo="a preparação" />
+            <Lapis k={k} rotulo={t('a preparação')} />
           </div>
         )}
       </div>
@@ -294,7 +305,7 @@ function Notas({ s }: Readonly<PropsParte>) {
   const { k, ed } = useCaixaEd(s.id, 'notas', raiz)
   const plantado = txt(s.plantado)
   return (
-    <Caixa k="notas" titulo={'Notas da ' + vmin('sessao')} aberta={ed} vazia={!plantado.trim()}>
+    <Caixa k="notas" titulo={t('Notas da {{sessao}}', { sessao: vmin('sessao') })} aberta={ed} vazia={!plantado.trim()}>
       <div // NOSONAR
         className="rbody"
         ref={raiz}
@@ -306,19 +317,23 @@ function Notas({ s }: Readonly<PropsParte>) {
             <TextoNl
               nl="plantado"
               valor={plantado}
-              placeholder="Lembretes, o que foi plantado, o que ficou em aberto"
-              rotulo="Lembretes, o que foi plantado, o que ficou em aberto"
+              placeholder={t('Lembretes, o que foi plantado, o que ficou em aberto')}
+              rotulo={t('Lembretes, o que foi plantado, o que ficou em aberto')}
               muda={(v) => muda(s.id)('plantado', v)}
             />
           </p>
         )}
         {!ed &&
-          (plantado ? <p className="muted sm sectxt m0">{plantado}</p> : <p className="muted sm m0">Nada ainda.</p>)}
+          (plantado ? (
+            <p className="muted sm sectxt m0">{plantado}</p>
+          ) : (
+            <p className="muted sm m0">{t('Nada ainda.')}</p>
+          ))}
         {ed ? (
           <FimEdicao />
         ) : (
           <div className="addrow">
-            <Lapis k={k} rotulo="as notas" />
+            <Lapis k={k} rotulo={t('as notas')} />
           </div>
         )}
       </div>
@@ -336,7 +351,7 @@ function LinhaElenco({
   const inteiro = txt(tp === 'pistas' ? x.texto : x.desc)
   const texto = inteiro.length > 110 ? corta(inteiro, 110) + '…' : inteiro
   function abre(alvo: Element): void {
-    abrirItem(tp, x, {
+    abreDoElenco(tp, x, {
       origem: alvo,
       editar: mestre
         ? () => {
@@ -379,7 +394,7 @@ function GrupoElenco({ s, tp, mestre }: Readonly<{ s: SessaoGuia; tp: TipoElenco
         {itens.map((x) => (
           <LinhaElenco key={x.id} sid={s.id} tp={tp} x={x} mestre={mestre} />
         ))}
-        {!itens.length && <p className="muted sm m0">Nenhum nesta {vmin('sessao')}.</p>}
+        {!itens.length && <p className="muted sm m0">{t('Nenhum nesta {{sessao}}.', { sessao: vmin('sessao') })}</p>}
         {mestre && (
           <div className="addrow">
             <button
@@ -389,7 +404,7 @@ function GrupoElenco({ s, tp, mestre }: Readonly<{ s: SessaoGuia; tp: TipoElenco
               data-tp={tp}
               onClick={(e) => adicionarNaSessao(s.id, tp, e.currentTarget)}
             >
-              + adicionar
+              {t('+ adicionar')}
             </button>
           </div>
         )}

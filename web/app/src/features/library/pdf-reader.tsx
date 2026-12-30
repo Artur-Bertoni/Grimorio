@@ -1,3 +1,5 @@
+import { t as traduz } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as EventoTecla } from 'react'
 import { carregaCatalogo, lojaBiblioteca, nomeDoc } from '@/shared/state/catalog'
@@ -63,7 +65,7 @@ async function pintaPagina(doc: PDFDocumentProxy, n: number, b: HTMLElement, zoo
   cv.style.width = Math.round(vp.width) + 'px'
   cv.style.height = Math.round(vp.height) + 'px'
   const cx = cv.getContext('2d')
-  if (!cx) throw new Error('sem canvas')
+  if (!cx) throw new Error(traduz('sem canvas'))
   await pg.render({
     canvas: cv,
     canvasContext: cx,
@@ -132,7 +134,7 @@ function Leitor({ ab, url, inicio, alca, voltar, fechar }: Readonly<PropsLeitor>
     try {
       trocaCanvas(b, await pintaPagina(s.doc, s.p, b, s.z), dir, timer.current)
     } catch {
-      if (!b.querySelector('canvas')) mostraTexto(b, 'Falha ao abrir o PDF.')
+      if (!b.querySelector('canvas')) mostraTexto(b, traduz('Falha ao abrir o PDF.'))
     }
     s.ocupado = false
     if (s.refaz) {
@@ -158,7 +160,7 @@ function Leitor({ ab, url, inicio, alca, voltar, fechar }: Readonly<PropsLeitor>
 
   useLayoutEffect(() => {
     const b = box.current
-    if (b) mostraTexto(b, 'Abrindo o PDF…')
+    if (b) mostraTexto(b, traduz('Abrindo o PDF…'))
   }, [])
 
   useEffect(() => {
@@ -173,7 +175,7 @@ function Leitor({ ab, url, inicio, alca, voltar, fechar }: Readonly<PropsLeitor>
         }, 60)
       })
       .catch(() => {
-        if (vivo && box.current) mostraTexto(box.current, 'Falha ao abrir o PDF.')
+        if (vivo && box.current) mostraTexto(box.current, traduz('Falha ao abrir o PDF.'))
       })
     return () => {
       vivo = false
@@ -264,7 +266,7 @@ function Leitor({ ab, url, inicio, alca, voltar, fechar }: Readonly<PropsLeitor>
     sheet.classList.add('fs')
     sheet.requestFullscreen().catch(() => {
       sheet.classList.remove('fs')
-      aviso('Tela cheia não permitida aqui')
+      aviso(traduz('Tela cheia não permitida aqui'))
     })
   }
 
@@ -278,26 +280,26 @@ function Leitor({ ab, url, inicio, alca, voltar, fechar }: Readonly<PropsLeitor>
     <div className="pdfwrap">
       <div className="pdfbar">
         <span className="pnum">
-          Página{' '}
+          {traduz('Página')}{' '}
           <input
             id="pNum"
             type="number"
             min={1}
             max={total ?? undefined}
             value={num}
-            aria-label="Página"
+            aria-label={traduz('Página')}
             onChange={(e) => setNum(e.target.value)}
             onBlur={irPara}
             onKeyDown={teclaNoNumero}
           />{' '}
-          de <b id="pTot">{total ?? '?'}</b>
+          {traduz('de')} <b id="pTot">{total ?? '?'}</b>
         </span>
         <button
           type="button"
           className="btn sec"
           id="pOut"
-          aria-label="Diminuir"
-          title="Diminuir"
+          aria-label={traduz('Diminuir')}
+          title={traduz('Diminuir')}
           onClick={() => zoom(Math.max(ZOOM_MIN, st.current.z / PASSO_ZOOM))}
         >
           −
@@ -306,29 +308,41 @@ function Leitor({ ab, url, inicio, alca, voltar, fechar }: Readonly<PropsLeitor>
           type="button"
           className="btn sec"
           id="pIn"
-          aria-label="Aumentar"
-          title="Aumentar"
+          aria-label={traduz('Aumentar')}
+          title={traduz('Aumentar')}
           onClick={() => zoom(Math.min(ZOOM_MAX, st.current.z * PASSO_ZOOM))}
         >
           +
         </button>
         <button type="button" className="btn sec" id="pFs" onClick={telaCheia}>
-          Tela cheia
+          {traduz('Tela cheia')}
         </button>
         <button type="button" className="btn sec" id="pFit" onClick={() => zoom(1)}>
-          Ajustar
+          {traduz('Ajustar')}
         </button>
         <button type="button" className="btn sec" id="pTxt" onClick={texto}>
-          Texto da página
+          {traduz('Texto da página')}
         </button>
-        <span className="muted sm">Setas ou rolagem mudam de página</span>
+        <span className="muted sm">{traduz('Setas ou rolagem mudam de página')}</span>
       </div>
       <div className="pdfstage">
-        <button type="button" className="pdfnav l" id="pPrev" aria-label="Página anterior" onClick={() => vai(-1)}>
+        <button
+          type="button"
+          className="pdfnav l"
+          id="pPrev"
+          aria-label={traduz('Página anterior')}
+          onClick={() => vai(-1)}
+        >
           ‹
         </button>
         <div className="pdfcanvas" id="pCanvas" ref={box} />
-        <button type="button" className="pdfnav r" id="pNext" aria-label="Próxima página" onClick={() => vai(1)}>
+        <button
+          type="button"
+          className="pdfnav r"
+          id="pNext"
+          aria-label={traduz('Próxima página')}
+          onClick={() => vai(1)}
+        >
           ›
         </button>
       </div>
@@ -343,9 +357,7 @@ function Ausente({ ab, fechar }: Readonly<{ ab: string; fechar: () => void }>) {
   const { vmin } = useVocab()
   return (
     <div className="libbox">
-      <p>
-        O PDF de <b>{nomeDoc(ab)}</b> ainda não foi enviado.
-      </p>
+      <p>{frase(traduz('O PDF de <1>{{ab}}</1> ainda não foi enviado.', { ab: nomeDoc(ab) }), [(x) => <b>{x}</b>])}</p>
       {mestre ? (
         <button
           type="button"
@@ -356,10 +368,10 @@ function Ausente({ ab, fechar }: Readonly<{ ab: string; fechar: () => void }>) {
             abrirArquivos('livros')
           }}
         >
-          Enviar o livro
+          {traduz('Enviar o livro')}
         </button>
       ) : (
-        <p className="sm muted">Peça ao {vmin('mestre')} para enviar esse livro.</p>
+        <p className="sm muted">{traduz('Peça ao {{mestre}} para enviar esse livro.', { mestre: vmin('mestre') })}</p>
       )}
     </div>
   )
@@ -376,13 +388,16 @@ export async function abrePdf(abrev: string, pagina: number, o: OpcoesPdf = {}):
   await carregaCatalogo(cid)
   const d = lojaBiblioteca.get().docs[ab]
   if (!d?.url) {
-    janela('Abrir documento', (fechar) => <Ausente ab={ab} fechar={fechar} />, { origem: o.origem, voltar: o.voltar })
+    janela(traduz('Abrir documento'), (fechar) => <Ausente ab={ab} fechar={fechar} />, {
+      origem: o.origem,
+      voltar: o.voltar,
+    })
     return
   }
   try {
     await carregaPdfjs()
   } catch {
-    aviso('Não deu para abrir o leitor de PDF', 'erro')
+    aviso(traduz('Não deu para abrir o leitor de PDF'), 'erro')
     return
   }
   const alca = { id: 0 }

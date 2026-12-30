@@ -4,7 +4,7 @@ Painel de mesa de RPG, agnóstico de sistema. O app serve várias campanhas e
 vários mestres. Spring Boot 4.2 / Java 25 no backend (`api/`); no front, o app em React 19 + TypeScript + Motion,
 construído pelo Vite (`web/app/`), e as páginas públicas em HTML e JS puro (`web/site/`), tudo servido pelo Caddy.
 PostgreSQL em produção e H2 em arquivo no local, esquema pelo Liquibase, deploy no
-Railway em três serviços declarados em `.railway/railway.ts` (ver "Deploy").
+Railway em quatro serviços declarados em `.railway/railway.ts` (ver "Deploy").
 
 O `README.md` apresenta o projeto e como subi-lo. Este arquivo é para quem mexe no
 código: é o que não dá para descobrir lendo os arquivos, e principalmente o que já
@@ -16,14 +16,17 @@ quebrou em produção.
 - O nome das faixas da trilha sonora não muda (o guia e a mesa citam o caminho).
 - Mudança de comportamento (o que a tela faz, não só como fica) se pergunta ao dono antes.
 - **Uma nota nas Novidades por dia, no máximo, sempre em dia** (18/12/2026; em dia desde 19/12/2026): ao fim de cada
-  pedido que muda o que a pessoa vê, cria a nota do dia em `web/site/texts/updates/` ou, se ela já existe, só a atualiza, para
-  ela estar pronta quando o dono commitar; curta, em linguagem de quem usa e dizendo onde cada coisa está
+  pedido que muda o que a pessoa vê, cria a nota do dia em `web/site/texts/pt/updates/` ou, se ela já existe, só a atualiza, para
+  ela estar pronta quando o dono commitar; curta, em linguagem de quem usa, resumindo o commit (nunca os pedidos) e dizendo onde cada coisa está
   (ver "Novidades"). **Um commit leva uma nota só** (22/12/2026): se já há uma nota sem commit (`git status` mostra `??`),
   de um dia anterior, ela vira a de hoje (data atual, itens novos somados), em vez de nascer outra.
+- **Nota e migração têm número e data no nome, nunca título** (30/12/2026): `007-30122026.md` e `021-30122026-0001.sql` (a migração leva a
+  hora também). O arquivo cobre mais do que um título diria. Valeu para trás: os nomes antigos das migrações ficam no `changelog.yaml`, em
+  `logicalFilePath`, e não saem de lá (ver "Armadilhas").
 - Dourado é do botão primário; nada mais usa o dourado como fundo.
 - **O app é React + Motion em TypeScript, com build pelo Vite** (12/12/2026), em `web/app/`. As páginas públicas
   continuam sem build (modelos do Caddy, HTML e JS puro em `web/site/`). Biblioteca nova no app se combina antes
-  (as que entraram: `libphonenumber-js` e `country-flag-icons`, no campo do WhatsApp, em 24/12/2026; as bandeiras são
+  (as que entraram: `i18next`, nos idiomas, em 29/12/2026; `libphonenumber-js` e `country-flag-icons`, no campo do WhatsApp, em 24/12/2026; as bandeiras são
   arquivos à parte, nunca embutidas no JS, por `assetsInlineLimit` no `vite.config.ts`).
 - **A CSP não tem `unsafe-eval`** (12/12/2026; só o petite-vue do app antigo precisava). O PixiJS entra pelo
   `pixi.js/unsafe-eval` (o módulo que dispensa o eval) e o pdf.js 6 não usa eval. Biblioteca que precise de eval ou de
@@ -47,18 +50,19 @@ quebrou em produção.
   (ver "Social" em "Modelo de dados"). Ninguém lista as contas: amigo se acha pelo login exato ou clicando em quem divide
   mesa, e só vira amigo com o pedido aceito. A conversa é só texto, um a um, guardada por um ano, com Bloquear. O perfil
   mostra as campanhas que a pessoa escolher (todas, ou só as abertas e as em comum). Tornar a campanha pública pede
-  e-mail, confirmado por link (sem SMTP, vale sem confirmar). O Descobrir é só para quem tem conta. **Grupos, contato e
+  e-mail, confirmado por link (sem SMTP, vale sem confirmar). O Descobrir se navega sem conta desde 29/12/2026 (sem dizer quem
+  mestra), e pedir para entrar pede o login. **Grupos, contato e
   Discord** (23/12/2026): grupo de conversa com nome e foto, de até 20 pessoas, administrado por quem criou (renomeia,
   troca a foto, chama e tira gente, passa a administração; qualquer um sai), onde só entram amigos e quem divide mesa com
   quem chama. WhatsApp e Discord no perfil, vistos só por amigos e quem divide mesa (o *Contatar*). O Discord liga por
   OAuth, e quem ligou também entra por ele; conta nova pelo Discord vale (com o aceite dos termos). **Entrar com o Google**
   (23/12/2026) vale do mesmo jeito, e o e-mail verificado do Google entra na conta (ver "Contato, Discord e Google").
 - **Textos fixos do site moram no repositório** (23/12/2026; os guias públicos desde 28/12/2026): privacidade, termos,
-  apoiadores, as notas de Novidades e os guias de `/guias/` são `.md` em `web/site/texts/`, e só quem mexe no código os muda;
-  não há tela para editá-los nem cópia no banco (a migração `007-texts-to-repository.sql` apagou as chaves `texto.*` da
-  `config`, e a `014-drop-site-guides.sql`, a tabela `guia`, junto com a tela Administração › Guias do site).
+  apoiadores, as notas de Novidades e os guias de `/guias/` são `.md` em `web/site/texts/{idioma}/`, e só quem mexe no código os muda;
+  não há tela para editá-los nem cópia no banco (a migração `007-23122026-1752.sql` apagou as chaves `texto.*` da
+  `config`, e a `014-28122026-0954.sql`, a tabela `guia`, junto com a tela Administração › Guias do site).
 - **Enxugamento das telas** (27/12/2026; ajustes em 28/12/2026): nenhuma funcionalidade sai; muda o lugar, o nome, o
-  agrupamento e o momento. A aba Mesa do mestre virou *Visão dos jogadores*, sem Fichas (ficam em Elenco › Fichas); o
+  agrupamento e o momento. A aba Mesa do mestre virou *Visão dos jogadores*, sem Fichas (ficam no Elenco); o
   jogador tem cinco abas (Diário com Jogadores dentro, Descobertas, Meu personagem, Mapa, Consulta); a sessão voltou a ser
   uma tela só, sem Preparar | Jogar, com o topo de sempre (decisão do dono, 28/12/2026); Dados e rolagens são um botão só; a Trilha
   é só ícone, e com música o nome da faixa toma o lugar dele; Configurações dentro da campanha mostram ao mestre só a campanha, e
@@ -73,9 +77,22 @@ quebrou em produção.
 - **Convite é sempre de jogador e passa pelo Descobrir** (28/12/2026): o link da campanha abre a página dela no Descobrir
   para pedir para entrar (sem conta, cria a conta e volta), e o convite a uma pessoa chega na conversa como cartão, com
   *Ver campanha* e *Entrar*. Os links de antes pararam.
+- **Lista de 29/12/2026** (64 pontos; as decisões dele que valem daqui em diante):
+  - **Personagem, NPC e ficha são um item só**, com a ficha dentro (ver "Elenco"). A aba Fichas saiu; o Elenco tem Personagens
+    (Jogáveis e NPCs), Locais e Evidências.
+  - **Essencial ou Completo**: a primeira campanha pergunta, e no Essencial cada parte se liga depois em *Partes da campanha*.
+    Desligar uma parte só a tira da vista do mestre: nada se apaga e nada muda para os jogadores.
+  - **Moderação**: a administração só lê conversa que o denunciante anexou; fora disso, caso formal com motivo escrito, senha e
+    registro de quem leu. Conta bloqueada sai na hora de todos os aparelhos e vê o motivo e o tempo no login.
+  - **Selos fora do limite das insígnias**: Administração e Apoiador ficam ao lado do nome e no aro da foto; as insígnias são até 5.
+  - **Segredo guardado se vê com a senha**: o olho das Integrações pede a senha, mostra e registra quem viu.
+  - **Quem não tem conta navega**: Campanhas, Descobrir e a Aparência abrem sem login; o que grava convida a entrar.
+  - **Agenda, canal do Discord, calendário e página pública da campanha** entram; Spotify, Roll20 e Hero Forge ficaram de fora.
+  - **Idiomas**: o site inteiro em português, inglês e espanhol, trocados na hora pela bandeira do topo, com número, data, hora
+    e medida no jeito de cada um. **Todo texto novo de tela nasce nos três** (ver "Idiomas").
 - Pastas e arquivos têm nome em inglês, componente React inclusive (`TopBar.tsx`); identificadores, textos e rotas
-  continuam em português (`function Topo`). Endereços públicos (`/sobre`, `/privacidade`, `/termos`, `/guias/…`,
-  `/apoie`), o cookie `GRIMORIO_LEMBRAR` e as chaves `grim_*` do `localStorage` não mudam de nome.
+  continuam em português (`function Topo`). O que vem depois do idioma nos endereços públicos (`/pt/sobre`,
+  `/pt/privacidade`, `/pt/guias/…`), o cookie `GRIMORIO_LEMBRAR` e as chaves `grim_*` do `localStorage` não mudam de nome.
 
 ## Interface pronta
 
@@ -107,8 +124,8 @@ e a primeira vira a administradora do sistema.
 
 Não existe suíte JUnit. O que existe (teste de unidade do app pelo Vitest, teste de API contra o jar de verdade e teste de tela)
 é descrito em "Como testar". `npm run build` em `web/app` roda o `tsc -b` antes do Vite: é ele que pega tipo errado. `npm run
-check` roda os cinco guardas que o CI também roda: tipos, testes de unidade (`npm run test:unit`), lint (ESLint, com a fronteira
-entre áreas), formato (Prettier) e ciclos de import. O lint e o Prettier
+check` roda os sete guardas que o CI também roda: tipos, testes de unidade (`npm run test:unit`), lint (ESLint, com a fronteira
+entre áreas), formato (Prettier), ciclos de import, textos fora do dicionário (`npm run i18n -- --confere`) e páginas públicas dos outros idiomas (`npm run i18n:site -- --confere`). O lint e o Prettier
 moram em `scripts/lint/` (um `npm install` lá, uma vez): o `typescript-eslint` ainda não aceita o TypeScript 7, então o
 pacote do lint traz o 6.0 só para ler o código, e o app continua compilando com o 7. `npm run format` formata o TS, o TSX e o CSS do
 app e o `site.css` (desde 23/12/2026, a pedido do dono; a configuração é `web/app/.prettierrc.json`). Um `/* NOSONAR */` no CSS vai
@@ -119,13 +136,14 @@ na linha da declaração, não depois da chave. Não há hook de commit: o CI co
 ```
 .claude/CLAUDE.md     este arquivo
 .github/workflows/tests.yml   o CI
-.railway/railway.ts   os serviços do Railway (WEB, API, Postgres), o volume, o bucket e as variáveis
+.railway/railway.ts   os serviços do Railway (WEB, API, Postgres, RELOGIO), o volume, o bucket e as variáveis
 api/                  serviço "API": pom.xml, Dockerfile, docker-entrypoint.sh, src/
 web/                  serviço "WEB": Dockerfile (constrói o app e copia o dist para o Caddy), config/Caddyfile, app/, site/
 config/docker-compose.yaml   o web (Caddy com web/site e o app construído montados) e um Postgres opcional
 scripts/api-test/     teste de API (test.mjs)
 scripts/ui-test/      teste de tela: stub, harness, áreas, capturas e gerador de ícones
-scripts/tools/        pix.mjs (gera o Pix copia e cola; o teste de API usa o CRC dele), cycles.mjs (ciclos de import na carga) e
+scripts/tools/        i18n.mjs (junta os textos do `t` e as mensagens da api nos dicionários), site-i18n.mjs (gera as páginas públicas em inglês e
+                      espanhol; os dicionários dele em site-locales/), pix.mjs (gera o Pix copia e cola; o teste de API usa o CRC dele), cycles.mjs (ciclos de import na carga) e
                       world-art.mjs (gera a moldura, o friso e a cena de cada theme.css)
 scripts/lint/         ESLint e Prettier do app (pacote próprio, com o TypeScript 6.0 só para o lint)
 
@@ -160,13 +178,13 @@ api/src/main/java/br/com/grimorio/
   web/        um controller por área, todos sob /api; MidiaArquivoController serve /midia
 api/src/main/resources/application.yml
 api/src/main/resources/seguranca/senhas-comuns.txt   as senhas comuns que o cadastro recusa (SecLists, MIT; a licença vai no topo)
-api/src/main/resources/emails/   os modelos HTML dos e-mails (base.html e um arquivo por e-mail, ver "Suporte")
+api/src/main/resources/emails/   os modelos HTML dos e-mails (base.html e pt/, en/ e es/, com um arquivo por e-mail, ver "Suporte")
 api/src/main/resources/db/changelog/   changelog.yaml (a lista, em ordem) e sql/ (as migrações do Liquibase)
 
 web/app/      o app: index.html, vite.config.ts, package.json e src/
   src/main.tsx     a partida: o CSS na ordem da cascata, o nível de movimento, os eventos da página, o tema,
                    a navegação e o render
-  src/app/         a casca: App (que tela para cada rota), TopBar, lazy (telas sob demanda), page-events (conexão,
+  src/app/         a casca: App (que tela para cada rota), TopBar, LanguageButton (a bandeira), lazy (telas sob demanda), page-events (conexão,
                    fundo parado, detalhes que abrem, erro sem dono), SaveStatus
   src/shared/      o que várias áreas usam, e que não importa de nenhuma área (a regra de fronteira do lint confere):
     state/         as lojas e o estado da campanha: store (a loja), app-store e state (sessão, campanha, mesa), guide
@@ -175,7 +193,10 @@ web/app/      o app: index.html, vite.config.ts, package.json e src/
     lib/           api, transfer (envio e download), text, paths, viewport, vocab, media (IMG), shortcuts, commands (o
                    registro de ações e telas do Ctrl+K) e news-marks (os losangos de novidade)
     navigation/    routes (endereço ↔ rota), navigation (histórico, Voltar, rolagem) e go-to (o endereço #/ir/…)
-    ui/            peças de tela: page (Cabeca, Campo), pagination, sortable, subnav, floating-panel, masonry, hint
+    i18n/          i18n.ts (o `t`), phrase (a frase com pedaços de tela), format (número, data, hora e medida), site (o endereço
+                   público no idioma) e locales/ (en, es)
+    ui/            peças de tela: date-picker (data e hora, no tema), secret-field (o campo com olho), seals (os selos),
+                   toast-outline (o traço do aviso), page (Cabeca, Campo), pagination, sortable, subnav, floating-panel, masonry, hint
                    (o ⓘ), icons, Logo, empty, loading, guide-button, guide-gate, stage (a entrada direcional das telas),
                    item-menu (o ⋯ de cada item), first-steps (a lista de Primeiros passos) e new-mark (o losango de novidade)
     layers/        o que abre por cima: layers.ts (a pilha de janelas, menus e avisos), LayerHost (quem desenha),
@@ -187,10 +208,13 @@ web/app/      o app: index.html, vite.config.ts, package.json e src/
     campaigns/     CampaignList, CampaignHome, PendingScreen, package, Discover e discover-window (o Descobrir)
     sessions/      Sessions, Session, session-state, session-list, summaries, scene, scene-window, session-board,
                    session-panel, initiative, session-forms
-    cast/          Cast, cast-state, cast-forms, viewer
+    cast/          Cast, cast-state, cast-forms, cast-people (a pessoa e a ficha dela, juntas), story (a parte História da janela),
+                   open-item (abre a página do livro ou a pessoa), viewer
+    schedule/      a agenda: Schedule (os encontros e quem vai), schedule-form, schedule-state, ScheduleNotice (o aviso da entrada)
     library/       Library, BookIndex, open-book, pdf, pdf-compat, pdf-reader, refs, search, search-window (a busca, Ctrl+K),
                    commands (as ações e telas do Grimório na busca), library-forms
-    sheets/        SheetList, sheets, sheet (a janela da ficha), sheet-import, sheets-from-books (e a -window)
+    sheets/        SheetList (a do jogador), sheets, sheet (o corpo da ficha), sheet-window (a janela da pessoa: História e Ficha),
+                   sheet-create, sheet-model (o modelo, com o desenho da ficha), sheet-owner, sheet-import, sheets-from-books (e a -window)
     map/           Map, a loja do mapa em quatro (map-options: ferramentas e listas; map-state: estado, seleção, camadas,
                    visão e leitura; map-live: SSE e polling; map-actions: o que grava), map-geometry, map-templates (o
                    catálogo de moldes, e a -gallery), templates/ (a
@@ -222,31 +246,44 @@ web/app/      o app: index.html, vite.config.ts, package.json e src/
                    Amigos nelas
 
 web/site/     as páginas públicas, sem build
-  pages/       home, about, legal (privacidade e termos), login, guides, guide, news (as novidades), 404 e 500 (o erro do
+  pages/pt/    home, about, legal (privacidade e termos), login, guides, guide, news (as novidades), campaign (a página pública de
+               uma campanha), 418 (o /cafe), 404 e 500 (o erro do
                Caddy, para quem navega, nunca em /api e /midia: o app conta com os 502, 503 e 504 de lá para esperar a api)
-  components/  site-header, site-footer, site-guides (a lista dos guias publicados, lida dos arquivos) e site-guide-list
-               (ela em cartões), os pedaços das páginas
+  components/  os pedaços das páginas: em pt/, site-header, site-footer, site-guides (a lista dos guias publicados, lida dos arquivos) e
+               site-guide-list (ela em cartões); na raiz, os que servem a todos os idiomas (site-logo, site-idiomas, site-alternates, site-caminho)
   css/site.css a folha das páginas públicas
+  pages/{en,es}/, components/{en,es}/ e js/site-textos-*.js   gerados de pt/ por scripts/tools/site-i18n.mjs, nunca editados à mão
   js/          site-*.js (a CSP não aceita script inline). site-theme.js também roda no app: veste o tema, resolve
                o nível de movimento e cuida da troca entre documentos; site-nav.js troca as páginas públicas no lugar
-  images/      toda imagem: favicon e ícones (icon-*, gerados por scripts/ui-test/icons.mjs a partir do
+  images/      toda imagem: worlds/ (a foto de cada tema), favicon e ícones (icon-*, gerados por scripts/ui-test/icons.mjs a partir do
                Logo.tsx), preview.png (a prévia do link), logo-* e pix-qr.png
-  texts/       os textos que só se mudam no repositório: privacy.md, terms.md, supporters.md, updates/ (as novidades,
-               um .md por atualização, ver "Novidades") e guides/ (os guias públicos, um .md por guia, ver "Guias públicos")
+  texts/       os textos que só se mudam no repositório, em pt/, en/ e es/: privacy.md, terms.md, updates/ (as novidades,
+               um .md por atualização, ver "Novidades") e guides/ (os guias públicos, um .md por guia, ver "Guias públicos").
+               supporters.md (uma lista de nomes, sem idioma) fica na raiz
   meta/        manifest.webmanifest, robots.txt e sitemap.xml (os dois últimos são templates do Caddy)
   sw.js        o service worker do push, na raiz para valer no site inteiro (o compose o monta à parte)
   vendor/      as fontes (fonts.css e os .woff2), que o app também usa
 ```
 
-Os endereços públicos não são os caminhos dos arquivos: o Caddy reescreve `/` (com o cookie de lembrar, o app em
-`/app/index.html`; sem ele, `pages/home.html`), `/inicio`, `/sobre`, `/novidades`, `/privacidade`, `/termos`, `/login`, `/guias/`,
-`/guias/{nome}`, `/favicon.ico`, `/robots.txt`, `/sitemap.xml` e `/manifest.webmanifest` para os arquivos. `/app/` e o
-antigo `/pages/app.html` redirecionam para `/`; `/login.html` e o antigo `/pages/login.html`, para `/login`; o antigo
-`/icons/…`, para `/images/…`. `components/site-*` e `texts/*` dão 404 pelo endereço. Os templates do Caddy (`templates`) valem só
+Os endereços públicos não são os caminhos dos arquivos, e **toda página pública leva o idioma no endereço, o português inclusive**
+(pedido do dono, 30/12/2026): `/pt/`, `/en/` e `/es/`, com os mesmos nomes depois dele (`/en/sobre`). O Caddy reescreve `/{idioma}/`
+(`pages/{idioma}/home.html`), `…/sobre`, `…/novidades`, `…/privacidade`, `…/termos`, `…/login`, `…/guias/`, `…/guias/{nome}`,
+`…/campanha/{id}` (`campaign.html`) e `…/cafe` (a 418), sempre pela variável `{lingua}` (um `map`: o idioma do endereço; sem ele, o do
+aparelho, pelo `Accept-Language`; sem nenhum dos três, português). Sem idioma no endereço:
+- `/`: com o cookie de lembrar é o app (`/app/index.html`, que sem `#` vai para `/{idioma}/`); sem ele, 302 para `/{idioma}/`.
+- `/login` (e os antigos `/login.html` e `/pages/login.html`): 302 para o login no idioma do aparelho. Link que sai do app, de e-mail ou da
+  volta do Google e do Discord já leva o idioma (`doSite`, `Idioma.caminho`, `?idioma=` no `/entrar`).
+- `/campanhas`: o app para qualquer um, sem conta inclusive.
+- Os endereços de antes de 30/12/2026 (`/sobre`, `/novidades`, `/privacidade`, `/termos`, `/guias/…`, `/campanha/{id}`, `/cafe`, `/inicio`,
+  `/apoie`): 301 para o mesmo lugar em `/pt/`, com a busca junto. Não se apagam: há favorito, link do Google e do Apoia.se neles.
+
+`/favicon.ico`, `/robots.txt`, `/sitemap.xml` e `/manifest.webmanifest` também são reescritos. `/app/` e o antigo `/pages/app.html`
+redirecionam para `/`; o antigo `/icons/…`, para `/images/…`. `components/*` e `texts/*` dão 404 pelo endereço. Neste arquivo, `/sobre` ou
+`/guias/` sem prefixo é o nome da página, em qualquer idioma. Os templates do Caddy (`templates`) valem só
 nas páginas que a lista `@modelos` cita (o login, a privacidade e os termos inclusive).
 
 Os nomes curtos abaixo (`shared/state/guide.ts`, `styles/tokens.css`) são relativos a `web/app/src/`; os das páginas públicas
-(`pages/…`, `js/site-…`), a `web/site/`.
+(`pages/…`, `components/…`, `texts/…`, `js/site-…`), a `web/site/`, e a página citada sem idioma é a de `pt/`.
 
 ### O app: lojas, telas e pedaços
 
@@ -327,7 +364,7 @@ Os nomes curtos abaixo (`shared/state/guide.ts`, `styles/tokens.css`) são relat
   `Campo` com `sensivel` (`shared/ui/page.tsx`) mostra o valor embaçado e um olho ao lado que o revela; `antes` põe um
   controle à esquerda do campo, dentro do mesmo grupo (a bandeira do telefone). **Senha não fica na página** (27/12/2026):
   o navegador preenche a senha guardada sem a página saber o valor, e o olho, ao trocar o `type`, a apagava. Trocar a
-  senha é o botão *Alterar a senha* (`#cnSenha`), que abre um `formulario()` com os três campos (`tipo: 'senha'`, com
+  senha é o botão *Alterar a senha* (`#cnSenha`, em Configurações › Segurança e privacidade), que abre um `formulario()` com os três campos (`tipo: 'senha'`, com
   `auto`); a senha que confirma a troca do e-mail é um campo sem olho.
 - **O primário é preenchido** (`.btn`: fundo dourado, texto `--sobre-gold`) e há no máximo um por
   região. Alternância ligada (`.ibtn.on`, `aria-pressed`) usa fundo `--bg4`, nunca dourado, para
@@ -364,7 +401,7 @@ Os nomes curtos abaixo (`shared/state/guide.ts`, `styles/tokens.css`) são relat
   novo; erro de uma ação (salvar, enviar) continua sendo `aviso`.
 - **Contraste é testado.** O teste de tela calcula 4,5:1 de `fg/fg2/fg3/gold` sobre `bg…bg4`,
   3:1 de `--campo-borda`, o texto sobre `--blood` e `--gold` e o `--blood2` sobre `bg4` e sobre o fundo tingido do
-  botão de perigo nos 16 temas, nas duas paletas de cada um (a `v` e a `alt`), e falha com `rgba(`, `hsl(`
+  botão de perigo nos 23 temas, nas duas paletas de cada um (a `v` e a `alt`), e falha com `rgba(`, `hsl(`
   ou hex fora de definição de token, também no `theme.css` de cada tema (hex só dentro de `url("data:…")`). Tema novo
   precisa de `sobre-blood`, `campo-borda` e da paleta do outro esquema (`alt`).
 - **Tudo que abre por cima passa por `shared/layers/layers.ts`**, e `LayerHost.tsx` desenha. `janela(titulo, corpo, o)` já é
@@ -389,8 +426,8 @@ Os nomes curtos abaixo (`shared/state/guide.ts`, `styles/tokens.css`) são relat
   preferência `grim_atalhos`. Tecla de navegação dentro de janela confere `teclaDaCamada(e, id)`.
 - **Cada tela tem endereço** (`shared/navigation/routes.ts`, hash: `#/c/{id}/elenco/npcs`). `navega(rota)` grava o endereço; o
   Voltar do navegador fecha o guia ou a janela de cima antes de voltar uma tela (`aoVoltar` em `shared/navigation/navigation.ts`), e
-  o F5 reabre onde a pessoa estava. Sem endereço (quem acaba de entrar no site) a partida é sempre a lista de campanhas
-  (`#/campanhas`), nunca a última mesa aberta; a exceção é o link de convite, que abre a campanha no Descobrir. O endereço
+  o F5 reabre onde a pessoa estava. O endereço cru do site, sem `#`, leva à página inicial, `/{idioma}/` (29/12/2026); dentro do app, sem
+  endereço, a partida é a lista de campanhas, nunca a última mesa aberta. O link de convite abre a campanha no Descobrir. O endereço
   `#/ir/{aba}{/parte}#{seletor}` (`shared/navigation/go-to.ts`, `seguirIr`) leva à aba de campanha na última aberta
   (`grim_ultima_c`) ou na primeira ativa: é o que os links das Novidades usam para apontar uma aba de campanha.
   Tela nova entra em `View` e `NOME_TELA` (`routes.ts`), em `abasDaCampanha` se tiver aba, na escolha de tela do
@@ -548,11 +585,11 @@ conta (`usuario.tours`). **Trocar o e-mail pede a senha atual** (`senhaAtual` no
 digital do hash da senha e, se ela mudou, responde 401 `sessao-encerrada`; quem trocou ganha a digital nova
 (`ContaDoPedido.lembraSenha`). Vale também para a senha trocada pela Administração. **Verificação em duas etapas** (só
 para quem administra, 19/12/2026): TOTP de 6 dígitos (`DuasEtapasService`, `usuario.totp_segredo` e `totp_passo`, que
-impede usar o mesmo código duas vezes), ligada em Configurações › Conta (`/api/admin/duas-etapas/iniciar|confirmar|desligar`;
+impede usar o mesmo código duas vezes), ligada em Configurações › Segurança e privacidade (`/api/admin/duas-etapas/iniciar|confirmar|desligar`;
 desligar pede senha e código). **O código é um passo depois da entrada** (pedido do dono, 27/12/2026), valendo para a
 senha, o Google e o Discord: quem acerta a senha (`LoginComDuasEtapas`, o único provedor, responde 401 `duas-etapas`
 quando falta o código) ou volta do provedor fica com um pendente na sessão (`SegundaEtapa`, 5 min, sem estar logado) e
-vai à tela do código do login (`#fCod`, `/login?etapa=codigo` na volta do provedor); `POST /api/publico/duas-etapas`
+vai à tela do código do login (`#fCod`, `/{idioma}/login?etapa=codigo` na volta do provedor); `POST /api/publico/duas-etapas`
 (`SegundaEtapaController`, 5 tentativas por conta em 15 min) confere o código e só então abre a sessão por `LoginDireto`,
 com o destino guardado no pendente (o convite inclusive). `DELETE` desiste. Mandar o código junto com a senha em
 `/api/login` continua valendo (`codigo-errado` quando não confere). O QR é SVG gerado no servidor pelo ZXing (`com.google.zxing:core`); com `URL_PUBLICA` em https, o
@@ -567,7 +604,7 @@ login** (`PUT /api/perfil/login`, Configurações › Conta) pede a senha atual 
 de 5 por hora e nenhum limite de vezes.
 **Não há banner de cookies de propósito**: os três cookies (sessão, `GRIMORIO_LEMBRAR`, `XSRF-TOKEN`) são necessários e o guia
 de cookies da ANPD dispensa consentimento para eles. Cookie, script ou serviço de terceiros novo (análise, anúncio, pagamento)
-muda isso e entra também em `texts/privacy.md`. **Privacidade e termos** moram no repositório (`web/site/texts/privacy.md` e
+muda isso e entra também em `texts/privacy.md`. **Privacidade e termos** moram no repositório (`web/site/texts/{idioma}/privacy.md` e
 `terms.md`, cabeçalho com `titulo` e `atualizado`, corpo em Markdown) e só se mudam pelo código: o Caddy os monta em
 `pages/legal.html` (`readFile`, `splitFrontMatter`, `markdown`) e eles abrem sem login em `/privacidade` e `/termos`, com o
 topo e o rodapé do site. **Uso** (`metrica`) é contagem anônima por dia e evento, sem pessoa
@@ -579,13 +616,13 @@ em `js/site-count.js`: F5, aba restaurada ou em segundo plano). A primeira conta
 `novo: true` (o registro `grim_uso` = `{d}`, dividido entre o app e o site), que soma também o evento `pessoas`: é ele o
 número de "Pessoas por dia". O dia é o de Brasília (`MetricaService.FUSO`), dos dois lados. A conta de administração não
 conta (`atual.admin()` e `adminSeLogado()` em `SessaoController`), nem navegador automatizado ou robô. As linhas de antes
-(cada carregamento contava, F5 e administração inclusive) saíram na migração `003-usage-count-reset.sql`, a pedido do dono. O app manda `tela:{nome}` (`shared/navigation/navigation.ts`) e as páginas
+(cada carregamento contava, F5 e administração inclusive) saíram na migração `003-18122026-1706.sql`, a pedido do dono. O app manda `tela:{nome}` (`shared/navigation/navigation.ts`) e as páginas
 públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a única rota sem CSRF, só as páginas de
-`PAGINAS_DO_SITE` em `MetricaService`, 120 por IP por hora). Quem quiser desliga em Configurações › Privacidade e acessibilidade
+`PAGINAS_DO_SITE` em `MetricaService`, 120 por IP por hora). Quem quiser desliga em Configurações › Segurança e privacidade
 (`grim_metricas=0`, que o site também respeita). Administração › Uso mostra o catálogo de `telasDeUso()`
 (`features/settings/system/Usage.tsx`), zeradas inclusive, e cada nome leva à tela: tela ou página pública nova entra nos dois lugares.
 
-**Social** (migração `006-social.sql`): `amizade` (quem pediu, para quem, pendente ou aceita), `bloqueio`,
+**Social** (migração `006-23122026-1651.sql`): `amizade` (quem pediu, para quem, pendente ou aceita), `bloqueio`,
 `mensagem_chat`, `pedido_entrada` e `push_inscricao`, mais colunas em `usuario` (`foto`, `bio`, `sistemas`, `perfil_todas`,
 `email_confirmado` e o token da confirmação, guardado só como hash, por dois dias) e em `campanha` (`publica`, `vagas`,
 `resumo_publico`, `frequencia`, `esconde_lotada`).
@@ -610,7 +647,24 @@ públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a ú
 - **Conversa cifrada** (28/12/2026): o texto de `mensagem_chat` e `mensagem_grupo` passa por `TextoCifrado` (conversor JPA
   com o `CifraDeConfig`, a mesma `CHAVE_CONFIG` dos segredos), e `CifraDasConversas` cifra no boot o que estiver em claro.
   Sem a chave (na máquina), fica em claro; trocar a chave deixa as conversas antigas ilegíveis.
-- **Convite** (migração `016-chat-invites-and-themes.sql`, pedido do dono, 28/12/2026): é sempre de jogador. O mestre abre
+- **Moderação** (migração `017-29122026-1640.sql`, 29/12/2026; `ModeracaoService`, `ModeracaoController`, `security/Bloqueio`): a mensagem se
+  edita por 15 minutos e fica *editada*, com o texto original guardado (só a denúncia e a leitura formal o mostram). **Denunciar**
+  (no perfil e no ⋯ da mensagem) leva o motivo, um texto e, se a pessoa quiser, um trecho da conversa; vira chamado de suporte e
+  e-mail para os admins, com 10 por hora e o trecho apagado depois de um ano. **Bloquear conta** (Administração › Usuários, com
+  motivo e data opcional) derruba as sessões (`ContaDoPedido` responde 401 `conta-bloqueada`), e o login só conta o motivo a quem
+  acertou a senha. **Ler uma conversa sem denúncia** pede motivo, a senha e entra em `registro_sensivel`, como abrir um segredo das
+  Integrações (`POST /api/admin/segredo`, o olho do campo). Quem administra vê qualquer perfil e escreve para qualquer conta, que
+  pode responder. Ação nova que mostre dado de outra pessoa ou segredo à administração grava no registro.
+- **Agenda, Discord e calendário** (migração `018-29122026-1720.sql`, 29/12/2026; `AgendaService`, `CanalDiscordService`): o encontro
+  (`encontro`, `presenca`) avisa por push, e-mail (`sessao.html`) e canal do Discord ao marcar, mudar e na véspera; quem disse que não
+  vai não recebe o lembrete, e remarcar para outro dia pede a resposta de novo. **O lembrete só sai com a api acordada** (o Railway
+  dorme): o serviço `RELOGIO` a acorda uma vez por dia, às 17h10 de Brasília (decisão do dono, ver "Deploy"), e o aviso sai 24 h
+  antes ou às 17h da véspera, o que vier primeiro. É um só: o de uma hora antes saiu (30/12/2026), porque dependia de alguém estar no site. O relógio mora na memória e marca só a próxima hora útil: perguntar ao banco de
+  minuto em minuto deixava a api e o Postgres sempre acordados. O alarme do `.ics` não depende dela. E-mail e push saem no idioma e no fuso de cada conta (`usuario.idioma`,
+  `usuario.fuso`; sem fuso, o de Brasília), e o canal do Discord, no idioma do mestre. O webhook só é aceito em
+  `https://discord.com/api/webhooks/{id}/{token}`, é guardado cifrado, sai pelo endereço de `DISCORD_URL` e nunca marca ninguém
+  (`allowed_mentions` vazio).
+- **Convite** (migração `016-28122026-1805.sql`, pedido do dono, 28/12/2026): é sempre de jogador. O mestre abre
   *Adicionar jogadores* (`#jgAdiciona` na parte Jogadores, `#mbAdiciona` em Configurações da campanha › Jogadores e
   convites; `features/table/add-players.tsx`) e convida um amigo ou alguém pelo login (`POST /api/campanhas/{cid}/convidar`,
   30 por hora): o convite vira uma mensagem com `campanha_id`, que a conversa mostra como cartão (`CartaoDoConvite`, com
@@ -620,6 +674,16 @@ públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a ú
   o anterior) abre a campanha no Descobrir para pedir para entrar, mesmo se ela não é pública (`?k=` leva a chave, e
   `GET /api/convites/{token}` diz de que campanha ela é); sem conta, o login guarda o convite e volta a ele depois. O convite não
   põe ninguém na campanha sozinho, e os links de antes de 28/12/2026 respondem "esse link de convite não vale mais".
+- **Compartilhar a campanha** (pedido do dono, 30/12/2026; `features/campaigns/share-window.tsx`, `BotaoCompartilhar`): no lugar de
+  copiar o link, um botão que abre WhatsApp, Instagram, Facebook, X, Telegram, Reddit, Threads, Discord, o link e uma imagem para
+  baixar (story 1080×1920 ou quadrada 1080×1080). Fica em *Adicionar jogadores*, em Jogadores e convites (`#mbCompartilha`), na
+  Divulgação (`#caCompartilha`), na parte Jogadores (`#jgCompartilha`) e na janela do Descobrir (`#dcCompartilha`). **Campanha aberta
+  leva `/{idioma}/campanha/{id}`** (a prévia do link sai com a capa) e qualquer um compartilha; **fechada leva o link de convite** e só o mestre
+  tem o botão (`aberta` em `GET /api/descobrir/{id}`). A imagem é desenhada no navegador (`share-card.ts`, canvas) no tema da
+  divulgação e no esquema com que ele foi feito: a foto do ambiente e a moldura e a cena do `theme.css` (`immersion/world-art.ts`), a
+  capa, o nome, o sistema, o resumo, as vagas e a frequência. Nunca leva quem mestra, quem joga nem nada só do mestre. As redes são só
+  endereços (`share-text.ts`), sem script nem widget de fora; o Instagram não aceita link pela web, então vai a imagem pelo menu do
+  aparelho (`navigator.share`) ou baixada, com o link copiado. Os ícones vêm do simple-icons (CC0).
 - **Descobrir** (`/api/descobrir`, `DescobrirController`; a aba *Descobrir* em Campanhas, `#/campanhas/descobrir`): a
   campanha aberta é a que o mestre publicou em Configurações da campanha › Divulgação (capa, resumo, sistema, vagas,
   frequência, esconder quando lotar e o *Tema da divulgação*, `campanha.tema_publico`, que veste o cartão e a janela do
@@ -627,7 +691,7 @@ públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a ú
   campanha publicada) abre o Descobrir mostrando só ela (`verNoDescobrir`, com *Ver todas*). O pedido de entrada leva uma mensagem opcional (20 por conta por dia); o mestre
   aceita ou recusa no aviso do canto, no link do e-mail ou em Configurações da campanha › Jogadores e convites, e aceitar põe a pessoa
   como JOGADOR. Lotada, o botão vira "Sem vagas" e o servidor recusa.
-- **Grupos** (migração `008-chat-groups.sql`: `grupo`, `grupo_membro` com `lida_ate`, `mensagem_grupo`; `/api/grupos`,
+- **Grupos** (migração `008-23122026-1809.sql`: `grupo`, `grupo_membro` com `lida_ate`, `mensagem_grupo`; `/api/grupos`,
   `GrupoController`, `GrupoService`): até 20 pessoas (`MAX_MEMBROS`); quem entra é amigo ou divide mesa com quem chama, sem
   bloqueio entre os dois (`/api/grupos/candidatos`). Só quem administra (`grupo.dono_id`) renomeia, troca a foto
   (`grupo/{sha256}` no cofre, pelo mesmo `PerfilService.guardaImagem` da foto do perfil), chama, tira e passa a
@@ -635,8 +699,8 @@ públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a ú
   somem. Mensagem e foto de grupo de que a pessoa não é parte respondem 404. O SSE da conta avisa `grupo` (mudou) e
   `mensagem-grupo`; o push leva a marca `grupo-{id}`. Conta apagada pela Administração sai de todos (`saiDeTodos`, chamado
   pelo `AdminController`: o `UsuarioService` não pode depender do `GrupoService`, que depende do `PerfilService`).
-- **Contato, Discord e Google** (migrações `009-contact-and-discord.sql`: `usuario.telefone`, `discord_id` único,
-  `discord_nome`, `sem_senha`; e `010-google-login.sql`: `google_id` único, `google_nome`): o WhatsApp é gravado com o código
+- **Contato, Discord e Google** (migrações `009-23122026-1815.sql`: `usuario.telefone`, `discord_id` único,
+  `discord_nome`, `sem_senha`; e `010-23122026-1902.sql`: `google_id` único, `google_nome`): o WhatsApp é gravado com o código
   do país (sem `+`, vale `+55`) e o perfil manda `contato` só para a própria pessoa, o amigo e quem divide mesa
   (`PerfilService.contato`). **Entrar com** (pedido do dono, 23/12/2026): o Discord e o Google são OAuth atrás de uma base só,
   `EntradaExterna` (`DiscordService`, escopo `identify`; `GoogleService`, escopos `openid email profile`, lendo a conta pelo
@@ -654,7 +718,7 @@ públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a ú
   e-mail passa a usá-lo, já confirmado; a que tem o mesmo e-mail o confirma; a que tem outro continua com o dela. Google
   sem conta ligada cujo e-mail já é de outra conta não cria conta nem entra nela (`?google=email-em-uso`: entre com a senha
   e ligue o Google), para ninguém tomar conta alheia por um e-mail não confirmado. **O que o perfil mostra** (migração
-  `011-profile-display.sql`, pedido do dono, 24/12/2026): `usuario.mostra_whatsapp`, `mostra_discord` (ligados de saída) e
+  `011-24122026-0938.sql`, pedido do dono, 24/12/2026): `usuario.mostra_whatsapp`, `mostra_discord` (ligados de saída) e
   `mostra_google` (desligado), um interruptor cada em Configurações › Conta; o do Google põe no *Contatar* o e-mail da conta
   Google (`google_email`, gravado ao ligar e atualizado a cada entrada por ele, mesmo diferente do e-mail da conta). Quem
   ligou antes de 24/12/2026 não tem esse e-mail guardado: ligar o interruptor sem ele passa por `/api/google/ligar`, que
@@ -673,21 +737,23 @@ públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a ú
   sessão), e os campos ficam guardados; a tela de Integrações lê o preenchido à parte (`chaveSalva`, `envioPreenchido`). Os endereços dos provedores vêm de `DISCORD_URL` e `GOOGLE_URL` (só o teste os troca; `GOOGLE_URL` vazia é o
   Google de verdade). Provedor novo é uma classe que estende `EntradaExterna`, o nome dele no padrão do caminho e um ramo
   em `UsuarioService.poeFora`/`achaPorFora`.
-- **Conquistas** (migração `013-achievements.sql`, pedido do dono, 27/12/2026): o servidor conta o uso direto das tabelas
+- **Conquistas** (migração `013-27122026-1833.sql`, pedido do dono, 27/12/2026): o servidor conta o uso direto das tabelas
   (sessões, campanhas que mestra e em que joga, rolagens, mapas, fichas, amigos, mensagens, guias vistos), em três níveis
-  (bronze, prata, ouro; os limites em `ConquistaService`), e `conquista_conta` guarda só as escolhas: as insígnias (até 3, só
+  (bronze, prata, ouro; os limites em `ConquistaService`), e `conquista_conta` guarda só as escolhas: as insígnias (até 5, só
   as já conquistadas), `esconde` e o que já foi avisado. `GET /api/eu/conquistas` recalcula e devolve as novas, `PUT` escolhe e
   `POST /api/eu/conquistas/avisadas` marca o aviso; o perfil leva só `insignias` (`[{id, nivel}]`). Na tela:
-  as Conquistas abrem do próprio perfil (`#pfConquistas`, a janela em `features/social/achievements.tsx`; saíram de
-  Configurações em 28/12/2026), as insígnias em `shared/ui/badges.tsx` e um aviso no canto a cada conquista ou nível novo,
-  com *Ver conquistas* (`AvisoDeConquistas`). A de **Apoiador** não se conta: a administração marca em Administração › Contas
-  (`usuario.apoiador`, migração `015-supporter.sql`). Apagar a conta pela Administração apaga a linha (`apagaDe`).
+  as Conquistas abrem do próprio perfil pelo lápis ao lado das insígnias (`#pfConquistas`, a janela em
+  `features/social/achievements.tsx`) e de Configurações › Conta, embaixo da prévia do perfil, as insígnias em `shared/ui/badges.tsx` e um aviso no canto a cada conquista ou nível novo,
+  com *Ver conquistas* (`AvisoDeConquistas`). A de **Apoiador** não se conta: a administração marca em Administração › Usuários
+  (`usuario.apoiador`, migração `015-28122026-1249.sql`). **Os selos** (`Usuario.selos()`, `shared/ui/seals.tsx`): Administração (escudo com
+  o d20) e Apoiador (coração com chama) vão ao lado do nome e no aro da foto, fora do limite; quem apoia pode esconder o dele
+  (`mostra_apoio`, na janela das Conquistas), e as condições aparecem lá. Apagar a conta pela Administração apaga a linha (`apagaDe`).
 - **Avisos da conta**: `Notificador` decide, para cada coisa, o evento `conta` pelo SSE da conta (`/api/eu/eventos`,
   `ContaEventos`, com uma fila de envio por conexão, como o `CanalSse`), o push e o e-mail (o pedido de entrada ao mestre e o
   pedido aceito a quem pediu, `entrada-aceita.html`). **Cada um escolhe o que recebe** (pedido do dono, 27/12/2026, em
   Configurações › Notificações, `features/settings/Notifications.tsx`): `usuario.notificacoes_fora` (migração
-  `012-notification-choices.sql`) guarda as chaves desligadas (`push.pedido`, `email.pedido`, `push.decidido`,
-  `email.decidido`, `push.amizade`, `push.mensagem`, `push.grupo`, a lista em `UsuarioService.NOTIFICACOES`), e o
+  `012-27122026-1749.sql`) guarda as chaves desligadas (`push.pedido`, `email.pedido`, `push.decidido`,
+  `email.decidido`, `push.amizade`, `push.mensagem`, `push.grupo`, `push.sessao`, `email.sessao`, `push.festa`, `email.festa`, a lista em `UsuarioService.NOTIFICACOES`), e o
   `Notificador` confere antes de empurrar ou mandar. Aviso novo ganha uma chave ali e uma linha na tela. O que
   ficou pendente (`/api/eu/pendencias`) aparece no canto na entrada seguinte (`AvisosDePedidos`) e é marcado visto.
 - **Push** (Configurações › Notificações › *Neste aparelho*): Web Push sem biblioteca (VAPID ES256 e
@@ -802,6 +868,11 @@ tela:
   normal. Mapa e campanha dividem `CanalSse`: papel conferido no banco a cada envio e uma fila de
   envio por pessoa (thread virtual), para uma conexão travada não segurar as outras. Mudança nova que
   o jogador precisa ver na hora publica ali, depois do commit.
+- **Agenda** (`/api/c/{cid}/agenda`, `AgendaController`): só o MESTRE marca, muda e desmarca; quem é da mesa responde *Vou*, *Talvez* ou
+  *Não vou* e baixa o `.ics`. A sessão do guia ligada ao encontro (`sessaoId`) só sai para o mestre. O canal do Discord é só dele, e
+  o endereço nunca volta.
+- **Página pública da campanha** (`/campanha/{id}`): só o que a divulgação já mostra, nunca quem mestra; os resumos só com
+  `publica_resumos` ligado pelo mestre (desligado de saída).
 - **Momentos** (`POST /api/c/{cid}/momentos`, `MomentoController`): só o MESTRE dispara (início de sessão, combate, fim
   do combate, descanso, nível, queda, mensagem); nada é gravado, sai só o evento `momento` pelo SSE da campanha. Com
   `para` (o id de alguém da mesa) a mensagem vai só para essa pessoa.
@@ -869,9 +940,9 @@ tela:
 Ao mexer em qualquer rota nova que devolva conteúdo, pergunte primeiro: um jogador
 pode pedir isso? Se não, exija MESTRE no controller.
 
-**Guias públicos** (no repositório desde 28/12/2026, pedido do dono): um `.md` por guia em `web/site/texts/guides/`,
+**Guias públicos** (no repositório desde 28/12/2026, pedido do dono): um `.md` por guia em `web/site/texts/pt/guides/`,
 como a privacidade e as Novidades; não há tela para enviá-los nem cópia no banco (a Administração › Guias do site e a
-tabela `guia` saíram, migração `014-drop-site-guides.sql`). O nome do arquivo é o endereço (`/guias/{nome}`, que não
+tabela `guia` saíram, migração `014-28122026-0954.sql`). O nome do arquivo é o endereço (`/guias/{nome}`, que não
 muda depois de publicado), só minúsculas sem acento, números e hífen. O cabeçalho tem `titulo`, `descricao` (o texto
 embaixo do título no Google, até uns 155 caracteres), `atualizado` (`AAAA-MM-DD`, obrigatório), `publicado` (opcional;
 sem ele vale o `atualizado`) e, enquanto não está pronto, `rascunho: true`. O corpo é Markdown com `##` nas seções (o
@@ -888,14 +959,53 @@ corpo do arquivo e monta o artigo com `markdown`, canonical e JSON-LD (`Article`
 passa por `html` (o modelo do Caddy não escapa sozinho) e, no JSON-LD, por `toJson`; o corpo lido por `readFile` não é
 executado como modelo, então `{{` no texto sai como está. Guia novo é só o arquivo na pasta (e um deploy do `WEB`).
 
-**Busca (Google)**: o que o buscador vê é só `/` sem cookie, que o Caddy responde com `pages/home.html` (rewrite, sem
-redirect, com `Vary: Cookie`), mais `/sobre`, `/privacidade`, `/termos` e os **guias** (`/guias/`, ver "Guias públicos" acima). Login, app e 404 continuam `noindex`. Quem já usou o app
-neste aparelho (`grim_pele` no `localStorage`) e chega de fora pula da página inicial para o login (`js/site-home.js`;
-vindo de um link do próprio site, fica), e `/?convite=`
+**Sem conta** (29/12/2026): `/campanhas` abre o app para qualquer um. Sem sessão (`GET /api/publico/sessao` responde antes, para não
+gerar 401 no console), `lojaApp.visitante` liga: o topo, *Minhas campanhas* (com o convite a entrar), o Descobrir
+(`/api/publico/descobrir`, sem quem mestra) e as seções de `SEM_CONTA` em Configurações funcionam, e o que gravaria chama
+`convidaAEntrar` (`shared/layers/login-invite.tsx`), que volta ao mesmo lugar depois do login. Na primeira visita,
+`immersion/visitor-worlds.tsx` oferece um tema de cada estilo (`grim_mundo_visto`), só no Início e em Campanhas e depois que a pessoa
+rola ou mexe. Quem tem conta recebe os avisos da entrada e a escolha do tema já no Início (`js/site-entrada.js`). **Tema surpresa**
+(`theme/draw.ts`, `grim_sorteio`): sorteia a cada entrada, sem repetir até passar por todos os escolhidos.
+
+**Página da campanha** (`/campanha/{id}`, `pages/campaign.html`): o Caddy a monta com `httpInclude` da api
+(`/api/publico/campanhas/{id}/pagina`), só enquanto a campanha está no Descobrir; fora disso, 404. Fica fora do sitemap.
+**`/cafe`** responde 418 com `pages/418.html` (também pelo "café" no Ctrl+K).
+
+**Idiomas** (pedido do dono, 29/12/2026): português, inglês (Estados Unidos) e espanhol (neutro da América Latina, com tú). O nome é
+Grimório em todos. A pessoa troca pela bandeira do topo (`#btnIdioma`, entre os amigos e a engrenagem), sem recarregar. A ordem de quem
+decide: a conta (`usuario.idioma`, migração `020-29122026-2159.sql`), o aparelho (`grim_idioma`), a página pública por onde ela
+entrou e o idioma do navegador. Nas páginas públicas manda o endereço, e um cartão discreto oferece a página na língua da pessoa
+(`ofereceIdioma`, em `site-nav.js`).
+
+- **No app**: `t('Olá, {{nome}}', { nome })` (`shared/i18n/i18n.ts`), com a frase em português como chave (por isso o português não tem dicionário: ele
+  já está no código, no app, na api e nos scripts do site). Nunca chame `t` no topo do
+  módulo (o idioma muda com o app aberto): lista fixa usa `chave('…')` e traduz ao desenhar, ou `porIdioma((locale) => …)` para o
+  que é caro montar. Frase com negrito ou link no meio é uma chave só, com `<1>…</1>`, desenhada por `frase()`; nunca se monta
+  frase por pedaços, e singular e plural são duas. O erro da api já sai traduzido de `api()`; outro texto que
+  venha do servidor passa por `traduzDaApi`. `npm run i18n` junta as chaves e as mensagens do Java (`server-messages.mjs`) em `locales/en.json` e `es.json`: traduza
+  as que ficaram vazias, que o `check` falha. Os dicionários saem do build como `/app/textos-en.js` e `-es.js`, e só desce o da pessoa.
+- **Formatos** (`shared/i18n/format.ts`): `numero`, `leNumero` (aceita vírgula e ponto), `dataCurta`, `horaCurta`, `diaEHora`,
+  `dataDoIdioma` e `dataGuardada` (a data do resumo é guardada em dd/mm/aaaa e só a tela a vira), `segundaPrimeiro`, `compara` (ordem
+  alfabética) e `medidaPadrao` (mapa novo em pés no inglês, em metros nos outros). O inglês usa mm/dd/aaaa e 12 h; os outros,
+  dd/mm/aaaa e 24 h. Nada de `toFixed`, `toLocaleString('pt-BR')` nem `<input type="number">` para valor com casa decimal.
+- **Na api**: `Idioma` (`diz("…{0}", x)`, `dia`, `diaEHora`) com `resources/textos/{en,es}.json`, e um modelo de e-mail por idioma
+  (`emails/pt/`, `emails/en/`, `emails/es/`, dentro da moldura comum `emails/base.html`). As mensagens de erro saem em português, e o app as traduz.
+- **Páginas públicas**: a de português é a fonte. `npm run i18n:site` (em `web/app`) lê `pages/pt/`, `components/pt/` e os `js/site-*.js` e gera
+  `pages/{en,es}/`, `components/{en,es}/` e `js/site-textos-{en,es}.js` com os dicionários de `scripts/tools/site-locales/`: **nunca edite o
+  gerado**, e rode de novo a cada mudança na fonte (o CI confere). No script, texto é `T("…{0}", x)` e mensagem da api, `daApi(msg)`.
+  Os textos longos têm um arquivo por idioma: `texts/pt/`, `texts/en/` e `texts/es/` (privacidade, termos, guias, novidades), com o
+  mesmo nome. Nos termos e na privacidade vale a versão em português, e elas dizem isso. Todas as páginas se citam por `hreflang`
+  (`components/site-alternates.html` e o `sitemap.xml`).
+- Link do app para página pública passa por `doSite('/sobre')`, que põe o idioma (`shared/i18n/site.ts`). O vocabulário do mestre não se traduz: só o padrão.
+- Idioma novo entra em `IDIOMAS_PRONTOS`, em `Idioma`, nos dois geradores, no `Caddyfile` e com a bandeira em `images/flags/`.
+
+**Busca (Google)**: o que o buscador vê são as páginas de `/pt/`, `/en/` e `/es/` (a inicial, `/sobre`, `/novidades`, `/privacidade`, `/termos` e os
+**guias**, ver "Guias públicos" acima), cada uma com o próprio canonical e o `hreflang` das outras; o `/` sem cookie só leva à inicial
+(302, com `Vary: Cookie, Accept-Language`), e a página da campanha tem um canonical só, o de `/pt/`. Login, app e 404 continuam `noindex`. Quem chega fica na
+página inicial, com ou sem conta (29/12/2026; antes, quem já tinha usado o app pulava para o login), e `/?convite=`
 sem cookie vai direto ao login com o token.
 **O site tem cinco abas** no topo das páginas públicas (`components/site-header.html`): Início, Campanhas, Guias, Novidades e Sobre. O Caddy lê o
-cookie de lembrar no modelo (`.Cookie`): com ele, Início é `/inicio` (o `/` dessa pessoa é o app), Campanhas abre o app e
-aparece a engrenagem (`/#/configuracoes`); sem ele, Campanhas leva ao login e aparece o Entrar. A logo do app leva a `/inicio`
+cookie de lembrar no modelo (`.Cookie`): com ele, aparece a engrenagem (`/#/configuracoes`); sem ele, aparece o Entrar. Campanhas abre o app nos dois casos (ver "Sem conta"). A logo e o Início levam a `/{idioma}/`
 (decisão do dono, 02/12/2026), e a lista de campanhas fica na aba Campanhas. **O topo é um só** (decisão do dono, 03/12/2026):
 nas páginas públicas, na lista de campanhas e dentro de uma campanha ele tem a mesma faixa, largura (a tela toda), altura, marca
 (sempre "Grimório"; o nome da campanha fica no sobretítulo de cada página), abas no meio com o traço embaixo da atual e
@@ -925,16 +1035,22 @@ Grimório" de cada guia em `texts/guides/` cita abas e botões pelo nome).
 
 **Novidades** (`/novidades`, `pages/news.html`; pedido do dono, 18/12/2026): **no máximo uma nota por dia**, mantida
 em dia: ao fim de cada pedido que muda o que a pessoa vê, revisa-se a nota (ferramenta só da administração, teste e código
-não entram). **Antes de criar, confira se há nota sem commit** (`git status web/site/texts/updates`): o trabalho que dura mais
-de um dia sobe num commit só, então a nota sem commit de um dia anterior é atualizada e passa a ter a data de hoje, nunca
+não entram). **Antes de criar, confira se há nota sem commit** (`git status web/site/texts/pt/updates`): o trabalho que dura mais
+de um dia sobe num commit só, então a nota sem commit de um dia anterior é atualizada e passa a ter a data de hoje (no cabeçalho e no nome do arquivo, nos três idiomas), nunca
 somada a uma segunda (decisão do dono, 22/12/2026). Sem nota sem commit nem nota com a data de hoje, cria um arquivo como
 um changeset do Liquibase,
-`web/site/texts/updates/NNN-nome-em-ingles.md` (o número seguinte); com ela, mesmo que já tenha ido num commit anterior do dia, só
-a atualiza, ajustando título, itens e tópicos para o dia inteiro. O cabeçalho tem `titulo`, `data` (`AAAA-MM-DD`) e
+`web/site/texts/pt/updates/Id-ddmmaaaa.md` (o número seguinte e a data da nota, a mesma do cabeçalho); com ela, mesmo que já tenha ido num commit anterior do dia, só
+a atualiza, ajustando título, itens e tópicos para o dia inteiro. Se depois nasce outra nota no mesmo commit, o que ainda não subiu vai
+todo para ela, e a que já está no ar volta ao que descrevia. **A nota resume o que o commit acrescenta para quem usa, nunca o que foi
+pedido ao longo do trabalho** (pedido do dono, 30/12/2026): compare com o que está em produção (`git diff HEAD`), não com a etapa
+anterior. O que nasce neste commit é `[adicionado]`, dito como novo ("Quatro temas festivos"), mesmo que tenha mudado várias vezes no
+caminho; ajuste em algo que ainda não estava no ar não vira item. Cada item é uma ou duas frases curtas: o que é, para que serve e onde
+fica. Sem descrever o desenho dos efeitos, sem listar cada botão e sem detalhe solto que só faz sentido para quem pediu; correções
+pequenas se juntam numa linha. Antes de fechar, leia como alguém que nunca viu o assunto. O cabeçalho tem `titulo`, `data` (`AAAA-MM-DD`) e
 `topicos`, e o corpo é uma lista curta, em linguagem de quem usa (sem falar de servidor, código ou teste). Cada
 item diz onde a coisa está: aba, página, janela e botão pelo nome que a tela mostra, em itálico (`*Elenco › Fichas*`,
 `*Criar evidência*`), com link quando o lugar tem endereço fixo (`[*Configurações › Imersão*](/#/configuracoes/movimento)`,
-`[*Novidades*](/novidades)`; aba dentro de uma campanha não tem). **`topicos` são três**, separados por vírgula, as áreas
+`[*Novidades*](/pt/novidades)`, com o prefixo do idioma da nota; aba dentro de uma campanha não tem). **`topicos` são três**, separados por vírgula, as áreas
 mais mexidas no update, com nome curto e repetindo o de notas anteriores quando é a mesma área (`Trilha`, `Elenco`,
 `Biblioteca`, `Temas`, `Dados`, `Sessão`…): viram as etiquetas de cada nota e as opções do filtro *Tópico* da página
 (`js/site-news.js`, que monta a lista das etiquetas, esconde as notas de outros tópicos e destaca a seção do escolhido).
@@ -951,7 +1067,9 @@ aceita os dois jeitos (`kindIs`). O app sabe qual é a última pelo módulo `vir
 `vite.config.ts`; o `web/Dockerfile` copia a pasta para o build) e, na primeira entrada depois dela, mostra o aviso no canto
 de cima pela fila dos avisos da entrada (`AvisoDeNovidades`, `shared/layers/news-notice.tsx`), que leva a `/novidades`. Visto fica na conta como
 `novidades-{arquivo}` (só a última; `UsuarioService.marcarTour` troca a anterior) e no navegador; conta sem nenhum guia visto é
-nova e não recebe o aviso. O teste de tela começa com a última marcada (`novoContexto({novidades:true})` deixa aparecer).
+nova e não recebe o aviso. **A nota existe nos três idiomas** (`texts/pt/updates`, `texts/en/updates` e `texts/es/updates`, com o mesmo nome de arquivo, a mesma
+data e os mesmos itens; o tipo fica em português, `[adicionado]`, e a página o mostra traduzido).
+O teste de tela começa com a última marcada (`novoContexto({novidades:true})` deixa aparecer).
 Aba no topo do site (e fora de uma campanha no app), link no rodapé (o do app só fora das campanhas) e em Configurações ›
 Sobre o Grimório.
 
@@ -972,10 +1090,13 @@ pelo Caddy em `pages/about.html`; com o arquivo sem nomes, a parte não aparece.
 ar (o antigo continua). Até então era `ddl-auto=update`, que já derrubou o login inteiro (coluna NOT NULL sem
 DEFAULT numa tabela com linhas: o Postgres recusa o `alter table` e todo `select` que cita a coluna quebra).
 
-- Cada mudança é um arquivo novo em `api/src/main/resources/db/changelog/sql/` (`NNN-nome-em-ingles.sql`,
-  começando com `--liquibase formatted sql` e um `--changeset grimorio:NNN-…` por passo), **e uma linha
+- Cada mudança é um arquivo novo em `api/src/main/resources/db/changelog/sql/` (`Id-ddmmaaaa-hhmm.sql`, com o número seguinte e a hora em que ele nasce,
+  começando com `--liquibase formatted sql` e um `--changeset grimorio:{nome do arquivo}-{passo}` por passo), **e uma linha
   `include` em `db/changelog/changelog.yaml`**: a ordem da lista é a ordem de execução. Changeset que já rodou
-  nunca é editado (o Liquibase guarda o checksum e o boot falha); corrigir é outro changeset.
+  nunca é editado (o Liquibase guarda o checksum e o boot falha); corrigir é outro changeset. **O caminho do arquivo faz
+  parte da identidade dele**: renomear uma migração faz o banco rodar tudo de novo (a `003` apagaria a contagem de uso). As 21 primeiras foram
+  renomeadas em 30/12/2026, e o `logicalFilePath` de cada uma no `changelog.yaml` guarda o nome com que rodaram: não se tira nem se muda.
+  Migração nova não leva `logicalFilePath`.
 - **Toda migração se protege com `if not exists` / `if exists`** (decisão do dono, 11/12/2026): `create table
   if not exists`, `create index if not exists`, `alter table … add column if not exists`, `drop … if exists`. Rodar
   de novo num banco que já tem a mudança não pode dar erro. O Postgres não tem `add constraint if not exists`: o
@@ -990,7 +1111,7 @@ DEFAULT numa tabela com linhas: o Postgres recusa o `alter table` e todo `select
   `alter column … set data type enum (…)` com `dbms:h2`. Sem isso o valor passa pelo Java e morre no banco
   (SQLState 23514). O H2 não tem check de propósito: no H2 2.4 a restrição ficava presa à conexão que a criou, e
   quando o pool aposentava essa conexão todo insert da tabela morria com "Check constraint invalid" (19/11/2026).
-- `001-baseline.sql` é o esquema de 11/12/2026 escrito à mão a partir do que o Hibernate criava, com os mesmos
+- `001-11122026-1627.sql` é o esquema de 11/12/2026 escrito à mão a partir do que o Hibernate criava, com os mesmos
   nomes de índice e de restrição (inclusive os `uk…` gerados). Em banco que já existia ele não muda nada.
 - Boot que morre no meio de uma migração pode deixar a trava presa (`DATABASECHANGELOGLOCK`), e o próximo boot
   espera e falha. Com certeza de que nenhum outro boot está rodando: `update databasechangeloglock set locked = false`.
@@ -1052,6 +1173,8 @@ imagem passa por esse orçamento.
   por `substring(0, n)`/`slice(0, n)`, que partiam o emoji no limite e deixavam meia letra; a primeira letra de um nome é
   `primeiraLetra`, não `charAt(0)`. **Ordem por papel é a do enum, em Java**: no banco o papel é texto e `JOGADOR` vinha
   antes de `MESTRE`. **Limite "guardar as N mais novas" conta dentro da campanha**, nunca pelo id, que é global.
+- **Texto novo nasce nos três idiomas, no mesmo trabalho** (pedido do dono, 29/12/2026): no app, nas páginas públicas, nos e-mails e
+  avisos, nos guias e na nota de Novidades. Data, número, hora e medida nunca se formatam à mão (ver "Idiomas").
 - **Nada de texto fixo de nenhum sistema de RPG.** O app é
   universal. Rótulo que o mestre possa querer trocar passa por `V("chave")` /
   `Vm("chave")` / `vmin("chave")` (`useVocab()`, ou `vocabAgora()` fora de componente), o vocabulário configurável.
@@ -1086,7 +1209,7 @@ letra dos títulos, o arredondamento, o ornamento e o fundo. `aplicarTema()` (`t
 tokens e põe `data-tema`, `data-estilo` e `data-esquema` no `<html>`.
 
 **Claro ou escuro** (pedido do dono, 23/12/2026): cada tema tem duas paletas, `v` (a do esquema dele) e `alt` (a do outro:
-clara nos treze escuros, escura no Pergaminho e no Dossiê). Configurações › Aparência › *Claro ou escuro* grava
+clara nos escuros, escura no Pergaminho e no Dossiê). Configurações › Aparência › *Claro ou escuro* grava
 `grim_esquema`: vazio é *Do tema* (o padrão, cada tema como foi desenhado), `escuro`, `claro` ou `sistema` (segue o
 aparelho e troca sozinho quando ele muda, `ouveOSistema`). Vale para todos os temas, o sugerido pelo mestre inclusive.
 `theme/scheme.ts` resolve (`esquemaDe`, `paletaDe`); `data-esquema` é sempre o esquema resolvido, então regra de CSS e
@@ -1117,7 +1240,7 @@ sombra, transição ou animação vai para lá; diferença entre estilos vai em
 `html[data-estilo="…"]`, com os tokens `--rc` (canto de bloco), `--rb` (canto de
 botão), `--gli` (glifo do ornamento, usado como máscara) e `--faixa` (a faixa do topo
 dos blocos). `--rc` e `--rb` podem ter quatro valores: só servem em `border-radius`
-inteiro. Tema novo é uma entrada em `TEMAS`; estilo novo é uma entrada em `ESTILOS`, um
+inteiro; onde o canto precisa ser um número só (o traço em volta do aviso, o canto de um painel), é `--rp`. Tema novo é uma entrada em `TEMAS`; estilo novo é uma entrada em `ESTILOS`, um
 bloco em `styles.css` e, se a fonte for nova, os `.woff2` em `web/site/vendor/fonts` com a regra em
 `web/site/vendor/fonts.css` (o app e o site usam as mesmas). Cada face leva o `unicode-range` do arquivo (latin ou
 latin-ext): sem ele o navegador baixava os dois, o latin-ext primeiro, e a troca tardia da letra fazia a página pular. Página
@@ -1217,14 +1340,17 @@ estão em `docs/immersion/CONTRACT.md`; o mapa e o passo a passo de tema ou efei
   cursor não sumir em fundo nenhum. A barra vale sobre texto de leitura e campos (`--cursor-texto`).
   O de cada tema mora em `themes/{pasta}/cursor.ts`, e `immersion/cursor.ts` (a lista `CURSORES`,
   `cursorPermitido` e `vesteCursor`, que traz a própria regra de CSS) é o mesmo código no app (pelo manifesto) e nas
-  páginas públicas, no login e na 404 (por `/app/ambiente.js`). Tema novo entra em `CURSORES` (o tipo exige os dezesseis).
+  páginas públicas, no login e na 404 (por `/app/ambiente.js`). Tema novo entra em `CURSORES` (o tipo exige todos).
   Esse código só chega depois do primeiro quadro: para o cursor não piscar o do navegador a cada troca de página,
   `vesteCursor` guarda a regra e o cursor de cada tema em `grim_cursor`, e `js/site-theme.js` (que roda antes de tudo, no
   app também) veste o do tema de `grim_pele` na hora, com as mesmas condições (`grim_imersao.cursor` e o nível).
   **O cursor mora no `html`, nunca só no `body`**: durante uma View Transition (troca de página, de tema, revelação
   circular) o navegador só usa o `cursor` do `html` e não o recalcula até o mouse mexer, então com a regra no `body` o
   cursor comum aparecia em toda troca e ficava até o mouse andar. Durante a transição (`:active-view-transition`) vale a
-  mão do tema, porque quem acabou de clicar está sobre um link.
+  mão do tema, porque quem acabou de clicar está sobre um link. No mapa, cada ferramenta tem o cursor dela no mesmo material.
+- **Líquido** (`immersion/fluid.ts`, 29/12/2026): gotas e filetes são bolhas que se juntam num campo só e viram tinta com luz e
+  brilho num shader, no contexto WebGL que o céu já usa. O sangue (`themes/blood/drip.ts`) e a chuva no vidro do Noir passam por
+  ele; sem WebGL, vale o traço de antes. As telas vazias dos temas moram em `styles/empty.css`.
 - **Dados em 3D** (`immersion/dice3d/`): o servidor sorteia como sempre; a cena simula a física antes e troca os
   números das faces para que a de cima mostre o valor do servidor. O d100 vira dois d10 (`casa`: dezena 00–90 e unidade
   0–9, com o valor de verdade em `de` para o crítico) e o d2 é uma moeda que não tem física: `coin.ts` roteiriza o voo, o
@@ -1245,16 +1371,59 @@ estão em `docs/immersion/CONTRACT.md`; o mapa e o passo a passo de tema ou efei
   só dado (`VozMurmurio`), desce sob demanda com o tema, e `VOZ_PADRAO` (`immersion/default.ts`) cobre quem não tiver. Segue
   o som ligado (`grim_som`) e a preferência `murmurio` de `grim_imersao`, ligada de saída, e cala no Desligado (decisão do
   dono, 28/12/2026); o *Ver um crítico* de Configurações › Imersão também o toca. Tema novo entra em `VOZES`
-  (`murmur.ts`), e o teste de unidade confere os limites dos dezesseis. Para ouvir: Administração › Bestiário de efeitos › Murmúrio.
+  (`murmur.ts`), e o teste de unidade confere os limites de todos. Para ouvir: Administração › Bestiário de efeitos › Murmúrio.
 - **Prólogo** (`immersion/prologue.tsx`, "Escolha seu mundo"): abre uma vez antes do guia inicial, com a prévia viva de
   cada tema (`immersion/preview.tsx`); visto fica como `guia-inicio-prologo`.
+- **O kit dos temas novos** (`immersion/kit/`, 29/12/2026; mora fora de `themes/` porque o `site.ts` lê as pastas de lá): `mundo()`
+  monta o manifesto, `cenario()` o ambiente, `cena()` o cinema e `gestos()` as transições; as peças comuns (tela vazia, aviso,
+  carregando) estão em `kit.css`. Os sete temas de 29/12/2026 (Pirata, Hacker, Esqueleto, Natal, Halloween, Ano Novo e Páscoa) usam ele.
+- **Figuras em 3D** (`kit/sculpt.ts`): caveira, abóbora, pinheiro, leme… são shaders de volume, compilados em segundo plano e
+  desenhados fora da tela. `esculpe` as põe no cinema do Épico (com o SVG de reserva até compilar) e `retrato()` tira uma foto só,
+  guardada, para o ambiente. Figura nova nunca é desenho chapado.
+- **A imersão é um extra e nunca atrapalha o uso** (decisão do dono, 30/12/2026): fundo com pequenos achados, devagar, pouco
+  saturado e pouco volumoso; nada que tome a tela, roube a atenção ou deixe o texto difícil de ler. Os freios são centrais:
+  `FORCA`, `RITMO` e `ESPERA` em `kit/passage.ts`, `FORCA`, `RITMO` e `DEMORA` em `block-scene.ts`, e `discreto()` no shader.
+  Efeito novo se confere com a tela cheia de conteúdo, não só com o fundo vazio.
+- **Todos os temas são igualmente imersivos** (decisão do dono, 30/12/2026): a régua é céu, cenário na borda ou no pé, três
+  passagens que se revezam e efeito ao passar o mouse; só os festivos podem ir além, com figura em 3D no cenário.
+- **Passagens** (`kit/passage.ts`): de tempos em tempos (40 a 95 s) algo cruza o fundo, três por tema, em
+  `themes/{pasta}/passes.ts` (`comPassagem` liga ao ambiente). Só no Épico e no Equilibrado, na tela inteira, nunca nas prévias, e nenhuma
+  começa com um campo em foco ou uma janela aberta. O que ela desenha vai para uma folha à parte, posta no fundo com menos força.
+  Cada uma pode ter um som bem baixo, que só toca com a trilha do mundo tocando. Figura atrás de texto solto se apaga
+  (`presenca`, em `kit/ground.ts`, que também dá sombra e apoio no chão). As silhuetas de animais e as fitas estão em
+  `kit/figures.ts` e os pincéis, em `kit/paint.ts`. O Bestiário chama cada uma (`chamaPassagem`). A terceira do Abismo é uma criatura que abre os olhos e engole a tela (30/12/2026, pedido do dono; `themes/abyss/devourer.ts`, com `forca` própria e só com WebGL). Os desenhos do Hacker são
+  originais de propósito: nunca a cena de um filme.
+- **Cena no bloco** (`immersion/block-scene.ts`, 30/12/2026): ao passar o mouse, um canvas (`.blocovivo`) nasce atrás do conteúdo
+  do bloco e desenha o `bloco` do `Ambiente` do tema (`themes/{pasta}/block.ts`; os que não têm um guardam o efeito de CSS deles, e o
+  Sangue escorre pelo líquido, `.escorrido`, em `themes/blood/drip.ts`: nunca os dois no mesmo bloco). Só nasce
+  com o mouse parado no bloco por um instante, fica nas bordas ou atrás do texto, nunca por cima, e para com `html.quieto`.
+- **Cenário no shader** (30/12/2026): Luar, Sangue, Dragão, Neon, Noir, Véu, Pergaminho, Aço e Ano Novo desenham o pé da tela no
+  próprio `sky.ts` (prédios e pinheiros em `kit/scenery.ts`), e aí a silhueta do `theme.css` some (`html[data-gl]`); sem
+  WebGL, ela volta. `g_firme` diz ao rodapé do shader onde o cenário não se apaga no esquema claro. Efeito que é luz some sobre fundo claro:
+  confira os dois esquemas, e o que só existe de noite passa por `comoDeNoite(c)` (`kit/paint.ts`).
+- **No celular o ambiente fica a 78%** (até 600px, em `world.css` e no `site.css`), porque ali o texto cobre a tela toda; lua e figura
+  grande sobem e encolhem em tela em pé, no shader e na passagem que a acompanha.
+- **Aço é uma forja** (30/12/2026): o id continua `cinza`, o estilo é o steampunk, e nada nele é tecnológico.
+- **Escolher tema** (30/12/2026): um painel por estilo, com o tamanho dos temas dele, encaixados sem sobra (`encaixa`, em
+  `theme/panels.ts`; `PaineisDeTema`, em `immersion/theme-panels.tsx`), na Aparência e no prólogo. O cartão mostra a `frase` do tema
+  (em `TEMAS`) e a foto do mundo, `web/site/images/worlds/{id}-{escuro,claro}.webp`, tirada do ambiente por
+  `scripts/ui-test/worlds.mjs`. Tema novo precisa das duas fotos, da frase e da linha dele em `CENAS`; mudou o ambiente, tire de novo.
+- **Temas festivos** (`theme/seasons.ts`, `season-texts.ts`, pedido do dono, 29/12/2026): o tema com `festa` em `TEMAS` abre uma semana antes da
+  data e fecha uma semana depois, todo ano (a Páscoa é calculada). Fora disso o cartão leva o cadeado e o dia em que volta
+  (`trancado`); quem já usa continua com ele, e quem administra tem todos. O tema surpresa e as janelas de escolha só oferecem os
+  abertos. A lista de escolher tema passa por `gruposDeTemas` ou `opcoesDeTema`, nunca por `TEMAS` direto. **O aviso da data**
+  (`Festa` e `FestaService` na api, com as mesmas datas): push e e-mail (`festa.html`) uma vez por conta e por data
+  (`usuario.festa_avisada`, migração `019-29122026-2120.sql`), das 10h em diante, até 60 e-mails por dia para não gastar o limite do
+  provedor (o resto vai nos dias seguintes). Festa nova entra nos dois lados. `HOJE_DE_TESTE` finge a data, só para o teste
+  (`scripts/api-test/festivals.mjs`, que precisa de uma api só dele).
 - **Trilha do mundo** (`immersion/soundscape.ts` e `themes/{pasta}/soundscape.ts`): um som de fundo sintetizado por
   tema, sem arquivo, que é a primeira faixa da janela da trilha ("Do mundo") para todos, jogador inclusive (o mestre a abre
   pelo `#btnTrilha`; o jogador, por Mais ações › Trilha sonora até 900px ou pelo Ctrl+K). Dentro de uma campanha ela começa sozinha depois do primeiro clique ou tecla, com o som ligado; muda
   com o tema (esmaecendo); uma faixa de verdade (a do mestre, para o jogador também) a substitui e, quando ela para ou
   acaba, a do mundo volta. Pausar ou parar
   grava `grim_trilha_base=0` (o teste de tela começa assim; `novoContexto({mundo:true})` deixa tocar). Quem toca é
-  `features/soundtrack/player.ts` (`base` na `lojaPlayer`, `tocarMundo`, `iniciaTrilhaDoMundo` em `main.tsx`).
+  `features/soundtrack/player.ts` (`base` na `lojaPlayer`, `tocarMundo`, `iniciaTrilhaDoMundo` em `main.tsx`). Trecho com muita
+  coisa ao mesmo tempo é `p.cena` (a Taverna: alaúde, conversa, risada e brinde, em `themes/tavern/crowd.ts`).
 - **Ponta da barra de tarefa**: `tarefaLonga` passa o andamento como `--pc` em `.tarefatrilho`, e cada `theme.css`
   desenha a `.tarefaponta` (folha, pena, vela, gota, bolha, luz, lua, lanterna, alfinete, faísca, cursor, bola de fogo, moeda, fogo-fátuo, engrenagem).
 - **Quadro de pistas do Dossiê** (`themes/dossier/board.ts`): só enfeite. Fios vermelhos entre blocos da tela, escolhidos
@@ -1302,7 +1471,7 @@ livros, próxima sessão) não aparece; caixa vazia do painel da sessão fica re
 
 **Avisos da entrada** (27/12/2026): no máximo um aviso no canto por entrada. Eles passam por uma fila
 (`shared/layers/notice-queue.ts`): cada um responde uma vez com `respondeNaEntrada(uid, id, mostra | null)`, e a fila mostra
-um só, na ordem de `ORDEM_DOS_AVISOS` (pedidos, novidades, conquistas, instalar). Ela espera o guia fechar, decide em até
+um só, na ordem de `ORDEM_DOS_AVISOS` (pedidos, agenda, novidades, conquistas, instalar). Ela espera o guia fechar, decide em até
 6 s mesmo que algum aviso não tenha respondido, e o resto fica para a próxima entrada. Quem fecha o aviso chama
 `soltaAVez(id)`; o que chega ao vivo (um pedido durante o uso) usa `mostraQuandoLivre`. Aviso novo de entrada entra no tipo e
 na ordem.
@@ -1416,9 +1585,25 @@ As abas do mestre são Campanha (`home`), Sessões (`sessoes` é a lista, `sessa
 **Visão dos jogadores** (a view continua `mesa`; rótulo `rotuloDaVisao(vmin)`, "Visão" até 1280px pelo `curto` da `Aba`,
 ícone de olho) e Mapa. A Visão tem Resumos, Evidências, Quem é quem, Consulta rápida, Minhas anotações, Mural e Jogadores
 (`secoesDaVisao`), com a faixa `.gmstrip` em cima: "Isto é o que os jogadores veem." e *Mostrar aos jogadores* (`#mLib`); em
-Minhas anotações ela diz "Só você vê estas anotações.". As fichas do mestre moram só em Elenco › Fichas (`FichasDaMesa`, de
-`features/sheets/SheetList.tsx`): criar é o "+ Ficha ▾" (`#fxNova`: Em branco, De um PDF, Pelos livros), o modelo é a
-engrenagem da barra (`#fxModelo`) e cada ficha tem o ⋯ (Editar, Usar como modelo, Apagar).
+Minhas anotações ela diz "Só você vê estas anotações.". As fichas do mestre moram no Elenco.
+
+**Elenco** (29/12/2026): três partes, Personagens (os grupos *Jogáveis* e *NPCs*, `[data-elgrupo]`), Locais e Evidências. **A pessoa
+do elenco e a ficha dela são um item só** (`cast-people.ts` junta o que está no guia com a lista de fichas): o vínculo é o `fichaId`
+do personagem ou do NPC, e ficha sem ninguém no elenco aparece como cartão também. Jogável ou NPC sai do dono da ficha; entregar a
+ficha de um NPC a um jogador a passa para Jogáveis, e o "Quem joga" antigo fica no guia sem aparecer. Criar (`#elNovo`) pergunta o
+nome, de quem é e de onde vem a ficha (modelo, PDF ou livros), e ela nasce junto. A janela (`abrePessoa`, `sheet-window.tsx`)
+tem História e Ficha (`[data-ps]`); mudar o nome num lado muda no outro, e apagar leva os dois, com confirmação. O **modelo da
+ficha** (`#fxModelo`, `sheet-model.tsx`) se edita com o desenho da própria ficha e pode levar valores de partida. **Local e mapa**
+se ligam pelos dois lados (`mapaId` no local do guia, `map-place.ts`), com atalho de um para o outro. Evidência guarda a sessão em
+que foi mostrada (a aberta na tela, senão a próxima não encerrada; o mestre troca), e a Visão as divide por sessão
+(`evidence-sessions.ts`). O pacote refaz os `fichaId` e `mapaId` com os ids novos ao importar.
+
+**Partes da campanha** (29/12/2026): `mesa.partesDesligadas` (`shared/state/parts.ts`: biblioteca, visão, trilha, iniciativa,
+momentos) diz o que o mestre não vê; a campanha que não tem a chave mostra tudo. *Essencial* a preenche ao criar, e
+`campaign-parts.tsx` tem a escolha e a seção *Partes* das Configurações da campanha, com *Ligar tudo*. Abrir uma
+parte desligada por um link a liga. Botão ou aba nova que pertença a uma parte confere `useParte`. **Campanha de exemplo**
+(`features/campaigns/example.ts` e `example-story.ts`, "O farol que acende sozinho"): a única exceção a "o repositório não carrega
+campanha", escrita do zero e sem regra de sistema nenhum; o mapa dela sai de um molde.
 
 **O jogador tem cinco abas**, cada uma uma `View`: Diário (`diario`: Resumos, Mural e Jogadores; Jogadores fica ali, e não
 num ícone do topo, decisão do dono, 28/12/2026), Descobertas (`descobertas`: Evidências, Quem é quem), Meu personagem
@@ -1427,17 +1612,20 @@ vêm do vocabulário (`meuPersonagem` e `consulta` em `VOCAB_PADRAO`, `shared/li
 Configurações da campanha › Avançado › Vocabulário. As partes de cada aba estão em `SECOES_POR_TELA` (`routes.ts`), a primeira
 sem `sub` no endereço. **Os endereços antigos continuam abrindo** (`normalizaRota`, e `App.tsx` regrava o endereço com
 `substitui`): `#/c/{id}/mesa/{parte}` do jogador vira a aba e a parte novas, a tela do jogador aberta pelo mestre vira a parte
-da Visão (a ficha, Elenco › Fichas), e `mesa/fichas` do mestre leva a Elenco › Fichas.
+da Visão (a ficha, o Elenco), e `mesa/fichas`, `elenco/fichas` e `elenco/npcs` do mestre levam a Elenco › Personagens.
 
 **Configurações** (27/12/2026): dentro de uma campanha, o mestre vê só as dela (`secoesDaCampanha` em `Settings.tsx`, as seções
-em `CampaignOptions.tsx`): Geral (`geral`: nome, sistema, capa, tema sugerido), Divulgação (`divulgacao`), Jogadores e
-convites (`jogadores`: quem está na campanha, as rolagens dos jogadores, *Adicionar jogadores* e os pedidos) e Avançado (`avancado`:
+em `CampaignOptions.tsx`): Geral (`geral`: nome, sistema, capa, tema sugerido), Divulgação (`divulgacao`, com o canal do Discord), Jogadores e
+convites (`jogadores`: quem está na campanha, as rolagens dos jogadores, *Adicionar jogadores* e os pedidos), Partes (`partes`)
+e Avançado (`avancado`:
 Vocabulário, Busca, Nome da IA, Pacote e Apagar, por último). Só Vocabulário e Busca esperam o guia (o portão `ComOGuia`):
 Nome da IA, Pacote e Apagar abrem mesmo com o guia em formato antigo ou que falhou ao ler, porque importar o pacote com
 "substituir" é o conserto. **Uma tela só, com grupos** (28/12/2026): o menu tem os grupos Você (Aparência, Imersão, Conta…),
 Esta campanha (só para o mestre, dentro dela) e Administração (só para quem administra), cada um recolhível, vários abertos ao
 mesmo tempo (`grim_aj_grupos`), e o do lugar atual sempre aberto (`gruposDe`, `lugarDe` em `Settings.tsx`). A antiga
-Configurações › Guias se chama *Tours*. **Administração** (o antigo
+Configurações › Guias se chama *Tours* (com os atalhos de uma tecla desde 29/12/2026), *Privacidade e acessibilidade* virou
+*Segurança e privacidade* (senha, duas etapas, contagem de uso e *Cobrir palavras ofensivas*, `grim_ofensas`), e a seção `contas`
+da Administração se chama *Usuários*. **Administração** (o antigo
 Configurações › Sistema, `features/settings/system/`) é uma tela própria, `#/administracao/{secao}` (`visao-geral`, `contas`,
 `campanhas`, `modelos`, `chamados`, `integracoes`, `uso`, `bestiario`), só para quem administra, aberta por *Mais
 ações › Administração* (até 900px), pelo grupo Administração do menu de Configurações e pelo Ctrl+K. `lerRota` e
@@ -1465,20 +1653,22 @@ node stub.mjs &                            # http://127.0.0.1:8099 (--porta N pa
 node test.mjs                              # AREAS=map,site roda só essas; FOTOS=pasta grava capturas
 FOTOS=pasta node theme-screenshots.mjs     # as telas principais em um tema de cada estilo
 FOTOS=pasta node form-screenshots.mjs      # cada janela de edição e seção de Configurações (LARGURA=390 para o celular)
+node worlds.mjs                            # refaz as fotos dos mundos da escolha de tema (TEMAS=, ESQUEMAS=, BASE=)
 node icons.mjs                             # refaz favicon, ícones e a prévia do convite pelo Logo.tsx (DESTINO=pasta)
 FOTOS=pasta node bestiary.mjs              # o Bestiário por tema, nível e evento (TEMAS=, INT=, EVENTOS=)
 node perf.mjs                              # LCP, quadros por segundo (parado, rolando, mouse, mapa) e INP (TEMA=, FX=)
-MODO=temas node design-audit.mjs           # axe (WCAG 2.2 AA) em 60 rotas nos 16 temas; MODO=larguras nas 11 larguras, com estouro
-                                           # horizontal; reprova com violação ou estouro (SAIDA=json, FOTOS_AUDIT=pasta, ROTAS=filtro, TEMAS=, LARGURAS=)
+MODO=temas node design-audit.mjs           # axe (WCAG 2.2 AA) em 60 rotas nos 23 temas; MODO=larguras nas 11 larguras, com estouro
+                                           # horizontal; reprova com violação ou estouro (SAIDA=json, FOTOS_AUDIT=pasta, ROTAS=filtro, TEMAS=, LARGURAS=, ESQUEMA=claro|escuro)
 COBERTURA=c.json node test.mjs             # guarda a cobertura V8 de cada página; node coverage.mjs c.json [--arquivos] a traduz para src/
 ```
 
 O Edge sem janela às vezes segura o primeiro quadro por cerca de 1 s, até numa página só de texto: uma medida isolada
 de LCP do `perf.mjs` não compara versões; repita e olhe as melhores.
 
-O roteiro é dividido em áreas (`areas/*.mjs`, na ordem de `AREAS` em `test.mjs`): `quality` (contraste dos 16 temas
+O roteiro é dividido em áreas (`areas/*.mjs`, na ordem de `AREAS` em `test.mjs`): `quality` (contraste dos 23 temas
 e cor só por token), `campaigns`, `campaignHome`, `cast`, `table`, `sheets`, `library`, `session`, `map`,
-`settings`, `system`, `social` (amigos, conversa, pedidos, Descobrir e Divulgação), `install` (o passo a passo, o aviso e o botão do site), `guides`, `site` (páginas públicas, login e a troca entre documentos) e `shell` (endereço por
+`settings`, `system`, `social` (amigos, conversa, pedidos, Descobrir e Divulgação), `visitor` (sem conta), `languages` (a troca, os formatos e as páginas por idioma), `schedule` (agenda, canal do
+Discord, partes, campanha de exemplo e página pública), `moderation` (editar, denunciar, bloquear e segredos), `install` (o passo a passo, o aviso e o botão do site), `guides`, `site` (páginas públicas, login e a troca entre documentos) e `shell` (endereço por
 tela, Voltar e F5, rolagem, eventos da página, larguras de 600 a 1440px, celular, 320px e tela larga). `harness.mjs`
 tem o navegador e as ajudas (`ok`, `titulo`, `espera`, `pausa`, `vaiPara`, `aba`, `zera`, `foto`, `arrastar`,
 `novoContexto`).
@@ -1567,7 +1757,7 @@ porque o histórico não muda), osv-scanner (falha com nota 7 ou mais) e semgrep
 `web/Dockerfile`; o da api fica fora porque a imagem começa como root de propósito, e o passo `Containers sem root` do job
 da api confere o processo dos dois). Ação e imagem do CI se fixam por SHA ou digest, com a
 versão num comentário; trocar de versão é trocar os dois. O teste de API tem a seção `seguranca (regressao)`: correção
-de segurança nova ganha ali o teste que falha sem ela. O job `qualidade` roda os guardas do app (`typecheck`, `test:unit`, `lint` com no
+de segurança nova ganha ali o teste que falha sem ela. O job `qualidade` roda os guardas do app (`i18n`, `i18n:site`, `typecheck`, `test:unit`, `lint` com no
 máximo 6 avisos, os do `exhaustive-deps` justificados no `docs/CONTRIBUTING.md`, `format:check` e `cycles`). O job `acessibilidade` roda o `design-audit.mjs` curto (axe no Pergaminho e no Abismo,
 estouro horizontal em 390, 900 e 1366px) e reprova com qualquer violação: tela nova entra em `ROTAS` no script.
 
@@ -1576,7 +1766,7 @@ com a versão anterior e num segundo boot (que não pode rodar nada nem dar erro
 
 ## Deploy
 
-Três serviços no Railway, declarados em `.railway/railway.ts` e aplicados pela CLI
+Quatro serviços no Railway, declarados em `.railway/railway.ts` e aplicados pela CLI
 (`railway config plan`, depois `apply`; o README tem o passo a passo e o contorno do Windows):
 
 - **`WEB`** (`web/`): Caddy com `web/site` e o app em `/srv/app` (o `Dockerfile` constrói o app num estágio com Node e
@@ -1591,8 +1781,11 @@ Três serviços no Railway, declarados em `.railway/railway.ts` e aplicados pela
   01/12/2026, com `Grimório`→`API` e `web`→`WEB` trocados só no painel). Volume `api-volume` em `/data`, sem domínio
   público, `URL_PUBLICA` apontando para o domínio do web. Healthcheck `/api/ping`.
 - **`Postgres`**: template do Railway.
+- **`RELOGIO`** (30/12/2026, decisão do dono; antes era uma tarefa do GitHub, que atrasa e se desliga sozinha com o repositório
+  parado): a imagem `curlimages/curl` com `cronSchedule` às 20h10 em UTC. Chama `/api/ping` pela rede privada, insistindo enquanto a api
+  acorda, e termina. Só acorda: quem decide e manda os lembretes (sessão e datas festivas) é a api, no boot e pelo relógio dela.
 
-**Os três serviços dormem** (`sleepApplication`) e acordam no primeiro pedido: o Caddy em 1 ou 2 s, a api e o Postgres
+**WEB, API e Postgres dormem** (`sleepApplication`) e acordam no primeiro pedido: o Caddy em 1 ou 2 s, a api e o Postgres
 em dezenas de segundos. O navegador não vê esse estado; percebe pela demora (decisão do dono, 18/12/2026). No app, o
 primeiro `/api/sessao` passa por `esperaAcordar` (`shared/state/wakeup.ts`): passando de 2 s, a tela inteira escurece e desfoca
 e o texto flutua solto por cima, sem janela (`Despertar`, em `shared/layers/wakeup.tsx`: título por tema em `rotulos.despertando`

@@ -1,0 +1,84 @@
+{{- $g := trimPrefix "/en/guias/" .OriginalReq.URL.Path}}
+{{- if not (regexMatch "^[a-z0-9-]+$" $g)}}{{httpError 404}}{{end}}
+{{- $lista := include "/components/en/site-guides.html"}}
+{{- $c := list}}{{range $l := splitList "\n" $lista}}{{if hasPrefix (print $g "\t") $l}}{{$c = splitList "\t" $l}}{{end}}{{end}}
+{{- if ne (len $c) 5}}{{httpError 404}}{{end}}
+{{- $d := readFile (print "/texts/en/guides/" $g ".md") | splitFrontMatter}}
+{{- $tit := index $c 3}}{{$desc := index $c 4}}{{$atu := index $c 1}}{{$pub := index $c 2}}
+{{- $base := env "URL_PUBLICA"}}{{$url := print $base "/en/guias/" $g}}
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{html $tit}} · Grimório</title>
+<meta name="description" content="{{html $desc}}">
+<link rel="canonical" href="{{$url}}">
+{{include "/components/site-alternates.html"}}
+<meta name="theme-color" content="#130d0f">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Grimório">
+<meta property="og:url" content="{{$url}}">
+<meta property="og:title" content="{{html $tit}}">
+<meta property="og:description" content="{{html $desc}}">
+<meta property="og:image" content="{{$base}}/images/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/app/estilo.css">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Article","headline":{{toJson $tit}},"description":{{toJson $desc}},"inLanguage":"en-US",
+  "datePublished":{{toJson $pub}},"dateModified":{{toJson $atu}},"mainEntityOfPage":{{toJson $url}},
+  "image":{{toJson (print $base "/images/preview.png")}},
+  "author":{"@type":"Organization","name":"Grimório","url":{{toJson (print $base "/en/")}}},
+  "publisher":{"@type":"Organization","name":"Grimório","url":{{toJson (print $base "/en/")}},
+   "logo":{"@type":"ImageObject","url":{{toJson (print $base "/images/icon-192.png")}}}}},
+ {"@type":"BreadcrumbList","itemListElement":[
+  {"@type":"ListItem","position":1,"name":"Grimório","item":{{toJson (print $base "/en/")}}},
+  {"@type":"ListItem","position":2,"name":"Guides","item":{{toJson (print $base "/en/guias/")}}},
+  {"@type":"ListItem","position":3,"name":{{toJson $tit}},"item":{{toJson $url}}}]}
+]}
+</script>
+<script src="/js/site-theme.js"></script>
+<script src="/js/site-textos-en.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-count.js" defer></script>
+<script src="/js/site-nav.js" defer></script>
+</head>
+<body>
+{{include "/components/en/site-header.html" "guias"}}
+<main id="conteudo">
+  <article class="artigo larg">
+    <p class="trilha"><a href="/en/">Grimório</a> › <a href="/en/guias/">Guides</a></p>
+    <h1>{{html $tit}}</h1>
+    <p class="lead">{{html $desc}}</p>
+    <p class="data">Updated on <time datetime="{{$atu}}">{{toDate "2006-01-02" $atu | date "01/02/2006"}}</time></p>
+    <div class="texto">
+{{markdown $d.Body}}
+    </div>
+    <aside class="chamada" aria-labelledby="t-chamada">
+      <h2 id="t-chamada">Build your campaign on Grimório</h2>
+      <p>Sessions in scenes, NPCs and places, searchable books, the map and the players' table in one place. Free, for any system.</p>
+      {{if .Cookie "GRIMORIO_LEMBRAR"}}<a class="btn" href="/#/campanhas">Open my campaigns</a>{{else}}<a class="btn" href="/en/login?criar=1">Create a free account</a>{{end}}
+    </aside>
+    {{- $outros := 0}}{{range $l := splitList "\n" $lista}}{{if and $l (not (hasPrefix (print $g "\t") $l))}}{{$outros = add $outros 1}}{{end}}{{end}}
+    {{- if $outros}}
+    <nav class="relacionados" aria-labelledby="t-mais">
+      <h2 id="t-mais">Other guides</h2>
+      {{include "/components/en/site-guide-list.html" $lista 3 $g}}
+    </nav>
+    {{- end}}
+  </article>
+</main>
+{{include "/components/en/site-footer.html"}}
+</body>
+</html>

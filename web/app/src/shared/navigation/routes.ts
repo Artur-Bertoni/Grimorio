@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import type { Papel } from '@/shared/state/app-store'
 import type { Vocab } from '@/shared/lib/vocab'
 
@@ -16,7 +17,7 @@ export type View =
   | 'consulta'
 
 export type Rota =
-  | { tela: 'campanhas'; sub?: string }
+  | { tela: 'campanhas'; sub?: string; id?: number }
   | { tela: 'configuracoes'; sub: string }
   | { tela: 'administracao'; sub: string }
   | { tela: 'campanha'; cid: number; view: View; sub: string; extra: string }
@@ -133,8 +134,13 @@ export function atualizaRota(r: Rota): Rota {
 }
 
 function lerPartes(p: string[]): Rota | null {
-  if (p[0] === 'campanhas')
-    return p[1] === 'descobrir' ? { tela: 'campanhas', sub: 'descobrir' } : { tela: 'campanhas' }
+  if (p[0] === 'campanhas') {
+    if (p[1] !== 'descobrir') return { tela: 'campanhas' }
+    const id = Number(p[2])
+    return Number.isInteger(id) && id > 0
+      ? { tela: 'campanhas', sub: 'descobrir', id }
+      : { tela: 'campanhas', sub: 'descobrir' }
+  }
   if (p[0] === 'administracao') return { tela: 'administracao', sub: p[1] ?? '' }
   if (p[0] === 'configuracoes')
     return p[1] === 'sistema' ? { tela: 'administracao', sub: p[2] ?? '' } : { tela: 'configuracoes', sub: p[1] ?? '' }
@@ -150,7 +156,10 @@ export function lerRota(hash: string): Rota | null {
 }
 
 export function formatarRota(r: Rota): string {
-  if (r.tela === 'campanhas') return '#/campanhas' + (r.sub === 'descobrir' ? '/descobrir' : '')
+  if (r.tela === 'campanhas') {
+    if (r.sub !== 'descobrir') return '#/campanhas'
+    return '#/campanhas/descobrir' + (r.id ? '/' + r.id : '')
+  }
   if (r.tela === 'configuracoes') return '#/configuracoes' + (r.sub ? '/' + encodeURIComponent(r.sub) : '')
   if (r.tela === 'administracao') return '#/administracao' + (r.sub ? '/' + encodeURIComponent(r.sub) : '')
   const base = '#/c/' + r.cid + '/' + NOME_TELA[r.view]
@@ -165,14 +174,14 @@ type RotaDaCampanha = Extract<Rota, { tela: 'campanha' }>
 
 export function rotuloDaSecao(k: string, Vm: Vocab): string {
   const R: Record<string, string> = {
-    resumos: 'Resumos',
-    mural: 'Mural',
+    resumos: t('Resumos'),
+    mural: t('Mural'),
     jogadores: Vm('jogadores'),
     ev: Vm('evidencias'),
-    quem: 'Quem é quem',
+    quem: t('Quem é quem'),
     regras: Vm('referencia'),
     fichas: Vm('fichas'),
-    notas: 'Minhas anotações',
+    notas: t('Minhas anotações'),
   }
   return R[k] ?? k
 }
@@ -188,15 +197,21 @@ export function secoesDaTela(v: ViewDoJogador, Vm: Vocab): [string, string][] {
 }
 
 export function rotuloDaVisao(vmin: Vocab): string {
-  return 'Visão dos ' + vmin('jogadores')
+  const r = t('Visão dos {{jogadores}}', { jogadores: vmin('jogadores') })
+  return r.charAt(0).toUpperCase() + r.slice(1)
+}
+
+export function semPartes(abas: Aba[], desligadas: readonly string[]): Aba[] {
+  if (!desligadas.length) return abas
+  return abas.filter((a) => !desligadas.includes(a.id === 'mesa' ? 'visao' : a.id))
 }
 
 export function abasDaCampanha(papel: Papel | null, Vm: Vocab, vmin: Vocab): Aba[] {
   const mapa: Aba = { id: 'mapa', view: 'mapa', sub: '', rotulo: Vm('mapa'), icone: 'mapa' }
   if (papel !== 'MESTRE') {
     return [
-      { id: 'diario', view: 'diario', sub: '', rotulo: 'Diário', icone: 'diario' },
-      { id: 'descobertas', view: 'descobertas', sub: '', rotulo: 'Descobertas', icone: 'descobertas' },
+      { id: 'diario', view: 'diario', sub: '', rotulo: t('Diário'), icone: 'diario' },
+      { id: 'descobertas', view: 'descobertas', sub: '', rotulo: t('Descobertas'), icone: 'descobertas' },
       { id: 'personagem', view: 'personagem', sub: '', rotulo: Vm('meuPersonagem'), icone: 'personagem' },
       mapa,
       { id: 'consulta', view: 'consulta', sub: '', rotulo: Vm('consulta'), icone: 'consulta' },
@@ -205,9 +220,9 @@ export function abasDaCampanha(papel: Papel | null, Vm: Vocab, vmin: Vocab): Aba
   return [
     { id: 'home', view: 'home', sub: '', rotulo: Vm('campanha'), icone: 'home' },
     { id: 'sessoes', view: 'sessoes', sub: '', rotulo: Vm('sessoes'), icone: 'sessoes' },
-    { id: 'elenco', view: 'elenco', sub: '', rotulo: 'Elenco', icone: 'elenco' },
-    { id: 'biblioteca', view: 'biblioteca', sub: '', rotulo: 'Biblioteca', icone: 'biblioteca' },
-    { id: 'mesa', view: 'mesa', sub: '', rotulo: rotuloDaVisao(vmin), curto: 'Visão', icone: 'olho' },
+    { id: 'elenco', view: 'elenco', sub: '', rotulo: t('Elenco'), icone: 'elenco' },
+    { id: 'biblioteca', view: 'biblioteca', sub: '', rotulo: t('Biblioteca'), icone: 'biblioteca' },
+    { id: 'mesa', view: 'mesa', sub: '', rotulo: rotuloDaVisao(vmin), curto: t('Visão'), icone: 'olho' },
     mapa,
   ]
 }
@@ -235,7 +250,8 @@ function rotaDoJogador(r: RotaDaCampanha): RotaDaCampanha {
 }
 
 function rotaDoMestre(r: RotaDaCampanha): RotaDaCampanha {
-  const fichas: RotaDaCampanha = { ...r, view: 'elenco', sub: 'fichas', extra: '' }
+  const fichas: RotaDaCampanha = { ...r, view: 'elenco', sub: 'personagens', extra: '' }
+  if (r.view === 'elenco' && (r.sub === 'fichas' || r.sub === 'npcs')) return fichas
   if (r.view === 'mesa' && r.sub === 'fichas') return fichas
   if (!ehTelaDoJogador(r.view)) return r
   const sub = secaoDaTela(r.view, r.sub)

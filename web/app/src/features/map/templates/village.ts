@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { espalha } from './molds-common'
 import {
   encosta,
@@ -68,15 +69,15 @@ function mobiliaVila(p: Planta, v: Vila): void {
   if (t) {
     encosta(p, t, 'altar', 2, 1)
     for (let b = 0; b < 3; b++) noMeio(p, t, 'mesa', 2, 1)
-    marca(p, 'Templo', t.x + t.w / 2, t.y - 0.4, 'ouro')
-    naSala(p, t, 'Sacerdote', 1)
+    marca(p, traduz('Templo'), t.x + t.w / 2, t.y - 0.4, 'ouro')
+    naSala(p, t, traduz('Sacerdote'), 1)
   }
   if (f) {
     encosta(p, f, 'lareira', 1, 1, { bloq: 'parede' })
     noMeio(p, f, 'bigorna', 1, 1)
     encosta(p, f, 'barril', 1, 1)
-    marca(p, 'Ferreiro', f.x + f.w / 2, f.y - 0.4, 'ouro')
-    naSala(p, f, 'Ferreiro', 1)
+    marca(p, traduz('Ferreiro'), f.x + f.w / 2, f.y - 0.4, 'ouro')
+    naSala(p, f, traduz('Ferreiro'), 1)
   }
   for (const s of v.casas) {
     encosta(p, s, 'cama', 1, 2, { cor: r.um(['#7a2e2e', '#2e4a7a', '#4a6a2e']) })
@@ -112,9 +113,9 @@ export function vila(r: Sorteio): Planta {
   }
   espalha(p, 70, () => (r.chance(0.7) ? 'arvore' : 'arbusto'), true)
   if (mobLivre(p, rx + 1, 2, 1, 2)) obj(p, 'carroca', rx + 1, 2, 1, 2, { bloq: 'janela' })
-  npcs(p, 'Guarda', 2, cx - pw, cy - ph, pw * 2, ph * 2)
-  npcs(p, 'Mercador', 1, cx - pw, cy - ph, pw * 2, ph * 2)
-  npcs(p, 'Aldeão', 2, cx - pw - 2, cy - ph - 2, pw * 2 + 4, ph * 2 + 4)
+  npcs(p, traduz('Guarda'), 2, cx - pw, cy - ph, pw * 2, ph * 2)
+  npcs(p, traduz('Mercador'), 1, cx - pw, cy - ph, pw * 2, ph * 2)
+  npcs(p, traduz('Aldeão'), 2, cx - pw - 2, cy - ph - 2, pw * 2 + 4, ph * 2 + 4)
   pjs(p, 0, ry - 1, 4, 2)
   return p
 }

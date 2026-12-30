@@ -9,6 +9,7 @@ import br.com.grimorio.config.AppProps;
 import br.com.grimorio.model.Usuario;
 import br.com.grimorio.security.Auditoria;
 import br.com.grimorio.security.Freio;
+import br.com.grimorio.service.Idioma;
 import br.com.grimorio.service.DuasEtapasService;
 import br.com.grimorio.service.SuporteService;
 import br.com.grimorio.service.UsuarioService;
@@ -86,10 +87,11 @@ public class PublicoController {
         }
         String base = urlPublica;
         Thread.ofVirtual().name("redefinicao").start(() -> usuarios.pedirRedefinicao(chave).ifPresent(par -> {
+            Idioma idioma = Idioma.de(par.getKey().getIdioma());
             String link = UriComponentsBuilder.fromUriString(base)
-                    .path("/login").queryParam("redefinir", par.getValue()).toUriString();
+                    .path(idioma.caminho("/login")).queryParam("redefinir", par.getValue()).toUriString();
             try {
-                email.enviarModelo(par.getKey().getEmail(), "redefinir-senha", Map.of(
+                email.enviarModelo(par.getKey().getEmail(), idioma, "redefinir-senha", Map.of(
                         "nome", par.getKey().nomeVisivel(), "login", par.getKey().getLogin(), "link", link, "site", base));
             } catch (Exception e) {
                 log.warn("E-mail de redefinicao nao saiu para a conta {}: {}", par.getKey().getId(), e.toString());

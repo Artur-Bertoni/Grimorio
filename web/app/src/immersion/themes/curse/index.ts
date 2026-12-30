@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Rajada, Rotulos } from '@/immersion/types'
 import ambiente from './ambient'
@@ -11,17 +12,39 @@ import './theme.css'
 /* ---------- PALAVRAS ---------- */
 
 const ROTULOS: Rotulos = {
-  critico: 'O feitiço se cumpre',
-  falha: 'A maldição se volta',
-  combate: 'Os selos se rompem',
-  vitoria: 'O selo se fecha',
-  nivel: 'Um novo poder desperta',
-  queda: 'Levado pela maldição',
-  descanso: 'Círculo de proteção',
-  mensagem: 'Um sussurro',
-  carregando: 'Desenhando o círculo',
-  despertando: 'A maldição desperta',
-  salvou: 'Selado com uma runa',
+  get critico() {
+    return t('O feitiço se cumpre')
+  },
+  get falha() {
+    return t('A maldição se volta')
+  },
+  get combate() {
+    return t('Os selos se rompem')
+  },
+  get vitoria() {
+    return t('O selo se fecha')
+  },
+  get nivel() {
+    return t('Um novo poder desperta')
+  },
+  get queda() {
+    return t('Levado pela maldição')
+  },
+  get descanso() {
+    return t('Círculo de proteção')
+  },
+  get mensagem() {
+    return t('Um sussurro')
+  },
+  get carregando() {
+    return t('Desenhando o círculo')
+  },
+  get despertando() {
+    return t('A maldição desperta')
+  },
+  get salvou() {
+    return t('Selado com uma runa')
+  },
 }
 
 /* ---------- RAJADAS ---------- */
@@ -160,25 +183,31 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos: ROTULOS,
-  dicas: [
-    'Procurando um feitiço esquecido? Dentro da campanha, a tecla / ou Ctrl+K abre a busca.',
-    'O encanto saiu errado? Ctrl+Z desfaz o que acabou de remover.',
-    'Cada bloco tem o próprio lápis: edita ali mesmo e grava sozinho.',
-    'Arraste pelas três barrinhas para mudar a ordem das coisas.',
-    'O ? ao lado do título abre o tour daquela aba.',
-    'Na Biblioteca, o chip Veem ou Não veem decide quem lê cada livro.',
-    'Em Configurações › Imersão a magia fica mais forte ou mais contida.',
-    'No painel da sessão, o ✓ do elenco libera a pessoa para a mesa na hora.',
-  ],
-  vazio: [
-    'O círculo está vazio. Por enquanto.',
-    'Nenhum nome escrito neste grimório.',
-    'O selo ainda não foi quebrado.',
-    'Só cinzas de vela nesta prateleira.',
-    'Nenhuma alma respondeu ao chamado.',
-    'O caldeirão espera o primeiro ingrediente.',
-  ],
-  prologo: 'Pise dentro do círculo e diga as palavras: toda maldição começa com uma promessa.',
+  get dicas() {
+    return [
+      t('Procurando um feitiço esquecido? Dentro da campanha, a tecla / ou Ctrl+K abre a busca.'),
+      t('O encanto saiu errado? Ctrl+Z desfaz o que acabou de remover.'),
+      t('Cada bloco tem o próprio lápis: edita ali mesmo e grava sozinho.'),
+      t('Arraste pelas três barrinhas para mudar a ordem das coisas.'),
+      t('O ? ao lado do título abre o tour daquela aba.'),
+      t('Na Biblioteca, o olho de cada livro decide quem lê.'),
+      t('Em Configurações › Imersão a magia fica mais forte ou mais contida.'),
+      t('No painel da sessão, o olho do elenco mostra a pessoa à mesa na hora.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('O círculo está vazio. Por enquanto.'),
+      t('Nenhum nome escrito neste grimório.'),
+      t('O selo ainda não foi quebrado.'),
+      t('Só cinzas de vela nesta prateleira.'),
+      t('Nenhuma alma respondeu ao chamado.'),
+      t('O caldeirão espera o primeiro ingrediente.'),
+    ]
+  },
+  get prologo() {
+    return t('Pise dentro do círculo e diga as palavras: toda maldição começa com uma promessa.')
+  },
   dado: DADO,
   quique: {
     n: 8,

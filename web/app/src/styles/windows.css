@@ -140,7 +140,8 @@
   border: 1px solid var(--line2);
   border-radius: var(--r-xs);
   overflow: hidden;
-  cursor: zoom-in;
+  cursor: var(--cursor-amplia, zoom-in);
+  --cursor-leitura: var(--cursor-amplia);
   background: var(--bg3);
 }
 .fichaimg:hover {
@@ -186,7 +187,8 @@
   padding: var(--s-2) var(--s-2);
   border-radius: var(--r);
   border: 1px solid transparent;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   text-align: left;
   width: 100%;
 }
@@ -519,7 +521,53 @@ mark,
   top: max(0.75rem, env(safe-area-inset-top, 0px));
   right: max(0.75rem, env(safe-area-inset-right, 0px));
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--s-2);
+}
+.projso {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
+}
+.projso:focus-visible {
+  outline: none;
+}
+.projso img {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+}
+.projdica {
+  position: absolute;
+  bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  color: var(--fg);
+  font-size: var(--fs-3);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity var(--dur-3) var(--ease);
+}
+.projdica.foi {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .projdica {
+    transition: none;
+  }
 }
 .projnav {
   position: absolute;

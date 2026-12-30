@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import {
   encosta,
   janelas,
@@ -23,30 +24,44 @@ import {
 export const CORES_CARRO: [string, ...string[]] = ['#7a2a2a', '#2a4a7a', '#bdbdbd', '#2e2e2e', '#c9a04a']
 
 const NOME_NO_HOSPITAL: Record<string, string> = {
-  enfermaria: 'Enfermaria',
-  cirurgia: 'Cirurgia',
-  laboratorio: 'Laboratório',
-  almoxarifado: 'Almoxarifado',
-  escritorio: 'Escritório',
-  necroterio: 'Necrotério',
-  contencao: 'Contenção',
+  get enfermaria() {
+    return traduz('Enfermaria')
+  },
+  get cirurgia() {
+    return traduz('Cirurgia')
+  },
+  get laboratorio() {
+    return traduz('Laboratório')
+  },
+  get almoxarifado() {
+    return traduz('Almoxarifado')
+  },
+  get escritorio() {
+    return traduz('Escritório')
+  },
+  get necroterio() {
+    return traduz('Necrotério')
+  },
+  get contencao() {
+    return traduz('Contenção')
+  },
 }
 
 const ALAS_DO_HOSPITAL: Record<string, (p: Planta, s: Sala) => void> = {
   enfermaria: (p, s) => {
     for (let i = 0; i < Math.floor(s.w / 2); i++) encosta(p, s, 'maca', 1, 2)
-    naSala(p, s, 'Paciente', 1)
+    naSala(p, s, traduz('Paciente'), 1)
   },
   cirurgia: (p, s) => {
     noMeio(p, s, 'mesaCirurgia', 1, 2)
     encosta(p, s, 'bancada', 2, 1)
-    naSala(p, s, 'Cirurgião', 1)
+    naSala(p, s, traduz('Cirurgião'), 1)
   },
   laboratorio: (p, s) => {
     encosta(p, s, 'bancada', 2, 1)
     encosta(p, s, 'bancada', 2, 1)
     encosta(p, s, 'tanque', 1, 1)
-    naSala(p, s, 'Pesquisador', 1)
+    naSala(p, s, traduz('Pesquisador'), 1)
   },
   almoxarifado: (p, s) => {
     encosta(p, s, 'estante', 1, 2)
@@ -59,7 +74,7 @@ const ALAS_DO_HOSPITAL: Record<string, (p: Planta, s: Sala) => void> = {
   contencao: (p, s) => {
     noMeio(p, s, 'tanque', 1, 1)
     noMeio(p, s, 'tanque', 1, 1)
-    naSala(p, s, 'Criatura', 1)
+    naSala(p, s, traduz('Criatura'), 1)
   },
   necroterio: (p, s) => {
     for (let j = 0; j < 2; j++) encosta(p, s, 'maca', 1, 2)
@@ -147,12 +162,12 @@ export function hospital(r: Sorteio): Planta {
     if (nm) marca(p, nm, s.x + s.w / 2, s.y + (s.y < yc ? 0.5 : s.h - 0.5))
   }
   const tranc = r.pick(salas.filter((s) => s.y < yc))
-  if (tranc) marca(p, 'Porta trancada', tranc.x + tranc.w / 2, yc + 0.4, 'sangue')
+  if (tranc) marca(p, traduz('Porta trancada'), tranc.x + tranc.w / 2, yc + 0.4, 'sangue')
   encosta(p, rec, 'balcao', 3, 1, { bloq: 'janela' })
   varios(p, rec, 'cadeira', 3, encosta)
   varios(p, rec, 'vaso', 1, encosta)
-  naSala(p, rec, 'Plantonista', 1)
-  poe(p, 'Segurança', [corr.x, corr.y, corr.w, corr.h], true)
+  naSala(p, rec, traduz('Plantonista'), 1)
+  poe(p, traduz('Segurança'), [corr.x, corr.y, corr.w, corr.h], true)
   const py = yBot + hBot + 1
   for (let cx = 1; cx < C - 2; cx += 2) {
     if (cx >= rx - 1 && cx <= rx + rw) continue

@@ -21,7 +21,7 @@ function navegador() {
 
 const br = await chromium.launch({ executablePath: navegador() });
 const pg = await (await br.newContext({ deviceScaleFactor: 1 })).newPage();
-await pg.goto(B + '/login');
+await pg.goto(B + '/pt/login');
 await pg.evaluate(() => localStorage.setItem('grim_tema', 'sangue'));
 await pg.goto(B + '/');
 await pg.locator('#brandHome .sigil').waitFor();

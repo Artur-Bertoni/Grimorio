@@ -25,6 +25,13 @@ const TEMAS: Record<IdTema, () => Promise<Modulo>> = {
   ouro: () => import('./themes/gold/index'),
   maldicao: () => import('./themes/curse/index'),
   vapor: () => import('./themes/steampunk/index'),
+  pirata: () => import('./themes/pirate/index'),
+  hacker: () => import('./themes/hacker/index'),
+  esqueleto: () => import('./themes/skeleton/index'),
+  natal: () => import('./themes/christmas/index'),
+  halloween: () => import('./themes/halloween/index'),
+  anonovo: () => import('./themes/new-year/index'),
+  pascoa: () => import('./themes/easter/index'),
 }
 
 const AMBIENTES: Record<IdTema, () => Promise<ModuloAmbiente>> = {
@@ -44,6 +51,13 @@ const AMBIENTES: Record<IdTema, () => Promise<ModuloAmbiente>> = {
   ouro: () => import('./themes/gold/ambient'),
   maldicao: () => import('./themes/curse/ambient'),
   vapor: () => import('./themes/steampunk/ambient'),
+  pirata: () => import('./themes/pirate/ambient'),
+  hacker: () => import('./themes/hacker/ambient'),
+  esqueleto: () => import('./themes/skeleton/ambient'),
+  natal: () => import('./themes/christmas/ambient'),
+  halloween: () => import('./themes/halloween/ambient'),
+  anonovo: () => import('./themes/new-year/ambient'),
+  pascoa: () => import('./themes/easter/ambient'),
 }
 
 export const IDS = Object.keys(TEMAS) as IdTema[]
@@ -61,10 +75,16 @@ function completa(m: Manifesto): Manifesto {
     ...m,
     movimento: { ...MANIFESTO_PADRAO.movimento, ...m.movimento },
     eventos: { ...MANIFESTO_PADRAO.eventos, ...m.eventos },
-    rotulos: { ...MANIFESTO_PADRAO.rotulos, ...m.rotulos },
+    get rotulos() {
+      return { ...MANIFESTO_PADRAO.rotulos, ...m.rotulos }
+    },
     mapa: { ...MANIFESTO_PADRAO.mapa, ...m.mapa },
-    dicas: m.dicas.length ? m.dicas : MANIFESTO_PADRAO.dicas,
-    vazio: m.vazio.length ? m.vazio : MANIFESTO_PADRAO.vazio,
+    get dicas() {
+      return m.dicas.length ? m.dicas : MANIFESTO_PADRAO.dicas
+    },
+    get vazio() {
+      return m.vazio.length ? m.vazio : MANIFESTO_PADRAO.vazio
+    },
   }
 }
 

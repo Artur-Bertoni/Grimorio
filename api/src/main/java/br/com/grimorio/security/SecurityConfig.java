@@ -119,6 +119,12 @@ public class SecurityConfig {
                         res.getWriter().write("{\"erro\":\"digite o código do app autenticador\",\"codigo\":\"duas-etapas\"}");
                         return;
                     }
+                    if (ex instanceof LoginComDuasEtapas.ContaBloqueada b) {
+                        freioLogin.acertou(req);
+                        Auditoria.evento("login-bloqueado", b.conta().getId(), "");
+                        res.getWriter().write(Bloqueio.json(b.conta()));
+                        return;
+                    }
                     freioLogin.errou(req);
                     if (ex instanceof LoginComDuasEtapas.CodigoErrado) {
                         res.getWriter().write("{\"erro\":\"código errado ou vencido\",\"codigo\":\"codigo-errado\"}");

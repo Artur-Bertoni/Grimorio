@@ -1,6 +1,6 @@
 # Imersão: como funciona e como estender
 
-Cada um dos 16 temas é um mundo: tem paleta (`theme/themes.ts`), estilo (`styles.css`) e, desde 16/12/2026, um
+Cada um dos 23 temas é um mundo: tem paleta (`theme/themes.ts`), estilo (`styles.css`) e, desde 16/12/2026, um
 **manifesto de imersão** com ambiente vivo, assinatura de movimento, transições, reações aos eventos do jogo, sons,
 cursor e palavras próprias. O contrato completo (o que cada parte pode fazer, os limites de orçamento e a lista de
 conferência) está em [CONTRACT.md](CONTRACT.md). Este arquivo é o mapa.
@@ -25,8 +25,12 @@ web/app/src/immersion/
   murmur.ts       o murmúrio sem palavras (formantes, coro, eco) no crítico, na falha e nos Momentos; murmur-plan.ts
                   é a parte pura (vogais, contornos de cada momento, o plano das sílabas), testada no Vitest
   EventStage.tsx  o palco onde faixas e cinemas aparecem
+  kit/            o que os temas novos dividem: manifesto, cenário, cinema, gestos, figuras em 3D (sculpt.ts), passagens ao
+                  fundo (passage.ts), silhuetas (figures.ts), pincéis (paint.ts) e chão e sombra (ground.ts)
+  block-scene.ts  a cena que nasce atrás do conteúdo do bloco ao passar o mouse
+  theme-panels.tsx, theme-card.tsx  a escolha de tema, em painéis por estilo
   dice3d/         os dados em 3D (Three.js + cannon-es, pedaços tres, tres-nucleo e fisica, só descem ao rolar)
-  themes/{pasta}/ index.ts (o manifesto), ambient.ts, sounds.ts, soundscape.ts, murmur.ts, sky.ts, cursor.ts, cinema.ts, transitions.ts, theme.css e
+  themes/{pasta}/ index.ts (o manifesto), ambient.ts, sounds.ts, soundscape.ts, murmur.ts, sky.ts, passes.ts, block.ts, cursor.ts, cinema.ts, transitions.ts, theme.css e
                   extras (o Dossiê tem red-string.ts e board.ts, o quadro de pistas sobre a tela)
 ```
 
@@ -43,16 +47,20 @@ preferência fina desliga uma parte sem mudar o nível. Quando a máquina não a
 
 ## Acrescentar um tema
 
-1. A paleta entra em `TEMAS` (`theme/themes.ts`), como sempre (contraste testado em `quality`).
+1. A paleta entra em `TEMAS` (`theme/themes.ts`), como sempre (contraste testado em `quality`). Tema de data festiva leva
+   `festa`, com a data em `theme/seasons.ts`.
 2. Crie `immersion/themes/{pasta}/` com pelo menos `index.ts` (o `Manifesto`, `export default`) e `ambient.ts`
-   (o `Ambiente`, `export default`). Copie a pasta de um tema parecido e troque.
+   (o `Ambiente`, `export default`). Copie a pasta de um tema parecido e troque; os de 29/12/2026 usam o `kit/`, o
+   caminho mais curto.
 3. Registre o id em `TEMAS` e `AMBIENTES` de `registry.ts`, e em `IdTema` (`types.ts`). Se o ambiente
    deve aparecer nas páginas públicas, também em `site.ts`.
 4. `soundscape.ts` (a `Paisagem`, `export default`) e a linha do tema em `PAISAGENS` (`soundscape.ts`). Som baixo e
    contínuo; o que se repete vai em `p.vez` com intervalo sorteado.
 5. `theme.css` só com seletores `html[data-tema="{id}"]`, cor só por token (o teste `quality` lê estas folhas também;
    hex só dentro de `url("data:…")`). Inclui a ponta da barra de tarefa (`.tarefaponta::before`/`::after`).
-6. Passe a lista de conferência de [CONTRACT.md](CONTRACT.md#5-lista-de-conferência-do-tema) e olhe o tema no
+6. `passes.ts`, com três passagens que se revezam, e a `frase` em `TEMAS`; as fotos do cartão saem de
+   `node worlds.mjs` (`TEMAS={id}`), depois de uma linha em `CENAS`.
+7. Passe a lista de conferência de [CONTRACT.md](CONTRACT.md#5-lista-de-conferência-do-tema) e olhe o tema no
    Bestiário nos quatro níveis.
 
 ## Acrescentar um efeito ou evento

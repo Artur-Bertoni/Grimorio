@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import type { VozMurmurio } from './murmur-plan'
 import type { Manifesto, Movimento, Rajada } from './types'
 
@@ -57,14 +58,14 @@ export const MANIFESTO_PADRAO: Manifesto = {
       som: 'max',
       flash: { cor: 'gold2', forca: 0.5 },
       rajada: FAISCAS,
-      banner: (d) => ({ titulo: 'Crítico', sub: d.valor === undefined ? '' : String(d.valor), ms: 1400 }),
+      banner: (d) => ({ titulo: t('Crítico'), sub: d.valor === undefined ? '' : String(d.valor), ms: 1400 }),
     },
     'dado:falha': {
       som: 'min',
       flash: { cor: 'blood', forca: 0.45 },
       tremor: 6,
       rajada: CACOS,
-      banner: (d) => ({ titulo: 'Falha', sub: d.valor === undefined ? '' : String(d.valor), ms: 1400 }),
+      banner: (d) => ({ titulo: t('Falha'), sub: d.valor === undefined ? '' : String(d.valor), ms: 1400 }),
     },
     'dado:rolou': { som: 'cai' },
     'sessao:inicio': {
@@ -77,13 +78,13 @@ export const MANIFESTO_PADRAO: Manifesto = {
       flash: { cor: 'blood', forca: 0.35 },
       tremor: 4,
       abafa: 2400,
-      banner: () => ({ titulo: 'Combate', ms: 1800 }),
+      banner: () => ({ titulo: t('Combate'), ms: 1800 }),
     },
     'combate:fim': {
       som: 'vitoria',
       clima: 'normal',
       rajada: CURA,
-      banner: () => ({ titulo: 'Fim do combate', ms: 1600 }),
+      banner: () => ({ titulo: t('Fim do combate'), ms: 1600 }),
     },
     dano: {
       som: 'dano',
@@ -97,7 +98,7 @@ export const MANIFESTO_PADRAO: Manifesto = {
       som: 'nivel',
       flash: { cor: 'gold2', forca: 0.4 },
       rajada: { ...FAISCAS, n: 80, forma: 'estrela', gravidade: -60 },
-      banner: (d) => ({ titulo: 'Subiu de nível', sub: d.quem ?? '', ms: 2600 }),
+      banner: (d) => ({ titulo: t('Subiu de nível'), sub: d.quem ?? '', ms: 2600 }),
     },
     queda: {
       som: 'queda',
@@ -105,12 +106,12 @@ export const MANIFESTO_PADRAO: Manifesto = {
       abafa: 4000,
       banner: (d) => ({ titulo: d.quem ?? '', sub: d.texto ?? '', solene: true, ms: 3600 }),
     },
-    descanso: { som: 'descanso', clima: 'descanso', banner: () => ({ titulo: 'Descanso', ms: 2600 }) },
+    descanso: { som: 'descanso', clima: 'descanso', banner: () => ({ titulo: t('Descanso'), ms: 2600 }) },
     mensagem: {
       som: 'mensagem',
       banner: (d) => ({
         titulo: d.texto ?? '',
-        sub: d.privado ? 'Só para você' : 'Mensagem',
+        sub: d.privado ? t('Só para você') : t('Mensagem'),
         classe: 'mensagem',
         ms: 7000,
       }),
@@ -122,20 +123,46 @@ export const MANIFESTO_PADRAO: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos: {
-    critico: 'Crítico',
-    falha: 'Falha',
-    combate: 'Combate',
-    vitoria: 'Fim do combate',
-    nivel: 'Subiu de nível',
-    queda: 'Caiu',
-    descanso: 'Descanso',
-    mensagem: 'Mensagem',
-    carregando: 'Carregando',
-    despertando: 'Despertando o Grimório',
-    salvou: 'Salvo',
+    get critico() {
+      return t('Crítico')
+    },
+    get falha() {
+      return t('Falha')
+    },
+    get combate() {
+      return t('Combate')
+    },
+    get vitoria() {
+      return t('Fim do combate')
+    },
+    get nivel() {
+      return t('Subiu de nível')
+    },
+    get queda() {
+      return t('Caiu')
+    },
+    get descanso() {
+      return t('Descanso')
+    },
+    get mensagem() {
+      return t('Mensagem')
+    },
+    get carregando() {
+      return t('Carregando')
+    },
+    get despertando() {
+      return t('Despertando o Grimório')
+    },
+    get salvou() {
+      return t('Salvo')
+    },
   },
-  dicas: ['Dica: o mapa revela a névoa aos poucos, conforme a visão dos tokens.'],
-  vazio: ['Nada por aqui ainda.'],
+  get dicas() {
+    return [t('Dica: o mapa revela a névoa aos poucos, conforme a visão dos tokens.')]
+  },
+  get vazio() {
+    return [t('Nada por aqui ainda.')]
+  },
   prologo: '',
   dado: { corpo: 'bg4', numero: 'fg', borda: 'line2', rugosidade: 0.5, metal: 0.1 },
   quique: {

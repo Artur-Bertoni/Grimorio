@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import {
   type Casa,
   encosta,
@@ -95,7 +96,7 @@ export function nave(r: Sorteio): Planta {
       const ec = sala(p, ax - 1, alvo.y - 2, 2, 2, 'grade')
       portaSala(p, ec, 's', 0)
       portaSala(p, ec, 'n', 0)
-      marca(p, 'Câmara de descompressão', ax, alvo.y - 2.4, 'aviso')
+      marca(p, traduz('Câmara de descompressão'), ax, alvo.y - 2.4, 'aviso')
       eclusa = true
     }
   }
@@ -104,16 +105,16 @@ export function nave(r: Sorteio): Planta {
   obj(p, 'console', ponte.x + 1, ponte.y + 1, 2, 1)
   obj(p, 'console', ponte.x + 1, ponte.y + ponte.h - 2, 2, 1)
   obj(p, 'cadeira', ponte.x + ponte.w - 3, ponte.y + 4, 1, 1)
-  marca(p, 'Ponte', ponte.x + ponte.w / 2, ponte.y - 0.3, 'ouro')
+  marca(p, traduz('Ponte'), ponte.x + ponte.w / 2, ponte.y - 0.3, 'ouro')
   obj(p, 'reator', eng.x + 1, eng.y + 2, 3, 3, { bloq: 'parede', forma: 'circ', folga: 0.3 })
   obj(p, 'reator', eng.x + 1, eng.y + eng.h - 5, 3, 3, { bloq: 'parede', forma: 'circ', folga: 0.3 })
-  marca(p, 'Engenharia', eng.x + eng.w / 2, eng.y - 0.3, 'ouro')
+  marca(p, traduz('Engenharia'), eng.x + eng.w / 2, eng.y - 0.3, 'ouro')
   for (const s of salas) ALAS_DA_NAVE[s.tipo ?? '']?.(p, s)
-  poe(p, 'Capitão', [ponte.x + ponte.w - 3, ponte.y + 1, 2, ponte.h - 2], true)
-  poe(p, 'Androide', [eng.x, eng.y, eng.w, eng.h], true)
-  npcs(p, 'Tripulante', 2, corr.x, corr.y, corr.w, corr.h)
+  poe(p, traduz('Capitão'), [ponte.x + ponte.w - 3, ponte.y + 1, 2, ponte.h - 2], true)
+  poe(p, traduz('Androide'), [eng.x, eng.y, eng.w, eng.h], true)
+  npcs(p, traduz('Tripulante'), 2, corr.x, corr.y, corr.w, corr.h)
   const carga = salas.find((s) => s.tipo === 'carga') ?? salas.at(-1)
-  if (carga) naSala(p, carga, 'Intruso', 1)
+  if (carga) naSala(p, carga, traduz('Intruso'), 1)
   pjs(p, eclusa ? ax - 3 : x0 + 4, y0, 6, 2)
   return p
 }

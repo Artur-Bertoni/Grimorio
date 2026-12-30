@@ -135,6 +135,39 @@ html[data-tema='sangue']
 html[data-tema='sangue'] :is(.cv .card, .qcard, .post, .resitem)::before {
   --sg-k: 0.55;
 }
+html.escorre-vivo[data-tema='sangue']
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  )::before {
+  visibility: hidden;
+}
+.escorrido {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  max-width: none;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.85;
+  transition: opacity var(--dur-3);
+}
+html[data-esquema='light'] .escorrido {
+  opacity: 0.68;
+}
+.escorrido.escorrido.sai {
+  opacity: 0;
+}
 html[data-tema='sangue']
   :is(.ccard, .cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .evcard):nth-child(3n + 2)::before {
   --sg-desvio: -9rem;
@@ -915,7 +948,8 @@ html[data-tema='cinza'] .cv .card:hover::before {
   align-items: center;
   gap: var(--s-3);
   padding: var(--s-3) var(--s-4);
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   list-style: none;
   transition: background-color var(--dur-1);
 }
@@ -979,7 +1013,7 @@ html[data-tema='cinza'] .cv .card:hover::before {
   -webkit-line-clamp: unset;
   display: block;
 }
-.nota {
+textarea.nota {
   width: 100%;
   max-width: 100%;
   min-width: min(100%, 18rem);
@@ -1262,7 +1296,7 @@ html[data-estilo='ficcao'] {
   letter-spacing: var(--tr-fino);
   color: var(--fg3);
   border: 1px solid var(--line);
-  border-radius: var(--rb);
+  border-radius: var(--rp);
   padding: 0.125rem var(--s-2);
   display: flex;
   gap: var(--s-1);
@@ -1312,7 +1346,7 @@ html[data-estilo='ficcao'] {
   gap: var(--s-2);
   align-items: center;
   padding: var(--s-1) var(--s-2);
-  border-radius: var(--rb);
+  border-radius: var(--rp);
   font-size: var(--fs-3);
   color: var(--fg2);
 }
@@ -1722,7 +1756,8 @@ html[data-estilo='ficcao'] .dadoface:is(.caiu, .crit, .falha) b {
   appearance: none;
   background: transparent;
   height: 1.5rem;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   --pct: 0%;
   filter: var(--sk-filtro, none);
 }
@@ -2156,6 +2191,20 @@ html:not([data-int='desligado']) .atmo::before {
 html {
   --mundo-cena-h: clamp(7rem, 24vh, 15rem);
 }
+html[data-gl]:is([data-int='epico'], [data-int='equilibrado']):is(
+    [data-tema='luar'],
+    [data-tema='sangue'],
+    [data-tema='dragao'],
+    [data-tema='neon'],
+    [data-tema='noir'],
+    [data-tema='veu'],
+    [data-tema='pergaminho'],
+    [data-tema='anonovo'],
+    [data-tema='cinza']
+  )
+  .atmo::before {
+  content: none;
+}
 html[data-int='epico'] .atmo::before {
   animation: mundocena 360s linear infinite;
 }
@@ -2183,4 +2232,21 @@ html[data-int='epico'] .atmo::before {
   html[data-estilo='ficcao'] .dadoface.rolando .dd {
     animation: none;
   }
+}
+
+/* ---------- O MUNDO DENTRO DO BLOCO SOB O MOUSE ---------- */
+
+.blocovivo {
+  position: absolute;
+  left: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+html
+  :is(.ccard, .cad, .pc, .seccols > .sec-wrap, .caixa, .sbody > .blk, .cv .card, .evcard, .qcard, .post, .resitem):has(
+    > .blocovivo
+  )::before {
+  animation: none !important;
+  opacity: 0.35 !important;
 }

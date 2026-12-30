@@ -1,6 +1,18 @@
 import { useState, type ReactNode } from 'react'
 import { fmt, formaDaArea, num, VISAO_PADRAO, type Elemento } from './map-geometry'
-import { CAMADAS, CLIMAS, CORES, FOG_MODOS, FORMAS_FOG, modoDoPainel, PAREDES, PONTAS } from './map-options'
+import {
+  barraDoPincel,
+  CAMADAS,
+  casasDaBarra,
+  CLIMAS,
+  CORES,
+  FOG_MODOS,
+  FORMAS_FOG,
+  modoDoPainel,
+  PAREDES,
+  PONTAS,
+} from './map-options'
+import { t } from '@/shared/i18n/i18n'
 import {
   abrir,
   camadaDe,
@@ -91,8 +103,8 @@ function Lapis({ e, nome }: Readonly<{ e: Elemento; nome: string }>) {
       type="button"
       className="edb ico"
       data-mp-ed={e.id}
-      title={'Editar ' + nome}
-      aria-label={'Editar ' + nome}
+      title={t('Editar {{nome}}', { nome })}
+      aria-label={t('Editar {{nome}}', { nome })}
       onClick={(ev) => editaElemento(e, ev.currentTarget)}
     >
       {LAPIS}
@@ -115,7 +127,7 @@ function ItemSel({
         className="mpnome"
         data-mp-sel={e.id}
         aria-pressed={sel}
-        title={(e.tipo === 'TOKEN' ? 'Centralizar ' : 'Selecionar ') + nome}
+        title={(e.tipo === 'TOKEN' ? t('Centralizar') + ' ' : t('Selecionar') + ' ') + nome}
         onClick={() => {
           selecionaIds([e.id])
           centraliza(e)
@@ -142,7 +154,7 @@ function Mapas({ novoMapa }: Readonly<Pick<Props, 'novoMapa'>>) {
   return (
     <Secao id="mapas" titulo={Vm('mapas')} chip={MP.lista.length}>
       <button type="button" className="btn sec m mpnovo" data-mp-novo onClick={(e) => novoMapa(e.currentTarget)}>
-        Novo {vmin('mapa')}
+        {t('Novo {{mapa}}', { mapa: vmin('mapa') })}
       </button>
       <ul className="mplista">
         {MP.lista.map((m) => (
@@ -158,7 +170,7 @@ function Mapas({ novoMapa }: Readonly<Pick<Props, 'novoMapa'>>) {
             >
               <span className="cresce">{m.nome}</span>
             </button>
-            {m.ativo && <span className="chip ok">Ativo</span>}
+            {m.ativo && <span className="chip ok">{t('Ativo')}</span>}
           </li>
         ))}
       </ul>
@@ -185,24 +197,24 @@ function Camadas() {
               className={'ibtn' + (oc ? ' on' : '')}
               data-mp-cvis={c}
               aria-pressed={oc}
-              title={'Esconder ' + nome + ' só para você'}
+              title={t('Esconder {{nome}} só para você', { nome })}
               onClick={() => {
                 MP.ocultas[c] = !MP.ocultas[c]
                 desenha()
                 mudou()
               }}
             >
-              {oc ? 'Oculta' : 'Visível'}
+              {oc ? t('Oculta') : t('Visível')}
             </button>
             <button
               type="button"
               className={'ibtn' + (tr ? ' on' : '')}
               data-mp-ctr={c}
               aria-pressed={tr}
-              title={'Trancar ' + nome + ': ninguém mexe no que está nela'}
+              title={t('Trancar {{nome}}: ninguém mexe no que está nela', { nome })}
               onClick={() => trancaCamada(c)}
             >
-              {tr ? 'Trancada' : 'Solta'}
+              {tr ? t('Trancada') : t('Solta')}
             </button>
           </li>
         )
@@ -217,38 +229,38 @@ function Selecao() {
   const tudoTrancado = sels.every((e) => e.bloqueado)
   const tudoVisivel = sels.every((e) => e.visivel !== false)
   return (
-    <Secao id="sel" titulo="Seleção" chip={sels.length} form>
+    <Secao id="sel" titulo={t('Seleção')} chip={sels.length} form>
       <div className="mpacoes">
         <button type="button" className="btn sec m" data-mp-sacao="trancar" onClick={() => acaoSelecao('trancar')}>
-          {tudoTrancado ? 'Destrancar' : 'Trancar'}
+          {tudoTrancado ? t('Destrancar') : t('Trancar')}
         </button>
         <button type="button" className="btn sec m" data-mp-sacao="visivel" onClick={() => acaoSelecao('visivel')}>
-          {tudoVisivel ? 'Esconder' : 'Mostrar'}
+          {tudoVisivel ? t('Esconder') : t('Mostrar')}
         </button>
         <button
           type="button"
           className="btn sec m"
           data-mp-sacao="frente"
-          title="Para cima de tudo o que está no mapa (])"
+          title={t('Para cima de tudo o que está no mapa (])')}
           onClick={() => acaoSelecao('frente')}
         >
-          Para a frente
+          {t('Para a frente')}
         </button>
         <button
           type="button"
           className="btn sec m"
           data-mp-sacao="tras"
-          title="Para baixo de tudo o que está no mapa ([)"
+          title={t('Para baixo de tudo o que está no mapa ([)')}
           onClick={() => acaoSelecao('tras')}
         >
-          Para trás
+          {t('Para trás')}
         </button>
         <button type="button" className="btn dang m" data-mp-sacao="remover" onClick={() => acaoSelecao('remover')}>
-          Remover
+          {t('Remover')}
         </button>
       </div>
       <label>
-        <span>Camada</span>
+        <span>{t('Camada')}</span>
         <select
           id="mpSelCamada"
           value=""
@@ -256,7 +268,7 @@ function Selecao() {
             if (e.target.value) acaoSelecao('camada', e.target.value)
           }}
         >
-          <option value="">Mover para…</option>
+          <option value="">{t('Mover para…')}</option>
           {CAMADAS.map((c) => (
             <option key={c} value={c}>
               {camadaNome(c)}
@@ -273,9 +285,9 @@ function EstiloDesenho() {
   const e = MP.estilo
   const temArea = !!MP.area && !!formaDaArea(MP.area, grade())
   return (
-    <Secao id="des" titulo="Estilo do desenho" form>
+    <Secao id="des" titulo={t('Estilo do desenho')} form>
       <label>
-        <span>Cor</span>
+        <span>{t('Cor')}</span>
         <select
           id="mpDesCor"
           defaultValue={e.cor}
@@ -283,7 +295,7 @@ function EstiloDesenho() {
             e.cor = ev.target.value
           }}
         >
-          {CORES.map(([v, r]) => (
+          {CORES().map(([v, r]) => (
             <option key={v} value={v}>
               {r}
             </option>
@@ -291,7 +303,7 @@ function EstiloDesenho() {
         </select>
       </label>
       <label>
-        <span>Espessura</span>
+        <span>{t('Espessura')}</span>
         <input
           id="mpDesEsp"
           type="number"
@@ -314,7 +326,7 @@ function EstiloDesenho() {
             e.preench = ev.target.checked ? 0.25 : 0
           }}
         />
-        <span>Preencher</span>
+        <span>{t('Preencher')}</span>
       </label>
       <label className="sw">
         <input
@@ -326,11 +338,11 @@ function EstiloDesenho() {
             e.vis = ev.target.checked
           }}
         />
-        <span>Visível para os {vmin('jogadores')}</span>
+        <span>{t('Visível para os {{jogadores}}', { jogadores: vmin('jogadores') })}</span>
       </label>
       {temArea && (
         <button type="button" className="btn sec m" data-mp-fixa onClick={fixaArea}>
-          Fixar a área no {vmin('mapa')}
+          {t('Fixar a área no {{mapa}}', { mapa: vmin('mapa') })}
         </button>
       )}
     </Secao>
@@ -338,22 +350,23 @@ function EstiloDesenho() {
 }
 
 function textoDaNevoa(fog: string, vmin: (k: string) => string): string {
-  if (fog === 'nenhum') return 'O ' + vmin('mapa') + ' aparece inteiro para os ' + vmin('jogadores') + '.'
-  if (fog === 'manual') return 'Só o que você revelar com áreas e com o pincel.'
-  return 'O que os personagens enxergam, mais as áreas que você revelar.'
+  if (fog === 'nenhum')
+    return t('O {{mapa}} aparece inteiro para os {{jogadores}}.', { mapa: vmin('mapa'), jogadores: vmin('jogadores') })
+  if (fog === 'manual') return t('Só o que você revelar com áreas e com o pincel.')
+  return t('O que os personagens enxergam, mais as áreas que você revelar.')
 }
 
 async function esquecerExplorado(): Promise<void> {
-  const sim = await confirmar('Todos voltam a ver só o que está à vista.', {
-    titulo: 'Esquecer o que foi explorado?',
-    sim: 'Esquecer',
+  const sim = await confirmar(t('Todos voltam a ver só o que está à vista.'), {
+    titulo: t('Esquecer o que foi explorado?'),
+    sim: t('Esquecer'),
   })
   if (!sim) return
   const gravou = await salvaRegras({ fogMemoria: true, fogVer: num(regras().fogVer, 0) + 1 }).then(
     () => true,
     () => false,
   )
-  if (gravou) aviso('Explorado esquecido', 'ok')
+  if (gravou) aviso(t('Explorado esquecido'), 'ok')
 }
 
 function Nevoa() {
@@ -364,9 +377,9 @@ function Nevoa() {
   return (
     <>
       <label>
-        <span>Névoa</span>
+        <span>{t('Névoa')}</span>
         <select id="mpFogModo" value={fog} onChange={(e) => salvaFog({ fog: e.target.value })}>
-          {FOG_MODOS.map(([v, t]) => (
+          {FOG_MODOS().map(([v, t]) => (
             <option key={v} value={v}>
               {t}
             </option>
@@ -383,7 +396,7 @@ function Nevoa() {
             checked={memoria}
             onChange={(e) => salvaFog({ fogMemoria: e.target.checked })}
           />
-          <span>Lembrar o que já foi explorado</span>
+          <span>{t('Lembrar o que já foi explorado')}</span>
         </label>
       )}
       {fog === 'visao' && memoria && (
@@ -396,13 +409,13 @@ function Nevoa() {
               void esquecerExplorado()
             }}
           >
-            Esquecer o explorado
+            {t('Esquecer o explorado')}
           </button>
         </div>
       )}
       {fog === 'visao' && (
         <label>
-          <span>Alcance padrão da visão (casas)</span>
+          <span>{t('Alcance padrão da visão (casas)')}</span>
           <input
             id="mpVisaoPadrao"
             type="number"
@@ -419,22 +432,6 @@ function Nevoa() {
         </label>
       )}
       {fog !== 'nenhum' && (
-        <label className="sw">
-          <input
-            type="checkbox"
-            role="switch"
-            id="mpFogComo"
-            checked={MP.comoJogador}
-            onChange={(e) => {
-              MP.comoJogador = e.target.checked
-              desenha()
-              mudou()
-            }}
-          />
-          <span>Ver como os {vmin('jogadores')} veem</span>
-        </label>
-      )}
-      {fog !== 'nenhum' && (
         <div className="mpacoes">
           <button
             type="button"
@@ -444,7 +441,7 @@ function Nevoa() {
               revelaTudo().catch(() => undefined)
             }}
           >
-            Revelar tudo
+            {t('Revelar tudo')}
           </button>
           <button
             type="button"
@@ -454,14 +451,14 @@ function Nevoa() {
               cobreTudo().catch(() => undefined)
             }}
           >
-            Cobrir tudo
+            {t('Cobrir tudo')}
           </button>
         </div>
       )}
       <label>
-        <span>Clima</span>
+        <span>{t('Clima')}</span>
         <select id="mpClima" value={r.clima || 'nenhum'} onChange={(e) => salvaFog({ clima: e.target.value })}>
-          {CLIMAS.map(([v, t]) => (
+          {CLIMAS().map(([v, t]) => (
             <option key={v} value={v}>
               {t}
             </option>
@@ -476,22 +473,22 @@ function FerramentaDeNevoa() {
   const { vmin } = useVocab()
   const pincel = MP.ferramenta === 'pincel'
   return (
-    <Secao id="pincel" titulo={pincel ? 'Pincel de névoa' : 'Nova área de névoa'} form>
+    <Secao id="pincel" titulo={pincel ? t('Pincel de névoa') : t('Nova área de névoa')} form>
       {fogModo() === 'nenhum' && (
         <div className="mpnota">
-          <p className="muted sm">A névoa está desligada neste {vmin('mapa')}.</p>
+          <p className="muted sm">{t('A névoa está desligada neste {{mapa}}.', { mapa: vmin('mapa') })}</p>
           <button
             type="button"
             className="btn sec m"
             data-mp-ajustes
             onClick={(e) => abreAjustesDoMapa(e.currentTarget)}
           >
-            Ligar nos ajustes
+            {t('Ligar nos ajustes')}
           </button>
         </div>
       )}
       <label>
-        <span>{pincel ? 'O pincel' : 'A área'}</span>
+        <span>{pincel ? t('O pincel') : t('A área')}</span>
         <select
           id="mpFogAcao"
           defaultValue={MP.fogRevela ? 'revela' : 'cobre'}
@@ -500,15 +497,15 @@ function FerramentaDeNevoa() {
             desenha()
           }}
         >
-          <option value="revela">Revela</option>
-          <option value="cobre">Cobre de novo</option>
+          <option value="revela">{t('Revela')}</option>
+          <option value="cobre">{t('Cobre de novo')}</option>
         </select>
       </label>
       {pincel ? (
         <OpcoesDoPincel />
       ) : (
         <label>
-          <span>Forma da área</span>
+          <span>{t('Forma da área')}</span>
           <select
             id="mpFogForma"
             defaultValue={MP.fogForma}
@@ -516,7 +513,7 @@ function FerramentaDeNevoa() {
               MP.fogForma = e.target.value
             }}
           >
-            {FORMAS_FOG.map(([v, t]) => (
+            {FORMAS_FOG().map(([v, t]) => (
               <option key={v} value={v}>
                 {t}
               </option>
@@ -526,10 +523,54 @@ function FerramentaDeNevoa() {
       )}
       <p className="muted sm">
         {pincel
-          ? 'Arraste por cima do ' + vmin('mapa') + ' para revelar ou cobrir.'
-          : 'Desenhe a área no ' + vmin('mapa') + '.'}
+          ? t('Arraste por cima do {{mapa}} para revelar ou cobrir.', { mapa: vmin('mapa') })
+          : t('Desenhe a área no {{mapa}}.', { mapa: vmin('mapa') })}
       </p>
     </Secao>
+  )
+}
+
+const PINCEL_MIN = 0.25
+const PINCEL_MAX = 30
+const PINCEL_PASSO = 0.25
+
+function TamanhoDoPincel() {
+  const [casas, setCasas] = useState(String(MP.pincel.casas))
+  const muda = (v: string) => {
+    setCasas(v)
+    const n = Number(v)
+    if (!v || !Number.isFinite(n)) return
+    MP.pincel.casas = Math.min(PINCEL_MAX, Math.max(PINCEL_MIN, n))
+    desenha()
+  }
+  const nome = t('Diâmetro (casas)')
+  return (
+    <div className="mpdiam">
+      <label htmlFor="mpPincelCasas">{nome}</label>
+      <div className="mpdiamlin">
+        <div className="volrow">
+          <input
+            type="range"
+            id="mpPincelBarra"
+            aria-label={nome}
+            min={0}
+            max={100}
+            value={barraDoPincel(MP.pincel.casas)}
+            onChange={(e) => muda(String(casasDaBarra(Number(e.target.value))))}
+          />
+        </div>
+        <input
+          id="mpPincelCasas"
+          type="number"
+          min={PINCEL_MIN}
+          max={PINCEL_MAX}
+          step={PINCEL_PASSO}
+          value={casas}
+          onChange={(e) => muda(e.target.value)}
+          onBlur={() => setCasas(String(MP.pincel.casas))}
+        />
+      </div>
+    </div>
   )
 }
 
@@ -537,23 +578,9 @@ function OpcoesDoPincel() {
   const p = MP.pincel
   return (
     <>
+      <TamanhoDoPincel />
       <label>
-        <span>Diâmetro (casas)</span>
-        <input
-          id="mpPincelCasas"
-          type="number"
-          min={0.25}
-          max={30}
-          step={0.25}
-          defaultValue={p.casas}
-          onChange={(e) => {
-            p.casas = Math.min(30, Math.max(0.25, Number(e.target.value) || 2))
-            desenha()
-          }}
-        />
-      </label>
-      <label>
-        <span>Formato</span>
+        <span>{t('Formato')}</span>
         <select
           id="mpPincelPonta"
           defaultValue={p.ponta}
@@ -562,7 +589,7 @@ function OpcoesDoPincel() {
             desenha()
           }}
         >
-          {PONTAS.map(([v, t]) => (
+          {PONTAS().map(([v, t]) => (
             <option key={v} value={v}>
               {t}
             </option>
@@ -570,7 +597,7 @@ function OpcoesDoPincel() {
         </select>
       </label>
       <label>
-        <span>Borda</span>
+        <span>{t('Borda')}</span>
         <select
           id="mpPincelBorda"
           defaultValue={p.suave ? 'macia' : 'firme'}
@@ -578,8 +605,8 @@ function OpcoesDoPincel() {
             p.suave = e.target.value === 'macia'
           }}
         >
-          <option value="macia">Macia</option>
-          <option value="firme">Firme</option>
+          <option value="macia">{t('Macia')}</option>
+          <option value="firme">{t('Firme')}</option>
         </select>
       </label>
     </>
@@ -594,10 +621,10 @@ function BotaoPorta({ e, nome }: Readonly<{ e: Elemento; nome: string }>) {
       className={'ibtn' + (aberta ? ' on' : '')}
       data-mp-porta={e.id}
       aria-pressed={aberta}
-      title={(aberta ? 'Fechar ' : 'Abrir ') + nome}
+      title={(aberta ? t('Fechar') + ' ' : t('Abrir') + ' ') + nome}
       onClick={() => alternaPorta(e)}
     >
-      {aberta ? 'Aberta' : 'Fechada'}
+      {aberta ? t('Aberta') : t('Fechada')}
     </button>
   )
 }
@@ -605,11 +632,11 @@ function BotaoPorta({ e, nome }: Readonly<{ e: Elemento; nome: string }>) {
 function Portas({ centraliza }: Readonly<Pick<Props, 'centraliza'>>) {
   const portas = MP.els
     .filter((e) => e.tipo === 'PAREDE')
-    .map((e, i) => ({ e, nome: 'Porta ' + (i + 1) }))
+    .map((e, i) => ({ e, nome: t('Porta {{i}}', { i: i + 1 }) }))
     .filter((x) => x.e.dados.kind === 'porta')
   if (!portas.length) return null
   return (
-    <Secao id="portas" titulo="Portas" chip={portas.length}>
+    <Secao id="portas" titulo={t('Portas')} chip={portas.length}>
       <ul className="mplista">
         {portas.map(({ e, nome }) => (
           <ItemSel key={e.id} e={e} nome={nome} centraliza={centraliza}>
@@ -624,9 +651,9 @@ function Portas({ centraliza }: Readonly<Pick<Props, 'centraliza'>>) {
 function Paredes({ centraliza }: Readonly<Pick<Props, 'centraliza'>>) {
   const paredes = MP.els.filter((e) => e.tipo === 'PAREDE')
   return (
-    <Secao id="paredes" titulo="Paredes" chip={paredes.length || undefined} form>
+    <Secao id="paredes" titulo={t('Paredes')} chip={paredes.length || undefined} form>
       <label>
-        <span>Próxima parede (W)</span>
+        <span>{t('Próxima parede (W)')}</span>
         <select
           id="mpParedeKind"
           defaultValue={MP.paredeKind}
@@ -634,24 +661,26 @@ function Paredes({ centraliza }: Readonly<Pick<Props, 'centraliza'>>) {
             MP.paredeKind = e.target.value
           }}
         >
-          {PAREDES.map(([v, t]) => (
+          {PAREDES().map(([v, t]) => (
             <option key={v} value={v}>
               {t}
             </option>
           ))}
         </select>
       </label>
-      <p className="muted sm">Parede barra o movimento e a visão; janela, só o movimento; porta fechada, os dois.</p>
+      <p className="muted sm">
+        {t('Parede barra o movimento e a visão; janela, só o movimento; porta fechada, os dois.')}
+      </p>
       {paredes.length > 0 && (
         <ul className="mplista">
           {paredes.map((e, i) => {
             const k = e.dados.kind || 'parede'
-            const nome = (PAREDES.find((o) => o[0] === k)?.[1] ?? 'Parede') + ' ' + (i + 1)
+            const nome = (PAREDES().find((o) => o[0] === k)?.[1] ?? t('Parede')) + ' ' + (i + 1)
             const porta = k === 'porta'
             return (
               <ItemSel key={e.id} e={e} nome={nome} centraliza={centraliza}>
                 {porta && <BotaoPorta e={e} nome={nome} />}
-                {trancado(e) && <span className="chip">Trancada</span>}
+                {trancado(e) && <span className="chip">{t('Trancada')}</span>}
                 <Lapis e={e} nome={nome} />
               </ItemSel>
             )
@@ -666,15 +695,16 @@ function Areas({ centraliza }: Readonly<Pick<Props, 'centraliza'>>) {
   const areas = MP.els.filter((e) => e.tipo === 'FOG')
   if (!areas.length) return null
   return (
-    <Secao id="areas" titulo="Áreas de névoa" chip={areas.length}>
+    <Secao id="areas" titulo={t('Áreas de névoa')} chip={areas.length}>
       <ul className="mplista">
         {areas.map((e, i) => {
           const d = e.dados
-          const f = d.forma === 'traco' ? 'Pincel' : (FORMAS_FOG.find((o) => o[0] === d.forma)?.[1] ?? 'Retângulo')
-          const nome = (d.revela ? 'Revela' : 'Cobre') + ' · ' + f.toLowerCase() + ' ' + (i + 1)
+          const f =
+            d.forma === 'traco' ? t('Pincel') : (FORMAS_FOG().find((o) => o[0] === d.forma)?.[1] ?? t('Retângulo'))
+          const nome = (d.revela ? t('Revela') : t('Cobre')) + ' · ' + f.toLowerCase() + ' ' + (i + 1)
           return (
             <ItemSel key={e.id} e={e} nome={nome} centraliza={centraliza}>
-              {trancado(e) && <span className="chip">Trancada</span>}
+              {trancado(e) && <span className="chip">{t('Trancada')}</span>}
               <Lapis e={e} nome={nome} />
             </ItemSel>
           )
@@ -685,27 +715,39 @@ function Areas({ centraliza }: Readonly<Pick<Props, 'centraliza'>>) {
 }
 
 const NOME_FORMA: Record<string, string> = {
-  linha: 'Linha',
-  circulo: 'Círculo',
-  retangulo: 'Retângulo',
-  poligono: 'Polígono',
-  marca: 'Marcação',
-  livre: 'Desenho livre',
+  get linha() {
+    return t('Linha')
+  },
+  get circulo() {
+    return t('Círculo')
+  },
+  get retangulo() {
+    return t('Retângulo')
+  },
+  get poligono() {
+    return t('Polígono')
+  },
+  get marca() {
+    return t('Marcação')
+  },
+  get livre() {
+    return t('Desenho livre')
+  },
 }
 
 function Desenhos({ centraliza }: Readonly<Pick<Props, 'centraliza'>>) {
   const l = MP.els.filter((e) => e.tipo === 'DESENHO')
   if (!l.length) return null
   return (
-    <Secao id="desenhos" titulo="Desenhos" chip={l.length}>
+    <Secao id="desenhos" titulo={t('Desenhos')} chip={l.length}>
       <ul className="mplista">
         {l.map((e) => {
           const d = e.dados
-          const nome = (NOME_FORMA[d.forma ?? ''] ?? 'Desenho') + (d.rotulo ? ' · ' + d.rotulo : '')
+          const nome = (NOME_FORMA[d.forma ?? ''] ?? t('Desenho')) + (d.rotulo ? ' · ' + d.rotulo : '')
           return (
             <ItemSel key={e.id} e={e} nome={nome} centraliza={centraliza}>
-              {trancado(e) && <span className="chip">Trancado</span>}
-              {e.visivel === false && <span className="chip">Oculto</span>}
+              {trancado(e) && <span className="chip">{t('Trancado')}</span>}
+              {e.visivel === false && <span className="chip">{t('Oculto')}</span>}
               <Lapis e={e} nome={nome} />
             </ItemSel>
           )
@@ -730,7 +772,7 @@ function Tokens({ centraliza, novoToken }: Readonly<Pick<Props, 'centraliza' | '
           aria-expanded="false"
           onClick={(e) => novoToken(e.currentTarget)}
         >
-          Novo {vmin('token')}
+          {t('Novo {{token}}', { token: vmin('token') })}
         </button>
       )}
       {l.length > 0 ? (
@@ -743,7 +785,7 @@ function Tokens({ centraliza, novoToken }: Readonly<Pick<Props, 'centraliza' | '
             return (
               <ItemSel key={e.id} e={e} nome={nome} centraliza={centraliza} img={d.img ? IMG(d.img, 'mini') : ''}>
                 {max > 0 && (
-                  <span className="chip" title="Vida">
+                  <span className="chip" title={t('Vida')}>
                     {fmt(num(d.vida, 0))}/{fmt(max)}
                   </span>
                 )}
@@ -752,15 +794,15 @@ function Tokens({ centraliza, novoToken }: Readonly<Pick<Props, 'centraliza' | '
                     {m.t}
                   </span>
                 ))}
-                {mestre && trancado(e) && <span className="chip">Trancado</span>}
-                {e.daVez && <span className="chip ok">Na vez</span>}
+                {mestre && trancado(e) && <span className="chip">{t('Trancado')}</span>}
+                {e.daVez && <span className="chip ok">{t('Na vez')}</span>}
                 {desl > 0 && (
-                  <span className="chip" title="Deslocamento que resta neste turno, do total por turno">
+                  <span className="chip" title={t('Deslocamento que resta neste turno, do total por turno')}>
                     {fmt(Math.max(0, desl - num(d.usado, 0)))}/{fmt(desl)} {unidade()}
                   </span>
                 )}
-                {e.visivel === false && <span className="chip">Oculto</span>}
-                {e.meu && !mestre && <span className="chip ok">Seu</span>}
+                {e.visivel === false && <span className="chip">{t('Oculto')}</span>}
+                {e.meu && !mestre && <span className="chip ok">{t('Seu')}</span>}
                 {(mestre || e.meu) && <Lapis e={e} nome={nome} />}
               </ItemSel>
             )
@@ -768,7 +810,9 @@ function Tokens({ centraliza, novoToken }: Readonly<Pick<Props, 'centraliza' | '
         </ul>
       ) : (
         <p className="muted sm">
-          {mestre ? 'Nenhum ' + vmin('token') + ' ainda.' : 'Nenhum ' + vmin('token') + ' à vista.'}
+          {mestre
+            ? t('Nenhum {{token}} ainda.', { token: vmin('token') })
+            : t('Nenhum {{token}} à vista.', { token: vmin('token') })}
         </p>
       )}
     </Secao>
@@ -816,7 +860,9 @@ export function PainelDoMapa(props: Readonly<Props>) {
     <>
       <SecoesDaFerramenta {...props} />
       {conexao === 'polling' && (
-        <output className="muted sm mpaviso">Conexão instável: o {vmin('mapa')} se atualiza a cada 3 segundos.</output>
+        <output className="muted sm mpaviso">
+          {t('Conexão instável: o {{mapa}} se atualiza a cada 3 segundos.', { mapa: vmin('mapa') })}
+        </output>
       )}
     </>
   )
@@ -827,25 +873,25 @@ export function PainelDoMapa(props: Readonly<Props>) {
 function AjustesDoMapa() {
   const { vmin } = useVocab()
   useMapa((e) => e.v)
-  if (!MP.mapa) return <p className="muted sm">Nenhum {vmin('mapa')} aberto.</p>
+  if (!MP.mapa) return <p className="muted sm">{t('Nenhum {{mapa}} aberto.', { mapa: vmin('mapa') })}</p>
   return (
     <div className="mpajustes">
       <section className="mpajsec">
-        <h3 className="mpajtit">O {vmin('mapa')}</h3>
-        <p className="muted sm">Nome, {vmin('cena')} ligada, imagem, grade e medidas.</p>
+        <h3 className="mpajtit">{t('O {{mapa}}', { mapa: vmin('mapa') })}</h3>
+        <p className="muted sm">{t('Nome, {{cena}} ligada, imagem, grade e medidas.', { cena: vmin('cena') })}</p>
         <div className="mpacoes">
           <button type="button" className="btn sec m" id="mpEd" onClick={(e) => editaMapa(e.currentTarget)}>
-            Editar o {vmin('mapa')}
+            {t('Editar o {{mapa}}', { mapa: vmin('mapa') })}
           </button>
         </div>
       </section>
       <section className="mpajsec form" data-mp-aj="visao">
-        <h3 className="mpajtit">Névoa e clima</h3>
+        <h3 className="mpajtit">{t('Névoa e clima')}</h3>
         <Nevoa />
       </section>
       <section className="mpajsec" data-mp-aj="camadas">
-        <h3 className="mpajtit">Camadas</h3>
-        <p className="muted sm">Esconder vale só para você; trancar vale para todos.</p>
+        <h3 className="mpajtit">{t('Camadas')}</h3>
+        <p className="muted sm">{t('Esconder vale só para você; trancar vale para todos.')}</p>
         <Camadas />
       </section>
     </div>
@@ -854,5 +900,5 @@ function AjustesDoMapa() {
 
 export function abreAjustesDoMapa(origem?: Element | null): void {
   const { vmin } = vocabAgora()
-  janela('Ajustes do ' + vmin('mapa'), () => <AjustesDoMapa />, { origem, larga: true })
+  janela(t('Ajustes do {{mapa}}', { mapa: vmin('mapa') }), () => <AjustesDoMapa />, { origem, larga: true })
 }

@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { anunciar } from '@/shared/layers/layers'
@@ -70,7 +71,7 @@ export function AvisoDeInstalar() {
       respondeNaEntrada(uid, 'instalar', () => {
         marcaTourVisto(CHAVE)
         setMostra(true)
-        anunciar('Dá para instalar o Grimório como um app.')
+        anunciar(traduz('Dá para instalar o Grimório como um app.'))
       })
     }, ESPERA_AO_ABRIR)
     return () => clearTimeout(t)
@@ -92,7 +93,7 @@ export function AvisoDeInstalar() {
       {mostra && (
         <motion.aside
           className="novaviso instaviso"
-          aria-label="Instalar o Grimório"
+          aria-label={traduz('Instalar o Grimório')}
           initial={{ opacity: 0, ...desloca(nivel, { x: 24 }) }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, ...desloca(nivel, { x: 24 }), transition: transicao(nivel, DUR.curta) }}
@@ -103,11 +104,11 @@ export function AvisoDeInstalar() {
               <IconeInstalar />
             </span>
             <span className="nvtx">
-              <b>Instale o Grimório</b>
+              <b>{traduz('Instale o Grimório')}</b>
               <span>
                 {noPc
-                  ? 'No computador e no celular, ele abre direto, como um app.'
-                  : 'Ele abre direto da tela inicial, como um app.'}
+                  ? traduz('No computador e no celular, ele abre direto, como um app.')
+                  : traduz('Ele abre direto da tela inicial, como um app.')}
               </span>
               <span className="pdlinha">
                 {pedido && (
@@ -121,7 +122,7 @@ export function AvisoDeInstalar() {
                       })
                     }}
                   >
-                    Instalar
+                    {traduz('Instalar')}
                   </button>
                 )}
                 <button
@@ -133,7 +134,7 @@ export function AvisoDeInstalar() {
                     fecha()
                   }}
                 >
-                  {pedido && noPc ? 'No celular' : 'Como instalar'}
+                  {pedido && noPc ? traduz('No celular') : traduz('Como instalar')}
                 </button>
               </span>
             </span>
@@ -141,8 +142,8 @@ export function AvisoDeInstalar() {
           <button
             type="button"
             className="btn fant m ico"
-            aria-label="Fechar o aviso de instalar"
-            title="Fechar"
+            aria-label={traduz('Fechar o aviso de instalar')}
+            title={traduz('Fechar')}
             onClick={fecha}
           >
             <IconeFechar />

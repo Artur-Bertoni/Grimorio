@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { emite } from '@/immersion/bus'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect } from 'react'
@@ -6,7 +7,18 @@ import { useLoja } from '@/shared/state/store'
 import { useNivel } from '@/motion/level'
 import { CURVA, DUR } from '@/motion/tokens'
 
-const TEXTO: Record<string, string> = { vazio: '', salvando: 'Salvando…', salvo: 'Salvo', erro: 'Não salvou' }
+const TEXTO: Record<string, string> = {
+  vazio: '',
+  get salvando() {
+    return traduz('Salvando…')
+  },
+  get salvo() {
+    return traduz('Salvo')
+  },
+  get erro() {
+    return traduz('Não salvou')
+  },
+}
 
 export function SalvoStatus() {
   const { estado, n } = useLoja(lojaSalvo, (e) => e)
@@ -28,7 +40,7 @@ export function SalvoStatus() {
       id="saveSt"
       role="status"
       aria-live="polite"
-      title="Estado da gravação das suas mudanças"
+      title={traduz('Estado da gravação das suas mudanças')}
     >
       <span className="svico" aria-hidden="true">
         <AnimatePresence initial={false} mode="popLayout">

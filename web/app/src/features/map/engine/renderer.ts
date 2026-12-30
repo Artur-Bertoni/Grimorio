@@ -1053,12 +1053,13 @@ export class MotorMapa {
       c.c.visible = !camadaOculta(id)
     }
     for (const e of ordenados()) {
+      if (oculto(e)) continue
       const c = this.camada(camadaDe(e))
       const k = this.pincel(c.g, z, p, c.textos)
       if (e.tipo === 'DESENHO') desenho(k, e, T)
       else if (e.tipo === 'PAREDE') parede(k, e, T)
       else if (e.tipo === 'FOG') formaDeNevoa(k, e, T, fogLigada)
-      else if (!oculto(e)) this.token(e, c, tela, z, p)
+      else this.token(e, c, tela, z, p)
     }
     for (const [id, t] of this.toks) {
       if (t.usado) continue

@@ -28,7 +28,16 @@ export type CamadaJanela = {
   volta: Element | null
 }
 
-export type ItemMenu = { valor: string; rotulo: string; dica?: string; perigo?: boolean; desligado?: boolean }
+export type ItemMenu = {
+  valor: string
+  rotulo: string
+  dica?: string
+  perigo?: boolean
+  desligado?: boolean
+  imagem?: string
+  marcado?: boolean
+  idioma?: string
+}
 
 export type CamadaMenu = {
   id: number

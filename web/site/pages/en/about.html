@@ -1,0 +1,147 @@
+{{- $apoiase := "https://apoia.se/rpggrimorio"}}
+{{- $suporte := "/en/login"}}{{if .Cookie "GRIMORIO_LEMBRAR"}}{{$suporte = "/#/configuracoes/suporte"}}{{end}}
+{{- $pix := "00020101021126790014br.gov.bcb.pix013696425893-505c-427c-88ca-e05952649a5d0217Apoio ao Grimório5204000053039865802BR5924ARTUR BERTONI DOS SANTOS6008BRASILIA62160512SXQRGRIMORIO6304B94A"}}
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>About Grimório · Support the project</title>
+<meta name="description" content="What Grimório is, who makes it and how to support it: free and without ads, it runs on donations of any amount and monthly support.">
+<link rel="canonical" href="{{env "URL_PUBLICA"}}/en/sobre">
+{{include "/components/site-alternates.html"}}
+<meta name="theme-color" content="#130d0f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Grimório">
+<meta property="og:url" content="{{env "URL_PUBLICA"}}/en/sobre">
+<meta property="og:title" content="About Grimório">
+<meta property="og:description" content="Free and without ads. Help keep the server running with a Pix of any amount.">
+<meta property="og:image" content="{{env "URL_PUBLICA"}}/images/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/app/estilo.css">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site-theme.js"></script>
+<script src="/js/site-textos-en.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-count.js" defer></script>
+<script src="/js/site-nav.js" defer></script>
+<script src="/js/site-about.js" defer></script>
+</head>
+<body>
+{{include "/components/en/site-header.html" "sobre"}}
+<main id="conteudo">
+  <div class="heroi curto larg">
+    <p class="eyebrow">About</p>
+    <h1>About Grimório</h1>
+    <p class="lead">A tabletop RPG dashboard for game masters and players, in English, Spanish and Portuguese, for any system. It's free, has no ads, and is made and maintained by one person.</p>
+  </div>
+
+  <section class="larg" aria-labelledby="t-projeto">
+    <h2 id="t-projeto">The project</h2>
+    <ul class="grade">
+      <li><h3>For any system</h3><p>No rules are built in: the vocabulary, the sheets and the way the campaign is organized adapt to your table's game.</p></li>
+      <li><h3>What's the game master's stays with the game master</h3><p>Notes, secrets and books only reach the players when the game master reveals them.</p></li>
+      <li><h3>Free and without ads</h3><p>No ads, no selling data and no paid plan. The server's cost is covered by those who choose to support it.</p></li>
+      <li><h3>Always in development</h3><p>Grimório gets updates and changes often. Keep an eye on the <a href="/en/novidades">What's new</a> tab to know everything that was added and changed.</p></li>
+    </ul>
+  </section>
+
+  <section class="larg" id="instalar" aria-labelledby="t-instalar">
+    <h2 id="t-instalar">Install Grimório</h2>
+    <p class="sub">Once installed, it opens straight from your phone's home screen or your computer's taskbar, in a window of its own.</p>
+    <p class="addrow" data-instalar hidden><button type="button" class="btn">Install now</button></p>
+    <ul class="grade">
+      <li><h3>On Android</h3><p>Tap <i>Install</i> when the browser offers it, or open the menu (⋮) and tap <i>Install app</i> or <i>Add to Home screen</i>.</p></li>
+      <li><h3>On iPhone and iPad</h3><p>In Safari, tap <i>Share</i> (the square with the up arrow) and choose <i>Add to Home Screen</i>.</p></li>
+      <li><h3>On a computer</h3><p>In Chrome or Edge, click the install icon at the end of the address bar. In Safari on Mac, use <i>File › Add to Dock</i>.</p></li>
+    </ul>
+  </section>
+
+  <section class="larg" id="apoie" aria-labelledby="t-apoie">
+    <h2 id="t-apoie">Support Grimório</h2>
+    <p class="sub">Keeping Grimório online has a cost every month. If Grimório helps your table, any amount helps keep it running.</p>
+    <div class="apoio">
+      <div class="cartao">
+        <h2>Pix of any amount (Brazil)</h2>
+        <p>Once, whenever you want. No sign-up on any site.</p>
+        <div class="pix">
+          {{- if fileExists "/images/pix-qr.png"}}
+          <figure>
+            <img class="qr" src="/images/pix-qr.png" width="240" height="240" alt="Pix QR code to support Grimório">
+            <figcaption>Point your banking app's camera at it (Pix works with Brazilian bank accounts).</figcaption>
+          </figure>
+          {{- end}}
+          <div>
+            <h3>Pix copy and paste</h3>
+            <div class="copia">
+              <code id="pixCodigo">{{$pix}}</code>
+              <button class="btn" type="button" data-copia="pixCodigo">Copy code</button>
+            </div>
+            <h3>Pix key</h3>
+            <div class="copia">
+              <code id="pixChave">96425893-505c-427c-88ca-e05952649a5d</code>
+              <button class="btn sec" type="button" data-copia="pixChave">Copy key</button>
+            </div>
+          </div>
+        </div>
+        <p class="nota" id="copiaAviso" role="status" aria-live="polite"></p>
+        <p class="nota">Your banking app shows the recipient's name before you confirm: Artur Bertoni dos Santos.</p>
+      </div>
+      {{- if $apoiase}}
+      <div class="cartao">
+        <h2>Monthly support</h2>
+        <p>A fixed amount per month through Apoia.se, the Brazilian crowdfunding platform, with small thank-you rewards. You can cancel whenever you like.</p>
+        <a class="btn" href="{{$apoiase}}" rel="noopener" target="_blank">Support every month</a>
+      </div>
+      {{- end}}
+    </div>
+  </section>
+
+  {{- $ap := readFile "/texts/supporters.md" | splitFrontMatter}}
+  {{- if trim $ap.Body}}
+  <section class="larg" id="apoiadores" aria-labelledby="t-apoiadores">
+    <h2 id="t-apoiadores">Our supporters</h2>
+    <p class="sub">Thank you to everyone who helps keep Grimório online.</p>
+    <div class="apoiadores">
+{{markdown $ap.Body}}
+    </div>
+  </section>
+  {{- end}}
+
+  <section class="larg" aria-labelledby="t-para">
+    <h2 id="t-para">Where the support goes</h2>
+    <ul class="grade">
+      <li><h3>Server and database</h3><p>The hosting that keeps campaigns online, day and night.</p></li>
+      <li><h3>Space for the files</h3><p>The PDF books, maps, images and tracks each table uploads.</p></li>
+      <li><h3>Domain and improvements</h3><p>The site's address and the time to fix bugs and build what tables ask for.</p></li>
+    </ul>
+  </section>
+
+  <section class="larg" aria-labelledby="t-combinado">
+    <h2 id="t-combinado">What we agreed</h2>
+    <div class="perguntas">
+      <details><summary>What do I get for supporting?</summary><p>A badge for your profile, showing the Grimório team's gratitude for your support, and the satisfaction of helping a tool you use. Support is a voluntary donation: it doesn't unlock features, extra space or priority, and Grimório stays the same for everyone, supporter or not.</p></details>
+      <details><summary>Will Grimório stop being free?</summary><p>There are no plans for that. Support exists precisely so it can stay free.</p></details>
+      <details><summary>Does my data go along with the Pix?</summary><p>The payment happens at your bank, outside Grimório. The recipient sees the name the bank provides, as with any Pix, and it isn't linked to your Grimório account.</p></details>
+    </div>
+  </section>
+
+  <section class="larg" aria-labelledby="t-contato">
+    <h2 id="t-contato">Contact and legal texts</h2>
+    <div class="perguntas">
+      <details><summary>I found a problem or have a suggestion</summary><p>Inside Grimório, use <a href="{{$suporte}}">Settings › Support</a>, or the Support link in the footer. The message reaches whoever maintains the project.</p></details>
+      <details><summary>I own the rights to material that's on Grimório</summary><p>Let us know through <a href="{{$suporte}}">support</a>. The material is taken down while the case is reviewed, as the <a href="/en/termos">terms of use</a> say.</p></details>
+      <details><summary>How is my data handled?</summary><p>It's in the <a href="/en/privacidade">privacy policy</a>: what is kept, what for and what your rights are under Brazil's data protection law (LGPD).</p></details>
+    </div>
+  </section>
+</main>
+{{include "/components/en/site-footer.html"}}
+</body>
+</html>

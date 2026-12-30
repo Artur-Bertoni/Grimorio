@@ -10,7 +10,7 @@
   function pinta(n){
     var el=document.getElementById("btnAmigos");
     if(!el)return;
-    el.setAttribute("aria-label","Amigos"+(n?", "+n+(n===1?" novidade":" novidades"):""));
+    el.setAttribute("aria-label",n?(n===1?T("Amigos, 1 novidade"):T("Amigos, {0} novidades",n)):T("Amigos"));
     var s=el.querySelector(".ibadge");
     if(!s)return;
     s.textContent=n>9?"9+":String(n);

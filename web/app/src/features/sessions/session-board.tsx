@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import {
   useCallback,
   useEffect,
@@ -177,38 +178,38 @@ function PainelDoQuadro({
   function posicao(b: HTMLElement): void {
     menu(
       b,
-      'Posição e tamanho',
-      OPCOES_PAINEL.map(([valor, r]) => ({ valor, rotulo: r })),
+      traduz('Posição e tamanho'),
+      OPCOES_PAINEL().map(([valor, r]) => ({ valor, rotulo: r })),
       (v) => {
         const w = wrap.current
         if (!w) return
         guarda(geometriaPainel(v, atual(), w.clientWidth, w.clientHeight))
-        anunciar('Painel ajustado.')
+        anunciar(traduz('Painel ajustado.'))
       },
     )
   }
 
   return (
-    <aside ref={ref} className="railfloat" id="railFloat" aria-label="Painel da sessão" hidden={!aberto}>
+    <aside ref={ref} className="railfloat" id="railFloat" aria-label={traduz('Painel da sessão')} hidden={!aberto}>
       <div
         className="rfhd"
         id="rfHd"
-        title="Arraste para mover · clique duplo volta ao lugar"
+        title={traduz('Arraste para mover · clique duplo volta ao lugar')}
         onPointerDown={(e) => arrasta(e, (g, dx, dy) => ({ ...g, x: g.x + dx, y: g.y + dy }))}
         onDoubleClick={() => guarda(null)}
       >
         <span className="alca enfeite" aria-hidden="true">
           {ALCA}
         </span>
-        <span className="cresce">Painel</span>
+        <span className="cresce">{traduz('Painel')}</span>
         <button
           type="button"
           className="tbtn ico"
           id="rfPos"
           aria-haspopup="menu"
           aria-expanded="false"
-          title="Posição e tamanho"
-          aria-label="Posição e tamanho do painel"
+          title={traduz('Posição e tamanho')}
+          aria-label={traduz('Posição e tamanho do painel')}
           onClick={(e) => posicao(e.currentTarget)}
         >
           <svg
@@ -228,7 +229,7 @@ function PainelDoQuadro({
       <span
         className="rfgrip"
         id="rfGrip"
-        title="Arraste para redimensionar"
+        title={traduz('Arraste para redimensionar')}
         aria-hidden="true"
         onPointerDown={(e) => arrasta(e, (g, dx, dy) => ({ ...g, w: g.w + dx, h: g.h + dy }))}
       />
@@ -254,9 +255,13 @@ function Cartao({ sid, c, arrastando }: Readonly<{ sid: string; c: CenaGuia; arr
         <span className="alca enfeite" aria-hidden="true">
           {ALCA}
         </span>
-        <MarcaFeita sid={sid} c={c} rotulo={'Marcar a ' + vmin('cena') + ' ' + titulo + ' como feita'} />
+        <MarcaFeita
+          sid={sid}
+          c={c}
+          rotulo={traduz('Marcar a {{cena}} {{titulo}} como feita', { cena: vmin('cena'), titulo })}
+        />
         <span className="cn">{n}</span>
-        {!!c.forcado && <span className="mini f">obrigatória</span>}
+        {!!c.forcado && <span className="mini f">{traduz('obrigatória')}</span>}
       </div>
       <div className="ct">
         <button
@@ -267,7 +272,7 @@ function Cartao({ sid, c, arrastando }: Readonly<{ sid: string; c: CenaGuia; arr
             if (card) quadroMostra(card)
           }}
         >
-          <span className="sr-only">{(c.feito ? 'Feita: ' : '') + vmin('cena') + ' ' + n + ', '}</span>
+          <span className="sr-only">{(c.feito ? traduz('Feita:') + ' ' : '') + vmin('cena') + ' ' + n + ', '}</span>
           {titulo}
         </button>
       </div>
@@ -285,7 +290,7 @@ function Cartao({ sid, c, arrastando }: Readonly<{ sid: string; c: CenaGuia; arr
         )}
         {testes > 0 && (
           <span className="mini">
-            {testes} {testes === 1 ? 'teste' : 'testes'}
+            {testes} {testes === 1 ? traduz('teste') : traduz('testes')}
           </span>
         )}
       </div>
@@ -974,8 +979,11 @@ export function Quadro({ s, aberto, painel }: Readonly<Props>) {
                   className="tbtn ico"
                   data-act="terr-ed"
                   data-t={t.id}
-                  title={'Editar ' + vmin('territorio')}
-                  aria-label={'Editar ' + vmin('territorio') + ' ' + t.nome}
+                  title={traduz('Editar {{territorio}}', { territorio: vmin('territorio') })}
+                  aria-label={traduz('Editar {{territorio}} {{nome}}', {
+                    territorio: vmin('territorio'),
+                    nome: t.nome,
+                  })}
                   onClick={(e) => editarTerritorio(s.id, t.id, e.currentTarget)}
                 >
                   {LAPIS}
@@ -988,18 +996,30 @@ export function Quadro({ s, aberto, painel }: Readonly<Props>) {
       <PainelDoQuadro aberto={aberto} wrap={wrap} mudou={() => enquadra(true)}>
         {painel}
       </PainelDoQuadro>
-      <fieldset className="cvtools" aria-label="Zoom do quadro">
-        <button type="button" data-z="+" title="Aproximar" aria-label="Aproximar" onClick={() => zoomBotao('+')}>
+      <fieldset className="cvtools" aria-label={traduz('Zoom do quadro')}>
+        <button
+          type="button"
+          data-z="+"
+          title={traduz('Aproximar')}
+          aria-label={traduz('Aproximar')}
+          onClick={() => zoomBotao('+')}
+        >
           +
         </button>
-        <button type="button" data-z="-" title="Afastar" aria-label="Afastar" onClick={() => zoomBotao('-')}>
+        <button
+          type="button"
+          data-z="-"
+          title={traduz('Afastar')}
+          aria-label={traduz('Afastar')}
+          onClick={() => zoomBotao('-')}
+        >
           −
         </button>
         <button
           type="button"
           data-z="0"
-          title="Enquadrar tudo"
-          aria-label="Enquadrar tudo"
+          title={traduz('Enquadrar tudo')}
+          aria-label={traduz('Enquadrar tudo')}
           onClick={() => zoomBotao('0')}
         >
           ⤢
@@ -1007,16 +1027,16 @@ export function Quadro({ s, aberto, painel }: Readonly<Props>) {
         <button
           type="button"
           data-act="terr-add"
-          title={'Novo ' + vmin('territorio')}
-          aria-label={'Novo ' + vmin('territorio')}
+          title={traduz('Novo {{territorio}}', { territorio: vmin('territorio') })}
+          aria-label={traduz('Novo {{territorio}}', { territorio: vmin('territorio') })}
           onClick={(e) => editarTerritorio(s.id, null, e.currentTarget)}
         >
           ⬡
         </button>
       </fieldset>
       <div className="cvhint">
-        <span className="so-mouse">Clique para abrir · Arraste para mover · Ctrl + scroll dá zoom</span>
-        <span className="so-toque">Toque para abrir · Um dedo move · Dois dedos dão zoom</span>
+        <span className="so-mouse">{traduz('Clique para abrir · Arraste para mover · Ctrl + scroll dá zoom')}</span>
+        <span className="so-toque">{traduz('Toque para abrir · Um dedo move · Dois dedos dão zoom')}</span>
       </div>
     </div>
   )

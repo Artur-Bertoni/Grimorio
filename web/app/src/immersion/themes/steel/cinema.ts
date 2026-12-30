@@ -53,92 +53,88 @@ function peca(pai: HTMLElement, tag: string, classe: string, texto?: string): HT
   return e
 }
 
-const FAISCAS_TRAVA: Rajada = {
-  n: 24,
+const FAISCAS_GOLPE: Rajada = {
+  n: 34,
   forma: 'faisca',
-  cores: ['blood2', 'gold2'],
-  velocidade: [160, 420],
-  vida: [0.3, 0.7],
-  tamanho: [1.5, 2.5],
-  gravidade: 300,
-  arrasto: 2.4,
+  cores: ['gold2', 'blood2', 'warn'],
+  velocidade: [240, 640],
+  vida: [0.35, 0.9],
+  tamanho: [1.5, 3],
+  gravidade: 760,
+  arrasto: 1.8,
   brilho: true,
 }
 
-/* ---------- MIRA TRAVADA (CRITICO) ---------- */
+/* ---------- MARTELO NA BIGORNA (CRITICO) ---------- */
 
-const CANTOS: readonly [string, number, number][] = [
-  ['no', -1, -1],
-  ['ne', 1, -1],
-  ['so', -1, 1],
-  ['se', 1, 1],
-]
-
-export function miraTravada(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos, rotulo: string): Cinema {
-  const r = roteiro(1900)
-  const raiz = peca(palco, 'div', 'acocena acomira')
-  const anel = peca(raiz, 'i', 'acoanel')
-  const anel2 = peca(raiz, 'i', 'acoanel acoanel2')
-  const corpo = peca(raiz, 'div', 'acocorpo')
+export function marteloNaBigorna(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos, rotulo: string): Cinema {
+  const r = roteiro(2000)
+  const raiz = peca(palco, 'div', 'acocena acogolpeia')
+  const brasa = peca(raiz, 'i', 'acobrasa')
+  const corpo = peca(raiz, 'div', 'acocorpo acobarra')
   if (d.valor !== undefined) peca(corpo, 'span', 'acosub', String(d.valor))
-  const tit = peca(corpo, 'b', 'acotit', rotulo)
-  const trava = 'cubic-bezier(.5,0,.2,1)'
-  for (const [nome, sx, sy] of CANTOS) {
-    const c = peca(raiz, 'i', 'acocanto ' + nome)
-    r.anima(
-      c,
-      [
-        { opacity: 0, transform: `translate(${sx * 38}vw, ${sy * 38}vh)` },
-        { opacity: 1, offset: 0.2 },
-        { transform: `translate(${-sx * 5}px, ${-sy * 5}px)`, offset: 0.82 },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 520, easing: trava, fill: 'both' },
-    )
-  }
+  peca(corpo, 'b', 'acotit', rotulo)
+  const marreta = peca(raiz, 'div', 'acomarreta')
+  peca(marreta, 'i', 'acocabo')
+  peca(marreta, 'i', 'acocabeca')
+  const cai = 'cubic-bezier(.6,0,.9,.4)'
   r.anima(
-    anel,
+    marreta,
     [
-      { opacity: 0, transform: 'scale(2.2) rotate(-90deg)' },
-      { opacity: 1, transform: 'scale(.94) rotate(6deg)', offset: 0.78 },
-      { opacity: 1, transform: 'none' },
+      { opacity: 0, transform: 'rotate(74deg)', easing: 'cubic-bezier(.2,.6,.3,1)' },
+      { opacity: 1, transform: 'rotate(84deg)', offset: 0.12, easing: cai },
+      { transform: 'rotate(0deg)', offset: 0.25, easing: 'cubic-bezier(.2,.7,.4,1)' },
+      { transform: 'rotate(26deg)', offset: 0.4, easing: cai },
+      { transform: 'rotate(0deg)', offset: 0.5, easing: 'cubic-bezier(.2,.7,.4,1)' },
+      { opacity: 1, transform: 'rotate(12deg)', offset: 0.6 },
+      { opacity: 0, transform: 'rotate(40deg)', offset: 0.78 },
+      { opacity: 0, transform: 'rotate(40deg)' },
     ],
-    { duration: 600, easing: trava, fill: 'both' },
+    { duration: 1900, fill: 'both' },
   )
-  r.anima(anel2, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(140deg)' }], {
-    duration: 1900,
-    easing: 'linear',
-    fill: 'both',
-  })
   r.anima(
     corpo,
     [
-      { opacity: 0, clipPath: 'inset(50% 0 50% 0)' },
-      { opacity: 1, clipPath: 'inset(0% 0 0% 0)' },
+      { opacity: 0, transform: 'scale(1.1, .8)' },
+      { opacity: 1, transform: 'scale(1.06, .9)', offset: 0.3 },
+      { opacity: 1, transform: 'none' },
     ],
-    { duration: 220, delay: 480, easing: trava, fill: 'both' },
+    { duration: 260, delay: 440, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'both' },
   )
-  r.depois(500, () => {
-    kit.flash('blood2', 0.3)
-    kit.rajada(d.minha === false ? { ...FAISCAS_TRAVA, n: 10 } : FAISCAS_TRAVA, 'centro')
+  r.anima(
+    brasa,
+    [
+      { opacity: 0, transform: 'scale(.4)' },
+      { opacity: 1, transform: 'scale(1)', offset: 0.12 },
+      { opacity: 0.45, offset: 0.34 },
+      { opacity: 0.9, offset: 0.37 },
+      { opacity: 0, transform: 'scale(1.15)' },
+    ],
+    { duration: 1500, delay: 440, easing: 'ease-out', fill: 'both' },
+  )
+  const golpe = (forte: boolean) => () => {
+    kit.flash('blood2', forte ? 0.3 : 0.14)
+    kit.rajada(forte && d.minha !== false ? FAISCAS_GOLPE : { ...FAISCAS_GOLPE, n: 14 }, 'centro')
     kit.som('solta')
-    void kit.revela(tit, 'decodifica')
-  })
+    if (forte && d.minha !== false) kit.tremor(5, 240)
+  }
+  r.depois(470, golpe(true))
+  r.depois(945, golpe(false))
   r.anima(raiz, [{ opacity: 1 }, { opacity: 0 }], {
     duration: 380,
-    delay: 1500,
+    delay: 1600,
     easing: 'cubic-bezier(.55,0,.85,.35)',
     fill: 'forwards',
   })
   return r.cinema
 }
 
-/* ---------- PORTAS BLINDADAS (COMBATE) ---------- */
+/* ---------- PORTAS DA FORNALHA (COMBATE) ---------- */
 
-export function portasBlindadas(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos, rotulo: string): Cinema {
+export function portasDaFornalha(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos, rotulo: string): Cinema {
   const r = roteiro(2400)
   const raiz = peca(palco, 'div', 'acocena acoalerta')
-  const giro = peca(raiz, 'i', 'acogiro')
+  const fogo = peca(raiz, 'i', 'acofogo')
   const esq = peca(raiz, 'i', 'acoporta e')
   const dir = peca(raiz, 'i', 'acoporta d')
   const corpo = peca(raiz, 'div', 'acocorpo')
@@ -161,14 +157,16 @@ export function portasBlindadas(palco: HTMLElement, d: DadosEvento, kit: KitEfei
     fecha,
   )
   r.anima(
-    giro,
+    fogo,
     [
-      { opacity: 0, transform: 'rotate(0deg)' },
-      { opacity: 1, offset: 0.1 },
-      { opacity: 1, offset: 0.85 },
-      { opacity: 0, transform: 'rotate(360deg)' },
+      { opacity: 0 },
+      { opacity: 0.35, offset: 0.2 },
+      { opacity: 0.6, offset: 0.45 },
+      { opacity: 0.4, offset: 0.6 },
+      { opacity: 1, offset: 0.82 },
+      { opacity: 0 },
     ],
-    { duration: 2000, delay: 200, easing: 'linear', fill: 'both' },
+    { duration: 2200, delay: 200, easing: 'linear', fill: 'both' },
   )
   r.anima(
     corpo,
@@ -184,8 +182,11 @@ export function portasBlindadas(palco: HTMLElement, d: DadosEvento, kit: KitEfei
   r.anima(raiz, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 2120, fill: 'forwards' })
   r.depois(380, () => {
     if (d.minha !== false) kit.tremor(5, 320)
-    void kit.revela(tit, 'decodifica')
+    void kit.revela(tit, 'entalhe')
   })
-  r.depois(1700, () => kit.som('porta'))
+  r.depois(1700, () => {
+    kit.som('porta')
+    kit.rajada({ ...FAISCAS_GOLPE, n: 26, gravidade: 120, velocidade: [120, 420] }, 'centro')
+  })
   return r.cinema
 }

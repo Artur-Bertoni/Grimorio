@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { useEffect, useState } from 'react'
 import { navega } from '@/shared/navigation/navigation'
 import { marcaTourVisto, tourVisto, useApp, useVocab } from '@/shared/state/state'
@@ -50,16 +51,21 @@ export function PassosDoJogador({ cid }: Readonly<{ cid: number }>) {
   const passos: PassoInicial[] = [
     {
       ok: nFichas > 0,
-      t: 'Abra a sua ' + vmin('ficha'),
-      d: 'Tudo do seu ' + vmin('personagem') + ' num lugar só. Clicar num número rola o dado.',
-      b: 'Abrir',
+      t: t('Abra a sua {{ficha}}', { ficha: vmin('ficha') }),
+      d: t('Tudo do seu {{personagem}} num lugar só. Clicar num número rola o dado.', {
+        personagem: vmin('personagem'),
+      }),
+      b: t('Abrir'),
       faz: () => navega({ tela: 'campanha', cid, view: 'personagem', sub: '', extra: '' }),
     },
     {
       ok: feitos.includes('mapa'),
-      t: 'Veja o ' + vmin('mapa'),
-      d: 'Quando o ' + vmin('mestre') + ' mostrar, é ali que você move o seu ' + vmin('token') + '.',
-      b: 'Abrir o ' + vmin('mapa'),
+      t: t('Veja o {{mapa}}', { mapa: vmin('mapa') }),
+      d: t('Quando o {{mestre}} mostrar, é ali que você move o seu {{token}}.', {
+        mestre: vmin('mestre'),
+        token: vmin('token'),
+      }),
+      b: t('Abrir o {{mapa}}', { mapa: vmin('mapa') }),
       faz: () => {
         fez('mapa')
         navega({ tela: 'campanha', cid, view: 'mapa', sub: '', extra: '' })
@@ -67,9 +73,9 @@ export function PassosDoJogador({ cid }: Readonly<{ cid: number }>) {
     },
     {
       ok: feitos.includes('dados'),
-      t: 'Role os dados',
-      d: 'A qualquer hora, pelo botão de dados.',
-      b: 'Rolar',
+      t: t('Role os dados'),
+      d: t('A qualquer hora, pelo botão de dados.'),
+      b: t('Rolar'),
       faz: () => {
         fez('dados')
         abrirDados()
@@ -77,9 +83,9 @@ export function PassosDoJogador({ cid }: Readonly<{ cid: number }>) {
     },
     {
       ok: feitos.includes('notas'),
-      t: 'Anote o que importa',
-      d: 'Um caderno só seu: nem o ' + vmin('mestre') + ' lê.',
-      b: 'Anotar',
+      t: t('Anote o que importa'),
+      d: t('Um caderno só seu: nem o {{mestre}} lê.', { mestre: vmin('mestre') }),
+      b: t('Anotar'),
       faz: () => {
         fez('notas')
         navega({ tela: 'campanha', cid, view: 'personagem', sub: 'notas', extra: '' })

@@ -1,5 +1,8 @@
+import { comPassagem } from '@/immersion/kit/passage'
 import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, FabricaPintor, PintorAmbiente, TokenCor } from '@/immersion/types'
+import { acontece } from './passes'
+import { bloco } from './block'
 import CEU from './sky'
 
 /* ---------- ESBOCOS PRE-DESENHADOS ---------- */
@@ -271,6 +274,6 @@ function criaPintor(c: ContextoAmbiente, mini: boolean): PintorAmbiente {
 const fundo: FabricaPintor = comCeu(CEU, (c) => criaPintor(c, false))
 const miniatura: FabricaPintor = comCeu(CEU, (c) => criaPintor(c, true))
 
-const ambiente: Ambiente = { fundo, miniatura }
+const ambiente: Ambiente = { fundo: comPassagem(fundo, acontece), miniatura }
 
-export default ambiente
+export default { ...ambiente, bloco }

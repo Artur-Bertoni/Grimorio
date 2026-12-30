@@ -1,6 +1,8 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { lerLocal, gravarLocal } from '@/shared/state/store'
 import { avisoAcao } from '@/shared/layers/layers'
 import { abaixo, intensidadeAgora, intensidadeEscolhida, limitaIntensidade, sugereIntensidade } from '@/motion/level'
+import { iniciaBlocos } from './block-scene'
 import { corDoToken, esquemaClaro } from './colors'
 import { carregaAmbiente, ehTema, lojaManifesto } from './registry'
 import { aoMudarImersao, densidade } from './prefs'
@@ -388,11 +390,15 @@ function monitora(t: number): void {
 
 export function aliviaImersao(): void {
   limitaIntensidade(abaixo(intensidadeAgora()))
-  avisoAcao('Deixei a imersão mais leve para tudo correr liso.', 'Desfazer', () => limitaIntensidade(null))
+  avisoAcao(traduz('Deixei a imersão mais leve para tudo correr liso.'), traduz('Desfazer'), () =>
+    limitaIntensidade(null),
+  )
 }
 
 export function avisaComecoLeve(): void {
-  avisoAcao('A imersão começou no Mínimo para tudo correr leve.', 'Mudar', () => sugereIntensidade(null))
+  avisoAcao(traduz('A imersão começou no Mínimo para tudo correr leve.'), traduz('Mudar'), () =>
+    sugereIntensidade(null),
+  )
 }
 
 function aparelhoFraco(): boolean {
@@ -427,6 +433,10 @@ export function iniciaMotor(): void {
   fundo = cria('ambFundo', 'amb amb-fundo', atmo)
   frente = cria('ambFrente', 'amb amb-frente', document.body)
   efeitos = cria('ambEfeitos', 'amb amb-efeitos', document.body)
+  iniciaBlocos({
+    fabrica: () => (ativo() ? (ambiente?.bloco ?? null) : null),
+    contexto: (ctx, w, h, dpr) => ({ ...contextoDe(ctx, w, h), dpr }),
+  })
   const id = lojaManifesto.get().id || document.documentElement.dataset.tema || ''
   void trocaAmbiente(id)
   lojaManifesto.assina(() => {

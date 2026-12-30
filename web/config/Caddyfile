@@ -37,6 +37,12 @@
 	}
 	redir @enderecoAntigo {$URL_PUBLICA}{uri} 301
 
+	map "{http.request.orig_uri.path} {header.Accept-Language}" {lingua} {
+		~^/(pt|en|es)/ ${1}
+		"~^\S* (?:[^,]*,\s*)*?(pt|en|es)\b" ${1}
+		default pt
+	}
+
 	handle /api/* {
 		import api
 	}
@@ -57,38 +63,55 @@
 			query convite=*
 			not header_regexp Cookie (^|;\s*)GRIMORIO_LEMBRAR=
 		}
-		redir @convite /login{?query} 302
+		redir @convite /{lingua}/login{?query} 302
 		@anonimo {
 			path / /index.html
 			not header_regexp Cookie (^|;\s*)GRIMORIO_LEMBRAR=
 		}
-		rewrite @anonimo /pages/home.html
+		redir @anonimo /{lingua}/{?query} 302
 		@app {
 			path / /index.html
 			header_regexp Cookie (^|;\s*)GRIMORIO_LEMBRAR=
 		}
 		rewrite @app /app/index.html
+		rewrite /campanhas /app/index.html
 		@appDireto path /pages/app.html /app /app/ /app/index.html
 		redir @appDireto / 302
 		@raiz path / /index.html
-		header @raiz Vary Cookie
+		header @raiz Vary "Cookie, Accept-Language"
 
-		redir /login.html /login{?query} 302
-		redir /pages/login.html /login{?query} 302
-		rewrite /login /pages/login.html
+		@loginSemIdioma path /login /login.html /pages/login.html
+		redir @loginSemIdioma /{lingua}/login{?query} 302
+		header @loginSemIdioma Vary Accept-Language
 		@sessaoNoEndereco path_regexp semsessao ^(.*);GRIMORIO=[^/]*$
 		redir @sessaoNoEndereco {re.semsessao.1}{?query} 301
-		rewrite /privacidade /pages/legal.html
-		rewrite /termos /pages/legal.html
-		rewrite /sobre /pages/about.html
-		rewrite /novidades /pages/news.html
-		redir /apoie /sobre#apoie 301
-		rewrite /inicio /pages/home.html
 
-		redir /guias /guias/ 301
-		rewrite /guias/ /pages/guides.html
-		@guia path_regexp ^/guias/[a-z0-9-]+$
-		rewrite @guia /pages/guide.html
+		@semIdioma path_regexp ^/(sobre|novidades|privacidade|termos|cafe|guias/.*|campanha/[0-9]+)$
+		redir @semIdioma /pt{uri} 301
+		redir /guias /pt/guias/{?query} 301
+		redir /inicio /pt/{?query} 301
+		redir /apoie /pt/sobre#apoie 301
+		@idiomaSemBarra path /pt /en /es /pt/guias /en/guias /es/guias
+		redir @idiomaSemBarra {path}/{?query} 301
+		@inicioNoIdioma path /pt/inicio /en/inicio /es/inicio
+		redir @inicioNoIdioma /{lingua}/{?query} 301
+
+		@casa path /pt/ /en/ /es/
+		rewrite @casa /pages/{lingua}/home.html
+		@login path /pt/login /en/login /es/login
+		rewrite @login /pages/{lingua}/login.html
+		@legal path_regexp ^/(pt|en|es)/(privacidade|termos)$
+		rewrite @legal /pages/{lingua}/legal.html
+		@sobre path /pt/sobre /en/sobre /es/sobre
+		rewrite @sobre /pages/{lingua}/about.html
+		@novidades path /pt/novidades /en/novidades /es/novidades
+		rewrite @novidades /pages/{lingua}/news.html
+		@guias path /pt/guias/ /en/guias/ /es/guias/
+		rewrite @guias /pages/{lingua}/guides.html
+		@guia path_regexp ^/(pt|en|es)/guias/[a-z0-9-]+$
+		rewrite @guia /pages/{lingua}/guide.html
+		@campanha path_regexp ^/(pt|en|es)/campanha/[0-9]+$
+		rewrite @campanha /pages/{lingua}/campaign.html
 		rewrite /favicon.ico /images/favicon.ico
 		rewrite /robots.txt /meta/robots.txt
 		rewrite /sitemap.xml /meta/sitemap.xml
@@ -97,14 +120,16 @@
 		redir @iconeAntigo /images/icon-{re.icone.1} 301
 		@imagemAntiga path_regexp imagem ^/icons/(icon\.svg|preview\.png)$
 		redir @imagemAntiga /images/{re.imagem.1} 301
-		@interno path /components/site-* /texts/*
+		@interno path /components/* /texts/*
 		error @interno 404
+		@cafe path /pt/cafe /en/cafe /es/cafe /pages/*/418.html
+		error @cafe 418
 
-		@modelos path /pages/home.html /pages/about.html /pages/legal.html /pages/login.html /pages/guides.html /pages/guide.html /pages/news.html /meta/robots.txt /meta/sitemap.xml
+		@modelos path_regexp ^/(pages/(pt|en|es)/(home|about|legal|login|guides|guide|campaign|news)\.html|meta/(robots\.txt|sitemap\.xml))$
 		templates @modelos {
 			mime text/html text/plain text/xml application/xml
 		}
-		@publicas path /inicio /sobre /novidades /privacidade /termos /guias /guias/*
+		@publicas path /pt/* /en/* /es/*
 		header @publicas Vary Cookie
 
 		@comHash path /app/assets/*
@@ -131,7 +156,7 @@
 			header Content-Type "text/html; charset=utf-8"
 			header Cache-Control "no-cache"
 			import cabecalhos
-			rewrite * /pages/404.html
+			rewrite * /pages/{lingua}/404.html
 			file_server {
 				status 404
 			}
@@ -139,6 +164,16 @@
 		handle {
 			header Content-Type "application/json"
 			respond `{"erro":"não encontrado"}` 404
+		}
+	}
+	handle_errors 418 {
+		root * /srv
+		header Content-Type "text/html; charset=utf-8"
+		header Cache-Control "no-cache"
+		import cabecalhos
+		rewrite * /pages/{lingua}/418.html
+		file_server {
+			status 418
 		}
 	}
 	handle_errors 500 502 503 504 {
@@ -151,7 +186,7 @@
 			header Content-Type "text/html; charset=utf-8"
 			header Cache-Control "no-store"
 			import cabecalhos
-			rewrite * /pages/500.html
+			rewrite * /pages/{lingua}/500.html
 			file_server {
 				status {err.status_code}
 			}

@@ -33,6 +33,13 @@ public class MensagemChat {
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm = Instant.now();
 
+    @Column(name = "editada_em")
+    private Instant editadaEm;
+
+    @Convert(converter = TextoCifrado.class)
+    @Column(name = "texto_original", length = 16000)
+    private String textoOriginal;
+
     public MensagemChat() { }
 
     public MensagemChat(Long deId, Long paraId, String texto) {
@@ -54,4 +61,12 @@ public class MensagemChat {
     public boolean isLida() { return lida; }
     public void setLida(boolean v) { this.lida = v; }
     public Instant getCriadoEm() { return criadoEm; }
+    public Instant getEditadaEm() { return editadaEm; }
+    public String getTextoOriginal() { return textoOriginal; }
+
+    public void edita(String novo) {
+        if (textoOriginal == null) this.textoOriginal = texto;
+        this.texto = novo;
+        this.editadaEm = Instant.now();
+    }
 }

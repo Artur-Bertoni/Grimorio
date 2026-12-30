@@ -56,6 +56,7 @@ grimorio:
   ia-endpoint: ${IA_ENDPOINT:https://api.anthropic.com/v1/messages}
   discord-url: ${DISCORD_URL:https://discord.com}
   google-url: ${GOOGLE_URL:}
+  hoje-de-teste: ${HOJE_DE_TESTE:}
 
 logging:
   pattern:

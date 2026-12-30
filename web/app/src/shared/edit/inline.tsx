@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import {
   useEffect,
   useLayoutEffect,
@@ -56,6 +57,8 @@ export function encerraSemLimpar(): void {
   lojaEdicao.set({ k: '', novo: false })
 }
 
+export const TUDO = -1
+
 export function pedeFoco(k: string, nl: string, pos: number | null = null): void {
   focoPendente = { k, nl, pos }
 }
@@ -65,7 +68,8 @@ function poeCursor(alvo: HTMLElement, pos: number | null): void {
   if (alvo instanceof HTMLInputElement && !/^(text|search)$/.test(alvo.type)) return
   const n = pos === null ? alvo.value.length : Math.min(pos, alvo.value.length)
   try {
-    alvo.setSelectionRange(n, n)
+    if (pos === TUDO) alvo.select()
+    else alvo.setSelectionRange(n, n)
   } catch {
     return
   }
@@ -255,7 +259,7 @@ export const LAPIS = (
 
 export function Lapis({ k, rotulo }: Readonly<{ k: string; rotulo: string }>) {
   const ed = useEdicao(k)
-  const titulo = (ed ? 'Terminar de editar ' : 'Editar ') + rotulo
+  const titulo = (ed ? traduz('Terminar de editar') + ' ' : traduz('Editar') + ' ') + rotulo
   return (
     <button
       type="button"
@@ -301,7 +305,7 @@ export function FimEdicao({ adds = [], tira }: Readonly<{ adds?: Acao[]; tira?: 
         </button>
       )}
       <button type="button" className="btn sec m" data-nl-pronto onClick={() => fechaEdicao()}>
-        Pronto
+        {traduz('Pronto')}
       </button>
     </div>
   )

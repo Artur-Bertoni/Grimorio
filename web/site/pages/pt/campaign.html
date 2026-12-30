@@ -1,0 +1,81 @@
+{{- $id := trimPrefix "/pt/campanha/" .OriginalReq.URL.Path}}
+{{- if not (regexMatch "^[0-9]{1,18}$" $id)}}{{httpError 404}}{{end}}
+{{- $c := httpInclude (print "/api/publico/campanhas/" $id "/pagina") | fromJson}}
+{{- if not $c.existe}}{{httpError 404}}{{end}}
+{{- $base := env "URL_PUBLICA"}}{{$url := print $base "/pt/campanha/" $id}}
+{{- $img := print $base "/images/preview.png"}}{{if $c.capa}}{{$img = print $base "/api/publico/descobrir/" $id "/capa"}}{{end}}
+{{- $abre := print "/campanhas#/campanhas/descobrir/" $id}}{{if .Cookie "GRIMORIO_LEMBRAR"}}{{$abre = print "/#/campanhas/descobrir/" $id}}{{end}}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{html $c.nome}} · Campanha de RPG no Grimório</title>
+<meta name="description" content="{{html $c.descricao}}">
+<link rel="canonical" href="{{$url}}">
+<meta name="theme-color" content="#130d0f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Grimório">
+<meta property="og:url" content="{{$url}}">
+<meta property="og:title" content="{{html $c.nome}}">
+<meta property="og:description" content="{{html $c.descricao}}">
+<meta property="og:image" content="{{$img}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/app/estilo.css">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site-theme.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-count.js" defer></script>
+<script src="/js/site-nav.js" defer></script>
+</head>
+<body>
+{{include "/components/pt/site-header.html" "campanha"}}
+<main id="conteudo">
+  <article class="artigo larg pgcamp">
+    <header class="pgtopo{{if $c.capa}} comcapa{{end}}">
+      {{- if $c.capa}}<img src="/api/publico/descobrir/{{$id}}/capa" alt="" fetchpriority="high">{{end}}
+      <div>
+        {{- if $c.sistema}}<p class="eyebrow">{{html $c.sistema}}</p>{{end}}
+        <h1>{{html $c.nome}}</h1>
+        <p class="pgfatos">
+          {{- if $c.frequencia}}<span>{{html $c.frequencia}}</span>{{end}}
+          <span>{{if $c.lotada}}Mesa completa{{else if $c.vagas}}{{$c.jogadores}} de {{$c.vagas}} vagas preenchidas{{else}}Vagas abertas{{end}}</span>
+        </p>
+      </div>
+    </header>
+    <div class="texto">
+      {{- range $p := $c.paragrafos}}
+      <p>{{html $p}}</p>
+      {{- end}}
+    </div>
+    <p class="pgacao"><a class="btn" href="{{$abre}}">{{if $c.lotada}}Ver no Grimório{{else}}Pedir para entrar{{end}}</a></p>
+    {{- if $c.sessoes}}
+    <section class="pgsess" aria-labelledby="t-sess">
+      <h2 id="t-sess">O que já aconteceu</h2>
+      {{- range $s := $c.sessoes}}
+      <details>
+        <summary><span class="pgn" aria-hidden="true">{{$s.n}}</span><span class="sr-only">Sessão {{$s.n}}: </span>{{if $s.titulo}}{{html $s.titulo}}{{else}}Sessão {{$s.n}}{{end}}</summary>
+        {{- range $p := $s.paragrafos}}
+        <p>{{html $p}}</p>
+        {{- end}}
+      </details>
+      {{- end}}
+    </section>
+    {{- end}}
+    <aside class="chamada" aria-labelledby="t-chamada">
+      <h2 id="t-chamada">Mestre a sua no Grimório</h2>
+      <p>Sessões em cenas, NPCs, livros com busca, mapa com névoa e a mesa dos jogadores num só lugar. Grátis e para qualquer sistema.</p>
+      {{if .Cookie "GRIMORIO_LEMBRAR"}}<a class="btn sec" href="/#/campanhas">Abrir minhas campanhas</a>{{else}}<a class="btn sec" href="/pt/login?criar=1">Criar conta grátis</a>{{end}}
+    </aside>
+  </article>
+</main>
+{{include "/components/pt/site-footer.html"}}
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as TeclaReact } from 'react'
 import { navega } from '@/shared/navigation/navigation'
 import { rotaDeConfiguracoes } from '@/shared/navigation/routes'
@@ -32,8 +33,8 @@ import { teclaDaCamada } from '@/shared/lib/shortcuts'
 import { lojaApp, useApp } from '@/shared/state/state'
 import { criaLoja, useLoja } from '@/shared/state/store'
 import { janela, mudaJanela } from '@/shared/layers/layers'
-import { abrirFicha } from '@/features/sheets/sheet'
-import { abrirItem } from '@/features/cast/viewer'
+import { abrirFicha } from '@/features/sheets/sheet-window'
+import { abreDoElenco } from '@/features/cast/open-item'
 import { comandosDe, filtraComandos, type Comando } from '@/shared/lib/commands'
 import { ligaComandosDoGrimorio } from './commands'
 
@@ -62,7 +63,7 @@ function vaiPara(a: AlvoBusca): void {
   else if (a.tipo === 'home') rotaDaCampanha('home')
   else if (a.tipo === 'cena') rotaDaCampanha('sessao', a.sessao, a.cena)
   else if (a.tipo === 'ficha') abrirFicha(a.f)
-  else if (a.tipo === 'item') abrirItem(a.tp, a.x)
+  else if (a.tipo === 'item') abreDoElenco(a.tp, a.x)
   else abrirPdf(a.ab, a.p, { voltar: voltaBusca })
 }
 
@@ -132,7 +133,7 @@ function Filtros({ ix, assuntos, fd, fc, poeFd, poeFc }: Readonly<PropsFiltros>)
   return (
     <>
       <div className="fchips">
-        <span className="flbl">Livros</span>
+        <span className="flbl">{traduz('Livros')}</span>
         <button
           type="button"
           className="fchip"
@@ -140,7 +141,7 @@ function Filtros({ ix, assuntos, fd, fc, poeFd, poeFc }: Readonly<PropsFiltros>)
           aria-pressed={fd === 'todos'}
           onClick={() => poeFd('todos')}
         >
-          Todos
+          {traduz('Todos')}
         </button>
         {docs.map((d) => (
           <button
@@ -157,7 +158,7 @@ function Filtros({ ix, assuntos, fd, fc, poeFd, poeFc }: Readonly<PropsFiltros>)
       </div>
       {assuntos.length > 1 && (
         <div className="fchips">
-          <span className="flbl">Assunto</span>
+          <span className="flbl">{traduz('Assunto')}</span>
           {assuntos.map((c) => (
             <button
               key={c.id}
@@ -196,6 +197,7 @@ function contaLivros(ix: Indice | null, n: number): string {
 }
 
 type PropsComandos = {
+  grupo: 'acoes' | 'telas'
   titulo: string
   lista: Comando[]
   base: number
@@ -205,10 +207,10 @@ type PropsComandos = {
   q: string
 }
 
-function Comandos({ titulo, lista, base, sel, marca, fazDe, q }: Readonly<PropsComandos>) {
+function Comandos({ grupo, titulo, lista, base, sel, marca, fazDe, q }: Readonly<PropsComandos>) {
   if (!lista.length) return null
   return (
-    <div className="grp" data-grp={titulo === 'Ações' ? 'acoes' : 'telas'}>
+    <div className="grp" data-grp={grupo}>
       <div className="grph">
         <span>{titulo}</span>
       </div>
@@ -218,7 +220,7 @@ function Comandos({ titulo, lista, base, sel, marca, fazDe, q }: Readonly<PropsC
           i={base + i}
           sel={sel}
           marca={marca}
-          fonte={c.grupo === 'acao' ? 'Ação' : 'Ir para'}
+          fonte={c.grupo === 'acao' ? traduz('Ação') : traduz('Ir para')}
           classe="cmd"
           titulo={c.rotulo}
           sub={c.dica ?? ''}
@@ -240,13 +242,16 @@ function Dica({
 }: Readonly<{ q: string; ix: Indice | null; dentro: boolean; comandos: number }>) {
   if (!dentro) {
     if (comandos) return null
-    return <p className="empty">{q ? 'Nada encontrado.' : 'Digite o nome de uma ação ou de uma tela.'}</p>
+    return (
+      <p className="empty">{q ? traduz('Nada encontrado.') : traduz('Digite o nome de uma ação ou de uma tela.')}</p>
+    )
   }
   const paginas = ix?.pages.length ?? 0
   return (
     <p className="empty">
-      Digite ao menos 2 letras para buscar na campanha{paginas ? ' e em ' + paginas + ' páginas dos livros' : ''}, ou o
-      nome de uma ação ou tela.
+      {traduz('Digite ao menos 2 letras para buscar na campanha{{x}}, ou o nome de uma ação ou tela.', {
+        x: paginas ? ' ' + traduz('e em {{paginas}} páginas dos livros', { paginas }) : '',
+      })}
     </p>
   )
 }
@@ -256,8 +261,8 @@ function Resultados(p: Readonly<PropsResultados & { acoes: Comando[]; telas: Com
   const comuns = { sel, marca, fazDe, q }
   return (
     <>
-      <Comandos titulo="Ações" lista={acoes} base={0} {...comuns} />
-      <Comandos titulo="Telas" lista={telas} base={acoes.length} {...comuns} />
+      <Comandos grupo="acoes" titulo={traduz('Ações')} lista={acoes} base={0} {...comuns} />
+      <Comandos grupo="telas" titulo={traduz('Telas')} lista={telas} base={acoes.length} {...comuns} />
       {!p.dentro || q.length < 2 ? (
         <Dica q={q} ix={p.ix} dentro={p.dentro} comandos={acoes.length + telas.length} />
       ) : (
@@ -284,7 +289,7 @@ function Conteudo({
   telas,
 }: Readonly<PropsResultados & { base: number; acoes: Comando[]; telas: Comando[] }>) {
   if (ix && !ref.length && !camp.length && !livros.length)
-    return acoes.length || telas.length ? null : <p className="empty">Nada encontrado.</p>
+    return acoes.length || telas.length ? null : <p className="empty">{traduz('Nada encontrado.')}</p>
   const baseCamp = base + ref.length
   const baseLivros = baseCamp + camp.length
   return (
@@ -292,7 +297,7 @@ function Conteudo({
       {ref.length > 0 && (
         <div className="grp">
           <div className="grph">
-            <span>Consulta rápida</span>
+            <span>{traduz('Consulta rápida')}</span>
           </div>
           {ref.map((r, i) => (
             <ItemBusca
@@ -300,10 +305,10 @@ function Conteudo({
               i={base + i}
               sel={sel}
               marca={marca}
-              fonte="Regra"
+              fonte={traduz('Regra')}
               classe="reg"
               titulo={r.t}
-              sub="resumo de mesa"
+              sub={traduz('resumo de mesa')}
               trecho={r.x}
               q={q}
               faz={fazDe(base + i)}
@@ -314,7 +319,7 @@ function Conteudo({
       {camp.length > 0 && (
         <div className="grp">
           <div className="grph">
-            <span>{mestre ? 'Na sua campanha' : 'Na mesa'}</span>
+            <span>{mestre ? traduz('Na sua campanha') : traduz('Na mesa')}</span>
             <span className="grpn">{total}</span>
           </div>
           {camp.map((x, i) => (
@@ -336,13 +341,17 @@ function Conteudo({
       )}
       <div className="grp">
         <div className="grph">
-          <span>Nos livros</span>
+          <span>{traduz('Nos livros')}</span>
           <span className="grpn" id="bn">
             {contaLivros(ix, livros.length)}
           </span>
         </div>
         {ix && !livros.length && (
-          <p className="empty">Nada nos livros com esse termo{filtrado ? ' dentro dos filtros atuais.' : '.'}</p>
+          <p className="empty">
+            {filtrado
+              ? traduz('Nada nos livros com esse termo dentro dos filtros atuais.')
+              : traduz('Nada nos livros com esse termo.')}
+          </p>
         )}
         {livros.map((x, i) => (
           <ItemBusca
@@ -352,8 +361,8 @@ function Conteudo({
             marca={marca}
             fonte={refDoc(x.ab, x.p)}
             classe={x.canon ? 'canon' : ''}
-            titulo={x.s || '(sem seção)'}
-            sub={x.canon ? 'página canônica desse termo' : 'ler a página'}
+            titulo={x.s || traduz('(sem seção)')}
+            sub={x.canon ? traduz('página canônica desse termo') : traduz('ler a página')}
             trecho={x.sn}
             q={q}
             faz={fazDe(baseLivros + i)}
@@ -539,17 +548,17 @@ function Busca({ fechar }: Readonly<{ fechar: () => void }>) {
           ref={campo}
           id="bq"
           type="search"
-          aria-label={dentro ? 'Buscar na campanha, nos livros, ações e telas' : 'Buscar ações e telas'}
-          placeholder={dentro ? 'uma regra, um nome, uma ação, uma tela…' : 'uma ação ou uma tela…'}
+          aria-label={dentro ? traduz('Buscar na campanha, nos livros, ações e telas') : traduz('Buscar ações e telas')}
+          placeholder={dentro ? traduz('uma regra, um nome, uma ação, uma tela…') : traduz('uma ação ou uma tela…')}
           autoComplete="off"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
         />
-        <span className="kbd" title="Navegar">
+        <span className="kbd" title={traduz('Navegar')}>
           ↕
         </span>
-        <span className="kbd" title="Abrir">
-          enter
+        <span className="kbd" title={traduz('Abrir')}>
+          {traduz('enter')}
         </span>
       </div>
       <div className="askrow">
@@ -575,7 +584,7 @@ function Busca({ fechar }: Readonly<{ fechar: () => void }>) {
 
 export function abrirBusca(origem?: Element | null): void {
   ligaComandosDoGrimorio()
-  janela('Buscar', (fechar) => <Busca fechar={fechar} />, { larga: true, origem })
+  janela(traduz('Buscar'), (fechar) => <Busca fechar={fechar} />, { larga: true, origem })
 }
 
 /* ---------- PAGINA DO LIVRO EM TEXTO ---------- */
@@ -603,8 +612,8 @@ function CabecaPagina({ loja, ab }: Readonly<{ loja: ReturnType<typeof criaLoja<
         type="button"
         className="ibtn"
         id="pgPrev"
-        title="Página anterior"
-        aria-label="Página anterior"
+        title={traduz('Página anterior')}
+        aria-label={traduz('Página anterior')}
         disabled={n <= 1}
         onClick={() => loja.set({ n: n - 1 })}
       >
@@ -615,8 +624,8 @@ function CabecaPagina({ loja, ab }: Readonly<{ loja: ReturnType<typeof criaLoja<
         type="button"
         className="ibtn"
         id="pgNext"
-        title="Próxima página"
-        aria-label="Próxima página"
+        title={traduz('Próxima página')}
+        aria-label={traduz('Próxima página')}
         onClick={() => loja.set({ n: n + 1 })}
       >
         ›
@@ -641,7 +650,7 @@ function TextoPagina({ loja, alca, ab, q, voltar, fechar }: Readonly<PropsPagina
   const caixa = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (alca.id) mudaJanela(alca.id, { titulo: pg?.s || 'Página ' + n })
+    if (alca.id) mudaJanela(alca.id, { titulo: pg?.s || traduz('Página {{n}}', { n }) })
     caixa.current?.closest('.sbodyscroll')?.scrollTo({ top: 0 })
   }, [alca, pg, n])
 
@@ -681,18 +690,18 @@ function TextoPagina({ loja, alca, ab, q, voltar, fechar }: Readonly<PropsPagina
           ))}
         </div>
       ) : (
-        <p className="empty">Esta página não tem texto para ler aqui.</p>
+        <p className="empty">{traduz('Esta página não tem texto para ler aqui.')}</p>
       )}
       <div className="addrow mt-4">
         {temPdf ? (
           <button type="button" className="btn" id="pgPdf" onClick={abrePdfAqui}>
-            Abrir o PDF nesta página
+            {traduz('Abrir o PDF nesta página')}
           </button>
         ) : (
-          <span className="sm muted">O PDF deste livro não está disponível.</span>
+          <span className="sm muted">{traduz('O PDF deste livro não está disponível.')}</span>
         )}
       </div>
-      <p className="sm muted mt-3">Tabelas podem sair embaralhadas; na dúvida, confira o livro.</p>
+      <p className="sm muted mt-3">{traduz('Tabelas podem sair embaralhadas; na dúvida, confira o livro.')}</p>
     </div>
   )
 }
@@ -709,7 +718,7 @@ export async function abrePagina(ab: string, n: number, q: string, voltar?: () =
   const loja = criaLoja<EstadoPagina>({ n })
   const alca = { id: 0 }
   const h = janela(
-    pg.s || 'Página ' + n,
+    pg.s || traduz('Página {{n}}', { n }),
     (fechar) => <TextoPagina loja={loja} alca={alca} ab={ab} q={q} voltar={voltar} fechar={fechar} />,
     {
       larga: true,
@@ -741,7 +750,7 @@ function RespostaIa({
         if (vivo) setR({ fase: 'pronta', texto })
       })
       .catch((e: unknown) => {
-        if (vivo) setR({ fase: 'erro', msg: mensagemDeErro(e) || 'Não deu certo' })
+        if (vivo) setR({ fase: 'erro', msg: mensagemDeErro(e) || traduz('Não deu certo') })
       })
     return () => {
       vivo = false
@@ -751,7 +760,7 @@ function RespostaIa({
   if (r.fase === 'lendo')
     return (
       <div id="aiTxt" className="pgtxt">
-        <p className="muted">Lendo os livros e pensando…</p>
+        <p className="muted">{traduz('Lendo os livros e pensando…')}</p>
       </div>
     )
   if (r.fase === 'erro') {
@@ -769,7 +778,7 @@ function RespostaIa({
                 navega(rotaDeConfiguracoes(lojaApp.get().cid, 'integracoes'))
               }}
             >
-              Configurar a chave da API
+              {traduz('Configurar a chave da API')}
             </button>
           </div>
         )}
@@ -789,8 +798,9 @@ function RespostaIa({
         </p>
       ))}
       <p className="sm muted mt-4">
-        Resposta montada por {ia}
-        {comTrechos ? ' com base nos seus livros. Confira a página citada.' : '. Confira nos seus livros.'}
+        {comTrechos
+          ? traduz('Resposta montada por {{ia}} com base nos seus livros. Confira a página citada.', { ia })
+          : traduz('Resposta montada por {{ia}}. Confira nos seus livros.', { ia })}
       </p>
     </div>
   )

@@ -28,7 +28,8 @@
   text-transform: none;
   color: var(--fg2);
   padding: var(--s-2) var(--s-3);
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   list-style: none;
   display: flex;
   align-items: center;
@@ -72,7 +73,8 @@
   display: flex;
   gap: var(--s-2);
   align-items: flex-start;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   padding: var(--s-1);
   border-radius: var(--r);
 }
@@ -244,7 +246,8 @@
   border: 1px solid var(--line2);
   border-radius: var(--r);
   padding: 8px 10px;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   transition:
     border-color var(--dur-1),
     transform var(--dur-1);
@@ -354,7 +357,8 @@
   align-items: center;
   gap: var(--s-2);
   padding: var(--s-3) var(--s-3);
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
 }
 .scn > .scnhd > .blktools {
   margin-left: auto;
@@ -376,7 +380,8 @@
   color: inherit;
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
 }
 .scncorpo[hidden] {
   display: none;
@@ -536,7 +541,8 @@ ul.fl li.q {
   object-position: top center;
   border: 1px solid var(--line2);
   border-radius: var(--r-xs);
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
   flex: 0 0 auto;
 }
 .tag {
@@ -668,7 +674,8 @@ ul.fl li.q {
   object-fit: cover;
   border: 1px solid var(--line2);
   border-radius: var(--r-xs);
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
 }
 .imgrow img:hover {
   border-color: var(--gold);
@@ -830,7 +837,7 @@ fieldset.cvtools {
   stroke-dasharray: 5 6;
 }
 fieldset.vmodes {
-  margin: 0;
+  margin-inline: 0;
   min-width: 0;
 }
 .sessveu {
@@ -877,7 +884,8 @@ fieldset.vmodes {
   color: inherit;
   letter-spacing: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
 }
 .npcrow .npcabre::after {
   content: '';

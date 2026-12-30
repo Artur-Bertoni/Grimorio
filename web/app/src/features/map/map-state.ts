@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import {
   pt,
@@ -82,7 +83,6 @@ export const MP = {
   pincelCur: null as Xy | null,
   ferramenta: 'mover' as Ferramenta,
   areaTipo: 'a-cone' as Ferramenta,
-  areaEfeito: '' as string,
   reguaModo: 'reta' as 'reta' | 'trajeto',
   paredeKind: 'parede',
   fogForma: 'retangulo',
@@ -204,11 +204,11 @@ export function camadaDe(e: Elemento): string {
 export function camadaNome(id: string): string {
   const { Vm } = vocabAgora()
   const nomes: Record<string, string> = {
-    cenario: 'Cenário',
-    objetos: 'Objetos',
+    cenario: traduz('Cenário'),
+    objetos: traduz('Objetos'),
     personagens: Vm('personagens'),
     npcs: Vm('npcs'),
-    decoracao: 'Decoração',
+    decoracao: traduz('Decoração'),
   }
   return nomes[id] ?? id
 }
@@ -256,7 +256,11 @@ export function pincelada(e: Elemento): boolean {
 }
 
 export function nomeDoTipo(e: Elemento): string {
-  const nomes: Record<string, string> = { DESENHO: 'Desenho', PAREDE: 'Parede', FOG: 'Área de névoa' }
+  const nomes: Record<string, string> = {
+    DESENHO: traduz('Desenho'),
+    PAREDE: traduz('Parede'),
+    FOG: traduz('Área de névoa'),
+  }
   return nomes[e.tipo] ?? vocabAgora().Vm('token')
 }
 
@@ -343,6 +347,7 @@ function revelado(x: number, y: number): boolean {
 }
 
 export function oculto(e: Elemento): boolean {
+  if (gm() && MP.comoJogador && e.visivel === false && e.tipo !== 'FOG') return true
   if (!gm() || e.tipo !== 'TOKEN' || fogModo() === 'nenhum' || !fogOpaco()) return false
   if (num(e.dono, 0) > 0) return false
   return !revelado(num(e.dados.x, 0), num(e.dados.y, 0))
@@ -363,7 +368,7 @@ export function segueVez(): boolean {
 export function alternaSegueVez(): void {
   const liga = !segueVez()
   gravarLocal('grim_mapa_segue', liga ? '1' : '0')
-  aviso(liga ? 'A tela vai acompanhar quem tem a vez' : 'A tela não acompanha mais a vez', 'ok')
+  aviso(liga ? traduz('A tela vai acompanhar quem tem a vez') : traduz('A tela não acompanha mais a vez'), 'ok')
   if (liga) {
     MP.vezVista = ''
     desenha()
@@ -483,7 +488,7 @@ export async function sincroniza(): Promise<void> {
   } catch (e) {
     MP.carregado = true
     repinta()
-    aviso(mensagemDeErro(e) || 'Não consegui ler os mapas', 'erro')
+    aviso(mensagemDeErro(e) || traduz('Não consegui ler os mapas'), 'erro')
   } finally {
     MP.carregando = false
     mudou()
@@ -527,7 +532,7 @@ export async function recarrega(): Promise<void> {
       void sincroniza()
       return
     }
-    aviso(mensagemDeErro(e) || 'Não consegui abrir o mapa', 'erro')
+    aviso(mensagemDeErro(e) || traduz('Não consegui abrir o mapa'), 'erro')
   }
 }
 

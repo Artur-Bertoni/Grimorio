@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{{$termos := eq .OriginalReq.URL.Path "/en/termos"}}
+{{$arq := "/texts/en/privacy.md"}}{{if $termos}}{{$arq = "/texts/en/terms.md"}}{{end}}
+{{$doc := readFile $arq | splitFrontMatter}}
+<title>{{if $termos}}Terms of use of Grimório, the tabletop RPG dashboard{{else}}Privacy policy of Grimório, the tabletop RPG dashboard{{end}}</title>
+<meta name="description" content="{{if $termos}}The terms of use of Grimório, the tabletop RPG dashboard: what applies to your account, your campaigns and the material you upload for the table.{{else}}The privacy policy of Grimório, the tabletop RPG dashboard: what data from your account and campaigns it keeps, what for, and what your rights are.{{end}}">
+<link rel="canonical" href="{{env "URL_PUBLICA"}}{{if $termos}}/en/termos{{else}}/en/privacidade{{end}}">
+{{include "/components/site-alternates.html"}}
+<meta name="theme-color" content="#130d0f">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/app/estilo.css">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site-theme.js"></script>
+<script src="/js/site-textos-en.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-count.js" defer></script>
+<script src="/js/site-nav.js" defer></script>
+</head>
+<body>
+{{include "/components/en/site-header.html" ""}}
+<main id="conteudo" class="artigo larg">
+  <p class="eyebrow">Grimório</p>
+  <h1 id="tit">{{$doc.Meta.titulo | html}}</h1>
+  <div class="texto" id="texto">
+{{markdown $doc.Body}}
+  </div>
+  <p class="mais">{{if $termos}}<a id="outro" href="/en/privacidade">Privacy</a>{{else}}<a id="outro" href="/en/termos">Terms of use</a>{{end}}</p>
+</main>
+{{include "/components/en/site-footer.html"}}
+</body>
+</html>

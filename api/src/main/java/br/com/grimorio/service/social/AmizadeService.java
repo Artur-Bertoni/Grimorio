@@ -30,6 +30,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public class AmizadeService {
     public static final int TEXTO_MAX = 2000;
     public static final int NOTA_MAX = 300;
+    public static final Duration PRAZO_DE_EDICAO = Duration.ofMinutes(15);
     private static final int PARECIDOS = 3;
     private static final int POR_PAGINA = 50;
     private static final Duration GUARDA = Duration.ofDays(365);
@@ -103,10 +104,11 @@ public class AmizadeService {
         java.util.Set<Long> conhecidos = new java.util.HashSet<>(todas.stream().filter(Amizade::aceita).map(a -> a.outro(eu)).toList());
         List<Long> outros = mensagens.comQuemConversei(eu).stream().filter(o -> !conhecidos.contains(o) && !Objects.equals(o, eu)).toList();
         for (Usuario u : usuarios.findAllById(outros)) {
-            if (!u.isAtivo() || bloqueios.algumEntre(eu, u.getId())) continue;
+            boolean comAdmin = perfis.falaComAdmin(eu, u.getId());
+            if (!u.isAtivo() || (!comAdmin && bloqueios.algumEntre(eu, u.getId()))) continue;
             Map<String, Object> m = PerfilService.cartao(u);
             m.put("naoLidas", naoLidas.getOrDefault(u.getId(), 0L));
-            m.put("podeEscrever", perfis.dividemMesa(eu, u.getId()));
+            m.put("podeEscrever", comAdmin || perfis.dividemMesa(eu, u.getId()));
             conversas.add(m);
         }
         conversas.sort((x, y) -> pt.compare(String.valueOf(x.get("nome")), String.valueOf(y.get("nome"))));
@@ -248,10 +250,12 @@ public class AmizadeService {
     /* ---------- CHAT ---------- */
 
     private boolean podeEscrever(Long eu, Long outro) {
+        if (perfis.falaComAdmin(eu, outro)) return usuarios.existsById(outro);
         return !bloqueios.algumEntre(eu, outro) && (amigos(eu, outro) || perfis.dividemMesa(eu, outro));
     }
 
     private void exigeConversa(Long eu, Long outro) {
+        if (perfis.falaComAdmin(eu, outro) && usuarios.existsById(outro)) return;
         if (bloqueios.algumEntre(eu, outro) || !(amigos(eu, outro) || perfis.dividemMesa(eu, outro) || mensagens.temConvite(eu, outro)))
             throw new IllegalArgumentException("só dá para conversar com amigos e com quem divide mesa");
     }
@@ -277,13 +281,39 @@ public class AmizadeService {
     public Map<String, Object> enviar(Usuario eu, Long outro, String texto) {
         if (!podeEscrever(eu.getId(), outro))
             throw new IllegalArgumentException("só dá para escrever para amigos e para quem divide mesa");
-        String t = texto == null ? "" : texto.strip();
-        if (t.isEmpty()) throw new IllegalArgumentException("escreva a mensagem");
-        if (t.codePointCount(0, t.length()) > TEXTO_MAX) throw new IllegalArgumentException("a mensagem passa de " + TEXTO_MAX + " caracteres");
-        MensagemChat m = mensagens.save(new MensagemChat(eu.getId(), outro, CorteDeTexto.corta(t, TEXTO_MAX)));
+        MensagemChat m = mensagens.save(new MensagemChat(eu.getId(), outro, textoValido(texto)));
         Map<String, Object> x = mapa(m, outro);
         avisos.mensagem(eu, outro, x);
         return x;
+    }
+
+    static String textoValido(String texto) {
+        String t = texto == null ? "" : texto.strip();
+        if (t.isEmpty()) throw new IllegalArgumentException("escreva a mensagem");
+        if (t.codePointCount(0, t.length()) > TEXTO_MAX) throw new IllegalArgumentException("a mensagem passa de " + TEXTO_MAX + " caracteres");
+        return CorteDeTexto.corta(t, TEXTO_MAX);
+    }
+
+    static void confereEdicao(Long eu, Long autor, Instant quando) {
+        if (!Objects.equals(eu, autor)) throw new PerfilService.NaoAchado();
+        if (quando.plus(PRAZO_DE_EDICAO).isBefore(Instant.now()))
+            throw new IllegalArgumentException("só dá para editar nos primeiros " + PRAZO_DE_EDICAO.toMinutes() + " minutos");
+    }
+
+    @Transactional
+    public Map<String, Object> editar(Long eu, Long outro, Long id, String texto) {
+        MensagemChat m = mensagens.findById(id).filter(x -> Objects.equals(x.getParaId(), outro) && x.getCampanhaId() == null)
+                .orElseThrow(PerfilService.NaoAchado::new);
+        confereEdicao(eu, m.getDeId(), m.getCriadoEm());
+        if (!podeEscrever(eu, outro))
+            throw new IllegalArgumentException("só dá para escrever para amigos e para quem divide mesa");
+        String t = textoValido(texto);
+        if (!t.equals(m.getTexto())) {
+            m.edita(t);
+            mensagens.save(m);
+            avisos.mensagemEditada(eu, outro, mapa(m, outro));
+        }
+        return mapa(m, outro);
     }
 
     @Transactional
@@ -315,6 +345,7 @@ public class AmizadeService {
         x.put("texto", m.getTexto());
         x.put("em", m.getCriadoEm().toEpochMilli());
         x.put("lida", m.isLida());
+        if (m.getEditadaEm() != null) x.put("editada", true);
         if (m.getCampanhaId() != null) x.put("convite", cartaoDoConvite(m.getCampanhaId(), quemLe));
         return x;
     }

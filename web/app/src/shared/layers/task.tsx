@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { criaLoja, useLoja, type Loja } from '@/shared/state/store'
 import { som } from '@/motion/sounds'
@@ -14,7 +15,17 @@ type Tarefa = {
   fim: (msg: string, tipo?: TipoFim, erros?: string[] | null, depois?: () => void) => void
 }
 
-const TITULO_DO_FIM: Record<TipoFim, string> = { ok: 'Pronto', erro: 'Não deu certo', aviso: 'Terminou, com falhas' }
+const TITULO_DO_FIM: Record<TipoFim, string> = {
+  get ok() {
+    return traduz('Pronto')
+  },
+  get erro() {
+    return traduz('Não deu certo')
+  },
+  get aviso() {
+    return traduz('Terminou, com falhas')
+  },
+}
 
 let ativas = 0
 
@@ -45,7 +56,7 @@ function CorpoTarefa({ loja, titulo, fechar }: Readonly<{ loja: Loja<Estado>; ti
         <div className="formft">
           <span className="esp" />
           <button ref={ok} type="button" className="btn" data-ok onClick={fechar}>
-            Ok
+            {traduz('Ok')}
           </button>
         </div>
       </div>
@@ -70,13 +81,13 @@ function CorpoTarefa({ loja, titulo, fechar }: Readonly<{ loja: Loja<Estado>; ti
           <span className="tarefaponta" aria-hidden="true" />
         </div>
         <p className="sm muted tarefapct">{pct === null ? '' : pct + '%'}</p>
-        <p className="sm muted m0">Espere terminar antes de sair desta tela ou fechar a página.</p>
+        <p className="sm muted m0">{traduz('Espere terminar antes de sair desta tela ou fechar a página.')}</p>
       </div>
     </div>
   )
 }
 
-export function tarefaLonga(titulo: string, texto = 'Começando…'): Tarefa {
+export function tarefaLonga(titulo: string, texto = traduz('Começando…')): Tarefa {
   const loja = criaLoja<Estado>({ texto, fr: null, fim: null })
   ativas += 1
   let acabou = false
@@ -93,7 +104,7 @@ export function tarefaLonga(titulo: string, texto = 'Começando…'): Tarefa {
     },
     envio(t, depois) {
       return (fracao) => {
-        if (fracao >= 1) h.passo(depois ?? 'Arquivo enviado. Processando…', null)
+        if (fracao >= 1) h.passo(depois ?? traduz('Arquivo enviado. Processando…'), null)
         else h.passo(t, fracao)
       }
     },

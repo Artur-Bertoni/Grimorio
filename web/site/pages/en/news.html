@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What's new · Grimório</title>
+<meta name="description" content="What changed in Grimório: the latest updates to the tabletop RPG dashboard, from newest to oldest.">
+<link rel="canonical" href="{{env "URL_PUBLICA"}}/en/novidades">
+{{include "/components/site-alternates.html"}}
+<meta name="theme-color" content="#130d0f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Grimório">
+<meta property="og:url" content="{{env "URL_PUBLICA"}}/en/novidades">
+<meta property="og:title" content="What's new in Grimório">
+<meta property="og:description" content="The latest updates, from newest to oldest.">
+<meta property="og:image" content="{{env "URL_PUBLICA"}}/images/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/vendor/fonts/spectral-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/vendor/fonts.css">
+<link rel="stylesheet" href="/app/estilo.css">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site-theme.js"></script>
+<script src="/js/site-textos-en.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-count.js" defer></script>
+<script src="/js/site-nav.js" defer></script>
+<script src="/js/site-news.js" defer></script>
+</head>
+<body>
+{{include "/components/en/site-header.html" "novidades"}}
+<main id="conteudo">
+  <div class="heroi curto larg">
+    <p class="eyebrow">What's new</p>
+    <h1>What changed in Grimório</h1>
+    <p class="lead">The latest updates, from newest to oldest.</p>
+  </div>
+  <section class="larg" aria-label="Updates">
+    <div class="nvfiltro" hidden>
+      <label for="nvTopico">Topic</label>
+      <span class="nvsel"><select id="nvTopico"><option value="">All topics</option></select></span>
+      <output class="nvconta" id="nvConta" for="nvTopico"></output>
+    </div>
+    <div class="novidades">
+    {{- range $i, $arq := reverse (sortAlpha (listFiles "/texts/en/updates"))}}
+    {{- $n := readFile (print "/texts/en/updates/" $arq) | splitFrontMatter}}{{$m := $n.Meta}}{{$d := $m.data}}{{if not (kindIs "string" $d)}}{{$d = date "2006-01-02" $d}}{{end}}
+      <details class="novidade" name="novidades"{{if $m.topicos}} data-topicos="{{html $m.topicos}}"{{end}}{{if eq $i 0}} open{{end}}>
+        <summary><h2 class="nvtitulo">{{html $m.titulo}}</h2>{{if $m.topicos}}<span class="nvtopicos">{{range $t := splitList "," $m.topicos}}<span class="nvtopico">{{html (trim $t)}}</span>{{end}}</span>{{end}}<time datetime="{{html $d}}">{{toDate "2006-01-02" $d | date "01/02/2006"}}</time></summary>
+        <div class="texto">
+{{replace ">removido<" ">removed<" (replace ">alterado<" ">changed<" (replace ">adicionado<" ">added<" (regexReplaceAll `<(li)>\s*(<p>)?\[(adicionado|alterado|removido)\] *` (regexReplaceAll "<h([2-6]) id=\"[^\"]*\">" (markdown $n.Body) "<h${1}>") `<${1}>${2}<span class="nvtipo nvtipo-${3}">${3}</span> `)))}}
+        </div>
+      </details>
+    {{- end}}
+    </div>
+  </section>
+</main>
+{{include "/components/en/site-footer.html"}}
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import type { Cinema, DadosEvento, KitEfeitos } from '@/immersion/types'
 
 /* ---------- PALCO ---------- */
@@ -92,7 +93,7 @@ export function cinemaCritico(palco: HTMLElement, d: DadosEvento, kit: KitEfeito
   const ceu = svg('svg', { class: 'lcsvg', viewBox: '0 0 100 100', preserveAspectRatio: 'xMidYMid meet' }, palco)
   const lua = el('div', 'lclua', palco)
   const num = el('b', 'lcnum', palco, d.valor === undefined ? '' : String(d.valor))
-  const tit = el('span', 'lctit', palco, 'Lua cheia')
+  const tit = el('span', 'lctit', palco, traduz('Lua cheia'))
   c.anima(veu, [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], {
     duration: total,
     fill: 'both',

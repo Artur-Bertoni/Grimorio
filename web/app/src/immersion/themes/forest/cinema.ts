@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import type { Cinema, DadosEvento, KitEfeitos, Rajada } from '@/immersion/types'
 import { clareira } from './transitions'
 
@@ -64,7 +65,7 @@ export function copaSeAbre(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos, 
     const copa = peca(palco, 'flcopa')
     const feixe = peca(palco, 'flfeixe')
     const corpo = peca(palco, 'fltexto')
-    const sub = peca(corpo, 'flsub', 'span', d.valor === undefined ? '' : 'Crítico · ' + d.valor)
+    const sub = peca(corpo, 'flsub', 'span', d.valor === undefined ? '' : t('Crítico · {{valor}}', { valor: d.valor }))
     const tit = peca(corpo, 'fltit', 'b', titulo)
     r.pecas.push(copa, feixe, corpo)
     r.anims.push(

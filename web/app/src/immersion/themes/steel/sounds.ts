@@ -3,139 +3,148 @@ import type { Receita, Sintetizador } from '@/immersion/types'
 
 /* ---------- PECAS ---------- */
 
-function bip(s: Sintetizador, f: number, ini: number, dur = 0.06, vol = 0.22): void {
-  s.nota(f, ini, dur, vol, 'sine')
-  s.nota(f * 2, ini, dur * 0.8, vol * 0.18, 'square')
+function bigorna(s: Sintetizador, ini: number, vol = 0.3, f = 1180): void {
+  s.chiado(ini, 0.018, vol, 3400, 'bandpass', 3)
+  s.nota(f, ini, 0.55, vol * 0.6, 'sine', f * 0.995)
+  s.nota(f * 2.36, ini, 0.32, vol * 0.28, 'sine')
+  s.nota(f * 3.75, ini, 0.14, vol * 0.12, 'sine')
 }
 
-function servo(s: Sintetizador, de: number, ate: number, ini: number, dur: number, vol = 0.22): void {
-  s.nota(de, ini, dur, vol, 'sawtooth', ate)
-  s.nota(de * 1.5, ini, dur, vol * 0.3, 'triangle', ate * 1.5)
+function martelada(s: Sintetizador, ini: number, vol = 0.5): void {
+  s.nota(120, ini, 0.12, vol, 'sine', 58)
+  bigorna(s, ini, vol * 0.7, 980)
 }
 
-function pneumatico(s: Sintetizador, ini: number, dur: number, vol = 0.4): void {
-  s.chiado(ini, dur, vol, 3200, 'highpass')
+function fole(s: Sintetizador, ini: number, dur: number, vol = 0.35): void {
+  s.chiado(ini, dur, vol, 520, 'lowpass')
+  s.chiado(ini + dur * 0.15, dur * 0.7, vol * 0.4, 1500, 'bandpass', 0.8)
 }
 
-function trava(s: Sintetizador, ini: number, vol = 0.5): void {
-  s.chiado(ini, 0.03, vol, 2400, 'bandpass', 6)
-  s.nota(95, ini, 0.09, vol, 'sine', 62)
+function tempera(s: Sintetizador, ini: number, dur: number, vol = 0.3): void {
+  s.chiado(ini, dur, vol, 4200, 'highpass')
+  s.chiado(ini, dur * 0.6, vol * 0.6, 1800, 'bandpass', 1.2)
 }
 
-function escada(s: Sintetizador, fs: number[], passo: number, dur: number, vol: number): void {
-  fs.forEach((f, i) => bip(s, f, i * passo, dur, vol))
+function ferrolho(s: Sintetizador, ini: number, vol = 0.4): void {
+  s.chiado(ini, 0.03, vol, 1500, 'bandpass', 5)
+  s.nota(150, ini, 0.08, vol * 0.8, 'triangle', 90)
 }
 
 /* ---------- RECEITAS ---------- */
 
 const sons: Partial<Record<Som, Receita>> = {
   toque(s) {
-    bip(s, 1480, 0, 0.035, 0.14)
+    s.chiado(0, 0.014, 0.4, 3000, 'bandpass', 4)
+    s.nota(1560, 0, 0.09, 0.07, 'sine')
   },
   tique(s) {
-    s.nota(2200, 0, 0.02, 0.1, 'sine')
+    s.chiado(0, 0.01, 0.3, 3600, 'bandpass', 5)
   },
   abre(s) {
-    servo(s, 190, 320, 0, 0.2)
-    pneumatico(s, 0.03, 0.16, 0.32)
-    trava(s, 0.19, 0.35)
+    fole(s, 0, 0.2, 0.3)
+    ferrolho(s, 0.15, 0.32)
   },
   fecha(s) {
-    servo(s, 320, 170, 0, 0.17)
-    pneumatico(s, 0, 0.12, 0.3)
-    trava(s, 0.16, 0.45)
+    s.chiado(0, 0.12, 0.25, 900, 'bandpass', 1.4)
+    ferrolho(s, 0.12, 0.42)
   },
   porta(s) {
-    servo(s, 120, 210, 0, 0.42, 0.28)
-    pneumatico(s, 0.05, 0.36, 0.42)
-    trava(s, 0.42, 0.6)
+    s.nota(92, 0, 0.45, 0.24, 'sawtooth', 74)
+    s.chiado(0, 0.42, 0.35, 700, 'bandpass', 2)
+    fole(s, 0.1, 0.5, 0.35)
+    ferrolho(s, 0.4, 0.55)
   },
   pagina(s) {
-    servo(s, 260, 340, 0, 0.1, 0.14)
-    s.chiado(0, 0.08, 0.35, 2600, 'highpass')
+    s.chiado(0, 0.1, 0.4, 2400, 'highpass')
+    s.nota(1900, 0.05, 0.08, 0.04, 'sine')
   },
   max(s) {
-    escada(s, [988, 1319, 1760], 0.07, 0.07, 0.26)
-    s.acorde([880, 1319, 1760], 0.24, 0.55, 0.42, 'sine')
+    martelada(s, 0, 0.5)
+    bigorna(s, 0.24, 0.34, 1180)
+    s.acorde([590, 885, 1180], 0.3, 0.9, 0.36, 'triangle', 0.05)
   },
   min(s) {
-    s.nota(220, 0, 0.18, 0.45, 'square', 208)
-    s.nota(220, 0.24, 0.34, 0.45, 'square', 147)
-    s.chiado(0, 0.45, 0.28, 420, 'lowpass')
+    s.chiado(0, 0.05, 0.8, 1400, 'bandpass', 2)
+    s.nota(410, 0, 0.5, 0.28, 'triangle', 180)
+    s.nota(97, 0.02, 0.4, 0.45, 'sine', 55)
+    s.chiado(0.16, 0.05, 0.4, 2600, 'bandpass', 4)
+    s.chiado(0.28, 0.04, 0.28, 3100, 'bandpass', 4)
   },
   combate(s) {
-    s.nota(392, 0, 0.36, 0.3, 'sawtooth', 523)
-    s.nota(392, 0.44, 0.36, 0.3, 'sawtooth', 523)
-    s.nota(65, 0, 1, 0.7, 'sine', 50)
-    pneumatico(s, 0, 0.32, 0.4)
-    trava(s, 0.3, 0.6)
+    martelada(s, 0, 0.6)
+    martelada(s, 0.36, 0.5)
+    martelada(s, 0.72, 0.65)
+    s.nota(65, 0, 1.2, 0.6, 'sine', 48)
+    s.acorde([196, 294], 0.72, 0.9, 0.26, 'sawtooth')
   },
   vitoria(s) {
-    s.acorde([523, 659, 784, 1047], 0, 0.8, 0.55, 'sine', 0.07)
-    pneumatico(s, 0.4, 0.5, 0.3)
+    tempera(s, 0, 0.9, 0.28)
+    s.acorde([392, 494, 587, 784], 0.1, 1, 0.46, 'triangle', 0.09)
+    bigorna(s, 0.5, 0.18, 1568)
   },
   nivel(s) {
-    s.nota(330, 0, 0.55, 0.3, 'sawtooth', 1320)
-    s.acorde([659, 880, 1319], 0.5, 0.9, 0.5, 'sine', 0.06)
-    bip(s, 1760, 1.05, 0.08, 0.2)
+    bigorna(s, 0, 0.26, 880)
+    bigorna(s, 0.2, 0.28, 1108)
+    bigorna(s, 0.4, 0.3, 1318)
+    s.acorde([440, 659, 880], 0.42, 1, 0.42, 'triangle', 0.06)
   },
   queda(s) {
-    s.nota(110, 0, 2.4, 0.5, 'sine', 82)
-    s.nota(988, 0.35, 1.8, 0.09, 'sine')
-    s.nota(165, 0.8, 1.8, 0.2, 'sine', 123)
+    s.nota(98, 0, 2.6, 0.45, 'sine', 73)
+    bigorna(s, 0.3, 0.16, 590)
+    bigorna(s, 1.3, 0.1, 554)
+    fole(s, 0.6, 1.8, 0.14)
   },
   descanso(s) {
-    s.nota(220, 0, 1.5, 0.3, 'sine', 110)
-    s.nota(330, 0.1, 1.3, 0.14, 'sine', 165)
-    pneumatico(s, 0.15, 0.7, 0.22)
+    fole(s, 0, 0.9, 0.22)
+    fole(s, 1, 1, 0.16)
+    s.nota(165, 0.1, 1.6, 0.18, 'sine', 123)
   },
   dano(s) {
-    s.nota(140, 0, 0.18, 0.65, 'square', 70)
-    s.chiado(0, 0.1, 0.7, 900, 'bandpass', 3)
-    s.nota(2100, 0, 0.22, 0.07, 'sine', 1900)
+    s.nota(130, 0, 0.16, 0.65, 'triangle', 60)
+    s.chiado(0, 0.07, 0.75, 1500, 'bandpass', 2.5)
+    s.nota(2350, 0, 0.25, 0.08, 'sine', 2280)
   },
   cura(s) {
-    escada(s, [880, 1175, 1568], 0.08, 0.09, 0.2)
+    tempera(s, 0, 0.4, 0.14)
+    s.acorde([587, 784, 1175], 0.05, 0.6, 0.34, 'sine', 0.08)
   },
   mensagem(s) {
-    s.chiado(0, 0.12, 0.28, 2400, 'bandpass', 4)
-    bip(s, 1175, 0.1, 0.07, 0.24)
-    bip(s, 1568, 0.19, 0.12, 0.22)
+    bigorna(s, 0, 0.2, 1320)
+    bigorna(s, 0.16, 0.16, 1760)
   },
   revela(s) {
-    for (let k = 0; k < 6; k++) s.nota(1200 + ((k * 337) % 1100), k * 0.045, 0.03, 0.08, 'square')
-    s.acorde([784, 1175], 0.3, 0.5, 0.36, 'sine')
+    tempera(s, 0, 0.55, 0.22)
+    s.acorde([587, 880], 0.25, 0.7, 0.34, 'triangle', 0.05)
   },
   capitulo(s) {
-    s.nota(73, 0, 1.4, 0.65, 'sine', 55)
-    servo(s, 150, 260, 0, 0.8, 0.22)
-    pneumatico(s, 0.1, 0.9, 0.4)
-    trava(s, 0.85, 0.6)
-    bip(s, 1319, 1.15, 0.1, 0.22)
+    fole(s, 0, 0.9, 0.34)
+    s.nota(73, 0, 1.5, 0.55, 'sine', 55)
+    martelada(s, 0.75, 0.5)
+    s.acorde([294, 440, 587], 0.85, 1, 0.3, 'triangle', 0.05)
   },
   ping(s) {
-    s.nota(1319, 0, 0.4, 0.32, 'sine', 1245)
-    s.nota(2637, 0, 0.12, 0.05, 'sine')
+    bigorna(s, 0, 0.3, 1480)
   },
   vez(s) {
-    bip(s, 880, 0, 0.06, 0.24)
-    bip(s, 1175, 0.09, 0.1, 0.24)
+    bigorna(s, 0, 0.24, 1180)
+    bigorna(s, 0.13, 0.2, 1568)
   },
   pedido(s) {
-    bip(s, 988, 0, 0.08, 0.26)
-    bip(s, 988, 0.14, 0.08, 0.26)
-    bip(s, 1480, 0.28, 0.14, 0.24)
+    bigorna(s, 0, 0.24, 1048)
+    bigorna(s, 0.18, 0.24, 1048)
+    bigorna(s, 0.36, 0.26, 1397)
   },
   solta(s) {
-    trava(s, 0, 0.42)
+    martelada(s, 0, 0.4)
   },
   dado(s) {
     for (let k = 0; k < 7; k++)
       s.chiado(k * 0.07 + Math.random() * 0.02, 0.035, 0.9, 2800 + Math.random() * 1400, 'bandpass', 5)
   },
   cai(s) {
-    s.chiado(0, 0.06, 0.8, 1800, 'bandpass', 4)
-    s.nota(180, 0, 0.1, 0.45, 'sine', 120)
+    s.chiado(0, 0.05, 0.7, 1800, 'bandpass', 4)
+    s.nota(180, 0, 0.1, 0.4, 'sine', 110)
+    s.nota(1720, 0, 0.18, 0.06, 'sine')
   },
 }
 

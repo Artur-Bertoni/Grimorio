@@ -1,6 +1,7 @@
 package br.com.grimorio.web;
 
 import br.com.grimorio.service.ConquistaService;
+import br.com.grimorio.service.UsuarioService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,8 +14,10 @@ public class ConquistaController {
 
     private final Atual atual;
     private final ConquistaService conquistas;
+    private final UsuarioService usuarios;
 
-    public ConquistaController(Atual atual, ConquistaService conquistas) {
+    public ConquistaController(Atual atual, ConquistaService conquistas, UsuarioService usuarios) {
+        this.usuarios = usuarios;
         this.atual = atual;
         this.conquistas = conquistas;
     }
@@ -27,12 +30,14 @@ public class ConquistaController {
     public static class Escolha {
         public List<String> insignias;
         public Boolean esconde;
+        public Boolean mostraApoio;
     }
 
     @PutMapping
     public Map<String, Object> escolhe(@RequestBody Escolha e) {
+        if (e.mostraApoio != null) usuarios.mostraApoio(atual.id(), e.mostraApoio);
         conquistas.escolhe(atual.usuario(), e.insignias, e.esconde);
-        return conquistas.minhas(atual.usuario());
+        return conquistas.minhas(usuarios.porId(atual.id()));
     }
 
     @PostMapping("/avisadas")

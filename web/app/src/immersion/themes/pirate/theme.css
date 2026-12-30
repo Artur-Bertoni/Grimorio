@@ -1,0 +1,290 @@
+@import '../../kit/kit.css';
+
+/* =============== TEMA PIRATA =============== */
+
+/* ---------- materia: madeira molhada, lona e latao ---------- */
+html[data-tema='pirata'] {
+  --mundo-cena-cor: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--line2) 55%, var(--bg)),
+    color-mix(in srgb, var(--line2) 20%, transparent)
+  );
+  --mundo-cena-op: 0.85;
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 3H3V30' stroke='%23d7a93c' stroke-width='1.2'/%3E%3Cg transform='rotate(-45 11 11)'%3E%3Cpath d='M11 6V17.500M8.500 9H13.500M6.500 13.500C7 16.500 9 17.800 11 17.800S15 16.500 15.500 13.500' stroke='%23dcb65b' stroke-width='1.1'/%3E%3Ccircle cx='11' cy='4.600' r='1.400' stroke='%23dcb65b' stroke-width='.9'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 3H3V30' stroke='%23d7a93c' stroke-width='1.2'/%3E%3Cg transform='rotate(-45 11 11)'%3E%3Cpath d='M11 6V17.500M8.500 9H13.500M6.500 13.500C7 16.500 9 17.800 11 17.800S15 16.500 15.500 13.500' stroke='%23dcb65b' stroke-width='1.1'/%3E%3Ccircle cx='11' cy='4.600' r='1.400' stroke='%23dcb65b' stroke-width='.9'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23d7a93c' stroke-width='1.2'/%3E%3Cg transform='rotate(-45 11 11)'%3E%3Cpath d='M11 6V17.500M8.500 9H13.500M6.500 13.500C7 16.500 9 17.800 11 17.800S15 16.500 15.500 13.500' stroke='%23dcb65b' stroke-width='1.1'/%3E%3Ccircle cx='11' cy='4.600' r='1.400' stroke='%23dcb65b' stroke-width='.9'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23d7a93c' stroke-width='1.2'/%3E%3Cg transform='rotate(-45 11 11)'%3E%3Cpath d='M11 6V17.500M8.500 9H13.500M6.500 13.500C7 16.500 9 17.800 11 17.800S15 16.500 15.500 13.500' stroke='%23dcb65b' stroke-width='1.1'/%3E%3Ccircle cx='11' cy='4.600' r='1.400' stroke='%23dcb65b' stroke-width='.9'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%237a6f48' stroke-width='1.1'/%3E%3Cpath d='M0 6.5H30' stroke='%237a6f48' stroke-width='.6' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%237a6f48' stroke-width='1.1'/%3E%3Cpath d='M0 6.5H30' stroke='%237a6f48' stroke-width='.6' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(0 30) rotate(90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%237a6f48' stroke-width='1.1'/%3E%3Cpath d='M0 6.5H30' stroke='%237a6f48' stroke-width='.6' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(90 30) rotate(90)'%3E%3Cpath d='M0 3H30' stroke='%237a6f48' stroke-width='1.1'/%3E%3Cpath d='M0 6.5H30' stroke='%237a6f48' stroke-width='.6' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+  --mundo-faixa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8' fill='none'%3E%3Cpath d='M0 3C3.300 3 6.700 .8 10 .8S16.700 3 20 3 26.700 .8 30 .8 36.700 3 40 3M0 .8C3.300 .8 6.700 3 10 3S16.700 .8 20 .8 26.700 3 30 3 36.700 .8 40 .8' stroke='black' stroke-width='.8'/%3E%3C/svg%3E");
+  --mundo-cena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='200' viewBox='0 0 1200 200'%3E%3Cpath d='M0 200L0 154.8L6 154.8L12 155L18 155.2L24 155.5L30 155.8L36 156.1L42 156.4L48 156.7L54 157.1L60 157.5L66 157.8L72 158.2L78 158.5L84 158.7L90 158.8L96 159L102 159.1L108 159.3L114 159.7L120 160.1L126 160.5L132 161L138 161.4L144 161.7L150 162L156 162.1L162 162.2L168 162.3L174 162.3L180 162.2L186 162.2L192 162L198 161.9L204 161.7L210 161.5L216 161.3L222 161.1L228 160.9L234 160.9L240 160.8L246 160.8L252 160.8L258 160.7L264 160.6L270 160.3L276 160L282 159.7L288 159.4L294 159.2L300 159.1L306 159.2L312 159.5L318 159.9L324 160.3L330 160.7L336 161L342 161.3L348 161.5L354 161.8L360 162L366 162.1L372 162.2L378 162.1L384 161.9L390 161.6L396 161.3L402 160.9L408 160.6L414 160.3L420 160.1L426 159.8L432 159.5L438 159.3L444 159L450 158.8L456 158.6L462 158.6L468 158.6L474 158.7L480 158.7L486 158.7L492 158.6L498 158.6L504 158.5L510 158.5L516 158.4L522 158.3L528 158.2L534 158.1L540 157.9L546 157.7L552 157.6L558 157.4L564 157.2L570 157L576 156.8L582 156.6L588 156.5L594 156.4L600 156.3L606 156.3L612 156.2L618 156.2L624 156.2L630 156.2L636 156.3L642 156.5L648 156.8L654 157L660 157.3L666 157.6L672 157.7L678 157.9L684 158.1L690 158.3L696 158.6L702 158.8L708 158.9L714 159L720 159L726 158.9L732 158.8L738 158.7L744 158.7L750 158.8L756 158.9L762 159L768 159.1L774 159.2L780 159.2L786 159.2L792 159.1L798 159L804 159L810 158.9L816 158.7L822 158.6L828 158.4L834 158.2L840 157.9L846 157.6L852 157.2L858 156.8L864 156.5L870 156.2L876 155.8L882 155.5L888 155.2L894 155L900 154.9L906 155L912 155.3L918 155.7L924 156.1L930 156.5L936 156.9L942 157.2L948 157.4L954 157.6L960 157.7L966 157.7L972 157.9L978 158.1L984 158.3L990 158.6L996 158.9L1002 159.2L1008 159.5L1014 159.7L1020 159.8L1026 159.8L1032 159.8L1038 159.8L1044 159.7L1050 159.6L1056 159.6L1062 159.5L1068 159.4L1074 159.3L1080 159.2L1086 159.1L1092 159L1098 159L1104 159L1110 159.1L1116 159.1L1122 159L1128 158.8L1134 158.6L1140 158.4L1146 158.1L1152 157.7L1158 157.4L1164 157L1170 156.5L1176 156L1182 155.6L1188 155.2L1194 154.9L1200 154.8L1200 200Z' opacity='.5'/%3E%3Cpath d='M296 150L312 172H392Q412 170 420 142L398 150ZM328 150V70h2.500V150ZM358 150V52h2.500V150ZM388 150V80h2.500V150ZM414 146L440 126l1 1.500L416 149ZM318 82Q334 90 318 106Q330 112 344 106Q350 94 344 82Q330 87 318 82ZM314 110Q332 122 314 142Q330 147 346 142Q353 126 346 110Q330 115 314 110ZM347 62Q364 72 347 90Q360 95 375 90Q382 76 375 62Q360 67 347 62ZM344 94Q364 108 344 134Q362 140 378 134Q386 114 378 94Q362 100 344 94ZM379 90Q392 98 379 112Q390 116 400 112Q406 100 400 90Q390 94 379 90ZM377 116Q394 126 377 142Q390 146 403 142Q409 128 403 116Q390 120 377 116ZM860 166Q900 138 950 140T1060 166ZM928 144Q931.6 104.4 946 78L948.4 78Q935.6 104.4 933 144ZM947 78Q934 66.2 921 81Q935.3 75.2 947 78ZM947 78Q936.6 53 926.2 67.3Q937.6 66.3 947 78ZM947 78Q945.4 49.2 943.7 61.6Q945.5 63.8 947 78ZM947 78Q954.1 46.8 961.3 61Q953.4 62.2 947 78ZM947 78Q960.2 57.5 973.4 72.7Q958.9 69.3 947 78ZM947 78Q960.3 72 973.7 87.3Q959 79 947 78ZM956 144Q956.6 114 944 94L946.4 94Q960.6 114 961 144ZM945 94Q933.3 82.8 921.6 96.7Q934.5 91.5 945 94ZM945 94Q934.4 68.7 923.8 83.1Q935.5 82.1 945 94ZM945 94Q943 60.5 941 74.3Q943.2 76.7 945 94ZM945 94Q950.9 67.2 956.7 80Q950.3 81.2 945 94ZM945 94Q958 73.7 970.9 88.7Q956.7 85.5 945 94ZM945 94Q959.8 88 974.7 104.4Q958.4 95 945 94Z' opacity='.75'/%3E%3Cpath d='M0 200L0 182L5 181.4L10 180.3L15 178.8L20 177.3L25 175.8L30 174.5L35 173.6L40 173.1L45 173L50 173.5L55 174.4L60 175.6L65 177L70 178.6L75 180.1L80 181.3L85 182L90 181.5L95 180.4L100 179L105 177.5L110 176L115 174.7L120 173.7L125 173.1L130 173L135 173.4L140 174.2L145 175.4L150 176.8L155 178.4L160 179.9L165 181.1L170 181.9L175 181.7L180 180.6L185 179.2L190 177.7L195 176.2L200 174.9L205 173.8L210 173.2L215 173L220 173.3L225 174.1L230 175.2L235 176.6L240 178.2L245 179.7L250 181L255 181.8L260 181.8L265 180.8L270 179.5L275 177.9L280 176.4L285 175L290 173.9L295 173.2L300 173L305 173.2L310 173.9L315 175L320 176.4L325 177.9L330 179.5L335 180.8L340 181.8L345 181.8L350 181L355 179.7L360 178.2L365 176.6L370 175.2L375 174.1L380 173.3L385 173L390 173.2L395 173.8L400 174.9L405 176.2L410 177.7L415 179.2L420 180.6L425 181.7L430 181.9L435 181.1L440 179.9L445 178.4L450 176.8L455 175.4L460 174.2L465 173.4L470 173L475 173.1L480 173.7L485 174.7L490 176L495 177.5L500 179L505 180.4L510 181.5L515 182L520 181.3L525 180.1L530 178.6L535 177L540 175.6L545 174.4L550 173.5L555 173L560 173.1L565 173.6L570 174.5L575 175.8L580 177.3L585 178.8L590 180.3L595 181.4L600 182L605 181.4L610 180.3L615 178.8L620 177.3L625 175.8L630 174.5L635 173.6L640 173.1L645 173L650 173.5L655 174.4L660 175.6L665 177L670 178.6L675 180.1L680 181.3L685 182L690 181.5L695 180.4L700 179L705 177.5L710 176L715 174.7L720 173.7L725 173.1L730 173L735 173.4L740 174.2L745 175.4L750 176.8L755 178.4L760 179.9L765 181.1L770 181.9L775 181.7L780 180.6L785 179.2L790 177.7L795 176.2L800 174.9L805 173.8L810 173.2L815 173L820 173.3L825 174.1L830 175.2L835 176.6L840 178.2L845 179.7L850 181L855 181.8L860 181.8L865 180.8L870 179.5L875 177.9L880 176.4L885 175L890 173.9L895 173.2L900 173L905 173.2L910 173.9L915 175L920 176.4L925 177.9L930 179.5L935 180.8L940 181.8L945 181.8L950 181L955 179.7L960 178.2L965 176.6L970 175.2L975 174.1L980 173.3L985 173L990 173.2L995 173.8L1000 174.9L1005 176.2L1010 177.7L1015 179.2L1020 180.6L1025 181.7L1030 181.9L1035 181.1L1040 179.9L1045 178.4L1050 176.8L1055 175.4L1060 174.2L1065 173.4L1070 173L1075 173.1L1080 173.7L1085 174.7L1090 176L1095 177.5L1100 179L1105 180.4L1110 181.5L1115 182L1120 181.3L1125 180.1L1130 178.6L1135 177L1140 175.6L1145 174.4L1150 173.5L1155 173L1160 173.1L1165 173.6L1170 174.5L1175 175.8L1180 177.3L1185 178.8L1190 180.3L1195 181.4L1200 182L1200 200Z'/%3E%3C/svg%3E");
+  --kt-a: var(--gold);
+  --kt-b: var(--gold);
+  --kt-friso: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cg fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M0 9C4 9 8 3 12 3S20 9 24 9M0 3C4 3 8 9 12 9S20 3 24 3'/%3E%3C/g%3E%3C/svg%3E");
+  --kt-veu:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 5.75rem,
+      color-mix(in srgb, var(--bg) 45%, transparent) 5.75rem 5.8125rem
+    ),
+    radial-gradient(120% 80% at 50% 115%, color-mix(in srgb, var(--line2) 34%, transparent), transparent 62%);
+  --pr-onda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 40' preserveAspectRatio='none'%3E%3Cpath d='M0 16C20 16 28 4 44 6S66 20 84 18 108 8 124 10 148 16 160 16V40H0Z'/%3E%3C/svg%3E");
+  --pr-leme: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='black' stroke-linecap='round'%3E%3Ccircle cx='24' cy='24' r='13' stroke-width='4'/%3E%3Ccircle cx='24' cy='24' r='4' stroke-width='3'/%3E%3Cpath d='M24 2v16M24 30v16M2 24h16M30 24h16M8.4 8.4l11.4 11.4M28.2 28.2l11.4 11.4M39.6 8.4 28.2 19.8M19.8 28.2 8.4 39.6' stroke-width='2.6'/%3E%3C/g%3E%3C/svg%3E");
+  --pr-garrafa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' transform='rotate(58 30 30)'%3E%3Cpath d='M26 6h8v11c0 4 6 5 6 12v20c0 3-2 5-5 5H25c-3 0-5-2-5-5V29c0-7 6-8 6-12Z'/%3E%3Cpath d='M26 6V2h8v4M26 12h8M25 34h10v13H25zM27.5 38h5M27.5 42h3.5'/%3E%3C/g%3E%3C/svg%3E");
+  --pr-navio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 22h26l-4 7H8ZM15 3h2v18h-2zM5 9c4 2 6 2 9 0v10c-3 1.500-6 1.500-9 0 1.500-3 1.500-7 0-10ZM18 6c4 2 6 2 9 0 1.500 4 1.500 9 0 13-3 1.500-6 1.500-9 0Z'/%3E%3C/svg%3E");
+  --sk-tam: 2.75rem;
+  --sk-cheio: linear-gradient(90deg, var(--line2), var(--gold) 80%, var(--gold2));
+  --sk-tb: radial-gradient(
+    circle at 35% 35%,
+    var(--gold2),
+    var(--gold) 55%,
+    color-mix(in srgb, var(--gold) 55%, var(--bg))
+  );
+  --sk-tbd: 0;
+  --sk-ts: 0 0 0.75rem color-mix(in srgb, var(--gold) 60%, transparent);
+}
+html[data-tema='pirata'][data-esquema='light'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 3H3V30' stroke='%23745918' stroke-width='1.2'/%3E%3Cg transform='rotate(-45 11 11)'%3E%3Cpath d='M11 6V17.500M8.500 9H13.500M6.500 13.500C7 16.500 9 17.800 11 17.800S15 16.500 15.500 13.500' stroke='%23604d1c' stroke-width='1.1'/%3E%3Ccircle cx='11' cy='4.600' r='1.400' stroke='%23604d1c' stroke-width='.9'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 3H3V30' stroke='%23745918' stroke-width='1.2'/%3E%3Cg transform='rotate(-45 11 11)'%3E%3Cpath d='M11 6V17.500M8.500 9H13.500M6.500 13.500C7 16.500 9 17.800 11 17.800S15 16.500 15.500 13.500' stroke='%23604d1c' stroke-width='1.1'/%3E%3Ccircle cx='11' cy='4.600' r='1.400' stroke='%23604d1c' stroke-width='.9'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23745918' stroke-width='1.2'/%3E%3Cg transform='rotate(-45 11 11)'%3E%3Cpath d='M11 6V17.500M8.500 9H13.500M6.500 13.500C7 16.500 9 17.800 11 17.800S15 16.500 15.500 13.500' stroke='%23604d1c' stroke-width='1.1'/%3E%3Ccircle cx='11' cy='4.600' r='1.400' stroke='%23604d1c' stroke-width='.9'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23745918' stroke-width='1.2'/%3E%3Cg transform='rotate(-45 11 11)'%3E%3Cpath d='M11 6V17.500M8.500 9H13.500M6.500 13.500C7 16.500 9 17.800 11 17.800S15 16.500 15.500 13.500' stroke='%23604d1c' stroke-width='1.1'/%3E%3Ccircle cx='11' cy='4.600' r='1.400' stroke='%23604d1c' stroke-width='.9'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%23968255' stroke-width='1.1'/%3E%3Cpath d='M0 6.5H30' stroke='%23968255' stroke-width='.6' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%23968255' stroke-width='1.1'/%3E%3Cpath d='M0 6.5H30' stroke='%23968255' stroke-width='.6' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(0 30) rotate(90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%23968255' stroke-width='1.1'/%3E%3Cpath d='M0 6.5H30' stroke='%23968255' stroke-width='.6' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(90 30) rotate(90)'%3E%3Cpath d='M0 3H30' stroke='%23968255' stroke-width='1.1'/%3E%3Cpath d='M0 6.5H30' stroke='%23968255' stroke-width='.6' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------- a mare sobe no pe do bloco ---------- */
+html[data-tema='pirata']
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  )::before {
+  inset: auto 0 0;
+  height: min(3.5rem, 45%);
+  background: linear-gradient(
+    color-mix(in srgb, var(--gold2) 50%, transparent),
+    color-mix(in srgb, var(--line2) 75%, transparent) 22%,
+    color-mix(in srgb, var(--line2) 30%, transparent)
+  );
+  border-radius: 0 0 var(--rp) var(--rp);
+  mask: var(--pr-onda) 0 100% / 14rem 100% repeat-x;
+}
+
+/* ---------- cenas: a rosa dos ventos e o leme ---------- */
+html[data-tema='pirata'] .ktcena {
+  .pr-caixa {
+    position: absolute;
+    inset: 0;
+  }
+  .pr-aro {
+    stroke: var(--gold);
+    stroke-width: 1.6;
+    stroke-dasharray: 1;
+  }
+  .pr-marca {
+    stroke: color-mix(in srgb, var(--gold) 75%, transparent);
+    stroke-width: 1.4;
+  }
+  .pr-clara {
+    fill: var(--gold2);
+  }
+  .pr-escura {
+    fill: color-mix(in srgb, var(--gold) 45%, var(--bg));
+  }
+  .pr-rosa {
+    opacity: 0.55;
+  }
+  .pr-agulha {
+    transform-origin: 100px 100px;
+    transform-box: view-box;
+  }
+  .pr-norte {
+    fill: var(--blood2);
+  }
+  .pr-sul {
+    fill: var(--fg);
+  }
+  .pr-pino {
+    fill: var(--gold2);
+    stroke: var(--bg);
+    stroke-width: 1;
+  }
+  .pr-leme {
+    transform-origin: 100px 100px;
+    transform-box: view-box;
+  }
+  .pr-roda {
+    stroke: color-mix(in srgb, var(--gold) 45%, var(--bg));
+    stroke-width: 13;
+  }
+  .pr-fio {
+    stroke: var(--gold);
+    stroke-width: 1.4;
+  }
+  .pr-madeira,
+  .pr-punho,
+  .pr-cubo {
+    fill: color-mix(in srgb, var(--gold) 55%, var(--bg));
+    stroke: var(--gold2);
+    stroke-width: 0.8;
+  }
+}
+
+/* ---------- carregando, vazio, tarefa e aviso ---------- */
+html[data-tema='pirata'] .carrega-tema[data-materia] .ctfig > i:nth-child(1) {
+  inset: 0;
+  background: linear-gradient(var(--gold2), var(--gold));
+  mask: var(--pr-leme) center/contain no-repeat;
+}
+html[data-tema='pirata'] .empty[data-materia] .vzfig > i:nth-child(1) {
+  background: linear-gradient(var(--fg2), var(--gold));
+  mask: var(--pr-garrafa) center/contain no-repeat;
+}
+html[data-tema='pirata'] .empty[data-materia] .vzfig > i:nth-child(2) {
+  inset: auto -0.75rem -0.25rem;
+  height: 1.25rem;
+  background: linear-gradient(
+    color-mix(in srgb, var(--gold) 45%, var(--line2)),
+    color-mix(in srgb, var(--line2) 30%, transparent)
+  );
+  mask: var(--pr-onda) 0 100% / 2.625rem 100% repeat-x;
+}
+html[data-tema='pirata'] .tarefaponta::before {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--gold2);
+  mask: var(--pr-navio) center/contain no-repeat;
+  transform: translate(-50%, -78%);
+}
+html[data-tema='pirata'] .toast .tamb > i {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.875rem;
+  background: color-mix(in srgb, var(--line2) 65%, transparent);
+  mask: var(--pr-onda) 0 100% / 7rem 100% repeat-x;
+}
+html[data-tema='pirata'] .toast .tamb > i:nth-child(2) {
+  height: 0.625rem;
+  background: color-mix(in srgb, var(--gold) 30%, transparent);
+  mask-size: 5rem 100%;
+}
+html[data-tema='pirata'] .toast .tamb > i:nth-child(3) {
+  display: none;
+}
+
+/* ---------- o que se move ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-tema='pirata'] .ktcena {
+    .pr-caixa {
+      animation: ktfigura var(--ktms, 3000ms) var(--mo-entra) both;
+    }
+    .pr-aro {
+      animation: kttraca var(--ktms, 3000ms) var(--mo-entra) both;
+    }
+    .pr-agulha {
+      animation: pragulha var(--ktms, 3000ms) both;
+    }
+    .pr-leme {
+      animation: prleme var(--ktms, 3000ms) var(--mo-enfase) both;
+    }
+  }
+  html[data-tema='pirata']:is([data-int='epico'], [data-int='equilibrado']) {
+    :is(
+        .ccard,
+        .cad,
+        .pc,
+        .seccols > .sec-wrap,
+        .caixa,
+        .sbody > .blk,
+        .cv .card,
+        .evcard,
+        .qcard,
+        .post,
+        .resitem
+      ):hover::before {
+      animation: pronda 7s linear infinite;
+    }
+    .carrega-tema[data-materia] .ctfig > i:nth-child(1) {
+      animation: prvira 3.4s ease-in-out infinite;
+    }
+    .empty[data-materia] .vzfig > i:nth-child(1) {
+      animation: ktboia 4.6s ease-in-out infinite;
+    }
+    .empty[data-materia] .vzfig > i:nth-child(2) {
+      animation: prondinha 3s linear infinite;
+    }
+    .tarefaponta::before {
+      animation: prnavega 2.4s ease-in-out infinite;
+    }
+  }
+  html[data-tema='pirata'] .toast .tamb > i:nth-child(1) {
+    animation: pravisoa 5s linear infinite;
+  }
+  html[data-tema='pirata'] .toast .tamb > i:nth-child(2) {
+    animation: pravisob 4s linear infinite;
+  }
+}
+@keyframes pronda {
+  to {
+    mask-position: 14rem 100%;
+  }
+}
+@keyframes prondinha {
+  to {
+    mask-position: 2.625rem 100%;
+  }
+}
+@keyframes pravisoa {
+  to {
+    mask-position: 7rem 100%;
+  }
+}
+@keyframes pravisob {
+  to {
+    mask-position: -5rem 100%;
+  }
+}
+@keyframes prvira {
+  0%,
+  100% {
+    transform: rotate(-70deg);
+  }
+  50% {
+    transform: rotate(80deg);
+  }
+}
+@keyframes prnavega {
+  0%,
+  100% {
+    transform: translate(-50%, -78%) rotate(-6deg);
+  }
+  50% {
+    transform: translate(-50%, -86%) rotate(6deg);
+  }
+}
+@keyframes pragulha {
+  0% {
+    transform: rotate(-400deg);
+  }
+  30% {
+    transform: rotate(38deg);
+  }
+  38% {
+    transform: rotate(-20deg);
+  }
+  45% {
+    transform: rotate(8deg);
+  }
+  50%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes prleme {
+  0% {
+    transform: rotate(-150deg);
+  }
+  46%,
+  100% {
+    transform: rotate(45deg);
+  }
+}

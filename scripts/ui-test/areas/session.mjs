@@ -66,8 +66,8 @@ async function cenaEBlocos() {
   await foto('51-quadro');
   const cartao = pg.locator('.cv .card').first();
   await cartao.hover();
-  await espera(500);
-  ok(await cartao.evaluate((c) => { const s = getComputedStyle(c, '::before'); return s.opacity === '1' && Math.abs(Number.parseFloat(s.getPropertyValue('--sg-k')) - 0.55) < 0.01; }), 'cartao da cena no quadro recebe o efeito do tema, na escala dele');
+  await cartao.locator('.escorrido').waitFor({ state: 'attached', timeout: 4000 }).catch(() => undefined);
+  ok(await cartao.evaluate((c) => { const s = getComputedStyle(c, '::before'); return (s.opacity === '1' || !!c.querySelector(':scope > .escorrido')) && Math.abs(Number.parseFloat(s.getPropertyValue('--sg-k')) - 0.55) < 0.01; }), 'cartao da cena no quadro recebe o efeito do tema, na escala dele');
   await pg.mouse.move(5, 5);
 }
 

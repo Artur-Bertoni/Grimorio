@@ -1,3 +1,5 @@
+import { medidaPadrao, numero } from '@/shared/i18n/format'
+import { t as traduz } from '@/shared/i18n/i18n'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { pt, arred, arredPts, num, type Elemento, type Mapa, type Pt, type Regras, type Xy } from './map-geometry'
 import type { Rascunho } from './map-options'
@@ -51,13 +53,17 @@ function quieto(p: Promise<unknown>): void {
 function avisaLimite(r: Elemento): void {
   const d = r.dados
   aviso(
-    'Passou do deslocamento deste turno: usou ' + fmtN(d.usado) + ' de ' + fmtN(d.desl) + ' ' + unidade() + '.',
+    traduz('Passou do deslocamento deste turno: usou {{fmtN}} de {{fmtN2}} {{unidade}}.', {
+      fmtN: fmtN(d.usado),
+      fmtN2: fmtN(d.desl),
+      unidade: unidade(),
+    }),
     'aviso',
   )
 }
 
 function fmtN(v: unknown): string {
-  return String(Math.round(num(v, 0) * 100) / 100).replace('.', ',')
+  return numero(num(v, 0))
 }
 
 export async function mover(e: Elemento, x: number, y: number, trilha?: Pt[]): Promise<void> {
@@ -72,7 +78,7 @@ export async function mover(e: Elemento, x: number, y: number, trilha?: Pt[]): P
   try {
     const r = await grava(
       api<Elemento & { passou?: boolean }>(rota('/' + MP.id + '/elementos/' + e.id), { method: 'PUT', body: corpo }),
-      'Não consegui mover',
+      traduz('Não consegui mover'),
     )
     if (r?.id) guarda(r)
     repinta()
@@ -87,7 +93,7 @@ export async function mover(e: Elemento, x: number, y: number, trilha?: Pt[]): P
 export async function mudaElemento(e: Elemento, corpo: Record<string, unknown>, msg?: string): Promise<Elemento> {
   const r = await grava(
     api<Elemento>(rota('/' + MP.id + '/elementos/' + e.id), { method: 'PUT', body: corpo }),
-    msg || 'Não consegui salvar o ' + vocabAgora().vmin('token'),
+    msg || traduz('Não consegui salvar o {{token}}', { token: vocabAgora().vmin('token') }),
   )
   if (r?.id) guarda(r)
   repinta()
@@ -97,7 +103,7 @@ export async function mudaElemento(e: Elemento, corpo: Record<string, unknown>, 
 export async function criaElemento(corpo: Record<string, unknown>, msg?: string): Promise<Elemento> {
   const r = await grava(
     api<Elemento>(rota('/' + MP.id + '/elementos'), { method: 'POST', body: corpo }),
-    msg || 'Não consegui adicionar o ' + vocabAgora().vmin('token'),
+    msg || traduz('Não consegui adicionar o {{token}}', { token: vocabAgora().vmin('token') }),
   )
   if (r?.id) {
     guarda(r)
@@ -124,7 +130,7 @@ export function criaDesenho(forma: string, pts: Pt[], rotulo = '', efeito = ''):
           efeito,
         },
       },
-      'Não consegui adicionar o desenho',
+      traduz('Não consegui adicionar o desenho'),
     ),
   )
 }
@@ -148,7 +154,7 @@ export async function lote(
       method: 'PUT',
       body: { itens },
     }),
-    msg || 'Não consegui salvar',
+    msg || traduz('Não consegui salvar'),
   )
   MP.seq = Math.max(MP.seq, r?.seq ?? 0)
   for (const x of r?.itens ?? []) {
@@ -191,7 +197,7 @@ export function acaoSelecao(k: string, valor?: string): void {
   }
   const itens = itensDaAcao(k, els, valor)
   if (!itens.length) {
-    aviso('Nada para mudar: o que está trancado precisa ser destrancado antes.', 'aviso')
+    aviso(traduz('Nada para mudar: o que está trancado precisa ser destrancado antes.'), 'aviso')
     return
   }
   quieto(lote(itens))
@@ -201,18 +207,20 @@ function removeSelecao(els: Elemento[], deFora: number): void {
   const soltos = els.filter((e) => !e.bloqueado)
   const presos = els.length - soltos.length + deFora
   if (!soltos.length) {
-    aviso('Está trancado: destranque para remover.', 'aviso')
+    aviso(traduz('Está trancado: destranque para remover.'), 'aviso')
     return
   }
   const mid = MP.id
   lote(
     soltos.map((e) => ({ id: e.id, remover: true })),
-    'Não consegui remover',
+    traduz('Não consegui remover'),
   )
     .then((r) => {
+      const ficou = presos === 1 ? traduz('(1 trancado ficou)') : traduz('({{presos}} trancados ficaram)', { presos })
       avisoAcao(
-        soltos.length + ' removidos' + (presos ? ' (' + presos + ' trancados ficaram)' : ''),
-        'Desfazer',
+        (soltos.length === 1 ? traduz('1 removido') : traduz('{{n}} removidos', { n: soltos.length })) +
+          (presos ? ' ' + ficou : ''),
+        traduz('Desfazer'),
         () => {
           if (mid === MP.id) void desfazComAviso(r?.seq)
         },
@@ -226,12 +234,12 @@ export async function removeElemento(e: Elemento): Promise<void> {
   try {
     const r = await grava(
       api<{ seq?: number }>(rota('/' + mid + '/elementos/' + e.id), { method: 'DELETE' }),
-      'Não consegui remover',
+      traduz('Não consegui remover'),
     )
     MP.els = MP.els.filter((x) => x.id !== e.id)
     podaSel()
     repinta()
-    avisoAcao(nomeDoTipo(e) + ' removido', 'Desfazer', () => {
+    avisoAcao(traduz('{{nomeDoTipo}} removido', { nomeDoTipo: nomeDoTipo(e) }), traduz('Desfazer'), () => {
       if (mid === MP.id) void desfazComAviso(r?.seq)
     })
   } catch {
@@ -240,7 +248,7 @@ export async function removeElemento(e: Elemento): Promise<void> {
 }
 
 async function desfazComAviso(seq?: number): Promise<void> {
-  if (await desfaz(seq)) aviso('Desfeito')
+  if (await desfaz(seq)) aviso(traduz('Desfeito'))
 }
 
 type Desfeito = { seq?: number; id: number; el?: Elemento | null; outros?: { id: number; el?: Elemento | null }[] }
@@ -268,7 +276,7 @@ export async function desfaz(seq?: number | string): Promise<Desfeito | null> {
   } catch (e) {
     const nada = (e as { status?: number })?.status === 409
     aviso(
-      nada ? 'Não há nada seu para desfazer' : mensagemDeErro(e) || 'Não consegui desfazer',
+      nada ? traduz('Não há nada seu para desfazer') : mensagemDeErro(e) || traduz('Não consegui desfazer'),
       nada ? 'aviso' : 'erro',
     )
     return null
@@ -279,8 +287,11 @@ export async function desfaz(seq?: number | string): Promise<Desfeito | null> {
 
 export async function criaMapa(corpo: Record<string, unknown>): Promise<Mapa> {
   const m = await grava(
-    api<Mapa>(rota(), { method: 'POST', body: corpo }),
-    'Não consegui criar o ' + vocabAgora().vmin('mapa'),
+    api<Mapa>(rota(), {
+      method: 'POST',
+      body: { ...corpo, grid: { ...medidaPadrao(), ...(corpo.grid as object | undefined) } },
+    }),
+    traduz('Não consegui criar o {{mapa}}', { mapa: vocabAgora().vmin('mapa') }),
   )
   MP.lista.push(m)
   MP.querAbrir = m.id
@@ -291,7 +302,7 @@ export async function criaMapa(corpo: Record<string, unknown>): Promise<Mapa> {
 export async function salvaMapa(corpo: Record<string, unknown>): Promise<Mapa> {
   const m = await grava(
     api<Mapa>(rota('/' + MP.id), { method: 'PUT', body: corpo }),
-    'Não consegui salvar o ' + vocabAgora().vmin('mapa'),
+    traduz('Não consegui salvar o {{mapa}}', { mapa: vocabAgora().vmin('mapa') }),
   )
   MP.mapa = m
   trocaNaLista(m)
@@ -306,13 +317,16 @@ export function salvaRegras(mais: Regras): Promise<Mapa> {
 export async function ativa(id: number, liga: boolean): Promise<void> {
   const r = await grava(
     api<{ ativo?: number | null }>(rota('/' + id + '/ativo'), { method: 'POST', body: { ativo: liga } }),
-    'Não consegui trocar o ' + vocabAgora().vmin('mapa') + ' ativo',
+    traduz('Não consegui trocar o {{mapa}} ativo', { mapa: vocabAgora().vmin('mapa') }),
   )
   marcaAtivo(r ? r.ativo : null)
 }
 
 export async function apagaMapa(id: number): Promise<void> {
-  await grava(api(rota('/' + id), { method: 'DELETE' }), 'Não consegui apagar o ' + vocabAgora().vmin('mapa'))
+  await grava(
+    api(rota('/' + id), { method: 'DELETE' }),
+    traduz('Não consegui apagar o {{mapa}}', { mapa: vocabAgora().vmin('mapa') }),
+  )
   if (id === MP.id) zeraMapa()
   await sincroniza()
 }
@@ -334,14 +348,14 @@ export async function leva(c: { x: number; y: number; z: number }): Promise<void
       method: 'POST',
       body: { x: arred(c.x), y: arred(c.y), z: Math.round(c.z * 100) / 100 },
     }),
-    'Não consegui levar a visão de todos',
+    traduz('Não consegui levar a visão de todos'),
   )
 }
 
 export function alternaPorta(e: Elemento): void {
   som('porta')
   MP.portaSom = Date.now()
-  quieto(mudaElemento(e, { dados: { aberta: !e.dados.aberta } }, 'Não consegui mexer na porta'))
+  quieto(mudaElemento(e, { dados: { aberta: !e.dados.aberta } }, traduz('Não consegui mexer na porta')))
 }
 
 export function trocaVariante(e: Elemento, id: string): void {
@@ -352,7 +366,7 @@ export function trocaVariante(e: Elemento, id: string): void {
   d.variante = id
   d.img = v.img
   desenha()
-  mudaElemento(e, { dados: { variante: id } }, 'Não consegui trocar a variação').catch(() => {
+  mudaElemento(e, { dados: { variante: id } }, traduz('Não consegui trocar a variação')).catch(() => {
     d.variante = antes.variante
     d.img = antes.img
     desenha()
@@ -366,7 +380,7 @@ export function criaForma(forma: string, pts: Pt[]): void {
     quieto(
       criaElemento(
         { tipo: 'PAREDE', dados: { kind: MP.paredeKind, pts: arredPts(pts), aberta: false } },
-        'Não consegui adicionar a parede',
+        traduz('Não consegui adicionar a parede'),
       ),
     )
     return
@@ -375,7 +389,7 @@ export function criaForma(forma: string, pts: Pt[]): void {
     quieto(
       criaElemento(
         { tipo: 'FOG', dados: { forma, pts: arredPts(pts), revela: MP.fogRevela } },
-        'Não consegui desenhar a névoa',
+        traduz('Não consegui desenhar a névoa'),
       ),
     )
     return
@@ -397,7 +411,7 @@ export function criaTraco(r: Rascunho): void {
           revela: MP.fogRevela,
         },
       },
-      'Não consegui pintar a névoa',
+      traduz('Não consegui pintar a névoa'),
     ),
   )
 }
@@ -413,7 +427,7 @@ export async function cobreTudo(): Promise<void> {
   if (!l.length) return
   await lote(
     l.map((e) => ({ id: e.id, remover: true })),
-    'Não consegui cobrir o mapa',
+    traduz('Não consegui cobrir o mapa'),
   )
 }
 
@@ -433,7 +447,7 @@ export async function revelaTudo(): Promise<void> {
         revela: true,
       },
     },
-    'Não consegui revelar o mapa',
+    traduz('Não consegui revelar o mapa'),
   )
 }
 
@@ -456,7 +470,7 @@ export function alternaTrancaTudo(): void {
         }),
       )
       repinta()
-      aviso(tranca ? 'Trancado: só os personagens se movem' : 'Elementos do mapa destrancados', 'ok')
+      aviso(tranca ? traduz('Trancado: só os personagens se movem') : traduz('Elementos do mapa destrancados'), 'ok')
     })
     .catch(() => undefined)
 }

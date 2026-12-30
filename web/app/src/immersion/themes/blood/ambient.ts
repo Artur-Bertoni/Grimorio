@@ -1,3 +1,5 @@
+import { comPassagem } from '@/immersion/kit/passage'
+import { sangra } from './passes'
 import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '@/immersion/types'
 import CEU from './sky'
@@ -153,7 +155,7 @@ function criaPintor(c: ContextoAmbiente, comVeias: boolean): PintorAmbiente {
   const corPoeira = c.cor('blood2')
   const corPoeira2 = c.cor('blood-dim')
   const corQuente = c.cor('warn')
-  const corVeia = c.cor('blood-dim', 0.9)
+  const corVeia = c.cor('blood', 0.8)
 
   const vin = document.createElement('canvas')
   vin.width = 256
@@ -328,7 +330,7 @@ function criaPintor(c: ContextoAmbiente, comVeias: boolean): PintorAmbiente {
       if (veias) {
         cresceVeias(veias, dt, corVeia)
         const surge = Math.min(1, veias.t / 3)
-        ctx.globalAlpha = Math.min(1, (0.3 + 0.32 * b) * r.veias * surge)
+        ctx.globalAlpha = Math.min(1, (0.44 + 0.46 * b) * r.veias * surge)
         ctx.drawImage(veias.cv, 0, 0, w, h)
       }
       if (!shader) vinheta(b)
@@ -341,7 +343,10 @@ function criaPintor(c: ContextoAmbiente, comVeias: boolean): PintorAmbiente {
 }
 
 const ambiente: Ambiente = {
-  fundo: comCeu(CEU, (c) => criaPintor(c, c.intensidade === 'epico')),
+  fundo: comCeu(
+    CEU,
+    comPassagem((c) => criaPintor(c, true), sangra),
+  ),
   miniatura: comCeu(CEU, (c) => criaPintor(c, true)),
 }
 

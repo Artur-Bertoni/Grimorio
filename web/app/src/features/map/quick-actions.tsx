@@ -1,12 +1,13 @@
+import { t } from '@/shared/i18n/i18n'
 import { useEffect, useState, type ReactNode } from 'react'
 import { LAPIS } from '@/shared/edit/inline'
-import { abrirFichaPorId } from '@/features/sheets/sheet'
+import { abrirFichaPorId } from '@/features/sheets/sheet-window'
 import { formulario } from '@/shared/forms/form'
 import { aviso } from '@/shared/layers/layers'
 import { IMG } from '@/shared/lib/media'
 import { lojaGuia } from '@/shared/state/guide'
 import { lojaApp, salvarMesa, useApp, useVocab } from '@/shared/state/state'
-import { IconeOlho } from '@/shared/ui/icons'
+import { IconeCadeado, IconeOlho } from '@/shared/ui/icons'
 import { BotaoMais } from '@/shared/ui/item-menu'
 import { num, type Elemento, type MarcaToken } from './map-geometry'
 import { CORES } from './map-options'
@@ -28,25 +29,8 @@ import { alternaMarca, duplica, efeitosDe, naIniciativa, poeNaIniciativa, somaVi
 
 /* ---------- PEÇAS ---------- */
 
-export function IconeCadeado({ fechado }: Readonly<{ fechado: boolean }>) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="7" width="10" height="7" rx="1" />
-      <path d={fechado ? 'M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2M8 9.8v1.6' : 'M5.2 7V4.6a2.8 2.8 0 0 1 5.4-1M8 9.8v1.6'} />
-    </svg>
-  )
-}
-
 function muda(e: Elemento, corpo: Record<string, unknown>): void {
-  mudaElemento(e, corpo, 'Não consegui salvar').catch(() => undefined)
+  mudaElemento(e, corpo, t('Não consegui salvar')).catch(() => undefined)
 }
 
 type PropsBotao = {
@@ -82,7 +66,7 @@ function Variantes({ e }: Readonly<{ e: Elemento }>) {
   if (vars.length < 2) return null
   const atual = e.dados.variante || vars[0]?.id
   return (
-    <fieldset className="mpvars" aria-label={'Variações de ' + (e.dados.nome ?? '')}>
+    <fieldset className="mpvars" aria-label={t('Variações de {{nome}}', { nome: e.dados.nome ?? '' })}>
       {vars.map((v) => (
         <button
           key={v.id}
@@ -91,7 +75,7 @@ function Variantes({ e }: Readonly<{ e: Elemento }>) {
           data-mpvar={v.id}
           aria-pressed={v.id === atual}
           title={v.nome || ''}
-          aria-label={v.nome || 'Variação'}
+          aria-label={v.nome || t('Variação')}
           onClick={() => trocaVariante(e, v.id)}
         >
           <img src={IMG(v.img, 'mini')} alt="" draggable={false} />
@@ -107,13 +91,13 @@ function Vida({ e, preso }: Readonly<{ e: Elemento; preso: boolean }>) {
   if (max <= 0) return null
   const n = Math.max(1, Math.round(Number(quanto) || 1))
   return (
-    <fieldset className="mprvida" aria-label="Vida" disabled={preso}>
+    <fieldset className="mprvida" aria-label={t('Vida')} disabled={preso}>
       <button
         type="button"
         className="ibtn ico"
         data-mpr="dano"
-        title={'Dano: tira ' + n}
-        aria-label={'Dano: tira ' + n}
+        title={t('Dano: tira {{n}}', { n })}
+        aria-label={t('Dano: tira {{n}}', { n })}
         onClick={() => somaVida(e, -n)}
       >
         −
@@ -124,21 +108,21 @@ function Vida({ e, preso }: Readonly<{ e: Elemento; preso: boolean }>) {
         max={9999}
         value={quanto}
         data-mpr="quanto"
-        aria-label="Quanto de dano ou cura"
-        title="Quanto de dano ou cura"
+        aria-label={t('Quanto de dano ou cura')}
+        title={t('Quanto de dano ou cura')}
         onChange={(ev) => setQuanto(ev.target.value)}
       />
       <button
         type="button"
         className="ibtn ico"
         data-mpr="cura"
-        title={'Cura: devolve ' + n}
-        aria-label={'Cura: devolve ' + n}
+        title={t('Cura: devolve {{n}}', { n })}
+        aria-label={t('Cura: devolve {{n}}', { n })}
         onClick={() => somaVida(e, n)}
       >
         +
       </button>
-      <output title="Vida">
+      <output title={t('Vida')}>
         {vidaAgora(e)}/{max}
       </output>
     </fieldset>
@@ -147,17 +131,17 @@ function Vida({ e, preso }: Readonly<{ e: Elemento; preso: boolean }>) {
 
 function editaEfeitos(origem: HTMLElement): void {
   formulario<{ efeitos: MarcaToken[] }>(
-    'Efeitos rápidos',
+    t('Efeitos rápidos'),
     [
       {
         k: 'efeitos',
-        rot: 'Efeitos',
+        rot: t('Efeitos'),
         tipo: 'grupo',
-        um: 'efeito',
+        um: t('efeito'),
         novo: () => ({ t: '', c: 'aviso' }),
         campos: [
-          { k: 't', rot: 'Nome', obrig: true },
-          { k: 'c', rot: 'Cor', tipo: 'sel', ops: CORES },
+          { k: 't', rot: t('Nome'), obrig: true },
+          { k: 'c', rot: t('Cor'), tipo: 'sel', ops: CORES() },
         ],
       },
     ],
@@ -172,7 +156,7 @@ function Efeitos({ e }: Readonly<{ e: Elemento }>) {
   const lista = efeitosDe(bruto)
   const todos = [...lista, ...marcas.filter((m) => !lista.some((x) => x.t === m.t))]
   return (
-    <fieldset className="mprefeitos" aria-label="Efeitos">
+    <fieldset className="mprefeitos" aria-label={t('Efeitos')}>
       {todos.map((m) => {
         const on = marcas.some((x) => x.t === m.t)
         return (
@@ -192,7 +176,7 @@ function Efeitos({ e }: Readonly<{ e: Elemento }>) {
       })}
       {gm() && (
         <button type="button" className="tbtn" data-mpr="lista" onClick={(ev) => editaEfeitos(ev.currentTarget)}>
-          Editar a lista
+          {t('Editar a lista')}
         </button>
       )}
     </fieldset>
@@ -205,13 +189,13 @@ function Tranca({ e }: Readonly<{ e: Elemento }>) {
   const on = !!e.bloqueado
   const porta = ehPorta(e)
   const travada = camadaTrancada(camadaDe(e)) || (presoPeloMapa(e) && !porta)
-  const oque = porta ? ' a porta' : ''
+  const oque = porta ? ' ' + t('a porta') : ''
   return (
     <Botao
       id="trancar"
       on={on}
       desligado={travada}
-      titulo={(on ? 'Destrancar' : 'Trancar') + oque}
+      titulo={(on ? t('Destrancar') : t('Trancar')) + oque}
       faz={() => muda(e, { bloqueado: !on })}
     >
       <IconeCadeado fechado={on} />
@@ -224,18 +208,21 @@ function Mais({ e, preso, nome }: Readonly<{ e: Elemento; preso: boolean; nome: 
   const token = e.tipo === 'TOKEN'
   const poeIni = (): void => {
     const ok = poeNaIniciativa(lojaGuia.get().guia, e, nome)
-    aviso(ok ? nome + ' entrou na iniciativa' : 'Crie uma ' + vmin('sessao') + ' antes', ok ? 'ok' : 'aviso')
+    aviso(
+      ok ? t('{{nome}} entrou na iniciativa', { nome }) : t('Crie uma {{sessao}} antes', { sessao: vmin('sessao') }),
+      ok ? 'ok' : 'aviso',
+    )
   }
   return (
     <BotaoMais
       nome={nome}
       data-mpr="mais"
       acoes={[
-        token && !naIniciativa(lojaGuia.get().guia, e) && { rotulo: 'Pôr na iniciativa', faz: poeIni },
-        (token || e.tipo === 'DESENHO') && { rotulo: 'Duplicar', faz: () => duplica(e) },
-        { rotulo: 'Para a frente', desligado: preso, faz: () => acaoSelecao('frente') },
-        { rotulo: 'Para trás', desligado: preso, faz: () => acaoSelecao('tras') },
-        { rotulo: 'Remover', perigo: true, desligado: preso, faz: () => acaoSelecao('remover') },
+        token && !naIniciativa(lojaGuia.get().guia, e) && { rotulo: t('Pôr na iniciativa'), faz: poeIni },
+        (token || e.tipo === 'DESENHO') && { rotulo: t('Duplicar'), faz: () => duplica(e) },
+        { rotulo: t('Para a frente'), desligado: preso, faz: () => acaoSelecao('frente') },
+        { rotulo: t('Para trás'), desligado: preso, faz: () => acaoSelecao('tras') },
+        { rotulo: t('Remover'), perigo: true, desligado: preso, faz: () => acaoSelecao('remover') },
       ]}
     />
   )
@@ -250,7 +237,7 @@ function Barra({ e }: Readonly<{ e: Elemento }>) {
   const porSi = !!e.bloqueado || camadaTrancada(camadaDe(e))
   const preso = porSi || presoPeloMapa(e)
   const visivel = e.visivel !== false
-  const nome = e.dados.nome || e.dados.rotulo || (porta ? 'Porta' : nomeDoTipo(e))
+  const nome = e.dados.nome || e.dados.rotulo || (porta ? t('Porta') : nomeDoTipo(e))
   const nVars = variantesDe(e).length
   const fichaId = e.dados.fichaId
 
@@ -259,7 +246,7 @@ function Barra({ e }: Readonly<{ e: Elemento }>) {
   }, [efeitos, nVars, e.dados.marcas])
 
   return (
-    <fieldset className="mprcaixa" aria-label={'Ações rápidas: ' + nome}>
+    <fieldset className="mprcaixa" aria-label={t('Ações rápidas: {{nome}}', { nome })}>
       {token && !preso && <Variantes e={e} />}
       <div className="mprlinha">
         {token && <Vida e={e} preso={preso} />}
@@ -272,7 +259,7 @@ function Barra({ e }: Readonly<{ e: Elemento }>) {
             disabled={preso}
             onClick={() => setEfeitos(!efeitos)}
           >
-            Efeitos
+            {t('Efeitos')}
           </button>
         )}
         {porta && (
@@ -281,10 +268,10 @@ function Barra({ e }: Readonly<{ e: Elemento }>) {
             className="ibtn"
             data-mpr="porta"
             disabled={porSi}
-            title={porSi ? 'Destranque para abrir ou fechar' : undefined}
+            title={porSi ? t('Destranque para abrir ou fechar') : undefined}
             onClick={() => alternaPorta(e)}
           >
-            {e.dados.aberta ? 'Fechar' : 'Abrir'}
+            {e.dados.aberta ? t('Fechar') : t('Abrir')}
           </button>
         )}
         {mestre && e.tipo === 'FOG' && (
@@ -295,7 +282,7 @@ function Barra({ e }: Readonly<{ e: Elemento }>) {
             disabled={preso}
             onClick={() => muda(e, { dados: { revela: !e.dados.revela } })}
           >
-            {e.dados.revela ? 'Cobrir' : 'Revelar'}
+            {e.dados.revela ? t('Cobrir') : t('Revelar')}
           </button>
         )}
         {mestre && (token || e.tipo === 'DESENHO') && (
@@ -303,7 +290,7 @@ function Barra({ e }: Readonly<{ e: Elemento }>) {
             id="visivel"
             on={visivel}
             desligado={preso}
-            titulo={(visivel ? 'Esconder dos ' : 'Mostrar aos ') + vmin('jogadores')}
+            titulo={(visivel ? t('Esconder dos') + ' ' : t('Mostrar aos') + ' ') + vmin('jogadores')}
             faz={() => muda(e, { visivel: !visivel })}
           >
             <IconeOlho aberto={visivel} />
@@ -327,8 +314,8 @@ function Barra({ e }: Readonly<{ e: Elemento }>) {
           type="button"
           className="edb ico"
           data-mpr="editar"
-          title="Editar"
-          aria-label={'Editar ' + nome}
+          title={t('Editar')}
+          aria-label={t('Editar {{nome}}', { nome })}
           onClick={(ev) => (mestre ? editaElemento(e, ev.currentTarget) : editaMeuToken(e, ev.currentTarget))}
         >
           {LAPIS}

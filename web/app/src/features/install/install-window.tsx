@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { useState } from 'react'
 import { aviso, janela } from '@/shared/layers/layers'
 import { aparelho, instalaAgora, navegador, useInstalar, type Aparelho, type Navegador } from './install'
@@ -7,32 +9,40 @@ import { aparelho, instalaAgora, navegador, useInstalar, type Aparelho, type Nav
 type Passos = { intro?: string; passos: string[] }
 
 function passosNoComputador(n: Navegador): Passos {
-  if (n === 'safari') return { passos: ['No menu *Arquivo*, escolha *Adicionar ao Dock*.', 'Confirme em *Adicionar*.'] }
+  if (n === 'safari')
+    return { passos: [t('No menu *Arquivo*, escolha *Adicionar ao Dock*.'), t('Confirme em *Adicionar*.')] }
   if (n === 'firefox')
     return {
-      intro: 'O Firefox no computador não instala sites.',
-      passos: ['Abra o Grimório no Chrome ou no Edge.', 'Clique no ícone de instalar, no fim da barra de endereço.'],
+      intro: t('O Firefox no computador não instala sites.'),
+      passos: [
+        t('Abra o Grimório no Chrome ou no Edge.'),
+        t('Clique no ícone de instalar, no fim da barra de endereço.'),
+      ],
     }
   return {
     passos: [
-      'Clique no ícone de instalar, no fim da barra de endereço (um monitor com uma seta).',
-      'Sem o ícone, abra o menu do navegador (⋮ ou …) e procure *Instalar o Grimório* ou *Aplicativos › Instalar este site*.',
+      t('Clique no ícone de instalar, no fim da barra de endereço (um monitor com uma seta).'),
+      t(
+        'Sem o ícone, abra o menu do navegador (⋮ ou …) e procure *Instalar o Grimório* ou *Aplicativos › Instalar este site*.',
+      ),
     ],
   }
 }
 
 function passosNoAndroid(n: Navegador): Passos {
   if (n === 'firefox')
-    return { passos: ['Abra o menu do navegador (⋮).', 'Toque em *Instalar* ou *Adicionar à tela inicial*.'] }
-  return { passos: ['Abra o menu do navegador (⋮).', 'Toque em *Instalar app* ou *Adicionar à tela inicial*.'] }
+    return { passos: [t('Abra o menu do navegador (⋮).'), t('Toque em *Instalar* ou *Adicionar à tela inicial*.')] }
+  return { passos: [t('Abra o menu do navegador (⋮).'), t('Toque em *Instalar app* ou *Adicionar à tela inicial*.')] }
 }
 
 const PASSOS_NO_IPHONE: Passos = {
-  passos: [
-    'Toque em *Compartilhar* (o quadrado com a seta para cima), na barra do navegador.',
-    'Escolha *Adicionar à Tela de Início*. Se não aparecer, role a lista até o fim.',
-    'Toque em *Adicionar*.',
-  ],
+  get passos() {
+    return [
+      t('Toque em *Compartilhar* (o quadrado com a seta para cima), na barra do navegador.'),
+      t('Escolha *Adicionar à Tela de Início*. Se não aparecer, role a lista até o fim.'),
+      t('Toque em *Adicionar*.'),
+    ]
+  },
 }
 
 export function passosDeInstalar(a: Aparelho, n: Navegador): Passos {
@@ -70,13 +80,13 @@ function NoCelular() {
   const host = globalThis.location?.host ?? ''
   return (
     <section className="insparte" aria-labelledby="insCel">
-      <h3 id="insCel">No celular</h3>
+      <h3 id="insCel">{t('No celular')}</h3>
       <div className="inscel">
         {!semQr && (
           <img
             className="insqr"
             src="/api/publico/qr-do-site"
-            alt={'Código QR do endereço ' + host}
+            alt={t('Código QR do endereço {{host}}', { host })}
             width={128}
             height={128}
             onError={() => setSemQr(true)}
@@ -84,12 +94,20 @@ function NoCelular() {
         )}
         <div>
           <p className="sm">
-            {semQr ? 'Abra ' : 'Aponte a câmera do celular para o código, ou abra '}
-            <b>{host}</b> no navegador dele.
+            {semQr
+              ? frase(t('Abra <1>{{host}}</1> no navegador dele.', { host }), [(x) => <b>{x}</b>])
+              : frase(
+                  t('Aponte a câmera do celular para o código, ou abra <1>{{host}}</1> no navegador dele.', { host }),
+                  [(x) => <b>{x}</b>],
+                )}
           </p>
           <p className="sm muted">
-            No Android, toque em <i>Instalar</i> quando o navegador oferecer, ou no menu (⋮) › <i>Instalar app</i>. No
-            iPhone, <i>Compartilhar</i> › <i>Adicionar à Tela de Início</i>.
+            {frase(
+              t(
+                'No Android, toque em <1>Instalar</1> quando o navegador oferecer, ou no menu (⋮) › <2>Instalar app</2>. No iPhone, <3>Compartilhar</3> › <4>Adicionar à Tela de Início</4>.',
+              ),
+              [(x) => <i>{x}</i>, (x) => <i>{x}</i>, (x) => <i>{x}</i>, (x) => <i>{x}</i>],
+            )}
           </p>
         </div>
       </div>
@@ -110,7 +128,7 @@ function Corpo({ fechar }: Readonly<{ fechar: () => void }>) {
     try {
       const r = await instalaAgora()
       if (r === 'aceito') {
-        aviso('Pronto: o Grimório está instalado.', 'ok')
+        aviso(t('Pronto: o Grimório está instalado.'), 'ok')
         fechar()
       }
     } finally {
@@ -121,15 +139,15 @@ function Corpo({ fechar }: Readonly<{ fechar: () => void }>) {
   return (
     <div className="instalar">
       <p className="lead sm">
-        Instalado, o Grimório abre direto da tela inicial ou da barra de tarefas, numa janela só dele.
+        {t('Instalado, o Grimório abre direto da tela inicial ou da barra de tarefas, numa janela só dele.')}
       </p>
       <section className="insparte" aria-labelledby="insAqui">
-        <h3 id="insAqui">{a === 'computador' ? 'Neste computador' : 'Neste celular'}</h3>
-        {instalado && <p className="sm">O Grimório já está instalado aqui.</p>}
+        <h3 id="insAqui">{a === 'computador' ? t('Neste computador') : t('Neste celular')}</h3>
+        {instalado && <p className="sm">{t('O Grimório já está instalado aqui.')}</p>}
         {!instalado && pedido && (
           <div className="addrow">
             <button type="button" className="btn" id="instAgora" disabled={instalando} onClick={() => void instala()}>
-              Instalar agora
+              {t('Instalar agora')}
             </button>
           </div>
         )}
@@ -139,10 +157,15 @@ function Corpo({ fechar }: Readonly<{ fechar: () => void }>) {
         <NoCelular />
       ) : (
         <section className="insparte" aria-labelledby="insPc">
-          <h3 id="insPc">No computador</h3>
+          <h3 id="insPc">{t('No computador')}</h3>
           <p className="sm muted">
-            Abra <b>{globalThis.location?.host}</b> no Chrome ou no Edge e clique no ícone de instalar, no fim da barra
-            de endereço.
+            {frase(
+              t(
+                'Abra <1>{{host}}</1> no Chrome ou no Edge e clique no ícone de instalar, no fim da barra de endereço.',
+                { host: globalThis.location?.host },
+              ),
+              [(x) => <b>{x}</b>],
+            )}
           </p>
         </section>
       )}
@@ -151,5 +174,5 @@ function Corpo({ fechar }: Readonly<{ fechar: () => void }>) {
 }
 
 export function abreInstalar(origem?: Element | null): void {
-  janela('Instalar o Grimório', (fechar) => <Corpo fechar={fechar} />, { origem, classe: 'insjan' })
+  janela(t('Instalar o Grimório'), (fechar) => <Corpo fechar={fechar} />, { origem, classe: 'insjan' })
 }

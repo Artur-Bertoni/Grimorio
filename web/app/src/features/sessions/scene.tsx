@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import {
   useRef,
   useState,
@@ -94,13 +95,10 @@ async function abreMapaDaCena(cenaId: string, antes?: () => void): Promise<void>
     const m = (l ?? []).find((x) => String(x.cenaId ?? '') === cenaId)
     if (!m) {
       aviso(
-        'Nenhum ' +
-          vmin('mapa') +
-          ' está ligado a esta ' +
-          vmin('cena') +
-          '. Ligue no formulário do ' +
-          vmin('mapa') +
-          '.',
+        traduz('Nenhum {{mapa}} está ligado a esta {{cena}}. Ligue no formulário do {{mapa}}.', {
+          mapa: vmin('mapa'),
+          cena: vmin('cena'),
+        }),
         'aviso',
       )
       return
@@ -114,7 +112,7 @@ async function abreMapaDaCena(cenaId: string, antes?: () => void): Promise<void>
 
 export function BotaoMapaDaCena({ c, antes }: Readonly<{ c: CenaGuia; antes?: () => void }>) {
   const { vmin } = useVocab()
-  const rot = 'Abrir o ' + vmin('mapa') + ' desta ' + vmin('cena')
+  const rot = traduz('Abrir o {{mapa}} desta {{cena}}', { mapa: vmin('mapa'), cena: vmin('cena') })
   return (
     <button
       type="button"
@@ -140,7 +138,7 @@ export function MarcaFeita({ sid, c, rotulo }: Readonly<{ sid: string; c: CenaGu
       data-act="ck"
       data-ck={c.id}
       aria-pressed={!!c.feito}
-      aria-label={rotulo ?? 'Marcar a ' + vmin('cena') + ' como feita'}
+      aria-label={rotulo ?? traduz('Marcar a {{cena}} como feita', { cena: vmin('cena') })}
       onClick={(e) => {
         e.stopPropagation()
         e.preventDefault()
@@ -192,11 +190,16 @@ function Segredo({ texto }: Readonly<{ texto: string }>) {
   const [visto, setVisto] = useState(false)
   return (
     <div className="segredo">
-      <span className="lb">{visto ? 'Não revele' : 'Não revele · clique para ler'}</span>
+      <span className="lb">{visto ? traduz('Não revele') : traduz('Não revele · clique para ler')}</span>
       {visto ? (
         <div className="blur rev sectxt">{texto}</div>
       ) : (
-        <button type="button" className="blur sectxt" aria-label="Ler o segredo" onClick={() => setVisto(true)}>
+        <button
+          type="button"
+          className="blur sectxt"
+          aria-label={traduz('Ler o segredo')}
+          onClick={() => setVisto(true)}
+        >
           {texto}
         </button>
       )}
@@ -232,10 +235,10 @@ function Testes({ itens, mestre }: Readonly<{ itens: ItemTeste[]; mestre: boolea
               type="button"
               className="tbtn"
               data-pedir={t.p || t.t}
-              title={'Pedir esta rolagem aos ' + vmin('jogadores')}
+              title={traduz('Pedir esta rolagem aos {{jogadores}}', { jogadores: vmin('jogadores') })}
               onClick={() => pedirTeste(t.p || t.t || '')}
             >
-              Pedir
+              {traduz('Pedir')}
             </button>
           )}
         </div>
@@ -278,7 +281,7 @@ function BlocoParado({ b, mestre }: Readonly<{ b: BlocoCena; mestre: boolean }>)
     )
   if (b.tipo === 'nota' && b.texto) return <Segredo texto={b.texto} />
   if (b.tipo === 'leitura' || b.tipo === 'nota' || !itens.length)
-    return <p className="muted sm m0">Vazio. Use o lápis para preencher.</p>
+    return <p className="muted sm m0">{traduz('Vazio. Use o lápis para preencher.')}</p>
   switch (b.tipo) {
     case 'lista':
       return (
@@ -294,12 +297,17 @@ function BlocoParado({ b, mestre }: Readonly<{ b: BlocoCena; mestre: boolean }>)
           {itensDe<ItemQuem>(b).map((q, j) => (
             <li key={j} /* NOSONAR */ className="q">
               <div className="quem">
-                {q.img && <Imagem src={q.img} rotulo={'Ver a imagem em tela cheia: ' + (q.t || 'pessoa')} />}
+                {q.img && (
+                  <Imagem
+                    src={q.img}
+                    rotulo={traduz('Ver a imagem em tela cheia: {{t}}', { t: q.t || traduz('pessoa') })}
+                  />
+                )}
                 <div className="itbody">
                   {q.t}
                   {q.motiva && (
                     <span className="motiva">
-                      <b>Quer:</b> {q.motiva}
+                      <b>{traduz('Quer:')}</b> {q.motiva}
                     </span>
                   )}
                 </div>
@@ -314,7 +322,7 @@ function BlocoParado({ b, mestre }: Readonly<{ b: BlocoCena; mestre: boolean }>)
           {itensDe<ItemAvancar>(b).map((a, j) => (
             <li key={j} /* NOSONAR */>
               {a.tipo && a.tipo !== 'nota' && (
-                <span className={'tag ' + a.tipo}>{a.tipo === 'forcado' ? 'obrigatório' : a.tipo}</span>
+                <span className={'tag ' + a.tipo}>{a.tipo === 'forcado' ? traduz('obrigatório') : a.tipo}</span>
               )}
               {a.t}
               {!!a.sub?.length && (
@@ -347,7 +355,7 @@ function BlocoParado({ b, mestre }: Readonly<{ b: BlocoCena; mestre: boolean }>)
       return (
         <div className="imgrow">
           {itensDe<string>(b).map((src, j) => (
-            <Imagem key={src + j} src={src} rotulo={'Ver a imagem ' + (j + 1) + ' em tela cheia'} />
+            <Imagem key={src + j} src={src} rotulo={traduz('Ver a imagem {{j}} em tela cheia', { j: j + 1 })} />
           ))}
         </div>
       )
@@ -395,7 +403,7 @@ function ListaDeTexto({
               muda={(v) => ed.muda(base + '.' + j, v)}
               onKeyDown={(e) => teclaDeLista(e, ed.k, base, itens, j, grava)}
             />
-            <BotaoTira rotulo={'Tirar o item ' + (j + 1)} faz={() => ed.tira(base + '.' + j)} />
+            <BotaoTira rotulo={traduz('Tirar o item {{j}}', { j: j + 1 })} faz={() => ed.tira(base + '.' + j)} />
           </span>
         </li>
       ))}
@@ -420,7 +428,7 @@ function EdQuem({ ed }: Readonly<{ ed: Editor }>) {
             <button
               type="button"
               className="nlimg nlava"
-              aria-label={q.img ? 'Trocar a imagem' : 'Adicionar uma imagem'}
+              aria-label={q.img ? traduz('Trocar a imagem') : traduz('Adicionar uma imagem')}
               onClick={(e) => imagem(j, e.currentTarget)}
             >
               {q.img ? <img src={IMG(q.img, 'mini')} alt="" /> : <span aria-hidden="true">+</span>}
@@ -429,23 +437,23 @@ function EdQuem({ ed }: Readonly<{ ed: Editor }>) {
               <TextoNl
                 nl={'itens.' + j + '.t'}
                 valor={q.t ?? ''}
-                placeholder="Nome: descrição curta"
-                rotulo="Nome: descrição curta (quem é e o que faz ali)"
+                placeholder={traduz('Nome: descrição curta')}
+                rotulo={traduz('Nome: descrição curta (quem é e o que faz ali)')}
                 muda={(v) => ed.muda('itens.' + j + '.t', v)}
               />
               <span className="motiva">
-                <b>Quer:</b>{' '}
+                <b>{traduz('Quer:')}</b>{' '}
                 <LinhaNl
                   nl={'itens.' + j + '.motiva'}
                   curto
                   valor={q.motiva ?? ''}
-                  placeholder="o que quer (opcional)"
-                  rotulo="O que quer (opcional)"
+                  placeholder={traduz('o que quer (opcional)')}
+                  rotulo={traduz('O que quer (opcional)')}
                   muda={(v) => ed.muda('itens.' + j + '.motiva', v)}
                 />
               </span>
             </div>
-            <BotaoTira rotulo="Tirar esta pessoa" faz={() => ed.tira('itens.' + j, true)} />
+            <BotaoTira rotulo={traduz('Tirar esta pessoa')} faz={() => ed.tira('itens.' + j, true)} />
           </div>
         </li>
       ))}
@@ -463,11 +471,11 @@ function EdAvancar({ ed }: Readonly<{ ed: Editor }>) {
             <select
               className={'nl tag ' + (a.tipo ?? 'nota')}
               data-nl={'itens.' + j + '.tipo'}
-              aria-label="Marca"
+              aria-label={traduz('Marca')}
               value={a.tipo ?? 'nota'}
               onChange={(e) => ed.muda('itens.' + j + '.tipo', e.target.value)}
             >
-              {MARCAS.map(([v, r]) => (
+              {MARCAS().map(([v, r]) => (
                 <option key={v} value={v}>
                   {r}
                 </option>
@@ -476,16 +484,20 @@ function EdAvancar({ ed }: Readonly<{ ed: Editor }>) {
             <TextoNl
               nl={'itens.' + j + '.t'}
               valor={a.t ?? ''}
-              placeholder="O que acontece"
-              rotulo="O que acontece"
+              placeholder={traduz('O que acontece')}
+              rotulo={traduz('O que acontece')}
               muda={(v) => ed.muda('itens.' + j + '.t', v)}
             />
-            <BotaoTira rotulo="Tirar o item" faz={() => ed.tira('itens.' + j, true)} />
+            <BotaoTira rotulo={traduz('Tirar o item')} faz={() => ed.tira('itens.' + j, true)} />
           </span>
           <ul>
-            <ListaDeTexto ed={ed} base={'itens.' + j + '.sub'} rotulo={() => 'Detalhe'} />
+            <ListaDeTexto ed={ed} base={'itens.' + j + '.sub'} rotulo={() => traduz('Detalhe')} />
           </ul>
-          <BotaoMais rotulo="detalhe" k={'itens.' + j + '.sub'} faz={() => ed.poe('itens.' + j + '.sub', '')} />
+          <BotaoMais
+            rotulo={traduz('detalhe')}
+            k={'itens.' + j + '.sub'}
+            faz={() => ed.poe('itens.' + j + '.sub', '')}
+          />
         </li>
       ))}
     </ul>
@@ -501,8 +513,8 @@ function EdDialogo({ ed }: Readonly<{ ed: Editor }>) {
             <LinhaNl
               nl={'itens.' + j + '.quem'}
               valor={d.quem ?? ''}
-              placeholder="Quem fala"
-              rotulo="Quem fala"
+              placeholder={traduz('Quem fala')}
+              rotulo={traduz('Quem fala')}
               muda={(v) => ed.muda('itens.' + j + '.quem', v)}
             />
           </b>
@@ -510,11 +522,11 @@ function EdDialogo({ ed }: Readonly<{ ed: Editor }>) {
             nl={'itens.' + j + '.fala'}
             className="nlfala"
             valor={d.fala ?? ''}
-            placeholder="A fala"
-            rotulo="A fala"
+            placeholder={traduz('A fala')}
+            rotulo={traduz('A fala')}
             muda={(v) => ed.muda('itens.' + j + '.fala', v)}
           />
-          <BotaoTira rotulo="Tirar a fala" faz={() => ed.tira('itens.' + j, true)} />
+          <BotaoTira rotulo={traduz('Tirar a fala')} faz={() => ed.tira('itens.' + j, true)} />
         </div>
       ))}
     </>
@@ -533,8 +545,8 @@ function EdTestes({ ed }: Readonly<{ ed: Editor }>) {
               <LinhaNl
                 nl={base + '.p'}
                 valor={t.p ?? ''}
-                placeholder="Perícia ou rolagem"
-                rotulo="Perícia ou rolagem"
+                placeholder={traduz('Perícia ou rolagem')}
+                rotulo={traduz('Perícia ou rolagem')}
                 muda={(v) => ed.muda(base + '.p', v)}
               />
             </span>
@@ -542,8 +554,8 @@ function EdTestes({ ed }: Readonly<{ ed: Editor }>) {
               <TextoNl
                 nl={base + '.t'}
                 valor={t.t ?? ''}
-                placeholder="O que o personagem tenta"
-                rotulo="O que o personagem tenta"
+                placeholder={traduz('O que o personagem tenta')}
+                rotulo={traduz('O que o personagem tenta')}
                 muda={(v) => ed.muda(base + '.t', v)}
               />
               <div>
@@ -552,20 +564,20 @@ function EdTestes({ ed }: Readonly<{ ed: Editor }>) {
                     <TextoNl
                       nl={base + '.f.' + m}
                       valor={f}
-                      placeholder="15 · o que acontece"
-                      rotulo="15 · o que acontece (resultado; comece com o número para destacar)"
+                      placeholder={traduz('15 · o que acontece')}
+                      rotulo={traduz('15 · o que acontece (resultado; comece com o número para destacar)')}
                       muda={(v) => ed.muda(base + '.f.' + m, v)}
                       onKeyDown={(e) =>
                         teclaDeLista(e, ed.k, base + '.f', faixas, m, (nova) => ed.muda(base + '.f', nova))
                       }
                     />
-                    <BotaoTira rotulo="Tirar o resultado" faz={() => ed.tira(base + '.f.' + m)} />
+                    <BotaoTira rotulo={traduz('Tirar o resultado')} faz={() => ed.tira(base + '.f.' + m)} />
                   </span>
                 ))}
-                <BotaoMais rotulo="resultado" k={base + '.f'} faz={() => ed.poe(base + '.f', '')} />
+                <BotaoMais rotulo={traduz('resultado')} k={base + '.f'} faz={() => ed.poe(base + '.f', '')} />
               </div>
             </div>
-            <BotaoTira rotulo="Tirar o teste" faz={() => ed.tira(base, true)} />
+            <BotaoTira rotulo={traduz('Tirar o teste')} faz={() => ed.tira(base, true)} />
           </div>
         )
       })}
@@ -590,8 +602,8 @@ function EdTrilha({ ed }: Readonly<{ ed: Editor }>) {
             curto
             className="sit"
             valor={tr.sit ?? ''}
-            placeholder="Quando tocar"
-            rotulo="Quando tocar"
+            placeholder={traduz('Quando tocar')}
+            rotulo={traduz('Quando tocar')}
             muda={(v) => ed.muda('itens.' + j + '.sit', v)}
           />
           <LinhaNl
@@ -599,11 +611,11 @@ function EdTrilha({ ed }: Readonly<{ ed: Editor }>) {
             curto
             lista={lista}
             valor={tr.faixa ?? ''}
-            placeholder="Faixa da Biblioteca"
-            rotulo="Faixa da Biblioteca"
+            placeholder={traduz('Faixa da Biblioteca')}
+            rotulo={traduz('Faixa da Biblioteca')}
             muda={(v) => mudaFaixa(j, v)}
           />
-          <BotaoTira rotulo="Tirar a faixa" faz={() => ed.tira('itens.' + j)} />
+          <BotaoTira rotulo={traduz('Tirar a faixa')} faz={() => ed.tira('itens.' + j)} />
         </span>
       ))}
       <datalist id={lista}>
@@ -629,14 +641,14 @@ function EdImagens({ ed }: Readonly<{ ed: Editor }>) {
       {itens.map((src, j) => (
         <span key={src + j} className="nlit nlthumb">
           <img src={IMG(src, 'mini')} alt="" />
-          <BotaoTira rotulo={'Tirar a imagem ' + (j + 1)} faz={() => ed.tira('itens.' + j)} />
+          <BotaoTira rotulo={traduz('Tirar a imagem {{j}}', { j: j + 1 })} faz={() => ed.tira('itens.' + j)} />
         </span>
       ))}
       <button
         type="button"
         className="nlimg nlthumb"
         data-nl-addimg="itens"
-        aria-label="Adicionar uma imagem"
+        aria-label={traduz('Adicionar uma imagem')}
         onClick={(e) => poe(e.currentTarget)}
       >
         +
@@ -655,16 +667,16 @@ function BlocoAberto({ ed }: Readonly<{ ed: Editor }>): ReactNode {
             nl="nota"
             className="hint"
             valor={b.nota ?? ''}
-            placeholder="Instrução para você (opcional)"
-            rotulo="Instrução para você (opcional)"
+            placeholder={traduz('Instrução para você (opcional)')}
+            rotulo={traduz('Instrução para você (opcional)')}
             muda={(v) => ed.muda('nota', v)}
           />
           <TextoNl
             nl="texto"
             foco
             valor={b.texto ?? ''}
-            placeholder="O texto para ler em voz alta"
-            rotulo="O texto para ler em voz alta"
+            placeholder={traduz('O texto para ler em voz alta')}
+            rotulo={traduz('O texto para ler em voz alta')}
             muda={(v) => ed.muda('texto', v)}
           />
         </div>
@@ -672,14 +684,14 @@ function BlocoAberto({ ed }: Readonly<{ ed: Editor }>): ReactNode {
     case 'nota':
       return (
         <div className="segredo">
-          <span className="lb">Não revele · só você vê</span>
+          <span className="lb">{traduz('Não revele · só você vê')}</span>
           <TextoNl
             nl="texto"
             foco
             className="sectxt"
             valor={b.texto ?? ''}
-            placeholder="O segredo"
-            rotulo="O segredo"
+            placeholder={traduz('O segredo')}
+            rotulo={traduz('O segredo')}
             muda={(v) => ed.muda('texto', v)}
           />
         </div>
@@ -687,7 +699,7 @@ function BlocoAberto({ ed }: Readonly<{ ed: Editor }>): ReactNode {
     case 'lista':
       return (
         <ul className="fl">
-          <ListaDeTexto ed={ed} base="itens" rotulo={(j) => 'Item ' + (j + 1)} />
+          <ListaDeTexto ed={ed} base="itens" rotulo={(j) => traduz('Item {{j}}', { j: j + 1 })} />
         </ul>
       )
     case 'quem':
@@ -755,7 +767,7 @@ function Bloco({ sid, cid, b, bi, mestre, origem, cabeca, alca }: Readonly<Props
           ),
         )
       pedeFoco(k, lista.length > 1 ? partes.join('.') + '.' + Math.max(0, j - 1) : 'rotulo')
-      if (desfaz && !vazio(lista[j])) comDesfazer('Item removido', sem)
+      if (desfaz && !vazio(lista[j])) comDesfazer(traduz('Item removido'), sem)
       else sem()
     },
     poe: (p, novo) => {
@@ -779,7 +791,9 @@ function Bloco({ sid, cid, b, bi, mestre, origem, cabeca, alca }: Readonly<Props
       <div className="blkhd" {...cabeca}>
         <button
           {...alca}
-          aria-label={'Mover o bloco ' + rotulo + ' (arraste, use as setas ou clique para escolher a posição)'}
+          aria-label={traduz('Mover o bloco {{rotulo}} (arraste, use as setas ou clique para escolher a posição)', {
+            rotulo,
+          })}
         >
           {ALCA}
         </button>
@@ -789,7 +803,7 @@ function Bloco({ sid, cid, b, bi, mestre, origem, cabeca, alca }: Readonly<Props
               nl="rotulo"
               valor={b.rotulo ?? ''}
               placeholder={nomeTipo(b.tipo)}
-              rotulo="Título do bloco"
+              rotulo={traduz('Título do bloco')}
               muda={(v) => editor.muda('rotulo', v)}
             />
           </span>
@@ -797,14 +811,17 @@ function Bloco({ sid, cid, b, bi, mestre, origem, cabeca, alca }: Readonly<Props
           <span className="flb">{rotulo}</span>
         )}
         <span className="blktools">
-          <Lapis k={k} rotulo={'o bloco ' + rotulo} />
+          <Lapis k={k} rotulo={traduz('o bloco {{rotulo}}', { rotulo })} />
         </span>
       </div>
       {ed ? <BlocoAberto ed={editor} /> : <BlocoParado b={b} mestre={mestre} />}
       {ed && (
         <FimEdicao
           adds={adds}
-          tira={{ rot: 'Remover bloco', faz: () => comDesfazer('Bloco removido', () => tiraBloco(sid, cid, bi)) }}
+          tira={{
+            rot: traduz('Remover bloco'),
+            faz: () => comDesfazer(traduz('Bloco removido'), () => tiraBloco(sid, cid, bi)),
+          }}
         />
       )}
     </div>
@@ -846,17 +863,24 @@ export function CorpoCena({ sid, c, mestre }: Readonly<{ sid: string; c: CenaGui
           />
         )
       })}
-      {!blocos.length && <p className="muted sm m0">Esta {vmin('cena')} ainda está vazia.</p>}
+      {!blocos.length && (
+        <p className="muted sm m0">{traduz('Esta {{cena}} ainda está vazia.', { cena: vmin('cena') })}</p>
+      )}
       <div className="addrow centro-v">
-        <select className="selmini" aria-label="Tipo de bloco" value={tipo} onChange={(e) => setTipo(e.target.value)}>
-          {TIPOS_BLOCO.map(([v, r]) => (
+        <select
+          className="selmini"
+          aria-label={traduz('Tipo de bloco')}
+          value={tipo}
+          onChange={(e) => setTipo(e.target.value)}
+        >
+          {TIPOS_BLOCO().map(([v, r]) => (
             <option key={v} value={v}>
               {r}
             </option>
           ))}
         </select>
         <button type="button" className="addbtn" data-act="blk-add" onClick={() => novoBlocoNaCena(sid, c.id, tipo)}>
-          + bloco
+          {traduz('+ bloco')}
         </button>
       </div>
     </div>
@@ -874,7 +898,7 @@ export function useCabecaCena(sid: string, c: CenaGuia, raiz: React.RefObject<HT
     tira: () => tiraCena(sid, c.id),
     fecha: () =>
       mudaCena(sid, c.id, (x) => {
-        const titulo = txt(x.titulo).trim() || 'Sem título'
+        const titulo = txt(x.titulo).trim() || traduz('Sem título')
         const n = txt(x.n).trim()
         return titulo === x.titulo && n === x.n ? x : { ...x, titulo, n }
       }),
@@ -893,8 +917,8 @@ export function CamposCena({ s, c }: Readonly<{ s: SessaoGuia; c: CenaGuia }>) {
           nl="n"
           curto
           valor={txt(c.n)}
-          placeholder="Rótulo"
-          rotulo="Rótulo curto (aparece no cartão do quadro)"
+          placeholder={traduz('Rótulo')}
+          rotulo={traduz('Rótulo curto (aparece no cartão do quadro)')}
           muda={(v) => muda({ n: v })}
         />
       </span>
@@ -903,8 +927,8 @@ export function CamposCena({ s, c }: Readonly<{ s: SessaoGuia; c: CenaGuia }>) {
           nl="titulo"
           foco
           valor={txt(c.titulo)}
-          placeholder="O que acontece nela"
-          rotulo="Título: o que acontece nela"
+          placeholder={traduz('O que acontece nela')}
+          rotulo={traduz('Título: o que acontece nela')}
           muda={(v) => muda({ titulo: v })}
         />
       </span>
@@ -928,14 +952,14 @@ export function CamposCena({ s, c }: Readonly<{ s: SessaoGuia; c: CenaGuia }>) {
         className={'mini nlalt' + (c.forcado ? ' f' : '')}
         data-nl-alt="forcado"
         aria-pressed={!!c.forcado}
-        title="Acontece de qualquer jeito, seja qual for o caminho da mesa"
+        title={traduz('Acontece de qualquer jeito, seja qual for o caminho da mesa')}
         onClick={(e) => {
           e.preventDefault()
           e.stopPropagation()
           muda({ forcado: !c.forcado })
         }}
       >
-        obrigatória
+        {traduz('obrigatória')}
       </button>
     </>
   )
@@ -948,7 +972,7 @@ export function MarcasCena({ s, c }: Readonly<{ s: SessaoGuia; c: CenaGuia }>) {
       <span className="mini" style={{ borderColor: terr.cor, ['--cor' as string]: terr.cor }}>
         {terr.nome}
       </span>
-      {!!c.forcado && <span className="mini f">obrigatória</span>}
+      {!!c.forcado && <span className="mini f">{traduz('obrigatória')}</span>}
     </>
   )
 }
@@ -958,8 +982,8 @@ export function FimCena({ sid, c }: Readonly<{ sid: string; c: CenaGuia }>) {
   return (
     <FimEdicao
       tira={{
-        rot: 'Remover ' + Vm('cena').toLowerCase(),
-        faz: () => comDesfazer(Vm('cena') + ' removida', () => tiraCena(sid, c.id)),
+        rot: traduz('Remover {{x}}', { x: Vm('cena').toLowerCase() }),
+        faz: () => comDesfazer(traduz('{{cena}} removida', { cena: Vm('cena') }), () => tiraCena(sid, c.id)),
       }}
     />
   )
@@ -967,6 +991,6 @@ export function FimCena({ sid, c }: Readonly<{ sid: string; c: CenaGuia }>) {
 
 export function tituloDaCena(c: CenaGuia): string {
   const n = txt(c.n)
-  const t = txt(c.titulo) || 'Sem título'
+  const t = txt(c.titulo) || traduz('Sem título')
   return n ? n + ' · ' + t : t
 }

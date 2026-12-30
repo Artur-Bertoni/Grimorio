@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { rolaLocal } from '@/features/dice/dice'
 import { lojaGuia, type ItemElenco, type SessaoGuia } from '@/shared/state/guide'
@@ -91,7 +92,7 @@ function opcoesDoElenco(): [string, string][] {
   const g = lojaGuia.get().guia
   const { V } = vocabAgora()
   return [
-    ['', 'Ninguém (digitar o nome)'],
+    ['', traduz('Ninguém (digitar o nome)')],
     ...(g?.elenco.personagens ?? []).map((p): [string, string] => [String(p.id), p.nome || V('personagem')]),
     ...(g?.elenco.npcs ?? []).map((n): [string, string] => [
       String(n.id),
@@ -118,36 +119,42 @@ async function editarEntrada(sid: string, x: EntradaIni | null, origem?: Element
   if (cid === null) return
   const { V } = vocabAgora()
   let toks = await tokensDoMapa(cid)
-  if (x?.tokenId && !toks.some(([id]) => id === x.tokenId)) toks = [...toks, [x.tokenId, 'Token de outro mapa']]
+  if (x?.tokenId && !toks.some(([id]) => id === x.tokenId)) toks = [...toks, [x.tokenId, traduz('Token de outro mapa')]]
   const nomeTok = (id: string) => toks.find(([t]) => t === id)?.[1] ?? ''
   const jogadores = V('jogadores').toLowerCase()
   formulario<DadosEntrada>(
-    x ? 'Editar · iniciativa' : 'Entrar na iniciativa',
+    x ? traduz('Editar · iniciativa') : traduz('Entrar na iniciativa'),
     [
       {
         k: 'nome',
-        rot: 'Quem',
+        rot: traduz('Quem'),
         larg: 'mg',
-        dica: 'Vazio, usa o nome do token ou de quem do elenco foi escolhido.',
+        dica: traduz('Vazio, usa o nome do token ou de quem do elenco foi escolhido.'),
         valida: (v, w) =>
           String(v ?? '').trim() || w.elencoId || w.tokenId
             ? ''
-            : 'Informe um nome ou escolha alguém do elenco ou um token.',
+            : traduz('Informe um nome ou escolha alguém do elenco ou um token.'),
       },
-      { k: 'v', rot: 'Iniciativa', tipo: 'num' },
-      { k: 'elencoId', rot: 'Do elenco', tipo: 'sel', ops: opcoesDoElenco(), dica: 'Opcional. Preenche o nome.' },
+      { k: 'v', rot: traduz('Iniciativa'), tipo: 'num' },
+      {
+        k: 'elencoId',
+        rot: traduz('Do elenco'),
+        tipo: 'sel',
+        ops: opcoesDoElenco(),
+        dica: traduz('Opcional. Preenche o nome.'),
+      },
       {
         k: 'tokenId',
-        rot: 'Token no mapa',
+        rot: traduz('Token no mapa'),
         tipo: 'sel',
-        ops: [['', 'Nenhum'], ...toks],
-        dica: 'Opcional. O token ligado aqui só se move na vez desta entrada (o do jogador, não o seu).',
+        ops: [['', traduz('Nenhum')], ...toks],
+        dica: traduz('Opcional. O token ligado aqui só se move na vez desta entrada (o do jogador, não o seu).'),
       },
       {
         k: 'oc',
-        rot: 'Esconder dos ' + jogadores,
+        rot: traduz('Esconder dos {{jogadores}}', { jogadores }),
         tipo: 'check',
-        dica: 'Os ' + jogadores + ' veem ??? no lugar do nome e do valor.',
+        dica: traduz('Os {{jogadores}} veem ??? no lugar do nome e do valor.', { jogadores }),
       },
     ],
     x
@@ -170,7 +177,7 @@ async function editarEntrada(sid: string, x: EntradaIni | null, origem?: Element
       },
       remover: x
         ? () =>
-            comDesfazer('Saiu da iniciativa', () => {
+            comDesfazer(traduz('Saiu da iniciativa'), () => {
               mudaIni(sid, (ini) => {
                 const lista = ini.lista.filter((y) => y.id !== x.id)
                 const resto = { ...ini, lista }
@@ -204,7 +211,7 @@ function puxaElenco(sid: string, s: SessaoGuia): void {
     })
     return poeVez({ ...ini, lista })
   })
-  aviso(n ? n + ' entraram na ordem. NPC entra oculto.' : 'Todo mundo já estava na ordem', 'ok')
+  aviso(n ? traduz('{{n}} entraram na ordem. NPC entra oculto.', { n }) : traduz('Todo mundo já estava na ordem'), 'ok')
 }
 
 async function puxaDoMapa(sid: string): Promise<void> {
@@ -219,11 +226,16 @@ async function puxaDoMapa(sid: string): Promise<void> {
     return
   }
   if (!toks) {
-    aviso('Nenhum ' + vmin('mapa') + ' está sendo mostrado aos ' + vmin('jogadores') + '.')
+    aviso(
+      traduz('Nenhum {{mapa}} está sendo mostrado aos {{jogadores}}.', {
+        mapa: vmin('mapa'),
+        jogadores: vmin('jogadores'),
+      }),
+    )
     return
   }
   if (!toks.length) {
-    aviso('Nenhum token no ' + vmin('mapa') + '.')
+    aviso(traduz('Nenhum token no {{mapa}}.', { mapa: vmin('mapa') }))
     return
   }
   let n = 0
@@ -252,20 +264,25 @@ async function puxaDoMapa(sid: string): Promise<void> {
     }
     return poeVez({ ...ini, lista })
   })
-  aviso(n ? n + ' entraram na ordem. Token escondido entra oculto.' : 'Todo mundo do mapa já estava na ordem', 'ok')
+  aviso(
+    n
+      ? traduz('{{n}} entraram na ordem. Token escondido entra oculto.', { n })
+      : traduz('Todo mundo do mapa já estava na ordem'),
+    'ok',
+  )
 }
 
 function rolaQuemFalta(sid: string, origem?: Element | null): void {
   formulario<{ f: string }>(
-    'Rolar iniciativa de quem está sem valor',
-    [{ k: 'f', rot: 'Rolagem', obrig: true, dica: 'Um dado com soma opcional: 1d20, 1d10+2, 2d6.' }],
+    traduz('Rolar iniciativa de quem está sem valor'),
+    [{ k: 'f', rot: traduz('Rolagem'), obrig: true, dica: traduz('Um dado com soma opcional: 1d20, 1d10+2, 2d6.') }],
     { f: lerLocal('grim_inif') || '1d20' },
     {
       origem,
       salvar: (w) => {
         const f = leFormulaIni(String(w.f))
         if (!f) {
-          aviso('Não entendi essa rolagem', 'erro')
+          aviso(traduz('Não entendi essa rolagem'), 'erro')
           return
         }
         gravarLocal('grim_inif', String(w.f))
@@ -299,7 +316,7 @@ export function IniciativaMestre({ s }: Readonly<{ s: SessaoGuia }>) {
   }
 
   function encerra(): void {
-    comDesfazer('Iniciativa encerrada', () => {
+    comDesfazer(traduz('Iniciativa encerrada'), () => {
       mudaIni(s.id, () => INI_VAZIA)
       lojaSessao.set((e) => ({ ...e, ini: false }))
     })
@@ -318,20 +335,20 @@ export function IniciativaMestre({ s }: Readonly<{ s: SessaoGuia }>) {
             className={'inichip' + (x.id === ini.vez ? ' vez' : '')}
             aria-current={x.id === ini.vez ? 'true' : undefined}
             data-ini={x.id}
-            title={'Editar ' + x.nome + ' na iniciativa'}
+            title={traduz('Editar {{nome}} na iniciativa', { nome: x.nome })}
             onClick={(e) => {
               void editarEntrada(s.id, x, e.currentTarget)
             }}
           >
             <b>{semValor(x.v) ? '–' : x.v}</b>
             <span>{x.nome}</span>
-            {x.oc && <i>oculto</i>}
+            {x.oc && <i>{traduz('oculto')}</i>}
           </button>
         ))}
-        {!ordem.length && <span className="muted sm">Ninguém na ordem ainda.</span>}
+        {!ordem.length && <span className="muted sm">{traduz('Ninguém na ordem ainda.')}</span>}
       </div>
       <button type="button" className="btn sec" id="iniProx" disabled={!ordem.length} onClick={proximo}>
-        Próximo ›
+        {traduz('Próximo ›')}
       </button>
       <button
         type="button"
@@ -341,21 +358,21 @@ export function IniciativaMestre({ s }: Readonly<{ s: SessaoGuia }>) {
           void editarEntrada(s.id, null, e.currentTarget)
         }}
       >
-        + alguém
+        {traduz('+ alguém')}
       </button>
       <button type="button" className="tbtn" id="iniPux" onClick={() => puxaElenco(s.id, s)}>
-        Puxar elenco
+        {traduz('Puxar elenco')}
       </button>
       <button
         type="button"
         className="tbtn"
         id="iniMapa"
-        title="Põe na ordem quem tem token no mapa ativo ligado ao elenco"
+        title={traduz('Põe na ordem quem tem token no mapa ativo ligado ao elenco')}
         onClick={() => {
           void puxaDoMapa(s.id)
         }}
       >
-        Puxar do mapa
+        {traduz('Puxar do mapa')}
       </button>
       <button
         type="button"
@@ -364,10 +381,10 @@ export function IniciativaMestre({ s }: Readonly<{ s: SessaoGuia }>) {
         disabled={!ordem.length}
         onClick={(e) => rolaQuemFalta(s.id, e.currentTarget)}
       >
-        Rolar quem falta
+        {traduz('Rolar quem falta')}
       </button>
       <button type="button" className="tbtn d" id="iniFim" onClick={encerra}>
-        Encerrar
+        {traduz('Encerrar')}
       </button>
     </div>
   )

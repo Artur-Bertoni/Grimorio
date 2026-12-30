@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { useEffect, useRef } from 'react'
 import { useApp, useVocab } from '@/shared/state/state'
 import { aviso } from '@/shared/layers/layers'
@@ -24,21 +25,21 @@ export function PreviaDoTema() {
     if (cid === null || previa === null) return
     gravaPreferencia('grim_tema_c' + cid, previa)
     mostraPrevia(null)
-    aviso('“' + nome + '” é o seu tema nesta ' + vmin('campanha'), 'ok')
+    aviso(t('“{{nome}}” é o seu tema nesta {{campanha}}', { nome, campanha: vmin('campanha') }), 'ok')
   }
 
   return (
-    <aside className="previatema" aria-label="Prévia do tema">
+    <aside className="previatema" aria-label={t('Prévia do tema')}>
       <p className="previatxt">
-        <span>Prévia</span>
+        <span>{t('Prévia')}</span>
         <b>{nome}</b>
       </p>
       <div className="previabtns">
         <button type="button" className="btn sec m" id="temaCancela" onClick={() => mostraPrevia(null)}>
-          Cancelar
+          {t('Cancelar')}
         </button>
         <button type="button" className="btn m" id="temaCamp" onClick={define}>
-          Definir para esta {vmin('campanha')}
+          {t('Definir para esta {{campanha}}', { campanha: vmin('campanha') })}
         </button>
       </div>
     </aside>

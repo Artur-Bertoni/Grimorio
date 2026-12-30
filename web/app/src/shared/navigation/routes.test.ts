@@ -182,8 +182,13 @@ describe('normalizaRota', () => {
   })
 
   it('as fichas do mestre ficam no Elenco e as telas do jogador abrem a visão dos jogadores', () => {
-    expect(normalizaRota(campanha('mesa', 'fichas'), 'MESTRE')).toMatchObject({ view: 'elenco', sub: 'fichas' })
-    expect(normalizaRota(campanha('personagem'), 'MESTRE')).toMatchObject({ view: 'elenco', sub: 'fichas' })
+    for (const r of [
+      campanha('mesa', 'fichas'),
+      campanha('personagem'),
+      campanha('elenco', 'fichas'),
+      campanha('elenco', 'npcs'),
+    ])
+      expect(normalizaRota(r, 'MESTRE')).toMatchObject({ view: 'elenco', sub: 'personagens' })
     expect(normalizaRota(campanha('descobertas', 'quem'), 'MESTRE')).toMatchObject({ view: 'mesa', sub: 'quem' })
     expect(normalizaRota(campanha('mesa', 'ev'), 'MESTRE')).toMatchObject({ view: 'mesa', sub: 'ev' })
   })

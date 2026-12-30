@@ -4,6 +4,7 @@ import br.com.grimorio.model.Papel;
 import br.com.grimorio.security.Freio;
 import br.com.grimorio.service.CampanhaService;
 import br.com.grimorio.service.IaService;
+import br.com.grimorio.service.Idioma;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -37,7 +38,7 @@ public class IaController {
         if (freado != null) return freado;
         try {
             p.mestre = (papel == Papel.MESTRE);
-            return ResponseEntity.ok(Map.of("texto", ia.responder(p)));
+            return ResponseEntity.ok(Map.of("texto", ia.responder(p, Idioma.de(atual.usuario().getIdioma()))));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("erro", e.getMessage()));
         } catch (IllegalStateException e) {

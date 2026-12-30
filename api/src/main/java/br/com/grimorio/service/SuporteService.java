@@ -21,6 +21,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -101,6 +103,54 @@ public class SuporteService {
         c.setAssunto(a);
         c.setMensagem(msg);
         c.setContexto(limpa(contexto, 1000));
+        return registra(c);
+    }
+
+    public void abrirDenuncia(Usuario u, String assunto, String mensagem, Long denunciaId, List<String> tambemPara) {
+        Chamado c = new Chamado();
+        c.setUsuarioId(u.getId());
+        c.setAutorNome(limpa(u.getNome(), 80));
+        c.setAutorLogin(limpa(u.getLogin(), 60));
+        if (UsuarioService.emailValido(u, true)) c.setContato(u.getEmail());
+        c.setAssunto(limpa(assunto, 120));
+        c.setMensagem(CorteDeTexto.corta(mensagem, 10000));
+        c.setDenunciaId(denunciaId);
+        chamados.save(c);
+        if (!envioConfigurado()) return;
+        Set<String> destinos = new LinkedHashSet<>();
+        destinos.add(destino().strip().toLowerCase(Locale.ROOT));
+        for (String p : tambemPara) destinos.add(p.strip().toLowerCase(Locale.ROOT));
+        Carta carta = carta(c);
+        Long id = c.getId();
+        Runnable manda = () -> Thread.ofVirtual().name("email-denuncia").start(() -> mandaATodos(id, carta, destinos));
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            manda.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                manda.run();
+            }
+        });
+    }
+
+    private void mandaATodos(Long id, Carta carta, Set<String> destinos) {
+        boolean saiu = false;
+        String erro = null;
+        for (String para : destinos) {
+            try {
+                enviar(para, null, carta);
+                saiu = true;
+            } catch (RuntimeException e) {
+                log.warn("Denuncia do chamado {}: um e-mail nao saiu: {}", id, e.toString());
+                erro = limpa(explica(e), 300);
+            }
+        }
+        chamados.marcaEnvio(id, saiu, saiu ? null : erro);
+    }
+
+    private Map<String, Object> registra(Chamado c) {
         chamados.save(c);
 
         String motivo = null;
@@ -137,6 +187,7 @@ public class SuporteService {
             m.put("enviado", c.isEnviado());
             m.put("erro", c.getErro());
             m.put("resolvido", c.isResolvido());
+            if (c.getDenunciaId() != null) m.put("denuncia", c.getDenunciaId());
             m.put("em", c.getCriadoEm().toEpochMilli());
             out.add(m);
         }
@@ -149,16 +200,16 @@ public class SuporteService {
         c.setResolvido(resolvido);
     }
 
-    public void enviarModelo(String para, String modelo, Map<String, String> dados) {
+    public void enviarModelo(String para, Idioma idioma, String modelo, Map<String, String> dados) {
         if (!envioConfigurado()) throw new IllegalStateException("o envio de e-mail não está configurado");
-        enviar(para, null, modelos.monta(modelo, dados));
+        enviar(para, null, modelos.monta(idioma, modelo, dados));
     }
 
-    public void testar(String siteDoPedido) {
+    public void testar(String siteDoPedido, Idioma idioma) {
         if (!envioPreenchido()) throw new IllegalStateException(provedor().equals("smtp")
                 ? "preencha o servidor SMTP primeiro" : "cole a chave do provedor primeiro");
         if (!envioConfigurado()) throw new IllegalStateException("ligue o envio de e-mail primeiro");
-        enviar(destino(), null, modelos.monta("teste", Map.of("site", siteDoPedido == null ? "" : siteDoPedido)));
+        enviar(destino(), null, modelos.monta(idioma, "teste", Map.of("site", siteDoPedido == null ? "" : siteDoPedido)));
     }
 
     private Carta carta(Chamado c) {
@@ -170,7 +221,7 @@ public class SuporteService {
         d.put("contato", c.getContato() == null ? "não informou e-mail" : c.getContato());
         d.put("onde", c.getContexto() == null ? "" : c.getContexto());
         d.put("mensagem", c.getMensagem());
-        return modelos.monta("suporte", d);
+        return modelos.monta(Idioma.PT, "suporte", d);
     }
 
     public String explicar(Throwable e) { return explica(e); }

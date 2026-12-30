@@ -1,7 +1,8 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { Vazio } from '@/shared/ui/empty'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { useEffect, useState } from 'react'
-import { IconeBusca, IconeEngrenagem } from '@/shared/ui/icons'
+import { IconeBusca } from '@/shared/ui/icons'
 import { BotaoMais } from '@/shared/ui/item-menu'
 import { usePaginacao } from '@/shared/ui/pagination'
 import { mensagemDeErro } from '@/shared/lib/api'
@@ -13,47 +14,42 @@ import {
   apagaFicha,
   conteudoDe,
   criaFicha,
-  FICHA_TIPOS,
-  formulaDaMesa,
   iconeDe,
   modeloDaMesa,
   useFichas,
   type FichaResumo,
 } from './sheets'
-import { lojaApp, salvarMesa, useApp, useVocab } from '@/shared/state/state'
+import { useApp, useVocab } from '@/shared/state/state'
 import { inicial, norm } from '@/shared/lib/text'
 import { escolherArquivos } from '@/shared/lib/transfer'
-import { formulario } from '@/shared/forms/form'
 import { aviso, menu } from '@/shared/layers/layers'
 import { confirmar } from '@/shared/layers/confirm'
-import { abrirFicha, usarComoModelo } from './sheet'
+import { abrirFicha } from './sheet-window'
 import { tarefaLonga } from '@/shared/layers/task'
-import { DonoDaFicha } from './sheet-owner'
 
 const VAZIA: FichaResumo[] = []
 
 let buscaGuardada = ''
 
 async function apagar(cid: number, f: FichaResumo): Promise<void> {
-  const sim = await confirmar('Não dá para desfazer.', {
-    titulo: 'Apagar “' + f.nome + '”?',
-    sim: 'Apagar a ficha',
+  const sim = await confirmar(traduz('Não dá para desfazer.'), {
+    titulo: traduz('Apagar “{{nome}}”?', { nome: f.nome }),
+    sim: traduz('Apagar a ficha'),
     perigo: true,
   })
   if (!sim) return
   try {
     await apagaFicha(cid, f.id)
-    aviso('Ficha apagada', 'ok')
+    aviso(traduz('Ficha apagada'), 'ok')
   } catch (e) {
     aviso(mensagemDeErro(e), 'erro')
   }
 }
 
-function Cartao({ cid, f, mestre }: Readonly<{ cid: number; f: FichaResumo; mestre: boolean }>) {
+function Cartao({ cid, f }: Readonly<{ cid: number; f: FichaResumo }>) {
   const c = conteudoDe(f)
   const img = iconeDe(f, c)
   const barras = c.campos.filter((x) => x.tipo === 'barra' && x.max).slice(0, 2)
-  const dono = mestre && !f.minha && f.dono ? f.dono : ''
   return (
     <article className="cad fxcard">
       <span className="fxlava" aria-hidden="true">
@@ -70,15 +66,7 @@ function Cartao({ cid, f, mestre }: Readonly<{ cid: number; f: FichaResumo; mest
             {f.nome}
           </button>
         </b>
-        <p>
-          {dono && (
-            <>
-              <DonoDaFicha f={f} />
-              {' · '}
-            </>
-          )}
-          {c.campos.length} campos
-        </p>
+        <p>{c.campos.length === 1 ? traduz('1 campo') : traduz('{{n}} campos', { n: c.campos.length })}</p>
         {barras.length > 0 && (
           <div className="ct2">
             {barras.map((x, i) => (
@@ -95,47 +83,25 @@ function Cartao({ cid, f, mestre }: Readonly<{ cid: number; f: FichaResumo; mest
         data-fxmais={f.id}
         acoes={[
           {
-            rotulo: 'Editar',
-            dica: mestre ? 'Nome, ícone e quem joga' : 'Nome e ícone',
+            rotulo: traduz('Editar'),
+            dica: traduz('Nome e ícone'),
             faz: (a) => abrirFicha(f, { editar: true, origem: a.closest('article') }),
           },
-          mestre && {
-            rotulo: 'Usar como modelo',
-            dica: 'Os campos dela viram os das próximas',
-            faz: () => usarComoModelo(f.id),
-          },
-          { rotulo: 'Apagar', perigo: true, faz: () => void apagar(cid, f) },
+          { rotulo: traduz('Apagar'), perigo: true, faz: () => void apagar(cid, f) },
         ]}
       />
     </article>
   )
 }
 
-function Grupo({
-  cid,
-  k,
-  titulo,
-  lista,
-  mestre,
-}: Readonly<{ cid: number; k: string; titulo: string; lista: FichaResumo[]; mestre: boolean }>) {
+function Lista({ cid, lista }: Readonly<{ cid: number; lista: FichaResumo[] }>) {
   const { vmin } = useVocab()
-  const pg = usePaginacao(
-    'fichas:' + k,
-    lista,
-    24,
-    titulo ? 'Páginas de ' + titulo.toLowerCase() : 'Páginas das ' + vmin('fichas'),
-  )
+  const pg = usePaginacao('fichas:minhas', lista, 24, traduz('Páginas das {{fichas}}', { fichas: vmin('fichas') }))
   return (
-    <section className="fxgrupo" aria-label={titulo || undefined} data-monta>
-      {titulo && (
-        <h3 className="fxgtit">
-          {titulo}
-          <span className="chip">{lista.length}</span>
-        </h3>
-      )}
+    <section className="fxgrupo" data-monta>
       <div className="cadgrid">
         {pg.itens.map((f) => (
-          <Cartao key={f.id} cid={cid} f={f} mestre={mestre} />
+          <Cartao key={f.id} cid={cid} f={f} />
         ))}
       </div>
       {pg.nav}
@@ -143,47 +109,7 @@ function Grupo({
   )
 }
 
-function editarModelo(origem?: Element | null): void {
-  const mesa = lojaApp.get().mesaBruta
-  formulario(
-    'Modelo da ficha',
-    [
-      {
-        k: 'formula',
-        rot: 'Rolagem ao clicar num número',
-        dica: '{v} vira o valor do campo. Ex.: 1d20+{v}. Vazio, o clique não rola nada. Campo cujo valor já é uma rolagem (d10+d12) rola o próprio valor.',
-      },
-      {
-        k: 'campos',
-        rot: 'Campos',
-        tipo: 'grupo',
-        um: 'campo',
-        novo: () => ({ sec: '', rot: '', tipo: 'texto' }),
-        campos: [
-          { k: 'sec', rot: 'Seção' },
-          { k: 'rot', rot: 'Rótulo' },
-          { k: 'tipo', rot: 'Tipo', tipo: 'sel', ops: FICHA_TIPOS },
-        ],
-      },
-    ],
-    { formula: formulaDaMesa(mesa), campos: modeloDaMesa(mesa) },
-    {
-      salvar: (w) => {
-        const campos = (Array.isArray(w.campos) ? w.campos : [])
-          .map((x) => {
-            const y = campoLimpo(x)
-            return { sec: y.sec, rot: y.rot, tipo: y.tipo }
-          })
-          .filter((x) => x.rot)
-        salvarMesa({ fichaFormula: String(w.formula ?? '').trim(), fichaModelo: campos })
-        aviso('Modelo salvo. Vale para as próximas fichas.', 'ok')
-      },
-      origem,
-    },
-  )
-}
-
-export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>) {
+export function MinhasFichas({ cid }: Readonly<{ cid: number }>) {
   const { Vm, vmin } = useVocab()
   const carregado = useFichas((e) => e.cid === cid && e.carregado)
   const lista = useFichas((e) => (e.cid === cid ? e.lista : VAZIA))
@@ -198,7 +124,7 @@ export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: bo
   function procura(v: string): void {
     buscaGuardada = v
     setBusca(v)
-    ;['pj', 'npc', 'minhas'].forEach((k) => paginaInicial('fichas:' + k))
+    paginaInicial('fichas:minhas')
   }
 
   async function nova(origem: HTMLElement): Promise<void> {
@@ -206,11 +132,11 @@ export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: bo
     try {
       const f = await criaFicha(
         cid,
-        'Novo personagem',
+        traduz('Novo personagem'),
         modeloDaMesa(mesa).map((x) => campoLimpo(x)),
-        !mestre,
+        true,
       )
-      paginaFinal(mestre ? 'fichas:npc' : 'fichas:minhas')
+      paginaFinal('fichas:minhas')
       abrirFicha(f, { editar: true, origem })
     } catch (err) {
       aviso(mensagemDeErro(err), 'erro')
@@ -222,7 +148,10 @@ export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: bo
   async function importa(): Promise<void> {
     const [arq] = await escolherArquivos({ aceita: 'application/pdf,.pdf', um: true })
     if (!arq) return
-    const h = tarefaLonga('Importando a ' + vmin('ficha'), 'Lendo ' + arq.name + '…')
+    const h = tarefaLonga(
+      traduz('Importando a {{ficha}}', { ficha: vmin('ficha') }),
+      traduz('Lendo {{name}}…', { name: arq.name }),
+    )
     const r = await importaFichaDoPdf(cid, arq, (t) => h.passo(t, null))
     const f = r.ficha
     h.fim(r.msg, r.tipo, null, f ? () => abrirFicha(f, { editar: true }) : undefined)
@@ -230,19 +159,20 @@ export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: bo
 
   function escolheCriar(ancora: HTMLElement): void {
     const itens = [
-      { valor: 'branco', rotulo: 'Em branco', dica: 'Com os campos do modelo' },
-      { valor: 'pdf', rotulo: 'De um PDF', dica: 'Funciona melhor com ' + vmin('ficha') + ' preenchível' },
+      { valor: 'branco', rotulo: traduz('Em branco'), dica: traduz('Com os campos do modelo') },
+      {
+        valor: 'pdf',
+        rotulo: traduz('De um PDF'),
+        dica: traduz('Funciona melhor com {{ficha}} preenchível', { ficha: vmin('ficha') }),
+      },
     ]
-    if (mestre)
-      itens.push({ valor: 'livros', rotulo: 'Pelos livros', dica: 'Monta os campos pelo que os livros trazem' })
     menu(
       ancora,
-      'Criar ' + vmin('ficha'),
+      traduz('Criar {{ficha}}', { ficha: vmin('ficha') }),
       itens,
       (v) => {
         if (v === 'branco') void nova(ancora)
-        else if (v === 'pdf') void importa()
-        else import('./sheets-from-books-window').then((m) => m.abrirFichaLivros()).catch(() => undefined)
+        else void importa()
       },
       { alinha: 'esquerda' },
     )
@@ -250,30 +180,23 @@ export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: bo
 
   const q = norm(busca.trim())
   const achadas = q ? lista.filter((f) => norm(f.nome).includes(q)) : lista
-  const grupos: { k: string; titulo: string; lista: FichaResumo[] }[] = []
-  if (mestre) {
-    const pj = achadas.filter((f) => f.jogador)
-    const npc = achadas.filter((f) => !f.jogador)
-    if (pj.length) grupos.push({ k: 'pj', titulo: Vm('personagens'), lista: pj })
-    if (npc.length) grupos.push({ k: 'npc', titulo: Vm('npcs'), lista: npc })
-  } else if (achadas.length) {
-    grupos.push({ k: 'minhas', titulo: '', lista: achadas })
-  }
 
   let corpo
   if (!carregado) corpo = <CarregandoLista />
   else if (!lista.length)
-    corpo = <Vazio chave="fichas">Nenhuma {vmin('ficha')} ainda. Crie uma ou importe um PDF.</Vazio>
-  else if (!achadas.length) corpo = <p className="empty">Nenhuma {vmin('ficha')} com esse nome.</p>
-  else
-    corpo = grupos.map((g) => <Grupo key={g.k} cid={cid} k={g.k} titulo={g.titulo} lista={g.lista} mestre={mestre} />)
+    corpo = (
+      <Vazio chave="fichas">
+        {traduz('Nenhuma {{ficha}} ainda. Crie uma ou importe um PDF.', { ficha: vmin('ficha') })}
+      </Vazio>
+    )
+  else if (!achadas.length)
+    corpo = <p className="empty">{traduz('Nenhuma {{ficha}} com esse nome.', { ficha: vmin('ficha') })}</p>
+  else corpo = <Lista cid={cid} lista={achadas} />
 
   return (
     <>
       <p className="lead" data-monta>
-        {mestre
-          ? 'Você vê as ' + vmin('fichas') + ' de todo mundo. Cada ' + vmin('jogador') + ' vê só as dele.'
-          : 'Só você e o ' + vmin('mestre') + ' veem as suas ' + vmin('fichas') + '.'}
+        {traduz('Só você e o {{mestre}} veem as suas {{fichas}}.', { mestre: vmin('mestre'), fichas: vmin('fichas') })}
       </p>
       <div className="addrow fxbarra" data-monta>
         <button
@@ -304,24 +227,12 @@ export function FichasDaMesa({ cid, mestre }: Readonly<{ cid: number; mestre: bo
             id="fxBusca"
             type="search"
             value={busca}
-            placeholder={'Buscar ' + vmin('ficha') + ' pelo nome'}
-            aria-label={'Buscar ' + vmin('ficha') + ' pelo nome'}
+            placeholder={traduz('Buscar {{ficha}} pelo nome', { ficha: vmin('ficha') })}
+            aria-label={traduz('Buscar {{ficha}} pelo nome', { ficha: vmin('ficha') })}
             autoComplete="off"
             onChange={(e) => procura(e.target.value)}
           />
         </div>
-        {mestre && (
-          <button
-            type="button"
-            className="edb ico"
-            id="fxModelo"
-            title={'Modelo da ' + vmin('ficha')}
-            aria-label={'Modelo da ' + vmin('ficha')}
-            onClick={(e) => editarModelo(e.currentTarget)}
-          >
-            <IconeEngrenagem />
-          </button>
-        )}
       </div>
       <div id="fxList" className="mt-4">
         {corpo}

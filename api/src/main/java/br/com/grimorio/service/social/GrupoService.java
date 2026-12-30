@@ -12,7 +12,6 @@ import br.com.grimorio.repo.GrupoRepo;
 import br.com.grimorio.repo.MembroRepo;
 import br.com.grimorio.repo.MensagemGrupoRepo;
 import br.com.grimorio.repo.UsuarioRepo;
-import br.com.grimorio.service.CorteDeTexto;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -326,14 +325,29 @@ public class GrupoService {
     @Transactional
     public Map<String, Object> enviar(Usuario eu, Long gid, String texto) {
         Grupo g = doGrupo(eu.getId(), gid);
-        String t = texto == null ? "" : texto.strip();
-        if (t.isEmpty()) throw new IllegalArgumentException("escreva a mensagem");
-        if (t.codePointCount(0, t.length()) > AmizadeService.TEXTO_MAX)
-            throw new IllegalArgumentException("a mensagem passa de " + AmizadeService.TEXTO_MAX + " caracteres");
-        MensagemGrupo m = mensagens.save(new MensagemGrupo(gid, eu.getId(), CorteDeTexto.corta(t, AmizadeService.TEXTO_MAX)));
+        MensagemGrupo m = mensagens.save(new MensagemGrupo(gid, eu.getId(), AmizadeService.textoValido(texto)));
         marcaAte(eu.getId(), gid);
         Map<String, Object> x = mapa(m, eu.nomeVisivel());
         avisos.mensagemDeGrupo(eu, gid, g.getNome(), idsDosMembros(gid), x);
+        return x;
+    }
+
+    @Transactional
+    public Map<String, Object> editar(Usuario eu, Long gid, Long id, String texto) {
+        doGrupo(eu.getId(), gid);
+        MensagemGrupo m = mensagens.findById(id).filter(x -> Objects.equals(x.getGrupoId(), gid))
+                .orElseThrow(PerfilService.NaoAchado::new);
+        AmizadeService.confereEdicao(eu.getId(), m.getDeId(), m.getCriadoEm());
+        String t = AmizadeService.textoValido(texto);
+        Map<String, Object> x;
+        if (t.equals(m.getTexto())) {
+            x = mapa(m, eu.nomeVisivel());
+        } else {
+            m.edita(t);
+            mensagens.save(m);
+            x = mapa(m, eu.nomeVisivel());
+            avisos.mensagemDeGrupoEditada(gid, idsDosMembros(gid), x);
+        }
         return x;
     }
 
@@ -367,6 +381,7 @@ public class GrupoService {
         x.put("nome", nome == null ? "Alguém" : nome);
         x.put("texto", m.getTexto());
         x.put("em", m.getCriadoEm().toEpochMilli());
+        if (m.getEditadaEm() != null) x.put("editada", true);
         return x;
     }
 }

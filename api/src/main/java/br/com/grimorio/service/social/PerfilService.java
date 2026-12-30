@@ -10,6 +10,7 @@ import br.com.grimorio.repo.AmizadeRepo;
 import br.com.grimorio.repo.BloqueioRepo;
 import br.com.grimorio.repo.CampanhaRepo;
 import br.com.grimorio.repo.MembroRepo;
+import br.com.grimorio.repo.MensagemChatRepo;
 import br.com.grimorio.repo.PedidoEntradaRepo;
 import br.com.grimorio.repo.UsuarioRepo;
 import br.com.grimorio.service.ConquistaService;
@@ -53,10 +54,12 @@ public class PerfilService {
     private final PedidoEntradaRepo pedidos;
     private final ArmazenamentoMidia volume;
     private final ConquistaService conquistas;
+    private final MensagemChatRepo mensagens;
 
     public PerfilService(UsuarioRepo usuarios, UsuarioService contas, MembroRepo membros, CampanhaRepo campanhas, // NOSONAR
                          AmizadeRepo amizades, BloqueioRepo bloqueios, PedidoEntradaRepo pedidos, ArmazenamentoMidia volume,
-                         ConquistaService conquistas) {
+                         ConquistaService conquistas, MensagemChatRepo mensagens) {
+        this.mensagens = mensagens;
         this.usuarios = usuarios;
         this.contas = contas;
         this.membros = membros;
@@ -161,11 +164,23 @@ public class PerfilService {
     }
 
     private boolean ve(Long eu, Long alvo) {
-        if (Objects.equals(eu, alvo)) return true;
+        if (Objects.equals(eu, alvo) || ehAdmin(eu) || adminQueEscreveu(eu, alvo)) return true;
         if (bloqueios.findByQuemIdAndAlvoId(alvo, eu).isPresent()) return false;
         if (dividemMesa(eu, alvo) || !amizades.entre(eu, alvo).isEmpty()) return true;
         if (pediram(eu, alvo) || pediram(alvo, eu)) return true;
         return campanhas.existsByDonoIdAndPublicaTrueAndArquivadaFalse(alvo);
+    }
+
+    public boolean ehAdmin(Long uid) {
+        return usuarios.findById(uid).map(u -> u.isAdmin() && u.isAtivo()).orElse(false);
+    }
+
+    private boolean adminQueEscreveu(Long eu, Long alvo) {
+        return ehAdmin(alvo) && mensagens.temConversa(eu, alvo);
+    }
+
+    public boolean falaComAdmin(Long eu, Long outro) {
+        return !Objects.equals(eu, outro) && (ehAdmin(eu) || adminQueEscreveu(eu, outro));
     }
 
     public boolean dividemMesa(Long a, Long b) {
@@ -191,6 +206,8 @@ public class PerfilService {
         m.put("nome", u.nomeVisivel());
         m.put("login", u.getLogin());
         m.put("foto", versao(u));
+        List<String> selos = u.selos();
+        if (!selos.isEmpty()) m.put("selos", selos);
         return m;
     }
 
@@ -210,6 +227,7 @@ public class PerfilService {
         m.put("desde", u.getCriadoEm().toEpochMilli());
         m.put("insignias", conquistas.doPerfil(alvo));
         if (u.getPerfilTema() != null) m.put("tema", u.getPerfilTema());
+        if (!proprio && falaComAdmin(eu, alvo)) m.put("falaComAdmin", true);
         Map<String, Object> contato = contato(eu, u);
         if (!contato.isEmpty()) m.put("contato", contato);
         return m;

@@ -25,34 +25,65 @@ databaseChangeLog:
       dbms: h2
 
   - include:
-      file: db/changelog/sql/001-baseline.sql
+      file: db/changelog/sql/001-11122026-1627.sql
+      logicalFilePath: db/changelog/sql/001-baseline.sql
   - include:
-      file: db/changelog/sql/002-campaign-last-access.sql
+      file: db/changelog/sql/002-11122026-1627.sql
+      logicalFilePath: db/changelog/sql/002-campaign-last-access.sql
   - include:
-      file: db/changelog/sql/003-usage-count-reset.sql
+      file: db/changelog/sql/003-18122026-1706.sql
+      logicalFilePath: db/changelog/sql/003-usage-count-reset.sql
   - include:
-      file: db/changelog/sql/004-admin-two-factor.sql
+      file: db/changelog/sql/004-19122026-0831.sql
+      logicalFilePath: db/changelog/sql/004-admin-two-factor.sql
   - include:
-      file: db/changelog/sql/005-two-factor-secret-size.sql
+      file: db/changelog/sql/005-22122026-2343.sql
+      logicalFilePath: db/changelog/sql/005-two-factor-secret-size.sql
   - include:
-      file: db/changelog/sql/006-social.sql
+      file: db/changelog/sql/006-23122026-1651.sql
+      logicalFilePath: db/changelog/sql/006-social.sql
   - include:
-      file: db/changelog/sql/007-texts-to-repository.sql
+      file: db/changelog/sql/007-23122026-1752.sql
+      logicalFilePath: db/changelog/sql/007-texts-to-repository.sql
   - include:
-      file: db/changelog/sql/008-chat-groups.sql
+      file: db/changelog/sql/008-23122026-1809.sql
+      logicalFilePath: db/changelog/sql/008-chat-groups.sql
   - include:
-      file: db/changelog/sql/009-contact-and-discord.sql
+      file: db/changelog/sql/009-23122026-1815.sql
+      logicalFilePath: db/changelog/sql/009-contact-and-discord.sql
   - include:
-      file: db/changelog/sql/010-google-login.sql
+      file: db/changelog/sql/010-23122026-1902.sql
+      logicalFilePath: db/changelog/sql/010-google-login.sql
   - include:
-      file: db/changelog/sql/011-profile-display.sql
+      file: db/changelog/sql/011-24122026-0938.sql
+      logicalFilePath: db/changelog/sql/011-profile-display.sql
   - include:
-      file: db/changelog/sql/012-notification-choices.sql
+      file: db/changelog/sql/012-27122026-1749.sql
+      logicalFilePath: db/changelog/sql/012-notification-choices.sql
   - include:
-      file: db/changelog/sql/013-achievements.sql
+      file: db/changelog/sql/013-27122026-1833.sql
+      logicalFilePath: db/changelog/sql/013-achievements.sql
   - include:
-      file: db/changelog/sql/014-drop-site-guides.sql
+      file: db/changelog/sql/014-28122026-0954.sql
+      logicalFilePath: db/changelog/sql/014-drop-site-guides.sql
   - include:
-      file: db/changelog/sql/015-supporter.sql
+      file: db/changelog/sql/015-28122026-1249.sql
+      logicalFilePath: db/changelog/sql/015-supporter.sql
   - include:
-      file: db/changelog/sql/016-chat-invites-and-themes.sql
+      file: db/changelog/sql/016-28122026-1805.sql
+      logicalFilePath: db/changelog/sql/016-chat-invites-and-themes.sql
+  - include:
+      file: db/changelog/sql/017-29122026-1640.sql
+      logicalFilePath: db/changelog/sql/017-moderation.sql
+  - include:
+      file: db/changelog/sql/018-29122026-1720.sql
+      logicalFilePath: db/changelog/sql/018-agenda.sql
+  - include:
+      file: db/changelog/sql/019-29122026-2120.sql
+      logicalFilePath: db/changelog/sql/019-holiday-notice.sql
+  - include:
+      file: db/changelog/sql/020-29122026-2159.sql
+      logicalFilePath: db/changelog/sql/020-account-language.sql
+  - include:
+      file: db/changelog/sql/021-30122026-0001.sql
+      logicalFilePath: db/changelog/sql/021-no-hour-notice.sql

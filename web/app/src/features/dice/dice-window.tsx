@@ -1,3 +1,5 @@
+import { t as traduz } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { PainelSolto } from '@/shared/ui/floating-panel'
 import { D20 } from '@/shared/ui/icons'
@@ -31,13 +33,14 @@ type OpcoesDados = PedidoRolagem & { auto?: boolean; origem?: Element | null }
 
 type Face = '' | 'rolando' | 'caiu' | 'crit' | 'falha'
 
-const LEGENDA = 'Escolha um dado ou escreva a rolagem'
+const LEGENDA = () => traduz('Escolha um dado ou escreva a rolagem')
 const DADOS = [4, 6, 8, 10, 12, 20, 100]
-const ATALHOS = [
-  ['2d20kh1', '2d20, fica o maior'],
-  ['2d20kl1', '2d20, fica o menor'],
-  ['4d6dl1', '4d6, sai o menor'],
-] as const
+const ATALHOS = () =>
+  [
+    ['2d20kh1', traduz('2d20, fica o maior')],
+    ['2d20kl1', traduz('2d20, fica o menor')],
+    ['4d6dl1', traduz('4d6, sai o menor')],
+  ] as const
 
 const lojaRolagens = criaLoja({ janela: false, painel: lerLocal('grim_rolp') === '1' })
 
@@ -58,7 +61,7 @@ export function abrirDados(o: OpcoesDados = {}): void {
     if (o.formula || o.lados) rolaNaJanela(o)
     return
   }
-  janela('Dados', () => <JanelaDados o={o} />, { classe: 'dadosheet', origem: o.origem })
+  janela(traduz('Dados'), () => <JanelaDados o={o} />, { classe: 'dadosheet', origem: o.origem })
 }
 
 async function rolarDireto(c: PedidoRolagem): Promise<void> {
@@ -80,25 +83,29 @@ async function rolarDireto(c: PedidoRolagem): Promise<void> {
 export function pedirTeste(rotulo = ''): void {
   const { vmin } = vocabAgora()
   formulario(
-    'Pedir teste à ' + vmin('mesa'),
+    traduz('Pedir teste à {{mesa}}', { mesa: vmin('mesa') }),
     [
-      { k: 'rotulo', rot: 'Para quê', dica: 'Aparece para os ' + vmin('jogadores') + ' junto do pedido.' },
+      {
+        k: 'rotulo',
+        rot: traduz('Para quê'),
+        dica: traduz('Aparece para os {{jogadores}} junto do pedido.', { jogadores: vmin('jogadores') }),
+      },
       {
         k: 'formula',
-        rot: 'Rolagem',
+        rot: traduz('Rolagem'),
         obrig: true,
-        dica: 'Ex.: 1d20, 2d6+3, 2d20kh1 (fica o maior), 4d6dl1 (descarta o menor).',
+        dica: traduz('Ex.: 1d20, 2d6+3, 2d20kh1 (fica o maior), 4d6dl1 (descarta o menor).'),
       },
     ],
     { rotulo, formula: lerLocal('grim_pedf') || '1d20' },
     {
-      rotSalvar: 'Pedir',
+      rotSalvar: traduz('Pedir'),
       espera: true,
       salvar: async (w) => {
         const formula = String(w.formula ?? '').trim()
         gravarLocal('grim_pedf', formula)
         const r = await pedeTeste(formula, String(w.rotulo ?? '').trim())
-        aviso('Pedido enviado: ' + (r.rotulo || r.formula), 'ok')
+        aviso(traduz('Pedido enviado: {{rotulo}}', { rotulo: r.rotulo || r.formula }), 'ok')
       },
     },
   )
@@ -107,7 +114,7 @@ export function pedirTeste(rotulo = ''): void {
 /* ---------- LISTA DE ROLAGENS ---------- */
 
 function quem(r: Rolagem): string {
-  return r.minha ? 'Você' : r.autor
+  return r.minha ? traduz('Você') : r.autor
 }
 
 function FeedRolagens({ id }: Readonly<{ id: string }>) {
@@ -120,7 +127,9 @@ function FeedRolagens({ id }: Readonly<{ id: string }>) {
         r.pedido ? (
           <div key={r.id} className="ddit ped">
             <span className="ddq">
-              {quem(r)} pede<em>{r.rotulo || r.formula}</em>
+              {frase(traduz('{{quem}} pede<1>{{rotulo}}</1>', { quem: quem(r), rotulo: r.rotulo || r.formula }), [
+                (x) => <em>{x}</em>,
+              ])}
               {r.rotulo && <i>{r.formula}</i>}
             </span>
             <button
@@ -131,7 +140,7 @@ function FeedRolagens({ id }: Readonly<{ id: string }>) {
                 void rolarDireto({ formula: r.formula, rotulo: r.rotulo, pedidoId: r.id })
               }}
             >
-              Rolar
+              {traduz('Rolar')}
             </button>
           </div>
         ) : (
@@ -140,7 +149,7 @@ function FeedRolagens({ id }: Readonly<{ id: string }>) {
               {quem(r)}
               {r.rotulo && <em>{r.rotulo}</em>}
               {r.mestre && <i>{vmin('mestre')}</i>}
-              {!r.publica && <i>fechada</i>}
+              {!r.publica && <i>{traduz('fechada')}</i>}
             </span>
             <span className="ddd">{r.formula}</span>
             <b className={extremoDe(r) || undefined}>{r.valor}</b>
@@ -160,9 +169,9 @@ function ladosDa(formula: string | undefined): number {
 
 function legenda(r: Rolagem): string {
   let extra = ''
-  if (r.extremo > 0) extra = ' · máximo'
-  else if (r.extremo < 0) extra = ' · mínimo'
-  return (r.rotulo ? r.rotulo + ' · ' : '') + r.formula + extra + (r.publica ? '' : ' · fechada')
+  if (r.extremo > 0) extra = ' · ' + traduz('máximo')
+  else if (r.extremo < 0) extra = ' · ' + traduz('mínimo')
+  return (r.rotulo ? r.rotulo + ' · ' : '') + r.formula + extra + (r.publica ? '' : ' · ' + traduz('fechada'))
 }
 
 function JanelaDados({ o }: Readonly<{ o: OpcoesDados }>) {
@@ -174,7 +183,7 @@ function JanelaDados({ o }: Readonly<{ o: OpcoesDados }>) {
   const [face, setFace] = useState<Face>('')
   const [giro, setGiro] = useState(0)
   const [num, setNum] = useState('–')
-  const [leg, setLeg] = useState(LEGENDA)
+  const [leg, setLeg] = useState(LEGENDA())
   const [det, setDet] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [formula, setFormula] = useState(o.formula ?? '')
@@ -234,7 +243,7 @@ function JanelaDados({ o }: Readonly<{ o: OpcoesDados }>) {
       clearInterval(relogio.current)
       setFace('')
       setNum('–')
-      setLeg(LEGENDA)
+      setLeg(LEGENDA())
       trava.current = false
       setOcupado(false)
       aviso(mensagemDeErro(e), 'erro')
@@ -299,16 +308,16 @@ function JanelaDados({ o }: Readonly<{ o: OpcoesDados }>) {
           placeholder="2d6+3"
           autoComplete="off"
           spellCheck={false}
-          aria-label="Rolagem por extenso"
+          aria-label={traduz('Rolagem por extenso')}
           value={formula}
           onChange={(e) => setFormula(e.target.value)}
         />
         <button type="submit" className="btn" id="ddGo" disabled={ocupado}>
-          Rolar
+          {traduz('Rolar')}
         </button>
       </form>
       <div className="ddatalhos">
-        {ATALHOS.map(([f, r]) => (
+        {ATALHOS().map(([f, r]) => (
           <button
             key={f}
             type="button"
@@ -326,24 +335,24 @@ function JanelaDados({ o }: Readonly<{ o: OpcoesDados }>) {
       {mestre ? (
         <div className="fchips ddvis">
           <button type="button" className="fchip" data-vis="1" aria-pressed={pub} onClick={() => mudaPublica(true)}>
-            Mesa toda vê
+            {traduz('Mesa toda vê')}
           </button>
           <button type="button" className="fchip" data-vis="0" aria-pressed={!pub} onClick={() => mudaPublica(false)}>
-            Só eu vejo
+            {traduz('Só eu vejo')}
           </button>
         </div>
       ) : (
         <p className="sm muted m0">
           {abertas
-            ? 'Suas rolagens aparecem para a mesa toda.'
-            : 'Suas rolagens aparecem só para você e para o ' + vmin('mestre') + '.'}
+            ? traduz('Suas rolagens aparecem para a mesa toda.')
+            : traduz('Suas rolagens aparecem só para você e para o {{mestre}}.', { mestre: vmin('mestre') })}
         </p>
       )}
       <div className="ddlistahd">
-        <span className="cresce">Rolagens da {vmin('mesa')}</span>
+        <span className="cresce">{traduz('Rolagens da {{mesa}}', { mesa: vmin('mesa') })}</span>
         {mestre && (
           <button type="button" className="tbtn" id="ddPedir" onClick={() => pedirTeste('')}>
-            Pedir teste
+            {traduz('Pedir teste')}
           </button>
         )}
         <button
@@ -351,10 +360,10 @@ function JanelaDados({ o }: Readonly<{ o: OpcoesDados }>) {
           className="tbtn"
           id="ddFixa"
           aria-pressed={painel}
-          title="Mostra as rolagens num painel que fica na tela"
+          title={traduz('Mostra as rolagens num painel que fica na tela')}
           onClick={() => alternaPainelRolagens()}
         >
-          Deixar na tela
+          {traduz('Deixar na tela')}
         </button>
       </div>
       <FeedRolagens id="ddFeed" />
@@ -386,20 +395,20 @@ function PainelRolagens() {
       id="rolPainel"
       prefixo="rp"
       classe="rolpainel"
-      rotulo={'Rolagens da ' + vmin('mesa')}
+      rotulo={traduz('Rolagens da {{mesa}}', { mesa: vmin('mesa') })}
       chave="grim_rolp_g"
       fechar={() => alternaPainelRolagens(false)}
       cabeca={
         <>
           <D20 />
-          <span className="cresce">Rolagens da {vmin('mesa')}</span>
+          <span className="cresce">{traduz('Rolagens da {{mesa}}', { mesa: vmin('mesa') })}</span>
         </>
       }
     >
       <div className="rpbody">
         <FeedRolagens id="rpFeed" />
       </div>
-      <fieldset className="rpdados" aria-label="Rolar um dado">
+      <fieldset className="rpdados" aria-label={traduz('Rolar um dado')}>
         {DADOS.map((l) => (
           <button
             key={l}
@@ -421,12 +430,12 @@ function PainelRolagens() {
           placeholder="1d20+3"
           autoComplete="off"
           spellCheck={false}
-          aria-label="Rolar daqui"
+          aria-label={traduz('Rolar daqui')}
           value={f}
           onChange={(e) => setF(e.target.value)}
         />
         <button type="submit" className="btn sec" id="rpGo">
-          Rolar
+          {traduz('Rolar')}
         </button>
       </form>
     </PainelSolto>
@@ -446,7 +455,10 @@ function chegou(r: Rolagem, avisa: boolean): void {
   }
   if (avisa) {
     const oQue = r.rotulo ? r.rotulo + ' (' + r.formula + ')' : r.formula
-    avisoRolagem(r.autor + ' rolou ' + oQue, r.valor + (r.publica ? '' : ' · fechada'))
+    avisoRolagem(
+      traduz('{{autor}} rolou {{oQue}}', { autor: r.autor, oQue }),
+      r.valor + (r.publica ? '' : ' · ' + traduz('fechada')),
+    )
   }
   if (r.publica) telaCritica(r.extremo, false)
 }

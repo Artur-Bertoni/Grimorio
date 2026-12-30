@@ -1,6 +1,10 @@
+import { editaNumero, leNumero } from '@/shared/i18n/format'
+import { t as traduz } from '@/shared/i18n/i18n'
 import { useEffect, useId, useRef, useState, type KeyboardEvent as EventoTecla, type ReactNode } from 'react'
 import { Dica } from '@/shared/ui/hint'
 import { ALCA, useOrdena } from '@/shared/ui/sortable'
+import { CampoData } from '@/shared/ui/date-picker'
+import { EntradaSecreta } from '@/shared/ui/secret-field'
 import { mensagemDeErro } from '@/shared/lib/api'
 import { useBiblioteca } from '@/shared/state/catalog'
 import { IMG } from '@/shared/lib/media'
@@ -14,7 +18,19 @@ import { escolherImagem } from './image-picker'
 /* ---------- TIPOS ---------- */
 
 export type TipoCampo =
-  'texto' | 'area' | 'linhas' | 'num' | 'sel' | 'check' | 'faixa' | 'senha' | 'img' | 'imgs' | 'grupo' | 'secao'
+  | 'texto'
+  | 'area'
+  | 'linhas'
+  | 'num'
+  | 'sel'
+  | 'check'
+  | 'faixa'
+  | 'senha'
+  | 'img'
+  | 'imgs'
+  | 'grupo'
+  | 'data'
+  | 'secao'
 
 export type Largura = 'p' | 'm' | 'mg' | 'g'
 
@@ -38,6 +54,13 @@ export type CampoForm = {
   novo?: () => unknown
   um?: string
   fixo?: boolean
+  comHora?: boolean
+  minimo?: number
+}
+
+function focoInicial(temCampo: boolean, campos: readonly CampoForm[]): string | undefined {
+  if (!temCampo) return '[data-ok]'
+  return campos[0]?.tipo === 'data' ? '.campodata' : undefined
 }
 
 type OpcoesForm<T> = {
@@ -52,6 +75,7 @@ type OpcoesForm<T> = {
   larga?: boolean
   origem?: Element | null
   voltar?: () => void
+  aoFechar?: () => void
   naPagina?: boolean
 }
 
@@ -67,10 +91,11 @@ const LARGURA_DO_TIPO: Record<TipoCampo, Largura> = {
   img: 'm',
   imgs: 'g',
   grupo: 'g',
+  data: 'm',
   secao: 'g',
 }
 
-const TEM_LABEL = new Set<TipoCampo>(['texto', 'area', 'linhas', 'num', 'sel', 'faixa', 'senha'])
+const TEM_LABEL = new Set<TipoCampo>(['texto', 'area', 'linhas', 'num', 'sel', 'faixa', 'senha', 'data'])
 
 const DIGITAVEL = new Set<TipoCampo>(['texto', 'area', 'linhas', 'num', 'sel', 'faixa', 'senha'])
 
@@ -112,29 +137,34 @@ function useTextoProprio(v: unknown, fmt: (v: unknown) => string, le: (t: string
   return [txt, setTxt] as const
 }
 
-const fmtNum = (v: unknown) => (typeof v === 'number' || typeof v === 'string' ? String(v) : '')
 const leNum = (t: string): number | null => {
-  if (t.trim() === '') return null
-  const x = Number(t)
+  const x = leNumero(t)
   return Number.isFinite(x) ? x : null
 }
 
 function CampoNum({ id, p, v, c, descr, muda }: Readonly<PropsTexto>) {
-  const [txt, setTxt] = useTextoProprio(v, fmtNum, leNum)
+  const [txt, setTxt] = useTextoProprio(v, editaNumero, leNum)
+  const poe = (s: string) => {
+    setTxt(s)
+    muda(leNum(s))
+  }
   return (
     <input
       id={id}
       data-f={p}
-      type="number"
-      step="any"
+      type="text"
+      autoComplete="off"
       inputMode="decimal"
       value={txt}
       placeholder={c.ph}
       aria-required={c.obrig || undefined}
       aria-describedby={descr}
-      onChange={(e) => {
-        setTxt(e.target.value)
-        muda(leNum(e.target.value))
+      onChange={(e) => poe(e.target.value.replaceAll(/[^\d.,+\-\s]/g, ''))}
+      onKeyDown={(e) => {
+        const passo = { ArrowUp: 1, ArrowDown: -1 }[e.key]
+        if (!passo) return
+        e.preventDefault()
+        poe(editaNumero(Math.round(((leNum(txt) ?? 0) + passo) * 100) / 100))
       }}
     />
   )
@@ -186,16 +216,16 @@ function CampoImagem({
   return (
     <fieldset className="pick" aria-labelledby={id + '-r'}>
       {atual ? (
-        <img src={IMG(atual, 'mini')} alt={'Atual: ' + c.rot} />
+        <img src={IMG(atual, 'mini')} alt={traduz('Atual: {{rot}}', { rot: c.rot })} />
       ) : (
         <span className="semimg" aria-hidden="true" />
       )}
       <button type="button" className="btn sec m" data-f={p} onClick={escolhe}>
-        {atual ? 'Trocar' : 'Escolher'}
+        {atual ? traduz('Trocar') : traduz('Escolher')}
       </button>
       {atual && (
         <button type="button" className="tbtn d encerra" onClick={() => ctx.muda(p, '')}>
-          Tirar
+          {traduz('Tirar')}
         </button>
       )}
     </fieldset>
@@ -231,15 +261,15 @@ function CampoImagens({ id, p, c, ctx }: Readonly<{ id: string; p: string; c: Ca
           <span className="addrow pkacoes">
             <button
               {...ord.alca(i)}
-              aria-label="Mover a imagem (arraste, use as setas ou clique para escolher a posição)"
+              aria-label={traduz('Mover a imagem (arraste, use as setas ou clique para escolher a posição)')}
             >
               {ALCA}
             </button>
             <button
               type="button"
               className="tbtn d ico"
-              title={'Tirar a imagem ' + (i + 1)}
-              aria-label={'Tirar a imagem ' + (i + 1)}
+              title={traduz('Tirar a imagem {{i}}', { i: i + 1 })}
+              aria-label={traduz('Tirar a imagem {{i}}', { i: i + 1 })}
               onClick={() => ctx.tira(p, i)}
             >
               {ICONE_TIRAR}
@@ -248,7 +278,7 @@ function CampoImagens({ id, p, c, ctx }: Readonly<{ id: string; p: string; c: Ca
         </span>
       ))}
       <button type="button" className="addbtn" data-f={p} onClick={adiciona}>
-        + Imagem
+        {traduz('+ Imagem')}
       </button>
     </fieldset>
   )
@@ -272,7 +302,10 @@ function CampoGrupo({ id, p, c, ctx }: Readonly<{ id: string; p: string; c: Camp
           <div className="rowhd" {...ord.cabeca(i)}>
             <button
               {...ord.alca(i)}
-              aria-label={'Mover ' + um + ' ' + (i + 1) + ' (arraste, use as setas ou clique para escolher a posição)'}
+              aria-label={traduz('Mover {{um}} {{i}} (arraste, use as setas ou clique para escolher a posição)', {
+                um,
+                i: i + 1,
+              })}
             >
               {ALCA}
             </button>
@@ -282,8 +315,8 @@ function CampoGrupo({ id, p, c, ctx }: Readonly<{ id: string; p: string; c: Camp
             <button
               type="button"
               className="tbtn d ico"
-              title={'Remover ' + um + ' ' + (i + 1)}
-              aria-label={'Remover ' + um + ' ' + (i + 1)}
+              title={traduz('Remover {{um}} {{i}}', { um, i: i + 1 })}
+              aria-label={traduz('Remover {{um}} {{i}}', { um, i: i + 1 })}
               onClick={() => ctx.tira(p, i)}
             >
               {ICONE_TIRAR}
@@ -378,15 +411,28 @@ function Controle({ c, p, id, ctx }: Readonly<{ c: CampoForm; p: string; id: str
       )
     case 'senha':
       return (
-        <input
+        <EntradaSecreta
           id={id}
           data-f={p}
-          type="password"
+          rotulo={c.rot}
           autoComplete={c.auto ?? 'new-password'}
-          value={texto(v)}
+          valor={texto(v)}
           aria-required={c.obrig || undefined}
           aria-describedby={descr}
-          onChange={(e) => muda(e.target.value)}
+          muda={muda}
+        />
+      )
+    case 'data':
+      return (
+        <CampoData
+          id={id}
+          p={p}
+          rotulo={c.rot}
+          valor={texto(v)}
+          comHora={c.comHora}
+          minimo={c.minimo}
+          descr={descr}
+          muda={muda}
         />
       )
     case 'img':
@@ -418,7 +464,7 @@ function Campo({ c, pre, ctx }: Readonly<{ c: CampoForm; pre: string; ctx: Conte
   if (tipo === 'secao') return <h3 className="fsec">{c.rot}</h3>
   const p = pre + (c.k ?? '')
   const id = ctx.fid + p
-  const dica = c.dica ?? (tipo === 'linhas' ? 'Um item por linha.' : '')
+  const dica = c.dica ?? (tipo === 'linhas' ? traduz('Um item por linha.') : '')
   const larg = c.larg ?? LARGURA_DO_TIPO[tipo]
   const erro = ctx.erros[p] ?? ''
   return (
@@ -464,7 +510,8 @@ type PropsFormulario<T> = {
 
 function erroDoCampo(c: CampoForm, w: Dados): string {
   const v = ler(w, caminho(c.k ?? ''))
-  if (c.obrig && !texto(Array.isArray(v) ? v.join('') : v).trim()) return 'Preencha ' + c.rot.toLowerCase() + '.'
+  if (c.obrig && !texto(Array.isArray(v) ? v.join('') : v).trim())
+    return traduz('Preencha {{x}}.', { x: c.rot.toLowerCase() })
   return c.valida?.(v, w) || ''
 }
 
@@ -552,7 +599,10 @@ export function Formulario<T extends object>({ campos, valor, o, fechar, ctl }: 
     if (!primeiro) return true
     if (primeiro.av) setAvAberto(true)
     focoDepois.current = { p: primeiro.k ?? '', bloco: 'center' }
-    anunciar(n === 1 ? 'Um campo precisa de atenção.' : n + ' campos precisam de atenção.', true)
+    anunciar(
+      n === 1 ? traduz('Um campo precisa de atenção.') : traduz('{{n}} campos precisam de atenção.', { n }),
+      true,
+    )
     return false
   }
 
@@ -592,7 +642,7 @@ export function Formulario<T extends object>({ campos, valor, o, fechar, ctl }: 
   const normais = campos.filter((c) => !c.av)
   const avancados = campos.filter((c) => c.av)
   const comFaixa = campos.some((c) => c.tipo === 'faixa' || c.campos?.some((s) => s.tipo === 'faixa'))
-  const rotSalvar = o.rotSalvar ?? 'Salvar'
+  const rotSalvar = o.rotSalvar ?? traduz('Salvar')
 
   return (
     <div // NOSONAR
@@ -608,7 +658,7 @@ export function Formulario<T extends object>({ campos, valor, o, fechar, ctl }: 
       </div>
       {avancados.length > 0 && (
         <details className="favanc" open={avAberto} onToggle={(e) => setAvAberto(e.currentTarget.open)}>
-          <summary>Avançado</summary>
+          <summary>{traduz('Avançado')}</summary>
           <div className="fgrid">
             {avancados.map((c, i) => (
               <Campo key={(c.k ?? 'secao') + i} c={c} pre="" ctx={ctx} />
@@ -627,11 +677,11 @@ export function Formulario<T extends object>({ campos, valor, o, fechar, ctl }: 
             salva().catch(() => undefined)
           }}
         >
-          {ocupado ? (o.rotOcupado ?? 'Salvando…') : rotSalvar}
+          {ocupado ? (o.rotOcupado ?? traduz('Salvando…')) : rotSalvar}
         </button>
         {!o.naPagina && (
           <button type="button" className="btn sec" data-no onClick={fechar}>
-            Cancelar
+            {traduz('Cancelar')}
           </button>
         )}
         {o.acao && (
@@ -642,7 +692,7 @@ export function Formulario<T extends object>({ campos, valor, o, fechar, ctl }: 
         <span className="esp" />
         {o.remover && (
           <button type="button" className="btn dang" data-del onClick={remove}>
-            {o.rotRemover ?? 'Remover'}
+            {o.rotRemover ?? traduz('Remover')}
           </button>
         )}
       </div>
@@ -667,10 +717,10 @@ export function formulario<T extends object>(
   const temCampo = campos.some((c) => !c.av && !c.ro && DIGITAVEL.has(c.tipo ?? 'texto'))
   let j: AlcaJanela | null = null
   const pergunta = () => {
-    confirmar('As mudanças desta janela ainda não foram salvas.', {
-      titulo: 'Descartar o que você mudou?',
-      sim: 'Descartar',
-      nao: 'Continuar editando',
+    confirmar(traduz('As mudanças desta janela ainda não foram salvas.'), {
+      titulo: traduz('Descartar o que você mudou?'),
+      sim: traduz('Descartar'),
+      nao: traduz('Continuar editando'),
     })
       .then((sim) => {
         if (sim) {
@@ -685,7 +735,8 @@ export function formulario<T extends object>(
     firme: true,
     origem: o.origem,
     voltar: o.voltar,
-    foco: temCampo ? undefined : '[data-ok]',
+    aoFechar: o.aoFechar,
+    foco: focoInicial(temCampo, campos),
     antesDeFechar: () => {
       if (ctl.forcado || !ctl.sujo()) return true
       pergunta()

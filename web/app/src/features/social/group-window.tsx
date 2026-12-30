@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { useCallback, useEffect, useState } from 'react'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { escolherArquivos, upload } from '@/shared/lib/transfer'
@@ -9,7 +11,7 @@ import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { reduzFoto } from './photo'
 import { abrePerfil } from './profile-window'
-import { abreGrupo, carregaGrupos, urlDoGrupo, type Grupo } from './social-state'
+import { abreGrupo, carregaGrupos, quantasPessoas, urlDoGrupo, type Grupo } from './social-state'
 
 const MAX_MEMBROS = 20
 const NOME_MAX = 80
@@ -40,11 +42,11 @@ function Escolha({
 }: Readonly<{ lista: Pessoa[]; fora: Set<number>; marcados: number[]; muda: (ids: number[]) => void; cabem: number }>) {
   const livres = lista.filter((p) => !fora.has(p.id))
   if (!livres.length)
-    return <p className="muted sm m0">Ninguém para chamar ainda. Entram amigos e quem divide mesa com você.</p>
+    return <p className="muted sm m0">{t('Ninguém para chamar ainda. Entram amigos e quem divide mesa com você.')}</p>
   return (
     <fieldset className="grpescolha">
       <legend className="flb">
-        Quem entra <span className="muted sm">(até {cabem})</span>
+        {frase(t('Quem entra <1>(até {{cabem}})</1>', { cabem }), [(x) => <span className="muted sm">{x}</span>])}
       </legend>
       <ul className="sclul">
         {livres.map((p) => {
@@ -84,12 +86,12 @@ function NovoGrupo({ fechar }: Readonly<{ fechar: () => void }>) {
 
   async function cria(): Promise<void> {
     if (!nome.trim()) {
-      setFalta('Dê um nome ao grupo.')
+      setFalta(t('Dê um nome ao grupo.'))
       document.getElementById('grpNome')?.focus()
       return
     }
     if (!marcados.length) {
-      setFalta('Escolha quem entra no grupo.')
+      setFalta(t('Escolha quem entra no grupo.'))
       return
     }
     setOcupado(true)
@@ -97,7 +99,7 @@ function NovoGrupo({ fechar }: Readonly<{ fechar: () => void }>) {
       const g = await api<Grupo>('/api/grupos', { method: 'POST', body: { nome: nome.trim(), pessoas: marcados } })
       await carregaGrupos()
       fechar()
-      aviso('Grupo criado', 'ok')
+      aviso(t('Grupo criado'), 'ok')
       abreGrupo(g.id).catch(() => undefined)
     } catch (e) {
       setFalta(mensagemDeErro(e))
@@ -116,7 +118,7 @@ function NovoGrupo({ fechar }: Readonly<{ fechar: () => void }>) {
       }}
     >
       <label className="fc">
-        <span className="frotx">Nome do grupo</span>
+        <span className="frotx">{t('Nome do grupo')}</span>
         <input
           id="grpNome"
           className="inp"
@@ -130,7 +132,7 @@ function NovoGrupo({ fechar }: Readonly<{ fechar: () => void }>) {
         />
       </label>
       {erro && <ErroAoCarregar texto={erro} tentar={tentar} />}
-      {!lista && !erro && <CarregandoLista linhas={3} rotulo="Carregando quem pode entrar" />}
+      {!lista && !erro && <CarregandoLista linhas={3} rotulo={t('Carregando quem pode entrar')} />}
       {lista && (
         <Escolha
           lista={lista}
@@ -150,10 +152,10 @@ function NovoGrupo({ fechar }: Readonly<{ fechar: () => void }>) {
       )}
       <div className="linha fimjan">
         <button type="button" className="btn sec" onClick={fechar}>
-          Cancelar
+          {t('Cancelar')}
         </button>
         <button type="submit" className="btn" id="grpCria" disabled={ocupado}>
-          Criar o grupo
+          {t('Criar o grupo')}
         </button>
       </div>
     </form>
@@ -161,7 +163,7 @@ function NovoGrupo({ fechar }: Readonly<{ fechar: () => void }>) {
 }
 
 export function abreNovoGrupo(origem: Element | null): void {
-  janela('Novo grupo', (fechar) => <NovoGrupo fechar={fechar} />, { origem })
+  janela(t('Novo grupo'), (fechar) => <NovoGrupo fechar={fechar} />, { origem })
 }
 
 /* ---------- DETALHES ---------- */
@@ -173,8 +175,8 @@ function Adicionar({ d, pronto }: Readonly<{ d: Detalhe; pronto: () => void }>) 
   const dentro = new Set(d.pessoas.map((p) => p.id))
   const cabem = MAX_MEMBROS - d.pessoas.length
   if (erro) return <ErroAoCarregar texto={erro} tentar={tentar} />
-  if (!lista) return <CarregandoLista linhas={2} rotulo="Carregando quem pode entrar" />
-  if (cabem <= 0) return <p className="muted sm m0">O grupo já tem {MAX_MEMBROS} pessoas.</p>
+  if (!lista) return <CarregandoLista linhas={2} rotulo={t('Carregando quem pode entrar')} />
+  if (cabem <= 0) return <p className="muted sm m0">{t('O grupo já tem {{MAX_MEMBROS}} pessoas.', { MAX_MEMBROS })}</p>
   return (
     <div className="grpadd">
       <Escolha lista={lista} fora={dentro} marcados={marcados} muda={setMarcados} cabem={cabem} />
@@ -188,7 +190,7 @@ function Adicionar({ d, pronto }: Readonly<{ d: Detalhe; pronto: () => void }>) 
             setOcupado(true)
             api('/api/grupos/' + d.id + '/pessoas', { method: 'POST', body: { pessoas: marcados } })
               .then(() => {
-                aviso(marcados.length > 1 ? 'Pessoas adicionadas' : 'Pessoa adicionada', 'ok')
+                aviso(marcados.length > 1 ? t('Pessoas adicionadas') : t('Pessoa adicionada'), 'ok')
                 setMarcados([])
                 pronto()
               })
@@ -196,7 +198,7 @@ function Adicionar({ d, pronto }: Readonly<{ d: Detalhe; pronto: () => void }>) 
               .finally(() => setOcupado(false))
           }}
         >
-          Adicionar ao grupo
+          {t('Adicionar ao grupo')}
         </button>
       )}
     </div>
@@ -229,7 +231,7 @@ function Administra({ d, recarrega }: Readonly<{ d: Detalhe; recarrega: () => vo
             fd.append('arquivo', blob, blob.type === 'image/webp' ? 'foto.webp' : 'foto.jpg')
             await upload('/api/grupos/' + d.id + '/foto', fd)
           },
-          'Foto trocada',
+          t('Foto trocada'),
         )
       })
       .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
@@ -237,17 +239,17 @@ function Administra({ d, recarrega }: Readonly<{ d: Detalhe; recarrega: () => vo
   return (
     <section className="grpsec" aria-labelledby="grpAdmT">
       <h3 className="flb" id="grpAdmT">
-        Administrar
+        {t('Administrar')}
       </h3>
       <form
         className="linha"
         onSubmit={(e) => {
           e.preventDefault()
-          faz('nome', () => api('/api/grupos/' + d.id, { method: 'PUT', body: { nome: nome.trim() } }), 'Nome salvo')
+          faz('nome', () => api('/api/grupos/' + d.id, { method: 'PUT', body: { nome: nome.trim() } }), t('Nome salvo'))
         }}
       >
         <label className="fc cresce">
-          <span className="frotx">Nome</span>
+          <span className="frotx">{t('Nome')}</span>
           <input
             id="grpRenome"
             className="inp"
@@ -261,25 +263,27 @@ function Administra({ d, recarrega }: Readonly<{ d: Detalhe; recarrega: () => vo
           className="btn sec m"
           disabled={ocupado === 'nome' || !nome.trim() || nome.trim() === d.nome}
         >
-          Salvar o nome
+          {t('Salvar o nome')}
         </button>
       </form>
       <div className="linha">
         <button type="button" className="btn sec m" id="grpFoto" disabled={ocupado === 'foto'} onClick={trocaFoto}>
-          {d.foto ? 'Trocar a foto' : 'Adicionar uma foto'}
+          {d.foto ? t('Trocar a foto') : t('Adicionar uma foto')}
         </button>
         {d.foto && (
           <button
             type="button"
             className="btn fant m"
             disabled={ocupado === 'foto'}
-            onClick={() => faz('foto', () => api('/api/grupos/' + d.id + '/foto', { method: 'DELETE' }), 'Foto tirada')}
+            onClick={() =>
+              faz('foto', () => api('/api/grupos/' + d.id + '/foto', { method: 'DELETE' }), t('Foto tirada'))
+            }
           >
-            Tirar a foto
+            {t('Tirar a foto')}
           </button>
         )}
       </div>
-      <h4 className="flb">Adicionar pessoas</h4>
+      <h4 className="flb">{t('Adicionar pessoas')}</h4>
       <Adicionar d={d} pronto={recarrega} />
     </section>
   )
@@ -290,21 +294,24 @@ function Pessoas({ d, eu, recarrega }: Readonly<{ d: Detalhe; eu: number; recarr
   async function tira(p: Pessoa): Promise<void> {
     try {
       await api('/api/grupos/' + d.id + '/pessoas/' + p.id, { method: 'DELETE' })
-      aviso(p.nome + ' saiu do grupo', 'ok')
+      aviso(t('{{nome}} saiu do grupo', { nome: p.nome }), 'ok')
       recarrega()
     } catch (e) {
       aviso(mensagemDeErro(e), 'erro')
     }
   }
   async function passa(p: Pessoa): Promise<void> {
-    const sim = await confirmar(p.nome + ' passa a cuidar do nome, da foto e de quem está no grupo.', {
-      titulo: 'Passar a administração?',
-      sim: 'Passar',
-    })
+    const sim = await confirmar(
+      t('{{nome}} passa a cuidar do nome, da foto e de quem está no grupo.', { nome: p.nome }),
+      {
+        titulo: t('Passar a administração?'),
+        sim: t('Passar'),
+      },
+    )
     if (!sim) return
     try {
       await api('/api/grupos/' + d.id + '/dono', { method: 'PUT', body: { id: p.id } })
-      aviso('Administração passada a ' + p.nome, 'ok')
+      aviso(t('Administração passada a {{nome}}', { nome: p.nome }), 'ok')
       recarrega()
       carregaGrupos().catch(() => undefined)
     } catch (e) {
@@ -314,10 +321,9 @@ function Pessoas({ d, eu, recarrega }: Readonly<{ d: Detalhe; eu: number; recarr
   return (
     <section className="grpsec" aria-labelledby="grpPesT">
       <h3 className="flb" id="grpPesT">
-        Pessoas{' '}
-        <span className="muted sm">
-          ({d.pessoas.length} de {MAX_MEMBROS})
-        </span>
+        {frase(t('Pessoas <1>({{n}} de {{MAX_MEMBROS}})</1>', { n: d.pessoas.length, MAX_MEMBROS }), [
+          (x) => <span className="muted sm">{x}</span>,
+        ])}
       </h3>
       <ul className="sclul" id="grpPessoas">
         {d.pessoas.map((p) => (
@@ -325,23 +331,23 @@ function Pessoas({ d, eu, recarrega }: Readonly<{ d: Detalhe; eu: number; recarr
             <button
               type="button"
               className="sclfoto"
-              aria-label={'Perfil de ' + p.nome}
-              title="Ver o perfil"
+              aria-label={t('Perfil de {{nome}}', { nome: p.nome })}
+              title={t('Ver o perfil')}
               onClick={(e) => abrePerfil(p.id, e.currentTarget)}
             >
               <Avatar p={p} />
             </button>
             <span className="sclnome">
-              <b>{p.id === eu ? 'Você' : p.nome}</b>
-              <span className="muted sm">{p.id === d.dono ? 'administra' : '@' + (p.login ?? '')}</span>
+              <b>{p.id === eu ? t('Você') : p.nome}</b>
+              <span className="muted sm">{p.id === d.dono ? t('administra') : '@' + (p.login ?? '')}</span>
             </span>
             {admin && p.id !== eu && (
               <span className="sclacs">
                 <button type="button" className="btn fant m" onClick={() => void passa(p)}>
-                  Tornar admin
+                  {t('Tornar admin')}
                 </button>
                 <button type="button" className="btn fant m" onClick={() => void tira(p)}>
-                  Tirar
+                  {t('Tirar')}
                 </button>
               </span>
             )}
@@ -369,9 +375,9 @@ function DetalhesDoGrupo({ gid, fechar }: Readonly<{ gid: number; fechar: () => 
     const sozinho = d.pessoas.length <= 1
     const sim = await confirmar(
       sozinho
-        ? 'Você é a última pessoa: o grupo e as mensagens somem.'
-        : 'Você para de receber as mensagens. Para voltar, alguém do grupo precisa chamar você.',
-      { titulo: 'Sair de ' + d.nome + '?', sim: 'Sair', perigo: true },
+        ? t('Você é a última pessoa: o grupo e as mensagens somem.')
+        : t('Você para de receber as mensagens. Para voltar, alguém do grupo precisa chamar você.'),
+      { titulo: t('Sair de {{nome}}?', { nome: d.nome }), sim: t('Sair do grupo'), perigo: true },
     )
     if (!sim) return
     try {
@@ -379,28 +385,28 @@ function DetalhesDoGrupo({ gid, fechar }: Readonly<{ gid: number; fechar: () => 
       fechar()
       await abreGrupo(null)
       await carregaGrupos()
-      aviso('Você saiu do grupo', 'ok')
+      aviso(t('Você saiu do grupo'), 'ok')
     } catch (e) {
       aviso(mensagemDeErro(e), 'erro')
     }
   }
 
   if (erro) return <ErroAoCarregar texto={erro} tentar={carrega} />
-  if (!d) return <CarregandoLista linhas={4} rotulo="Carregando o grupo" />
+  if (!d) return <CarregandoLista linhas={4} rotulo={t('Carregando o grupo')} />
   return (
     <div className="grpjan">
       <div className="perfilcab">
         <Avatar p={d} tam="g" url={urlDoGrupo(d)} />
         <div className="perfilid">
           <b className="perfilnome">{d.nome}</b>
-          <span className="muted sm">{d.pessoas.length} pessoas</span>
+          <span className="muted sm">{quantasPessoas(d.pessoas.length)}</span>
         </div>
       </div>
       <Pessoas d={d} eu={eu} recarrega={carrega} />
       {d.dono === eu && <Administra key={d.nome + (d.foto ?? '')} d={d} recarrega={carrega} />}
       <div className="linha">
         <button type="button" className="btn dang m" id="grpSai" onClick={() => void sai()}>
-          Sair do grupo
+          {t('Sair do grupo')}
         </button>
       </div>
     </div>
@@ -408,5 +414,5 @@ function DetalhesDoGrupo({ gid, fechar }: Readonly<{ gid: number; fechar: () => 
 }
 
 export function abreDetalhesDoGrupo(gid: number, origem: Element | null): void {
-  janela('Grupo', (fechar) => <DetalhesDoGrupo gid={gid} fechar={fechar} />, { origem })
+  janela(t('Grupo'), (fechar) => <DetalhesDoGrupo gid={gid} fechar={fechar} />, { origem })
 }

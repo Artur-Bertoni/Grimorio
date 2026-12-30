@@ -38,7 +38,7 @@ public class ModeloService {
     private static final String CAPA = "capa";
     private static final String CRIADO_EM = "criadoEm";
     private static final String CAMPANHA = "campanha";
-    private static final String NAO_ENCONTRADO = "modelo nao encontrado";
+    private static final String NAO_ENCONTRADO = "modelo não encontrado";
     private static final Map<String, String> TIPOS_CAPA = Map.of(
             "webp", "image/webp", "png", "image/png", "jpg", "image/jpeg", "jpeg", "image/jpeg", "gif", "image/gif");
 

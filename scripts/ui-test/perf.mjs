@@ -19,7 +19,7 @@ function acharNavegador() {
 }
 
 const nav = await chromium.launch({ executablePath: acharNavegador() });
-const ctx = await nav.newContext({ viewport: { width: 1366, height: 900 } });
+const ctx = await nav.newContext({ locale: 'pt-BR', viewport: { width: 1366, height: 900 } });
 await ctx.addInitScript(([tema, fx]) => {
   for (const id of ['inicio-prologo', 'inicio-m', 'inicio-j', 'm-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo']) localStorage.setItem('grim_tour_guia-' + id + '_1', '1');
   localStorage.setItem('grim_tema', tema);

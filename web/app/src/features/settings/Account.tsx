@@ -1,3 +1,6 @@
+import { doSite } from '@/shared/i18n/site'
+import { t } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { useState } from 'react'
 import { navega } from '@/shared/navigation/navigation'
 import { Campo } from '@/shared/ui/page'
@@ -7,25 +10,12 @@ import { confirmar } from '@/shared/layers/confirm'
 import { focar } from '@/shared/layers/focus'
 import { aviso } from '@/shared/layers/layers'
 import { formulario } from '@/shared/forms/form'
+import { ConquistasDaConta } from '@/features/social/achievements'
 import { ContatoDaConta, GoogleDaConta } from './Contact'
-import { DuasEtapas } from './TwoFactor'
 import { FormDaConta } from './account-form'
 import { ColunaComPrevia } from './column-preview'
+import { campoDaSenhaAtual } from './password'
 import { PerfilDaConta, PreviaDoPerfil, usePerfilProprio } from './Profile'
-
-export const DICA_SENHA = '8 caracteres ou mais. Uma frase fácil de lembrar funciona bem.'
-
-export function faltaNaSenha(s: string, login = ''): string[] {
-  const f: string[] = []
-  if (Array.from(s).length < 8) f.push('ter 8 caracteres ou mais')
-  const lg = login.trim().toLowerCase()
-  if (lg !== '' && s.trim().toLowerCase() === lg) f.push('ser diferente do login')
-  return f
-}
-
-export function avisoDaSenha(falta: readonly string[]): string {
-  return falta.length ? 'A senha precisa ' + falta.join(' e ') + '.' : ''
-}
 
 function pareceEmail(em: string): boolean {
   const a = em.indexOf('@')
@@ -39,7 +29,7 @@ function sair(): void {
   api('/api/logout', { method: 'POST' })
     .catch(() => undefined)
     .finally(() => {
-      location.href = '/login'
+      location.href = doSite('/login')
     })
 }
 
@@ -56,7 +46,7 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
   function reenvia(): void {
     setOcupado('confirma')
     api('/api/perfil/email/confirmar', { method: 'POST' })
-      .then(() => aviso('Mandamos o link de novo. Confira a caixa de entrada.', 'ok'))
+      .then(() => aviso(t('Mandamos o link de novo. Confira a caixa de entrada.'), 'ok'))
       .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
       .finally(() => setOcupado(''))
   }
@@ -93,119 +83,60 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
   function salvaNome(): void {
     const n = nome.trim()
     if (!n) {
-      erro('cnNome', 'Escreva um nome.')
+      erro('cnNome', t('Escreva um nome.'))
       return
     }
-    grava('nome', { nome: n }, 'Nome salvo', 'cnNome').catch(() => undefined)
+    grava('nome', { nome: n }, t('Nome salvo'), 'cnNome').catch(() => undefined)
   }
 
   function salvaEmail(): void {
     const em = email.trim()
     if (em && !pareceEmail(em)) {
-      erro('cnEmail', 'Esse e-mail parece errado.')
+      erro('cnEmail', t('Esse e-mail parece errado.'))
       return
     }
     if (trocaEmail && !semSenha && !senhaEmail) {
-      erro('cnEmailSenha', 'Escreva a senha atual.')
+      erro('cnEmailSenha', t('Escreva a senha atual.'))
       return
     }
-    grava('email', { email: em, senhaAtual: senhaEmail }, em ? 'E-mail salvo' : 'E-mail tirado da conta', (e) =>
+    grava('email', { email: em, senhaAtual: senhaEmail }, em ? t('E-mail salvo') : t('E-mail tirado da conta'), (e) =>
       e instanceof ErroApi && e.status === 403 ? 'cnEmailSenha' : 'cnEmail',
     ).catch(() => undefined)
   }
 
-  function trocaSenha(origem: Element): void {
-    const login = eu?.login ?? ''
-    formulario(
-      semSenha ? 'Criar uma senha' : 'Alterar a senha',
-      [
-        ...(semSenha
-          ? []
-          : [
-              {
-                k: 'atual',
-                rot: 'Senha atual',
-                tipo: 'senha' as const,
-                obrig: true,
-                auto: 'current-password',
-                larg: 'g' as const,
-              },
-            ]),
-        {
-          k: 'nova',
-          rot: 'Senha nova',
-          tipo: 'senha',
-          obrig: true,
-          larg: 'g',
-          dica: DICA_SENHA,
-          valida: (v) => avisoDaSenha(faltaNaSenha(String(v ?? ''), login)),
-        },
-        {
-          k: 'repete',
-          rot: 'Repita a nova',
-          tipo: 'senha',
-          obrig: true,
-          larg: 'g',
-          valida: (v, w) => (v === w.nova ? '' : 'As duas senhas novas não são iguais.'),
-        },
-      ],
-      { atual: '', nova: '', repete: '' },
-      {
-        espera: true,
-        origem,
-        rotSalvar: semSenha ? 'Criar a senha' : 'Trocar a senha',
-        rotOcupado: 'Trocando…',
-        salvar: async (c) => {
-          await api('/api/perfil', { method: 'PUT', body: { senhaAtual: c.atual, senhaNova: c.nova } })
-          await recarregaSessao().catch(() => undefined)
-          aviso(semSenha ? 'Senha criada' : 'Senha trocada', 'ok')
-        },
-      },
-    )
-  }
-
   function trocaLogin(origem: Element): void {
     formulario(
-      'Alterar o login',
+      t('Alterar o login'),
       [
         {
           k: 'login',
-          rot: 'Login novo',
+          rot: t('Login novo'),
           obrig: true,
           larg: 'g',
           auto: 'username',
-          dica: 'De 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado. Seus amigos passam a te achar por ele.',
+          dica: t(
+            'De 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado. Seus amigos passam a te achar por ele.',
+          ),
           valida: (v) =>
             /^[a-z0-9._-]{3,40}$/i.test(String(v ?? '').trim())
               ? ''
-              : 'Use de 3 a 40 letras, números, ponto, hífen ou sublinhado.',
+              : t('Use de 3 a 40 letras, números, ponto, hífen ou sublinhado.'),
         },
-        ...(semSenha
-          ? []
-          : [
-              {
-                k: 'atual',
-                rot: 'Senha atual',
-                tipo: 'senha' as const,
-                obrig: true,
-                auto: 'current-password',
-                larg: 'g' as const,
-              },
-            ]),
+        ...(semSenha ? [] : [campoDaSenhaAtual()]),
       ],
       { login: eu?.login ?? '', atual: '' },
       {
         espera: true,
         origem,
-        rotSalvar: 'Trocar o login',
-        rotOcupado: 'Trocando…',
+        rotSalvar: t('Trocar o login'),
+        rotOcupado: t('Trocando…'),
         salvar: async (c) => {
           await api('/api/perfil/login', {
             method: 'PUT',
             body: { login: String(c.login).trim(), senhaAtual: c.atual },
           })
           await recarregaSessao().catch(() => undefined)
-          aviso('Login trocado', 'ok')
+          aviso(t('Login trocado'), 'ok')
         },
       },
     )
@@ -213,9 +144,9 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
 
   async function saiDaCampanha(): Promise<void> {
     if (cid === null) return
-    const sim = await confirmar('Você perde o acesso até receber outro convite.', {
-      titulo: 'Sair desta ' + V('campanha').toLowerCase() + '?',
-      sim: 'Sair',
+    const sim = await confirmar(t('Você perde o acesso até receber outro convite.'), {
+      titulo: t('Sair desta {{x}}?', { x: V('campanha').toLowerCase() }),
+      sim: t('Sair'),
     })
     if (!sim) return
     try {
@@ -243,24 +174,32 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
   )
 
   return (
-    <ColunaComPrevia rotulo="Como os outros veem você" previa={<PreviaDoPerfil r={perfil.r} />}>
+    <ColunaComPrevia
+      rotulo={t('Como os outros veem você')}
+      previa={
+        <>
+          <PreviaDoPerfil r={perfil.r} />
+          <ConquistasDaConta />
+        </>
+      }
+    >
       <section className="fld form" aria-labelledby="cnNomeT" data-monta>
         <h3 className="flb" id="cnNomeT">
-          Nome na mesa
+          {t('Nome na mesa')}
         </h3>
         <div className="linha" id="cnLogin">
           <p className="sm muted m0">
-            Login <b className="dourado">{eu?.login ?? '?'}</b>
+            {frase(t('Login <1>{{login}}</1>', { login: eu?.login ?? '?' }), [(x) => <b className="dourado">{x}</b>])}
           </p>
           <button type="button" className="btn fant m" id="cnTrocaLogin" onClick={(e) => trocaLogin(e.currentTarget)}>
-            Alterar o login
+            {t('Alterar o login')}
           </button>
         </div>
         <div className="fgrid">
           <Campo
             id="cnNome"
             className="fc fc-m"
-            rotulo="Como a mesa te vê"
+            rotulo={t('Como a mesa te vê')}
             valor={nome}
             auto="name"
             erro={erros.cnNome}
@@ -268,25 +207,27 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
             aoEnter={salvaNome}
           />
         </div>
-        {botao('nome', 'Salvar o nome', salvaNome, 'cnNomeOk')}
+        {botao('nome', t('Salvar o nome'), salvaNome, 'cnNomeOk')}
       </section>
       <PerfilDaConta r={perfil.r} setR={perfil.setR} />
       <ContatoDaConta />
       <GoogleDaConta />
       <FormDaConta titulo="cnEmailT">
         <h3 className="flb" id="cnEmailT">
-          E-mail
+          {t('E-mail')}
         </h3>
         <div className="fgrid">
           <Campo
             id="cnEmail"
             className="fc fc-m"
-            rotulo="E-mail"
+            rotulo={t('E-mail')}
             tipo="email"
             auto="email"
             sensivel
             valor={email}
-            dica="Para recuperar a senha e receber os pedidos de entrada nas suas campanhas abertas. Ninguém da mesa vê."
+            dica={t(
+              'Para recuperar a senha e receber os pedidos de entrada nas suas campanhas abertas. Ninguém da mesa vê.',
+            )}
             erro={erros.cnEmail}
             muda={setEmail}
             aoEnter={salvaEmail}
@@ -295,7 +236,7 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
             <Campo
               id="cnEmailSenha"
               className="fc fc-p"
-              rotulo="Senha atual"
+              rotulo={t('Senha atual')}
               tipo="password"
               auto="current-password"
               valor={senhaEmail}
@@ -308,38 +249,23 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
         {eu?.email && !trocaEmail && eu.envioEmail && (
           <p className="sm m0 cnconfirma" id="cnConfirma">
             {eu.emailConfirmado ? (
-              <span className="chip g">confirmado</span>
+              <span className="chip g">{t('confirmado')}</span>
             ) : (
               <>
-                <span className="chip">falta confirmar</span> Abra o link que mandamos para esse e-mail.{' '}
+                {frase(t('<1>falta confirmar</1> Abra o link que mandamos para esse e-mail.'), [
+                  (x) => <span className="chip">{x}</span>,
+                ])}{' '}
                 <button type="button" className="btn fant m" disabled={ocupado === 'confirma'} onClick={reenvia}>
-                  Mandar de novo
+                  {t('Mandar de novo')}
                 </button>
               </>
             )}
           </p>
         )}
-        {botao('email', 'Salvar o e-mail', salvaEmail, 'cnEmailOk')}
+        {botao('email', t('Salvar o e-mail'), salvaEmail, 'cnEmailOk')}
       </FormDaConta>
-      <FormDaConta titulo="cnSenhaT">
-        <h3 className="flb" id="cnSenhaT">
-          {semSenha ? 'Criar uma senha' : 'Senha'}
-        </h3>
-        {semSenha && (
-          <p className="sm muted m0" id="cnSemSenha">
-            Sua conta entra pelo {eu?.google ? 'Google' : 'Discord'}. Com uma senha, você também entra pelo login.
-          </p>
-        )}
-        {!semSenha && <p className="sm muted m0">Ao trocar a senha, os outros aparelhos saem da conta.</p>}
-        <div className="linha">
-          <button type="button" className="btn sec m" id="cnSenha" onClick={(e) => trocaSenha(e.currentTarget)}>
-            {semSenha ? 'Criar uma senha' : 'Alterar a senha'}
-          </button>
-        </div>
-      </FormDaConta>
-      {eu?.admin && <DuasEtapas />}
       <div className="fld mt-4" data-monta>
-        <span className="flb">Sair</span>
+        <span className="flb">{t('Sair')}</span>
         <div className="addrow">
           {cid !== null && !mestre && (
             <button
@@ -350,11 +276,11 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
                 saiDaCampanha().catch(() => undefined)
               }}
             >
-              Sair desta {vmin('campanha')}
+              {t('Sair desta {{campanha}}', { campanha: vmin('campanha') })}
             </button>
           )}
           <button type="button" className="btn sec" id="mSair" onClick={sair}>
-            Sair da conta
+            {t('Sair da conta')}
           </button>
         </div>
       </div>

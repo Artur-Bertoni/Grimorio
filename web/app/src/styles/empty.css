@@ -1,0 +1,668 @@
+/* =============== TELAS VAZIAS: A FIGURA VIVE =============== */
+
+/* ---------- sangue: a gota pinga e enche o calice ---------- */
+html[data-tema='sangue'] .empty[data-materia] .vzfig {
+  width: 3.25rem;
+  height: 4.25rem;
+}
+html[data-tema='sangue'] .empty[data-materia] .vzfig > i:nth-child(1) {
+  z-index: 1;
+  left: 0.125rem;
+  right: 0.125rem;
+  height: 2.375rem;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--fg3) 55%, var(--line2));
+  border-radius: 0.25rem 0.25rem 1.5rem 1.5rem;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fg) 7%, transparent),
+    transparent 35% 80%,
+    color-mix(in srgb, var(--fg) 4%, transparent)
+  );
+}
+html[data-tema='sangue'] .empty[data-materia] .vzfig > i:nth-child(1)::before {
+  content: '';
+  position: absolute;
+  inset: 0 -15%;
+  transform: translateY(72%);
+  background: linear-gradient(
+    color-mix(in srgb, var(--blood2) 75%, var(--blood)) 0 2px,
+    var(--blood) 3px,
+    color-mix(in srgb, var(--blood) 45%, var(--bg))
+  );
+}
+html[data-tema='sangue'] .empty[data-materia] .vzfig > i:nth-child(1)::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  top: 12%;
+  width: 0.1875rem;
+  height: 55%;
+  border-radius: var(--r-pill);
+  background: linear-gradient(color-mix(in srgb, var(--fg) 45%, transparent), transparent);
+}
+html[data-tema='sangue'] .empty[data-materia] .vzfig::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1.5rem;
+  height: 0.3rem;
+  margin-left: -0.75rem;
+  border-radius: 40% 40% 50% 50% / 20% 20% 100% 100%;
+  background: linear-gradient(var(--blood), color-mix(in srgb, var(--blood) 55%, var(--bg)));
+}
+html[data-tema='sangue'] .empty[data-materia] .vzfig > i:nth-child(2) {
+  top: 0.125rem;
+  width: 0.5rem;
+  height: 0.7rem;
+  margin-left: -0.25rem;
+  transform-origin: 50% 0;
+  background:
+    radial-gradient(circle at 36% 62%, color-mix(in srgb, var(--blood2) 60%, var(--fg)) 0 8%, transparent 20%),
+    var(--blood);
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig::before {
+  animation: vzpende 2.4s ease-in-out infinite;
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(2) {
+  animation: vzpinga 2.4s linear infinite;
+}
+html[data-tema='sangue']:is([data-int='epico'], [data-int='equilibrado'])
+  .empty[data-materia]
+  .vzfig
+  > i:nth-child(1)::before {
+  animation:
+    vzenche 14.4s ease-out infinite,
+    vzonda 2.4s ease-out infinite;
+}
+@keyframes vzpende {
+  58% {
+    transform: scaleX(0.8);
+  }
+  64% {
+    transform: scaleX(1.06);
+  }
+}
+@keyframes vzpinga {
+  0% {
+    transform: scale(0.1);
+    animation-timing-function: ease-in-out;
+  }
+  46% {
+    transform: scale(0.85, 0.95);
+    animation-timing-function: ease-in;
+  }
+  58% {
+    transform: translateY(0.15rem) scale(0.9, 1.35);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.95, 0.6);
+  }
+  73% {
+    transform: translateY(2.7rem) scale(0.8, 1.2);
+    opacity: 1;
+  }
+  74%,
+  100% {
+    transform: translateY(2.7rem) scale(0.8, 0.4);
+    opacity: 0;
+  }
+}
+@keyframes vzenche {
+  0%,
+  12% {
+    transform: translateY(88%);
+  }
+  14%,
+  28.7% {
+    transform: translateY(72%);
+  }
+  30.7%,
+  45.3% {
+    transform: translateY(56%);
+  }
+  47.3%,
+  62% {
+    transform: translateY(41%);
+  }
+  64%,
+  78.7% {
+    transform: translateY(27%);
+  }
+  80.7%,
+  86% {
+    transform: translateY(15%);
+    animation-timing-function: ease-in-out;
+  }
+  95% {
+    transform: translateY(102%);
+  }
+  97%,
+  100% {
+    transform: translateY(88%);
+  }
+}
+@keyframes vzonda {
+  0%,
+  72% {
+    border-radius: 0;
+    rotate: 0deg;
+  }
+  76% {
+    rotate: 3.5deg;
+  }
+  83% {
+    rotate: -2.5deg;
+  }
+  90% {
+    rotate: 1.2deg;
+  }
+}
+
+/* ---------- taverna: o ultimo gole ---------- */
+html[data-tema='taverna'] .empty[data-materia] .vzfig::after {
+  content: '';
+  position: absolute;
+  left: -0.3rem;
+  bottom: 0;
+  width: 0.25rem;
+  height: 0.4rem;
+  border-radius: 50% 50% 50% 50% / 70% 70% 40% 40%;
+  rotate: 14deg;
+  opacity: 0;
+  background: var(--warn);
+}
+html[data-tema='taverna']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig::after {
+  animation: vzgole 2.8s linear infinite;
+}
+html[data-tema='taverna']:is([data-int='epico'], [data-int='equilibrado'])
+  .empty[data-materia]
+  .vzfig
+  > i:nth-child(2) {
+  animation: vzpoca 14s ease-out infinite;
+}
+@keyframes vzgole {
+  0% {
+    opacity: 0;
+    transform: translate(0.1rem, -2.35rem) scale(0.2);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(0.05rem, -2.2rem) scale(1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(0.1rem) scale(0.85, 1.2);
+  }
+  63%,
+  100% {
+    opacity: 0;
+    transform: translateY(0.1rem);
+  }
+}
+@keyframes vzpoca {
+  0%,
+  12% {
+    scale: 0.35 0.6;
+    opacity: 1;
+  }
+  16%,
+  32% {
+    scale: 0.6 0.75;
+  }
+  36%,
+  52% {
+    scale: 0.85 0.9;
+  }
+  56%,
+  72% {
+    scale: 1.1 1;
+  }
+  76%,
+  90% {
+    scale: 1.35 1.1;
+    opacity: 1;
+  }
+  100% {
+    scale: 1.45 1.1;
+    opacity: 0;
+  }
+}
+
+/* ---------- dragao: o ovo racha de leve ---------- */
+html[data-tema='dragao']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(2) {
+  transform-origin: 50% 95%;
+  animation: vzovo 5s ease-in-out infinite;
+}
+html[data-tema='dragao'] .empty[data-materia] .vzfig::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.4rem;
+  width: 2.6rem;
+  height: 1.6rem;
+  margin-left: -1.3rem;
+  border-radius: 50%;
+  opacity: 0.25;
+  background: radial-gradient(closest-side, var(--gold), transparent);
+}
+html[data-tema='dragao']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig::after {
+  animation: vzbrasa 5s ease-in-out infinite;
+}
+@keyframes vzovo {
+  0%,
+  62%,
+  90%,
+  100% {
+    rotate: 0deg;
+  }
+  66%,
+  76% {
+    rotate: -7deg;
+  }
+  71%,
+  81% {
+    rotate: 7deg;
+  }
+  86% {
+    rotate: -3deg;
+  }
+}
+@keyframes vzbrasa {
+  0%,
+  50%,
+  100% {
+    opacity: 0.2;
+  }
+  76% {
+    opacity: 0.6;
+  }
+}
+
+/* ---------- floresta: o broto cresce ---------- */
+html[data-tema='floresta']:is([data-int='epico'], [data-int='equilibrado'])
+  .empty[data-materia]
+  .vzfig
+  > i:nth-child(2) {
+  transform-origin: 50% 100%;
+  animation: vzbroto 9s ease-in-out infinite;
+}
+@keyframes vzbroto {
+  0% {
+    transform: scale(0);
+  }
+  30% {
+    transform: scale(1);
+    rotate: 0deg;
+  }
+  45%,
+  75% {
+    rotate: 7deg;
+  }
+  60%,
+  90% {
+    transform: scale(1);
+    rotate: -7deg;
+  }
+  100% {
+    transform: scale(0);
+    rotate: 0deg;
+  }
+}
+
+/* ---------- pergaminho: a tinta aparece e some ---------- */
+html[data-tema='pergaminho'] .empty[data-materia] .vzfig::after {
+  content: '';
+  position: absolute;
+  left: 32%;
+  top: 34%;
+  width: 36%;
+  height: 34%;
+  background: repeating-linear-gradient(var(--fg3) 0 1px, transparent 1px 0.4rem);
+  clip-path: inset(0 100% 0 0);
+}
+html[data-tema='pergaminho']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig::after {
+  animation: vzescreve 8s ease-in-out infinite;
+}
+html[data-tema='pergaminho']:is([data-int='epico'], [data-int='equilibrado'])
+  .empty[data-materia]
+  .vzfig
+  > i:nth-child(2) {
+  animation: vzcarimba 8s ease-in-out infinite;
+}
+@keyframes vzescreve {
+  0%,
+  5% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 1;
+  }
+  50%,
+  88% {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+  98%,
+  100% {
+    clip-path: inset(0);
+    opacity: 0;
+  }
+}
+@keyframes vzcarimba {
+  0%,
+  54% {
+    scale: 1.7;
+    opacity: 0;
+  }
+  58% {
+    scale: 0.94;
+    opacity: 1;
+  }
+  61%,
+  90% {
+    scale: 1;
+    opacity: 1;
+  }
+  100% {
+    scale: 1;
+    opacity: 0;
+  }
+}
+
+/* ---------- ouro: a luz do bau ---------- */
+html[data-tema='ouro'] .empty[data-materia] .vzfig::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 52%;
+  height: 1.9rem;
+  opacity: 0.2;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--gold) 55%, transparent), transparent);
+  clip-path: polygon(18% 100%, 82% 100%, 100% 0, 0 0);
+}
+html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig::before {
+  animation: vzluz 4.8s ease-in-out infinite;
+}
+html[data-tema='ouro']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(2) {
+  animation: orcintila 2.4s ease-in-out infinite;
+}
+@keyframes vzluz {
+  50% {
+    opacity: 0.65;
+  }
+}
+
+/* ---------- maldicao: o selo tenta se fechar ---------- */
+html[data-tema='maldicao']:is([data-int='epico'], [data-int='equilibrado'])
+  .empty[data-materia]
+  .vzfig
+  > i:nth-child(1),
+html[data-tema='maldicao']:is([data-int='epico'], [data-int='equilibrado'])
+  .empty[data-materia]
+  .vzfig
+  > i:nth-child(2) {
+  animation: vzselo 7s ease-in-out infinite;
+}
+html[data-tema='maldicao']:is([data-int='epico'], [data-int='equilibrado'])
+  .empty[data-materia]
+  .vzfig
+  > i:nth-child(1) {
+  --longe: -0.18rem;
+  --gira: -5deg;
+}
+html[data-tema='maldicao']:is([data-int='epico'], [data-int='equilibrado'])
+  .empty[data-materia]
+  .vzfig
+  > i:nth-child(2) {
+  --longe: 0.3rem;
+  --gira: 8deg;
+}
+@keyframes vzselo {
+  0%,
+  20%,
+  100% {
+    translate: var(--longe) 0.1rem;
+    rotate: var(--gira);
+    background: var(--fg3);
+  }
+  52%,
+  64% {
+    translate: 0 0;
+    rotate: 0deg;
+    background: var(--gold2);
+  }
+  70% {
+    translate: calc(var(--longe) * 1.5) 0.15rem;
+    rotate: calc(var(--gira) * 1.5);
+    background: var(--fg3);
+  }
+}
+
+/* ---------- vapor: as engrenagens giram ---------- */
+html[data-tema='vapor'] .empty[data-materia] .vzfig > i:nth-child(2) {
+  right: -0.15rem;
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(1) {
+  animation: vzgira 12s linear infinite;
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(2) {
+  animation: vzgira 6s linear infinite reverse;
+}
+html[data-tema='vapor'] .empty[data-materia] .vzfig::after {
+  content: '';
+  position: absolute;
+  right: 0.5rem;
+  top: 0.1rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(closest-side, var(--fg3), transparent);
+}
+html[data-tema='vapor']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig::after {
+  animation: vzvapor 3s ease-out infinite;
+}
+@keyframes vzgira {
+  to {
+    rotate: 372deg;
+  }
+}
+@keyframes vzvapor {
+  0% {
+    opacity: 0;
+    transform: translateY(0.9rem) scale(0.5);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0.3rem, -0.9rem) scale(2.2);
+  }
+}
+
+/* ---------- cinza: o martelo molda a barra ---------- */
+html[data-tema='cinza']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(1) {
+  animation: vzbarra 3.2s ease-in-out infinite;
+}
+html[data-tema='cinza']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(2) {
+  animation: vzmartelo 3.2s infinite;
+}
+@keyframes vzbarra {
+  0%,
+  26%,
+  46%,
+  100% {
+    filter: brightness(0.85);
+  }
+  30%,
+  50% {
+    filter: brightness(1.5);
+  }
+}
+@keyframes vzmartelo {
+  0%,
+  100% {
+    transform: rotate(34deg);
+    animation-timing-function: ease-in-out;
+  }
+  18% {
+    transform: rotate(46deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  28% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  38% {
+    transform: rotate(22deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  48% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+}
+
+/* ---------- dossie: a pasta entreabre ---------- */
+html[data-tema='dossie']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(1) {
+  animation: vzpasta 6s ease-in-out infinite;
+}
+html[data-tema='dossie'] .empty[data-materia] .vzfig::after {
+  content: '';
+  position: absolute;
+  inset: 0.3rem 0.5rem 0.5rem;
+  z-index: 0;
+  background: color-mix(in srgb, var(--bg) 85%, var(--fg));
+  border: 1px solid var(--line2);
+}
+html[data-tema='dossie'] .empty[data-materia] .vzfig > i {
+  z-index: 1;
+}
+html[data-tema='dossie']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig::after {
+  animation: vzfolha 6s ease-in-out infinite;
+}
+@keyframes vzpasta {
+  0%,
+  35%,
+  100% {
+    transform: skewX(-6deg);
+  }
+  60%,
+  72% {
+    transform: skewX(-15deg) scaleY(0.82);
+  }
+}
+@keyframes vzfolha {
+  0%,
+  38%,
+  100% {
+    transform: none;
+  }
+  60%,
+  72% {
+    transform: translateY(-0.45rem) rotate(1deg);
+  }
+}
+
+/* ---------- noir: a foto se revela ---------- */
+html[data-tema='noir']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(1) {
+  animation: vzrevela 9s ease-in-out infinite;
+}
+html[data-tema='noir']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig::after {
+  animation: vzpergunta 9s ease-in-out infinite;
+}
+html[data-tema='noir']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig {
+  transform-origin: 50% 0;
+  animation: vzbalanca 5s ease-in-out infinite;
+}
+@keyframes vzrevela {
+  0%,
+  100% {
+    background: color-mix(in srgb, var(--fg) 32%, var(--bg));
+  }
+  45%,
+  85% {
+    background: var(--bg);
+  }
+}
+@keyframes vzpergunta {
+  0%,
+  25%,
+  100% {
+    opacity: 0;
+    filter: blur(5px);
+  }
+  55%,
+  85% {
+    opacity: 1;
+    filter: none;
+  }
+}
+@keyframes vzbalanca {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: -1.5deg;
+  }
+}
+
+/* ---------- alien: algo se mexe la dentro ---------- */
+html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(1) {
+  animation: vzcasulo 4s ease-in-out infinite;
+}
+html[data-tema='alien']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig > i:nth-child(2) {
+  animation:
+    alvazio 4s ease-in-out infinite,
+    vzembriao 6.5s ease-in-out infinite;
+}
+@keyframes vzcasulo {
+  50% {
+    scale: 1.035 0.98;
+  }
+}
+@keyframes vzembriao {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: 0.35rem -0.3rem;
+  }
+  65% {
+    translate: -0.3rem 0.35rem;
+  }
+}
+
+/* ---------- abismo: os olhos procuram ---------- */
+html[data-tema='abismo']:is([data-int='epico'], [data-int='equilibrado']) .empty[data-materia] .vzfig {
+  animation: vzprocura 9s ease-in-out infinite;
+}
+@keyframes vzprocura {
+  0%,
+  20%,
+  100% {
+    translate: 0 0;
+  }
+  30%,
+  48% {
+    translate: -0.4rem 0;
+  }
+  60%,
+  78% {
+    translate: 0.4rem 0.05rem;
+  }
+}
+
+/* ---------- quem pediu menos movimento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html .empty[data-materia] .vzfig,
+  html .empty[data-materia] .vzfig::before,
+  html .empty[data-materia] .vzfig::after,
+  html .empty[data-materia] .vzfig > i,
+  html .empty[data-materia] .vzfig > i::before {
+    animation: none !important;
+  }
+}

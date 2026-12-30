@@ -94,6 +94,11 @@ public class SessaoController {
         return m;
     }
 
+    @GetMapping("/publico/sessao")
+    public Map<String, Object> temSessao() {
+        return Map.of("logado", atual.talvez().isPresent());
+    }
+
     @GetMapping("/sessao")
     public Map<String, Object> sessao() {
         Usuario u = atual.usuario();
@@ -105,6 +110,7 @@ public class SessaoController {
         m.put("emailConfirmado", u.isEmailConfirmado());
         m.put("envioEmail", email.envioConfigurado());
         m.put("foto", PerfilService.versao(u));
+        m.put("selos", u.selos());
         m.put("bio", u.getBio() == null ? "" : u.getBio());
         m.put("sistemas", u.listaDeSistemas());
         m.put("perfilTodas", u.isPerfilTodas());
@@ -118,6 +124,8 @@ public class SessaoController {
         m.put("mostraGoogle", u.isMostraGoogle());
         m.put("perfilTema", u.getPerfilTema() == null ? "" : u.getPerfilTema());
         m.put("notificacoes", UsuarioService.notificacoes(u));
+        m.put("idioma", u.getIdioma());
+        m.put("fuso", u.getFuso() == null ? "" : u.getFuso());
         m.put("semSenha", u.isSemSenha());
         m.put("toursVistos", UsuarioService.toursVistos(u));
         m.put("admin", u.isAdmin());
@@ -148,6 +156,8 @@ public class SessaoController {
             usuarios.definirExibicao(uid, p.mostraWhatsapp, p.mostraDiscord, p.mostraGoogle, p.perfilTema);
         if (p.tourVisto != null) usuarios.marcarTour(uid, p.tourVisto);
         if (p.notificacoes != null) usuarios.definirNotificacoes(uid, p.notificacoes);
+        if (p.idioma != null) usuarios.definirIdioma(uid, p.idioma);
+        if (p.fuso != null) usuarios.definirFuso(uid, p.fuso);
     }
 
     public static class MeuPerfil {
@@ -165,6 +175,8 @@ public class SessaoController {
         public Boolean mostraGoogle;
         public String perfilTema;
         public Map<String, Boolean> notificacoes;
+        public String idioma;
+        public String fuso;
     }
 
     @PutMapping("/perfil")

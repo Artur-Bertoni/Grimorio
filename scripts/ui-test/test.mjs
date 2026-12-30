@@ -15,8 +15,12 @@ import guides from './areas/guides.mjs';
 import site from './areas/site.mjs';
 import social from './areas/social.mjs';
 import install from './areas/install.mjs';
+import visitor from './areas/visitor.mjs';
+import schedule from './areas/schedule.mjs';
+import moderation from './areas/moderation.mjs';
+import languages from './areas/languages.mjs';
 
-const AREAS = { quality, campaigns, campaignHome, cast, table, sheets, library, session, map, settings, system, social, install, guides, site, shell };
+const AREAS = { quality, campaigns, campaignHome, cast, table, sheets, library, session, map, settings, system, social, install, visitor, schedule, moderation, languages, guides, site, shell };
 
 const so = (process.env.AREAS || '').split(',').filter(Boolean);
 for (const [nome, roda] of Object.entries(AREAS)) {

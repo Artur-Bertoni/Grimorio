@@ -149,6 +149,11 @@ public class SocialController {
         return ResponseEntity.ok(amizades.enviar(eu, id, m.texto));
     }
 
+    @PutMapping("/conversas/{id}/{mensagem}")
+    public Map<String, Object> edita(@PathVariable Long id, @PathVariable Long mensagem, @RequestBody Mensagem m) {
+        return amizades.editar(atual.id(), id, mensagem, m.texto);
+    }
+
     @PostMapping("/conversas/{id}/lida")
     public Map<String, Object> lida(@PathVariable Long id) {
         amizades.marcarLidas(atual.id(), id);

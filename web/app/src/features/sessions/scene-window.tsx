@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { useEffect, useRef } from 'react'
 import {
   BotaoMapaDaCena,
@@ -45,8 +46,8 @@ function Navega({ sid }: Readonly<{ sid: string }>) {
         type="button"
         className="ibtn"
         id="cmPrev"
-        title={Vm('cena') + ' anterior'}
-        aria-label={Vm('cena') + ' anterior'}
+        title={t('{{cena}} anterior', { cena: Vm('cena') })}
+        aria-label={t('{{cena}} anterior', { cena: Vm('cena') })}
         disabled={k <= 0}
         onClick={() => vaiPara(lista[k - 1] ?? id)}
       >
@@ -59,8 +60,8 @@ function Navega({ sid }: Readonly<{ sid: string }>) {
         type="button"
         className="ibtn"
         id="cmNext"
-        title={'Próxima ' + Vm('cena').toLowerCase()}
-        aria-label={'Próxima ' + Vm('cena').toLowerCase()}
+        title={t('Próxima {{x}}', { x: Vm('cena').toLowerCase() })}
+        aria-label={t('Próxima {{x}}', { x: Vm('cena').toLowerCase() })}
         disabled={k < 0 || k >= lista.length - 1}
         onClick={() => vaiPara(lista[k + 1] ?? id)}
       >
@@ -118,14 +119,14 @@ function CorpoJanela({ fechar }: Readonly<{ fechar: () => void }>) {
           <CamposCena s={s} c={c} />
         ) : (
           <>
-            <span className="sm muted">Marcar como feita</span>
+            <span className="sm muted">{t('Marcar como feita')}</span>
             <MarcasCena s={s} c={c} />
             <span className="cresce" />
           </>
         )}
         <span className="blktools">
           <BotaoMapaDaCena c={c} antes={() => fecharCamada(jid)} />
-          <Lapis k={'scn:' + c.id} rotulo={'a ' + vmin('cena') + ' ' + titulo} />
+          <Lapis k={'scn:' + c.id} rotulo={t('a {{cena}} {{titulo}}', { cena: vmin('cena'), titulo })} />
         </span>
         {ed && <FimCena sid={sid} c={c} />}
       </div>

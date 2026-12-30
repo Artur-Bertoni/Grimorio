@@ -1,0 +1,306 @@
+@import '../../kit/kit.css';
+
+/* =============== TEMA ESQUELETO =============== */
+
+/* ---------- materia: osso polido e pedra de cripta ---------- */
+html[data-tema='esqueleto'] {
+  --mundo-cena-cor: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--blood-dim) 60%, var(--bg)),
+    color-mix(in srgb, var(--blood-dim) 25%, transparent)
+  );
+  --mundo-cena-op: 0.85;
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 3H3V30' stroke='%23dacaa0' stroke-width='1'/%3E%3Cpath d='M8 8L16 16' stroke='%23ded0ac' stroke-width='2.200'/%3E%3Cpath d='M8.600 5.400a1.900 1.900 0 0 0-1.400 1.800a1.900 1.900 0 0 0-1.800 1.400a1.900 1.900 0 1 0 2.800 1.600M15.400 18.600a1.900 1.900 0 0 0 1.400-1.800a1.900 1.900 0 0 0 1.800-1.400a1.900 1.900 0 1 0-2.800-1.600' stroke='%23ded0ac' stroke-width='1.200'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 3H3V30' stroke='%23dacaa0' stroke-width='1'/%3E%3Cpath d='M8 8L16 16' stroke='%23ded0ac' stroke-width='2.200'/%3E%3Cpath d='M8.600 5.400a1.900 1.900 0 0 0-1.400 1.800a1.900 1.900 0 0 0-1.800 1.400a1.900 1.900 0 1 0 2.800 1.600M15.400 18.600a1.900 1.900 0 0 0 1.400-1.800a1.900 1.900 0 0 0 1.800-1.400a1.900 1.900 0 1 0-2.800-1.600' stroke='%23ded0ac' stroke-width='1.200'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23dacaa0' stroke-width='1'/%3E%3Cpath d='M8 8L16 16' stroke='%23ded0ac' stroke-width='2.200'/%3E%3Cpath d='M8.600 5.400a1.900 1.900 0 0 0-1.400 1.800a1.900 1.900 0 0 0-1.800 1.400a1.900 1.900 0 1 0 2.800 1.600M15.400 18.600a1.900 1.900 0 0 0 1.400-1.800a1.900 1.900 0 0 0 1.800-1.400a1.900 1.900 0 1 0-2.800-1.600' stroke='%23ded0ac' stroke-width='1.200'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23dacaa0' stroke-width='1'/%3E%3Cpath d='M8 8L16 16' stroke='%23ded0ac' stroke-width='2.200'/%3E%3Cpath d='M8.600 5.400a1.900 1.900 0 0 0-1.400 1.800a1.900 1.900 0 0 0-1.800 1.400a1.900 1.900 0 1 0 2.800 1.600M15.400 18.600a1.900 1.900 0 0 0 1.400-1.800a1.900 1.900 0 0 0 1.800-1.400a1.900 1.900 0 1 0-2.800-1.600' stroke='%23ded0ac' stroke-width='1.200'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%23897e68' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%23897e68' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(0 30) rotate(90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%23897e68' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(90 30) rotate(90)'%3E%3Cpath d='M0 3H30' stroke='%23897e68' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E");
+  --mundo-faixa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8' fill='none'%3E%3Cpath d='M0 1.500H12M28 1.500H40' stroke='black' stroke-width='.8'/%3E%3Cpath d='M15 1.800H25' stroke='black' stroke-width='1.200'/%3E%3Cpath d='M14.500 .8a1 1 0 1 0 0 2M25.500 .8a1 1 0 1 1 0 2' stroke='black' stroke-width='.9'/%3E%3C/svg%3E");
+  --mundo-cena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='200' viewBox='0 0 1200 200'%3E%3Cpath fill-rule='evenodd' d='M0 200L0 94.4L6 94.4L12 94.3L18 94.2L24 93.9L30 93.6L36 93.7L42 93.8L48 93.9L54 94.2L60 94.6L66 95.2L72 95.7L78 95.9L84 95.8L90 95.5L96 95.3L102 95.1L108 95L114 95.1L120 95.3L126 95.5L132 95.6L138 95.7L144 95.8L150 95.9L156 95.9L162 96L168 96.1L174 96.1L180 95.9L186 95.7L192 95.7L198 96L204 96.1L210 96L216 95.8L222 95.6L228 95.5L234 95.6L240 95.6L246 95.6L252 95.4L258 95.2L264 95.1L270 95.3L276 95.6L282 95.9L288 96.2L294 96.4L300 96.4L306 96.4L312 96.4L318 96.3L324 96.2L330 96.1L336 95.8L342 95.6L348 95.3L354 94.9L360 94.5L366 94.2L372 93.9L378 93.8L384 93.9L390 93.9L396 94L402 94.1L408 94.3L414 94.5L420 94.6L426 94.9L432 95.1L438 95.4L444 95.5L450 95.5L456 95.6L462 95.8L468 96.1L474 96.2L480 96.2L486 96.1L492 96.3L498 96.6L504 96.8L510 97L516 97L522 97.1L528 97.4L534 97.8L540 98.1L546 98.2L552 98L558 98L564 98.1L570 98.1L576 98.1L582 98.1L588 98.1L594 98.1L600 98L606 98.1L612 98L618 97.8L624 97.6L630 97.3L636 97.1L642 96.9L648 96.7L654 96.6L660 96.6L666 96.5L672 96.3L678 96.2L684 96.1L690 96.1L696 96.1L702 96.3L708 96.4L714 96.4L720 96L726 95.7L732 95.4L738 95.4L744 95.4L750 95.4L756 95.4L762 95.5L768 95.6L774 95.7L780 95.6L786 95.6L792 95.7L798 95.8L804 95.6L810 95.3L816 94.8L822 94.5L828 94.4L834 94.6L840 94.6L846 94.8L852 95.1L858 95.3L864 95.3L870 95.2L876 95L882 94.8L888 94.8L894 94.7L900 94.6L906 94.6L912 94.7L918 94.8L924 94.7L930 94.7L936 94.7L942 94.4L948 94.1L954 94.1L960 93.8L966 93.5L972 93.2L978 93.1L984 93L990 93.1L996 93L1002 92.7L1008 92.5L1014 92.5L1020 92.6L1026 92.7L1032 92.6L1038 92.4L1044 92.3L1050 92.4L1056 92.4L1062 92.5L1068 92.7L1074 92.7L1080 92.5L1086 92.3L1092 92.2L1098 92.3L1104 92.3L1110 92.4L1116 92.7L1122 92.8L1128 93L1134 93.1L1140 93.2L1146 93.3L1152 93.6L1158 93.9L1164 94.1L1170 93.9L1176 94.1L1182 94.4L1188 94.4L1194 94.4L1200 94.4L1200 200ZM24 200V146Q24 112 60 104Q96 112 96 146V200ZM144 200V146Q144 112 180 104Q216 112 216 146V200ZM264 200V146Q264 112 300 104Q336 112 336 146V200ZM384 200V146Q384 112 420 104Q456 112 456 146V200ZM504 200V146Q504 112 540 104Q576 112 576 146V200ZM624 200V146Q624 112 660 104Q696 112 696 146V200ZM744 200V146Q744 112 780 104Q816 112 816 146V200ZM864 200V146Q864 112 900 104Q936 112 936 146V200ZM984 200V146Q984 112 1020 104Q1056 112 1056 146V200ZM1104 200V146Q1104 112 1140 104Q1176 112 1176 146V200Z' opacity='.6'/%3E%3Cpath fill-rule='evenodd' d='M26 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM28 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM32.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM40 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM42 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM46.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM54 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM56 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM60.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM68 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM70 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM74.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM82 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM84 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM88.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM33 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM35 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM39.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM47 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM49 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM53.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM61 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM63 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM67.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM75 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM77 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM81.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM166 200V162a14 14 0 0 1 28 0V200ZM200 200v-40.5h3v40.5ZM191.9 170.8h19.2v3h-19.2ZM266 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM268 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM272.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM280 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM282 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM286.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM294 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM296 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM300.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM308 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM310 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM314.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM322 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM324 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM328.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM273 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM275 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM279.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM287 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM289 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM293.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM301 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM303 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM307.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM315 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM317 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM321.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM406 200V162a14 14 0 0 1 28 0V200ZM440 200v-41.1h3v41.1ZM431.8 170.4h19.5v3h-19.5ZM506 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM508 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM512.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM520 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM522 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM526.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM534 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM536 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM540.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM548 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM550 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM554.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM562 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM564 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM568.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM513 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM515 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM519.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM527 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM529 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM533.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM541 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM543 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM547.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM555 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM557 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM561.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM646 200V162a14 14 0 0 1 28 0V200ZM680 200v-38h3v38ZM672.4 172.7h18.2v3h-18.2ZM746 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM748 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM752.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM760 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM762 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM766.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM774 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM776 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM780.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM788 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM790 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM794.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM802 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM804 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM808.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM753 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM755 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM759.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM767 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM769 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM773.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM781 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM783 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM787.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM795 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM797 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM801.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM886 200V162a14 14 0 0 1 28 0V200ZM920 200v-42.2h3v42.2ZM911.6 169.6h19.9v3h-19.9ZM986 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM988 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM992.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1000 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM1002 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1006.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1014 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM1016 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1020.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1028 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM1030 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1034.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1042 194a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM1044 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1048.8 194a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM993 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM995 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM999.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1007 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM1009 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1013.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1021 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM1023 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1027.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1035 182a6 6 0 1 1 12 0v3h-2v4h-8v-4h-2ZM1037 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1041.8 182a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0ZM1126 200V162a14 14 0 0 1 28 0V200ZM1160 200v-44.6h3v44.6ZM1151.1 167.9h20.9v3h-20.9Z'/%3E%3Cpath d='M0 196H1200V200H0Z'/%3E%3C/svg%3E");
+  --kt-a: var(--blood2);
+  --kt-b: var(--gold);
+  --kt-friso: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 12'%3E%3Cpath d='M6 4.500h22v3H6zM3.500 1.500a2.500 2.500 0 0 1 3 3v3a2.500 2.500 0 1 1-4-1.500 2.500 2.500 0 0 1 1-4.500ZM30.500 1.500a2.500 2.500 0 0 0-3 3v3a2.500 2.500 0 1 0 4-1.500 2.500 2.500 0 0 0-1-4.500Z'/%3E%3C/svg%3E");
+  --kt-veu:
+    radial-gradient(90% 60% at 0% 100%, color-mix(in srgb, var(--blood) 13%, transparent), transparent 70%),
+    radial-gradient(90% 60% at 100% 100%, color-mix(in srgb, var(--blood) 11%, transparent), transparent 70%);
+  --sk-cranio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 12 160 160'%3E%3Cpath fill-rule='evenodd' d='M100 20C57 20 35 50 35 87C35 107 41 117 49 125C53 129 53 137 55 145C57 151 65 152 70 149L73 164H78V152H84V164H92V153H97V164H103V153H108V164H116V152H122V164H127L130 149C135 152 143 151 145 145C147 137 147 129 151 125C159 117 165 107 165 87C165 50 143 20 100 20ZM57 96C57 82 69 77 80 79C90 81 95 91 92 102C89 114 78 118 68 114C60 111 57 104 57 96ZM143 96C143 82 131 77 120 79C110 81 105 91 108 102C111 114 122 118 132 114C140 111 143 104 143 96ZM100 111L89 131C93 136 98 132 100 127C102 132 107 136 111 131Z'/%3E%3C/svg%3E");
+  --sk-mandibula: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 40 160 160'%3E%3Cpath d='M64 156C64 176 76 192 100 192C124 192 136 176 136 156L128 160 126 170H120V178H114V170H107V179H103V170H97V179H93V170H86V178H80V170H74L72 160Z'/%3E%3C/svg%3E");
+  --sk-costela: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 44'%3E%3Cpath fill='none' stroke='black' stroke-width='5' stroke-linecap='round' d='M-4 8C34 4 62 12 74 34'/%3E%3C/svg%3E");
+  --sk-costela2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 44'%3E%3Cpath fill='none' stroke='black' stroke-width='5' stroke-linecap='round' d='M84 8C46 4 18 12 6 34'/%3E%3C/svg%3E");
+  --sk-chama: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36'%3E%3Cpath d='M12 1C14 9 21 14 21 23A9 11 0 0 1 3 23C3 17 7 14 8 9C10 11 11 13 11 15C13 11 13 6 12 1Z'/%3E%3C/svg%3E");
+  --sk-femur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'%3E%3Cpath d='M12 7h36c1-4 4-6 7-4s2 5 0 6c3 1 3 5 0 7s-6 0-7-3H12c-1 3-4 5-7 3s-3-6 0-7c-2-1-3-4 0-6s6 0 7 4Z'/%3E%3C/svg%3E");
+  --sk-tam: 2.75rem;
+  --sk-cheio: linear-gradient(90deg, var(--blood), var(--gold));
+  --sk-tb: radial-gradient(circle at 38% 35%, var(--fg), var(--gold) 70%);
+  --sk-tbd: 0;
+  --sk-ts: 0 0 0.75rem color-mix(in srgb, var(--blood2) 60%, transparent);
+}
+html[data-tema='esqueleto'][data-esquema='light'] {
+  --mundo-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform=''%3E%3Cpath d='M30 3H3V30' stroke='%23725824' stroke-width='1'/%3E%3Cpath d='M8 8L16 16' stroke='%23624d22' stroke-width='2.200'/%3E%3Cpath d='M8.600 5.400a1.900 1.900 0 0 0-1.400 1.800a1.900 1.900 0 0 0-1.800 1.400a1.900 1.900 0 1 0 2.800 1.600M15.400 18.600a1.900 1.900 0 0 0 1.400-1.800a1.900 1.900 0 0 0 1.800-1.400a1.900 1.900 0 1 0-2.800-1.600' stroke='%23624d22' stroke-width='1.200'/%3E%3C/g%3E%3Cg transform='translate(90 0) scale(-1 1)'%3E%3Cpath d='M30 3H3V30' stroke='%23725824' stroke-width='1'/%3E%3Cpath d='M8 8L16 16' stroke='%23624d22' stroke-width='2.200'/%3E%3Cpath d='M8.600 5.400a1.900 1.900 0 0 0-1.400 1.800a1.900 1.900 0 0 0-1.800 1.400a1.900 1.900 0 1 0 2.800 1.600M15.400 18.600a1.900 1.900 0 0 0 1.400-1.800a1.900 1.900 0 0 0 1.800-1.400a1.900 1.900 0 1 0-2.800-1.600' stroke='%23624d22' stroke-width='1.200'/%3E%3C/g%3E%3Cg transform='translate(0 90) scale(1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23725824' stroke-width='1'/%3E%3Cpath d='M8 8L16 16' stroke='%23624d22' stroke-width='2.200'/%3E%3Cpath d='M8.600 5.400a1.900 1.900 0 0 0-1.400 1.800a1.900 1.900 0 0 0-1.800 1.400a1.900 1.900 0 1 0 2.800 1.600M15.400 18.600a1.900 1.900 0 0 0 1.400-1.800a1.900 1.900 0 0 0 1.800-1.400a1.900 1.900 0 1 0-2.800-1.600' stroke='%23624d22' stroke-width='1.200'/%3E%3C/g%3E%3Cg transform='translate(90 90) scale(-1 -1)'%3E%3Cpath d='M30 3H3V30' stroke='%23725824' stroke-width='1'/%3E%3Cpath d='M8 8L16 16' stroke='%23624d22' stroke-width='2.200'/%3E%3Cpath d='M8.600 5.400a1.900 1.900 0 0 0-1.400 1.800a1.900 1.900 0 0 0-1.800 1.400a1.900 1.900 0 1 0 2.800 1.600M15.400 18.600a1.900 1.900 0 0 0 1.400-1.800a1.900 1.900 0 0 0 1.800-1.400a1.900 1.900 0 1 0-2.800-1.600' stroke='%23624d22' stroke-width='1.200'/%3E%3C/g%3E%3Cg transform='translate(30 0)'%3E%3Cpath d='M0 3H30' stroke='%2390805e' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(30 90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%2390805e' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(0 30) rotate(90) scale(1 -1)'%3E%3Cpath d='M0 3H30' stroke='%2390805e' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(90 30) rotate(90)'%3E%3Cpath d='M0 3H30' stroke='%2390805e' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------- as costelas se fecham em volta do bloco ---------- */
+html[data-tema='esqueleto']
+  :is(
+    .ccard,
+    .cad,
+    .pc,
+    .seccols > .sec-wrap,
+    .caixa,
+    .sbody > .blk,
+    .cv .card,
+    .evcard,
+    .qcard,
+    .post,
+    .resitem
+  )::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--gold) 34%, transparent),
+    transparent 32% 68%,
+    color-mix(in srgb, var(--gold) 34%, transparent)
+  );
+  mask:
+    var(--sk-costela) 0 0.25rem / 5rem 2.75rem repeat-y,
+    var(--sk-costela2) 100% 0.25rem / 5rem 2.75rem repeat-y;
+}
+
+/* ---------- cenas: a caveira ---------- */
+html[data-tema='esqueleto'] .ktcena {
+  .sk-caixa {
+    position: absolute;
+    inset: 4% 8% 0;
+  }
+  .sk-caixa svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 1.5rem color-mix(in srgb, var(--blood2) 35%, transparent));
+  }
+  .sk-osso {
+    fill: color-mix(in srgb, var(--gold) 78%, var(--bg));
+    stroke: var(--gold2);
+    stroke-width: 1.4;
+  }
+  .sk-fio {
+    stroke: color-mix(in srgb, var(--bg) 72%, var(--gold));
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .sk-furo {
+    fill: var(--bg);
+  }
+  .sk-olhar {
+    fill: var(--blood2);
+    filter: drop-shadow(0 0 0.5rem var(--blood2));
+  }
+  .sk-coroa {
+    fill: color-mix(in srgb, var(--warn) 65%, var(--bg));
+    stroke: var(--gold2);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .sk-faixa {
+    fill: none;
+  }
+}
+
+/* ---------- carregando, vazio, tarefa e aviso ---------- */
+html[data-tema='esqueleto'] .carrega-tema[data-materia] .ctfig > i:nth-child(1) {
+  inset: 0 0 0.5rem;
+  background: linear-gradient(var(--gold2), var(--gold));
+  mask: var(--sk-cranio) center/contain no-repeat;
+}
+html[data-tema='esqueleto'] .carrega-tema[data-materia] .ctfig > i:nth-child(2) {
+  inset: 0.5rem 0 0;
+  background: var(--gold);
+  mask: var(--sk-mandibula) center/contain no-repeat;
+}
+html[data-tema='esqueleto'] .empty[data-materia] .vzfig {
+  height: 4.75rem;
+}
+html[data-tema='esqueleto'] .empty[data-materia] .vzfig > i:nth-child(1) {
+  inset: 1.375rem 0 0;
+  background: linear-gradient(var(--gold), var(--fg3));
+  mask: var(--sk-cranio) center/contain no-repeat;
+}
+html[data-tema='esqueleto'] .empty[data-materia] .vzfig > i:nth-child(2) {
+  inset: 0.75rem auto auto 50%;
+  width: 0.75rem;
+  height: 1rem;
+  margin-left: -0.375rem;
+  background: linear-gradient(90deg, var(--fg), var(--gold) 60%, var(--fg3));
+  border-radius: 2px 2px 0 0;
+}
+html[data-tema='esqueleto'] .empty[data-materia] .vzfig::after {
+  inset: -0.375rem auto auto 50%;
+  width: 0.75rem;
+  height: 1.125rem;
+  margin-left: -0.375rem;
+  background: linear-gradient(var(--gold2), var(--blood2));
+  mask: var(--sk-chama) center/contain no-repeat;
+}
+html[data-tema='esqueleto'] .tarefaponta::before {
+  width: 1.375rem;
+  height: 1.375rem;
+  background: var(--gold2);
+  mask: var(--sk-cranio) center/contain no-repeat;
+}
+html[data-tema='esqueleto'] .toast .tamb > i {
+  right: 0.75rem;
+  bottom: 0.375rem;
+  width: 2.75rem;
+  height: 0.875rem;
+  background: color-mix(in srgb, var(--gold) 17%, transparent);
+  mask: var(--sk-femur) center/contain no-repeat;
+  rotate: 24deg;
+}
+html[data-tema='esqueleto'] .toast .tamb > i:nth-child(2) {
+  rotate: -24deg;
+}
+html[data-tema='esqueleto'] .toast .tamb > i:nth-child(3) {
+  display: none;
+}
+
+/* ---------- o que se move ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-tema='esqueleto'] .ktcena {
+    .sk-caixa {
+      animation: ktfigura var(--ktms, 3000ms) var(--mo-entra) both;
+    }
+    .sk-queixo {
+      animation: skri var(--ktms, 3000ms) both;
+    }
+    .sk-olhar {
+      animation: skolha var(--ktms, 3000ms) both;
+    }
+    .sk-coroa {
+      animation: skcoroa var(--ktms, 3000ms) both;
+    }
+  }
+  html[data-tema='esqueleto']:is([data-int='epico'], [data-int='equilibrado']) {
+    :is(
+        .ccard,
+        .cad,
+        .pc,
+        .seccols > .sec-wrap,
+        .caixa,
+        .sbody > .blk,
+        .cv .card,
+        .evcard,
+        .qcard,
+        .post,
+        .resitem
+      ):hover::before {
+      animation: skfecha 0.6s var(--mo-entra) backwards;
+    }
+    .carrega-tema[data-materia] .ctfig > i:nth-child(2) {
+      animation: skbate 0.5s ease-in-out infinite;
+    }
+    .empty[data-materia] .vzfig::after {
+      animation: sktremula 1.3s ease-in-out infinite;
+    }
+    .tarefaponta::before {
+      animation: skrola 2.4s linear infinite;
+    }
+  }
+  html[data-tema='esqueleto'] .toast .tamb > i:nth-child(1) {
+    animation: skcruza 0.8s var(--mo-entra) both;
+  }
+  html[data-tema='esqueleto'] .toast .tamb > i:nth-child(2) {
+    animation: skcruzb 0.8s 0.12s var(--mo-entra) both;
+  }
+}
+@keyframes skfecha {
+  from {
+    opacity: 0;
+    mask-position:
+      -5rem 0.25rem,
+      calc(100% + 5rem) 0.25rem;
+  }
+}
+@keyframes skbate {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 0.3125rem;
+  }
+}
+@keyframes sktremula {
+  0%,
+  100% {
+    transform: scale(1, 1);
+    opacity: 0.9;
+  }
+  35% {
+    transform: scale(0.86, 1.14) skewX(4deg);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.06, 0.92) skewX(-3deg);
+    opacity: 0.8;
+  }
+}
+@keyframes skrola {
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+@keyframes skcruza {
+  from {
+    opacity: 0;
+    rotate: 140deg;
+  }
+}
+@keyframes skcruzb {
+  from {
+    opacity: 0;
+    rotate: -140deg;
+  }
+}
+@keyframes skri {
+  0%,
+  42% {
+    transform: none;
+  }
+  46%,
+  54%,
+  62% {
+    transform: translateY(11px);
+  }
+  50%,
+  58%,
+  68%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes skolha {
+  0%,
+  38% {
+    opacity: 0;
+  }
+  44% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 0.4;
+  }
+  54%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes skcoroa {
+  0%,
+  24% {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+  42% {
+    opacity: 1;
+    transform: translateY(4px);
+  }
+  48%,
+  100% {
+    transform: none;
+  }
+}

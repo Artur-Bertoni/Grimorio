@@ -1,13 +1,15 @@
 "use strict";
 
 function paginaDoSite(){
-  var c=location.pathname;
+  var c=location.pathname.replace(/^\/(pt|en|es)(?=\/|$)/,"")||"/";
   while(c.length>1&&c.endsWith("/"))c=c.slice(0,-1);
-  if(c==="/"||c==="/inicio")return "inicio";
+  if(c==="/")return "inicio";
   if(c==="/sobre")return location.hash==="#apoie"?"apoie":"sobre";
+  if(c==="/campanhas")return "";
   if(c==="/guias")return "guias";
   if(c==="/novidades")return "novidades";
   if(c.startsWith("/guias/"))return "guia";
+  if(c.startsWith("/campanha/"))return "campanha";
   if(c==="/privacidade"||c==="/termos"||c==="/login")return c.slice(1);
   return "";
 }

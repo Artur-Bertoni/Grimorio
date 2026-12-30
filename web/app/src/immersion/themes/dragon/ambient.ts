@@ -1,5 +1,7 @@
 import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import { covil as passam } from './passes'
+import { bloco } from './block'
 import CEU from './sky'
 
 /* ---------- RITMO POR CLIMA ---------- */
@@ -51,23 +53,6 @@ function covil(c: ContextoAmbiente): HTMLCanvasElement {
   })
 }
 
-function asa(c: ContextoAmbiente): HTMLCanvasElement {
-  return tela(256, 128, (g) => {
-    const r = g.createRadialGradient(128, 64, 8, 128, 64, 128)
-    r.addColorStop(0, c.cor('bg', 0.55))
-    r.addColorStop(0.6, c.cor('bg', 0.3))
-    r.addColorStop(1, c.cor('bg', 0))
-    g.fillStyle = r
-    g.beginPath()
-    g.moveTo(0, 70)
-    g.bezierCurveTo(50, 20, 90, 10, 128, 40)
-    g.bezierCurveTo(166, 10, 206, 20, 256, 70)
-    g.bezierCurveTo(206, 60, 170, 80, 128, 96)
-    g.bezierCurveTo(86, 80, 50, 60, 0, 70)
-    g.fill()
-  })
-}
-
 function vinheta(c: ContextoAmbiente, w: number, h: number): HTMLCanvasElement {
   const lw = Math.max(32, w / 6)
   const lh = Math.max(32, h / 6)
@@ -104,7 +89,6 @@ type Brasa = {
   viva: boolean
 }
 type Cinza = { x: number; y: number; vy: number; giro: number; ang: number; tam: number; fase: number }
-type Voo = { t: number; dur: number; lado: number; y: number; espera: number }
 
 function fundo(c: ContextoAmbiente): PintorAmbiente {
   const { ctx } = c
@@ -114,7 +98,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   const epico = c.intensidade === 'epico'
   const brilhos = [brilho(c, 'gold2', 'warn'), brilho(c, 'gold2', 'blood2'), brilho(c, 'blood2', 'blood')]
   const fogo = covil(c)
-  const sombra = asa(c)
+  const sombra = passam(c)
   const shader = !!c.ceu
   let vin = vinheta(c, w, h)
   const corCinza = c.cor('fg3', 0.5)
@@ -142,7 +126,6 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
     tam: 1,
     fase: 0,
   }))
-  const voo: Voo = { t: 0, dur: 3.2, lado: 1, y: 0.2, espera: 8 + Math.random() * 10 }
   let cota = 0
 
   function nasceBrasa(b: Brasa, espalhada: boolean): void {
@@ -253,30 +236,6 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
     }
   }
 
-  function passaVoo(dt: number): void {
-    if (!epico || shader) return
-    if (voo.espera > 0) {
-      voo.espera -= dt
-      if (voo.espera <= 0) {
-        voo.t = 0
-        voo.lado = Math.random() < 0.5 ? 1 : -1
-        voo.y = 0.08 + Math.random() * 0.25
-      }
-      return
-    }
-    voo.t += dt
-    const p = voo.t / voo.dur
-    if (p >= 1) {
-      voo.espera = 18 + Math.random() * 16
-      return
-    }
-    const sw = w * 0.9
-    const sh = sw * 0.5
-    const x = voo.lado > 0 ? -sw + (w + sw) * p : w - (w + sw) * p
-    ctx.globalAlpha = Math.sin(p * Math.PI) * 0.7
-    ctx.drawImage(sombra, x, h * voo.y - sh / 2 + Math.sin(p * Math.PI * 3) * 14, sw, sh)
-  }
-
   return {
     redimensiona(nw, nh) {
       w = nw
@@ -289,7 +248,7 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
       const r = RITMO[c.clima()]
       cota = Math.min(cota + dt * brasas.length * 0.22 * r.vel, 4)
       if (!shader) luz(folego(t, r), r)
-      passaVoo(dt)
+      sombra(dt, w, h, t)
       passaCinzas(dt, t, r)
       passaBrasas(dt, t, r)
       ctx.globalAlpha = 1
@@ -303,4 +262,4 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
 
 const ambiente: Ambiente = { fundo: comCeu(CEU, fundo) }
 
-export default ambiente
+export default { ...ambiente, bloco }

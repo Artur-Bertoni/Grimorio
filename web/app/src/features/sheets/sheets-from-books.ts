@@ -1,3 +1,5 @@
+import { compara } from '@/shared/i18n/format'
+import { t as traduz } from '@/shared/i18n/i18n'
 import { lojaGuia } from '@/shared/state/guide'
 import type { Indice } from '@/features/library/search'
 import { FICHA_PADRAO, formulaDaMesa, type TipoCampoFicha } from './sheets'
@@ -13,35 +15,65 @@ export type TermosFicha = { grupos: GrupoBusca[]; ficha: string; ignorar: string
 const FL_PADRAO: TermosFicha = {
   grupos: [
     {
-      sec: 'Identidade',
+      get sec() {
+        return traduz('Identidade')
+      },
       tipo: 'texto',
       modo: 'termos',
-      termos:
-        'Conceito / Concept; Classe / Class; Origem / Antecedente / Origin / Background; Ancestralidade / Raça / Ancestry / Race; Nível / Level',
+      get termos() {
+        return traduz(
+          'Conceito / Concept; Classe / Class; Origem / Antecedente / Origin / Background; Ancestralidade / Raça / Ancestry / Race; Nível / Level',
+        )
+      },
     },
     {
-      sec: 'Atributos',
+      get sec() {
+        return traduz('Atributos')
+      },
       tipo: 'num',
       modo: 'lista',
-      termos: 'Atributos; Características; Attributes; Ability scores; Abilities',
+      get termos() {
+        return traduz('Atributos; Características; Attributes; Ability scores; Abilities')
+      },
     },
     {
-      sec: 'Recursos',
+      get sec() {
+        return traduz('Recursos')
+      },
       tipo: 'barra',
       modo: 'termos',
-      termos:
-        'Pontos de vida / PV / Vida / Hit points / HP; Pontos de mana / PM / Mana / MP; Pontos de esforço / Energia / PE; Sorte / Luck',
+      get termos() {
+        return traduz(
+          'Pontos de vida / PV / Vida / Hit points / HP; Pontos de mana / PM / Mana / MP; Pontos de esforço / Energia / PE; Sorte / Luck',
+        )
+      },
     },
     {
-      sec: 'Combate',
+      get sec() {
+        return traduz('Combate')
+      },
       tipo: 'num',
       modo: 'termos',
-      termos:
-        'Defesa / Defense; Classe de armadura / CA / Armor class / AC; Iniciativa / Initiative; Deslocamento / Movimento / Speed; Esquiva / Dodge; Bloqueio / Block',
+      get termos() {
+        return traduz(
+          'Defesa / Defense; Classe de armadura / CA / Armor class / AC; Iniciativa / Initiative; Deslocamento / Movimento / Speed; Esquiva / Dodge; Bloqueio / Block',
+        )
+      },
     },
-    { sec: 'Perícias', tipo: 'num', modo: 'lista', termos: 'Perícias; Skills; Proficiências; Proficiencies' },
+    {
+      get sec() {
+        return traduz('Perícias')
+      },
+      tipo: 'num',
+      modo: 'lista',
+      get termos() {
+        return traduz('Perícias; Skills; Proficiências; Proficiencies')
+      },
+    },
   ],
-  ficha: 'Ficha de personagem; Ficha do personagem; Character sheet',
+  get ficha() {
+    return traduz('Ficha de personagem; Ficha do personagem; Character sheet')
+  },
   ignorar:
     'Capítulo; Tabela; Página; Exemplo; Exemplos; Nota; Veja; Regras; Introdução; Índice; Sumário; Teste; Testes; Ação; Ações; Total; Valor; Bônus; Chapter; Table; Page; Example; Note; See; Rules; Introduction; Index; Contents; Bonus',
 }
@@ -145,7 +177,7 @@ function camposPorNome(pgs: Pagina[], g: GrupoBusca, daFicha: Set<string>): Camp
       rot: rotuloDoCampo(a, sins),
       tipo: g.tipo,
       n: lista.length,
-      onde: onde(base) + (lista.length > 1 ? ' e mais ' + (lista.length - 1) : ''),
+      onde: onde(base) + (lista.length > 1 ? ' ' + traduz('e mais {{n}}', { n: lista.length - 1 }) : ''),
     })
   }
   return out
@@ -322,13 +354,16 @@ function formula(pgs: Pagina[]): { formula: string; dica: string } {
   if (!top)
     return {
       formula: formulaDaMesa(lojaApp.get().mesaBruta),
-      dica: 'Os livros não trazem notação de dado; ficou a rolagem de agora.',
+      dica: traduz('Os livros não trazem notação de dado; ficou a rolagem de agora.'),
     }
   const [d, n] = top
   const f = d === '6' ? formulaDoD6(combos) : (FORMULA_DO_DADO[d] ?? '1d' + d)
   return {
     formula: f,
-    dica: 'O d' + d + ' aparece ' + n + ' vezes nos livros. {v} vira o valor do campo; ajuste ao jeito do sistema.',
+    dica: traduz('O d{{d}} aparece {{n}} vezes nos livros. {v} vira o valor do campo; ajuste ao jeito do sistema.', {
+      d,
+      n,
+    }),
   }
 }
 
@@ -350,12 +385,17 @@ function palavrasIgnoradas(b: TermosFicha): Set<string> {
 function camposDaLista(l: ListaLida, dono: Map<string, { n: number; gi: number }>): CampoAchado[] {
   return [...l.cand.values()]
     .filter((o) => o.n >= 2 && dono.get(norm(o.nome))?.gi === l.gi)
-    .sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome))
+    .sort((a, b) => b.n - a.n || compara(a.nome, b.nome))
     .slice(0, MAX_LISTA)
-    .sort((a, b) => a.nome.localeCompare(b.nome))
+    .sort((a, b) => compara(a.nome, b.nome))
     .map((o) => {
       const n = o.pags.size
-      return { rot: o.nome, tipo: l.g.tipo, n, onde: onde(o.pg) + (n > 1 ? ' e mais ' + (n - 1) : '') }
+      return {
+        rot: o.nome,
+        tipo: l.g.tipo,
+        n,
+        onde: onde(o.pg) + (n > 1 ? ' ' + traduz('e mais {{n}}', { n: n - 1 }) : ''),
+      }
     })
 }
 
@@ -399,9 +439,9 @@ export function analisa(ix: Indice): Leitura {
   const secoes: SecaoAchada[] = b.grupos.map((g, gi) => {
     if (g.modo === 'lista') {
       ls.push({ gi, cand: listas(pgs, parte(g.termos, ';'), ign, daFicha), g })
-      return { sec: g.sec || 'Geral', campos: [] }
+      return { sec: g.sec || traduz('Geral'), campos: [] }
     }
-    return { sec: g.sec || 'Geral', campos: camposPorNome(pgs, g, daFicha) }
+    return { sec: g.sec || traduz('Geral'), campos: camposPorNome(pgs, g, daFicha) }
   })
   pontuaSiglas(ls, sg)
   const dono = donosDasListas(ls)
@@ -412,7 +452,7 @@ export function analisa(ix: Indice): Leitura {
   const livres = FICHA_PADRAO.filter((x) => x.tipo === 'area')
   if (livres.length)
     secoes.push({
-      sec: 'Anotações',
+      sec: traduz('Anotações'),
       campos: livres.map((x) => ({ rot: x.rot, tipo: x.tipo, n: 0, onde: '', sec: x.sec })),
     })
   const fr = formula(pgs)

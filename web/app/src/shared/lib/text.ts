@@ -1,3 +1,5 @@
+import { porIdioma } from '@/shared/i18n/i18n'
+
 export function norm(s: unknown): string {
   return String(s ?? '')
     .toLowerCase()
@@ -13,10 +15,9 @@ export function plural(n: number, um: string, varios: string): string {
   return n + ' ' + (n === 1 ? um : varios)
 }
 
-export function juntaLista(l: string[]): string {
-  if (l.length < 2) return l[0] ?? ''
-  return l.slice(0, -1).join(', ') + ' e ' + l.at(-1)
-}
+const LISTA = porIdioma((l) => new Intl.ListFormat(l, { type: 'conjunction' }))
+
+export const juntaLista = (l: readonly string[]): string => LISTA().format(l)
 
 const metadeAlta = (ch: string | undefined): boolean => !!ch && /[\uD800-\uDBFF]/.test(ch)
 const metadeBaixa = (ch: string | undefined): boolean => !!ch && /[\uDC00-\uDFFF]/.test(ch)

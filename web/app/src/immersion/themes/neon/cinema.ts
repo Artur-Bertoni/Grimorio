@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import type { Cinema, DadosEvento, KitEfeitos } from '@/immersion/types'
 
 type Roteiro = { classe: string; linhas: string[]; titulo: string; sub?: string; barra?: boolean; fator?: number }
@@ -91,8 +92,12 @@ function cena(palco: HTMLElement, kit: KitEfeitos, r: Roteiro): Cinema {
 export function cenaCombate(palco: HTMLElement, _d: DadosEvento, kit: KitEfeitos): Cinema {
   return cena(palco, kit, {
     classe: 'nx-combate',
-    linhas: ['> assinatura hostil detectada', '> protocolo de defesa: ativo', '> canal da mesa: travado'],
-    titulo: 'Alerta de combate',
+    linhas: [
+      traduz('> assinatura hostil detectada'),
+      traduz('> protocolo de defesa: ativo'),
+      traduz('> canal da mesa: travado'),
+    ],
+    titulo: traduz('Alerta de combate'),
     fator: 0.95,
   })
 }
@@ -100,8 +105,8 @@ export function cenaCombate(palco: HTMLElement, _d: DadosEvento, kit: KitEfeitos
 export function cenaNivel(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos): Cinema {
   return cena(palco, kit, {
     classe: 'nx-nivel',
-    linhas: ['> pacote recebido', '> assinatura verificada', '> instalando atualização'],
-    titulo: 'Atualização instalada',
+    linhas: [traduz('> pacote recebido'), traduz('> assinatura verificada'), traduz('> instalando atualização')],
+    titulo: traduz('Atualização instalada'),
     sub: d.quem ?? '',
     barra: true,
     fator: 1.15,
@@ -111,8 +116,8 @@ export function cenaNivel(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos): 
 export function cenaSessao(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos): Cinema {
   return cena(palco, kit, {
     classe: 'nx-sessao',
-    linhas: ['> ligando os sistemas', '> rede da mesa: estável', '> abrindo o arquivo'],
-    titulo: d.titulo || 'Conexão estabelecida',
+    linhas: [traduz('> ligando os sistemas'), traduz('> rede da mesa: estável'), traduz('> abrindo o arquivo')],
+    titulo: d.titulo || traduz('Conexão estabelecida'),
     sub: d.numero ?? '',
     fator: 1.1,
   })

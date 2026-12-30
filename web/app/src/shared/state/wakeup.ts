@@ -1,3 +1,5 @@
+import { doSite } from '@/shared/i18n/site'
+import { t } from '@/shared/i18n/i18n'
 import { ErroApi } from '@/shared/lib/api'
 import { avisoAcao } from '@/shared/layers/layers'
 import { criaLoja } from './store'
@@ -8,7 +10,7 @@ const INTERVALO = 1500
 const MINIMO_NA_TELA = 3000
 const PRONTINHO_NA_TELA = 6000
 const ACORDOU_NO_LOGIN = 'grim_acordou'
-const PRONTINHO = 'Prontinho, o Grimório acordou. Boa sessão!'
+const PRONTINHO = () => t('Prontinho, o Grimório acordou. Boa sessão!')
 
 export const lojaDespertar = criaLoja<{ acordando: boolean }>({ acordando: false })
 
@@ -18,10 +20,10 @@ function pausa(ms: number): Promise<void> {
 
 export function avisaQueAcordou(): void {
   avisoAcao(
-    PRONTINHO,
-    'Apoiar o Grimório',
+    PRONTINHO(),
+    t('Apoiar o Grimório'),
     () => {
-      window.open('/sobre#apoie', '_blank', 'noopener')
+      window.open(doSite('/sobre#apoie'), '_blank', 'noopener')
     },
     { tipo: 'ok', duracao: PRONTINHO_NA_TELA },
   )

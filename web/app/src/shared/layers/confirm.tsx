@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { janela } from './layers'
 
 type Opcoes = { titulo?: string; detalhe?: string; sim?: string; nao?: string; perigo?: boolean }
@@ -11,7 +12,7 @@ export function confirmar(texto: string, o: Opcoes = {}): Promise<boolean> {
       fim(v)
     }
     const j = janela(
-      o.titulo ?? 'Confirmar',
+      o.titulo ?? t('Confirmar'),
       () => (
         <>
           <p className="lead confirmatx">{texto}</p>
@@ -26,7 +27,7 @@ export function confirmar(texto: string, o: Opcoes = {}): Promise<boolean> {
                 j.fechar()
               }}
             >
-              {o.nao ?? 'Cancelar'}
+              {o.nao ?? t('Cancelar')}
             </button>
             <span className="esp" />
             <button
@@ -38,7 +39,7 @@ export function confirmar(texto: string, o: Opcoes = {}): Promise<boolean> {
                 j.fechar()
               }}
             >
-              {o.sim ?? 'Confirmar'}
+              {o.sim ?? t('Confirmar')}
             </button>
           </div>
         </>

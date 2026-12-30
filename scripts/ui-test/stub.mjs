@@ -144,6 +144,7 @@ function zera() {
   for (const c of CAMPS) { c.capa = ''; c.rolagensAbertas = true; if (c.papel === 'MESTRE') Object.assign(c, { publica: false, vagas: 0, resumoPublico: '', frequencia: '', escondeLotada: false, jogadores: 1 }); }
   const mesaVazia = () => ({ json: JSON.stringify({ resumos: [], ev: [], npcs: [], locais: [], at: 0 }), versao: 1 });
   ST = {
+    agenda: [],
     guia: {
       1: { json: GUIA_TESTE, versao: 1 },
       2: { json: GUIA_BRANCO, versao: 1 },
@@ -151,7 +152,7 @@ function zera() {
     mesa: {
       1: mesaVazia(), 2: mesaVazia(),
       3: { json: JSON.stringify({ titulo: 'Onde eu jogo', tema: 'luar',
-        locais: [{ id: 'l9', nome: 'Pensao', img: 'img/npc-1.png', desc: 'Onde todos dormem.' }], resumos: [{ n: 1, titulo: 'O começo', data: '01/01/2026', texto: 'Aconteceu muita coisa.' }],
+        locais: [{ id: 'l9', nome: 'Pensao', img: 'img/npc-1.png', desc: 'Onde todos dormem.' }], resumos: [{ n: 1, titulo: 'O começo', data: '25/01/2026', texto: 'Aconteceu muita coisa.' }],
         ev: [], npcs: [{ id: 'n9', nome: 'Liberado', img: 'img/npc-1.png', desc: 'Um rosto conhecido.' }], at: 1 }), versao: 1 },
     },
     perfil: { id: 1, login: 'mestre', nome: 'Mestre de teste', admin: true, iaConfigurada: false, termosAceitosEm: Date.now(), emailConfirmado: false, envioEmail: false, foto: null, bio: '', sistemas: [], perfilTodas: false, telefone: '', discord: null, semSenha: false, discordDisponivel: true, google: null, googleDisponivel: true, mostraWhatsapp: true, mostraDiscord: true, mostraGoogle: false, perfilTema: '' },
@@ -163,7 +164,7 @@ function zera() {
     membros: [{ usuarioId: 1, nome: 'Mestre de teste', login: 'mestre', papel: 'MESTRE', dono: true },
               { usuarioId: 2, nome: 'Jogadora', login: 'jogadora', papel: 'JOGADOR', dono: false }],
     linkConvite: 'tok1', mural: [], notas: '', seq: 100, suporte: [], cheio: false, social: socialInicial(),
-    conquistas: { insignias: [], esconde: false, valores: {}, avisados: null }, apoiadores: [],
+    conquistas: { insignias: [], esconde: false, valores: {}, avisados: null }, apoiadores: [], denuncias: [], bloqueios: {}, registro: [], bloqueado: null,
     admCamps: [
       { id: 1, nome: 'Campanha de teste', sistema: 'd20 genérico', mestres: ['Mestre de teste'], dono: 'Mestre de teste', jogadores: 1, arquivos: 12, bytes: 9e8, conectados: 1, criadaEm: Date.now() - 864e6, acessadaEm: Date.now() - 36e5, arquivada: false },
       { id: 2, nome: 'Mesa em branco', sistema: '', mestres: ['Mestre de teste'], dono: 'Mestre de teste', jogadores: 0, arquivos: 3, bytes: 4e8, conectados: 0, criadaEm: Date.now() - 864e5, acessadaEm: Date.now() - 432e5, arquivada: false },
@@ -755,6 +756,7 @@ function paredesDeTeste(c) {
 function entraNoStub(c) {
   const f = new URLSearchParams(c.bruto.toString('utf8'));
   if (f.get('senha') !== 'certa!1') return nega(c.res, 401, 'login ou senha inválidos');
+  if (f.get('login') === 'bloqueada') return envia(c.res, 401, { erro: 'esta conta está bloqueada', codigo: 'conta-bloqueada', motivo: 'Ofensas na conversa.', ate: Date.now() + 26 * 36e5 });
   if (f.get('login') === 'duas' && !f.get('codigo')) { ST.segundaEtapa = true; return nega(c.res, 401, 'digite o código do app autenticador', 'duas-etapas'); }
   if (f.get('login') === 'duas' && f.get('codigo') !== '123456') return nega(c.res, 401, 'código errado ou vencido', 'codigo-errado');
   c.res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Set-Cookie': ['XSRF-TOKEN=t0; Path=/', 'GRIMORIO_LEMBRAR=teste; Path=/'] });
@@ -816,24 +818,30 @@ function mudaMidia(c) {
   if (fx && b.nome) fx.nome = b.nome;
   ok(c.res);
 }
+const CAMPOS_DO_PERFIL = {
+  bio: (v) => String(v).trim(), perfilTema: String, email: (v) => v, perfilTodas: Boolean, mostraWhatsapp: Boolean, mostraDiscord: Boolean, mostraGoogle: Boolean,
+};
+function gravaPerfil(b) {
+  for (const k of ['nome', 'idioma', 'fuso']) if (b[k]) ST.perfil[k] = b[k];
+  for (const [k, vira] of Object.entries(CAMPOS_DO_PERFIL)) if (b[k] != null) ST.perfil[k] = vira(b[k]);
+  if (Array.isArray(b.sistemas)) ST.perfil.sistemas = b.sistemas;
+}
+function gravaTelefone(t) {
+  if (t && !/^\+?\d{8,15}$/.test(t)) return false;
+  const comPais = t.startsWith('+') ? t : '+55' + t;
+  ST.perfil.telefone = t ? comPais : '';
+  return true;
+}
 function mudaPerfil(c) {
   const b = c.b;
   if (b.senhaNova && b.senhaAtual !== ST.senha) return envia(c.res, 403, { erro: 'a senha atual nao confere' });
   const trocaEmail = b.email != null && String(b.email).trim().toLowerCase() !== String(ST.perfil.email || '').toLowerCase();
   if (trocaEmail && !b.senhaNova && b.senhaAtual !== ST.senha) return nega(c.res, 403, 'para trocar o e-mail, confirme a senha atual', 'senha-atual');
-  if (b.nome) ST.perfil.nome = b.nome;
-  if (b.email != null) ST.perfil.email = b.email;
   if (b.senhaNova) ST.senha = b.senhaNova;
-  if (b.bio != null) ST.perfil.bio = String(b.bio).trim();
-  if (Array.isArray(b.sistemas)) ST.perfil.sistemas = b.sistemas;
-  if (b.perfilTodas != null) ST.perfil.perfilTodas = !!b.perfilTodas;
-  if (b.telefone != null) {
-    const t = String(b.telefone).replace(/[\s().-]/g, '');
-    if (t && !/^\+?\d{8,15}$/.test(t)) return envia(c.res, 400, { erro: 'o telefone precisa do DDD e só de números, como +55 11 91234-5678' });
-    ST.perfil.telefone = !t ? '' : t.startsWith('+') ? t : '+55' + t;
+  if (b.telefone != null && !gravaTelefone(String(b.telefone).replace(/[\s().-]/g, ''))) {
+    return envia(c.res, 400, { erro: 'o telefone precisa do DDD e só de números, como +55 11 91234-5678' });
   }
-  for (const k of ['mostraWhatsapp', 'mostraDiscord', 'mostraGoogle']) if (b[k] != null) ST.perfil[k] = !!b[k];
-  if (b.perfilTema != null) ST.perfil.perfilTema = String(b.perfilTema);
+  gravaPerfil(b);
   if (b.tourVisto) ST.perfil.toursVistos = [...new Set([...(ST.perfil.toursVistos || []), b.tourVisto])];
   envia(c.res, 200, { ...ST.perfil, senhaTrocada: !!b.senhaNova });
 }
@@ -933,7 +941,7 @@ function perfilDoStub(c) {
   else if (so.bloqueados.some(x => x.id === id)) amizade = 'bloqueado';
   const campanhas = eu ? CAMPS.map(x => ({ id: x.id, nome: x.nome, sistema: x.sistema || '', papel: x.papel, publica: !!x.publica, comum: false }))
     : [{ id: 1, nome: 'Campanha de teste', sistema: 'Sistema de teste', papel: 'JOGADOR', publica: false, comum: true }];
-  envia(c.res, 200, { id: p.id, nome: p.nome, login: p.login, foto: p.foto || null, bio: eu ? ST.perfil.bio : 'Gosto de mistério e de mesas longas.',
+  envia(c.res, 200, { id: p.id, nome: p.nome, login: p.login, foto: p.foto || null, selos: selosDoStub(p.id), falaComAdmin: !eu && ST.perfil.admin, bio: eu ? ST.perfil.bio : 'Gosto de mistério e de mesas longas.',
     sistemas: eu ? ST.perfil.sistemas : ['Sistema de teste'], eu, todas: eu ? ST.perfil.perfilTodas : false, campanhas, amizade, desde: Date.now() - 3e10, tema: eu ? ST.perfil.perfilTema || undefined : 'floresta', insignias: insigniasDoStub(eu),
     ...(amizade === 'amigo' ? { contato: { whatsapp: '5511912345678', discord: '123456789012345678', discordNome: 'jogadora' } } : {}) });
 }
@@ -945,14 +953,49 @@ function conquistasDoStub() {
     const valor = q.valores[id] ?? v;
     return { id, valor, nivel: limiares.filter(x => valor >= x).length, limiares };
   });
-  if (ST.apoiadores.includes(ST.perfil.id)) conquistas.push({ id: 'apoio', valor: 1, nivel: 1, limiares: [1], unica: true });
   q.avisados ??= Object.fromEntries(conquistas.map(c => [c.id, c.nivel]));
   const novas = conquistas.filter(c => c.nivel > (q.avisados[c.id] || 0)).map(c => ({ id: c.id, nivel: c.nivel }));
-  return { conquistas, insignias: q.insignias, esconde: q.esconde, maximo: 3, novas };
+  if (ST.apoiadores.includes(ST.perfil.id) && !q.avisados.apoio) novas.push({ id: 'apoio', nivel: 1 });
+  return { conquistas, insignias: q.insignias, esconde: q.esconde, maximo: 5, novas, mostraApoio: q.mostraApoio !== false,
+    selos: [{ id: 'admin', tem: ST.perfil.admin }, { id: 'apoio', tem: ST.apoiadores.includes(ST.perfil.id) }] };
 }
 function conquistasAvisadasStub(c) {
-  ST.conquistas.avisados = Object.fromEntries(conquistasDoStub().conquistas.map(x => [x.id, x.nivel]));
+  ST.conquistas.avisados = { ...Object.fromEntries(conquistasDoStub().conquistas.map(x => [x.id, x.nivel])), apoio: ST.apoiadores.includes(ST.perfil.id) ? 1 : 0 };
   ok(c.res);
+}
+function selosDoStub(id) {
+  const l = [];
+  if (id === ST.perfil.id ? ST.perfil.admin : USUARIOS.find(u => u.id === id)?.admin) l.push('admin');
+  if (ST.apoiadores.includes(id) && (id !== ST.perfil.id || ST.conquistas.mostraApoio !== false)) l.push('apoio');
+  return l;
+}
+function contasDoStub() {
+  return USUARIOS.map(u => ({ ...u, foto: null, denuncias: ST.denuncias.filter(d => d.alvo.id === u.id).length, apoiador: ST.apoiadores.includes(u.id),
+    ...(ST.bloqueios[u.id] ? { bloqueada: true, bloqueadaAte: ST.bloqueios[u.id].ate, bloqueioMotivo: ST.bloqueios[u.id].motivo } : {}) }));
+}
+function comSenhaStub(c, faz) {
+  if (c.b.senha !== ST.senha) return nega(c.res, 403, 'a senha não confere', 'senha-atual');
+  return envia(c.res, 200, faz());
+}
+function registraStub(acao, alvo, motivo = '') {
+  ST.registro.unshift({ id: ST.registro.length + 1, quem: ST.perfil.nome, acao, alvo, motivo, em: Date.now() });
+}
+function denunciaStub(c) {
+  const alvo = pessoaDoStub(Number(c.m[1]));
+  if (!alvo) return envia(c.res, 404, { erro: NAO_ACHEI });
+  if (!c.b.tipo) return envia(c.res, 400, { erro: 'escolha o motivo' });
+  const l = c.b.quantas > 0 ? (ST.social.conversas[c.m[1]] || []).slice(-c.b.quantas) : null;
+  const d = { id: ST.denuncias.length + 1, tipo: c.b.tipo, texto: c.b.texto || '', alvo: { id: alvo.id, nome: alvo.nome }, quem: { id: ST.perfil.id, nome: ST.perfil.nome },
+    ...(l ? { mensagens: l.map(m => ({ ...m, nome: pessoaDoStub(m.de)?.nome || ST.perfil.nome })) } : {}) };
+  ST.denuncias.push(d);
+  ST.suporte.push({ assunto: 'Denúncia: ' + alvo.nome, mensagem: d.texto || 'Sem texto.', contato: '', denuncia: d.id });
+  ok(c.res);
+}
+function editaMensagemStub(c) {
+  const m = (ST.social.conversas[c.m[1]] || []).find(x => x.id === Number(c.m[2]));
+  if (!m || m.de !== ST.perfil.id) return envia(c.res, 404, { erro: NAO_ACHEI });
+  Object.assign(m, { texto: String(c.b.texto || '').trim(), editada: true });
+  envia(c.res, 200, m);
 }
 function mudaContaStub(c) {
   const id = Number(c.m[1]);
@@ -969,11 +1012,12 @@ const nivelDoStub = id => conquistasDoStub().conquistas.find(x => x.id === id)?.
 function escolheConquistasStub(c) {
   if (Array.isArray(c.b.insignias)) {
     const l = [...new Set(c.b.insignias.map(String))];
-    if (l.length > 3) return nega(c.res, 400, 'escolha até 3 insígnias');
+    if (l.length > 5) return nega(c.res, 400, 'escolha até 5 insígnias');
     if (l.some(i => !nivelDoStub(i))) return nega(c.res, 400, 'essa insígnia ainda não foi conquistada');
     ST.conquistas.insignias = l;
   }
   if (typeof c.b.esconde === 'boolean') ST.conquistas.esconde = c.b.esconde;
+  if (typeof c.b.mostraApoio === 'boolean') ST.conquistas.mostraApoio = c.b.mostraApoio;
   envia(c.res, 200, conquistasDoStub());
 }
 function insigniasDoStub(eu) {
@@ -1022,9 +1066,11 @@ function mandaMensagemStub(c) {
   const texto = String(c.b.texto || '').trim();
   if (!texto) return envia(c.res, 400, { erro: 'escreva uma mensagem' });
   const m = { id: ++ST.seq, de: ST.perfil.id, texto, em: Date.now(), lida: false };
-  (ST.social.conversas[id] ??= []).push(m);
+  ST.social.conversas[id] ??= [];
+  ST.social.conversas[id].push(m);
   envia(c.res, 200, m);
 }
+const semMestre = p => ({ ...p, mestre: null, situacao: '' });
 function publicaStub(c) {
   const id = Number(c.m[1]);
   const k = new URL(c.req.url, 'http://x').searchParams.get('k');
@@ -1034,8 +1080,12 @@ function publicaStub(c) {
     return envia(c.res, 200, { ...p, convidado });
   }
   const p = ST.social.publicas.find(x => x.id === id);
-  if (!p) return envia(c.res, 404, { erro: NAO_ACHEI });
-  envia(c.res, 200, p);
+  if (p) return envia(c.res, 200, { ...p, aberta: true });
+  const minha = CAMPS.find(x => x.id === id);
+  if (!minha) return envia(c.res, 404, { erro: NAO_ACHEI });
+  const vagas = minha.vagas || 0, jogadores = minha.jogadores || 0;
+  envia(c.res, 200, { id, nome: minha.nome, sistema: minha.sistema || '', resumo: minha.resumoPublico || '', frequencia: minha.frequencia || '', capa: !!minha.capa,
+    tema: minha.temaPublico || minha.tema || '', vagas, jogadores, lotada: vagas > 0 && jogadores >= vagas, mestre: null, situacao: 'membro', convidado: false, aberta: !!minha.publica });
 }
 function entraPorConviteStub(c) {
   const id = Number(c.m[1]);
@@ -1070,7 +1120,7 @@ function decidePedidoStub(c) {
 }
 function divulgaStub(c) {
   const camp = CAMPS.find(x => x.id === Number(c.m[1]));
-  if (!camp || camp.papel !== 'MESTRE') return envia(c.res, 403, { codigo: 'proibido' });
+  if (camp?.papel !== 'MESTRE') return envia(c.res, 403, { codigo: 'proibido' });
   if (c.b.publica && !ST.perfil.email) return envia(c.res, 400, { erro: 'ponha um e-mail na sua conta antes de abrir a campanha', codigo: 'email-necessario' });
   if (c.b.publica && !String(c.b.resumo || '').trim()) return envia(c.res, 400, { erro: 'escreva um resumo antes de abrir a campanha' });
   Object.assign(camp, { publica: !!c.b.publica, vagas: Number(c.b.vagas) || 0, resumoPublico: c.b.resumo || '', frequencia: c.b.frequencia || '', escondeLotada: !!c.b.escondeLotada, temaPublico: c.b.tema || '' });
@@ -1131,7 +1181,11 @@ function saiDoGrupoStub(c) {
 const ROTAS = {
   GET: [
     ['/api/ping', c => envia(c.res, 200, { ok: true, csrf: 't0' })],
-    ['/api/sessao', c => envia(c.res, 200, { ...ST.perfil, campanhas: CAMPS })],
+    ['/api/sessao', c => (lerCookies(c.req.headers.cookie).VISITANTE ? envia(c.res, 401, { erro: 'não autenticado' }) : envia(c.res, 200, { ...ST.perfil, selos: selosDoStub(ST.perfil.id), campanhas: CAMPS }))],
+    ['/api/publico/sessao', c => envia(c.res, 200, { logado: !lerCookies(c.req.headers.cookie).VISITANTE })],
+    ['/api/publico/descobrir', c => envia(c.res, 200, ST.social.publicas.map(semMestre))],
+    [/^\/api\/publico\/descobrir\/(\d+)$/, c => { const p = ST.social.publicas.find(x => x.id === Number(c.m[1])); return p ? envia(c.res, 200, { ...semMestre(p), aberta: true }) : envia(c.res, 404, { erro: NAO_ACHEI }); }],
+    [/^\/api\/publico\/descobrir\/(\d+)\/capa$/, c => envia(c.res, 200, IMGS['pc-2.png'], 'image/png')],
     ['/api/campanhas', c => envia(c.res, 200, CAMPS)],
     ['/api/eu/eventos', eventosDaConta],
     ['/api/eu/pendencias', c => { const p = ST.social.pendencias; envia(c.res, 200, p); }],
@@ -1176,6 +1230,13 @@ const ROTAS = {
       const desde = Number(busca(c.req).get('desde') || 0);
       envia(c.res, 200, (ROLAGENS[c.m[1]] || []).filter(r => r.id > desde));
     }],
+    ['/api/eu/agenda', c => envia(c.res, 200, ST.agenda.map(encontroDoStub).filter(e => !e.passou).sort((a, b) => a.quando.localeCompare(b.quando))
+      .map(({ pessoas, ...e }) => ({ ...e, campanha: CAMPS.find(x => x.id === e.campanhaId)?.nome ?? '', mestre: e.campanhaId !== 3 })))],
+    [/^\/api\/c\/(\d+)\/agenda$/, c => envia(c.res, 200, ST.agenda.filter(e => e.campanhaId === Number(c.m[1])).map(encontroDoStub).sort((a, b) => a.quando.localeCompare(b.quando)))],
+    [/^\/api\/c\/(\d+)\/discord$/, c => envia(c.res, 200, canalDoStub())],
+    ['/__agenda', c => { ST.agenda = agendaInicial(); envia(c.res, 200, { ok: true }); }],
+    ['/__ultagenda', c => envia(c.res, 200, ST.ultAgenda || {})],
+    ['/__ultresumo', c => envia(c.res, 200, ST.ultResumoDiscord || {})],
     [/^\/api\/c\/(\d+)\/eventos$/, avisosAoVivo],
     [/^\/api\/c\/(\d+)\/trilha$/, c => envia(c.res, 200, trilhaDe(c.m[1]))],
     ['/__ulttrilha', c => envia(c.res, 200, ST.ultTrilha || {})],
@@ -1196,7 +1257,13 @@ const ROTAS = {
     ['/__ultconfig', c => envia(c.res, 200, ST.ultConfig || {})],
     ['/api/admin/sistema', c => envia(c.res, 200, sistemaDeTeste())],
     ['/api/admin/suporte', c => envia(c.res, 200, ST.suporte.map((x, i) => ({ id: i + 1, autor: 'Mestre de teste (mestre)', ...x, enviado: false, resolvido: !!x.resolvido, em: Date.now() })))],
-    ['/api/admin/usuarios', c => envia(c.res, 200, USUARIOS.map(u => ({ ...u, apoiador: ST.apoiadores.includes(u.id) })))],
+    ['/api/admin/usuarios', c => envia(c.res, 200, contasDoStub())],
+    [/^\/api\/admin\/denuncias\/(\d+)$/, c => { const d = ST.denuncias[Number(c.m[1]) - 1]; return d ? envia(c.res, 200, d) : envia(c.res, 404, { erro: NAO_ACHEI }); }],
+    [/^\/api\/admin\/conversas\/grupos/, c => envia(c.res, 200, ST.social.grupos.map(g => ({ id: g.id, nome: g.nome })))],
+    ['/api/admin/registro', c => envia(c.res, 200, ST.registro)],
+    ['/api/publico/bloqueio', c => (ST.bloqueado ? envia(c.res, 200, ST.bloqueado) : sem(c.res))],
+    ['/__bloqueios', c => envia(c.res, 200, ST.bloqueios)],
+    ['/__denuncias', c => envia(c.res, 200, ST.denuncias)],
     ['/api/admin/campanhas', c => envia(c.res, 200, ST.admCamps)],
     [/^\/midia\/c\d+\/pdf\/.+\.pdf$/, c => envia(c.res, 200, PDF3, 'application/pdf')],
     [/^\/midia\/c\d+\/audio\/.+$/, c => envia(c.res, 200, SOM, 'audio/wav')],
@@ -1210,7 +1277,7 @@ const ROTAS = {
   TESTE: [
     [/^\/__pendencia\/(pedido|amizade|decidido)$/, c => {
       const so = ST.social, quem = { id: 7, nome: 'Iara', login: 'iara', foto: null };
-      if (c.m[1] === 'pedido') { so.pendencias.pedidos.push({ id: ++ST.seq, campanhaId: 1, campanha: 'Campanha de teste', usuario: quem, mensagem: 'Posso entrar?' }); (so.pedidos[1] ??= []).push({ id: ST.seq, usuario: quem, mensagem: 'Posso entrar?', em: Date.now() }); }
+      if (c.m[1] === 'pedido') { so.pendencias.pedidos.push({ id: ++ST.seq, campanhaId: 1, campanha: 'Campanha de teste', usuario: quem, mensagem: 'Posso entrar?' }); so.pedidos[1] ??= []; so.pedidos[1].push({ id: ST.seq, usuario: quem, mensagem: 'Posso entrar?', em: Date.now() }); }
       else if (c.m[1] === 'amizade') { so.pendencias.amizades.push(quem); so.recebidos.push(quem); }
       else so.pendencias.decididos.push({ id: ++ST.seq, campanhaId: 3, campanha: 'Onde eu jogo', aceito: true });
       avisaConta({ tipo: c.m[1] === 'amizade' ? 'amizade' : c.m[1] });
@@ -1223,7 +1290,8 @@ const ROTAS = {
     }],
     [/^\/__mensagem\/(\d+)$/, c => {
       const m = { id: ++ST.seq, de: Number(c.m[1]), texto: 'Mensagem de teste', em: Date.now(), lida: false };
-      (ST.social.conversas[c.m[1]] ??= []).push(m);
+      ST.social.conversas[c.m[1]] ??= [];
+      ST.social.conversas[c.m[1]].push(m);
       const a = ST.social.amigos.find(x => x.id === Number(c.m[1]));
       if (a) a.naoLidas++;
       avisaConta({ tipo: 'mensagem', com: Number(c.m[1]), msg: m });
@@ -1269,13 +1337,28 @@ const ROTAS = {
       envia(c.res, 200, { login: l });
     }],
     ['/api/eu/conquistas', escolheConquistasStub],
+    [/^\/api\/conversas\/(\d+)\/(\d+)$/, editaMensagemStub],
     [/^\/api\/grupos\/(\d+)$/, c => { const g = grupoDoStub(c); if (g) { g.nome = String(c.b.nome || '').trim() || g.nome; envia(c.res, 200, resumoDoGrupo(g)); } }],
     [/^\/api\/grupos\/(\d+)\/dono$/, c => { const g = grupoDoStub(c); if (g) { g.dono = Number(c.b.id); ok(c.res); } }],
     [/^\/api\/campanhas\/(\d+)\/divulgacao$/, divulgaStub],
+    [/^\/api\/c\/(\d+)\/agenda\/(\d+)\/presenca$/, c => {
+      const e = ST.agenda.find(x => x.id === Number(c.m[2]));
+      if (c.b.resposta) e.resp[1] = c.b.resposta;
+      else delete e.resp[1];
+      envia(c.res, 200, { ok: true });
+    }],
+    [/^\/api\/c\/(\d+)\/agenda\/(\d+)$/, gravaEncontro],
+    [/^\/api\/c\/(\d+)\/discord$/, c => {
+      ST.canalDiscord = { ligado: true, avisos: c.b.avisos, falha: '' };
+      envia(c.res, 200, ST.canalDiscord);
+    }],
     [/^\/api\/campanhas\/(\d+)$/, mudaCampanha],
   ],
   POST: [
     ['/api/login', entraNoStub],
+    [/^\/api\/c\/(\d+)\/agenda$/, gravaEncontro],
+    [/^\/api\/c\/(\d+)\/discord\/teste$/, c => envia(c.res, 200, { ok: true, canal: canalDoStub() })],
+    [/^\/api\/c\/(\d+)\/discord\/resumo$/, c => { ST.ultResumoDiscord = c.b; envia(c.res, 200, { ok: true }); }],
     ['/api/publico/duas-etapas', c => {
       if (!ST.segundaEtapa) return nega(c.res, 410, 'o tempo para digitar o código acabou; entre de novo', 'vencido');
       if (c.b.codigo !== '123456') return nega(c.res, 401, 'código errado ou vencido', 'codigo-errado');
@@ -1292,6 +1375,15 @@ const ROTAS = {
       qr: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="white"/><path d="M1 1h2v2h-2z"/></svg>' })],
     ['/api/admin/duas-etapas/confirmar', c => (c.b.codigo === '123456' ? (ST.perfil.duasEtapas = true, envia(c.res, 200, { ativa: true })) : nega(c.res, 400, 'código errado; confira o relógio do aparelho e tente de novo'))],
     ['/api/admin/duas-etapas/desligar', c => (c.b.codigo === '123456' && c.b.senha === ST.senha ? (ST.perfil.duasEtapas = false, envia(c.res, 200, { ativa: false })) : nega(c.res, 403, 'senha ou código errado', 'proibido'))],
+    [/^\/api\/admin\/usuarios\/(\d+)\/bloqueio$/, c => { ST.bloqueios[c.m[1]] = { ate: c.b.ate ?? null, motivo: c.b.motivo }; ok(c.res); }],
+    [/^\/api\/usuarios\/(\d+)\/denuncia$/, denunciaStub],
+    ['/api/admin/segredo', c => comSenhaStub(c, () => { registraStub('ver-segredo', 'Segredo ' + c.b.qual); return { valor: 'segredo-de-' + c.b.qual }; })],
+    ['/api/admin/conversas/ler', c => comSenhaStub(c, () => {
+      const alvo = c.b.grupo ? 'Grupo ' + c.b.grupo : 'Conversa de ' + c.b.a + ' e ' + c.b.b;
+      registraStub('ler-conversa', alvo, c.b.motivo);
+      return { alvo, mais: false, mensagens: ST.social.conversas[2].map(m => ({ ...m, nome: 'Jogadora' })) };
+    })],
+    [/^\/__bloqueia-conta\/(\d+)$/, c => { ST.bloqueado = { erro: 'esta conta está bloqueada', codigo: 'conta-bloqueada', motivo: 'Ofensas na conversa.', ate: Number(c.m[1]) ? Date.now() + Number(c.m[1]) * 36e5 : null }; ok(c.res); }],
     ['/api/admin/suporte/teste', c => envia(c.res, 200, { para: 'suporte@exemplo.com' })],
     ['/api/campanhas', criaCampanha],
     ['/api/eu/conquistas/avisadas', conquistasAvisadasStub],
@@ -1349,8 +1441,11 @@ const ROTAS = {
     }],
   ],
   DELETE: [
+    [/^\/api\/admin\/usuarios\/(\d+)\/bloqueio$/, c => { delete ST.bloqueios[c.m[1]]; ok(c.res); }],
     ['/api/publico/duas-etapas', c => { ST.segundaEtapa = false; c.res.writeHead(204); c.res.end(); }],
     [/^\/api\/admin\/campanhas\/(\d+)$/, apagaCampanhaAdmin],
+    [/^\/api\/c\/(\d+)\/agenda\/(\d+)$/, c => { ST.agenda = ST.agenda.filter(e => e.id !== Number(c.m[2])); envia(c.res, 200, { ok: true }); }],
+    [/^\/api\/c\/(\d+)\/discord$/, c => { ST.canalDiscord = null; envia(c.res, 200, canalDoStub()); }],
     [/^\/api\/c\/(\d+)\/fichas\/(\d+)$/, c => { FICHAS[c.m[1]] = (FICHAS[c.m[1]] || []).filter(x => x.id !== Number(c.m[2])); sem(c.res); }],
     [/^\/api\/c\/\d+\/midia\/(\d+)$/, apagaMidia],
     [/^\/api\/c\/\d+\/mural\/(\d+)$/, c => { ST.mural = ST.mural.filter(x => x.id !== Number(c.m[1])); sem(c.res); }],
@@ -1371,34 +1466,97 @@ function casa(lista, c) {
   }
   return false;
 }
-const PUBLICAS = { '/inicio': 'pages/home.html', '/sobre': 'pages/about.html', '/novidades': 'pages/news.html', '/privacidade': 'pages/legal.html', '/termos': 'pages/legal.html', '/login': 'pages/login.html', '/guias/': 'pages/guides.html', '/sitemap.xml': 'meta/sitemap.xml' };
+const PUBLICAS = { '/': 'home', '/sobre': 'about', '/novidades': 'news', '/privacidade': 'legal', '/termos': 'legal', '/login': 'login', '/guias/': 'guides' };
 const GUIAS_VIRTUAIS = {
-  '/texts/guides/rascunho-de-teste.md': '---\ntitulo: "Rascunho de teste"\ndescricao: "Um guia que ainda não saiu."\natualizado: "2026-12-02"\nrascunho: true\n---\n\n## Ainda não\n\nTexto.\n',
+  '/texts/pt/guides/rascunho-de-teste.md': '---\ntitulo: "Rascunho de teste"\ndescricao: "Um guia que ainda não saiu."\natualizado: "2026-12-02"\nrascunho: true\n---\n\n## Ainda não\n\nTexto.\n',
 };
+function agendaInicial() {
+  const daqui = (h) => new Date(Date.now() + h * 36e5).toISOString();
+  return [
+    { id: 901, campanhaId: 1, titulo: 'Sessão 2', quando: daqui(100), minutos: 240, nota: 'Na casa da Rúbia. Tragam dados.', sessaoId: 's2', resp: { 2: 'vou', 5: 'talvez' } },
+    { id: 902, campanhaId: 3, titulo: 'Sessão 5', quando: daqui(30), minutos: 180, nota: '', sessaoId: '', resp: { 5: 'vou' } },
+  ];
+}
+const GENTE_DA_AGENDA = [
+  { id: 1, nome: 'Mestre', login: 'mestre', foto: null, mestre: true },
+  { id: 2, nome: 'Jogadora', login: 'jogadora', foto: null, mestre: false },
+  { id: 5, nome: 'Rúbia', login: 'rubia', foto: 'f5', mestre: false },
+  { id: 6, nome: 'Tomé', login: 'tome', foto: null, mestre: false },
+];
+function encontroDoStub({ resp, ...e }) {
+  return { ...e, passou: Date.parse(e.quando) + e.minutos * 6e4 < Date.now(), minha: resp[1] || '',
+    pessoas: GENTE_DA_AGENDA.map((p) => ({ ...p, mestre: e.campanhaId === 3 ? p.id === 5 : p.id === 1, resposta: resp[p.id] || '' })) };
+}
+function gravaEncontro(c) {
+  const cid = Number(c.m[1]);
+  const { titulo, quando, minutos, nota, sessaoId } = c.b;
+  ST.ultAgenda = c.b;
+  let e = ST.agenda.find((x) => x.id === Number(c.m[2]));
+  if (!e) {
+    e = { id: 910 + ST.agenda.length, campanhaId: cid, resp: {} };
+    ST.agenda.push(e);
+  }
+  Object.assign(e, { titulo, quando, minutos, nota, sessaoId });
+  avisa(cid, { tipo: 'agenda' });
+  envia(c.res, 200, { id: e.id });
+}
+const canalDoStub = () => ST.canalDiscord ?? { ligado: false, avisos: ['agenda', 'lembrete', 'resumo'], falha: '' };
+function paginaDaCampanha(url) {
+  const id = Number(/campanhas\/(\d+)\/pagina/.exec(url)?.[1]);
+  const c = ST.social.publicas.find((x) => x.id === id);
+  if (!c) return { existe: false };
+  return {
+    ...c, existe: true, descricao: c.resumo.slice(0, 150), paragrafos: c.resumo.split('\n').filter(Boolean),
+    sessoes: [{ n: '1', titulo: 'A chegada', paragrafos: ['O grupo entrou na vila debaixo de chuva.', 'Ninguém abriu a porta.'] }],
+  };
+}
+const idiomaDoEndereco = (p) => /^\/(pt|en|es)(?=\/|$)/.exec(p)?.[1] ?? '';
+const idiomaDoPedido = (c) => idiomaDoEndereco(c.p) || (String(c.req.headers['accept-language'] ?? '').split(',').map((x) => x.trim().slice(0, 2)).find((x) => ['pt', 'en', 'es'].includes(x)) ?? 'pt');
+const paginaNoIdioma = (nome, i) => 'pages/' + i + '/' + nome;
 function paginaDoSite(p) {
-  if (PUBLICAS[p]) return PUBLICAS[p];
-  if (/^\/guias\/[a-z0-9-]+$/.test(p)) return 'pages/guide.html';
+  if (p === '/sitemap.xml') return 'meta/sitemap.xml';
+  const i = idiomaDoEndereco(p);
+  if (!i) return null;
+  const resto = p.slice(3);
+  let nome = PUBLICAS[resto];
+  if (/^\/guias\/[a-z0-9-]+$/.test(resto)) nome = 'guide';
+  if (/^\/campanha\/\d+$/.test(resto)) nome = 'campaign';
+  return nome ? paginaNoIdioma(nome + '.html', i) : null;
+}
+function desvio(c) {
+  const { p } = c;
+  const busca = c.req.url.slice(p.length);
+  if (p === '/login') return [302, '/' + idiomaDoPedido(c) + '/login' + busca];
+  if (p === '/inicio') return [301, '/pt/' + busca];
+  if (p === '/guias') return [301, '/pt/guias/' + busca];
+  if (/^\/(sobre|novidades|privacidade|termos|cafe|guias\/.*|campanha\/\d+)$/.test(p)) return [301, '/pt' + c.req.url];
+  if (/^\/(pt|en|es)(\/guias)?$/.test(p)) return [301, p + '/' + busca];
+  if (/^\/(pt|en|es)\/inicio$/.test(p)) return [301, p.slice(0, 4) + busca];
   return null;
+}
+function mandaPagina(c, pagina, idioma) {
+  const ctx = { raiz: RAIZ, caminho: c.p, cookies: lerCookies(c.req.headers.cookie), env: { URL_PUBLICA: 'http://127.0.0.1:' + PORTA }, args: [], vars: {}, virtuais: GUIAS_VIRTUAIS, pedidos: paginaDaCampanha };
+  try {
+    const tipo = pagina.endsWith('.xml') ? 'application/xml; charset=utf-8' : 'text/html; charset=utf-8';
+    envia(c.res, 200, montaModelo(pagina, ctx), tipo);
+  } catch (e) {
+    if (!(e instanceof ErroHttp)) throw e;
+    envia(c.res, e.status, readFileSync(join(RAIZ, paginaNoIdioma('404.html', idioma))), 'text/html; charset=utf-8');
+  }
 }
 function arquivoDoSite(c) {
   const { p, res } = c;
   if (p.startsWith('/api/')) return envia(res, 200, {});
-  if (p === '/guias') { res.writeHead(301, { Location: '/guias/' }); return res.end(); }
+  const vai = desvio(c);
+  if (vai) { res.writeHead(vai[0], { Location: vai[1] }); return res.end(); }
+  const idioma = idiomaDoPedido(c);
   const pagina = paginaDoSite(p);
-  if (pagina) {
-    const ctx = { raiz: RAIZ, caminho: p, cookies: lerCookies(c.req.headers.cookie), env: { URL_PUBLICA: 'http://127.0.0.1:' + PORTA }, args: [], vars: {}, virtuais: GUIAS_VIRTUAIS };
-    try {
-      const tipo = pagina.endsWith('.xml') ? 'application/xml; charset=utf-8' : 'text/html; charset=utf-8';
-      return envia(res, 200, montaModelo(pagina, ctx), tipo);
-    } catch (e) {
-      if (!(e instanceof ErroHttp)) throw e;
-      return envia(res, e.status, readFileSync(join(RAIZ, 'pages', '404.html')), 'text/html; charset=utf-8');
-    }
-  }
-  if (/^\/(components\/site-|texts\/)/.test(p)) return envia(res, 404, 'nao achei', 'text/plain');
+  if (pagina) return mandaPagina(c, pagina, idioma);
+  if (/^\/(pt|en|es)\/cafe$/.test(p)) return envia(res, 418, readFileSync(join(RAIZ, paginaNoIdioma('418.html', idioma))), 'text/html; charset=utf-8');
+  if (/^\/(components|texts)\//.test(p)) return envia(res, 404, 'nao achei', 'text/plain');
   let rel = decodeURIComponent(p).replace(/^\/+/, '');
   let base = RAIZ;
-  if (p === '/' || p === '') { base = APP; rel = 'index.html'; }
+  if (p === '/' || p === '' || p === '/campanhas') { base = APP; rel = 'index.html'; }
   else if (p.startsWith('/app/')) { base = APP; rel = rel.slice(4); }
   else if (p === '/favicon.ico') rel = 'images/favicon.ico';
   const f = join(base, rel);
@@ -1435,7 +1593,7 @@ async function atende(req, res) {
   padraoDoMetodo(c);
 }
 
-http.createServer((req, res) => {
+http.createServer({ keepAliveTimeout: 60000 }, (req, res) => {
   atende(req, res).catch(e => envia(res, 500, { erro: String(e?.message || e) }));
 }).listen(PORTA, '127.0.0.1', () => {
   if (!existsSync(RAIZ)) { console.error('nao achei o site em ' + RAIZ); process.exit(1); }

@@ -17,8 +17,8 @@
     function gira(){
       if(conta<passos){ numero.textContent=String(1+Math.floor(Math.random()*20)); conta++; setTimeout(gira,90); return; }
       numero.textContent=String(valor);
-      if(dito)dito.textContent="Saiu "+valor+". Voltando ao início.";
-      setTimeout(function(){ location.href="/"; },quieto?600:900);
+      if(dito)dito.textContent=T("Saiu {0}. Voltando ao início.",valor);
+      setTimeout(function(){ location.href=document.querySelector(".volta").href; },quieto?600:900);
     }
     gira();
   });

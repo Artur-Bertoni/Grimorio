@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { api, mensagemDeErro } from '@/shared/lib/api'
@@ -30,9 +31,10 @@ type Cartao = { mostra?: boolean } & (
 const ESPERA_AO_ABRIR = 1500
 
 function rotuloDoCartao(c: Cartao): string {
-  if (c.tipo === 'pedido') return 'Pedido de ' + c.x.usuario.nome + ' para ' + c.x.campanha
-  if (c.tipo === 'amizade') return 'Pedido de amizade de ' + c.x.nome
-  return 'Resposta de ' + c.x.campanha
+  if (c.tipo === 'pedido')
+    return traduz('Pedido de {{nome}} para {{campanha}}', { nome: c.x.usuario.nome, campanha: c.x.campanha })
+  if (c.tipo === 'amizade') return traduz('Pedido de amizade de {{nome}}', { nome: c.x.nome })
+  return traduz('Resposta de {{campanha}}', { campanha: c.x.campanha })
 }
 const NO_MAXIMO = 4
 
@@ -40,7 +42,7 @@ let buscando = false
 let poeDeMostra: ((c: Cartao) => void) | null = null
 
 export function mostraPendencia(tipo: 'pedido' | 'amizade' | 'decidido'): void {
-  const quem: Pessoa = { id: 0, nome: 'Aria Vento-Norte', login: 'aria' }
+  const quem: Pessoa = { id: 0, nome: traduz('Aria Vento-Norte'), login: 'aria' }
   const k = 'mostra-' + tipo + '-' + Date.now()
   if (tipo === 'pedido')
     poeDeMostra?.({
@@ -50,14 +52,19 @@ export function mostraPendencia(tipo: 'pedido' | 'amizade' | 'decidido'): void {
       x: {
         id: 0,
         campanhaId: 0,
-        campanha: 'A Cripta Esquecida',
+        campanha: traduz('A Cripta Esquecida'),
         usuario: quem,
-        mensagem: 'Jogo há dois anos, adoro investigação.',
+        mensagem: traduz('Jogo há dois anos, adoro investigação.'),
       },
     })
   else if (tipo === 'amizade') poeDeMostra?.({ k, mostra: true, tipo, x: quem })
   else
-    poeDeMostra?.({ k, mostra: true, tipo, x: { id: 0, campanhaId: 0, campanha: 'A Cripta Esquecida', aceito: true } })
+    poeDeMostra?.({
+      k,
+      mostra: true,
+      tipo,
+      x: { id: 0, campanhaId: 0, campanha: traduz('A Cripta Esquecida'), aceito: true },
+    })
 }
 
 function marcaVistas(p: Pendencias): void {
@@ -92,7 +99,12 @@ function decide(x: PedidoVisto, aceitar: boolean): Promise<void> {
     method: 'POST',
   })
     .then(() => {
-      aviso(aceitar ? x.usuario.nome + ' entrou em ' + x.campanha : 'Pedido recusado', 'ok')
+      aviso(
+        aceitar
+          ? traduz('{{nome}} entrou em {{campanha}}', { nome: x.usuario.nome, campanha: x.campanha })
+          : traduz('Pedido recusado'),
+        'ok',
+      )
       return recarregaSessao()
     })
     .then(() => undefined)
@@ -108,22 +120,20 @@ function Conteudo({ c, tira }: Readonly<{ c: Cartao; tira: () => void }>) {
         <button
           type="button"
           className="pdfoto"
-          aria-label={'Perfil de ' + x.usuario.nome}
+          aria-label={traduz('Perfil de {{nome}}', { nome: x.usuario.nome })}
           onClick={(e) => abrePerfil(x.usuario.id, e.currentTarget)}
         >
           <Avatar p={x.usuario} />
         </button>
         <span className="nvtx">
-          <b>
-            {x.usuario.nome} quer entrar em {x.campanha}
-          </b>
+          <b>{traduz('{{nome}} quer entrar em {{campanha}}', { nome: x.usuario.nome, campanha: x.campanha })}</b>
           {x.mensagem && <span className="pdmsg">“{x.mensagem}”</span>}
           <span className="linha">
             <button type="button" className="btn m" onClick={() => void decide(x, true).then(tira)}>
-              Aceitar
+              {traduz('Aceitar')}
             </button>
             <button type="button" className="btn fant m" onClick={() => void decide(x, false).then(tira)}>
-              Recusar
+              {traduz('Recusar')}
             </button>
           </span>
         </span>
@@ -137,24 +147,24 @@ function Conteudo({ c, tira }: Readonly<{ c: Cartao; tira: () => void }>) {
         <button
           type="button"
           className="pdfoto"
-          aria-label={'Perfil de ' + x.nome}
+          aria-label={traduz('Perfil de {{nome}}', { nome: x.nome })}
           onClick={(e) => abrePerfil(x.id, e.currentTarget)}
         >
           <Avatar p={x} />
         </button>
         <span className="nvtx">
-          <b>{x.nome} quer ser seu amigo</b>
+          <b>{traduz('{{nome}} quer ser seu amigo', { nome: x.nome })}</b>
           {x.nota && <span className="sclnotatxt">{'“' + x.nota + '”'}</span>}
           <span className="linha">
             <button type="button" className="btn m" onClick={() => void aceitaAmizade(x.id).then(tira)}>
-              Aceitar
+              {traduz('Aceitar')}
             </button>
             <button
               type="button"
               className="btn fant m"
-              onClick={() => void desfazAmizade(x.id, 'Pedido recusado').then(tira)}
+              onClick={() => void desfazAmizade(x.id, traduz('Pedido recusado')).then(tira)}
             >
-              Recusar
+              {traduz('Recusar')}
             </button>
           </span>
         </span>
@@ -164,7 +174,11 @@ function Conteudo({ c, tira }: Readonly<{ c: Cartao; tira: () => void }>) {
   const x = c.x
   return (
     <span className="nvtx">
-      <b>{x.aceito ? 'Você entrou em ' + x.campanha : 'O pedido para ' + x.campanha + ' não foi aceito'}</b>
+      <b>
+        {x.aceito
+          ? traduz('Você entrou em {{campanha}}', { campanha: x.campanha })
+          : traduz('O pedido para {{campanha}} não foi aceito', { campanha: x.campanha })}
+      </b>
       {x.aceito && (
         <span className="linha">
           <button
@@ -175,7 +189,7 @@ function Conteudo({ c, tira }: Readonly<{ c: Cartao; tira: () => void }>) {
               navega({ tela: 'campanha', cid: x.campanhaId, view: 'diario', sub: '', extra: '' })
             }}
           >
-            Abrir a campanha
+            {traduz('Abrir a campanha')}
           </button>
         </span>
       )}
@@ -184,9 +198,10 @@ function Conteudo({ c, tira }: Readonly<{ c: Cartao; tira: () => void }>) {
 }
 
 function tituloDeMostra(c: Cartao): string {
-  if (c.tipo === 'pedido') return c.x.usuario.nome + ' quer entrar em ' + c.x.campanha
-  if (c.tipo === 'amizade') return c.x.nome + ' quer ser seu amigo'
-  return 'Você entrou em ' + c.x.campanha
+  if (c.tipo === 'pedido')
+    return traduz('{{nome}} quer entrar em {{campanha}}', { nome: c.x.usuario.nome, campanha: c.x.campanha })
+  if (c.tipo === 'amizade') return traduz('{{nome}} quer ser seu amigo', { nome: c.x.nome })
+  return traduz('Você entrou em {{campanha}}', { campanha: c.x.campanha })
 }
 
 function ConteudoDeMostra({ c, tira }: Readonly<{ c: Cartao; tira: () => void }>) {
@@ -203,11 +218,11 @@ function ConteudoDeMostra({ c, tira }: Readonly<{ c: Cartao; tira: () => void }>
         {c.tipo === 'pedido' && <span className="pdmsg">“{c.x.mensagem}”</span>}
         <span className="linha">
           <button type="button" className="btn m" onClick={tira}>
-            {c.tipo === 'decidido' ? 'Abrir a campanha' : 'Aceitar'}
+            {c.tipo === 'decidido' ? traduz('Abrir a campanha') : traduz('Aceitar')}
           </button>
           {c.tipo !== 'decidido' && (
             <button type="button" className="btn fant m" onClick={tira}>
-              Recusar
+              {traduz('Recusar')}
             </button>
           )}
         </span>
@@ -249,7 +264,11 @@ export function AvisosDePedidos() {
             const poe = () => {
               marca()
               som('pedido')
-              anunciar(novos.length === 1 ? 'Você tem um aviso novo' : 'Você tem ' + novos.length + ' avisos novos')
+              anunciar(
+                novos.length === 1
+                  ? traduz('Você tem um aviso novo')
+                  : traduz('Você tem {{n}} avisos novos', { n: novos.length }),
+              )
               setCartoes((l) => juntaCartoes(novos, l))
             }
             if (!vez) respondeNaEntrada(uid, 'pedidos', novos.length ? poe : null)
@@ -292,8 +311,8 @@ export function AvisosDePedidos() {
             <button
               type="button"
               className="btn fant m ico"
-              aria-label="Fechar o aviso"
-              title="Fechar"
+              aria-label={traduz('Fechar o aviso')}
+              title={traduz('Fechar')}
               onClick={() => tira(c.k)}
             >
               <IconeFechar />

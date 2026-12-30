@@ -1,4 +1,4 @@
-@layer pagina, app;
+@layer cursor, pagina, app;
 @import './tokens.css' layer(app);
 @import './base.css' layer(app);
 @import './controls.css' layer(app);

@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { criaLoja, gravarLocal, lerLocal, useLoja } from '@/shared/state/store'
 import { intensidadeAgora, lojaNivel } from '@/motion/level'
 import { cursorPermitido } from './cursor'
@@ -10,13 +11,27 @@ type Preferencias = Record<Chave, boolean>
 const CHAVE = 'grim_imersao'
 
 export const ROTULOS: Record<Chave, string> = {
-  particulas: 'Partículas e ambiente',
-  cursor: 'Cursor do tema',
-  tremor: 'Tremor da tela',
-  flashes: 'Clarões',
-  cinemas: 'Cenas de momentos',
-  dados: 'Dados em 3D',
-  murmurio: 'Murmúrio nos grandes momentos',
+  get particulas() {
+    return t('Partículas e ambiente')
+  },
+  get cursor() {
+    return t('Cursor do tema')
+  },
+  get tremor() {
+    return t('Tremor da tela')
+  },
+  get flashes() {
+    return t('Clarões')
+  },
+  get cinemas() {
+    return t('Cenas de momentos')
+  },
+  get dados() {
+    return t('Dados em 3D')
+  },
+  get murmurio() {
+    return t('Murmúrio nos grandes momentos')
+  },
 }
 
 const PADRAO: Preferencias = {

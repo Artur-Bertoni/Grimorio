@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { Logo } from '@/shared/ui/Logo'
 import { abrirSuporte } from './support'
 import { som } from '@/motion/sounds'
@@ -10,14 +11,14 @@ export function avisoArmazenamento(): void {
   ultimo = Date.now()
   som('min')
   const j = janela(
-    'Armazenamento cheio',
+    t('Armazenamento cheio'),
     () => (
       <div className="cheio">
         <div className="cheioicone">
           <Logo />
         </div>
-        <h4>O espaço acabou</h4>
-        <p>Não dá para enviar arquivos agora. Nada foi perdido.</p>
+        <h4>{t('O espaço acabou')}</h4>
+        <p>{t('Não dá para enviar arquivos agora. Nada foi perdido.')}</p>
         <div className="addrow">
           <button
             type="button"
@@ -26,15 +27,15 @@ export function avisoArmazenamento(): void {
             onClick={() => {
               j.fechar()
               abrirSuporte({
-                assunto: 'Armazenamento cheio',
-                mensagem: 'Tentei enviar um arquivo e o app avisou que o espaço acabou.',
+                assunto: t('Armazenamento cheio'),
+                mensagem: t('Tentei enviar um arquivo e o app avisou que o espaço acabou.'),
               })
             }}
           >
-            Falar com o suporte
+            {t('Falar com o suporte')}
           </button>
           <button type="button" className="btn sec" id="chOk" onClick={() => j.fechar()}>
-            Entendi
+            {t('Entendi')}
           </button>
         </div>
       </div>

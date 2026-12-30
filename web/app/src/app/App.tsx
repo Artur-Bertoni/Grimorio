@@ -1,3 +1,4 @@
+import { doSite } from '@/shared/i18n/site'
 import { Carregando } from '@/shared/ui/loading'
 import { chaveDeNovidade, lembraCampanha } from '@/shared/navigation/go-to'
 import { marcaVisto, piscaNovidade } from '@/shared/lib/news-marks'
@@ -17,19 +18,25 @@ import {
 import { Cabeca } from '@/shared/ui/page'
 import { ligaAoVivo } from '@/shared/state/live'
 import { entraNaCampanha, saiDaCampanha, useApp, useVocab, type Papel } from '@/shared/state/state'
+import { useIdioma, t as traduz } from '@/shared/i18n/i18n'
 import { ESTREITA, useMedia } from '@/shared/lib/viewport'
 import { Rolagens } from '@/features/dice/dice-window'
 import { Camadas } from '@/shared/layers/LayerHost'
 import { Momentos } from '@/immersion/moment-effects'
 import { AvisoDeNovidades } from '@/shared/layers/news-notice'
 import { NovoAceiteDosTermos } from '@/shared/layers/terms-notice'
+import { AvisoDaAgenda } from '@/features/schedule/ScheduleNotice'
+import { t } from '@/shared/i18n/i18n'
+import { aplicaPartesNovas, ligaParte, nomeDaParte, parteDaTela, usePartesDesligadas } from '@/shared/state/parts'
 import { AvisosDePedidos } from '@/features/social/PendingNotice'
 import { AvisoDeInstalar } from '@/features/install/InstallNotice'
 import { AvisoDeConquistas } from '@/features/social/achievement-notice'
 import { ligaConta } from '@/features/social/social-state'
 import { registraServico } from '@/features/social/push'
 import { Despertar } from '@/shared/layers/wakeup'
-import { aviso } from '@/shared/layers/layers'
+import { aviso, lojaCamadas } from '@/shared/layers/layers'
+import { enderecoDoLogin } from '@/shared/layers/login-invite'
+import { abreMundos, mundosVistos } from '@/immersion/visitor-worlds'
 import { focar } from '@/shared/layers/focus'
 import { fechaEdicao } from '@/shared/edit/inline'
 import { Campanhas } from '@/features/campaigns/CampaignList'
@@ -42,6 +49,7 @@ import { Troca } from '@/shared/ui/stage'
 import {
   abaDaRota,
   abasDaCampanha,
+  semPartes,
   atualizaRota,
   abasNoCelular,
   chaveDaTela,
@@ -105,11 +113,11 @@ function telaDaCampanha(r: Rota, papel: Papel | null): ReactNode {
 function TelaDeErro({ texto }: Readonly<{ texto: string }>) {
   return (
     <>
-      <Cabeca eyebrow="Grimório" titulo="Não deu para abrir" />
-      <p className="lead">{texto || 'Algo deu errado.'}</p>
+      <Cabeca eyebrow={traduz('Grimório')} titulo={traduz('Não deu para abrir')} />
+      <p className="lead">{texto || traduz('Algo deu errado.')}</p>
       <div className="linha">
         <button type="button" className="btn" onClick={() => location.reload()}>
-          Tentar de novo
+          {traduz('Tentar de novo')}
         </button>
       </div>
     </>
@@ -184,8 +192,8 @@ function useDeslize(ativo: boolean, troca: (sinal: 1 | -1) => void): void {
 /* ---------- APP ---------- */
 
 function tituloDaTela(r: Rota, abas: Aba[], sessao: string): string {
-  if (r.tela === 'campanhas') return r.sub === 'descobrir' ? 'Descobrir' : 'Suas campanhas'
-  if (r.tela === 'configuracoes' || r.tela === 'administracao' || r.view === 'ajustes') return 'Configurações'
+  if (r.tela === 'campanhas') return r.sub === 'descobrir' ? traduz('Descobrir') : traduz('Suas campanhas')
+  if (r.tela === 'configuracoes' || r.tela === 'administracao' || r.view === 'ajustes') return traduz('Configurações')
   if (r.view === 'sessao') return sessao
   return abas[abaDaRota(r, abas)]?.rotulo ?? ''
 }
@@ -198,42 +206,64 @@ function rolaPara(y: number): void {
 const SUPORTE: Rota = { tela: 'configuracoes', sub: 'suporte' }
 
 function Rodape() {
+  const visitante = useApp((e) => e.visitante)
   return (
     <footer className="rodape" id="rodape">
-      <nav className="rdlinks" aria-label="Rodapé">
-        <a
-          href={formatarRota(SUPORTE)}
-          onClick={(e) => {
-            e.preventDefault()
-            navega(SUPORTE)
-          }}
-        >
-          Suporte
+      <nav className="rdlinks" aria-label={traduz('Rodapé')}>
+        {!visitante && (
+          <a
+            href={formatarRota(SUPORTE)}
+            onClick={(e) => {
+              e.preventDefault()
+              navega(SUPORTE)
+            }}
+          >
+            {traduz('Suporte')}
+          </a>
+        )}
+        <a href={doSite('/guias/')} target="_blank" rel="noopener">
+          {traduz('Guias')}
         </a>
-        <a href="/guias/" target="_blank" rel="noopener">
-          Guias
+        <a href={doSite('/sobre')} target="_blank" rel="noopener">
+          {traduz('Sobre')}
         </a>
-        <a href="/sobre" target="_blank" rel="noopener">
-          Sobre
+        <a href={doSite('/novidades')} target="_blank" rel="noopener">
+          {traduz('Novidades')}
         </a>
-        <a href="/novidades" target="_blank" rel="noopener">
-          Novidades
+        <a href={doSite('/sobre#apoie')} target="_blank" rel="noopener">
+          {traduz('Apoie o Grimório')}
         </a>
-        <a href="/sobre#apoie" target="_blank" rel="noopener">
-          Apoie o Grimório
+        <a href={doSite('/privacidade')} target="_blank" rel="noopener">
+          {traduz('Privacidade')}
         </a>
-        <a href="/privacidade" target="_blank" rel="noopener">
-          Privacidade
-        </a>
-        <a href="/termos" target="_blank" rel="noopener">
-          Termos de uso
+        <a href={doSite('/termos')} target="_blank" rel="noopener">
+          {traduz('Termos de uso')}
         </a>
       </nav>
     </footer>
   )
 }
 
-export function App() {
+/* ---------- SEM CONTA ---------- */
+
+const SO_COM_CONTA: ReadonlySet<Rota['tela']> = new Set(['campanha', 'administracao'])
+const ESPERA_DOS_MUNDOS = 1500
+
+function useVisitante(rota: Rota): void {
+  const visitante = useApp((e) => e.visitante)
+  useEffect(() => {
+    if (visitante && SO_COM_CONTA.has(rota.tela)) location.replace(enderecoDoLogin(formatarRota(rota)))
+  }, [visitante, rota])
+  useEffect(() => {
+    if (!visitante || rota.tela !== 'campanhas' || mundosVistos()) return undefined
+    const t = setTimeout(() => {
+      if (!mundosVistos() && !lojaCamadas.get().lista.length) abreMundos()
+    }, ESPERA_DOS_MUNDOS)
+    return () => clearTimeout(t)
+  }, [visitante, rota.tela])
+}
+
+function Aplicativo() {
   const nav = useNav()
   const fase = useApp((e) => e.fase)
   const erro = useApp((e) => e.erro)
@@ -246,14 +276,17 @@ export function App() {
   const estreita = useMedia(ESTREITA)
 
   const rota = nav.rota
+  useVisitante(rota)
+  const visitante = useApp((e) => e.visitante)
   const daRota = rota.tela === 'campanha' ? campanhas.find((c) => c.id === rota.cid) : undefined
   const papel = daRota?.papel ?? null
   const efetiva = useMemo(() => normalizaRota(atualizaRota(rota), papel), [rota, papel])
+  const partesOff = usePartesDesligadas()
   const abas = useMemo(() => {
     if (efetiva.tela !== 'campanha') return []
-    const todas = abasDaCampanha(papel, Vm, vmin)
+    const todas = semPartes(abasDaCampanha(papel, Vm, vmin), partesOff)
     return estreita ? abasNoCelular(todas, papel) : todas
-  }, [efetiva.tela, papel, Vm, vmin, estreita])
+  }, [efetiva.tela, papel, Vm, vmin, estreita, partesOff])
   const chave = fase === 'erro' ? 'erro' : chaveDaTela(efetiva)
 
   const [palco, setPalco] = useState({ chave, rota: efetiva, dir: NENHUMA })
@@ -271,6 +304,7 @@ export function App() {
 
   useEffect(() => {
     if (fase !== 'pronto') return
+    if (visitante) return
     if (rota.tela !== 'campanha') {
       if (cid !== null) saiDaCampanha()
       return
@@ -279,11 +313,23 @@ export function App() {
     entraNaCampanha(rota.cid)
       .then((ok) => {
         if (ok) return
-        aviso('Essa campanha não está na sua lista.', 'aviso')
+        aviso(traduz('Essa campanha não está na sua lista.'), 'aviso')
         navega({ tela: 'campanhas' }, { substitui: true })
       })
       .catch(() => undefined)
-  }, [fase, rota, cid])
+  }, [fase, visitante, rota, cid])
+
+  const temMesa = useApp((e) => !!e.mesaBruta)
+  useEffect(() => {
+    if (cid === null || !temMesa || efetiva.tela !== 'campanha' || efetiva.cid !== cid) return
+    aplicaPartesNovas(cid)
+    const parte = parteDaTela(efetiva.view)
+    if (parte && ligaParte(parte))
+      aviso(
+        t('{{parte}}: ligada nesta {{campanha}}', { parte: nomeDaParte(parte, vmin), campanha: vmin('campanha') }),
+        'ok',
+      )
+  }, [cid, temMesa, efetiva, vmin])
 
   useEffect(() => {
     if (cid === null) return
@@ -297,8 +343,8 @@ export function App() {
   }, [fase, uid])
 
   useEffect(() => {
-    if (fase === 'pronto') preCarregaTelas()
-  }, [fase])
+    if (fase === 'pronto' && !visitante) preCarregaTelas()
+  }, [fase, visitante])
 
   useEffect(() => {
     if (cid !== null && mesa === null) return
@@ -332,7 +378,7 @@ export function App() {
 
   const titulo = tituloDaTela(efetiva, abas, V('sessao'))
   useEffect(() => {
-    document.title = [titulo, daRota?.nome, 'Grimório'].filter(Boolean).join(' · ')
+    document.title = [titulo, daRota?.nome, traduz('Grimório')].filter(Boolean).join(' · ')
   }, [titulo, daRota?.nome])
 
   const trocaDeAba = useCallback(
@@ -350,7 +396,9 @@ export function App() {
     if (efetiva.tela === 'campanhas') return <Campanhas />
     if (efetiva.tela === 'configuracoes' || efetiva.tela === 'administracao' || efetiva.view === 'ajustes')
       return <Configuracoes rota={efetiva} />
-    return telaDaCampanha(efetiva, papel) ?? <TelaPendente eyebrow={daRota?.nome ?? 'Grimório'} titulo={titulo} />
+    return (
+      telaDaCampanha(efetiva, papel) ?? <TelaPendente eyebrow={daRota?.nome ?? traduz('Grimório')} titulo={titulo} />
+    )
   }
 
   return (
@@ -364,7 +412,7 @@ export function App() {
             focar(document.getElementById('view'))
           }}
         >
-          Pular para o conteúdo
+          {traduz('Pular para o conteúdo')}
         </a>
         <div className="atmo" aria-hidden="true">
           <i className="luz" />
@@ -391,6 +439,7 @@ export function App() {
       <NovoAceiteDosTermos />
       <AvisoDeNovidades />
       <AvisosDePedidos />
+      <AvisoDaAgenda />
       <AvisoDeInstalar />
       <AvisoDeConquistas />
       <Momentos />
@@ -401,4 +450,8 @@ export function App() {
       <div className="sr-only" id="alerta" role="alert" />
     </>
   )
+}
+
+export function App() {
+  return <Aplicativo key={useIdioma()} />
 }

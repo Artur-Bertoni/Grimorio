@@ -1,9 +1,9 @@
 import { lojaApp } from './app-store'
 import { criaLoja, useLoja } from './store'
 
-type Estado = { ok: boolean; mesa: number; rolagem: number }
+type Estado = { ok: boolean; mesa: number; rolagem: number; agenda: number }
 
-export const lojaAoVivo = criaLoja<Estado>({ ok: false, mesa: 0, rolagem: 0 })
+export const lojaAoVivo = criaLoja<Estado>({ ok: false, mesa: 0, rolagem: 0, agenda: 0 })
 
 let cidFonte: number | null = null
 

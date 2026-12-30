@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Rajada, Rotulos } from '@/immersion/types'
 import ambiente from './ambient'
@@ -11,17 +12,39 @@ import './theme.css'
 /* ---------- PALAVRAS ---------- */
 
 const ROTULOS: Rotulos = {
-  critico: 'Sopro de fogo',
-  falha: 'Escama partida',
-  combate: 'O dragão desperta',
-  vitoria: 'As chamas baixam',
-  nivel: 'A lenda cresce',
-  queda: 'Cinzas ao vento',
-  descanso: 'Brasas que dormem',
-  mensagem: 'Recado no vento',
-  carregando: 'Atiçando as brasas',
-  despertando: 'O dragão abre um olho',
-  salvou: 'Gravado na escama',
+  get critico() {
+    return t('Sopro de fogo')
+  },
+  get falha() {
+    return t('Escama partida')
+  },
+  get combate() {
+    return t('O dragão desperta')
+  },
+  get vitoria() {
+    return t('As chamas baixam')
+  },
+  get nivel() {
+    return t('A lenda cresce')
+  },
+  get queda() {
+    return t('Cinzas ao vento')
+  },
+  get descanso() {
+    return t('Brasas que dormem')
+  },
+  get mensagem() {
+    return t('Recado no vento')
+  },
+  get carregando() {
+    return t('Atiçando as brasas')
+  },
+  get despertando() {
+    return t('O dragão abre um olho')
+  },
+  get salvou() {
+    return t('Gravado na escama')
+  },
 }
 
 /* ---------- RAJADAS ---------- */
@@ -174,25 +197,31 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos: ROTULOS,
-  dicas: [
-    'Procurando algo no covil? Dentro da campanha, a tecla / ou Ctrl+K abre a busca.',
-    'Queimou o que não devia? Ctrl+Z desfaz o que acabou de remover.',
-    'Cada bloco tem o próprio lápis: edita ali mesmo e grava sozinho.',
-    'Arraste pelas três barrinhas para mudar a ordem das coisas.',
-    'O ? ao lado do título abre o tour daquela aba.',
-    'Na Biblioteca, o chip Veem ou Não veem decide quem lê cada livro.',
-    'Em Configurações › Imersão o fogo arde mais forte ou mais calmo.',
-    'No painel da sessão, o ✓ do elenco libera a pessoa para a mesa na hora.',
-  ],
-  vazio: [
-    'O ninho está frio por aqui.',
-    'Nem uma moeda no tesouro.',
-    'Só cinza e silêncio neste canto do covil.',
-    'Nenhuma pegada na pedra quente.',
-    'As brasas esperam lenha.',
-    'Este salão ainda não tem lenda.',
-  ],
-  prologo: 'Suba ao covil com cuidado: o tesouro é grande e o dono está só cochilando.',
+  get dicas() {
+    return [
+      t('Procurando algo no covil? Dentro da campanha, a tecla / ou Ctrl+K abre a busca.'),
+      t('Queimou o que não devia? Ctrl+Z desfaz o que acabou de remover.'),
+      t('Cada bloco tem o próprio lápis: edita ali mesmo e grava sozinho.'),
+      t('Arraste pelas três barrinhas para mudar a ordem das coisas.'),
+      t('O ? ao lado do título abre o tour daquela aba.'),
+      t('Na Biblioteca, o olho de cada livro decide quem lê.'),
+      t('Em Configurações › Imersão o fogo arde mais forte ou mais calmo.'),
+      t('No painel da sessão, o olho do elenco mostra a pessoa à mesa na hora.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('O ninho está frio por aqui.'),
+      t('Nem uma moeda no tesouro.'),
+      t('Só cinza e silêncio neste canto do covil.'),
+      t('Nenhuma pegada na pedra quente.'),
+      t('As brasas esperam lenha.'),
+      t('Este salão ainda não tem lenda.'),
+    ]
+  },
+  get prologo() {
+    return t('Suba ao covil com cuidado: o tesouro é grande e o dono está só cochilando.')
+  },
   dado: DADO,
   quique: {
     n: 14,

@@ -142,6 +142,13 @@ jobs:
           recusa S3_ENDPOINT=http://127.0.0.1:9 S3_BUCKET=midia
           recusa RAILWAY_ENVIRONMENT=producao DATABASE_URL=postgresql://postgres:pg@localhost:5432/grim
           recusa CHAVE_CONFIG=curta
+      - name: Aviso das datas festivas
+        if: matrix.banco == 'h2' && matrix.cofre == 'pasta'
+        run: |
+          mkdir -p "$RUNNER_TEMP/festa" && cd "$RUNNER_TEMP/festa"
+          PORT=8126 HOJE_DE_TESTE=2027-12-18T12:00 nohup java -jar "$GITHUB_WORKSPACE/api/target/grimorio.jar" > log.txt 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:8126/api/ping > /dev/null && break; sleep 1; done
+          BASE=http://127.0.0.1:8126 SMTP_FALSO=8137 node "$GITHUB_WORKSPACE/scripts/api-test/festivals.mjs"
       - name: Containers sem root
         if: matrix.banco == 'h2' && matrix.cofre == 'pasta'
         run: |
@@ -189,6 +196,10 @@ jobs:
         run: npm run format:check
       - name: Sem ciclos de import na carga
         run: npm run cycles
+      - name: Textos no dicionário dos idiomas
+        run: npm run i18n -- --confere
+      - name: Páginas públicas em inglês e espanhol
+        run: npm run i18n:site -- --confere
 
   tela:
     runs-on: ubuntu-latest

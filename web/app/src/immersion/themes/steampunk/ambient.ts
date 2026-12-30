@@ -1,5 +1,7 @@
+import { comPassagem } from '@/immersion/kit/passage'
 import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
+import { maquinas } from './passes'
 import CEU from './sky'
 
 /* ---------- RITMO POR CLIMA ---------- */
@@ -77,9 +79,9 @@ function engrenagem(c: ContextoAmbiente, dentes: number, cor: TokenCor): HTMLCan
 function nuvem(c: ContextoAmbiente): HTMLCanvasElement {
   return tela(64, 64, (g) => {
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-    r.addColorStop(0, c.cor('fg2', 0.3))
-    r.addColorStop(0.5, c.cor('fg3', 0.12))
-    r.addColorStop(1, c.cor('fg3', 0))
+    r.addColorStop(0, c.cor(c.claro ? 'line2' : 'fg2', 0.3))
+    r.addColorStop(0.5, c.cor(c.claro ? 'line2' : 'fg3', 0.12))
+    r.addColorStop(1, c.cor(c.claro ? 'line2' : 'fg3', 0))
     g.fillStyle = r
     g.fillRect(0, 0, 64, 64)
   })
@@ -229,16 +231,16 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
     if (sorte < 0.22) lado = -1
     else if (sorte < 0.45) lado = 1
     const altura = h * (0.25 + Math.random() * 0.45)
-    for (const v of jato) {
+    jato.forEach((v, i) => {
       v.x = lado ? w / 2 + lado * (w / 2 + 20) : w * base + (Math.random() - 0.5) * 30
       v.y = lado ? altura + (Math.random() - 0.5) * 16 : h + 20
       v.vx = lado ? -lado * (220 + Math.random() * 160) : 0
       v.vy = lado ? -(10 + Math.random() * 30) : -(160 + Math.random() * 140)
       v.total = 1.6 + Math.random() * 1.2
-      v.vida = v.total
+      v.vida = v.total + i * 0.13
       v.tam = (90 + Math.random() * 110) * Math.max(0.5, Math.min(1.2, w / 1366))
       v.fase = Math.random() * Math.PI * 2
-    }
+    })
   }
 
   function passaJato(dt: number, t: number, r: Ritmo): void {
@@ -251,13 +253,14 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
     for (const v of jato) {
       if (v.vida <= 0) continue
       v.vida -= dt
+      if (v.vida > v.total) continue
       v.vy *= 1 - dt * 0.8
       v.vx *= 1 - dt * 1.1
       v.y += v.vy * dt
       v.x += v.vx * dt
       const p = Math.max(0, v.vida / v.total)
       const s = v.tam * (2.2 - p * 1.4)
-      ctx.globalAlpha = Math.min(1, p * 1.4) * 0.85
+      ctx.globalAlpha = Math.min(1, p * 1.4, (1 - p) * 5) * (c.claro ? 0.4 : 0.7)
       ctx.drawImage(fumo, v.x + Math.sin(t * 0.8 + v.fase) * 26 - s / 2, v.y - s / 2, s, s)
     }
   }
@@ -333,6 +336,6 @@ function fundo(c: ContextoAmbiente): PintorAmbiente {
   }
 }
 
-const ambiente: Ambiente = { fundo: comCeu(CEU, fundo) }
+const ambiente: Ambiente = { fundo: comCeu(CEU, comPassagem(fundo, maquinas)), miniatura: comCeu(CEU, fundo) }
 
 export default ambiente

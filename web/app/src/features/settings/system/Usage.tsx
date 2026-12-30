@@ -1,3 +1,5 @@
+import { doSite } from '@/shared/i18n/site'
+import { t, localeAgora } from '@/shared/i18n/i18n'
 import { useEffect, useState } from 'react'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
@@ -30,43 +32,45 @@ function telasDeUso(): GrupoUso[] {
   const { Vm, vmin } = vocabAgora()
   return [
     {
-      titulo: 'Dentro de uma ' + vmin('campanha'),
+      titulo: t('Dentro de uma {{campanha}}', { campanha: vmin('campanha') }),
       campanha: true,
       itens: [
         item('tela:campanha', Vm('campanha'), { view: 'home' }),
         item('tela:sessoes', Vm('sessoes'), { view: 'sessoes' }),
-        item('tela:sessao', Vm('sessao') + ' aberta', { view: 'sessoes' }),
-        item('tela:elenco', 'Elenco', { view: 'elenco' }),
-        item('tela:biblioteca', 'Biblioteca', { view: 'biblioteca' }),
-        item('tela:mesa', 'Visão dos ' + vmin('jogadores'), { view: 'mesa' }),
+        item('tela:sessao', t('{{sessao}} aberta', { sessao: Vm('sessao') }), { view: 'sessoes' }),
+        item('tela:elenco', t('Elenco'), { view: 'elenco' }),
+        item('tela:biblioteca', t('Biblioteca'), { view: 'biblioteca' }),
+        item('tela:mesa', t('Visão dos {{jogadores}}', { jogadores: vmin('jogadores') }), { view: 'mesa' }),
         item('tela:mapa', Vm('mapa'), { view: 'mapa' }),
-        item('tela:diario', 'Diário', { view: 'diario' }),
-        item('tela:descobertas', 'Descobertas', { view: 'descobertas' }),
-        item('tela:personagem', 'Meu personagem', { view: 'personagem' }),
-        item('tela:consulta', 'Consulta', { view: 'consulta' }),
+        item('tela:diario', t('Diário'), { view: 'diario' }),
+        item('tela:descobertas', t('Descobertas'), { view: 'descobertas' }),
+        item('tela:personagem', t('Meu personagem'), { view: 'personagem' }),
+        item('tela:consulta', t('Consulta'), { view: 'consulta' }),
       ],
     },
     {
-      titulo: 'No app',
+      titulo: t('No app'),
       itens: [
-        item('tela:campanhas', 'Lista de ' + vmin('campanhas'), { view: 'campanhas' }),
-        item('tela:descobrir', 'Descobrir ' + vmin('campanhas'), { view: 'descobrir' }),
-        item('tela:configuracoes', 'Configurações', { view: 'ajustes' }),
-        item('tela:administracao', 'Administração', { view: 'administracao' }),
+        item('tela:campanhas', t('Lista de {{campanhas}}', { campanhas: vmin('campanhas') }), { view: 'campanhas' }),
+        item('tela:descobrir', t('Descobrir {{campanhas}}', { campanhas: vmin('campanhas') }), { view: 'descobrir' }),
+        item('tela:configuracoes', t('Configurações'), { view: 'ajustes' }),
+        item('tela:administracao', t('Administração'), { view: 'administracao' }),
       ],
     },
     {
-      titulo: 'Site',
+      titulo: t('Site'),
       itens: [
-        item('site:inicio', 'Início', { url: '/inicio' }),
-        item('site:sobre', 'Sobre', { url: '/sobre' }),
-        item('site:apoie', 'Apoie', { url: '/sobre#apoie' }),
-        item('site:guias', 'Guias', { url: '/guias/' }),
-        item('site:guia', 'Um guia aberto', { url: '/guias/' }),
-        item('site:novidades', 'Novidades', { url: '/novidades' }),
-        item('site:privacidade', 'Privacidade', { url: '/privacidade' }),
-        item('site:termos', 'Termos', { url: '/termos' }),
-        item('site:login', 'Entrar', { url: '/login' }),
+        item('site:inicio', t('Início'), { url: doSite('/') }),
+        item('site:sobre', t('Sobre'), { url: doSite('/sobre') }),
+        item('site:apoie', t('Apoie'), { url: doSite('/sobre#apoie') }),
+        item('site:guias', t('Guias'), { url: doSite('/guias/') }),
+        item('site:guia', t('Um guia aberto'), { url: doSite('/guias/') }),
+        item('site:novidades', t('Novidades'), { url: doSite('/novidades') }),
+        item('site:campanhas', t('Campanhas, sem conta'), { url: '/campanhas' }),
+        item('site:campanha', t('Página de uma campanha'), { url: '/campanhas' }),
+        item('site:privacidade', t('Privacidade'), { url: doSite('/privacidade') }),
+        item('site:termos', t('Termos'), { url: doSite('/termos') }),
+        item('site:login', t('Entrar'), { url: doSite('/login') }),
       ],
     },
   ]
@@ -100,9 +104,14 @@ function dias(r: Metricas, n: number): Dia[] {
     const d = new Date(Date.UTC(a, m - 1, dd - i))
     const k = d.toISOString().slice(0, 10)
     if (r.desde && k < r.desde) break
-    let rot = d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })
-    if (i === 0) rot = 'Hoje'
-    else if (i === 1) rot = 'Ontem'
+    let rot = d.toLocaleDateString(localeAgora(), {
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+      timeZone: 'UTC',
+    })
+    if (i === 0) rot = t('Hoje')
+    else if (i === 1) rot = t('Ontem')
     l.push({ dia: rot, total: Number(r.porDia?.[k]) || 0, pc: 0 })
   }
   const max = Math.max(1, ...l.map((d) => d.total))
@@ -125,7 +134,7 @@ function grupos(r: Metricas, c: Ctx): GrupoUso[] {
   const outros = Object.keys(ev)
     .filter((k) => !vistos.has(k))
     .map((k) => ({ ...item(k, k, {}), total: Number(ev[k]) || 0 }))
-  if (outros.length) gs.push({ titulo: 'Outros', itens: outros })
+  if (outros.length) gs.push({ titulo: t('Outros'), itens: outros })
   const max = Math.max(1, ...gs.flatMap((g) => g.itens.map((it) => it.total)))
   for (const g of gs) {
     const ordem = new Map(g.itens.map((it, i) => [it.ev, i]))
@@ -134,8 +143,11 @@ function grupos(r: Metricas, c: Ctx): GrupoUso[] {
     if (g.campanha && g.itens.some((it) => !it.ir)) {
       g.aviso =
         c.cid === null
-          ? 'Entre numa ' + vmin('campanha') + ' para abrir estas telas daqui.'
-          : 'As telas só do ' + vmin('mestre') + ' abrem daqui numa ' + vmin('campanha') + ' que você mestra.'
+          ? t('Entre numa {{campanha}} para abrir estas telas daqui.', { campanha: vmin('campanha') })
+          : t('As telas só do {{mestre}} abrem daqui numa {{campanha}} que você mestra.', {
+              mestre: vmin('mestre'),
+              campanha: vmin('campanha'),
+            })
     }
   }
   return gs
@@ -146,23 +158,29 @@ function resumoDoPeriodo(gs: GrupoUso[], todos: Dia[]): { n: string; rot: string
   const top = itens.reduce<ItemUso | null>((m, it) => (it.total && (!m || it.total > m.total) ? it : m), null)
   const aberturas = itens.reduce((a, it) => a + it.total, 0)
   const pessoas = todos.reduce((a, d) => a + d.total, 0)
-  const vezes = top?.total === 1 ? ' vez' : ' vezes'
+  const vezes = top?.total === 1 ? t('1 vez') : t('{{n}} vezes', { n: top?.total ?? 0 })
   return [
-    { n: String(aberturas), rot: 'telas abertas no período', sub: '', nome: false },
+    { n: String(aberturas), rot: t('telas abertas no período'), sub: '', nome: false },
     {
       n: String(Math.round(pessoas / Math.max(1, todos.length))),
-      rot: 'pessoas por dia, em média',
+      rot: t('pessoas por dia, em média'),
       sub: '',
       nome: false,
     },
-    { n: top ? top.rot : '—', rot: 'a mais aberta', sub: top ? top.total + vezes : '', nome: !!top },
+    { n: top ? top.rot : '—', rot: t('a mais aberta'), sub: top ? vezes : '', nome: !!top },
   ]
 }
 
 function NomeDaTela({ it, c }: Readonly<{ it: ItemUso; c: Ctx }>) {
   if (it.url)
     return (
-      <a className="usoir" href={it.url} target="_blank" rel="noopener" title={'Abrir ' + it.rot + ' numa aba nova'}>
+      <a
+        className="usoir"
+        href={it.url}
+        target="_blank"
+        rel="noopener"
+        title={t('Abrir {{rot}} numa aba nova', { rot: it.rot })}
+      >
         {it.rot}
       </a>
     )
@@ -172,7 +190,7 @@ function NomeDaTela({ it, c }: Readonly<{ it: ItemUso; c: Ctx }>) {
         type="button"
         className="usoir"
         data-usoir={it.ev}
-        title={'Ir para ' + it.rot}
+        title={t('Ir para {{rot}}', { rot: it.rot })}
         onClick={() => vaiPara(it, c)}
       >
         {it.rot}
@@ -195,12 +213,12 @@ export function Uso({ cid, mestre }: Readonly<Ctx>) {
 
   const periodo = r?.dias || 30
   const todos = r ? dias(r, periodo) : []
-  const pg = usePaginacao('uso:dias', todos, 10, 'Páginas da contagem por dia')
+  const pg = usePaginacao('uso:dias', todos, 10, t('Páginas da contagem por dia'))
 
   if (erro && !r)
     return (
       <ErroAoCarregar
-        texto={'Não consegui ler a contagem: ' + erro}
+        texto={t('Não consegui ler a contagem: {{erro}}', { erro })}
         tentar={() => {
           setErro('')
           setVez((v) => v + 1)
@@ -217,11 +235,13 @@ export function Uso({ cid, mestre }: Readonly<Ctx>) {
   return (
     <>
       <p className="lead" data-monta>
-        Contagem anônima dos últimos {periodo} dias: conta cada vez que alguém entra numa tela. Recarregar a página não
-        conta, e quem administra fica de fora.
-        {desde && <> Contando desde {desde}.</>} Clique num nome para abrir a tela.
+        {t(
+          'Contagem anônima dos últimos {{periodo}} dias: conta cada vez que alguém entra numa tela. Recarregar a página não conta, e quem administra fica de fora.',
+          { periodo },
+        )}
+        {desde && <> {t('Contando desde {{desde}}.', { desde })}</>} {t('Clique num nome para abrir a tela.')}
       </p>
-      <ul className="sis-kpis" aria-label="Resumo do período" data-monta>
+      <ul className="sis-kpis" aria-label={t('Resumo do período')} data-monta>
         {resumo.map((x) => (
           <li key={x.rot} className="sis-kpi">
             <span className={x.nome ? 'sis-kn nome' : 'sis-kn'}>{x.n}</span>
@@ -233,7 +253,7 @@ export function Uso({ cid, mestre }: Readonly<Ctx>) {
       <div className="usograde mt-4" data-monta>
         <section aria-labelledby="usoT1">
           <h3 className="flb" id="usoT1">
-            Por tela
+            {t('Por tela')}
           </h3>
           {gs.map((g) => (
             <div key={g.titulo} className="usogrupo">
@@ -255,7 +275,7 @@ export function Uso({ cid, mestre }: Readonly<Ctx>) {
         </section>
         <section aria-labelledby="usoT2">
           <h3 className="flb" id="usoT2">
-            Pessoas por dia
+            {t('Pessoas por dia')}
           </h3>
           <ul className="usolista">
             {pg.itens.map((d) => (

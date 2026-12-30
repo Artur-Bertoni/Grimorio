@@ -49,4 +49,7 @@ public interface MensagemChatRepo extends JpaRepository<MensagemChat, Long> {
 
     long countByDeIdAndCriadoEmAfter(Long deId, Instant depois);
     long countByDeId(Long deId);
+
+    @Query("select count(m) > 0 from MensagemChat m where (m.deId = :a and m.paraId = :b) or (m.deId = :b and m.paraId = :a)")
+    boolean temConversa(@Param("a") Long a, @Param("b") Long b);
 }

@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { useMemo, useRef, useState, type KeyboardEvent as EventoTecla } from 'react'
 import { lojaBiblioteca, nomeDoc, useBiblioteca } from '@/shared/state/catalog'
 import { abrirPdf } from './open-book'
@@ -9,7 +10,7 @@ type Linha = { id: string; n: number; t: string; p: string }
 type LivroPlano = { id: string; doc: string; nome: string; linhas: Linha[] }
 type Plano = { titulo: string; livros: LivroPlano[] }
 
-const TITULO_PADRAO = 'Índice dos livros'
+const TITULO_PADRAO = () => traduz('Índice dos livros')
 const CLASSE_DO_NIVEL = ['g', 's', 's2']
 
 function linha(n: number, t = '', p?: number): Linha {
@@ -62,13 +63,13 @@ function planoDoGuia(): Plano {
     const linhas = indicePlano(d)
     return { id: uid('b'), doc: d.doc, nome: d.nome, linhas: linhas.length ? linhas : [linha(0)] }
   })
-  return { titulo: c?.indiceTitulo || TITULO_PADRAO, livros: livros.length ? livros : [livroNovo()] }
+  return { titulo: c?.indiceTitulo || TITULO_PADRAO(), livros: livros.length ? livros : [livroNovo()] }
 }
 
 function gravaPlano(w: Plano): void {
   mudaCampanha((c) => ({
     ...c,
-    indiceTitulo: w.titulo.trim() || TITULO_PADRAO,
+    indiceTitulo: w.titulo.trim() || TITULO_PADRAO(),
     indiceAS: w.livros
       .filter((l) => l.doc.trim())
       .map((l) => {
@@ -186,22 +187,22 @@ export function IndiceDosLivros({ indice, titulo }: Readonly<{ indice: LivroIndi
             <LinhaNl
               nl="titulo"
               valor={w.titulo}
-              placeholder={TITULO_PADRAO}
-              rotulo="Índice dos livros (título da seção)"
+              placeholder={TITULO_PADRAO()}
+              rotulo={traduz('Índice dos livros (título da seção)')}
               muda={(v) => muda({ ...w, titulo: v })}
             />
           ) : (
-            titulo || TITULO_PADRAO
+            titulo || TITULO_PADRAO()
           )}
         </h2>
         <span className="blktools">
-          <Lapis k={K} rotulo="o índice dos livros" />
+          <Lapis k={K} rotulo={traduz('o índice dos livros')} />
         </span>
       </div>
       <p className="sm muted m0">
         {ed
-          ? 'Enter abre a linha seguinte; Tab e Shift+Tab mudam o nível. O número é a página do PDF.'
-          : 'Clique numa página para abrir o PDF direto nela.'}
+          ? traduz('Enter abre a linha seguinte; Tab e Shift+Tab mudam o nível. O número é a página do PDF.')
+          : traduz('Clique numa página para abrir o PDF direto nela.')}
       </p>
       {w ? (
         <div className="grid idx">
@@ -211,15 +212,15 @@ export function IndiceDosLivros({ indice, titulo }: Readonly<{ indice: LivroIndi
                 <LinhaNl
                   nl={'livros.' + di + '.nome'}
                   valor={d.nome}
-                  placeholder="Nome do livro"
-                  rotulo="Nome do livro"
+                  placeholder={traduz('Nome do livro')}
+                  rotulo={traduz('Nome do livro')}
                   muda={(v) => mudaLivro(di, (l) => ({ ...l, nome: v }))}
                 />
                 <LinhaNl
                   nl={'livros.' + di + '.doc'}
                   valor={d.doc}
-                  placeholder="Sigla"
-                  rotulo="Sigla do livro na Biblioteca"
+                  placeholder={traduz('Sigla')}
+                  rotulo={traduz('Sigla do livro na Biblioteca')}
                   curto
                   className="nlsigla"
                   lista="dlNlDocs"
@@ -233,8 +234,8 @@ export function IndiceDosLivros({ indice, titulo }: Readonly<{ indice: LivroIndi
                       <LinhaNl
                         nl={'livros.' + di + '.linhas.' + li + '.t'}
                         valor={l.t}
-                        placeholder="Entrada"
-                        rotulo={'Entrada ' + (li + 1) + ', nível ' + (l.n + 1)}
+                        placeholder={traduz('Entrada')}
+                        rotulo={traduz('Entrada {{li}}, nível {{n}}', { li: li + 1, n: l.n + 1 })}
                         muda={(v) => mudaLinha(di, li, { t: v })}
                         onKeyDown={(e) => teclaDaLinha(e, di, li)}
                       />
@@ -243,8 +244,8 @@ export function IndiceDosLivros({ indice, titulo }: Readonly<{ indice: LivroIndi
                         <LinhaNl
                           nl={'livros.' + di + '.linhas.' + li + '.p'}
                           valor={l.p}
-                          placeholder="pág."
-                          rotulo={'pág. da entrada ' + (li + 1)}
+                          placeholder={traduz('pág.')}
+                          rotulo={traduz('pág. da entrada {{li}}', { li: li + 1 })}
                           curto
                           numerico
                           muda={(v) => mudaLinha(di, li, { p: v.replaceAll(/\D/g, '') })}
@@ -257,7 +258,7 @@ export function IndiceDosLivros({ indice, titulo }: Readonly<{ indice: LivroIndi
               <button
                 type="button"
                 className="nlx"
-                aria-label={'Tirar o livro ' + (d.nome || di + 1)}
+                aria-label={traduz('Tirar o livro {{nome}}', { nome: d.nome || di + 1 })}
                 onClick={() => tiraLivro(di)}
               >
                 {ICONE_TIRAR}
@@ -285,7 +286,7 @@ export function IndiceDosLivros({ indice, titulo }: Readonly<{ indice: LivroIndi
                         <button
                           type="button"
                           className="pg"
-                          aria-label={'Abrir ' + d.nome + ' na página ' + l.p}
+                          aria-label={traduz('Abrir {{nome}} na página {{p}}', { nome: d.nome, p: l.p })}
                           onClick={() => abrirPdf(d.doc, l.p ?? 1)}
                         >
                           P{l.p}
@@ -299,7 +300,7 @@ export function IndiceDosLivros({ indice, titulo }: Readonly<{ indice: LivroIndi
           ))}
         </div>
       )}
-      {ed && <FimEdicao adds={[{ rot: 'livro', faz: poeLivro }]} />}
+      {ed && <FimEdicao adds={[{ rot: traduz('livro'), faz: poeLivro }]} />}
     </section>
   )
 }

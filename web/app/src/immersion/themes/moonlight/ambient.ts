@@ -1,5 +1,8 @@
+import { comPassagem } from '@/immersion/kit/passage'
+import { noite } from './passes'
 import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente } from '@/immersion/types'
+import { bloco } from './block'
 import CEU from './sky'
 import { desenhaLua, faseDaLua } from './moon'
 
@@ -478,8 +481,11 @@ function ceu(c: ContextoAmbiente, mini: boolean): PintorAmbiente {
 }
 
 const ambiente: Ambiente = {
-  fundo: comCeu(CEU, (c) => ceu(c, false)),
+  fundo: comCeu(
+    CEU,
+    comPassagem((c) => ceu(c, false), noite),
+  ),
   miniatura: comCeu(CEU, (c) => ceu(c, true)),
 }
 
-export default ambiente
+export default { ...ambiente, bloco }

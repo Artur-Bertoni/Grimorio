@@ -72,7 +72,7 @@ async function criarEMexer() {
   ok(pg.url().endsWith('#/c/1/mapa') && await pg.locator('#mpNovo').isVisible(), 'a aba Mapa tem endereco e, sem mapa, oferece criar o primeiro');
   await pg.locator('#mpNovo').click();
   await espera(600);
-  ok(await pg.locator('.ov .mmgal').isVisible() && (await pg.locator('.ov [data-mm]').count()) === 17, 'criar o primeiro mapa abre a galeria: grade, imagem e os 15 moldes');
+  ok(await pg.locator('.ov .mmgal').isVisible() && (await pg.locator('.ov [data-mm]').count()) === 18, 'criar o primeiro mapa abre a galeria: grade, imagem, mapa pronto e os 15 moldes');
   await pg.locator('.ov [data-mm="branco"]').click();
   await espera(400);
   ok(await pg.locator('.ov [data-back]').isVisible(), 'o formulario da grade em branco tem Voltar para a galeria');
@@ -436,7 +436,7 @@ async function moldes() {
   await foto('62-mapa-moldes');
   await pg.locator('.ov [data-mm-filtro="scifi"]').click();
   await espera(200);
-  ok(await pg.locator('.ov .mmgal li:not([hidden])').count() === 6 && await pg.locator('.ov [data-mm="nave"]').isVisible() && !(await pg.locator('.ov [data-mm="taverna"]').isVisible()), 'o filtro deixa so os moldes do estilo (e a grade e a imagem)');
+  ok(await pg.locator('.ov .mmgal li:not([hidden])').count() === 7 && await pg.locator('.ov [data-mm="nave"]').isVisible() && !(await pg.locator('.ov [data-mm="taverna"]').isVisible()), 'o filtro deixa so os moldes do estilo (e a grade, a imagem e o mapa pronto)');
   await pg.locator('.ov [data-mm-filtro="todos"]').click();
   await pg.locator('.ov [data-mm="masmorra"]').click();
   await espera(700);

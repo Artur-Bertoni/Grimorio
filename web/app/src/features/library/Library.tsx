@@ -1,5 +1,7 @@
+import { compara } from '@/shared/i18n/format'
+import { frase } from '@/shared/i18n/phrase'
 import { Vazio } from '@/shared/ui/empty'
-import { useEffect, type CSSProperties, type MouseEvent } from 'react'
+import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react'
 import { navega } from '@/shared/navigation/navigation'
 import { Troca } from '@/shared/ui/stage'
 import { ComGuia, EsqueletoLista } from '@/shared/ui/guide-gate'
@@ -32,10 +34,11 @@ import {
 import { IMG } from '@/shared/lib/media'
 import { BotaoMais } from '@/shared/ui/item-menu'
 import { Dica } from '@/shared/ui/hint'
-import { IconeOlho } from '@/shared/ui/icons'
+import { IconeOlho, IconeTocar } from '@/shared/ui/icons'
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
-import { tocar } from '@/features/soundtrack/player'
+import { alternaPausa, tocar, usePlayer } from '@/features/soundtrack/player'
+import { t } from '@/shared/i18n/i18n'
 import { recarregaIndice } from './search'
 import { useApp, useVocab, vocabAgora } from '@/shared/state/state'
 import { escolherArquivos, mb, upload, type Progresso } from '@/shared/lib/transfer'
@@ -44,6 +47,8 @@ import { confirmar } from '@/shared/layers/confirm'
 import { aviso, avisoAcao } from '@/shared/layers/layers'
 import { tarefaLonga } from '@/shared/layers/task'
 import { projetar } from '@/features/cast/viewer'
+import { CapaDoLivro } from './covers'
+import { gravarLocal, lerLocal } from '@/shared/state/store'
 
 type Aba = 'livros' | 'trilha' | 'imagens'
 
@@ -100,9 +105,15 @@ function enviaImagem(cid: number, f: File): Envio {
 }
 
 const TITULO_DO_ENVIO: Record<Aba, string> = {
-  livros: 'Enviando livros',
-  trilha: 'Enviando faixas',
-  imagens: 'Enviando imagens',
+  get livros() {
+    return t('Enviando livros')
+  },
+  get trilha() {
+    return t('Enviando faixas')
+  },
+  get imagens() {
+    return t('Enviando imagens')
+  },
 }
 
 function atualizaTudo(): void {
@@ -112,16 +123,16 @@ function atualizaTudo(): void {
 
 async function fila(aba: Aba, envios: Envio[]): Promise<void> {
   if (!envios.length) {
-    aviso('Nenhum arquivo desse tipo no que você escolheu', 'aviso')
+    aviso(t('Nenhum arquivo desse tipo no que você escolheu'), 'aviso')
     return
   }
   const h = tarefaLonga(TITULO_DO_ENVIO[aba])
   const erros: string[] = []
   for (const [i, e] of envios.entries()) {
-    const tx = (envios.length > 1 ? 'Arquivo ' + (i + 1) + ' de ' + envios.length + ': ' : '') + e.nome
+    const tx = (envios.length > 1 ? t('Arquivo {{i}} de {{n}}:', { i: i + 1, n: envios.length }) + ' ' : '') + e.nome
     h.passo(tx, i / envios.length)
     const progresso = (fr: number) => {
-      if (fr >= 1) h.passo(tx + ' · processando…', null)
+      if (fr >= 1) h.passo(t('{{tx}} · processando…', { tx }), null)
       else h.passo(tx, (i + fr) / envios.length)
     }
     try {
@@ -135,14 +146,14 @@ async function fila(aba: Aba, envios: Envio[]): Promise<void> {
   if (!erros.length) {
     h.fim(
       envios.length === 1
-        ? 'Arquivo enviado e pronto para usar.'
-        : envios.length + ' arquivos enviados e prontos para usar.',
+        ? t('Arquivo enviado e pronto para usar.')
+        : t('{{n}} arquivos enviados e prontos para usar.', { n: envios.length }),
       'ok',
     )
     return
   }
   h.fim(
-    ok ? ok + ' de ' + envios.length + ' enviados. Estes falharam:' : 'Nenhum arquivo entrou:',
+    ok ? t('{{ok}} de {{n}} enviados. Estes falharam:', { ok, n: envios.length }) : t('Nenhum arquivo entrou:'),
     ok ? 'aviso' : 'erro',
     erros,
   )
@@ -155,10 +166,10 @@ const TIPOS: Record<Aba, { re: RegExp; aceita: string }> = {
 }
 
 async function manda(cid: number, aba: Aba, pasta: boolean): Promise<void> {
-  const t = TIPOS[aba]
-  const escolhidos = await escolherArquivos({ pasta, aceita: pasta ? undefined : t.aceita })
+  const tipo = TIPOS[aba]
+  const escolhidos = await escolherArquivos({ pasta, aceita: pasta ? undefined : tipo.aceita })
   if (!escolhidos.length) return
-  const bons = escolhidos.filter((f) => t.re.test(f.name))
+  const bons = escolhidos.filter((f) => tipo.re.test(f.name))
   if (aba === 'livros' && bons.length) {
     const l = await confirmarLivros(bons)
     if (l.length)
@@ -187,13 +198,16 @@ function trava(botao: HTMLElement, sim: boolean): void {
 }
 
 async function apagaArquivo(cid: number, id: number, nome: string, botao: HTMLElement): Promise<void> {
-  const sim = await confirmar('Não dá para desfazer.', { titulo: 'Apagar “' + nome + '”?', sim: 'Apagar o arquivo' })
+  const sim = await confirmar(t('Não dá para desfazer.'), {
+    titulo: t('Apagar “{{nome}}”?', { nome }),
+    sim: t('Apagar o arquivo'),
+  })
   if (!sim) return
   trava(botao, true)
   botao.setAttribute('aria-busy', 'true')
   try {
     await api(rotaMidia(cid, '/' + id), { method: 'DELETE' })
-    aviso('Arquivo apagado', 'ok')
+    aviso(t('Arquivo apagado'), 'ok')
     atualizaTudo()
   } catch (e) {
     trava(botao, false)
@@ -219,31 +233,41 @@ function alternaPublico(cid: number, d: DocCatalogo, botao: HTMLButtonElement): 
 }
 
 function releCapitulos(cid: number, d: DocCatalogo): void {
-  const h = tarefaLonga('Relendo o livro', 'Relendo o PDF…')
+  const h = tarefaLonga(t('Relendo o livro'), t('Relendo o PDF…'))
   api<{ paginas?: number; comCapitulo?: number }>(rotaMidia(cid, '/' + d.id + '/reindexar'), { method: 'POST' })
     .then((r) => {
       atualizaTudo()
       h.fim(
         r?.comCapitulo
-          ? r.comCapitulo + ' de ' + (r.paginas ?? 0) + ' páginas ganharam capítulo.'
-          : 'Pronto. Este PDF não tem sumário, então fica sem capítulos.',
+          ? t('{{comCapitulo}} de {{paginas}} páginas ganharam capítulo.', {
+              comCapitulo: r.comCapitulo,
+              paginas: r.paginas ?? 0,
+            })
+          : t('Pronto. Este PDF não tem sumário, então fica sem capítulos.'),
         'ok',
       )
     })
-    .catch((e: unknown) => h.fim('Não consegui reler o livro: ' + mensagemDeErro(e), 'erro'))
+    .catch((e: unknown) =>
+      h.fim(t('Não consegui reler o livro: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }), 'erro'),
+    )
 }
 
 function reescanear(cid: number): void {
-  const h = tarefaLonga('Procurando arquivos novos', 'Procurando…')
+  const h = tarefaLonga(t('Procurando arquivos novos'), t('Procurando…'))
   api<{ pdfs?: number; audios?: number; imagens?: number }>(rotaMidia(cid, '/reescanear'), { method: 'POST' })
     .then((r) => {
       atualizaTudo()
       const p = r?.pdfs ?? 0
       const a = r?.audios ?? 0
       const i = r?.imagens ?? 0
-      h.fim(p + a + i ? p + ' PDFs, ' + a + ' faixas e ' + i + ' imagens registrados.' : 'Nenhum arquivo novo.', 'ok')
+      h.fim(
+        p + a + i ? t('{{p}} PDFs, {{a}} faixas e {{i}} imagens registrados.', { p, a, i }) : t('Nenhum arquivo novo.'),
+        'ok',
+      )
     })
-    .catch((e: unknown) => h.fim('A procura falhou: ' + mensagemDeErro(e), 'erro'))
+    .catch((e: unknown) =>
+      h.fim(t('A procura falhou: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }), 'erro'),
+    )
 }
 
 /* ---------- LIVROS ---------- */
@@ -257,8 +281,12 @@ function OlhoDoLivro({ cid, x }: Readonly<{ cid: number; x: DocCatalogo }>) {
       className="edb ico"
       data-pub={x.id}
       aria-pressed={!!x.publico}
-      aria-label={'Mostrar aos ' + j + ': ' + x.nome}
-      title={x.publico ? 'Os ' + j + ' veem. Clique para esconder.' : 'Só você vê. Clique para mostrar aos ' + j + '.'}
+      aria-label={t('Mostrar aos {{j}}: {{nome}}', { j, nome: x.nome })}
+      title={
+        x.publico
+          ? t('Os {{j}} veem. Clique para esconder.', { j })
+          : t('Só você vê. Clique para mostrar aos {{j}}.', { j })
+      }
       onClick={(e) => alternaPublico(cid, x, e.currentTarget)}
     >
       <IconeOlho aberto={!!x.publico} />
@@ -266,48 +294,103 @@ function OlhoDoLivro({ cid, x }: Readonly<{ cid: number; x: DocCatalogo }>) {
   )
 }
 
+function MaisDoLivro({ cid, x }: Readonly<{ cid: number; x: DocCatalogo }>) {
+  return (
+    <BotaoMais
+      nome={x.nome}
+      data-mais={x.id}
+      acoes={[
+        { rotulo: t('Renomear'), faz: (a) => renomearLivro(x, a) },
+        { rotulo: t('Reler capítulos'), dica: t('Lê o livro de novo para a busca'), faz: () => releCapitulos(cid, x) },
+        { rotulo: t('Remover'), perigo: true, faz: (a) => apagar(cid, x.id, x.nome, a) },
+      ]}
+    />
+  )
+}
+
+function NomeDoLivro({ x }: Readonly<{ x: DocCatalogo }>) {
+  return (
+    <b>
+      <button
+        type="button"
+        className="cadabre"
+        data-abrir={x.abrev}
+        onClick={(e) => abrirPdf(x.abrev, 1, { origem: e.currentTarget.closest('[data-doc]') })}
+      >
+        {x.nome}
+      </button>
+    </b>
+  )
+}
+
+function DadosDoLivro({ x }: Readonly<{ x: DocCatalogo }>) {
+  return (
+    <p className="muted sm m0">
+      {frase(
+        t('<1>{{abrev}}</1> · {{paginas}} páginas · {{mb}}', {
+          abrev: x.abrev,
+          paginas: x.paginas ?? 0,
+          mb: mb(x.tamanho ?? 0),
+        }),
+        [(x) => <span title={t('Abreviação')}>{x}</span>],
+      )}
+    </p>
+  )
+}
+
+const VER_LISTA = 'grim_bib_lista'
+
 function Livros({ cid, docs }: Readonly<{ cid: number; docs: DocCatalogo[] }>) {
-  const pg = usePaginacao('bib:livros', docs, 20, 'Páginas dos livros')
-  if (!docs.length) return <Vazio chave="livros">Nenhum livro ainda.</Vazio>
+  const [lista, setLista] = useState(() => lerLocal(VER_LISTA) === '1')
+  const pg = usePaginacao('bib:livros', docs, 24, t('Páginas dos livros'))
+  if (!docs.length) return <Vazio chave="livros">{t('Nenhum livro ainda.')}</Vazio>
+
+  function ver(emLista: boolean): void {
+    gravarLocal(VER_LISTA, emLista ? '1' : '')
+    setLista(emLista)
+  }
+
   return (
     <>
-      <div className="alist">
-        {pg.itens.map((x) => (
-          <div key={x.id} className="arow" data-doc={x.abrev}>
-            <div className="arowtx">
-              <b>{x.nome}</b>{' '}
-              <span className="muted sm" title="Abreviação">
-                {x.abrev}
-              </span>
-              <p className="muted sm m0">
-                {x.paginas ?? 0} páginas · {mb(x.tamanho ?? 0)}
-              </p>
+      <fieldset className="vmodes mb-3" aria-label={t('Como ver os livros')}>
+        <button type="button" data-lv="capas" aria-pressed={!lista} onClick={() => ver(false)}>
+          {t('Capas')}
+        </button>
+        <button type="button" data-lv="lista" aria-pressed={lista} onClick={() => ver(true)}>
+          {t('Lista')}
+        </button>
+      </fieldset>
+      {lista ? (
+        <div className="alist">
+          {pg.itens.map((x) => (
+            <div key={x.id} className="arow lvlinha" data-doc={x.abrev}>
+              <div className="arowtx">
+                <NomeDoLivro x={x} />
+                <DadosDoLivro x={x} />
+              </div>
+              <OlhoDoLivro cid={cid} x={x} />
+              <MaisDoLivro cid={cid} x={x} />
             </div>
-            <OlhoDoLivro cid={cid} x={x} />
-            <button
-              type="button"
-              className="tbtn"
-              data-abrir={x.abrev}
-              onClick={(e) => abrirPdf(x.abrev, 1, { origem: e.currentTarget })}
-            >
-              Abrir
-            </button>
-            <BotaoMais
-              nome={x.nome}
-              data-mais={x.id}
-              acoes={[
-                { rotulo: 'Renomear', faz: (a) => renomearLivro(x, a) },
-                {
-                  rotulo: 'Reler capítulos',
-                  dica: 'Lê o livro de novo para a busca',
-                  faz: () => releCapitulos(cid, x),
-                },
-                { rotulo: 'Remover', perigo: true, faz: (a) => apagar(cid, x.id, x.nome, a) },
-              ]}
-            />
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <div className="lvgrid">
+          {pg.itens.map((x) => (
+            <article key={x.id} className="lvcard" data-doc={x.abrev}>
+              <CapaDoLivro d={x} />
+              <div className="lvtx">
+                <NomeDoLivro x={x} />
+                <DadosDoLivro x={x} />
+                <div className="lvacoes">
+                  <OlhoDoLivro cid={cid} x={x} />
+                  <span className="cresce" />
+                  <MaisDoLivro cid={cid} x={x} />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
       {pg.nav}
     </>
   )
@@ -318,7 +401,7 @@ function Livros({ cid, docs }: Readonly<{ cid: number; docs: DocCatalogo[] }>) {
 type PropsCategoria = { cid: number; nome: string; faixas: FaixaCatalogo[]; todas: string[] }
 
 function Categoria({ cid, nome, faixas, todas }: Readonly<PropsCategoria>) {
-  const pg = usePaginacao('bib:trilha:' + nome, faixas, 20, 'Páginas de ' + nome)
+  const pg = usePaginacao('bib:trilha:' + nome, faixas, 20, t('Páginas de {{nome}}', { nome }))
   return (
     <div className="fld mb-3" data-cat={nome}>
       <div className="sechd">
@@ -330,8 +413,8 @@ function Categoria({ cid, nome, faixas, todas }: Readonly<PropsCategoria>) {
           type="button"
           className="edb ico"
           data-cated={nome}
-          title="Editar categoria"
-          aria-label={'Editar a categoria ' + nome}
+          title={t('Editar categoria')}
+          aria-label={t('Editar a categoria {{nome}}', { nome })}
           onClick={(e) => editarCategoria(nome, faixas, e.currentTarget)}
         >
           <svg
@@ -351,25 +434,16 @@ function Categoria({ cid, nome, faixas, todas }: Readonly<PropsCategoria>) {
       <div className="alist">
         {pg.itens.map((f) => (
           <div key={f.id} className="arow">
+            <BotaoTocar nome={f.nome} />
             <div className="arowtx curto">
               <b>{f.nome}</b> <span className="muted sm">{mb(f.tamanho ?? 0)}</span>
             </div>
-            <button
-              type="button"
-              className="tbtn"
-              data-toca={f.nome}
-              onClick={() => {
-                tocar(f.nome).catch(() => undefined)
-              }}
-            >
-              Tocar
-            </button>
             <BotaoMais
               nome={f.nome}
               data-mais={f.id}
               acoes={[
-                { rotulo: 'Mudar categoria', faz: (a) => moverFaixa(f, nome, todas, a) },
-                { rotulo: 'Remover', perigo: true, faz: (a) => apagar(cid, f.id, f.nome, a) },
+                { rotulo: t('Mudar categoria'), faz: (a) => moverFaixa(f, nome, todas, a) },
+                { rotulo: t('Remover'), perigo: true, faz: (a) => apagar(cid, f.id, f.nome, a) },
               ]}
             />
           </div>
@@ -380,14 +454,35 @@ function Categoria({ cid, nome, faixas, todas }: Readonly<PropsCategoria>) {
   )
 }
 
+function BotaoTocar({ nome }: Readonly<{ nome: string }>) {
+  const nesta = usePlayer((e) => !e.base && e.nome === nome)
+  const tocando = usePlayer((e) => e.tocando) && nesta
+  const rotulo = tocando ? t('Pausar {{nome}}', { nome }) : t('Tocar {{nome}}', { nome })
+  return (
+    <button
+      type="button"
+      className={'ibtn ico tocafx' + (tocando ? ' on' : '')}
+      data-toca={nome}
+      title={rotulo}
+      aria-label={rotulo}
+      onClick={() => {
+        if (nesta) alternaPausa()
+        else tocar(nome).catch(() => undefined)
+      }}
+    >
+      <IconeTocar tocando={tocando} />
+    </button>
+  )
+}
+
 function Trilha({ cid, faixas }: Readonly<{ cid: number; faixas: FaixaCatalogo[] }>) {
   const grupos = new Map<string, FaixaCatalogo[]>()
   for (const f of faixas) {
-    const c = f.cat || SEM_CATEGORIA
+    const c = f.cat || SEM_CATEGORIA()
     grupos.set(c, [...(grupos.get(c) ?? []), f])
   }
-  const nomes = [...grupos.keys()].sort((a, b) => a.localeCompare(b))
-  if (!nomes.length) return <Vazio chave="faixas">Nenhuma faixa ainda.</Vazio>
+  const nomes = [...grupos.keys()].sort((a, b) => compara(a, b))
+  if (!nomes.length) return <Vazio chave="faixas">{t('Nenhuma faixa ainda.')}</Vazio>
   return (
     <>
       {nomes.map((c) => (
@@ -406,21 +501,45 @@ function criarEvidencia(cid: number, x: ImagemCatalogo, origem: Element): void {
     origem,
     inicial,
     aoCriar: (item) =>
-      avisoAcao(v.V('evidencia') + ' criada: ' + item.nome, 'Ver no Elenco', () => {
-        navega({ tela: 'campanha', cid, view: 'elenco', sub: 'pistas', extra: '' })
-      }),
+      avisoAcao(
+        t('{{evidencia}} criada: {{nome}}', { evidencia: v.V('evidencia'), nome: item.nome }),
+        t('Ver no Elenco'),
+        () => {
+          navega({ tela: 'campanha', cid, view: 'elenco', sub: 'pistas', extra: '' })
+        },
+      ),
   }).catch(() => undefined)
+}
+
+function origemDaImagem(x: ImagemCatalogo): Element {
+  const caminho = CSS.escape(arquivoDaImagem(x))
+  return document.querySelector('[data-ver="' + caminho + '"]') ?? document.body
 }
 
 function Imagens({ cid, imagens }: Readonly<{ cid: number; imagens: ImagemCatalogo[] }>) {
   const { V } = useVocab()
-  const pg = usePaginacao('bib:imagens', imagens, 48, 'Páginas das imagens')
-  if (!imagens.length) return <Vazio chave="imagens">Nenhuma imagem ainda.</Vazio>
+  const pg = usePaginacao('bib:imagens', imagens, 48, t('Páginas das imagens'))
+  if (!imagens.length) return <Vazio chave="imagens">{t('Nenhuma imagem ainda.')}</Vazio>
   const ver = (x: ImagemCatalogo, e: MouseEvent<HTMLElement>) =>
-    projetar(arquivoDaImagem(x), x.nome, { origem: e.currentTarget })
+    projetar(arquivoDaImagem(x), x.nome, {
+      origem: e.currentTarget,
+      extra: (fechar) => (
+        <button
+          type="button"
+          className="btn"
+          data-projev
+          onClick={() => {
+            fechar()
+            criarEvidencia(cid, x, origemDaImagem(x))
+          }}
+        >
+          {t('Criar {{x}}', { x: V('evidencia').toLowerCase() })}
+        </button>
+      ),
+    })
   return (
     <>
-      <p className="sm muted">{imagens.length} imagens</p>
+      <p className="sm muted">{t('{{n}} imagens', { n: imagens.length })}</p>
       <div className="eigrid">
         {pg.itens.map((x) => (
           <span key={x.id} className="pkit">
@@ -428,7 +547,7 @@ function Imagens({ cid, imagens }: Readonly<{ cid: number; imagens: ImagemCatalo
               type="button"
               className="zoom"
               data-ver={arquivoDaImagem(x)}
-              aria-label={'Ver em tela cheia: ' + x.nome}
+              aria-label={t('Ver em tela cheia: {{nome}}', { nome: x.nome })}
               onClick={(e) => ver(x, e)}
             >
               <img src={IMG(arquivoDaImagem(x), 'mini')} alt="" loading="lazy" />
@@ -439,10 +558,10 @@ function Imagens({ cid, imagens }: Readonly<{ cid: number; imagens: ImagemCatalo
               data-mais={x.id}
               acoes={[
                 {
-                  rotulo: 'Criar ' + V('evidencia').toLowerCase(),
+                  rotulo: t('Criar {{x}}', { x: V('evidencia').toLowerCase() }),
                   faz: (a) => criarEvidencia(cid, x, a.closest('.pkit') ?? a),
                 },
-                { rotulo: 'Remover', perigo: true, faz: (a) => apagar(cid, x.id, x.nome, a) },
+                { rotulo: t('Remover'), perigo: true, faz: (a) => apagar(cid, x.id, x.nome, a) },
               ]}
             />
             <span className="cap">{x.nome}</span>
@@ -456,35 +575,51 @@ function Imagens({ cid, imagens }: Readonly<{ cid: number; imagens: ImagemCatalo
 
 /* ---------- TELA ---------- */
 
-const ROTULO_ENVIAR: Record<Aba, string> = { livros: 'Enviar PDFs', trilha: 'Enviar faixas', imagens: 'Enviar imagens' }
+const ROTULO_ENVIAR: Record<Aba, string> = {
+  get livros() {
+    return t('Enviar PDFs')
+  },
+  get trilha() {
+    return t('Enviar faixas')
+  },
+  get imagens() {
+    return t('Enviar imagens')
+  },
+}
 
-const ROTULO_DA_DICA: Record<Aba, string> = { livros: 'Livros', trilha: 'Trilha', imagens: 'Imagens' }
+const ROTULO_DA_DICA: Record<Aba, string> = {
+  get livros() {
+    return t('Livros')
+  },
+  get trilha() {
+    return t('Trilha')
+  },
+  get imagens() {
+    return t('Imagens')
+  },
+}
 
 function textoDaDica(aba: Aba, vmin: (k: string) => string): string {
   if (aba === 'livros')
-    return (
-      'Os livros entram na busca (tecla /) e abrem direto na página. PDF escaneado abre, mas não entra na busca. ' +
-      'Livro novo fica só para você: abra o olho dos que a ' +
-      vmin('mesa') +
-      ' pode consultar.'
+    return t(
+      'Os livros entram na busca (tecla /) e abrem direto na página. PDF escaneado abre, mas não entra na busca. Livro novo fica só para você: abra o olho dos que a {{mesa}} pode consultar.',
+      { mesa: vmin('mesa') },
     )
   if (aba === 'trilha')
-    return (
-      'Música e ambiência para a ' +
-      vmin('sessao') +
-      '. Enviando uma pasta, cada subpasta vira uma categoria. O que você toca, a ' +
-      vmin('mesa') +
-      ' ouve junto. Para tocar só para você, desligue “Tocar para a ' +
-      vmin('mesa') +
-      '” na janela da trilha.'
+    return t(
+      'Música e ambiência para a {{sessao}}. Enviando uma pasta, cada subpasta vira uma categoria. O que você toca, a {{mesa}} ouve junto. Para tocar só para você, desligue “Tocar para a {{mesa}}” na janela da trilha.',
+      { sessao: vmin('sessao'), mesa: vmin('mesa') },
     )
-  return 'Retratos, mapas e ' + vmin('evidencias') + '. Os ' + vmin('jogadores') + ' só veem as que você liberar.'
+  return t('Retratos, mapas e {{evidencias}}. Os {{jogadores}} só veem as que você liberar.', {
+    evidencias: vmin('evidencias'),
+    jogadores: vmin('jogadores'),
+  })
 }
 
 function Lista({ cid, aba }: Readonly<{ cid: number; aba: Aba }>) {
   const { carregado, falhou, listaDocs, listaFaixas, imagens } = useBiblioteca((e) => e)
   if (!carregado) return <CarregandoLista />
-  if (falhou) return <ErroAoCarregar texto="Não consegui listar." tentar={() => tentaCatalogoDeNovo(cid)} />
+  if (falhou) return <ErroAoCarregar texto={t('Não consegui listar.')} tentar={() => tentaCatalogoDeNovo(cid)} />
   if (aba === 'livros') return <Livros cid={cid} docs={listaDocs} />
   if (aba === 'trilha') return <Trilha cid={cid} faixas={listaFaixas} />
   return <Imagens cid={cid} imagens={imagens} />
@@ -502,7 +637,7 @@ function Parte({ cid, aba }: Readonly<{ cid: number; aba: Aba }>) {
           {ROTULO_ENVIAR[aba]}
         </button>
         <button type="button" className="btn sec" id="bbPasta" onClick={() => envia(true)}>
-          Enviar uma pasta inteira
+          {t('Enviar uma pasta inteira')}
         </button>
         <Dica id="bbDica" rotulo={ROTULO_DA_DICA[aba]} texto={textoDaDica(aba, vmin)} />
       </div>
@@ -511,12 +646,14 @@ function Parte({ cid, aba }: Readonly<{ cid: number; aba: Aba }>) {
       </div>
       {aba === 'livros' && (
         <details className="mt-6 avancado">
-          <summary className="sm muted">Avançado</summary>
+          <summary className="sm muted">{t('Avançado')}</summary>
           <div className="mt-3">
             <button type="button" className="btn sec" id="bbScan" onClick={() => reescanear(cid)}>
-              Procurar arquivos novos
+              {t('Procurar arquivos novos')}
             </button>
-            <p className="sm muted leitura-larga">Encontra livros, faixas e imagens que chegaram por fora do app.</p>
+            <p className="sm muted leitura-larga">
+              {t('Encontra livros, faixas e imagens que chegaram por fora do app.')}
+            </p>
           </div>
         </details>
       )}
@@ -530,9 +667,9 @@ function Biblioteca({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
   const aba: Aba = ehAba(sub) ? sub : 'livros'
   const dir = useDirecaoSub(ABAS, aba)
   const itens = [
-    { id: 'livros', rotulo: 'Livros' },
+    { id: 'livros', rotulo: t('Livros') },
     { id: 'trilha', rotulo: Vm('trilha') },
-    { id: 'imagens', rotulo: 'Imagens' },
+    { id: 'imagens', rotulo: t('Imagens') },
   ]
 
   useEffect(() => {
@@ -541,13 +678,13 @@ function Biblioteca({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
 
   return (
     <>
-      <Cabeca eyebrow={nome} titulo="Biblioteca" />
+      <Cabeca eyebrow={nome} titulo={t('Biblioteca')} />
       <p className="lead mt-2 mb-3" data-monta>
-        Envie uma vez e abra de qualquer aparelho.
+        {t('Envie uma vez e abra de qualquer aparelho.')}
       </p>
       <div data-monta>
         <SubNav
-          rotulo="Partes da biblioteca"
+          rotulo={t('Partes da biblioteca')}
           itens={itens}
           atual={aba}
           traco="traco-bib"
@@ -564,7 +701,7 @@ function Biblioteca({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
 
 export function TelaBiblioteca({ cid, sub }: Readonly<{ cid: number; sub: string }>) {
   return (
-    <ComGuia cid={cid} esqueleto={<EsqueletoLista titulo="Biblioteca" />}>
+    <ComGuia cid={cid} esqueleto={<EsqueletoLista titulo={t('Biblioteca')} />}>
       <Biblioteca cid={cid} sub={sub} />
     </ComGuia>
   )

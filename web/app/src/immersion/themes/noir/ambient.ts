@@ -1,3 +1,19 @@
+import { comPassagem } from '@/immersion/kit/passage'
+import { naRua } from './passes'
+import {
+  cor01,
+  criaBolhas,
+  engrossa,
+  escorreFio,
+  fluidoDisponivel,
+  novoFio,
+  pintaFluido,
+  poeBolha,
+  poeFio,
+  type Fio,
+  type Fisica,
+  type Material,
+} from '@/immersion/fluid'
 import { comCeu } from '@/immersion/sky'
 import type { Ambiente, Clima, ContextoAmbiente, PintorAmbiente, TokenCor } from '@/immersion/types'
 import CEU from './sky'
@@ -422,6 +438,91 @@ function escritorio(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorA
   }
 }
 
+/* ---------- A AGUA NO VIDRO ---------- */
+
+const AGUA: Fisica = { peso: 5.2, segura: 0.34, perde: 0.2, fino: 0.26, seca: 1.1, passo: 0.95 }
+const PASSO_DA_BUSCA = 60
+
+type Pousada = { x: number; y: number; r: number; alvo: number; torto: number; lado: number }
+
+function agua(c: ContextoAmbiente, ritmo: Ritmo, mini: boolean, larg: () => [number, number]) {
+  const b = criaBolhas(2600)
+  const luz = cor01(c.cor(c.claro ? 'bg' : 'fg', 1))
+  const material: Material = { cor: luz, fundo: cor01(c.cor(c.claro ? 'fg' : 'bg', 1)), brilho: luz, agua: true }
+  const escala = mini ? 1 : Math.min(1, c.dpr) * (c.intensidade === 'epico' ? 0.85 : 0.65)
+  const total = Math.max(6, Math.round(58 * Math.min(1.6, c.densidade)))
+  const pousadas: Pousada[] = []
+  let fios: Fio[] = []
+  let falta = 0
+  const pousa = (p: Pousada | null, cresce: boolean): Pousada => {
+    const [w, h] = larg()
+    const grande = Math.random() < 0.22
+    const alvo = (grande ? entre(4, 6.4) : entre(1.4, 3.4)) * (mini ? 0.7 : 1)
+    const n = p ?? { x: 0, y: 0, r: 0, alvo, torto: 0, lado: 0 }
+    n.x = xDaBorda(w)
+    n.y = Math.random() * h
+    n.alvo = alvo
+    n.r = cresce ? 0 : alvo * Math.random()
+    n.torto = entre(0.2, 0.7)
+    n.lado = entre(-1, 1)
+    return n
+  }
+  for (let i = 0; i < total; i++) pousadas.push(pousa(null, false))
+
+  function bebe(f: Fio): void {
+    for (const p of pousadas) {
+      const dx = p.x - f.x
+      if (Math.abs(dx) > PASSO_DA_BUSCA) continue
+      const perto = f.r + p.r
+      if (dx * dx + (p.y - f.y) ** 2 > perto * perto) continue
+      engrossa(f, p.r * 0.8)
+      f.x += dx * 0.35
+      pousa(p, true)
+    }
+  }
+
+  return (dt: number): boolean => {
+    const [w, h] = larg()
+    b.n = 0
+    const quantas = Math.min(total, Math.round(total * Math.min(1, 0.55 + 0.4 * ritmo.chuva)))
+    for (let i = 0; i < quantas; i++) {
+      const p = pousadas[i]!
+      p.r += (p.alvo - p.r) * Math.min(1, dt * 0.35)
+      p.alvo += dt * 0.05 * ritmo.chuva
+      if (p.alvo > 7 && fios.length < 14) {
+        const f = novoFio(p.x, p.y, p.r, 0)
+        f.r = p.r
+        f.incha = 0
+        fios.push(f)
+        pousa(p, true)
+        continue
+      }
+      poeBolha(b, p.x, p.y, p.r)
+      if (p.r > 2.2) poeBolha(b, p.x + p.lado * p.r * 0.5, p.y + p.r * p.torto, p.r * 0.74, 0.8)
+    }
+    falta -= dt * ritmo.chuva
+    if (falta <= 0 && fios.length < (mini ? 3 : 9)) {
+      falta = entre(0.9, 2.4)
+      fios.push(novoFio(xDaBorda(w), Math.random() * h * 0.4, entre(4, 6.6) * (mini ? 0.6 : 1), 0))
+    }
+    for (const f of fios) {
+      escorreFio(f, dt * Math.min(1.5, ritmo.vel), AGUA)
+      bebe(f)
+      if (f.parado) engrossa(f, dt * 1.4)
+      f.rastro = f.rastro.filter((r) => {
+        r.r -= dt * 0.12
+        return r.r > 0.35
+      })
+      poeFio(b, f)
+    }
+    fios = fios.filter((f) => f.y < h + 30 || f.rastro.length > 0)
+    c.ctx.globalAlpha = 0.8
+    const deu = pintaFluido(c.ctx, b, w, h, escala, material)
+    c.ctx.globalAlpha = 1
+    return deu
+  }
+}
+
 /* ---------- O VIDRO (FRENTE) ---------- */
 
 const RASTRO = 10
@@ -467,6 +568,7 @@ function vidro(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorAmbien
   }
   for (let i = 0; i < nG; i++) nasceGota(i, true)
 
+  const chove = fluidoDisponivel() ? agua(c, ritmo, mini, () => [w, h]) : null
   let proxima = entre(0.5, 2)
   let graoEm = 0
   let ox = 0
@@ -593,9 +695,11 @@ function vidro(c: ContextoAmbiente, limpa: boolean, mini: boolean): PintorAmbien
       if (limpa) ctx.clearRect(0, 0, w, h)
       if (d <= 0) return
       aproxima(ritmo, RITMO[c.clima()], Math.min(1, dt * 0.8))
-      solta(t)
-      pousa(dt)
-      escorre(dt)
+      if (!chove?.(dt)) {
+        solta(t)
+        pousa(dt)
+        escorre(dt)
+      }
       filme(dt, t)
       ctx.globalAlpha = 1
     },
@@ -620,7 +724,10 @@ function miniatura(c: ContextoAmbiente): PintorAmbiente {
 }
 
 const ambiente: Ambiente = {
-  fundo: comCeu(CEU, (c) => escritorio(c, true, false)),
+  fundo: comCeu(
+    CEU,
+    comPassagem((c) => escritorio(c, true, false), naRua),
+  ),
   frente: (c) => vidro(c, true, false),
   miniatura,
 }

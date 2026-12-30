@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { Cabeca } from '@/shared/ui/page'
 
 const BLOCOS = [
@@ -13,7 +14,7 @@ export function TelaPendente({ eyebrow, titulo }: Readonly<{ eyebrow: string; ti
   return (
     <>
       <Cabeca eyebrow={eyebrow} titulo={titulo} />
-      <p className="lead">Esta tela ainda está sendo refeita.</p>
+      <p className="lead">{t('Esta tela ainda está sendo refeita.')}</p>
       <div className="pendgrid" aria-hidden="true">
         {BLOCOS.map(([id, b]) => (
           <div key={id} className={'caixa esqueleto ' + b} data-monta />

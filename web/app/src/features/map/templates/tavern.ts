@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { QUATRO, ultimoObj } from './molds-common'
 import {
   type Casa,
@@ -93,11 +94,11 @@ export function taverna(r: Sorteio): Planta {
   varios(p, dep, 'barril', 2, encosta)
   if (noMeio(p, dep, 'alcapao', 1, 1)) {
     const al = ultimoObj(p)
-    if (al) marca(p, 'Alçapão para o porão', al.x + 0.5, al.y + 1.2)
+    if (al) marca(p, t('Alçapão para o porão'), al.x + 0.5, al.y + 1.2)
   }
-  poe(p, 'Taverneiro', [hall.x + hall.w - 2, hall.y + 1, 1, bh - 5], true)
-  poe(p, 'Bardo', [hall.x + 1, hall.y, 3, 2], true)
-  npcs(p, 'Cliente', 3, hall.x + 1, hall.y + 2, hall.w - 5, bh - 4)
+  poe(p, t('Taverneiro'), [hall.x + hall.w - 2, hall.y + 1, 1, bh - 5], true)
+  poe(p, t('Bardo'), [hall.x + 1, hall.y, 3, 2], true)
+  npcs(p, t('Cliente'), 3, hall.x + 1, hall.y + 2, hall.w - 5, bh - 4)
   pjs(p, hall.x + hx - 1, hall.y + bh - 2, 4, 2)
   if (r.chance(0.5)) espelha(p)
   return p

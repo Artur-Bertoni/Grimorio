@@ -8,6 +8,7 @@ export default async function areaMesa() {
 
   titulo('mesa do mestre: resumos no lugar');
   await vaiPara('#/c/1/mesa');
+  await pg.locator('#view .mesanav button').first().waitFor({ timeout: 10000 }).catch(() => {});
   ok((await pg.locator('#view .mesanav button').count()) === 7 && (await pg.locator('#view [data-msec=fichas]').count()) === 0, 'sete partes, sem as fichas');
   ok(/vis[aã]o dos jogadores/i.test(await pg.locator('#view h1').first().innerText()) && /o que os jogadores veem/i.test(await pg.locator('.gmstrip').innerText()), 'a aba se chama Visao dos jogadores e diz o que mostra');
   ok(/vis[aã]o dos jogadores/i.test(await pg.locator('nav.tabs [data-aba=mesa]').innerText()), 'a aba do topo tem o nome novo');
@@ -88,7 +89,7 @@ export default async function areaMesa() {
   ok((await pg.locator('#mural .post').count()) === 0, 'apagar tira o recado');
 
   await vaiPara('#/c/1/mesa/fichas');
-  ok((await pg.evaluate(() => location.hash)).endsWith('/c/1/elenco/fichas'), 'o endereco antigo das fichas da mesa leva o mestre ao Elenco');
+  ok(/\/c\/1\/elenco(\/personagens)?$/.test(await pg.evaluate(() => location.hash)), 'o endereco antigo das fichas da mesa leva o mestre ao Elenco');
 
   titulo('mesa do jogador');
   await vaiPara('#/c/3');

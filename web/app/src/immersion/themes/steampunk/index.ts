@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Rajada, Rotulos } from '@/immersion/types'
 import ambiente from './ambient'
@@ -11,17 +12,39 @@ import './theme.css'
 /* ---------- PALAVRAS ---------- */
 
 const ROTULOS: Rotulos = {
-  critico: 'Pressão máxima!',
-  falha: 'Engrenagem emperrada',
-  combate: 'Caldeiras a todo vapor',
-  vitoria: 'Válvulas aliviadas',
-  nivel: 'Nova patente registrada',
-  queda: 'O relógio parou',
-  descanso: 'Chá às cinco',
-  mensagem: 'Telegrama',
-  carregando: 'Dando corda no mecanismo',
-  despertando: 'Pondo as caldeiras para ferver',
-  salvou: 'Registrado no livro de bordo',
+  get critico() {
+    return t('Pressão máxima!')
+  },
+  get falha() {
+    return t('Engrenagem emperrada')
+  },
+  get combate() {
+    return t('Caldeiras a todo vapor')
+  },
+  get vitoria() {
+    return t('Válvulas aliviadas')
+  },
+  get nivel() {
+    return t('Nova patente registrada')
+  },
+  get queda() {
+    return t('O relógio parou')
+  },
+  get descanso() {
+    return t('Chá às cinco')
+  },
+  get mensagem() {
+    return t('Telegrama')
+  },
+  get carregando() {
+    return t('Dando corda no mecanismo')
+  },
+  get despertando() {
+    return t('Pondo as caldeiras para ferver')
+  },
+  get salvou() {
+    return t('Registrado no livro de bordo')
+  },
 }
 
 /* ---------- RAJADAS ---------- */
@@ -164,25 +187,31 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos: ROTULOS,
-  dicas: [
-    'Procurando uma peça? Dentro da campanha, a tecla / ou Ctrl+K abre a busca.',
-    'Apertou a alavanca errada? Ctrl+Z desfaz o que acabou de remover.',
-    'Cada bloco tem o próprio lápis: edita ali mesmo e grava sozinho.',
-    'Arraste pelas três barrinhas para mudar a ordem das coisas.',
-    'O ? ao lado do título abre o tour daquela aba.',
-    'Na Biblioteca, o chip Veem ou Não veem decide quem lê cada livro.',
-    'Em Configurações › Imersão a caldeira trabalha com mais ou menos pressão.',
-    'No painel da sessão, o ✓ do elenco libera a pessoa para a mesa na hora.',
-  ],
-  vazio: [
-    'Nenhuma engrenagem girando por aqui.',
-    'A caldeira está fria.',
-    'Prancheta limpa, à espera do primeiro projeto.',
-    'Nenhum telegrama na fita.',
-    'O relógio ainda não ganhou corda.',
-    'Só o eco do vapor neste galpão.',
-  ],
-  prologo: 'Aperte os parafusos e abra a válvula: a máquina do mundo só anda com quem dá corda nela.',
+  get dicas() {
+    return [
+      t('Procurando uma peça? Dentro da campanha, a tecla / ou Ctrl+K abre a busca.'),
+      t('Apertou a alavanca errada? Ctrl+Z desfaz o que acabou de remover.'),
+      t('Cada bloco tem o próprio lápis: edita ali mesmo e grava sozinho.'),
+      t('Arraste pelas três barrinhas para mudar a ordem das coisas.'),
+      t('O ? ao lado do título abre o tour daquela aba.'),
+      t('Na Biblioteca, o olho de cada livro decide quem lê.'),
+      t('Em Configurações › Imersão a caldeira trabalha com mais ou menos pressão.'),
+      t('No painel da sessão, o olho do elenco mostra a pessoa à mesa na hora.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('Nenhuma engrenagem girando por aqui.'),
+      t('A caldeira está fria.'),
+      t('Prancheta limpa, à espera do primeiro projeto.'),
+      t('Nenhum telegrama na fita.'),
+      t('O relógio ainda não ganhou corda.'),
+      t('Só o eco do vapor neste galpão.'),
+    ]
+  },
+  get prologo() {
+    return t('Aperte os parafusos e abra a válvula: a máquina do mundo só anda com quem dá corda nela.')
+  },
   dado: DADO,
   quique: {
     n: 6,

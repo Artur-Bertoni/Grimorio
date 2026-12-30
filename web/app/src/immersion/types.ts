@@ -20,6 +20,13 @@ export type IdTema =
   | 'neon'
   | 'alien'
   | 'vapor'
+  | 'pirata'
+  | 'hacker'
+  | 'esqueleto'
+  | 'natal'
+  | 'halloween'
+  | 'anonovo'
+  | 'pascoa'
 
 export type Intensidade = 'epico' | 'equilibrado' | 'minimo' | 'desligado'
 
@@ -44,6 +51,13 @@ export type Materia =
   | 'feitico'
   | 'latao'
   | 'organico'
+  | 'conves'
+  | 'codigo'
+  | 'osso'
+  | 'neve'
+  | 'abobora'
+  | 'festa'
+  | 'ninho'
 
 export type TokenCor =
   | 'bg'
@@ -104,7 +118,11 @@ export type FabricaPintor = (c: ContextoAmbiente) => PintorAmbiente
 
 export type Ceu = { frag: string; cores: TokenCor[]; escala?: number }
 
-export type Ambiente = { fundo: FabricaPintor; frente?: FabricaPintor; miniatura?: FabricaPintor }
+export type QuadroDeBloco = { ctx: CanvasRenderingContext2D; w: number; h: number; dt: number; t: number; p: number }
+export type PintorDeBloco = (q: QuadroDeBloco) => void
+export type FabricaBloco = (c: ContextoAmbiente) => PintorDeBloco
+
+export type Ambiente = { fundo: FabricaPintor; frente?: FabricaPintor; miniatura?: FabricaPintor; bloco?: FabricaBloco }
 
 export type Clima = 'normal' | 'combate' | 'descanso' | 'luto'
 
@@ -333,7 +351,7 @@ export type Rotulos = {
   salvou: string
 }
 
-export type CursorTema = { base: string; ponteiro?: string; texto?: string }
+export type CursorTema = { base: string; ponteiro?: string; texto?: string; outros?: Record<string, string> }
 
 export type Manifesto = {
   id: IdTema

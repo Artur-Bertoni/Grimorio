@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { useState } from 'react'
 import { mudaCampanha, useGuia } from '@/shared/state/guide'
 import { publicaCampanhaNaMesa } from '@/shared/state/state'
@@ -18,15 +19,15 @@ export function Vocabulario() {
     }
     mudaCampanha((c) => ({ ...c, vocab: limpo }))
     publicaCampanhaNaMesa()
-    aviso('Vocabulário salvo', 'ok')
+    aviso(traduz('Vocabulário salvo'), 'ok')
   }
 
   return (
     <section className="fld fldvoc" aria-labelledby="vcT" data-monta>
       <h3 className="flb" id="vcT">
-        Vocabulário
+        {traduz('Vocabulário')}
       </h3>
-      <p className="sm muted m0">Troque os nomes para os do seu sistema. Vazio volta ao padrão.</p>
+      <p className="sm muted m0">{traduz('Troque os nomes para os do seu sistema. Vazio volta ao padrão.')}</p>
       <div className="fgrid vocgrid">
         {CHAVES.map((k) => (
           <label key={k} className="rotulo fc fc-p">
@@ -44,7 +45,7 @@ export function Vocabulario() {
       </div>
       <div className="linha">
         <button type="button" className="btn sec m" id="vcGo" onClick={salva}>
-          Salvar o vocabulário
+          {traduz('Salvar o vocabulário')}
         </button>
       </div>
     </section>

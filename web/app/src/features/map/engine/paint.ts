@@ -1,3 +1,4 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import type { Graphics, Text } from 'pixi.js'
 import {
   pt,
@@ -282,18 +283,22 @@ function textoDaMedida(a: Medida, g0: Grade): { texto: string; passa: boolean } 
     const custo = casas * escalaDe(g0)
     passa = custo > resta + 0.000001
     const u = String(g0.unidade || '')
-    texto += passa ? ' · passa ' + fmt(custo - resta) + ' ' + u : ' · restam ' + fmt(resta - custo) + ' ' + u
+    texto +=
+      ' · ' +
+      (passa
+        ? traduz('passa {{n}}', { n: fmt(custo - resta) + ' ' + u })
+        : traduz('restam {{n}}', { n: fmt(resta - custo) + ' ' + u }))
   }
   if (a.visao && gm()) {
     const t = trechosDe(MP.els, true)
     if (t.length) {
       const ve = livreTrecho(t, { x: a.x0, y: a.y0 }, { x: a.x1, y: a.y1 })
-      texto += ve ? ' · visão livre' : ' · visão bloqueada'
+      texto += ' · ' + (ve ? traduz('visão livre') : traduz('visão bloqueada'))
       passa = !ve
     }
   }
-  if (a.semCaminho) return { texto: 'sem caminho: há parede', passa: true }
-  if (a.contorno) texto += ' · contornando a parede'
+  if (a.semCaminho) return { texto: traduz('sem caminho: há parede'), passa: true }
+  if (a.contorno) texto += ' · ' + traduz('contornando a parede')
   return { texto, passa }
 }
 

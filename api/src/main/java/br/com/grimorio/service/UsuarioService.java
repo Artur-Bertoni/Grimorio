@@ -53,6 +53,7 @@ public class UsuarioService implements UserDetailsService {
                 .password(u.getSenhaHash())
                 .roles(papeis.toArray(new String[0]))
                 .disabled(!u.isAtivo())
+                .accountLocked(u.estaBloqueada())
                 .build();
     }
 
@@ -60,6 +61,12 @@ public class UsuarioService implements UserDetailsService {
     public Usuario porLogin(String login) {
         return repo.findByLoginIgnoreCase(login)
                 .orElseThrow(() -> new IllegalStateException("usuário não encontrado: " + login));
+    }
+
+    @Transactional(readOnly = true)
+    public Usuario achaPorLogin(String login) {
+        String l = login == null ? "" : login.strip().replaceFirst("^@", "");
+        return repo.findByLoginIgnoreCase(l).orElseThrow(() -> new IllegalArgumentException("não achei a conta " + (l.isEmpty() ? "sem login" : l)));
     }
 
     @Transactional(readOnly = true)
@@ -258,12 +265,28 @@ public class UsuarioService implements UserDetailsService {
     }
 
     public static final List<String> NOTIFICACOES = List.of(
-            "push.pedido", "email.pedido", "push.decidido", "email.decidido", "push.amizade", "push.mensagem", "push.grupo");
+            "push.pedido", "email.pedido", "push.decidido", "email.decidido", "push.sessao", "email.sessao", "push.amizade", "push.mensagem", "push.grupo", "push.festa", "email.festa");
 
     public static Map<String, Boolean> notificacoes(Usuario u) {
         Map<String, Boolean> m = new java.util.LinkedHashMap<>();
         for (String k : NOTIFICACOES) m.put(k, u.querNotificacao(k));
         return m;
+    }
+
+    @Transactional
+    public void definirFuso(Long id, String fuso) {
+        if (fuso.length() > 60 || !java.time.ZoneId.getAvailableZoneIds().contains(fuso)) return;
+        Usuario u = buscar(id);
+        u.setFuso(fuso);
+        repo.save(u);
+    }
+
+    @Transactional
+    public void definirIdioma(Long id, String idioma) {
+        if (!Idioma.existe(idioma)) throw new IllegalArgumentException("idioma desconhecido");
+        Usuario u = buscar(id);
+        u.setIdioma(idioma);
+        repo.save(u);
     }
 
     @Transactional
@@ -481,6 +504,31 @@ public class UsuarioService implements UserDetailsService {
         Usuario u = buscar(id);
         u.setApoiador(apoiador);
         return repo.save(u);
+    }
+
+    @Transactional
+    public Usuario bloquear(Long id, Instant ate, String motivo) {
+        Usuario u = buscar(id);
+        if (u.isAdmin()) throw new IllegalArgumentException("tire a administração antes de bloquear");
+        String m = motivo == null ? "" : motivo.replaceAll("\\s+", " ").strip();
+        if (m.length() < 5) throw new IllegalArgumentException("escreva o motivo: a pessoa vai vê-lo ao entrar");
+        if (ate != null && !ate.isAfter(Instant.now())) throw new IllegalArgumentException("o fim do bloqueio precisa ser no futuro");
+        u.bloqueia(ate, CorteDeTexto.corta(m, 300));
+        return repo.save(u);
+    }
+
+    @Transactional
+    public void desbloquear(Long id) {
+        Usuario u = buscar(id);
+        u.desbloqueia();
+        repo.save(u);
+    }
+
+    @Transactional
+    public void mostraApoio(Long id, boolean v) {
+        Usuario u = buscar(id);
+        u.setMostraApoio(v);
+        repo.save(u);
     }
 
     @Transactional

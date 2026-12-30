@@ -1,3 +1,4 @@
+import { localeAgora } from '@/shared/i18n/i18n'
 import { norm } from './text'
 
 /* ---------- TIPOS ---------- */
@@ -63,6 +64,23 @@ const MIUDAS: ReadonlySet<string> = new Set([
   'uma',
   'para',
   'pra',
+  'the',
+  'an',
+  'of',
+  'to',
+  'in',
+  'on',
+  'for',
+  'and',
+  'el',
+  'la',
+  'los',
+  'las',
+  'del',
+  'en',
+  'y',
+  'un',
+  'una',
 ])
 
 function palavras(s: string): string[] {
@@ -103,7 +121,7 @@ function compara(a: { c: Comando; n: number }, b: { c: Comando; n: number }): nu
     ORDEM_DO_GRUPO[a.c.grupo] - ORDEM_DO_GRUPO[b.c.grupo] ||
     (b.c.peso ?? 0) - (a.c.peso ?? 0) ||
     a.c.rotulo.length - b.c.rotulo.length ||
-    a.c.rotulo.localeCompare(b.c.rotulo, 'pt-BR')
+    a.c.rotulo.localeCompare(b.c.rotulo, localeAgora())
   )
 }
 

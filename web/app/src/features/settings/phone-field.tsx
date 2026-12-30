@@ -1,3 +1,4 @@
+import { t as traduz, porIdioma } from '@/shared/i18n/i18n'
 import { useMemo, useRef, useState } from 'react'
 import {
   AsYouType,
@@ -16,17 +17,18 @@ const BANDEIRAS = import.meta.glob<string>('/node_modules/country-flag-icons/3x2
   import: 'default',
 })
 
-const NOMES = new Intl.DisplayNames(['pt-BR'], { type: 'region' })
-
 type Pais = { cc: CountryCode; nome: string; ddi: string; busca: string }
 
-const PAISES: Pais[] = getCountries()
-  .map((cc) => {
-    const nome = NOMES.of(cc) ?? cc
-    const ddi = getCountryCallingCode(cc)
-    return { cc, nome, ddi, busca: norm(nome + ' ' + cc + ' +' + ddi) }
-  })
-  .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+const PAISES = porIdioma((l): Pais[] => {
+  const NOMES = new Intl.DisplayNames([l], { type: 'region' })
+  return getCountries()
+    .map((cc) => {
+      const nome = NOMES.of(cc) ?? cc
+      const ddi = getCountryCallingCode(cc)
+      return { cc, nome, ddi, busca: norm(nome + ' ' + cc + ' +' + ddi) }
+    })
+    .sort((a, b) => a.nome.localeCompare(b.nome, l))
+})
 
 const MAX_DIGITOS = 15
 
@@ -44,7 +46,7 @@ function paisDoAparelho(): CountryCode {
   for (const l of lista) {
     try {
       const r = new Intl.Locale(l).maximize().region
-      if (r && PAISES.some((p) => p.cc === r)) return r as CountryCode
+      if (r && PAISES().some((p) => p.cc === r)) return r as CountryCode
     } catch {
       continue
     }
@@ -75,20 +77,20 @@ function ListaDePaises({ atual, escolhe }: Readonly<{ atual: CountryCode; escolh
   const [q, setQ] = useState('')
   const lista = useMemo(() => {
     const t = norm(q.trim())
-    return t ? PAISES.filter((p) => p.busca.includes(t)) : PAISES
+    return t ? PAISES().filter((p) => p.busca.includes(t)) : PAISES()
   }, [q])
   return (
     <div className="paises">
       <input
         className="inp"
         type="search"
-        aria-label="Procurar país"
-        placeholder="Procurar pelo nome ou pelo código"
+        aria-label={traduz('Procurar país')}
+        placeholder={traduz('Procurar pelo nome ou pelo código')}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         data-foco
       />
-      <ul className="paislista" aria-label="Países">
+      <ul className="paislista" aria-label={traduz('Países')}>
         {lista.map((p) => (
           <li key={p.cc}>
             <button
@@ -103,7 +105,7 @@ function ListaDePaises({ atual, escolhe }: Readonly<{ atual: CountryCode; escolh
             </button>
           </li>
         ))}
-        {lista.length === 0 && <li className="muted sm">Nenhum país com esse nome.</li>}
+        {lista.length === 0 && <li className="muted sm">{traduz('Nenhum país com esse nome.')}</li>}
       </ul>
     </div>
   )
@@ -119,7 +121,7 @@ type Props = {
 export default function CampoTelefone({ guardado, muda, erro, aoEnter }: Readonly<Props>) {
   const [estado, setEstado] = useState(() => inicial(guardado))
   const botao = useRef<HTMLButtonElement>(null)
-  const pais = PAISES.find((p) => p.cc === estado.cc)
+  const pais = PAISES().find((p) => p.cc === estado.cc)
 
   function troca(cc: CountryCode, numero: string): void {
     const formatado = soDigitos(numero) ? new AsYouType(cc).input(soDigitos(numero)) : ''
@@ -136,7 +138,7 @@ export default function CampoTelefone({ guardado, muda, erro, aoEnter }: Readonl
 
   function abreLista(): void {
     janela(
-      'País do número',
+      traduz('País do número'),
       (fechar) => (
         <ListaDePaises
           atual={estado.cc}
@@ -168,7 +170,7 @@ export default function CampoTelefone({ guardado, muda, erro, aoEnter }: Readonl
         <button type="button" className="btn sec m paisbtn" id="cnPais" ref={botao} onClick={abreLista}>
           <Bandeira cc={estado.cc} />
           <span>+{pais?.ddi ?? ''}</span>
-          <span className="sr-only">, {pais?.nome ?? estado.cc}: trocar o país</span>
+          <span className="sr-only">{traduz(', {{nome}}: trocar o país', { nome: pais?.nome ?? estado.cc })}</span>
         </button>
       }
     />

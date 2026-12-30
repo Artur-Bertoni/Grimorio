@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Particula, Rajada } from '@/immersion/types'
 import ambiente from './ambient'
@@ -6,6 +7,9 @@ import sons from './sounds'
 import { aviso, janela, tela, travessia } from './transitions'
 import './theme.css'
 import cursor from './cursor'
+import { ligaEscorrido } from './drip'
+
+ligaEscorrido()
 
 /* ---------- GOTAS ---------- */
 
@@ -90,17 +94,39 @@ const valor = (n?: number) => (n === undefined ? '' : String(n))
 /* ---------- O TEMA ---------- */
 
 const ROTULOS = {
-  critico: 'O sangue ferve',
-  falha: 'O sangue gela',
-  combate: 'Que o sangue corra',
-  vitoria: 'O sangue assenta',
-  nivel: 'Sangue novo',
-  queda: 'Tombou',
-  descanso: 'O coração desacelera',
-  mensagem: 'Um sussurro',
-  carregando: 'Carregando, gota a gota',
-  despertando: 'O coração volta a bater',
-  salvou: 'Selado',
+  get critico() {
+    return t('O sangue ferve')
+  },
+  get falha() {
+    return t('O sangue gela')
+  },
+  get combate() {
+    return t('Que o sangue corra')
+  },
+  get vitoria() {
+    return t('O sangue assenta')
+  },
+  get nivel() {
+    return t('Sangue novo')
+  },
+  get queda() {
+    return t('Tombou')
+  },
+  get descanso() {
+    return t('O coração desacelera')
+  },
+  get mensagem() {
+    return t('Um sussurro')
+  },
+  get carregando() {
+    return t('Carregando, gota a gota')
+  },
+  get despertando() {
+    return t('O coração volta a bater')
+  },
+  get salvou() {
+    return t('Selado')
+  },
 }
 
 const manifesto: Manifesto = {
@@ -188,26 +214,32 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos: ROTULOS,
-  dicas: [
-    'Ctrl+K ou / abre a busca de dentro de uma campanha.',
-    'Ctrl+Z desfaz o que acabou de sair, enquanto o aviso ainda está na tela.',
-    'Cada bloco tem o próprio lápis: o texto vira campo ali mesmo.',
-    'Para mudar a ordem, arraste pelas três barrinhas.',
-    'No mapa, R mede a distância e I marca um ponto para a mesa.',
-    'O mestre pode levar a visão de todos até um ponto do mapa.',
-    'Esc, Espaço ou um clique encerram uma cena de momento.',
-    'O que não salvou fica guardado no aparelho até voltar a gravar.',
-    'Configurações › Imersão deixa os efeitos mais leves ou mais intensos.',
-  ],
-  vazio: [
-    'Nenhuma gota por aqui ainda.',
-    'O cálice está vazio.',
-    'Só o eco de um coração.',
-    'Nada sangrou nesta página ainda.',
-    'Silêncio e pedra fria.',
-    'Ainda não há rastro.',
-  ],
-  prologo: 'Há um coração batendo sob a mesa. Sente-se e escute.',
+  get dicas() {
+    return [
+      t('Ctrl+K ou / abre a busca de dentro de uma campanha.'),
+      t('Ctrl+Z desfaz o que acabou de sair, enquanto o aviso ainda está na tela.'),
+      t('Cada bloco tem o próprio lápis: o texto vira campo ali mesmo.'),
+      t('Para mudar a ordem, arraste pelas três barrinhas.'),
+      t('No mapa, R mede a distância e I marca um ponto para a mesa.'),
+      t('O mestre pode levar a visão de todos até um ponto do mapa.'),
+      t('Esc, Espaço ou um clique encerram uma cena de momento.'),
+      t('O que não salvou fica guardado no aparelho até voltar a gravar.'),
+      t('Configurações › Imersão deixa os efeitos mais leves ou mais intensos.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('Nenhuma gota por aqui ainda.'),
+      t('O cálice está vazio.'),
+      t('Só o eco de um coração.'),
+      t('Nada sangrou nesta página ainda.'),
+      t('Silêncio e pedra fria.'),
+      t('Ainda não há rastro.'),
+    ]
+  },
+  get prologo() {
+    return t('Há um coração batendo sob a mesa. Sente-se e escute.')
+  },
   dado: {
     corpo: 'blood-dim',
     corpo2: 'blood',

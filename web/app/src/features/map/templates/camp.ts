@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { espalha } from './molds-common'
 import { cada, hash, marca, mobLivre, noMeio, npcs, obj, pjs, type Planta, planta, type Sorteio, varios } from './plan'
 
@@ -31,7 +32,7 @@ export function acampamento(r: Sorteio): Planta {
   const { cx, cy, ex, ey } = el
   clareira(p, el)
   obj(p, 'fogueira', cx - 1, cy - 1, 2, 2, { bloq: 'janela', forma: 'circ', folga: 0.35 })
-  marca(p, 'Fogueira', cx, cy + 1.4, 'ouro')
+  marca(p, t('Fogueira'), cx, cy + 1.4, 'ouro')
   for (const ty of [cy - 2, cy + 1]) if (mobLivre(p, cx - 1, ty, 2, 1)) obj(p, 'tronco', cx - 1, ty, 2, 1)
   barracasEmRoda(p, el)
   espalha(p, 90, () => (r.chance(0.85) ? 'arvore' : 'rocha'), false)
@@ -44,8 +45,8 @@ export function acampamento(r: Sorteio): Planta {
   for (const [cor, dx] of cavalos) if (mobLivre(p, vx + dx, vy, 2, 1)) obj(p, 'animal', vx + dx, vy, 2, 1, { cor })
   if (mobLivre(p, cx - ex + 2, cy + ey - 3, 2, 1)) obj(p, 'carroca', cx - ex + 2, cy + ey - 3, 2, 1, { bloq: 'janela' })
   varios(p, { x: cx - 4, y: cy - 3, w: 8, h: 6 }, 'caixote', 2, noMeio)
-  npcs(p, 'Sentinela', 2, cx - ex, cy - ey, ex * 2, 2)
-  npcs(p, 'Acampado', 3, cx - 3, cy - 3, 6, 6)
+  npcs(p, t('Sentinela'), 2, cx - ex, cy - ey, ex * 2, 2)
+  npcs(p, t('Acampado'), 3, cx - 3, cy - 3, 6, 6)
   pjs(p, 0, cy - 2, 3, 4)
   return p
 }

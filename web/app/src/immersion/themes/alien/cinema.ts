@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import type { Cinema, DadosEvento, KitEfeitos } from '@/immersion/types'
 
 type Roteiro = { classe: string; titulo: string; sub?: string; aneis?: number; fator?: number }
@@ -88,17 +89,17 @@ function cena(palco: HTMLElement, kit: KitEfeitos, r: Roteiro): Cinema {
 /* ---------- CENAS ---------- */
 
 export function cenaCombate(palco: HTMLElement, _d: DadosEvento, kit: KitEfeitos): Cinema {
-  return cena(palco, kit, { classe: 'al-combate', titulo: 'A colmeia desperta', aneis: 4, fator: 0.95 })
+  return cena(palco, kit, { classe: 'al-combate', titulo: t('A colmeia desperta'), aneis: 4, fator: 0.95 })
 }
 
 export function cenaNivel(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos): Cinema {
-  return cena(palco, kit, { classe: 'al-nivel', titulo: 'Mutação', sub: d.quem ?? '', fator: 1.15 })
+  return cena(palco, kit, { classe: 'al-nivel', titulo: t('Mutação'), sub: d.quem ?? '', fator: 1.15 })
 }
 
 export function cenaSessao(palco: HTMLElement, d: DadosEvento, kit: KitEfeitos): Cinema {
   return cena(palco, kit, {
     classe: 'al-sessao',
-    titulo: d.titulo || 'O ciclo recomeça',
+    titulo: d.titulo || t('O ciclo recomeça'),
     sub: d.numero ?? '',
     aneis: 2,
     fator: 1.1,

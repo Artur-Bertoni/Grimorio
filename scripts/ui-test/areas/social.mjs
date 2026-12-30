@@ -153,6 +153,29 @@ export default async function areaSocial() {
   const ult = await (await ctx.request.get(B + '/__ultpedido')).json();
   ok(ult.cid === 11 && ult.mensagem === 'Quero muito jogar.', 'o pedido leva a mensagem', ult);
   await foto('social-descobrir');
+
+  await aberta.locator('#dcCompartilha').click();
+  const cmp = pg.locator('.cmpjan');
+  ok(await espere(cmp.locator('#cmpUrl')), 'Compartilhar abre a janela com o link');
+  const link = await cmp.locator('#cmpUrl').inputValue();
+  ok(link === B + '/pt/campanha/11', 'campanha aberta leva a pagina publica dela', link);
+  ok(await cmp.locator('[data-rede]').count() === 8, 'oito redes');
+  const redes = await cmp.locator('a[data-rede]').evaluateAll((l) => l.map((a) => ({ r: a.dataset.rede, h: decodeURIComponent(a.href), t: a.target, rel: a.rel })));
+  ok(redes.length === 6 && redes.every((x) => x.h.startsWith('https://') && x.h.includes(link) && x.t === '_blank' && /noopener/.test(x.rel)), 'cada rede abre em outra aba com o link', redes);
+  ok(await cmp.locator('.cmpprevia.story img').waitFor({ timeout: 15000 }).then(() => true, () => false), 'a imagem da campanha aparece');
+  const tamanho = () => cmp.locator('.cmpprevia img').evaluate((i) => i.naturalWidth + 'x' + i.naturalHeight);
+  ok(await tamanho() === '1080x1920', 'a de story tem 1080x1920', await tamanho());
+  await cmp.locator('[data-formato=feed]').click();
+  await cmp.locator('.cmpprevia.feed img').waitFor({ timeout: 15000 }).catch(() => {});
+  ok(await tamanho() === '1080x1080', 'a quadrada tem 1080x1080', await tamanho());
+  const [baixada] = await Promise.all([pg.waitForEvent('download', { timeout: 5000 }).catch(() => null), cmp.locator('#cmpBaixa').click()]);
+  ok(baixada?.suggestedFilename() === 'grimorio-a-torre-de-cinzas-feed.jpg', 'baixar leva o nome da campanha', baixada?.suggestedFilename());
+  await cmp.locator('#cmpTexto').fill('Bora jogar?');
+  ok(decodeURIComponent(await cmp.locator('[data-rede=whatsapp]').getAttribute('href')).includes('Bora jogar?'), 'a mensagem escrita vai junto');
+  ok(!/Rúbia|Rubia/.test(await cmp.innerText()), 'a janela nao cita quem mestra');
+  await foto('social-compartilhar');
+  await fecha();
+  await espera(400);
   await fecha();
   await pg.locator('#view [data-camptab="minhas"]').click();
   ok(await espere(pg.locator('#ncAbreCriar')), 'Minhas campanhas volta a lista de sempre');
@@ -299,7 +322,7 @@ export default async function areaSocial() {
   await fecha();
 
   titulo('social: entrar com o Discord');
-  await pg.goto(B + '/login?discord=cancelado');
+  await pg.goto(B + '/pt/login?discord=cancelado');
   ok(await espere(pg.locator('#dcBloco:not([hidden]) #dc')), 'o login oferece entrar com o Discord');
   ok(await espere(pg.locator('#aviso:not([hidden])', { hasText: 'cancelou' })), 'a volta cancelada avisa');
   ok(!(await pg.evaluate(() => location.search)).includes('discord'), 'o aviso sai do endereco');
@@ -307,7 +330,7 @@ export default async function areaSocial() {
   ok(await pg.locator('#gg svg.marca').count() === 1 && await pg.locator('#dc svg.marca').count() === 1, 'os botoes de entrar trazem as logos');
 
   titulo('social: entrar com o Google');
-  await pg.goto(B + '/login?google=email-em-uso');
+  await pg.goto(B + '/pt/login?google=email-em-uso');
   ok(await espere(pg.locator('#aviso:not([hidden])', { hasText: 'mesmo e-mail' }).or(pg.locator('#aviso:not([hidden])', { hasText: 'esse e-mail' }))), 'com o e-mail de outra conta, explica como ligar');
   ok(!(await pg.evaluate(() => location.search)).includes('google'), 'o aviso sai do endereco');
 }

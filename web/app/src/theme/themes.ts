@@ -1,11 +1,15 @@
+import { t } from '@/shared/i18n/i18n'
 export const CORPO = '"Spectral", Georgia, "Times New Roman", serif'
 
-type Estilo = { nome: string; disp: string; body?: string }
+type Estilo = { nome: string; frase: string; disp: string; body?: string }
 export type Esquema = 'dark' | 'light'
+export type Festa = 'natal' | 'halloween' | 'anonovo' | 'pascoa'
 export type Tema = {
   nome: string
+  frase: string
   estilo: string
   esquema: Esquema
+  festa?: Festa
   segue?: boolean
   v: Record<string, string>
   alt: Record<string, string>
@@ -13,35 +17,70 @@ export type Tema = {
 
 export const ESTILOS: Record<string, Estilo> = {
   fantasia: {
-    nome: 'Fantasia medieval',
+    get nome() {
+      return t('Fantasia medieval')
+    },
+    get frase() {
+      return t('Reinos, feras e tesouros')
+    },
     disp: '"Almendra", "Cinzel", Georgia, serif',
   },
   terror: {
-    nome: 'Terror',
+    get nome() {
+      return t('Terror')
+    },
+    get frase() {
+      return t('O medo e o que espreita')
+    },
     disp: '"Cinzel", Georgia, serif',
   },
   misterio: {
-    nome: 'Magia e mistério',
+    get nome() {
+      return t('Magia e mistério')
+    },
+    get frase() {
+      return t('Magia, sonhos e maldições')
+    },
     disp: '"Cormorant Garamond", "Spectral", Georgia, serif',
   },
   investigacao: {
-    nome: 'Investigação',
+    get nome() {
+      return t('Investigação')
+    },
+    get frase() {
+      return t('Crimes, pistas e suspeitos')
+    },
     disp: '"Special Elite", "Courier New", monospace',
   },
   ficcao: {
-    nome: 'Ficção científica',
+    get nome() {
+      return t('Ficção científica')
+    },
+    get frase() {
+      return t('Futuro, máquinas e outros mundos')
+    },
     disp: '"Oxanium", "Barlow Condensed", sans-serif',
     body: '"Segoe UI", system-ui, -apple-system, Roboto, sans-serif',
   },
   steampunk: {
-    nome: 'Steampunk',
+    get nome() {
+      return t('Steampunk')
+    },
+    get frase() {
+      return t('Ferro, fogo e vapor')
+    },
     disp: '"Rokkitt", "Rockwell", Georgia, serif',
   },
 }
 
 export const TEMAS: Record<string, Tema> = {
   sangue: {
-    nome: 'Sangue',
+    get nome() {
+      return t('Sangue')
+    },
+    get frase() {
+      return t('Veias pulsando no escuro')
+    },
     estilo: 'terror',
     esquema: 'dark',
     v: {
@@ -88,7 +127,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   abismo: {
-    nome: 'Abismo',
+    get nome() {
+      return t('Abismo')
+    },
+    get frase() {
+      return t('Algo enorme nada lá embaixo')
+    },
     estilo: 'terror',
     esquema: 'dark',
     v: {
@@ -135,7 +179,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   floresta: {
-    nome: 'Floresta',
+    get nome() {
+      return t('Floresta')
+    },
+    get frase() {
+      return t('Bichos e cipós na mata viva')
+    },
     estilo: 'fantasia',
     esquema: 'dark',
     v: {
@@ -182,8 +231,13 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   cinza: {
-    nome: 'Aço',
-    estilo: 'ficcao',
+    get nome() {
+      return t('Aço')
+    },
+    get frase() {
+      return t('Forja, faíscas e metal')
+    },
+    estilo: 'steampunk',
     esquema: 'dark',
     v: {
       bg: '#0c0e10',
@@ -195,14 +249,14 @@ export const TEMAS: Record<string, Tema> = {
       fg: '#e8ecef',
       fg2: '#adb6bd',
       fg3: '#8b939c',
-      blood: '#3a6ea5',
-      blood2: '#6197ce',
-      'blood-dim': '#1f3f61',
+      blood: '#b1461a',
+      blood2: '#f08a4b',
+      'blood-dim': '#54240f',
       gold: '#b9c0c7',
       gold2: '#dde3e8',
       'sobre-gold': '#0c0e10',
       ok: '#5fa97f',
-      warn: '#d49a3c',
+      warn: '#e0b04a',
       'sobre-blood': '#ffffff',
       'campo-borda': '#636c75',
     },
@@ -216,9 +270,9 @@ export const TEMAS: Record<string, Tema> = {
       fg: '#191f24',
       fg2: '#373e44',
       fg3: '#4b5158',
-      blood: '#305b88',
-      blood2: '#27517d',
-      'blood-dim': '#c4d6e9',
+      blood: '#9a3d13',
+      blood2: '#8a3710',
+      'blood-dim': '#ecccb9',
       gold: '#3d454d',
       gold2: '#4a5d6e',
       'sobre-gold': '#f3f5f6',
@@ -229,7 +283,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   neon: {
-    nome: 'Neon',
+    get nome() {
+      return t('Neon')
+    },
+    get frase() {
+      return t('Luzes e carros voadores')
+    },
     estilo: 'ficcao',
     esquema: 'dark',
     v: {
@@ -276,7 +335,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   alien: {
-    nome: 'Alien',
+    get nome() {
+      return t('Alien')
+    },
+    get frase() {
+      return t('Abduções e luz verde')
+    },
     estilo: 'ficcao',
     esquema: 'dark',
     v: {
@@ -323,7 +387,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   pergaminho: {
-    nome: 'Pergaminho',
+    get nome() {
+      return t('Pergaminho')
+    },
+    get frase() {
+      return t('Papel velho, tinta e poeira')
+    },
     estilo: 'fantasia',
     esquema: 'light',
     v: {
@@ -370,7 +439,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   taverna: {
-    nome: 'Taverna',
+    get nome() {
+      return t('Taverna')
+    },
+    get frase() {
+      return t('Música, brindes e lareira')
+    },
     estilo: 'fantasia',
     esquema: 'dark',
     v: {
@@ -417,7 +491,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   dragao: {
-    nome: 'Dragão',
+    get nome() {
+      return t('Dragão')
+    },
+    get frase() {
+      return t('Fogo e asas sobre você')
+    },
     estilo: 'fantasia',
     esquema: 'dark',
     v: {
@@ -464,7 +543,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   ouro: {
-    nome: 'Ouro',
+    get nome() {
+      return t('Ouro')
+    },
+    get frase() {
+      return t('Moedas, joias e cobiça')
+    },
     estilo: 'fantasia',
     esquema: 'dark',
     v: {
@@ -511,7 +595,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   veu: {
-    nome: 'Véu',
+    get nome() {
+      return t('Véu')
+    },
+    get frase() {
+      return t('Rasgos para outro mundo')
+    },
     estilo: 'misterio',
     esquema: 'dark',
     v: {
@@ -558,7 +647,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   luar: {
-    nome: 'Luar',
+    get nome() {
+      return t('Luar')
+    },
+    get frase() {
+      return t('Lobos, meteoros e eclipse')
+    },
     estilo: 'misterio',
     esquema: 'dark',
     v: {
@@ -605,7 +699,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   noir: {
-    nome: 'Noir',
+    get nome() {
+      return t('Noir')
+    },
+    get frase() {
+      return t('Chuva, sombras e segredos')
+    },
     estilo: 'investigacao',
     esquema: 'dark',
     segue: true,
@@ -653,7 +752,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   dossie: {
-    nome: 'Dossiê',
+    get nome() {
+      return t('Dossiê')
+    },
+    get frase() {
+      return t('Pistas, lupa e fio vermelho')
+    },
     estilo: 'investigacao',
     esquema: 'light',
     v: {
@@ -700,7 +804,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   maldicao: {
-    nome: 'Maldição',
+    get nome() {
+      return t('Maldição')
+    },
+    get frase() {
+      return t('Olhos que seguem você')
+    },
     estilo: 'misterio',
     esquema: 'dark',
     v: {
@@ -747,7 +856,12 @@ export const TEMAS: Record<string, Tema> = {
     },
   },
   vapor: {
-    nome: 'Vapor',
+    get nome() {
+      return t('Vapor')
+    },
+    get frase() {
+      return t('Engrenagens, trem e zepelim')
+    },
     estilo: 'steampunk',
     esquema: 'dark',
     v: {
@@ -791,6 +905,374 @@ export const TEMAS: Record<string, Tema> = {
       warn: '#90531d',
       'sobre-blood': '#ffffff',
       'campo-borda': '#8a7761',
+    },
+  },
+  pirata: {
+    get nome() {
+      return t('Pirata')
+    },
+    get frase() {
+      return t('Mar aberto e monstros')
+    },
+    estilo: 'fantasia',
+    esquema: 'dark',
+    v: {
+      bg: '#05090d',
+      bg2: '#0a1017',
+      bg3: '#0f1821',
+      bg4: '#15202d',
+      line: '#1e2936',
+      line2: '#2e3f51',
+      fg: '#f2ead9',
+      fg2: '#c7bb9e',
+      fg3: '#95886a',
+      blood: '#95232e',
+      blood2: '#e26350',
+      'blood-dim': '#46161b',
+      gold: '#d7a93c',
+      gold2: '#e8c87d',
+      'sobre-gold': '#141005',
+      ok: '#5bae90',
+      warn: '#de7e35',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#556577',
+    },
+    alt: {
+      bg: '#f5f2ed',
+      bg2: '#efebe4',
+      bg3: '#e8e3d9',
+      bg4: '#dfd8cb',
+      line: '#cfc4b0',
+      line2: '#b1a386',
+      fg: '#121e2b',
+      fg2: '#2c3a49',
+      fg3: '#505f70',
+      blood: '#a52733',
+      blood2: '#a92e1b',
+      'blood-dim': '#e9c8cb',
+      gold: '#745918',
+      gold2: '#b28724',
+      'sobre-gold': '#f7f6f2',
+      ok: '#326753',
+      warn: '#8b4d1d',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#8f8166',
+    },
+  },
+  hacker: {
+    get nome() {
+      return t('Hacker')
+    },
+    get frase() {
+      return t('O código ganha forma')
+    },
+    estilo: 'ficcao',
+    esquema: 'dark',
+    v: {
+      bg: '#040806',
+      bg2: '#0a120e',
+      bg3: '#0f1c16',
+      bg4: '#16271f',
+      line: '#21332a',
+      line2: '#324d40',
+      fg: '#d7f4df',
+      fg2: '#9bcaa8',
+      fg3: '#679874',
+      blood: '#158144',
+      blood2: '#2cdd6d',
+      'blood-dim': '#124a2a',
+      gold: '#3ae472',
+      gold2: '#7ff1a5',
+      'sobre-gold': '#05140a',
+      ok: '#39c6aa',
+      warn: '#deb135',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#51695d',
+    },
+    alt: {
+      bg: '#eff3f0',
+      bg2: '#e7ece8',
+      bg3: '#dde4de',
+      bg4: '#d0dad2',
+      line: '#b8c6bb',
+      line2: '#92a595',
+      fg: '#15281f',
+      fg2: '#2f463b',
+      fg3: '#4a6055',
+      blood: '#158144',
+      blood2: '#116931',
+      'blood-dim': '#c5ecd6',
+      gold: '#0e692d',
+      gold2: '#1abc50',
+      'sobre-gold': '#f4f6f4',
+      ok: '#276659',
+      warn: '#8b6e1d',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#758878',
+    },
+  },
+  esqueleto: {
+    get nome() {
+      return t('Esqueleto')
+    },
+    get frase() {
+      return t('Os mortos saem da terra')
+    },
+    estilo: 'terror',
+    esquema: 'dark',
+    v: {
+      bg: '#0a0908',
+      bg2: '#13110e',
+      bg3: '#1b1815',
+      bg4: '#25211d',
+      line: '#2e2a26',
+      line2: '#46403a',
+      fg: '#f0eadb',
+      fg2: '#c3baa2',
+      fg3: '#948a71',
+      blood: '#82452b',
+      blood2: '#d4855e',
+      'blood-dim': '#41261a',
+      gold: '#dacaa0',
+      gold2: '#e9dfc3',
+      'sobre-gold': '#141005',
+      ok: '#84a66e',
+      warn: '#d7943c',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#68635d',
+    },
+    alt: {
+      bg: '#f3f2ef',
+      bg2: '#edebe6',
+      bg3: '#e5e2dc',
+      bg4: '#dbd7cf',
+      line: '#c9c3b6',
+      line2: '#a9a18e',
+      fg: '#231f1a',
+      fg2: '#403b36',
+      fg3: '#615c57',
+      blood: '#914e30',
+      blood2: '#8d4825',
+      'blood-dim': '#e6d3cb',
+      gold: '#725824',
+      gold2: '#a37e33',
+      'sobre-gold': '#f6f5f3',
+      ok: '#4b623c',
+      warn: '#8b5b1d',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#8a8270',
+    },
+  },
+  natal: {
+    get nome() {
+      return t('Natal')
+    },
+    get frase() {
+      return t('Neve, luzes e presentes')
+    },
+    estilo: 'fantasia',
+    festa: 'natal',
+    esquema: 'dark',
+    v: {
+      bg: '#060c0a',
+      bg2: '#0b1712',
+      bg3: '#10211a',
+      bg4: '#162c24',
+      line: '#1f352d',
+      line2: '#304f44',
+      fg: '#e0ebe2',
+      fg2: '#a9bcac',
+      fg3: '#839586',
+      blood: '#a51d2b',
+      blood2: '#ec6965',
+      'blood-dim': '#491318',
+      gold: '#d9af45',
+      gold2: '#e9cd86',
+      'sobre-gold': '#141005',
+      ok: '#56b378',
+      warn: '#e2893c',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#506d62',
+    },
+    alt: {
+      bg: '#f1f3ef',
+      bg2: '#e9ece6',
+      bg3: '#e0e4dd',
+      bg4: '#d4dad0',
+      line: '#bec7b8',
+      line2: '#99a691',
+      fg: '#132a22',
+      fg2: '#2d483e',
+      fg3: '#486259',
+      blood: '#b6202f',
+      blood2: '#b11b16',
+      'blood-dim': '#ebc6ca',
+      gold: '#725917',
+      gold2: '#b28a24',
+      'sobre-gold': '#f5f6f4',
+      ok: '#2f6844',
+      warn: '#8b511d',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#7b8772',
+    },
+  },
+  halloween: {
+    get nome() {
+      return t('Halloween')
+    },
+    get frase() {
+      return t('Abóboras, corvos e teias')
+    },
+    estilo: 'terror',
+    festa: 'halloween',
+    esquema: 'dark',
+    v: {
+      bg: '#09060c',
+      bg2: '#110b17',
+      bg3: '#191021',
+      bg4: '#22162c',
+      line: '#2b1f35',
+      line2: '#41304f',
+      fg: '#f2e7d9',
+      fg2: '#c8b59d',
+      fg3: '#968269',
+      blood: '#743aa6',
+      blood2: '#b887e8',
+      'blood-dim': '#2f1b41',
+      gold: '#f2882c',
+      gold2: '#fab376',
+      'sobre-gold': '#140c05',
+      ok: '#81b654',
+      warn: '#e3bf31',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#6c5b7b',
+    },
+    alt: {
+      bg: '#f5f1ed',
+      bg2: '#efeae4',
+      bg3: '#e8e1d9',
+      bg4: '#dfd6cb',
+      line: '#cec0b1',
+      line2: '#b09d87',
+      fg: '#1f132a',
+      fg2: '#3c2d48',
+      fg3: '#675676',
+      blood: '#793dae',
+      blood2: '#6621ab',
+      'blood-dim': '#dacce6',
+      gold: '#9b410d',
+      gold2: '#c55311',
+      'sobre-gold': '#f7f5f2',
+      ok: '#45642b',
+      warn: '#8b751d',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#93806a',
+    },
+  },
+  anonovo: {
+    get nome() {
+      return t('Ano Novo')
+    },
+    get frase() {
+      return t('Fogos, taças e confete')
+    },
+    estilo: 'misterio',
+    festa: 'anonovo',
+    esquema: 'dark',
+    v: {
+      bg: '#06070e',
+      bg2: '#0b0d19',
+      bg3: '#101223',
+      bg4: '#16192f',
+      line: '#1e2136',
+      line2: '#2e3351',
+      fg: '#f0eadb',
+      fg2: '#c4bba1',
+      fg3: '#92886d',
+      blood: '#a92d5f',
+      blood2: '#f075a2',
+      'blood-dim': '#451729',
+      gold: '#e2c879',
+      gold2: '#f2e4bb',
+      'sobre-gold': '#141105',
+      ok: '#5bb9a0',
+      warn: '#e7894b',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#5b6080',
+    },
+    alt: {
+      bg: '#f4f2ee',
+      bg2: '#eeece5',
+      bg3: '#e7e3da',
+      bg4: '#ddd9cd',
+      line: '#ccc5b3',
+      line2: '#ada48a',
+      fg: '#12152b',
+      fg2: '#2c3049',
+      fg3: '#575c7a',
+      blood: '#b93168',
+      blood2: '#b3144e',
+      'blood-dim': '#e8c9d6',
+      gold: '#795815',
+      gold2: '#b68420',
+      'sobre-gold': '#f7f6f3',
+      ok: '#2c6858',
+      warn: '#8b491d',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#8c8269',
+    },
+  },
+  pascoa: {
+    get nome() {
+      return t('Páscoa')
+    },
+    get frase() {
+      return t('Ovos, flores e o coelho')
+    },
+    estilo: 'fantasia',
+    festa: 'pascoa',
+    esquema: 'light',
+    v: {
+      bg: '#f4f5ed',
+      bg2: '#eeefe4',
+      bg3: '#e7e8d9',
+      bg4: '#dedfcb',
+      line: '#cdceb1',
+      line2: '#afb087',
+      fg: '#1e1429',
+      fg2: '#3a2f47',
+      fg3: '#695b78',
+      blood: '#ae3d66',
+      blood2: '#a92354',
+      'blood-dim': '#e6ccd5',
+      gold: '#663b91',
+      gold2: '#6b3e98',
+      'sobre-gold': '#f7f7f2',
+      ok: '#346a46',
+      warn: '#8b581d',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#878862',
+    },
+    alt: {
+      bg: '#0c0a10',
+      bg2: '#141019',
+      bg3: '#1b1622',
+      bg4: '#241d2d',
+      line: '#292331',
+      line2: '#3e364a',
+      fg: '#f0f0db',
+      fg2: '#c3c3a2',
+      fg3: '#91916e',
+      blood: '#a63a62',
+      blood2: '#e3789f',
+      'blood-dim': '#411b29',
+      gold: '#a2c66c',
+      gold2: '#c7dea6',
+      'sobre-gold': '#0e1405',
+      ok: '#62b27c',
+      warn: '#dd9440',
+      'sobre-blood': '#ffffff',
+      'campo-borda': '#6a6175',
     },
   },
 }

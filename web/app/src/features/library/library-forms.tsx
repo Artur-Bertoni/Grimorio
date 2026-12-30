@@ -1,3 +1,6 @@
+import { compara } from '@/shared/i18n/format'
+import { t as traduz } from '@/shared/i18n/i18n'
+import { frase } from '@/shared/i18n/phrase'
 import { api, mensagemDeErro } from '@/shared/lib/api'
 import { mudaGuia, type CenaGuia, type Guia } from '@/shared/state/guide'
 import {
@@ -21,14 +24,18 @@ export function TextoLivros() {
   return (
     <>
       <p>
-        Os livros entram na busca
-        <span className="com-kbd">
-          {' '}
-          (tecla <span className="kbd">/</span>)
-        </span>{' '}
-        e abrem direto na página. PDF escaneado abre, mas não entra na busca.
+        {frase(
+          traduz(
+            'Os livros entram na busca<1> (tecla <2>/</2>)</1> e abrem direto na página. PDF escaneado abre, mas não entra na busca.',
+          ),
+          [(x) => <span className="com-kbd">{x}</span>, (x) => <span className="kbd">{x}</span>],
+        )}
       </p>
-      <p>Livro novo fica só para você. Depois, abra o olho dos que a {vmin('mesa')} pode consultar.</p>
+      <p>
+        {traduz('Livro novo fica só para você. Depois, abra o olho dos que a {{mesa}} pode consultar.', {
+          mesa: vmin('mesa'),
+        })}
+      </p>
     </>
   )
 }
@@ -38,11 +45,16 @@ export function TextoTrilha() {
   return (
     <>
       <p>
-        Música e ambiência para tocar durante a {vmin('sessao')}. Enviando uma pasta, cada subpasta vira uma categoria.
+        {traduz(
+          'Música e ambiência para tocar durante a {{sessao}}. Enviando uma pasta, cada subpasta vira uma categoria.',
+          { sessao: vmin('sessao') },
+        )}
       </p>
       <p>
-        O que você toca, a {vmin('mesa')} ouve junto. Para tocar só para você, desligue “Tocar para a {vmin('mesa')}” na
-        janela da trilha.
+        {traduz(
+          'O que você toca, a {{mesa}} ouve junto. Para tocar só para você, desligue “Tocar para a {{mesa}}” na janela da trilha.',
+          { mesa: vmin('mesa') },
+        )}
       </p>
     </>
   )
@@ -67,25 +79,29 @@ export function confirmarLivros(arqs: File[]): Promise<LivroAEnviar[]> {
     let enviou = false
     const linhas: LinhaLivro[] = arqs.map((f) => ({ arq: f.name, ...abrevDe(f.name) }))
     const j = formulario(
-      arqs.length === 1 ? 'Livro a enviar' : 'Livros a enviar',
+      arqs.length === 1 ? traduz('Livro a enviar') : traduz('Livros a enviar'),
       [
         {
           k: 'l',
-          rot: 'Confira antes de enviar',
+          rot: traduz('Confira antes de enviar'),
           tipo: 'grupo',
-          um: 'livro',
+          um: traduz('livro'),
           fixo: true,
           campos: [
-            { k: 'arq', rot: 'Arquivo', ro: true },
-            { k: 'nome', rot: 'Nome do livro' },
-            { k: 'ab', rot: 'Abreviação', dica: 'Curta e sem espaço, como em LB p.42. Não muda depois.' },
+            { k: 'arq', rot: traduz('Arquivo'), ro: true },
+            { k: 'nome', rot: traduz('Nome do livro') },
+            {
+              k: 'ab',
+              rot: traduz('Abreviação'),
+              dica: traduz('Curta e sem espaço, como em LB p.42. Não muda depois.'),
+            },
           ],
         },
       ],
       { l: linhas },
       {
         larga: true,
-        rotSalvar: 'Enviar',
+        rotSalvar: traduz('Enviar'),
         intro: (
           <div className="aviso">
             <TextoLivros />
@@ -106,7 +122,7 @@ export function confirmarLivros(arqs: File[]): Promise<LivroAEnviar[]> {
                 .replaceAll(/[^A-Z0-9]/g, '')
                 .slice(0, 8) || padrao.ab
             if (usados.has(ab)) {
-              aviso('Abreviação repetida: ' + ab + '. Pulei ' + f.name, 'aviso')
+              aviso(traduz('Abreviação repetida: {{ab}}. Pulei {{name}}', { ab, name: f.name }), 'aviso')
               continue
             }
             usados.add(ab)
@@ -128,7 +144,7 @@ export function confirmarLivros(arqs: File[]): Promise<LivroAEnviar[]> {
 
 export function categoriaDoArquivo(f: File): string {
   const p = (f.webkitRelativePath || f.name).split('/')
-  return p.length > 1 ? (p.at(-2) ?? SEM_CATEGORIA) : SEM_CATEGORIA
+  return p.length > 1 ? (p.at(-2) ?? SEM_CATEGORIA()) : SEM_CATEGORIA()
 }
 
 export function confirmarFaixas(arqs: File[]): Promise<boolean> {
@@ -137,7 +153,7 @@ export function confirmarFaixas(arqs: File[]): Promise<boolean> {
     const c = categoriaDoArquivo(f)
     cats.set(c, (cats.get(c) ?? 0) + 1)
   }
-  const lista = [...cats.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+  const lista = [...cats.entries()].sort((a, b) => compara(a[0], b[0]))
   return new Promise((fim) => {
     let respondeu = false
     const responde = (sim: boolean, fechar: () => void) => {
@@ -146,28 +162,28 @@ export function confirmarFaixas(arqs: File[]): Promise<boolean> {
       fim(sim)
     }
     janela(
-      arqs.length + (arqs.length === 1 ? ' faixa a enviar' : ' faixas a enviar'),
+      arqs.length + (arqs.length === 1 ? ' ' + traduz('faixa a enviar') : ' ' + traduz('faixas a enviar')),
       (fechar) => (
         <>
           <div className="aviso">
             <TextoTrilha />
           </div>
           <div className="fld mt-4">
-            <span className="flb">Como vão entrar</span>
+            <span className="flb">{traduz('Como vão entrar')}</span>
             <ul className="fl">
               {lista.map(([c, n]) => (
                 <li key={c}>
-                  <b className="forte">{c}</b> · {n} {n === 1 ? 'faixa' : 'faixas'}
+                  <b className="forte">{c}</b> · {n} {n === 1 ? traduz('faixa') : traduz('faixas')}
                 </li>
               ))}
             </ul>
           </div>
           <div className="formft">
             <button type="button" className="btn" id="cfOk" onClick={() => responde(true, fechar)}>
-              Enviar
+              {traduz('Enviar')}
             </button>
             <button type="button" className="btn sec" id="cfNo" onClick={() => responde(false, fechar)}>
-              Cancelar
+              {traduz('Cancelar')}
             </button>
           </div>
         </>
@@ -185,8 +201,8 @@ export function confirmarFaixas(arqs: File[]): Promise<boolean> {
 
 export function renomearLivro(d: DocCatalogo, origem?: Element | null): void {
   formulario(
-    'Nome do livro',
-    [{ k: 'nome', rot: 'Nome que aparece', obrig: true }],
+    traduz('Nome do livro'),
+    [{ k: 'nome', rot: traduz('Nome que aparece'), obrig: true }],
     { nome: d.nome },
     {
       origem,
@@ -195,7 +211,7 @@ export function renomearLivro(d: DocCatalogo, origem?: Element | null): void {
           .then(() => {
             recarregaCatalogo().catch(() => undefined)
             recarregaIndice().catch(() => undefined)
-            aviso('Nome salvo', 'ok')
+            aviso(traduz('Nome salvo'), 'ok')
           })
           .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
       },
@@ -222,13 +238,13 @@ function renomeiaNasCenas(g: Guia, nome: string, novo: string): Guia {
 
 export function editarCategoria(nome: string, faixas: FaixaCatalogo[], origem?: Element | null): void {
   const reg = categoriasDaTrilha().find((x) => x.id === nome)
-  const ops: [string, string][] = [['', 'sem cor'], ...CORES_T]
-  if (reg?.cor && !ops.some((o) => o[0] === reg.cor)) ops.push([reg.cor, 'cor atual'])
+  const ops: [string, string][] = [['', traduz('sem cor')], ...CORES_T]
+  if (reg?.cor && !ops.some((o) => o[0] === reg.cor)) ops.push([reg.cor, traduz('cor atual')])
   formulario(
-    'Categoria da trilha',
+    traduz('Categoria da trilha'),
     [
-      { k: 'nome', rot: 'Nome', obrig: true },
-      { k: 'cor', rot: 'Cor', tipo: 'sel', ops },
+      { k: 'nome', rot: traduz('Nome'), obrig: true },
+      { k: 'cor', rot: traduz('Cor'), tipo: 'sel', ops },
     ],
     { nome, cor: reg?.cor ?? '' },
     {
@@ -246,9 +262,12 @@ export function editarCategoria(nome: string, faixas: FaixaCatalogo[], origem?: 
           if (novo !== nome) {
             for (const f of faixas) await api(rota(f.id), { method: 'PUT', body: { categoria: novo } }) // NOSONAR
           }
-          aviso('Categoria salva', 'ok')
+          aviso(traduz('Categoria salva'), 'ok')
         } catch (e) {
-          aviso('Nem todas as faixas mudaram: ' + mensagemDeErro(e), 'aviso')
+          aviso(
+            traduz('Nem todas as faixas mudaram: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }),
+            'aviso',
+          )
         } finally {
           recarregaCatalogo().catch(() => undefined)
         }
@@ -259,13 +278,13 @@ export function editarCategoria(nome: string, faixas: FaixaCatalogo[], origem?: 
 
 export function moverFaixa(f: FaixaCatalogo, atual: string, cats: string[], origem?: Element | null): void {
   formulario(
-    'Categoria de “' + f.nome + '”',
+    traduz('Categoria de “{{nome}}”', { nome: f.nome }),
     [
       {
         k: 'categoria',
-        rot: 'Categoria',
+        rot: traduz('Categoria'),
         obrig: true,
-        dica: 'Existentes: ' + cats.join(', ') + '. Escreva um nome novo para criar outra.',
+        dica: traduz('Existentes: {{cats}}. Escreva um nome novo para criar outra.', { cats: cats.join(', ') }),
       },
     ],
     { categoria: atual },
@@ -275,7 +294,7 @@ export function moverFaixa(f: FaixaCatalogo, atual: string, cats: string[], orig
         api(rota(f.id), { method: 'PUT', body: { categoria: String(w.categoria).trim() } })
           .then(() => {
             recarregaCatalogo().catch(() => undefined)
-            aviso('Faixa movida', 'ok')
+            aviso(traduz('Faixa movida'), 'ok')
           })
           .catch((e: unknown) => aviso(mensagemDeErro(e), 'erro'))
       },

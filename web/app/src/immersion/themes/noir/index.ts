@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { DadosEvento, Manifesto, Rajada, Rotulos } from '@/immersion/types'
 import ambiente from './ambient'
@@ -10,17 +11,39 @@ import './theme.css'
 /* ---------- PALAVRAS ---------- */
 
 const ROTULOS: Rotulos = {
-  critico: 'Na mosca',
-  falha: 'Beco sem saída',
-  combate: 'Confronto',
-  vitoria: 'A poeira baixou',
-  nivel: 'Mais calejado',
-  queda: 'Fora de cena',
-  descanso: 'Pausa para o café',
-  mensagem: 'Bilhete',
-  carregando: 'Revelando o filme',
-  despertando: 'Acendendo as luzes do escritório',
-  salvou: 'Arquivado',
+  get critico() {
+    return t('Na mosca')
+  },
+  get falha() {
+    return t('Beco sem saída')
+  },
+  get combate() {
+    return t('Confronto')
+  },
+  get vitoria() {
+    return t('A poeira baixou')
+  },
+  get nivel() {
+    return t('Mais calejado')
+  },
+  get queda() {
+    return t('Fora de cena')
+  },
+  get descanso() {
+    return t('Pausa para o café')
+  },
+  get mensagem() {
+    return t('Bilhete')
+  },
+  get carregando() {
+    return t('Revelando o filme')
+  },
+  get despertando() {
+    return t('Acendendo as luzes do escritório')
+  },
+  get salvou() {
+    return t('Arquivado')
+  },
 }
 
 const valor = (d: DadosEvento) => (d.valor === undefined ? '' : String(d.valor))
@@ -129,7 +152,7 @@ const manifesto: Manifesto = {
       flash: { cor: 'blood', forca: 0.3 },
       tremor: 3,
       abafa: 2400,
-      banner: () => ({ titulo: ROTULOS.combate, sub: 'A coisa ficou feia', ms: 1800 }),
+      banner: () => ({ titulo: ROTULOS.combate, sub: t('A coisa ficou feia'), ms: 1800 }),
     },
     'combate:fim': {
       som: 'vitoria',
@@ -161,7 +184,7 @@ const manifesto: Manifesto = {
       clima: 'descanso',
       rajada: { ...FUMO, n: 8 },
       onde: 'base',
-      banner: () => ({ titulo: ROTULOS.descanso, sub: 'Lá fora, só a chuva', ms: 2600 }),
+      banner: () => ({ titulo: ROTULOS.descanso, sub: t('Lá fora, só a chuva'), ms: 2600 }),
     },
     mensagem: {
       som: 'mensagem',
@@ -174,26 +197,32 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos: ROTULOS,
-  dicas: [
-    'Ctrl+K ou / abre a busca. Toda pista começa com uma pergunta.',
-    'Apagou o que não devia? Ctrl+Z desfaz, e o aviso traz o botão por alguns segundos.',
-    'Cada bloco tem o próprio lápis: edite no lugar, sem abrir janela.',
-    'No mapa, R abre a régua e I marca um ponto para a mesa toda ver.',
-    'No mapa, ? mostra todos os atalhos.',
-    'Para mudar a ordem de uma lista, arraste pelas três barrinhas.',
-    'Na ficha, clique num número para rolar.',
-    'Em Configurações › Imersão dá para desligar clarões, tremor e partículas, um por um.',
-    'O Voltar do navegador fecha a janela de cima antes de trocar de tela.',
-  ],
-  vazio: [
-    'Nenhuma pista nesta gaveta.',
-    'A pasta está vazia. Por enquanto.',
-    'Nem uma digital por aqui.',
-    'Só poeira e fumaça neste arquivo.',
-    'Ninguém abriu a boca ainda.',
-    'O arquivo está em branco.',
-  ],
-  prologo: 'A chuva não para, o neon pisca lá fora e há um caso esperando na mesa.',
+  get dicas() {
+    return [
+      t('Ctrl+K ou / abre a busca. Toda pista começa com uma pergunta.'),
+      t('Apagou o que não devia? Ctrl+Z desfaz, e o aviso traz o botão por alguns segundos.'),
+      t('Cada bloco tem o próprio lápis: edite no lugar, sem abrir janela.'),
+      t('No mapa, R abre a régua e I marca um ponto para a mesa toda ver.'),
+      t('No mapa, ? mostra todos os atalhos.'),
+      t('Para mudar a ordem de uma lista, arraste pelas três barrinhas.'),
+      t('Na ficha, clique num número para rolar.'),
+      t('Em Configurações › Imersão dá para desligar clarões, tremor e partículas, um por um.'),
+      t('O Voltar do navegador fecha a janela de cima antes de trocar de tela.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('Nenhuma pista nesta gaveta.'),
+      t('A pasta está vazia. Por enquanto.'),
+      t('Nem uma digital por aqui.'),
+      t('Só poeira e fumaça neste arquivo.'),
+      t('Ninguém abriu a boca ainda.'),
+      t('O arquivo está em branco.'),
+    ]
+  },
+  get prologo() {
+    return t('A chuva não para, o neon pisca lá fora e há um caso esperando na mesa.')
+  },
   dado: {
     corpo: 'bg3',
     corpo2: 'bg4',

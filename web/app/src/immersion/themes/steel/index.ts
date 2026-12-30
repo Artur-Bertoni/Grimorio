@@ -1,8 +1,9 @@
+import { t as traduz } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type { Manifesto, Rajada, Rotulos, SkinDado, TokenCor } from '@/immersion/types'
 import ambiente from './ambient'
 import cursor from './cursor'
-import { miraTravada, portasBlindadas } from './cinema'
+import { marteloNaBigorna, portasDaFornalha } from './cinema'
 import sons from './sounds'
 import { transicoes } from './transitions'
 import './theme.css'
@@ -10,17 +11,39 @@ import './theme.css'
 /* ---------- PALAVRAS ---------- */
 
 const rotulos: Rotulos = {
-  critico: 'Alvo travado',
-  falha: 'Falha de sistema',
-  combate: 'Alerta de combate',
-  vitoria: 'Ameaça neutralizada',
-  nivel: 'Atualização instalada',
-  queda: 'Sinal perdido',
-  descanso: 'Modo de repouso',
-  mensagem: 'Transmissão',
-  carregando: 'Inicializando sistemas',
-  despertando: 'Religando os sistemas',
-  salvou: 'Registrado',
+  get critico() {
+    return traduz('Golpe perfeito')
+  },
+  get falha() {
+    return traduz('A lâmina trincou')
+  },
+  get combate() {
+    return traduz('Às armas!')
+  },
+  get vitoria() {
+    return traduz('O aço esfria')
+  },
+  get nivel() {
+    return traduz('Têmpera mais forte')
+  },
+  get queda() {
+    return traduz('O martelo se cala')
+  },
+  get descanso() {
+    return traduz('Fogo baixo')
+  },
+  get mensagem() {
+    return traduz('Recado da oficina')
+  },
+  get carregando() {
+    return traduz('Aquecendo o metal')
+  },
+  get despertando() {
+    return traduz('Acendendo a forja')
+  },
+  get salvou() {
+    return traduz('Forjado')
+  },
 }
 
 /* ---------- PARTICULAS ---------- */
@@ -46,10 +69,10 @@ const ESTILHACOS: Rajada = {
   gravidade: 620,
   arrasto: 1.4,
 }
-const PIXELS: Rajada = {
+const BRASAS: Rajada = {
   n: 26,
-  forma: 'pixel',
-  cores: ['blood2', 'fg2'],
+  forma: 'brasa',
+  cores: ['blood2', 'gold2'],
   velocidade: [30, 120],
   vida: [0.8, 1.6],
   tamanho: [2, 4],
@@ -58,7 +81,7 @@ const PIXELS: Rajada = {
 }
 const SUBIDA: Rajada = {
   n: 60,
-  forma: 'pixel',
+  forma: 'faisca',
   cores: ['blood2', 'gold2', 'fg'],
   velocidade: [160, 420],
   vida: [0.9, 1.8],
@@ -68,15 +91,15 @@ const SUBIDA: Rajada = {
   direcao: -Math.PI / 2,
   espalha: 0.7,
 }
-const DESLIGA: Rajada = {
-  n: 30,
-  forma: 'traco',
-  cores: ['blood2', 'ok'],
-  velocidade: [60, 200],
-  vida: [0.6, 1.2],
-  tamanho: [1, 2],
-  gravidade: 0,
-  arrasto: 2,
+const FUMO: Rajada = {
+  n: 24,
+  forma: 'cinza',
+  cores: ['fg3', 'fg2'],
+  velocidade: [40, 130],
+  vida: [1, 2],
+  tamanho: [1.5, 3],
+  gravidade: -50,
+  arrasto: 1.4,
 }
 
 /* ---------- DADO ---------- */
@@ -134,7 +157,7 @@ const manifesto: Manifesto = {
   ...MANIFESTO_PADRAO,
   id: 'cinza',
   materia: 'aco',
-  revela: 'decodifica',
+  revela: 'entalhe',
   ambiente,
   cursor,
   movimento: {
@@ -159,10 +182,10 @@ const manifesto: Manifesto = {
       banner: (d) => ({
         titulo: rotulos.critico,
         sub: d.valor === undefined ? '' : String(d.valor),
-        classe: 'acotrava',
+        classe: 'acogolpe',
         ms: 1400,
       }),
-      cinema: (palco, d, kit) => miraTravada(palco, d, kit, rotulos.critico),
+      cinema: (palco, d, kit) => marteloNaBigorna(palco, d, kit, rotulos.critico),
     },
     'dado:falha': {
       som: 'min',
@@ -182,12 +205,12 @@ const manifesto: Manifesto = {
       tremor: 3,
       abafa: 2400,
       banner: () => ({ titulo: rotulos.combate, ms: 1800 }),
-      cinema: (palco, d, kit) => portasBlindadas(palco, d, kit, rotulos.combate),
+      cinema: (palco, d, kit) => portasDaFornalha(palco, d, kit, rotulos.combate),
     },
     'combate:fim': {
       som: 'vitoria',
       clima: 'normal',
-      rajada: DESLIGA,
+      rajada: FUMO,
       banner: () => ({ titulo: rotulos.vitoria, ms: 1600 }),
     },
     dano: {
@@ -196,8 +219,8 @@ const manifesto: Manifesto = {
       tremor: 4,
       rajada: { ...FAISCAS, n: 14, gravidade: 700 },
     },
-    cura: { som: 'cura', flash: { cor: 'ok', forca: 0.2 }, rajada: { ...PIXELS, cores: ['ok', 'blood2'] } },
-    buff: { som: 'cura', rajada: { ...PIXELS, n: 16 } },
+    cura: { som: 'cura', flash: { cor: 'ok', forca: 0.2 }, rajada: { ...BRASAS, cores: ['ok', 'blood2'] } },
+    buff: { som: 'cura', rajada: { ...BRASAS, n: 16 } },
     debuff: { som: 'dano', rajada: { ...ESTILHACOS, n: 12, gravidade: 160, cores: ['blood2', 'fg3'] } },
     nivel: {
       som: 'nivel',
@@ -224,25 +247,31 @@ const manifesto: Manifesto = {
     erro: { som: 'min' },
   },
   rotulos,
-  dicas: [
-    'Protocolo de busca: Ctrl+K ou / abre a busca dentro da campanha.',
-    'Removeu algo sem querer? Ctrl+Z desfaz enquanto o aviso estiver na tela.',
-    'No mapa, R mede distâncias, V volta a mover e I marca um ponto para a mesa.',
-    'Na ficha, Shift no + ou no − de uma barra anda de 5 em 5.',
-    'No leitor de PDF, as setas do teclado viram as páginas.',
-    'Para reordenar, arraste pelas três barrinhas; com o foco nelas, as setas também movem.',
-    'O mestre dispara combate, descanso e mensagens pelo menu Momentos.',
-    'Em Configurações › Imersão você escolhe o nível e desliga partículas, tremor ou clarões.',
-  ],
-  vazio: [
-    'Compartimento vazio.',
-    'Nenhum registro neste setor.',
-    'Sem sinal nesta frequência.',
-    'O hangar está vazio.',
-    'Nada nos sensores por enquanto.',
-    'Cofre lacrado, sem carga.',
-  ],
-  prologo: 'Escotilhas abertas, sistemas em linha: a tripulação aguarda o seu comando.',
+  get dicas() {
+    return [
+      traduz('Precisa de uma ferramenta? Ctrl+K ou / abre a busca dentro da campanha.'),
+      traduz('Removeu algo sem querer? Ctrl+Z desfaz enquanto o aviso estiver na tela.'),
+      traduz('No mapa, R mede distâncias, V volta a mover e I marca um ponto para a mesa.'),
+      traduz('Na ficha, Shift no + ou no − de uma barra anda de 5 em 5.'),
+      traduz('No leitor de PDF, as setas do teclado viram as páginas.'),
+      traduz('Para reordenar, arraste pelas três barrinhas; com o foco nelas, as setas também movem.'),
+      traduz('O mestre dispara combate, descanso e mensagens pelo menu Momentos.'),
+      traduz('Em Configurações › Imersão você escolhe o nível e desliga partículas, tremor ou clarões.'),
+    ]
+  },
+  get vazio() {
+    return [
+      traduz('A bigorna está livre.'),
+      traduz('Nada na bancada.'),
+      traduz('O fogo espera pelo metal.'),
+      traduz('Nenhuma peça pendurada na oficina.'),
+      traduz('Só limalha no chão.'),
+      traduz('O molde ainda está vazio.'),
+    ]
+  },
+  get prologo() {
+    return traduz('O fole sopra, o metal clareia: a forja espera pela primeira martelada.')
+  },
   dado,
   quique: {
     n: 14,
@@ -256,10 +285,10 @@ const manifesto: Manifesto = {
     brilho: true,
   },
   mapa: {
-    nevoa: { forma: 'persiana', tinta: 'bg', alfa: 1, velocidade: 1.2, borda: 0.6 },
+    nevoa: { forma: 'fumaca', tinta: 'bg', alfa: 1, velocidade: 0.5, borda: 0.7 },
     poeira: {
       n: 10,
-      forma: 'pixel',
+      forma: 'faisca',
       cores: ['fg3', 'blood2'],
       velocidade: [20, 80],
       vida: [0.3, 0.6],

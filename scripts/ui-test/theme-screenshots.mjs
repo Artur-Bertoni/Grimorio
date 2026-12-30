@@ -23,12 +23,12 @@ function acharNavegador() {
 }
 const temas = process.argv.slice(2).length ? process.argv.slice(2) : ['sangue', 'taverna', 'pergaminho', 'veu', 'noir', 'dossie', 'neon', 'alien', 'dragao', 'ouro', 'maldicao', 'vapor'];
 const nav = await chromium.launch({ executablePath: acharNavegador() });
-const ctx = await nav.newContext({ viewport: { width: +process.env.LARGURA || 1366, height: +process.env.ALTURA || 900 } });
+const ctx = await nav.newContext({ locale: process.env.LOCALE || 'pt-BR', viewport: { width: +process.env.LARGURA || 1366, height: +process.env.ALTURA || 900 } });
 const pg = await ctx.newPage();
 pg.on('pageerror', e => console.log('ERRO DE PAGINA: ' + e.message));
 const foto = n => pg.screenshot({ path: join(FOTOS, n + '.png') });
 async function fotografaTema(t) {
-  await pg.goto(B + '/login');
+  await pg.goto(B + '/pt/login');
   await pg.evaluate(([x, esq]) => { localStorage.setItem('grim_tema', x); localStorage.setItem('grim_esquema', esq);
     ['inicio-prologo', 'inicio-m', 'inicio-j', 'm-campanha', 'm-sessoes', 'm-elenco', 'm-biblioteca', 'm-mesa', 'm-mapa', 'm-topo',
       'j-diario', 'j-descobertas', 'j-personagem', 'j-mapa', 'j-consulta', 'j-topo'].forEach(g => localStorage.setItem('grim_tour_guia-' + g + '_1', '1')); }, [t, process.env.ESQUEMA || '']);
@@ -43,7 +43,7 @@ async function fotografaTema(t) {
   await pg.goto(B + '/#/campanhas');
   await pg.waitForTimeout(900);
   await foto(t + '-4-home');
-  await pg.goto(B + '/login');
+  await pg.goto(B + '/pt/login');
   await pg.waitForTimeout(700);
   await foto(t + '-5-login');
   console.log('ok ' + t);

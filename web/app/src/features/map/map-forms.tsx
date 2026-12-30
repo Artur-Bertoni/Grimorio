@@ -19,6 +19,7 @@ import {
   variantesDe,
   visaoPadrao,
 } from './map-state'
+import { ligaLocal, locais, localDoMapa } from './map-place'
 import {
   apagaMapa,
   criaDesenho,
@@ -43,8 +44,10 @@ import { lojaApp, vocabAgora } from '@/shared/state/state'
 import { escolheDaLista } from '@/shared/layers/chooser'
 import { confirmar } from '@/shared/layers/confirm'
 import { aviso, janela, menu } from '@/shared/layers/layers'
-import { abrirFichaPorId } from '@/features/sheets/sheet'
+import { abrirFichaPorId } from '@/features/sheets/sheet-window'
 import { formulario, type CampoForm } from '@/shared/forms/form'
+import { t } from '@/shared/i18n/i18n'
+import { diaEHora, editaNumero, leNumero, medidaPadrao, numero as formata } from '@/shared/i18n/format'
 
 type Membro = { usuarioId: number; nome?: string; login: string; papel: string }
 
@@ -57,18 +60,22 @@ function quieto(p: Promise<unknown>): void {
 }
 
 function numero(v: unknown, padrao = 0): number {
-  const n = Number((typeof v === 'number' || typeof v === 'string' ? String(v) : '').replace(',', '.'))
+  const n = leNumero(v)
   return Number.isFinite(n) ? n : padrao
 }
 
 function numeroValido(v: unknown): string {
   const n = numero(v, Number.NaN)
-  return Number.isFinite(n) && n > 0 ? '' : 'Use um número maior que zero, como 1,5.'
+  return Number.isFinite(n) && n > 0 ? '' : t('Use um número maior que zero, como {{x}}.', { x: formata(1.5) })
 }
 
 function avisaTrancado(rot: string): void {
   aviso(
-    'Está ' + rot + ': desmarque “' + rot.charAt(0).toUpperCase() + rot.slice(1) + '” para salvar mudanças.',
+    t('Está {{rot}}: desmarque “{{x}}{{rot2}}” para salvar mudanças.', {
+      rot,
+      x: rot.charAt(0).toUpperCase(),
+      rot2: rot.slice(1),
+    }),
     'aviso',
   )
 }
@@ -76,13 +83,13 @@ function avisaTrancado(rot: string): void {
 function camposDeMarcas(): CampoForm {
   return {
     k: 'marcas',
-    rot: 'Marcas (condições, efeitos, status)',
+    rot: t('Marcas (condições, efeitos, status)'),
     tipo: 'grupo',
-    um: 'marca',
+    um: t('marca'),
     novo: () => ({ t: '', c: 'aviso' }),
     campos: [
-      { k: 't', rot: 'Marca', ph: 'Envenenado, Concentrado…' },
-      { k: 'c', rot: 'Cor', tipo: 'sel', ops: CORES },
+      { k: 't', rot: t('Marca'), ph: t('Envenenado, Concentrado…') },
+      { k: 'c', rot: t('Cor'), tipo: 'sel', ops: CORES() },
     ],
   }
 }
@@ -97,7 +104,7 @@ function marcasLimpas(l: unknown): MarcaToken[] {
 
 function opcoesCena(): [string, string][] {
   const { Vm } = vocabAgora()
-  const ops: [string, string][] = [['', 'Nenhuma']]
+  const ops: [string, string][] = [['', t('Nenhuma')]]
   const g = lojaGuia.get().guia
   g?.sessoes.forEach((s, i) => {
     for (const c of s.cenas)
@@ -122,6 +129,7 @@ type CopiaMapa = {
   quem: string
   limite: string
   cenaId: string
+  localId: string
 }
 
 export function editaMapa(origem?: Element | null): void {
@@ -141,97 +149,113 @@ export function editaMapa(origem?: Element | null): void {
     linhas: Math.max(1, Math.round(m.altura / T)),
     ox: num(g.ox, 0),
     oy: num(g.oy, 0),
-    escala: String(g.escala ?? 1.5).replace('.', ','),
-    unidade: g.unidade ?? 'm',
+    escala: editaNumero(g.escala ?? medidaPadrao().escala),
+    unidade: g.unidade ?? medidaPadrao().unidade,
     diagonal: g.diagonal || '121',
     quem: r.quem || 'dono',
     limite: r.limite || 'aviso',
     cenaId: m.cenaId ?? '',
+    localId: localDoMapa(m.id)?.id ?? '',
   }
   const tamanho: CampoForm[] = m.imagem
     ? []
     : [
         {
           k: 'colunas',
-          rot: 'Casas na largura',
+          rot: t('Casas na largura'),
           tipo: 'num',
           obrig: true,
-          dica: 'Sem imagem, o tamanho do ' + vmin('mapa') + ' é o da grade.',
+          dica: t('Sem imagem, o tamanho do {{mapa}} é o da grade.', { mapa: vmin('mapa') }),
         },
-        { k: 'linhas', rot: 'Casas na altura', tipo: 'num', obrig: true },
+        { k: 'linhas', rot: t('Casas na altura'), tipo: 'num', obrig: true },
       ]
   formulario<CopiaMapa>(
-    'Editar · ' + vmin('mapa'),
+    t('Editar · {{mapa}}', { mapa: vmin('mapa') }),
     [
-      { k: 'nome', rot: 'Nome', obrig: true },
-      { k: 'cenaId', rot: Vm('cena') + ' ligada', tipo: 'sel', ops: opcoesCena() },
-      { k: 'imagem', rot: 'Imagem do ' + vmin('mapa'), tipo: 'img' },
+      { k: 'nome', rot: t('Nome'), obrig: true },
+      { k: 'cenaId', rot: t('{{cena}} ligada', { cena: Vm('cena') }), tipo: 'sel', ops: opcoesCena() },
+      {
+        k: 'localId',
+        rot: Vm('local'),
+        tipo: 'sel',
+        ops: [['', t('Nenhum')], ...locais().map((x): [string, string] => [x.id, x.nome])],
+      },
+      { k: 'imagem', rot: t('Imagem do {{mapa}}', { mapa: vmin('mapa') }), tipo: 'img' },
       ...tamanho,
-      { tipo: 'secao', rot: 'Grade' },
+      { tipo: 'secao', rot: t('Grade') },
       {
         k: 'tipo',
-        rot: 'Formato',
+        rot: t('Formato'),
         tipo: 'sel',
         larg: 'p',
         ops: [
-          ['quadrado', 'Quadrada'],
-          ['hex', 'Hexagonal'],
-          ['nenhum', 'Sem grade'],
+          ['quadrado', t('Quadrada')],
+          ['hex', t('Hexagonal')],
+          ['nenhum', t('Sem grade')],
         ],
       },
-      { k: 'tam', rot: 'Casa (px)', tipo: 'num', dica: 'Ajuste até a grade cobrir as casas desenhadas na imagem.' },
-      { k: 'opac', rot: 'Opacidade (%)', tipo: 'num', dica: '0 esconde a grade.' },
-      { tipo: 'secao', rot: 'Medida' },
-      { k: 'escala', rot: 'Cada casa vale', valida: numeroValido, ph: '1,5', larg: 'p' },
-      { k: 'unidade', rot: 'Unidade', ph: 'm, pés, km', larg: 'p' },
+      {
+        k: 'tam',
+        rot: t('Casa (px)'),
+        tipo: 'num',
+        dica: t('Ajuste até a grade cobrir as casas desenhadas na imagem.'),
+      },
+      { k: 'opac', rot: t('Opacidade (%)'), tipo: 'num', dica: t('0 esconde a grade.') },
+      { tipo: 'secao', rot: t('Medida') },
+      { k: 'escala', rot: t('Cada casa vale'), valida: numeroValido, ph: formata(medidaPadrao().escala), larg: 'p' },
+      { k: 'unidade', rot: t('Unidade'), ph: t('m, pés, km'), larg: 'p' },
       {
         k: 'diagonal',
-        rot: 'Diagonal',
+        rot: t('Diagonal'),
         tipo: 'sel',
         ops: [
-          ['121', 'Alternada: 1, 2, 1…'],
-          ['1', 'Uma casa por casa'],
-          ['eu', 'Em linha reta'],
+          ['121', t('Alternada: 1, 2, 1…')],
+          ['1', t('Uma casa por casa')],
+          ['eu', t('Em linha reta')],
         ],
-        dica: 'Como a régua e o deslocamento contam a diagonal. No hexágono conta-se hexágono a hexágono.',
+        dica: t('Como a régua e o deslocamento contam a diagonal. No hexágono conta-se hexágono a hexágono.'),
       },
-      { tipo: 'secao', rot: 'Turno' },
+      { tipo: 'secao', rot: t('Turno') },
       {
         k: 'quem',
-        rot: 'Quem move os ' + vmin('tokens'),
+        rot: t('Quem move os {{tokens}}', { tokens: vmin('tokens') }),
         tipo: 'sel',
         ops: [
-          ['dono', 'Cada ' + vmin('jogador') + ' move só o seu'],
-          ['todos', 'Qualquer ' + vmin('jogador') + ' move qualquer um'],
+          ['dono', t('Cada {{jogador}} move só o seu', { jogador: vmin('jogador') })],
+          ['todos', t('Qualquer {{jogador}} move qualquer um', { jogador: vmin('jogador') })],
         ],
-        dica:
-          'O ' + vmin('mestre') + ' move todos. Um ' + vmin('token') + ' também pode ser liberado no formulário dele.',
+        dica: t('O {{mestre}} move todos. Um {{token}} também pode ser liberado no formulário dele.', {
+          mestre: vmin('mestre'),
+          token: vmin('token'),
+        }),
       },
       {
         k: 'limite',
-        rot: 'Passou do deslocamento',
+        rot: t('Passou do deslocamento'),
         tipo: 'sel',
         ops: [
-          ['aviso', 'Só avisa'],
-          ['bloqueio', 'Não deixa mover'],
+          ['aviso', t('Só avisa')],
+          ['bloqueio', t('Não deixa mover')],
         ],
-        dica:
-          'Vale para os ' + vmin('tokens') + ' com deslocamento por turno. O ' + vmin('mestre') + ' nunca é barrado.',
+        dica: t('Vale para os {{tokens}} com deslocamento por turno. O {{mestre}} nunca é barrado.', {
+          tokens: vmin('tokens'),
+          mestre: vmin('mestre'),
+        }),
       },
-      { k: 'ox', rot: 'Deslocar a grade na horizontal (px)', tipo: 'num', larg: 'm', av: true },
+      { k: 'ox', rot: t('Deslocar a grade na horizontal (px)'), tipo: 'num', larg: 'm', av: true },
       {
         k: 'oy',
-        rot: 'Deslocar a grade na vertical (px)',
+        rot: t('Deslocar a grade na vertical (px)'),
         tipo: 'num',
         larg: 'm',
         av: true,
-        dica: 'Para alinhar a grade com a imagem.',
+        dica: t('Para alinhar a grade com a imagem.'),
       },
     ],
     copia,
     {
       origem,
-      rotRemover: 'Apagar ' + vmin('mapa'),
+      rotRemover: t('Apagar {{mapa}}', { mapa: vmin('mapa') }),
       salvar: (c) => {
         const t = num(c.tam, 70) || 70
         const dim = c.imagem
@@ -240,6 +264,7 @@ export function editaMapa(origem?: Element | null): void {
               largura: Math.round(Math.max(1, num(c.colunas, 1)) * t),
               altura: Math.round(Math.max(1, num(c.linhas, 1)) * t),
             }
+        ligaLocal(m.id, c.localId)
         quieto(
           salvaMapa({
             ...dim,
@@ -253,7 +278,7 @@ export function editaMapa(origem?: Element | null): void {
               ox: num(c.ox, 0),
               oy: num(c.oy, 0),
               opac: Math.min(100, Math.max(0, num(c.opac, 35))) / 100,
-              escala: String(c.escala || '1.5').replace(',', '.'),
+              escala: String(numero(c.escala, medidaPadrao().escala)),
               unidade: c.unidade || '',
               diagonal: c.diagonal || '121',
             },
@@ -262,16 +287,14 @@ export function editaMapa(origem?: Element | null): void {
       },
       remover: () => {
         void confirmar(
-          'O ' +
-            vmin('mapa') +
-            ' ' +
-            m.nome +
-            ' e todos os ' +
-            vmin('tokens') +
-            ' dele somem. A imagem continua na Biblioteca.',
+          t('O {{mapa}} {{nome}} e todos os {{tokens}} dele somem. A imagem continua na Biblioteca.', {
+            mapa: vmin('mapa'),
+            nome: m.nome,
+            tokens: vmin('tokens'),
+          }),
           {
-            titulo: 'Apagar este ' + vmin('mapa') + '?',
-            sim: 'Apagar',
+            titulo: t('Apagar este {{mapa}}?', { mapa: vmin('mapa') }),
+            sim: t('Apagar'),
           },
         ).then((sim) => {
           if (sim) quieto(apagaMapa(m.id))
@@ -284,11 +307,19 @@ export function editaMapa(origem?: Element | null): void {
 export function novoMapaBranco(voltar?: () => void): void {
   const { vmin } = vocabAgora()
   formulario(
-    'Novo ' + vmin('mapa') + ' em branco',
-    [{ k: 'nome', rot: 'Nome', obrig: true, ph: 'Taverna, masmorra, cidade…', dica: 'Começa com 30 por 20 casas.' }],
+    t('Novo {{mapa}} em branco', { mapa: vmin('mapa') }),
+    [
+      {
+        k: 'nome',
+        rot: t('Nome'),
+        obrig: true,
+        ph: t('Taverna, masmorra, cidade…'),
+        dica: t('Começa com 30 por 20 casas.'),
+      },
+    ],
     { nome: '' },
     {
-      rotSalvar: 'Criar',
+      rotSalvar: t('Criar'),
       voltar,
       salvar: (c) => {
         quieto(criaMapa({ nome: c.nome }))
@@ -300,19 +331,19 @@ export function novoMapaBranco(voltar?: () => void): void {
 export function novoMapaImagem(voltar?: () => void): void {
   const { vmin } = vocabAgora()
   formulario(
-    'Novo ' + vmin('mapa'),
+    t('Novo {{mapa}}', { mapa: vmin('mapa') }),
     [
-      { k: 'nome', rot: 'Nome', obrig: true, ph: 'Taverna, masmorra, cidade…' },
+      { k: 'nome', rot: t('Nome'), obrig: true, ph: t('Taverna, masmorra, cidade…') },
       {
         k: 'imagem',
-        rot: 'Imagem do ' + vmin('mapa'),
+        rot: t('Imagem do {{mapa}}', { mapa: vmin('mapa') }),
         tipo: 'img',
-        dica: 'Sem imagem, o ' + vmin('mapa') + ' nasce em branco, com 30 por 20 casas.',
+        dica: t('Sem imagem, o {{mapa}} nasce em branco, com 30 por 20 casas.', { mapa: vmin('mapa') }),
       },
     ],
     { nome: '', imagem: '' },
     {
-      rotSalvar: 'Criar',
+      rotSalvar: t('Criar'),
       voltar,
       salvar: (c) => {
         quieto(criaMapa({ nome: c.nome, imagem: c.imagem || '' }))
@@ -332,16 +363,16 @@ function meioDaTela(centro: Xy | null): { x?: number; y?: number } {
 function tokenAvulso(centro: Xy | null): void {
   const { vmin } = vocabAgora()
   formulario(
-    'Novo ' + vmin('token'),
+    t('Novo {{token}}', { token: vmin('token') }),
     [
-      { k: 'nome', rot: 'Nome', obrig: true },
-      { k: 'img', rot: 'Imagem', tipo: 'img' },
-      { k: 'tam', rot: 'Tamanho', tipo: 'sel', ops: TAMANHOS },
-      { k: 'visivel', rot: 'Visível para os ' + vmin('jogadores'), tipo: 'check' },
+      { k: 'nome', rot: t('Nome'), obrig: true },
+      { k: 'img', rot: t('Imagem'), tipo: 'img' },
+      { k: 'tam', rot: t('Tamanho'), tipo: 'sel', ops: TAMANHOS() },
+      { k: 'visivel', rot: t('Visível para os {{jogadores}}', { jogadores: vmin('jogadores') }), tipo: 'check' },
     ],
     { nome: '', img: '', tam: '1', visivel: true },
     {
-      rotSalvar: 'Adicionar no ' + vmin('mapa'),
+      rotSalvar: t('Adicionar no {{mapa}}', { mapa: vmin('mapa') }),
       salvar: (c) => {
         quieto(
           criaElemento({
@@ -371,13 +402,13 @@ async function tokenDeFicha(centro: Xy | null, origem: Element | null): Promise<
   try {
     fs = await carregaFichas(cid())
   } catch (e) {
-    aviso(mensagemDeErro(e) || 'Não consegui ler as ' + vmin('fichas'), 'erro')
+    aviso(mensagemDeErro(e) || t('Não consegui ler as {{fichas}}', { fichas: vmin('fichas') }), 'erro')
     return
   }
   const id = await escolheDaLista(
-    'Escolher a ' + vmin('ficha'),
+    t('Escolher a {{ficha}}', { ficha: vmin('ficha') }),
     fs.map((f) => ({ id: f.id, nome: f.nome, sub: f.dono || '', img: iconeDe(f) })),
-    'Nenhuma ' + vmin('ficha') + ' nesta ' + vmin('campanha') + ' ainda.',
+    t('Nenhuma {{ficha}} nesta {{campanha}} ainda.', { ficha: vmin('ficha'), campanha: vmin('campanha') }),
     origem,
   )
   const f = fs.find((x) => String(x.id) === id)
@@ -402,17 +433,18 @@ async function tokenDeNpc(centro: Xy | null, origem: Element | null): Promise<vo
   const { Vm, vmin } = vocabAgora()
   const npcs = lojaGuia.get().guia?.elenco.npcs ?? []
   const id = await escolheDaLista(
-    'Escolher o ' + vmin('npc'),
+    t('Escolher o {{npc}}', { npc: vmin('npc') }),
     npcs.map((n) => ({
       id: n.id,
       nome: n.nome || Vm('npc'),
       img: typeof n.img === 'string' && n.img ? IMG(n.img, 'mini') : '',
     })),
-    'Nenhum ' + vmin('npc') + ' no elenco ainda.',
+    t('Nenhum {{npc}} no elenco ainda.', { npc: vmin('npc') }),
     origem,
   )
   const n = npcs.find((x) => String(x.id) === id)
   if (!n) return
+  const f = (await carregaFichas(cid())).find((x) => x.id === Number(n.fichaId))
   try {
     await criaElemento({
       visivel: false,
@@ -423,9 +455,16 @@ async function tokenDeNpc(centro: Xy | null, origem: Element | null): Promise<vo
         img: typeof n.img === 'string' ? n.img : '',
         npcId: n.id,
         elencoId: String(n.id),
+        ...(f ? { fichaId: f.id, vinculo: true, ...vidaDaFicha(f), ...visaoDaFicha(f) } : {}),
       },
     })
-    aviso(Vm('token') + ' posto escondido. Mostre aos ' + vmin('jogadores') + ' no formulário dele.', 'ok')
+    aviso(
+      t('{{token}} posto escondido. Mostre aos {{jogadores}} no formulário dele.', {
+        token: Vm('token'),
+        jogadores: vmin('jogadores'),
+      }),
+      'ok',
+    )
   } catch {
     return
   }
@@ -435,11 +474,23 @@ export function novoToken(ancora: HTMLElement, centro: Xy | null): void {
   const { Vm, vmin } = vocabAgora()
   menu(
     ancora,
-    'De onde vem o ' + vmin('token'),
+    t('De onde vem o {{token}}', { token: vmin('token') }),
     [
-      { valor: 'avulso', rotulo: Vm('token') + ' avulso', dica: 'Nome e imagem à sua escolha' },
-      { valor: 'ficha', rotulo: 'De uma ' + vmin('ficha'), dica: 'Fica com quem é dono da ' + vmin('ficha') },
-      { valor: 'npc', rotulo: 'De um ' + vmin('npc') + ' do elenco', dica: 'Nasce escondido dos ' + vmin('jogadores') },
+      {
+        valor: 'avulso',
+        rotulo: t('{{token}} avulso', { token: Vm('token') }),
+        dica: t('Nome e imagem à sua escolha'),
+      },
+      {
+        valor: 'ficha',
+        rotulo: t('De uma {{ficha}}', { ficha: vmin('ficha') }),
+        dica: t('Fica com quem é dono da {{ficha}}', { ficha: vmin('ficha') }),
+      },
+      {
+        valor: 'npc',
+        rotulo: t('De um {{npc}} do elenco', { npc: vmin('npc') }),
+        dica: t('Nasce escondido dos {{jogadores}}', { jogadores: vmin('jogadores') }),
+      },
     ],
     (v) => {
       if (v === 'avulso') tokenAvulso(centro)
@@ -453,7 +504,7 @@ export function novoToken(ancora: HTMLElement, centro: Xy | null): void {
 
 async function opcoesDono(): Promise<[string, string][]> {
   const { vmin } = vocabAgora()
-  const base: [string, string][] = [['0', 'Só o ' + vmin('mestre')]]
+  const base: [string, string][] = [['0', t('Só o {{mestre}}', { mestre: vmin('mestre') })]]
   try {
     const ms = await api<Membro[]>('/api/campanhas/' + cid() + '/membros')
     return base.concat(
@@ -481,7 +532,9 @@ async function trocaFichaDoToken(e: Elemento, antes: string, depois: string): Pr
       guardaElemento({ ...e, dados: resto })
     }
     aviso(
-      depois ? Vm('token') + ' ligado à ' + vmin('ficha') + '.' : Vm('token') + ' desligado da ' + vmin('ficha') + '.',
+      depois
+        ? t('{{token}} ligado à {{ficha}}.', { token: Vm('token'), ficha: vmin('ficha') })
+        : t('{{token}} desligado da {{ficha}}.', { token: Vm('token'), ficha: vmin('ficha') }),
       'ok',
     )
   } catch (err) {
@@ -514,92 +567,99 @@ function camposDoToken(e: Elemento, donos: [string, string][]): CampoForm[] {
   const { Vm, vmin } = vocabAgora()
   const d = e.dados
   const vars = variantesDe(e)
-  const un = unidade() || 'unidades do ' + vmin('mapa')
+  const un = unidade() || t('unidades do {{mapa}}', { mapa: vmin('mapa') })
   const aparencia: CampoForm =
     vars.length > 1
       ? {
           k: 'variante',
-          rot: 'Variação',
+          rot: t('Variação'),
           tipo: 'sel',
-          ops: vars.map((v, i): [string, string] => [v.id, v.nome || 'Variação ' + (i + 1)]),
-          dica:
-            'A imagem vem da ' +
-            vmin('ficha') +
-            '. No ' +
-            vmin('mapa') +
-            ', a faixa em cima do ' +
-            vmin('token') +
-            ' selecionado troca com um clique.',
+          ops: vars.map((v, i): [string, string] => [v.id, v.nome || t('Variação {{i}}', { i: i + 1 })]),
+          dica: t(
+            'A imagem vem da {{ficha}}. No {{mapa}}, a faixa em cima do {{token}} selecionado troca com um clique.',
+            { ficha: vmin('ficha'), mapa: vmin('mapa'), token: vmin('token') },
+          ),
         }
-      : { k: 'img', rot: 'Imagem', tipo: 'img' }
+      : { k: 'img', rot: t('Imagem'), tipo: 'img' }
   const campos: CampoForm[] = [
-    { k: 'nome', rot: 'Nome', obrig: true },
+    { k: 'nome', rot: t('Nome'), obrig: true },
     {
       k: 'ficha',
       rot: Vm('ficha'),
       tipo: 'sel',
-      ops: [['', 'Nenhuma'] as [string, string]].concat(
+      ops: [['', t('Nenhuma')] as [string, string]].concat(
         fichasDaCampanha(cid()).map((f): [string, string] => [
           String(f.id),
           f.nome + (f.jogador ? ' · ' + (f.dono ?? '') : ''),
         ]),
       ),
-      dica: 'O ' + vmin('token') + ' acompanha a ' + vmin('ficha') + ' e passa a ser de quem é dono dela.',
+      dica: t('O {{token}} acompanha a {{ficha}} e passa a ser de quem é dono dela.', {
+        token: vmin('token'),
+        ficha: vmin('ficha'),
+      }),
     },
     aparencia,
-    { k: 'tam', rot: 'Tamanho', tipo: 'sel', ops: TAMANHOS, larg: 'p' },
-    { tipo: 'secao', rot: 'Vida e marcas' },
-    { k: 'vida', rot: 'Vida atual', tipo: 'num' },
-    { k: 'vidaMax', rot: 'Vida máxima', tipo: 'num', dica: '0 tira a barra de vida.' },
-    { k: 'vidaPublica', rot: 'Os ' + vmin('jogadores') + ' veem a vida', tipo: 'check' },
+    { k: 'tam', rot: t('Tamanho'), tipo: 'sel', ops: TAMANHOS(), larg: 'p' },
+    { tipo: 'secao', rot: t('Vida e marcas') },
+    { k: 'vida', rot: t('Vida atual'), tipo: 'num' },
+    { k: 'vidaMax', rot: t('Vida máxima'), tipo: 'num', dica: t('0 tira a barra de vida.') },
+    { k: 'vidaPublica', rot: t('Os {{jogadores}} veem a vida', { jogadores: vmin('jogadores') }), tipo: 'check' },
     camposDeMarcas(),
-    { tipo: 'secao', rot: 'Movimento e visão' },
+    { tipo: 'secao', rot: t('Movimento e visão') },
     {
       k: 'desl',
-      rot: 'Deslocamento',
+      rot: t('Deslocamento'),
       tipo: 'num',
       ph: un,
-      dica: 'Quanto anda por turno, em ' + un + '. 0 é sem limite.',
+      dica: t('Quanto anda por turno, em {{un}}. 0 é sem limite.', { un }),
     },
-    { k: 'visao', rot: 'Visão (casas)', tipo: 'num', dica: 'Vazio usa o padrão (' + visaoPadrao() + '). 0 é cego.' },
+    {
+      k: 'visao',
+      rot: t('Visão (casas)'),
+      tipo: 'num',
+      dica: t('Vazio usa o padrão ({{visaoPadrao}}). 0 é cego.', { visaoPadrao: visaoPadrao() }),
+    },
     {
       k: 'dono',
-      rot: 'Quem controla',
+      rot: t('Quem controla'),
       tipo: 'sel',
       ops: donos,
-      dica:
-        'Com a iniciativa em andamento, o ' +
-        vmin('jogador') +
-        ' só move o ' +
-        vmin('token') +
-        ' na vez da entrada que aponta para ele.',
+      dica: t(
+        'Com a iniciativa em andamento, o {{jogador}} só move o {{token}} na vez da entrada que aponta para ele.',
+        { jogador: vmin('jogador'), token: vmin('token') },
+      ),
     },
-    { k: 'visivel', rot: 'Visível para os ' + vmin('jogadores'), tipo: 'check' },
-    { k: 'livre', rot: 'Qualquer ' + vmin('jogador') + ' pode mover', tipo: 'check' },
+    { k: 'visivel', rot: t('Visível para os {{jogadores}}', { jogadores: vmin('jogadores') }), tipo: 'check' },
+    { k: 'livre', rot: t('Qualquer {{jogador}} pode mover', { jogador: vmin('jogador') }), tipo: 'check' },
     {
       k: 'rot',
-      rot: 'Rotação (graus)',
+      rot: t('Rotação (graus)'),
       tipo: 'num',
       av: true,
-      dica: 'Para onde o ' + vmin('token') + ' está virado; 0 é para cima.',
+      dica: t('Para onde o {{token}} está virado; 0 é para cima.', { token: vmin('token') }),
     },
     {
       k: 'camada',
-      rot: 'Camada',
+      rot: t('Camada'),
       tipo: 'sel',
       av: true,
       ops: CAMADAS.map((c): [string, string] => [c, camadaNome(c)]),
     },
     {
       k: 'bloqueado',
-      rot: 'Trancado',
+      rot: t('Trancado'),
       tipo: 'check',
       av: true,
-      dica: 'Trancado, ninguém move nem edita este ' + vmin('token') + ', nem você, até destrancar.',
+      dica: t('Trancado, ninguém move nem edita este {{token}}, nem você, até destrancar.', { token: vmin('token') }),
     },
   ]
   if (d.fichaId != null)
-    campos.push({ k: 'vinculo', rot: 'Segue a ' + vmin('ficha') + ' de origem', tipo: 'check', av: true })
+    campos.push({
+      k: 'vinculo',
+      rot: t('Segue a {{ficha}} de origem', { ficha: vmin('ficha') }),
+      tipo: 'check',
+      av: true,
+    })
   return campos
 }
 
@@ -609,8 +669,8 @@ async function editaToken(e: Elemento, origem?: Element | null): Promise<void> {
   const { vmin } = vocabAgora()
   const d = e.dados
   const vars = variantesDe(e)
-  if (!donos.some((o) => o[0] === String(e.dono ?? 0))) donos.push([String(e.dono), 'Outra pessoa'])
-  const tam = TAMANHOS.some((o) => Number(o[0]) === Number(d.tam)) ? String(Number(d.tam)) : '1'
+  if (!donos.some((o) => o[0] === String(e.dono ?? 0))) donos.push([String(e.dono), t('Outra pessoa')])
+  const tam = TAMANHOS().some((o) => Number(o[0]) === Number(d.tam)) ? String(Number(d.tam)) : '1'
   const fichaAntes = d.fichaId == null ? '' : String(d.fichaId)
   const copia: CopiaToken = {
     nome: d.nome ?? '',
@@ -633,14 +693,14 @@ async function editaToken(e: Elemento, origem?: Element | null): Promise<void> {
     marcas: (d.marcas ?? []).map((m) => ({ t: m.t, c: m.c })),
   }
   const fichaId = d.fichaId
-  formulario<CopiaToken>('Editar · ' + vmin('token'), camposDoToken(e, donos), copia, {
+  formulario<CopiaToken>(t('Editar · {{token}}', { token: vmin('token') }), camposDoToken(e, donos), copia, {
     origem,
-    rotRemover: 'Remover do ' + vmin('mapa'),
+    rotRemover: t('Remover do {{mapa}}', { mapa: vmin('mapa') }),
     acao:
       fichaId == null
         ? undefined
         : {
-            rot: 'Abrir a ' + vmin('ficha'),
+            rot: t('Abrir a {{ficha}}', { ficha: vmin('ficha') }),
             faz: () => {
               void abrirFichaPorId(cid(), fichaId)
             },
@@ -691,15 +751,15 @@ export function editaMeuToken(e: Elemento, origem?: Element | null): void {
   if (vars.length > 1)
     campos.push({
       k: 'variante',
-      rot: 'Variação',
+      rot: t('Variação'),
       tipo: 'sel',
-      ops: vars.map((v, i): [string, string] => [v.id, v.nome || 'Variação ' + (i + 1)]),
+      ops: vars.map((v, i): [string, string] => [v.id, v.nome || t('Variação {{i}}', { i: i + 1 })]),
     })
-  if (max > 0) campos.push({ k: 'vida', rot: 'Vida atual (máximo ' + String(max).replace('.', ',') + ')', tipo: 'num' })
+  if (max > 0) campos.push({ k: 'vida', rot: t('Vida atual (máximo {{x}})', { x: formata(max) }), tipo: 'num' })
   campos.push(camposDeMarcas())
   const fichaId = d.fichaId
   formulario(
-    'Seu ' + vmin('token') + ' · ' + (d.nome ?? ''),
+    t('Seu {{token}} · {{nome}}', { token: vmin('token'), nome: d.nome ?? '' }),
     campos,
     {
       variante: d.variante || vars[0]?.id || '',
@@ -712,7 +772,7 @@ export function editaMeuToken(e: Elemento, origem?: Element | null): void {
         fichaId == null
           ? undefined
           : {
-              rot: 'Abrir a ' + vmin('ficha'),
+              rot: t('Abrir a {{ficha}}', { ficha: vmin('ficha') }),
               faz: () => {
                 void abrirFichaPorId(cid(), fichaId)
               },
@@ -733,22 +793,22 @@ function editaParede(e: Elemento, origem?: Element | null): void {
   if (!gm()) return
   const d = e.dados
   formulario(
-    'Editar · parede',
+    t('Editar · parede'),
     [
       {
         k: 'kind',
-        rot: 'Tipo',
+        rot: t('Tipo'),
         tipo: 'sel',
-        ops: PAREDES,
-        dica: 'Parede barra movimento e visão; janela, só movimento; porta fechada, os dois.',
+        ops: PAREDES(),
+        dica: t('Parede barra movimento e visão; janela, só movimento; porta fechada, os dois.'),
       },
-      { k: 'aberta', rot: 'Porta aberta (só vale para porta)', tipo: 'check' },
-      { k: 'bloqueado', rot: 'Trancada', tipo: 'check', dica: 'Ninguém move nem edita até destrancar.' },
+      { k: 'aberta', rot: t('Porta aberta (só vale para porta)'), tipo: 'check' },
+      { k: 'bloqueado', rot: t('Trancada'), tipo: 'check', dica: t('Ninguém move nem edita até destrancar.') },
     ],
     { kind: d.kind || 'parede', aberta: !!d.aberta, bloqueado: !!e.bloqueado },
     {
       origem,
-      rotRemover: 'Remover a parede',
+      rotRemover: t('Remover a parede'),
       salvar: (c) => {
         if (e.bloqueado && c.bloqueado) {
           avisaTrancado('trancada')
@@ -758,7 +818,7 @@ function editaParede(e: Elemento, origem?: Element | null): void {
           mudaElemento(
             e,
             { bloqueado: !!c.bloqueado, dados: { kind: c.kind, aberta: !!c.aberta } },
-            'Não consegui salvar a parede',
+            t('Não consegui salvar a parede'),
           ),
         )
       },
@@ -777,32 +837,32 @@ function editaFog(e: Elemento, origem?: Element | null): void {
   const campos: CampoForm[] = [
     {
       k: 'revela',
-      rot: 'Revela (desmarcado, cobre de novo)',
+      rot: t('Revela (desmarcado, cobre de novo)'),
       tipo: 'check',
-      dica: 'A área mais nova vale sobre as mais antigas.',
+      dica: t('A área mais nova vale sobre as mais antigas.'),
     },
-    { k: 'bloqueado', rot: 'Trancada', tipo: 'check' },
+    { k: 'bloqueado', rot: t('Trancada'), tipo: 'check' },
   ]
   if (traco) {
     campos.splice(
       1,
       0,
-      { k: 'casas', rot: 'Diâmetro (casas)', tipo: 'num' },
-      { k: 'ponta', rot: 'Formato', tipo: 'sel', ops: PONTAS, larg: 'p' },
+      { k: 'casas', rot: t('Diâmetro (casas)'), tipo: 'num' },
+      { k: 'ponta', rot: t('Formato'), tipo: 'sel', ops: PONTAS(), larg: 'p' },
       {
         k: 'borda',
-        rot: 'Borda',
+        rot: t('Borda'),
         tipo: 'sel',
         ops: [
-          ['macia', 'Macia'],
-          ['firme', 'Firme'],
+          ['macia', t('Macia')],
+          ['firme', t('Firme')],
         ],
         larg: 'p',
       },
     )
   }
   formulario(
-    'Editar · ' + (traco ? 'pincel de névoa' : 'área de névoa'),
+    traco ? t('Editar · pincel de névoa') : t('Editar · área de névoa'),
     campos,
     {
       revela: d.revela !== false,
@@ -813,7 +873,7 @@ function editaFog(e: Elemento, origem?: Element | null): void {
     },
     {
       origem,
-      rotRemover: 'Remover a área',
+      rotRemover: t('Remover a área'),
       salvar: (c) => {
         if (e.bloqueado && c.bloqueado) {
           avisaTrancado('trancada')
@@ -825,7 +885,7 @@ function editaFog(e: Elemento, origem?: Element | null): void {
           dados.ponta = c.ponta
           dados.suave = c.borda !== 'firme'
         }
-        quieto(mudaElemento(e, { bloqueado: !!c.bloqueado, dados }, 'Não consegui salvar a área'))
+        quieto(mudaElemento(e, { bloqueado: !!c.bloqueado, dados }, t('Não consegui salvar a área')))
       },
       remover: () => {
         void removeElemento(e)
@@ -841,18 +901,18 @@ function editaDesenho(e: Elemento, origem?: Element | null): void {
   const marca = d.forma === 'marca'
   const cheia = !marca && !formaAberta(d.forma)
   const campos: CampoForm[] = [
-    { k: 'rotulo', rot: marca ? 'Texto' : 'Texto no desenho', obrig: marca, ph: marca ? '' : 'Opcional' },
-    { k: 'cor', rot: 'Cor', tipo: 'sel', ops: CORES, larg: 'p' },
-    { k: 'esp', rot: 'Espessura', tipo: 'num' },
+    { k: 'rotulo', rot: marca ? t('Texto') : t('Texto no desenho'), obrig: marca, ph: marca ? '' : t('Opcional') },
+    { k: 'cor', rot: t('Cor'), tipo: 'sel', ops: CORES(), larg: 'p' },
+    { k: 'esp', rot: t('Espessura'), tipo: 'num' },
   ]
-  if (cheia) campos.push({ k: 'preench', rot: 'Preencher', tipo: 'check' })
+  if (cheia) campos.push({ k: 'preench', rot: t('Preencher'), tipo: 'check' })
   campos.push(
-    { k: 'camada', rot: 'Camada', tipo: 'sel', ops: CAMADAS.map((c): [string, string] => [c, camadaNome(c)]) },
-    { k: 'visivel', rot: 'Visível para os ' + vmin('jogadores'), tipo: 'check' },
-    { k: 'bloqueado', rot: 'Trancado', tipo: 'check', dica: 'Ninguém move nem edita até destrancar.' },
+    { k: 'camada', rot: t('Camada'), tipo: 'sel', ops: CAMADAS.map((c): [string, string] => [c, camadaNome(c)]) },
+    { k: 'visivel', rot: t('Visível para os {{jogadores}}', { jogadores: vmin('jogadores') }), tipo: 'check' },
+    { k: 'bloqueado', rot: t('Trancado'), tipo: 'check', dica: t('Ninguém move nem edita até destrancar.') },
   )
   formulario(
-    'Editar · desenho',
+    t('Editar · desenho'),
     campos,
     {
       rotulo: d.rotulo ?? '',
@@ -865,7 +925,7 @@ function editaDesenho(e: Elemento, origem?: Element | null): void {
     },
     {
       origem,
-      rotRemover: 'Remover o desenho',
+      rotRemover: t('Remover o desenho'),
       salvar: (c) => {
         if (e.bloqueado && c.bloqueado) {
           avisaTrancado('trancado')
@@ -885,7 +945,7 @@ function editaDesenho(e: Elemento, origem?: Element | null): void {
                 preench: c.preench ? num(d.preench, 0) || 0.25 : 0,
               },
             },
-            'Não consegui salvar o desenho',
+            t('Não consegui salvar o desenho'),
           ),
         )
       },
@@ -899,11 +959,11 @@ function editaDesenho(e: Elemento, origem?: Element | null): void {
 export function novaMarca(p: Xy): void {
   const { vmin } = vocabAgora()
   formulario(
-    'Nova marcação',
-    [{ k: 'rotulo', rot: 'Texto', obrig: true, ph: 'Armadilha, saída, tesouro…' }],
+    t('Nova marcação'),
+    [{ k: 'rotulo', rot: t('Texto'), obrig: true, ph: t('Armadilha, saída, tesouro…') }],
     { rotulo: '' },
     {
-      rotSalvar: 'Adicionar no ' + vmin('mapa'),
+      rotSalvar: t('Adicionar no {{mapa}}', { mapa: vmin('mapa') }),
       salvar: (c) => {
         criaDesenho('marca', [[p.x, p.y]], c.rotulo)
       },
@@ -935,28 +995,32 @@ type LinhaHistorico = {
 
 function textoHistorico(h: LinhaHistorico): string {
   const { vmin } = vocabAgora()
-  const quem = h.meu ? 'Você' : (h.quem ?? '')
-  let nome = h.nome || (h.tipo === 'DESENHO' ? 'um desenho' : vmin('token'))
-  if (h.tipo === 'PAREDE') nome = 'uma parede'
-  else if (h.tipo === 'FOG') nome = 'uma área de névoa'
+  const quem = h.meu ? t('Você') : (h.quem ?? '')
+  let nome = h.nome || (h.tipo === 'DESENHO' ? t('um desenho') : vmin('token'))
+  if (h.tipo === 'PAREDE') nome = t('uma parede')
+  else if (h.tipo === 'FOG') nome = t('uma área de névoa')
   switch (h.operacao) {
     case 'criar':
-      return quem + ' pôs ' + nome + ' no ' + vmin('mapa')
+      return t('{{quem}} pôs {{nome}} no {{mapa}}', { quem, nome, mapa: vmin('mapa') })
     case 'mudar':
-      return h.casas == null ? quem + ' alterou ' + nome : quem + ' moveu ' + nome + ' · ' + distTexto(h.casas, grade())
+      return h.casas == null
+        ? t('{{quem}} alterou {{nome}}', { quem, nome })
+        : t('{{quem}} moveu {{nome}} · {{distTexto}}', { quem, nome, distTexto: distTexto(h.casas, grade()) })
     case 'remover':
-      return quem + ' removeu ' + nome
+      return t('{{quem}} removeu {{nome}}', { quem, nome })
     case 'desfazer':
-      return quem + ' desfez ' + (h.casas == null ? 'uma ação em ' : 'o movimento de ') + nome
+      return h.casas == null
+        ? t('{{quem}} desfez uma ação em {{nome}}', { quem, nome })
+        : t('{{quem}} desfez o movimento de {{nome}}', { quem, nome })
     case 'turno':
-      return quem + ' começou um novo ' + vmin('turno')
+      return t('{{quem}} começou um novo {{turno}}', { quem, turno: vmin('turno') })
     default:
-      return quem + ' mudou o ' + vmin('mapa')
+      return t('{{quem}} mudou o {{mapa}}', { quem, mapa: vmin('mapa') })
   }
 }
 
 function quando(em: string): string {
-  return new Date(em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+  return diaEHora(new Date(em))
 }
 
 function Historico({ mid }: Readonly<{ mid: number }>) {
@@ -966,7 +1030,7 @@ function Historico({ mid }: Readonly<{ mid: number }>) {
   const carrega = useCallback(() => {
     api<LinhaHistorico[]>('/api/c/' + cid() + '/mapas/' + mid + '/historico?limite=80')
       .then((l) => setLinhas(Array.isArray(l) ? l : []))
-      .catch((e: unknown) => setErro(mensagemDeErro(e) || 'Não consegui ler o histórico'))
+      .catch((e: unknown) => setErro(mensagemDeErro(e) || t('Não consegui ler o histórico')))
   }, [mid])
   useEffect(carrega, [carrega])
   if (erro)
@@ -980,7 +1044,8 @@ function Historico({ mid }: Readonly<{ mid: number }>) {
       />
     )
   if (!linhas) return <CarregandoLista />
-  if (!linhas.length) return <Vazio chave="historico">Nada aconteceu neste {vmin('mapa')} ainda.</Vazio>
+  if (!linhas.length)
+    return <Vazio chave="historico">{t('Nada aconteceu neste {{mapa}} ainda.', { mapa: vmin('mapa') })}</Vazio>
   return (
     <ol className="mplista mphist">
       {linhas.map((h) => {
@@ -991,7 +1056,7 @@ function Historico({ mid }: Readonly<{ mid: number }>) {
               {textoHistorico(h)}
               <span className="muted sm"> · {quando(h.em)}</span>
             </span>
-            {h.desfeito && <span className="chip">Desfeito</span>}
+            {h.desfeito && <span className="chip">{t('Desfeito')}</span>}
             {pode && (
               <button
                 type="button"
@@ -1003,7 +1068,7 @@ function Historico({ mid }: Readonly<{ mid: number }>) {
                   })
                 }}
               >
-                Desfazer
+                {t('Desfazer')}
               </button>
             )}
           </li>
@@ -1017,7 +1082,11 @@ export function abreHistorico(origem?: Element | null): void {
   const mid = MP.id
   if (!mid) return
   const { vmin } = vocabAgora()
-  janela(gm() ? 'Histórico do ' + vmin('mapa') : 'Seus movimentos', () => <Historico mid={mid} />, { origem })
+  janela(
+    gm() ? t('Histórico do {{mapa}}', { mapa: vmin('mapa') }) : t('Seus movimentos'),
+    () => <Historico mid={mid} />,
+    { origem },
+  )
 }
 
 /* ---------- ATALHOS ---------- */
@@ -1026,59 +1095,64 @@ type GrupoAtalhos = { titulo: string; itens: { teclas: string[]; faz: string }[]
 
 function gruposDeAtalhos(): GrupoAtalhos[] {
   const { vmin } = vocabAgora()
-  const t = vmin('token')
+  const tok = vmin('token')
   const ferramentas: GrupoAtalhos = {
-    titulo: 'Ferramentas',
+    titulo: t('Ferramentas'),
     itens: [
-      { teclas: ['V'], faz: 'Volta para mover' },
-      { teclas: ['R'], faz: 'Régua (reta ou trajeto)' },
-      { teclas: ['A'], faz: 'Medir área: cone, círculo, linha' },
-      { teclas: ['I'], faz: 'Apontar um ponto para todos' },
-      { teclas: ['Esc'], faz: 'Apaga a medida, o rascunho ou a seleção' },
+      { teclas: ['V'], faz: t('Volta ao cursor') },
+      { teclas: ['R'], faz: t('Régua (reta ou trajeto)') },
+      { teclas: ['A'], faz: t('Medir área: cone, círculo, linha') },
+      { teclas: ['I'], faz: t('Apontar um ponto para todos') },
+      { teclas: [t('Esc')], faz: t('Apaga a medida, o rascunho ou a seleção') },
     ],
   }
   const g: GrupoAtalhos[] = [
     {
-      titulo: 'Ver e mover',
+      titulo: t('Ver e mover'),
       itens: [
-        { teclas: ['Arrastar'], faz: 'Move o fundo; arrastar um ' + t + ' move o ' + t },
-        { teclas: ['Roda'], faz: 'Aproxima e afasta' },
-        { teclas: ['Dois dedos'], faz: 'No trackpad, movem o ' + vmin('mapa') + '; pinçar aproxima e afasta' },
-        { teclas: ['+', '−'], faz: 'Aproxima e afasta pelo meio da tela' },
-        { teclas: ['0'], faz: 'Alterna entre preencher a tela e ver o ' + vmin('mapa') + ' inteiro' },
-        { teclas: ['←', '↑', '→', '↓'], faz: 'O ' + t + ' selecionado anda uma casa' },
-        { teclas: ['Ctrl', 'Z'], faz: 'Desfaz a sua última ação' },
+        { teclas: [t('Arrastar')], faz: t('Move o fundo; arrastar um {{tok}} move o {{tok}}', { tok }) },
+        { teclas: [t('Roda')], faz: t('Aproxima e afasta') },
+        { teclas: ['Shift', t('Roda')], faz: t('Anda para os lados') },
+        { teclas: [t('Ctrl'), t('Roda')], faz: t('Anda para cima e para baixo') },
+        {
+          teclas: [t('Dois dedos')],
+          faz: t('No trackpad, movem o {{mapa}}; pinçar aproxima e afasta', { mapa: vmin('mapa') }),
+        },
+        { teclas: ['+', '−'], faz: t('Aproxima e afasta pelo meio da tela') },
+        { teclas: ['0'], faz: t('Alterna entre preencher a tela e ver o {{mapa}} inteiro', { mapa: vmin('mapa') }) },
+        { teclas: ['←', '↑', '→', '↓'], faz: t('O {{tok}} selecionado anda uma casa', { tok }) },
+        { teclas: [t('Ctrl'), 'Z'], faz: t('Desfaz a sua última ação') },
       ],
     },
     ferramentas,
   ]
   if (gm()) {
-    ferramentas.itens.splice(1, 0, { teclas: ['S'], faz: 'Selecionar vários (Shift soma)' })
+    ferramentas.itens.splice(1, 0, { teclas: ['S'], faz: t('Selecionar vários (Shift soma)') })
     g.push({
-      titulo: 'Só para o ' + vmin('mestre'),
+      titulo: t('Só para o {{mestre}}', { mestre: vmin('mestre') }),
       itens: [
         {
           teclas: ['L', 'O', 'B', 'P', 'M', 'D'],
-          faz: 'Linha, círculo, retângulo, polígono, marcação e desenho livre',
+          faz: t('Linha, círculo, retângulo, polígono, marcação e desenho livre'),
         },
-        { teclas: ['W'], faz: 'Parede (um clique por ponto, Enter termina)' },
-        { teclas: ['N'], faz: 'Área de névoa' },
-        { teclas: ['F'], faz: 'Pincel de névoa' },
-        { teclas: [']', '['], faz: 'Seleção para a frente ou para trás' },
-        { teclas: ['Ctrl', 'A'], faz: 'Seleciona tudo' },
-        { teclas: ['Delete'], faz: 'Remove a seleção' },
+        { teclas: ['W'], faz: t('Parede (um clique por ponto, Enter termina)') },
+        { teclas: ['N'], faz: t('Área de névoa') },
+        { teclas: ['F'], faz: t('Pincel de névoa') },
+        { teclas: [']', '['], faz: t('Seleção para a frente ou para trás') },
+        { teclas: [t('Ctrl'), 'A'], faz: t('Seleciona tudo') },
+        { teclas: ['Delete'], faz: t('Remove a seleção') },
         {
           teclas: ['Alt'],
-          faz: encaixando() ? 'Segurado no arraste, solta da grade' : 'Segurado no arraste, encaixa na grade',
+          faz: encaixando() ? t('Segurado no arraste, solta da grade') : t('Segurado no arraste, encaixa na grade'),
         },
       ],
     })
   }
   g.push({
-    titulo: 'No toque',
+    titulo: t('No toque'),
     itens: [
-      { teclas: ['Um dedo'], faz: 'Move o fundo ou o ' + t },
-      { teclas: ['Dois dedos'], faz: 'Aproximam e afastam' },
+      { teclas: [t('Um dedo')], faz: t('Move o fundo ou o {{tok}}', { tok }) },
+      { teclas: [t('Dois dedos')], faz: t('Aproximam e afastam') },
     ],
   })
   return g
@@ -1086,7 +1160,7 @@ function gruposDeAtalhos(): GrupoAtalhos[] {
 
 export function mostraAtalhos(origem?: Element | null): void {
   janela(
-    'Atalhos e gestos',
+    t('Atalhos e gestos'),
     () => (
       <div className="mpatalhos">
         {gruposDeAtalhos().map((g) => (

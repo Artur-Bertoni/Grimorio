@@ -348,8 +348,8 @@ html[data-tema='ouro'] .orcena .or-luz {
 }
 html[data-tema='ouro'] .orcena .or-bau {
   position: absolute;
-  top: 26%;
-  width: min(13rem, 46vw);
+  bottom: calc(50% + var(--s-3));
+  width: min(13rem, 46vw, 52vh);
   aspect-ratio: 120/90;
   pointer-events: none;
 }
@@ -384,8 +384,8 @@ html[data-tema='ouro'] .orcena .ob-tranca {
 }
 html[data-tema='ouro'] .orcena .or-coroa {
   position: absolute;
-  top: 18%;
-  width: min(12rem, 44vw);
+  bottom: calc(50% + var(--s-3));
+  width: min(12rem, 44vw, 58vh);
   aspect-ratio: 120/80;
   pointer-events: none;
   animation: orcoroa var(--orms, 2600ms) var(--mo-entra) both;
@@ -404,7 +404,7 @@ html[data-tema='ouro'] .orcena .oc-joia {
 }
 html[data-tema='ouro'] .orcena .or-letreiro {
   position: absolute;
-  top: 64%;
+  top: calc(50% + var(--s-3));
   left: 50%;
   translate: -50% 0;
   display: flex;

@@ -1,3 +1,5 @@
+import { doSite } from '@/shared/i18n/site'
+import { t as traduz, localeAgora } from '@/shared/i18n/i18n'
 import { campoErro, codigo, cookie, ERRO_HTTP, ErroApi, faltouEspaco, renovaCsrf } from './api'
 import { norm } from './text'
 
@@ -12,7 +14,8 @@ function leJson(t: string): unknown {
 }
 
 function erroDoEnvio(status: number, corpo: unknown): ErroApi {
-  const msg = campoErro(corpo) || ERRO_HTTP[status] || (status >= 500 ? ERRO_HTTP[500] : 'Erro ' + status)
+  const msg =
+    campoErro(corpo) || ERRO_HTTP[status] || (status >= 500 ? ERRO_HTTP[500] : traduz('Erro {{status}}', { status }))
   return new ErroApi(msg as string, status, corpo)
 }
 
@@ -28,7 +31,7 @@ function enviaUmaVez(url: string, fd: FormData, prog?: Progresso): Promise<{ sta
     }
     x.onload = () => fim({ status: x.status, corpo: leJson(x.responseText) })
     x.onerror = () => falha(new ErroApi(ERRO_HTTP[0] as string, 0))
-    x.ontimeout = () => falha(new ErroApi('O envio demorou demais.', 0))
+    x.ontimeout = () => falha(new ErroApi(traduz('O envio demorou demais.'), 0))
     x.send(fd)
   })
 }
@@ -40,8 +43,8 @@ export async function upload<T = Record<string, unknown>>(url: string, fd: FormD
     r = await enviaUmaVez(url, fd, prog)
   }
   if (r.status === 401) {
-    location.href = '/login'
-    throw new ErroApi('sessão expirada', 401)
+    location.href = doSite('/login')
+    throw new ErroApi(traduz('sessão expirada'), 401)
   }
   if (r.status >= 200 && r.status < 300) return (r.corpo ?? {}) as T
   if (r.status === 507) faltouEspaco()
@@ -68,7 +71,7 @@ export function escolherArquivos(o: { pasta?: boolean; aceita?: string; um?: boo
 }
 
 function decimal(n: number, casas: number): string {
-  return n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })
+  return n.toLocaleString(localeAgora(), { minimumFractionDigits: casas, maximumFractionDigits: casas })
 }
 
 export function mb(n: number): string {
@@ -97,7 +100,8 @@ type AlcaProgresso = { passo: (texto: string | null, fracao: number | null) => v
 
 export async function baixarComProgresso(url: string, nome: string, h: AlcaProgresso): Promise<number> {
   const r = await fetch(url, { credentials: 'same-origin' })
-  if (!r.ok || !r.body) throw new ErroApi(ERRO_HTTP[r.status] ?? 'Erro ' + r.status, r.status)
+  if (!r.ok || !r.body)
+    throw new ErroApi(ERRO_HTTP[r.status] ?? traduz('Erro {{status}}', { status: r.status }), r.status)
   const total = Number(r.headers.get('Content-Length') || r.headers.get('X-Tamanho-Estimado') || 0)
   const leitor = r.body.getReader()
   const partes: BlobPart[] = []
@@ -108,7 +112,10 @@ export async function baixarComProgresso(url: string, nome: string, h: AlcaProgr
     partes.push(p.value)
     veio += p.value.length
     h.passo(
-      'Baixando… ' + mb(veio) + (total ? ' de cerca de ' + mb(total) : ''),
+      traduz('Baixando… {{veio}}{{x}}', {
+        veio: mb(veio),
+        x: total ? ' ' + traduz('de cerca de {{total}}', { total: mb(total) }) : '',
+      }),
       total ? Math.min(0.99, veio / total) : null,
     )
   }

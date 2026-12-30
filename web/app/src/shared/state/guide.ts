@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { api, ErroApi, mensagemDeErro } from '@/shared/lib/api'
 import { uid } from '@/shared/lib/paths'
 import { limpaSalvo, marcaErro, marcaSalvando, marcaSalvo } from './saving'
@@ -77,7 +78,7 @@ export function useGuia<S>(seletor: (e: Estado) => S): S {
 
 /* ---------- FORMATO ---------- */
 
-const MSG_FORMATO_ANTIGO = 'esta campanha está num formato antigo e não pode ser aberta. Nada foi perdido.'
+const MSG_FORMATO_ANTIGO = () => t('esta campanha está num formato antigo e não pode ser aberta. Nada foi perdido.')
 
 type Bruto = Record<string, unknown>
 
@@ -165,10 +166,10 @@ function aceita(json: string | undefined, base: { nome: string; sistema?: string
   try {
     v = JSON.parse(json || '{}')
   } catch {
-    return 'a campanha veio incompleta'
+    return t('a campanha veio incompleta')
   }
   const b = objeto(v)
-  if (b.campanha && (Number(b.versao) || 0) < FORMATO_GUIA) return MSG_FORMATO_ANTIGO
+  if (b.campanha && (Number(b.versao) || 0) < FORMATO_GUIA) return MSG_FORMATO_ANTIGO()
   if (b.campanha) return normaliza(b)
   return normaliza({ campanha: { titulo: base.nome, sistema: base.sistema ?? '' } })
 }
@@ -268,9 +269,13 @@ export async function carregaGuia(cid: number, base: { nome: string; sistema?: s
     lojaGuia.set({ fase: 'pronto', guia: recuperada ?? g })
     if (!recuperada) return
     agenda()
-    aviso('Mudanças recuperadas.', 'ok')
+    aviso(t('Mudanças recuperadas.'), 'ok')
   } catch (e) {
-    if (carga === minha) lojaGuia.set({ fase: 'erro', erro: 'não consegui ler o guia: ' + mensagemDeErro(e) })
+    if (carga === minha)
+      lojaGuia.set({
+        fase: 'erro',
+        erro: t('não consegui ler o guia: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }),
+      })
   }
 }
 
@@ -305,8 +310,8 @@ async function envia(e: Envio, repetir: boolean): Promise<void> {
     if (lojaGuia.get().cid === e.cid) marcaErro()
     aviso(
       temCopia(e.cid)
-        ? 'Não consegui salvar. Suas mudanças estão guardadas neste aparelho.'
-        : 'Não consegui salvar. Deixe esta página aberta e tente de novo em instantes.',
+        ? t('Não consegui salvar. Suas mudanças estão guardadas neste aparelho.')
+        : t('Não consegui salvar. Deixe esta página aberta e tente de novo em instantes.'),
       'erro',
     )
   }

@@ -1,0 +1,126 @@
+{{- $logado := .Cookie "GRIMORIO_LEMBRAR"}}
+<!doctype html>
+<html lang="es-419"{{if $logado}} data-logado{{end}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rol de mesa en línea: campaña, hojas, mapa y dados · Grimório</title>
+<meta name="description" content="Juega rol de mesa en línea con todo en un solo lugar: hojas de personaje, mapa con niebla, dados, libros en PDF con búsqueda y la pantalla de los jugadores. Gratis, para cualquier sistema.">
+<link rel="canonical" href="{{env "URL_PUBLICA"}}/es/">
+{{include "/components/site-alternates.html"}}
+<meta name="theme-color" content="#130d0f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_LA">
+<meta property="og:site_name" content="Grimório">
+<meta property="og:url" content="{{env "URL_PUBLICA"}}/es/">
+<meta property="og:title" content="Grimório · Rol de mesa en línea">
+<meta property="og:description" content="Campaña, sesiones, elenco, libros, mapa y la mesa de los jugadores en un solo lugar. Gratis y para cualquier sistema.">
+<meta property="og:image" content="{{env "URL_PUBLICA"}}/images/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un dado de veinte caras y el nombre Grimório">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/icon-180.png">
+<link rel="manifest" href="/meta/manifest.webmanifest">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","name":"Grimório","alternateName":"Grimório RPG","url":"{{env "URL_PUBLICA"}}/es/","inLanguage":"es-419"},
+ {"@type":"WebApplication","name":"Grimório","url":"{{env "URL_PUBLICA"}}/es/","applicationCategory":"GameApplication",
+  "operatingSystem":"Navegador (computadora y celular)","inLanguage":"es-419",
+  "description":"Mesa virtual (VTT) para jugar rol de mesa en línea, en español, inglés y portugués, para cualquier sistema: campaña, sesiones, elenco, biblioteca de libros con búsqueda, mapa con niebla, hojas de personaje en línea y tiradas de dados.",
+  "featureList":["Hojas de personaje en línea para cualquier sistema","Mapa con tokens, paredes, puertas y niebla","Tiradas de dados para la mesa","Libros en PDF con búsqueda","Campaña, sesiones, NPC, lugares y pistas","Pantalla propia para los jugadores","Banda sonora para la mesa","Campañas abiertas para quienes buscan mesa"],
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}
+]}
+</script>
+<link rel="stylesheet" href="/app/estilo.css">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site-theme.js"></script>
+<script src="/js/site-textos-es.js"></script>
+<script type="module" src="/app/ambiente.js"></script>
+<script src="/js/site-count.js" defer></script>
+<script src="/js/site-nav.js" defer></script>
+{{- $nov := ""}}{{range (listFiles "/texts/es/updates" | sortAlpha)}}{{if hasSuffix ".md" .}}{{$nov = trimSuffix ".md" .}}{{end}}{{end}}
+<script src="/js/site-home.js"></script>
+<script src="/js/site-entrada.js" defer data-novidade="{{$nov}}"></script>
+</head>
+<body>
+{{include "/components/es/site-header.html" "inicio"}}
+
+<main id="conteudo">
+  <div class="heroi larg">
+    <p class="eyebrow">Rol de mesa en línea</p>
+    <h1>Tu mesa de rol en línea, del panel del máster a la hoja del jugador</h1>
+    <p class="lead">Grimório es un solo lugar para jugar y organizar tu campaña: sesiones y escenas, NPC y lugares, libros en PDF con búsqueda, mapa con niebla, hojas y dados. Tú decides qué ven los jugadores, y ellos siguen todo desde el navegador o el celular.</p>
+    <div class="acoes">
+      {{- if $logado}}
+      <a class="btn" href="/#/campanhas">Abrir mis campañas</a>
+      {{- else}}
+      <a class="btn" href="/es/login?criar=1">Crear cuenta gratis</a>
+      <a class="btn sec" href="/campanhas#/campanhas/descobrir">Ver campañas abiertas</a>
+      {{- end}}
+    </div>
+    <p class="nota">En español, inglés y portugués. Funciona con cualquier sistema: D&amp;D, Pathfinder, La llamada de Cthulhu, Vampiro o el tuyo.</p>
+  </div>
+
+  <section class="larg" aria-labelledby="t-faz">
+    <h2 id="t-faz">Qué se puede hacer</h2>
+    <p class="sub">Todo lo que el máster consulta durante el juego, a un clic, y solo lo que él muestre llega a los jugadores.</p>
+    <ul class="grade">
+      <li><h3>Campaña y sesiones</h3><p>Planea cada sesión en escenas, con bloques de texto, imágenes y los personajes que aparecen en ella.</p></li>
+      <li><h3>Elenco</h3><p>Personajes, NPC, lugares y pistas con retrato y descripción, vinculados a las sesiones en que aparecen.</p></li>
+      <li><h3>Libros y documentos</h3><p>Sube tus libros en PDF y encuentra reglas y pasajes con la búsqueda. También audio para la música e imágenes.</p></li>
+      <li><h3>Mapa de la mesa</h3><p>Tokens, paredes, puertas y niebla de guerra. El jugador solo ve lo que vería su personaje.</p></li>
+      <li><h3>Hojas en línea</h3><p>Arma la plantilla de hoja de tu sistema, entrega cada una a su jugador y tira los atributos directo desde ella.</p></li>
+      <li><h3>Dados</h3><p>Tiradas como 2d6+3 o 4d6dl1, abiertas para la mesa o solo para el máster.</p></li>
+      <li><h3>La vista de los jugadores</h3><p>Resúmenes, pistas, quién es quién y la iniciativa: los jugadores ven lo que muestras, en vivo.</p></li>
+      <li><h3>Temas para cada ambiente</h3><p>Fantasía, terror, misterio, investigación y ciencia ficción, con efectos propios en cada tema.</p></li>
+    </ul>
+  </section>
+
+  <section class="larg" aria-labelledby="t-comeca">
+    <h2 id="t-comeca">Cómo empieza</h2>
+    <p class="sub">Una campaña en blanco se abre con una guía de primeros pasos.</p>
+    <ol class="passos">
+      <li><h3>Crea tu cuenta</h3><p>Solo usuario y contraseña.</p></li>
+      <li><h3>Abre una campaña</h3><p>Empieza desde cero o con una plantilla y cambia el vocabulario por el de tu sistema.</p></li>
+      <li><h3>Invita a la mesa</h3><p>Llama a tus amigos o manda un enlace. La invitación llega al chat, y quien abre el enlace pide entrar.</p></li>
+    </ol>
+  </section>
+
+  {{- $guias := include "/components/es/site-guides.html"}}
+  {{- if regexMatch "\t" $guias}}
+  <section class="larg" aria-labelledby="t-guias" id="parteGuias">
+    <h2 id="t-guias">Guías para másteres</h2>
+    <p class="sub">Cómo preparar sesiones, organizar la campaña y dirigir la mesa, en cualquier sistema.</p>
+    {{include "/components/es/site-guide-list.html" $guias 3 ""}}
+    <p class="mais"><a href="/es/guias/">Ver todas las guías</a></p>
+  </section>
+  {{- end}}
+
+  <section class="larg" aria-labelledby="t-perguntas">
+    <h2 id="t-perguntas">Preguntas frecuentes</h2>
+    <div class="perguntas">
+      <details><summary>¿Grimório es gratis?</summary><p>Sí. Crear la cuenta, abrir campañas e invitar jugadores no cuesta nada, y no hay anuncios. Quien quiera ayudar a mantener el servidor puede <a href="/es/sobre#apoie">apoyar el proyecto</a>.</p></details>
+      <details><summary>¿Para qué sistema de rol sirve?</summary><p>Para cualquiera. Tú ajustas los nombres, las hojas y la organización a tu sistema.</p></details>
+      <details><summary>¿Se puede jugar rol de mesa en línea aquí?</summary><p>Sí. Cada jugador entra desde el navegador, con su propia hoja, los dados, el mapa y las pistas que el máster muestre. La charla por voz sigue en la aplicación que el grupo ya usa. Si estás empezando, lee <a href="/es/guias/como-jogar-rpg-de-mesa-online">cómo jugar rol de mesa en línea</a>.</p></details>
+      <details><summary>No tengo grupo. ¿Cómo encuentro una mesa?</summary><p>En <a href="/campanhas#/campanhas/descobrir">Campañas › Descubrir</a> están las campañas abiertas, con el sistema, los lugares y la frecuencia. Elige una y pide entrar.</p></details>
+      <details><summary>¿Es una mesa virtual (VTT)?</summary><p>Sí, con mapa, tokens y niebla, y con el panel del máster alrededor: preparar la sesión, consultar los libros y mostrar lo que los jugadores pueden ver. Sirve tanto para jugar en línea como en persona. Mira <a href="/es/guias/mesa-virtual-de-rpg-como-escolher">cómo elegir una mesa virtual</a>.</p></details>
+      <details><summary>¿Los jugadores ven mis notas?</summary><p>No. Los jugadores solo ven lo que tú muestres.</p></details>
+      <details><summary>¿Funciona en el celular?</summary><p>Funciona en el navegador del celular, la tableta y la computadora, y se puede instalar en la pantalla de inicio como una app.</p></details>
+    </div>
+  </section>
+
+  <div class="fim larg">
+    <h2>Tu próxima sesión empieza aquí</h2>
+    <p class="sub">Crea tu cuenta y arma la primera campaña en pocos minutos.</p>
+    <div class="acoes">{{if $logado}}<a class="btn" href="/#/campanhas">Abrir mis campañas</a>{{else}}<a class="btn" href="/es/login?criar=1">Crear cuenta gratis</a>{{end}}</div>
+  </div>
+</main>
+
+{{include "/components/es/site-footer.html"}}
+</body>
+</html>

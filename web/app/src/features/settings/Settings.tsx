@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n/i18n'
+import { PartesDaCampanha } from '@/features/campaigns/campaign-parts'
 import { motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { navega } from '@/shared/navigation/navigation'
@@ -54,25 +56,32 @@ const GUARDA_ABERTOS = 'grim_aj_grupos'
 
 function secoesDaCampanha(cid: number, { Vm }: Vocab): Secao[] {
   return [
-    { id: 'geral', rotulo: 'Geral', corpo: () => <GeralDaCampanha cid={cid} /> },
-    { id: 'divulgacao', rotulo: 'Divulgação', corpo: () => <DivulgacaoDaCampanha cid={cid} /> },
-    { id: 'jogadores', rotulo: Vm('jogadores') + ' e convites', corpo: () => <Membros cid={cid} /> },
-    { id: 'avancado', rotulo: 'Avançado', corpo: () => <AvancadoDaCampanha cid={cid} /> },
+    { id: 'geral', rotulo: t('Geral'), corpo: () => <GeralDaCampanha cid={cid} /> },
+    { id: 'divulgacao', rotulo: t('Divulgação'), corpo: () => <DivulgacaoDaCampanha cid={cid} /> },
+    {
+      id: 'jogadores',
+      rotulo: t('{{jogadores}} e convites', { jogadores: Vm('jogadores') }),
+      corpo: () => <Membros cid={cid} />,
+    },
+    { id: 'partes', rotulo: t('Partes'), corpo: () => <PartesDaCampanha /> },
+    { id: 'avancado', rotulo: t('Avançado'), corpo: () => <AvancadoDaCampanha cid={cid} /> },
   ]
 }
 
+const SEM_CONTA: ReadonlySet<string> = new Set(['aparencia', 'movimento', 'privacidade', 'sobre'])
+
 function secoesDaPessoa(cid: number | null): Secao[] {
   const l: Secao[] = [
-    { id: 'aparencia', rotulo: 'Aparência', corpo: (c) => <Aparencia cid={c.cid} /> },
-    { id: 'movimento', rotulo: 'Imersão', corpo: () => <Movimento /> },
-    { id: 'notificacoes', rotulo: 'Notificações', corpo: () => <Notificacoes /> },
-    { id: 'privacidade', rotulo: 'Privacidade e acessibilidade', corpo: () => <Privacidade /> },
+    { id: 'aparencia', rotulo: t('Aparência'), corpo: (c) => <Aparencia cid={c.cid} /> },
+    { id: 'movimento', rotulo: t('Imersão'), corpo: () => <Movimento /> },
+    { id: 'notificacoes', rotulo: t('Notificações'), corpo: () => <Notificacoes /> },
+    { id: 'privacidade', rotulo: t('Segurança e privacidade'), corpo: () => <Privacidade /> },
   ]
-  if (cid !== null) l.push({ id: 'tours', rotulo: 'Tours', corpo: () => <GuiasDaConta /> })
+  if (cid !== null) l.push({ id: 'tours', rotulo: t('Tours'), corpo: () => <GuiasDaConta /> })
   l.push(
-    { id: 'conta', rotulo: 'Conta', corpo: (c) => <Conta cid={c.cid} mestre={c.mestre} /> },
-    { id: 'suporte', rotulo: 'Suporte', corpo: () => <Suporte /> },
-    { id: 'sobre', rotulo: 'Sobre o Grimório', corpo: () => <Sobre /> },
+    { id: 'conta', rotulo: t('Conta'), corpo: (c) => <Conta cid={c.cid} mestre={c.mestre} /> },
+    { id: 'suporte', rotulo: t('Suporte'), corpo: () => <Suporte /> },
+    { id: 'sobre', rotulo: t('Sobre o Grimório'), corpo: () => <Sobre /> },
   )
   return l
 }
@@ -84,14 +93,14 @@ function UsoDoSistema() {
 
 function secoesDoSistema({ Vm }: Vocab): Secao[] {
   return [
-    { id: 'visao-geral', rotulo: 'Visão geral', corpo: (c) => <VisaoGeral vai={c.vai} /> },
-    { id: 'contas', rotulo: 'Contas', corpo: () => <Contas /> },
+    { id: 'visao-geral', rotulo: t('Visão geral'), corpo: (c) => <VisaoGeral vai={c.vai} /> },
+    { id: 'contas', rotulo: t('Usuários'), corpo: () => <Contas /> },
     { id: 'campanhas', rotulo: Vm('campanhas'), corpo: () => <CampanhasDoSistema /> },
-    { id: 'modelos', rotulo: 'Modelos de campanha', corpo: () => <Modelos /> },
-    { id: 'chamados', rotulo: 'Mensagens de suporte', corpo: () => <MensagensDeSuporte /> },
-    { id: 'integracoes', rotulo: 'Integrações', corpo: () => <Integracoes /> },
-    { id: 'uso', rotulo: 'Uso', corpo: () => <UsoDoSistema /> },
-    { id: 'bestiario', rotulo: 'Bestiário de efeitos', corpo: () => <Bestiario /> },
+    { id: 'modelos', rotulo: t('Modelos de campanha'), corpo: () => <Modelos /> },
+    { id: 'chamados', rotulo: t('Mensagens de suporte'), corpo: () => <MensagensDeSuporte /> },
+    { id: 'integracoes', rotulo: t('Integrações'), corpo: () => <Integracoes /> },
+    { id: 'uso', rotulo: t('Uso'), corpo: () => <UsoDoSistema /> },
+    { id: 'bestiario', rotulo: t('Bestiário de efeitos'), corpo: () => <Bestiario /> },
   ]
 }
 
@@ -181,8 +190,8 @@ function achadosDe(grupos: Grupo[], q: string): Map<string, Achado> | null {
 
 function textoDoResultado(q: string, n: number): string {
   const termo = '“' + q.trim() + '”'
-  if (!n) return 'Nada com ' + termo + '.'
-  return n + (n === 1 ? ' seção com ' : ' seções com ') + termo
+  if (!n) return t('Nada com {{termo}}.', { termo })
+  return n + (n === 1 ? ' ' + t('seção com') + ' ' : ' ' + t('seções com') + ' ') + termo
 }
 
 function ResultadoDaBusca({ q, n }: Readonly<{ q: string; n: number }>) {
@@ -229,7 +238,7 @@ function Menu({
               onClick={() => alterna(g.id)}
             >
               <span>{g.titulo}</span>
-              {!aberto && temAtual && !emLista && <span className="sr-only">, com a seção aberta</span>}
+              {!aberto && temAtual && !emLista && <span className="sr-only">{t(', com a seção aberta')}</span>}
               {!aberto && temAtual && !emLista && <i className="ajgponto" aria-hidden="true" />}
               {!aberto && <MarcaNova chaves={g.secoes.map((s) => chaveDaSecao(g.id, s.id))} />}
               <i className="ajgseta" aria-hidden="true" />
@@ -293,7 +302,7 @@ function Corpo({ s, ctx }: Readonly<{ s: Secao; ctx: Contexto }>) {
       <>
         <h2 className="sec mb-3">{s.rotulo}</h2>
         {fase === 'erro' ? (
-          <p className="muted sm">Não consegui abrir agora. Tente de novo em instantes.</p>
+          <p className="muted sm">{t('Não consegui abrir agora. Tente de novo em instantes.')}</p>
         ) : (
           <CarregandoLista />
         )}
@@ -310,11 +319,17 @@ function Corpo({ s, ctx }: Readonly<{ s: Secao; ctx: Contexto }>) {
 
 /* ---------- TELA ---------- */
 
-function gruposDe(cid: number | null, mestre: boolean, admin: boolean, vocab: Vocab): Grupo[] {
-  const l: Grupo[] = [{ id: 'voce', titulo: 'Você', secoes: secoesDaPessoa(cid) }]
+function gruposDe(cid: number | null, mestre: boolean, admin: boolean, visitante: boolean, vocab: Vocab): Grupo[] {
+  const daPessoa = secoesDaPessoa(cid)
+  if (visitante) return [{ id: 'voce', titulo: t('Você'), secoes: daPessoa.filter((s) => SEM_CONTA.has(s.id)) }]
+  const l: Grupo[] = [{ id: 'voce', titulo: t('Você'), secoes: daPessoa }]
   if (mestre && cid !== null)
-    l.push({ id: 'campanha', titulo: 'Esta ' + vocab.vmin('campanha'), secoes: secoesDaCampanha(cid, vocab) })
-  if (admin) l.push({ id: 'sistema', titulo: 'Administração', secoes: secoesDoSistema(vocab) })
+    l.push({
+      id: 'campanha',
+      titulo: t('Esta {{campanha}}', { campanha: vocab.vmin('campanha') }),
+      secoes: secoesDaCampanha(cid, vocab),
+    })
+  if (admin) l.push({ id: 'sistema', titulo: t('Administração'), secoes: secoesDoSistema(vocab) })
   return l
 }
 
@@ -329,8 +344,9 @@ export function Configuracoes({ rota }: Readonly<{ rota: Rota }>) {
   const cid = rota.tela === 'campanha' ? rota.cid : null
   const campanha = useApp((e) => (cid === null ? null : (e.campanhas.find((c) => c.id === cid) ?? null)))
   const admin = useApp((e) => !!e.eu?.admin)
+  const visitante = useApp((e) => e.visitante)
   const mestre = campanha?.papel === 'MESTRE'
-  const grupos = gruposDe(cid, mestre, admin, vocab)
+  const grupos = gruposDe(cid, mestre, admin, visitante, vocab)
   const secoes = grupos.flatMap((g) => g.secoes)
   const ids = secoes.map((s) => s.id)
   const lugar = lugarDe(rota, grupos)
@@ -368,14 +384,14 @@ export function Configuracoes({ rota }: Readonly<{ rota: Rota }>) {
   }, [grupoAtual, atual])
   const menu = <Menu grupos={grupos} abertos={abertos} alterna={alterna} atual={atual} emLista={emLista} vai={vai} />
   let corpo: ReactNode = secao ? <Corpo s={secao} ctx={ctx} /> : null
-  if (negado) corpo = <p className="empty">Esta área é só de quem administra o Grimório.</p>
+  if (negado) corpo = <p className="empty">{t('Esta área é só de quem administra o Grimório.')}</p>
   const semSecao = !atual && !negado
 
   return (
     <>
-      <Cabeca eyebrow={campanha?.nome || 'Grimório'} titulo="Configurações">
+      <Cabeca eyebrow={campanha?.nome || t('Grimório')} titulo={t('Configurações')}>
         <button type="button" className="btn sec" id="ajCamps" onClick={() => navega({ tela: 'campanhas' })}>
-          Minhas {vocab.vmin('campanhas')}
+          {t('Minhas {{campanhas}}', { campanhas: vocab.vmin('campanhas') })}
         </button>
       </Cabeca>
       {emLista ? (
@@ -383,11 +399,11 @@ export function Configuracoes({ rota }: Readonly<{ rota: Rota }>) {
           <div className={'ajgrade ' + (semSecao ? 'so-lista' : 'com-secao')}>
             {!semSecao && (
               <button type="button" className="backb ajvolta" id="ajVolta" onClick={() => navega(rotaDaSecao(''))}>
-                ‹ Configurações
+                {t('‹ Configurações')}
               </button>
             )}
             {menu}
-            <section className="ajbody" aria-label="Seção de configurações" ref={corpoRef}>
+            <section className="ajbody" aria-label={t('Seção de configurações')} ref={corpoRef}>
               {corpo}
             </section>
           </div>
@@ -395,7 +411,7 @@ export function Configuracoes({ rota }: Readonly<{ rota: Rota }>) {
       ) : (
         <div className="ajgrade com-secao">
           {menu}
-          <section className="ajbody" aria-label="Seção de configurações" ref={corpoRef}>
+          <section className="ajbody" aria-label={t('Seção de configurações')} ref={corpoRef}>
             <Troca chave={atual || 'nada'} dir={troca.dir} modo="parte">
               {corpo}
             </Troca>

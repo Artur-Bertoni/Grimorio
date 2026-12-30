@@ -1,4 +1,6 @@
+import { t } from '@/shared/i18n/i18n'
 import { menuMomentos } from '@/immersion/moments'
+import { partesDesligadas, useParte } from '@/shared/state/parts'
 import { useEffect, useRef, type PointerEvent as EventoPonteiro } from 'react'
 import { navega } from '@/shared/navigation/navigation'
 import { BotaoGuia } from '@/shared/ui/guide-button'
@@ -63,7 +65,7 @@ function Progresso({ s }: Readonly<{ s: SessaoGuia }>) {
 function Modos({ modo, troca }: Readonly<{ modo: Modo; troca: (m: Modo) => void }>) {
   const { Vm } = useVocab()
   return (
-    <fieldset className="vmodes" aria-label="Modo de ver a sessão">
+    <fieldset className="vmodes" aria-label={t('Modo de ver a sessão')}>
       <button type="button" data-vm="canvas" aria-pressed={modo === 'canvas'} onClick={() => troca('canvas')}>
         {Vm('quadro')}
       </button>
@@ -79,39 +81,55 @@ function alternaIni(): void {
 }
 
 function liberar(s: SessaoGuia, origem: Element | null): void {
-  abrirLiberar({ sessaoId: s.id, origem, titulo: 'Mostrar aos ' + vocabAgora().vmin('jogadores') })
+  abrirLiberar({
+    sessaoId: s.id,
+    origem,
+    titulo: t('Mostrar aos {{jogadores}}', { jogadores: vocabAgora().vmin('jogadores') }),
+  })
 }
 
 function Acoes({ s }: Readonly<{ s: SessaoGuia }>) {
   const { vmin } = useVocab()
   const ini = useSessaoUi((e) => e.ini) || iniDe(s).lista.length > 0
+  const comIni = useParte('iniciativa') || ini
+  const comMomentos = useParte('momentos')
   return (
     <>
       <button
         type="button"
         className="ibtn ico"
         id="sesEd"
-        title={'Editar a ' + vmin('sessao')}
-        aria-label={'Editar a ' + vmin('sessao')}
+        title={t('Editar a {{sessao}}', { sessao: vmin('sessao') })}
+        aria-label={t('Editar a {{sessao}}', { sessao: vmin('sessao') })}
         onClick={(e) => editarSessao(s, e.currentTarget)}
       >
         {LAPIS}
       </button>
-      <button type="button" className={'ibtn' + (ini ? ' on' : '')} id="iniBtn" aria-pressed={ini} onClick={alternaIni}>
-        Iniciativa
-      </button>
-      <button
-        type="button"
-        className="ibtn"
-        id="momBtn"
-        aria-haspopup="menu"
-        aria-expanded="false"
-        onClick={(e) => menuMomentos(e.currentTarget, s)}
-      >
-        Momentos da {vmin('mesa')}
-      </button>
+      {comIni && (
+        <button
+          type="button"
+          className={'ibtn' + (ini ? ' on' : '')}
+          id="iniBtn"
+          aria-pressed={ini}
+          onClick={alternaIni}
+        >
+          {t('Iniciativa')}
+        </button>
+      )}
+      {comMomentos && (
+        <button
+          type="button"
+          className="ibtn"
+          id="momBtn"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          onClick={(e) => menuMomentos(e.currentTarget, s)}
+        >
+          {t('Momentos da {{mesa}}', { mesa: vmin('mesa') })}
+        </button>
+      )}
       <button type="button" className="btn m" id="libBtn" onClick={(e) => liberar(s, e.currentTarget)}>
-        Mostrar aos {vmin('jogadores')}
+        {t('Mostrar aos {{jogadores}}', { jogadores: vmin('jogadores') })}
       </button>
       <button
         type="button"
@@ -119,7 +137,7 @@ function Acoes({ s }: Readonly<{ s: SessaoGuia }>) {
         id="encBtn"
         onClick={(e) => encerrarSessao(s.id, e.currentTarget)}
       >
-        Encerrar {vmin('sessao')}
+        {t('Encerrar {{sessao}}', { sessao: vmin('sessao') })}
       </button>
       <button
         type="button"
@@ -127,8 +145,8 @@ function Acoes({ s }: Readonly<{ s: SessaoGuia }>) {
         id="sesMais"
         aria-haspopup="menu"
         aria-expanded="false"
-        title={'Mais ações da ' + vmin('sessao')}
-        aria-label={'Mais ações da ' + vmin('sessao')}
+        title={t('Mais ações da {{sessao}}', { sessao: vmin('sessao') })}
+        aria-label={t('Mais ações da {{sessao}}', { sessao: vmin('sessao') })}
         onClick={(e) => maisDoCabecalho(e.currentTarget, s, ini)}
       >
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -141,17 +159,22 @@ function Acoes({ s }: Readonly<{ s: SessaoGuia }>) {
   )
 }
 
+function foraDoMenu(valor: string): boolean {
+  const off = partesDesligadas()
+  return (valor === 'ini' && off.includes('iniciativa')) || (valor === 'momentos' && off.includes('momentos'))
+}
+
 function maisDoCabecalho(b: HTMLElement, s: SessaoGuia, ini: boolean): void {
   const { vmin } = vocabAgora()
   menu(
     b,
-    'Mais ações da ' + vmin('sessao'),
+    t('Mais ações da {{sessao}}', { sessao: vmin('sessao') }),
     [
-      { valor: 'ed', rotulo: 'Editar a ' + vmin('sessao') },
-      { valor: 'ini', rotulo: ini ? 'Esconder a iniciativa' : 'Mostrar a iniciativa' },
-      { valor: 'momentos', rotulo: 'Momentos da ' + vmin('mesa') },
-      { valor: 'enc', rotulo: 'Encerrar a ' + vmin('sessao'), perigo: true },
-    ],
+      { valor: 'ed', rotulo: t('Editar a {{sessao}}', { sessao: vmin('sessao') }) },
+      { valor: 'ini', rotulo: ini ? t('Esconder a iniciativa') : t('Mostrar a iniciativa') },
+      { valor: 'momentos', rotulo: t('Momentos da {{mesa}}', { mesa: vmin('mesa') }) },
+      { valor: 'enc', rotulo: t('Encerrar a {{sessao}}', { sessao: vmin('sessao') }), perigo: true },
+    ].filter((x) => !foraDoMenu(x.valor)),
     (v) => {
       if (v === 'ed') editarSessao(s, b)
       else if (v === 'ini') alternaIni()
@@ -168,7 +191,7 @@ function Cabecalho({ s, modo, troca }: Readonly<{ s: SessaoGuia; modo: Modo; tro
       <h1 tabIndex={-1}>{s.titulo}</h1>
       <BotaoGuia />
       <Progresso s={s} />
-      {s.status === 'encerrada' && <span className="chip enc">encerrada</span>}
+      {s.status === 'encerrada' && <span className="chip enc">{t('encerrada')}</span>}
       <span className="esp" />
       <div className="bbacoes">
         {modo === 'canvas' && (
@@ -180,7 +203,7 @@ function Cabecalho({ s, modo, troca }: Readonly<{ s: SessaoGuia; modo: Modo; tro
               aria-pressed={painel}
               onClick={() => lojaSessao.set((e) => ({ ...e, painel: !e.painel }))}
             >
-              Painel
+              {t('Painel')}
             </button>
             <span className="bbsep" aria-hidden="true" />
           </>
@@ -237,9 +260,10 @@ function CenaRoteiro({ s, c, k, origem, cabeca, alca }: Readonly<PropsCena>) {
       >
         <button
           {...alca}
-          aria-label={
-            'Mover a ' + vmin('cena') + ' ' + titulo + ' (arraste, use as setas ou clique para escolher a posição)'
-          }
+          aria-label={t('Mover a {{cena}} {{titulo}} (arraste, use as setas ou clique para escolher a posição)', {
+            cena: vmin('cena'),
+            titulo,
+          })}
         >
           {ALCA}
         </button>
@@ -263,7 +287,7 @@ function CenaRoteiro({ s, c, k, origem, cabeca, alca }: Readonly<PropsCena>) {
         )}
         <span className="blktools">
           <BotaoMapaDaCena c={c} />
-          <Lapis k={'scn:' + c.id} rotulo={'a ' + vmin('cena') + ' ' + titulo} />
+          <Lapis k={'scn:' + c.id} rotulo={t('a {{cena}} {{titulo}}', { cena: vmin('cena'), titulo })} />
         </span>
       </div>
       <div className="scncorpo" id={'scnc-' + c.id} hidden={!aberto}>
@@ -317,9 +341,9 @@ function Roteiro({ s }: Readonly<{ s: SessaoGuia }>) {
         </button>
       ) : (
         <div className="empty sessvazia">
-          <p className="m0">Nenhuma {vmin('cena')} ainda.</p>
+          <p className="m0">{t('Nenhuma {{cena}} ainda.', { cena: vmin('cena') })}</p>
           <button type="button" className="btn" data-act="scn-add" onClick={() => novaCenaNoRoteiro(s)}>
-            Criar a primeira {vmin('cena')}
+            {t('Criar a primeira {{cena}}', { cena: vmin('cena') })}
           </button>
         </div>
       )}
@@ -373,16 +397,17 @@ function alternaGaveta(b: HTMLElement): void {
 
 function BarraDeJogo({ s, troca }: Readonly<{ s: SessaoGuia; troca: (m: Modo) => void }>) {
   const { vmin } = useVocab()
+  const comIni = useParte('iniciativa') || iniDe(s).lista.length > 0
   function mais(b: HTMLElement): void {
     menu(
       b,
-      'Mais ações da ' + vmin('sessao'),
+      t('Mais ações da {{sessao}}', { sessao: vmin('sessao') }),
       [
-        { valor: 'ed', rotulo: 'Editar a ' + vmin('sessao') },
-        { valor: 'quadro', rotulo: 'Ver no ' + vmin('quadro') },
-        { valor: 'momentos', rotulo: 'Momentos da ' + vmin('mesa') },
-        { valor: 'enc', rotulo: 'Encerrar a ' + vmin('sessao'), perigo: true },
-      ],
+        { valor: 'ed', rotulo: t('Editar a {{sessao}}', { sessao: vmin('sessao') }) },
+        { valor: 'quadro', rotulo: t('Ver no {{quadro}}', { quadro: vmin('quadro') }) },
+        { valor: 'momentos', rotulo: t('Momentos da {{mesa}}', { mesa: vmin('mesa') }) },
+        { valor: 'enc', rotulo: t('Encerrar a {{sessao}}', { sessao: vmin('sessao') }), perigo: true },
+      ].filter((x) => !foraDoMenu(x.valor)),
       (v) => {
         if (v === 'ed') editarSessao(s, b)
         else if (v === 'quadro') troca('canvas')
@@ -392,7 +417,7 @@ function BarraDeJogo({ s, troca }: Readonly<{ s: SessaoGuia; troca: (m: Modo) =>
     )
   }
   return (
-    <div className="sessbarra" role="toolbar" aria-label="Ações da sessão">
+    <div className="sessbarra" role="toolbar" aria-label={t('Ações da sessão')}>
       <button
         type="button"
         className="sbb"
@@ -411,24 +436,26 @@ function BarraDeJogo({ s, troca }: Readonly<{ s: SessaoGuia; troca: (m: Modo) =>
         >
           <path d="M4 6h16M4 12h16M4 18h10" />
         </svg>
-        <span>Painel</span>
+        <span>{t('Painel')}</span>
       </button>
-      <button type="button" className="sbb" data-sb="ini" onClick={alternaIni}>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <path d="M5 5h10M5 12h14M5 19h7" />
-          <circle cx="19" cy="5" r="1.6" />
-        </svg>
-        <span>Iniciativa</span>
-      </button>
+      {comIni && (
+        <button type="button" className="sbb" data-sb="ini" onClick={alternaIni}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M5 5h10M5 12h14M5 19h7" />
+            <circle cx="19" cy="5" r="1.6" />
+          </svg>
+          <span>{t('Iniciativa')}</span>
+        </button>
+      )}
       <button type="button" className="btn m sbprim" data-sb="lib" onClick={(e) => liberar(s, e.currentTarget)}>
-        Mostrar
+        {t('Mostrar')}
       </button>
       <button
         type="button"
@@ -443,7 +470,7 @@ function BarraDeJogo({ s, troca }: Readonly<{ s: SessaoGuia; troca: (m: Modo) =>
           <circle cx="12" cy="12" r="1.8" />
           <circle cx="19" cy="12" r="1.8" />
         </svg>
-        <span>Mais</span>
+        <span>{t('Mais')}</span>
       </button>
     </div>
   )
@@ -594,7 +621,7 @@ function Sessao({ cid, sid, extra }: Readonly<{ cid: number; sid: string; extra:
         <aside // NOSONAR
           className="rail"
           id="railSessao"
-          aria-label="Painel da sessão"
+          aria-label={t('Painel da sessão')}
           onKeyDown={(e) => {
             if (e.key !== 'Escape' || !document.body.classList.contains('painel-aberto') || e.defaultPrevented) return
             e.stopPropagation()

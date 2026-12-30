@@ -148,6 +148,11 @@ public class GrupoController {
         return ResponseEntity.ok(grupos.enviar(eu, id, m.texto));
     }
 
+    @PutMapping("/{id}/mensagens/{mensagem}")
+    public Map<String, Object> edita(@PathVariable Long id, @PathVariable Long mensagem, @RequestBody Mensagem m) {
+        return grupos.editar(atual.usuario(), id, mensagem, m.texto);
+    }
+
     @PostMapping("/{id}/lida")
     public Map<String, Object> lida(@PathVariable Long id) {
         grupos.marcarLida(atual.id(), id);

@@ -1,0 +1,29 @@
+{{- $logado := .Cookie "GRIMORIO_LEMBRAR"}}{{$aba := index .Args 0}}
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="atmo" aria-hidden="true"><i class="luz"></i><i class="nev"></i><i class="po"></i><i class="po b"></i><i class="marca"></i><i class="marca f"></i><i class="grao"></i></div>
+<header class="top fora"><div class="topin">
+  <a class="brand" href="/pt/" title="Página inicial">
+    {{include "/components/site-logo.html" "sigil"}}
+    <span class="brtx" aria-hidden="true"><b>Grim<i>ório</i></b></span>
+    <span class="sr-only">Grimório, página inicial</span>
+  </a>
+  <nav class="abas-site" aria-label="Site">
+    <a href="/pt/"{{if eq $aba "inicio"}} aria-current="page"{{end}}>Início</a>
+    <a href="{{if $logado}}/#/campanhas{{else}}/campanhas{{end}}">Campanhas</a>
+    <a href="/pt/guias/"{{if eq $aba "guias"}} aria-current="page"{{end}}>Guias</a>
+    <a href="/pt/novidades"{{if eq $aba "novidades"}} aria-current="page"{{end}}>Novidades</a>
+    <a href="/pt/sobre"{{if eq $aba "sobre"}} aria-current="page"{{end}}>Sobre</a>
+  </nav>
+  <div class="acts">
+  {{- if $logado}}
+  <button type="button" class="ibtn" id="btnAmigos" aria-label="Amigos" aria-haspopup="dialog" title="Amigos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20m1-16.3a3.5 3.5 0 0 1 0 6.6m3 9.7v-1.5a4.5 4.5 0 0 0-3-4.2"/></svg><span class="lbl">Amigos</span><span class="ibadge" aria-hidden="true" hidden></span></button>
+  <button type="button" class="ibtn" id="btnIdioma" popovertarget="idiomas" aria-label="Idioma: Português" title="Idioma"><img class="bandeira" src="/images/flags/pt.svg" alt="" width="21" height="14"></button>{{include "/components/site-idiomas.html"}}
+  <a class="ibtn" id="btnAjustes" href="/#/configuracoes" aria-label="Configurações" title="Configurações"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Configurações</span></a>
+  <script src="/js/site-social.js" defer></script>
+  {{- else}}
+  <button type="button" class="ibtn" id="btnIdioma" popovertarget="idiomas" aria-label="Idioma: Português" title="Idioma"><img class="bandeira" src="/images/flags/pt.svg" alt="" width="21" height="14"></button>{{include "/components/site-idiomas.html"}}
+  <a class="ibtn" id="btnAjustes" href="/campanhas#/configuracoes/aparencia" aria-label="Aparência" title="Aparência"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Aparência</span></a>
+  <a class="btn sec entrar" href="/pt/login">Entrar</a>
+  {{- end}}
+  </div>
+</div></header>

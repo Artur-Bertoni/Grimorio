@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { TextItem } from 'pdfjs-dist/types/src/display/api'
 import { api, mensagemDeErro } from '@/shared/lib/api'
@@ -130,9 +131,9 @@ function fichaDoLido(lido: Lido, nomeArq: string): Montada {
       return
     }
     const m = secDe.get(norm(b.rot))
-    campos.push(campoLimpo({ sec: m ? m.sec : 'Importado do PDF', rot: b.rot, ...tipoDoValor(b) }))
+    campos.push(campoLimpo({ sec: m ? m.sec : t('Importado do PDF'), rot: b.rot, ...tipoDoValor(b) }))
   })
-  return { nome: nome || nomeArq.replace(/\.pdf$/i, '') || 'Ficha importada', campos }
+  return { nome: nome || nomeArq.replace(/\.pdf$/i, '') || t('Ficha importada'), campos }
 }
 
 function fichaDaIa(r: unknown): Montada {
@@ -150,34 +151,34 @@ function fim(msg: string, tipo: FimImportacao['tipo'] = 'aviso', ficha: FichaRes
 type Passo = (texto: string) => void
 
 async function daImagem(cid: number, lido: Lido, arq: File, passo: Passo, ia: boolean): Promise<FimImportacao> {
-  if (!ia) return fim('Esse PDF é só imagem e não dá para ler sem a IA.', 'erro')
+  if (!ia) return fim(t('Esse PDF é só imagem e não dá para ler sem a IA.'), 'erro')
   try {
-    passo('O PDF é só imagem: pedindo ajuda à IA…')
+    passo(t('O PDF é só imagem: pedindo ajuda à IA…'))
     const imagens = await paginasEmImagem(lido.doc, 3)
-    passo('A IA está lendo as páginas…')
+    passo(t('A IA está lendo as páginas…'))
     const lida = fichaDaIa(
       await api('/api/c/' + cid + '/fichas/importar', { method: 'POST', body: { texto: '', imagens } }),
     )
-    if (!lida.campos.length) return fim('A IA não achou campos nessa ficha.')
-    passo('Criando a ' + vocabAgora().vmin('ficha') + '…')
+    if (!lida.campos.length) return fim(t('A IA não achou campos nessa ficha.'))
+    passo(t('Criando a {{ficha}}…', { ficha: vocabAgora().vmin('ficha') }))
     const f = await criaFicha(
       cid,
-      lida.nome || arq.name.replace(/\.pdf$/i, '') || 'Ficha',
+      lida.nome || arq.name.replace(/\.pdf$/i, '') || t('Ficha'),
       lida.campos,
       lojaApp.get().papel !== 'MESTRE',
     )
     const vazios = lida.campos.filter((x) => !x.val).length
-    const branco = vazios === lida.campos.length ? ' (ficha em branco: preencha os valores)' : ''
-    return fim('A IA leu ' + lida.campos.length + ' campos' + branco + '. Confira e ajuste.', 'ok', f)
+    const branco = vazios === lida.campos.length ? ' ' + t('(ficha em branco: preencha os valores)') : ''
+    return fim(t('A IA leu {{n}} campos{{branco}}. Confira e ajuste.', { n: lida.campos.length, branco }), 'ok', f)
   } catch (e) {
-    return fim('A IA não conseguiu ler a imagem: ' + mensagemDeErro(e), 'erro')
+    return fim(t('A IA não conseguiu ler a imagem: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }), 'erro')
   }
 }
 
 async function montada(cid: number, lido: Lido, arq: File, passo: Passo, ia: boolean): Promise<Montada> {
   const local = fichaDoLido(lido, arq.name)
   if (!ia) return local
-  passo('A IA está organizando os campos…')
+  passo(t('A IA está organizando os campos…'))
   const texto = corta(
     lido.campos.map((c) => c.rot + ': ' + c.val).join('\n') + '\n--- TEXTO DAS PAGINAS ---\n' + lido.linhas.join('\n'),
     40000,
@@ -193,11 +194,15 @@ async function montada(cid: number, lido: Lido, arq: File, passo: Passo, ia: boo
 
 async function doTexto(cid: number, lido: Lido, arq: File, passo: Passo, ia: boolean): Promise<FimImportacao> {
   const fi = await montada(cid, lido, arq, passo, ia)
-  if (!fi.campos.length) return fim('Li o PDF, mas não achei campos com rótulo e valor.')
-  passo('Criando a ' + vocabAgora().vmin('ficha') + '…')
+  if (!fi.campos.length) return fim(t('Li o PDF, mas não achei campos com rótulo e valor.'))
+  passo(t('Criando a {{ficha}}…', { ficha: vocabAgora().vmin('ficha') }))
   const f = await criaFicha(cid, fi.nome, fi.campos, lojaApp.get().papel !== 'MESTRE')
-  const aviso = fi.semIa ? 'A IA não respondeu; montei a ficha só com a leitura do PDF. ' : ''
-  return fim(aviso + 'Li ' + fi.campos.length + ' campos do PDF. Confira e ajuste.', fi.semIa ? 'aviso' : 'ok', f)
+  const aviso = fi.semIa ? t('A IA não respondeu; montei a ficha só com a leitura do PDF.') + ' ' : ''
+  return fim(
+    t('{{aviso}}Li {{n}} campos do PDF. Confira e ajuste.', { aviso, n: fi.campos.length }),
+    fi.semIa ? 'aviso' : 'ok',
+    f,
+  )
 }
 
 export async function importaFichaDoPdf(cid: number, arq: File, passo: Passo): Promise<FimImportacao> {
@@ -207,6 +212,6 @@ export async function importaFichaDoPdf(cid: number, arq: File, passo: Passo): P
     const semTexto = !lido.campos.length && lido.linhas.join('').replaceAll(/\s/g, '').length < 20
     return await (semTexto ? daImagem : doTexto)(cid, lido, arq, passo, ia)
   } catch (e) {
-    return fim('Não consegui ler esse PDF: ' + mensagemDeErro(e), 'erro')
+    return fim(t('Não consegui ler esse PDF: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }), 'erro')
   }
 }

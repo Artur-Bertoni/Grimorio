@@ -40,10 +40,15 @@ public class Chamado {
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean resolvido = false;
 
+    @Column(name = "denuncia_id")
+    private Long denunciaId;
+
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm = Instant.now();
 
     public Long getId() { return id; }
+    public Long getDenunciaId() { return denunciaId; }
+    public void setDenunciaId(Long denunciaId) { this.denunciaId = denunciaId; }
     public Long getUsuarioId() { return usuarioId; }
     public void setUsuarioId(Long usuarioId) { this.usuarioId = usuarioId; }
     public String getAutorNome() { return autorNome; }

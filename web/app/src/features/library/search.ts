@@ -1,3 +1,5 @@
+import { dataDoIdioma } from '@/shared/i18n/format'
+import { t as traduz } from '@/shared/i18n/i18n'
 import { api } from '@/shared/lib/api'
 import { EL, type TipoElenco } from '@/features/cast/cast-state'
 import {
@@ -104,7 +106,7 @@ export function assuntosDaBusca(d: DadosBusca = dadosDaBusca()): Assunto[] {
   const l = d.categoriasBusca
   const proprios = Array.isArray(l) ? l : []
   return [
-    { id: 'tudo', nome: 'Tudo', termos: null },
+    { id: 'tudo', nome: traduz('Tudo'), termos: null },
     ...proprios.map((c: { nome?: unknown; termos?: unknown }, i) => ({
       id: 'c' + i,
       nome: txt(c?.nome),
@@ -463,9 +465,9 @@ function buscaNaMesa(q: string, k: string, m: Registro, r: ResultadoCampanha[]):
   for (const x of lista(m.resumos)) {
     if (norm(txt(x.titulo) + ' ' + txt(x.texto)).includes(k))
       r.push({
-        src: 'Resumo',
-        ti: 'Sessão ' + txt(x.n) + ' · ' + txt(x.titulo),
-        sub: txt(x.data),
+        src: traduz('Resumo'),
+        ti: traduz('Sessão {{txt}} · {{txt2}}', { txt: txt(x.n), txt2: txt(x.titulo) }),
+        sub: dataDoIdioma(txt(x.data)),
         sn: trecho(txt(x.texto), q),
         alvo: { tipo: 'mesa', sub: 'resumos' },
       })
@@ -474,7 +476,7 @@ function buscaNaMesa(q: string, k: string, m: Registro, r: ResultadoCampanha[]):
     const t = txt(x.texto)
     if (norm(txt(x.nome) + ' ' + t).includes(k))
       r.push({
-        src: 'Evidência',
+        src: traduz('Evidência'),
         ti: txt(x.nome),
         sub: '',
         sn: trecho(t, q) || corta(t, 110),
@@ -482,8 +484,8 @@ function buscaNaMesa(q: string, k: string, m: Registro, r: ResultadoCampanha[]):
       })
   }
   for (const [chave, src] of [
-    ['npcs', 'Pessoa'],
-    ['locais', 'Lugar'],
+    ['npcs', traduz('Pessoa')],
+    ['locais', traduz('Lugar')],
   ] as const) {
     for (const x of lista(m[chave])) {
       if (norm(txt(x.nome) + ' ' + txt(x.desc)).includes(k))
@@ -520,13 +522,13 @@ function buscaMesa(q: string, k: string, fonte: FonteBusca): ResultadoCampanha[]
 function buscaElenco(g: Guia, q: string, k: string, r: ResultadoCampanha[]): void {
   const { Vm } = vocabAgora()
   for (const p of g.elenco.personagens) {
-    if (norm([p.nome, p.subtitulo, p.jogador, p.etiquetas, p.notas].map(txt).join(' ')).includes(k))
+    if (norm([p.nome, p.subtitulo, p.etiquetas, p.notas].map(txt).join(' ')).includes(k))
       r.push({
         src: Vm('personagem'),
         ti: p.nome,
         sub: txt(p.subtitulo),
         sn: txt(p.etiquetas) || txt(p.notas),
-        alvo: { tipo: 'elenco', sub: 'personagens' },
+        alvo: { tipo: 'item', tp: 'personagens', x: p },
       })
   }
   for (const tp of ['npcs', 'locais', 'pistas'] as const) {
@@ -536,7 +538,7 @@ function buscaElenco(g: Guia, q: string, k: string, r: ResultadoCampanha[]): voi
         r.push({
           src: Vm(EL[tp].voc),
           ti: x.nome,
-          sub: 'Elenco',
+          sub: traduz('Elenco'),
           sn: trecho(t, q) || corta(t, 110),
           alvo: { tipo: 'item', tp, x },
         })
@@ -552,7 +554,7 @@ function buscaIndiceDosLivros(c: CampanhaGuia, k: string, r: ResultadoCampanha[]
           src: d.doc,
           ti: o.t,
           sub: caminho,
-          sn: 'Índice · página ' + o.p,
+          sn: traduz('Índice · página {{p}}', { p: o.p }),
           alvo: { tipo: 'pdf', ab: d.doc, p: o.p },
         })
     }
@@ -594,7 +596,7 @@ export function buscaCampanha(q: string, fonte: FonteBusca = fonteAgora()): Resu
       ...(s.itens ?? []).map((x) => (typeof x === 'string' ? x : txt(x.t) + ' ' + txt(x.d))),
     ].join(' · ')
     if (norm(blob).includes(k))
-      r.push({ src: Vm('campanha'), ti: s.titulo, sub: 'seção', sn: trecho(blob, q), alvo: { tipo: 'home' } })
+      r.push({ src: Vm('campanha'), ti: s.titulo, sub: traduz('seção'), sn: trecho(blob, q), alvo: { tipo: 'home' } })
   }
   buscaIndiceDosLivros(g.campanha, k, r)
   return r
@@ -623,7 +625,7 @@ export function iaArt(): string {
 }
 
 export function iaPergunta(nome = iaNome(), art = iaArt()): string {
-  return 'Perguntar ' + art + ' ' + nome
+  return traduz('Perguntar {{art}} {{nome}}', { art, nome })
 }
 
 export type TrechoIa = { ab: string; p: number; s: string; t: string }

@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/i18n'
 import { MANIFESTO_PADRAO } from '@/immersion/default'
 import type {
   ContextoJanela,
@@ -257,18 +258,39 @@ const mapa: EstiloMapa = {
 /* ---------- PALAVRAS ---------- */
 
 const rotulos = {
-  ...MANIFESTO_PADRAO.rotulos,
-  critico: 'Traço de mestre',
-  falha: 'Borrão de tinta',
-  combate: 'Às armas',
-  vitoria: 'A batalha está escrita',
-  nivel: 'Um novo capítulo',
-  queda: 'Fim de um relato',
-  descanso: 'A pena descansa',
-  mensagem: 'Um bilhete',
-  carregando: 'Molhando a pena',
-  despertando: 'Soprando a poeira das páginas',
-  salvou: 'Selado',
+  get critico() {
+    return t('Traço de mestre')
+  },
+  get falha() {
+    return t('Borrão de tinta')
+  },
+  get combate() {
+    return t('Às armas')
+  },
+  get vitoria() {
+    return t('A batalha está escrita')
+  },
+  get nivel() {
+    return t('Um novo capítulo')
+  },
+  get queda() {
+    return t('Fim de um relato')
+  },
+  get descanso() {
+    return t('A pena descansa')
+  },
+  get mensagem() {
+    return t('Um bilhete')
+  },
+  get carregando() {
+    return t('Molhando a pena')
+  },
+  get despertando() {
+    return t('Soprando a poeira das páginas')
+  },
+  get salvou() {
+    return t('Selado')
+  },
 }
 
 const valor = (n: number | undefined) => (n === undefined ? '' : String(n))
@@ -375,25 +397,31 @@ const manifesto: Manifesto = {
     erro: { som: 'min', rajada: { ...CERA, n: 6 } },
   },
   rotulos,
-  dicas: [
-    'Pressione / para procurar em todos os livros e anotações da campanha.',
-    'Cada bloco tem sua própria pena: clique no lápis e escreva no lugar.',
-    'Apagou algo sem querer? Ctrl+Z desfaz enquanto a tinta não secou.',
-    'Arraste pelas três barrinhas para reordenar cenas, seções e itens.',
-    'O botão ? ao lado de cada título abre o tour daquela aba.',
-    'O mestre escolhe o que a mesa vê: segredos ficam no guia dele.',
-    'Na aba Mapa, a névoa se desfaz conforme a visão dos tokens.',
-    'Em Configurações › Imersão você escolhe entre Épico, Equilibrado, Mínimo e Desligado.',
-  ],
-  vazio: [
-    'Esta página ainda está em branco.',
-    'Nenhuma linha escrita por aqui.',
-    'O tinteiro espera a primeira palavra.',
-    'Só o pó dourado repousa nesta folha.',
-    'Nada foi selado ainda.',
-    'O rolo está aberto, mas vazio.',
-  ],
-  prologo: 'Molhe a pena: toda lenda começa numa folha em branco.',
+  get dicas() {
+    return [
+      t('Pressione / para procurar em todos os livros e anotações da campanha.'),
+      t('Cada bloco tem sua própria pena: clique no lápis e escreva no lugar.'),
+      t('Apagou algo sem querer? Ctrl+Z desfaz enquanto a tinta não secou.'),
+      t('Arraste pelas três barrinhas para reordenar cenas, seções e itens.'),
+      t('O botão ? ao lado de cada título abre o tour daquela aba.'),
+      t('O mestre escolhe o que a mesa vê: segredos ficam no guia dele.'),
+      t('Na aba Mapa, a névoa se desfaz conforme a visão dos tokens.'),
+      t('Em Configurações › Imersão você escolhe entre Épico, Equilibrado, Mínimo e Desligado.'),
+    ]
+  },
+  get vazio() {
+    return [
+      t('Esta página ainda está em branco.'),
+      t('Nenhuma linha escrita por aqui.'),
+      t('O tinteiro espera a primeira palavra.'),
+      t('Só o pó dourado repousa nesta folha.'),
+      t('Nada foi selado ainda.'),
+      t('O rolo está aberto, mas vazio.'),
+    ]
+  },
+  get prologo() {
+    return t('Molhe a pena: toda lenda começa numa folha em branco.')
+  },
   dado,
   quique: {
     n: 8,

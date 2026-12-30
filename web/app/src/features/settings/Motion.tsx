@@ -1,3 +1,5 @@
+import { juntaLista } from '@/shared/lib/text'
+import { t } from '@/shared/i18n/i18n'
 import { useRef, useState, type CSSProperties } from 'react'
 import { montar } from '@/shared/ui/stage'
 import { gravarLocal, lerLocal } from '@/shared/state/store'
@@ -13,10 +15,42 @@ import { PreviaDoNivel } from './level-preview'
 import { escolhePausaEmSegundoPlano, pausaEmSegundoPlano } from '@/motion/background'
 
 export const INTENSIDADES: { id: Intensidade; rotulo: string; texto: string }[] = [
-  { id: 'epico', rotulo: 'Épico', texto: 'O mundo inteiro se mexe: ambiente denso, cenas completas e tremor.' },
-  { id: 'equilibrado', rotulo: 'Equilibrado', texto: 'Ambiente vivo, transições do tema e cenas curtas.' },
-  { id: 'minimo', rotulo: 'Mínimo', texto: 'Só esmaece, rápido e limpo. Sem ambiente.' },
-  { id: 'desligado', rotulo: 'Desligado', texto: 'Nada se move.' },
+  {
+    id: 'epico',
+    get rotulo() {
+      return t('Épico')
+    },
+    get texto() {
+      return t('O mundo inteiro se mexe: ambiente denso, cenas completas e tremor.')
+    },
+  },
+  {
+    id: 'equilibrado',
+    get rotulo() {
+      return t('Equilibrado')
+    },
+    get texto() {
+      return t('Ambiente vivo, transições do tema e cenas curtas.')
+    },
+  },
+  {
+    id: 'minimo',
+    get rotulo() {
+      return t('Mínimo')
+    },
+    get texto() {
+      return t('Só esmaece, rápido e limpo. Sem ambiente.')
+    },
+  },
+  {
+    id: 'desligado',
+    get rotulo() {
+      return t('Desligado')
+    },
+    get texto() {
+      return t('Nada se move.')
+    },
+  },
 ]
 
 const CHAVES: Chave[] = ['particulas', 'cursor', 'tremor', 'flashes', 'cinemas', 'dados', 'murmurio']
@@ -67,7 +101,7 @@ export function Movimento() {
   return (
     <>
       <div className="fld" data-monta>
-        <span className="flb">Intensidade</span>
+        <span className="flb">{t('Intensidade')}</span>
         <div className="fchips m0">
           {INTENSIDADES.map((x) => (
             <button
@@ -92,24 +126,23 @@ export function Movimento() {
             disabled={medindo}
             onClick={() => void recomenda()}
           >
-            {medindo ? 'Medindo o aparelho…' : 'Recomendado para este aparelho'}
+            {medindo ? t('Medindo o aparelho…') : t('Recomendado para este aparelho')}
           </button>
           <button type="button" className="btn fant m" onClick={() => setVez((v) => v + 1)}>
-            Ver de novo
+            {t('Ver de novo')}
           </button>
         </div>
         {rec && (
           <p className="sm muted" id="nvPorque" role="status">
-            {'Escolhi ' +
-              (INTENSIDADES.find((x) => x.id === rec.nivel)?.rotulo ?? '') +
-              ': ' +
-              rec.motivos.join(', ') +
-              '.'}
+            {t('Escolhi {{rotulo}}: {{x}}.', {
+              rotulo: INTENSIDADES.find((x) => x.id === rec.nivel)?.rotulo ?? '',
+              x: juntaLista(rec.motivos),
+            })}
           </p>
         )}
       </div>
       <div className="fld mt-4" data-monta>
-        <span className="flb">Efeitos</span>
+        <span className="flb">{t('Efeitos')}</span>
         <div className="imxlista">
           {CHAVES.map((k) => (
             <label key={k} className="imxlinha">
@@ -136,28 +169,28 @@ export function Movimento() {
               murmura('critico')
             }}
           >
-            Ver um crítico
+            {t('Ver um crítico')}
           </button>
         </div>
       </div>
       <div className="fld mt-4" data-monta>
-        <span className="flb">Sons do mundo</span>
+        <span className="flb">{t('Sons do mundo')}</span>
         <div className="fchips m0">
           <button type="button" className="fchip" aria-pressed={!somOn} onClick={() => ligaSom(false)}>
-            Desligados
+            {t('Desligados')}
           </button>
           <button type="button" className="fchip" aria-pressed={somOn} onClick={() => ligaSom(true)}>
-            Ligados
+            {t('Ligados')}
           </button>
         </div>
         <div className="volrow mt-2">
-          <span>Volume</span>
+          <span>{t('Volume')}</span>
           <input
             type="range"
             min={0}
             max={100}
             value={volume}
-            aria-label="Volume dos sons"
+            aria-label={t('Volume dos sons')}
             style={{ '--pct': volume + '%' } as CSSProperties}
             onChange={(e) => {
               const v = Number(e.target.value)
@@ -168,12 +201,14 @@ export function Movimento() {
             onKeyUp={() => som('cai')}
           />
         </div>
-        <p className="sm muted">Cada tema tem os seus. A trilha sonora tem volume próprio. Vale para este aparelho.</p>
+        <p className="sm muted">
+          {t('Cada tema tem os seus. A trilha sonora tem volume próprio. Vale para este aparelho.')}
+        </p>
       </div>
       <div className="fld mt-4" data-monta>
-        <span className="flb">Em segundo plano</span>
+        <span className="flb">{t('Em segundo plano')}</span>
         <label className="imxlinha">
-          <span>Pausar sons, música e animações quando o Grimório não estiver na frente</span>
+          <span>{t('Pausar sons, música e animações quando o Grimório não estiver na frente')}</span>
           <span className="sw">
             <input
               type="checkbox"
@@ -187,7 +222,9 @@ export function Movimento() {
             />
           </span>
         </label>
-        <p className="sm muted">Libera o computador enquanto você usa outra janela. Tudo volta quando você voltar.</p>
+        <p className="sm muted">
+          {t('Libera o computador enquanto você usa outra janela. Tudo volta quando você voltar.')}
+        </p>
       </div>
     </>
   )

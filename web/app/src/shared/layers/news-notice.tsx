@@ -1,3 +1,5 @@
+import { doSite } from '@/shared/i18n/site'
+import { idiomaAgora, t as traduz } from '@/shared/i18n/i18n'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { ULTIMA_NOVIDADE } from 'virtual:novidades'
@@ -57,7 +59,7 @@ export function AvisoDeNovidades() {
       respondeNaEntrada(uid, 'novidades', () => {
         marcaTourVisto(chave)
         setMostra(true)
-        anunciar('O Grimório tem novidades: ' + novidade.titulo)
+        anunciar(traduz('O Grimório tem novidades: {{titulo}}', { titulo: novidade.titulo[idiomaAgora()] }))
       })
     }, ESPERA_AO_ABRIR)
     return () => clearTimeout(t)
@@ -74,27 +76,27 @@ export function AvisoDeNovidades() {
       {mostra && ULTIMA_NOVIDADE && (
         <motion.aside
           className="novaviso"
-          aria-label="Novidades"
+          aria-label={traduz('Novidades')}
           initial={{ opacity: 0, ...desloca(nivel, { x: 24 }) }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, ...desloca(nivel, { x: 24 }), transition: transicao(nivel, DUR.curta) }}
           transition={transicao(nivel, DUR.tela)}
         >
-          <a href="/novidades" onClick={fecha}>
+          <a href={doSite('/novidades')} onClick={fecha}>
             <span className="nvic">
               <Estrela />
             </span>
             <span className="nvtx">
-              <b>O Grimório tem novidades</b>
-              <span>{ULTIMA_NOVIDADE.titulo}</span>
-              <small>Ver o que mudou</small>
+              <b>{traduz('O Grimório tem novidades')}</b>
+              <span>{ULTIMA_NOVIDADE.titulo[idiomaAgora()]}</span>
+              <small>{traduz('Ver o que mudou')}</small>
             </span>
           </a>
           <button
             type="button"
             className="btn fant m ico"
-            aria-label="Fechar aviso de novidades"
-            title="Fechar"
+            aria-label={traduz('Fechar aviso de novidades')}
+            title={traduz('Fechar')}
             onClick={fecha}
           >
             <IconeFechar />

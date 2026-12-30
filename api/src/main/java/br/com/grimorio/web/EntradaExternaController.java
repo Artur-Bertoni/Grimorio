@@ -6,6 +6,7 @@ import br.com.grimorio.security.Auditoria;
 import br.com.grimorio.security.Freio;
 import br.com.grimorio.security.LoginDireto;
 import br.com.grimorio.security.SegundaEtapa;
+import br.com.grimorio.service.Idioma;
 import br.com.grimorio.service.UsuarioService;
 import br.com.grimorio.service.social.EntradaExterna;
 import br.com.grimorio.service.social.PerfilService;
@@ -42,13 +43,12 @@ public class EntradaExternaController {
     private static final String ENTRAR = "entrar";
     private static final String LIGAR = "ligar";
     private static final String CODIGO = "codigo";
-    private static final String PAGINA_LOGIN = "/login?";
     private static final String CONTA = "/#/configuracoes/conta";
     private static final Duration PRAZO = Duration.ofMinutes(10);
     private static final Duration PRAZO_CONTA = Duration.ofMinutes(15);
     private static final SecureRandom SORTE = new SecureRandom();
 
-    record Estado(String valor, String modo, Long uid, String convite, Instant ate) implements Serializable { }
+    record Estado(String valor, String modo, Long uid, String convite, String idioma, Instant ate) implements Serializable { }
 
     record Pendente(String id, String nome, String usuario, String email, String foto, String convite, Instant ate) implements Serializable { }
 
@@ -106,25 +106,32 @@ public class EntradaExternaController {
         return c != null && c.matches("[A-Za-z0-9_-]{1,100}") ? c : null;
     }
 
-    private ResponseEntity<Void> inicia(HttpServletRequest req, String p, String modo, Long uid, String convite) {
+    private static String paginaDeLogin(String idioma) {
+        return (Idioma.existe(idioma) ? Idioma.de(idioma).caminho("/login") : "/login") + "?";
+    }
+
+    private static String paginaDeLogin(Estado e) { return paginaDeLogin(e == null ? null : e.idioma()); }
+
+    private ResponseEntity<Void> inicia(HttpServletRequest req, String p, String modo, Long uid, String convite, String idioma) {
         byte[] b = new byte[24];
         SORTE.nextBytes(b);
         String valor = Base64.getUrlEncoder().withoutPadding().encodeToString(b);
-        req.getSession(true).setAttribute(chaveEstado(p), new Estado(valor, modo, uid, conviteValido(convite), Instant.now().plus(PRAZO)));
+        req.getSession(true).setAttribute(chaveEstado(p), new Estado(valor, modo, uid, conviteValido(convite), idioma, Instant.now().plus(PRAZO)));
         return vai(de(p).enderecoDeAutorizar(enderecoDeVolta(props, p), valor));
     }
 
     @GetMapping("/publico/" + PROVEDOR + "/entrar")
-    public ResponseEntity<Void> entrar(@PathVariable String p, @RequestParam(required = false) String convite, HttpServletRequest req) {
-        if (!de(p).configurado()) return vai(PAGINA_LOGIN + p + "=fora");
-        if (freio.excedeu(p + ":" + req.getRemoteAddr(), 30, Duration.ofHours(1))) return vai(PAGINA_LOGIN + p + "=muitas");
-        return inicia(req, p, ENTRAR, null, convite);
+    public ResponseEntity<Void> entrar(@PathVariable String p, @RequestParam(required = false) String convite,
+                                       @RequestParam(required = false) String idioma, HttpServletRequest req) {
+        if (!de(p).configurado()) return vai(paginaDeLogin(idioma) + p + "=fora");
+        if (freio.excedeu(p + ":" + req.getRemoteAddr(), 30, Duration.ofHours(1))) return vai(paginaDeLogin(idioma) + p + "=muitas");
+        return inicia(req, p, ENTRAR, null, convite, idioma);
     }
 
     @GetMapping("/" + PROVEDOR + "/ligar")
     public ResponseEntity<Void> ligar(@PathVariable String p, HttpServletRequest req) {
         if (!de(p).configurado()) return vai("/?" + p + "=fora" + CONTA);
-        return inicia(req, p, LIGAR, atual.id(), null);
+        return inicia(req, p, LIGAR, atual.id(), null, atual.usuario().getIdioma());
     }
 
     @DeleteMapping("/" + PROVEDOR)
@@ -142,7 +149,7 @@ public class EntradaExternaController {
     }
 
     private static String erro(String p, Estado e, String codigo) {
-        return e != null && LIGAR.equals(e.modo()) ? "/?" + p + "=" + codigo + CONTA : PAGINA_LOGIN + p + "=" + codigo;
+        return e != null && LIGAR.equals(e.modo()) ? "/?" + p + "=" + codigo + CONTA : paginaDeLogin(e) + p + "=" + codigo;
     }
 
     @GetMapping("/publico/" + PROVEDOR + "/volta")
@@ -169,7 +176,7 @@ public class EntradaExternaController {
 
     private ResponseEntity<Void> liga(String p, Estado e, EntradaExterna.Identidade id) {
         Long eu = atual.talvez().map(Usuario::getId).orElse(null);
-        if (eu == null || !eu.equals(e.uid())) return vai(PAGINA_LOGIN + p + "=vencido");
+        if (eu == null || !eu.equals(e.uid())) return vai(paginaDeLogin(e) + p + "=vencido");
         try {
             usuarios.ligarFora(p, eu, id.id(), id.nome(), id.email());
         } catch (UsuarioService.JaLigada _) {
@@ -180,19 +187,23 @@ public class EntradaExternaController {
     }
 
     private ResponseEntity<Void> entra(String p, Estado e, EntradaExterna.Identidade id, HttpServletRequest req, HttpServletResponse res) {
-        String destino = e.convite() == null ? "/" : "/?convite=" + e.convite();
+        String destino = e.convite() == null ? "/#/campanhas" : "/?convite=" + e.convite();
         Usuario u = usuarios.porFora(p, id.id()).orElse(null);
         if (u == null) {
-            if (usuarios.emailEmUso(id.email())) return vai(PAGINA_LOGIN + p + "=email-em-uso");
+            if (usuarios.emailEmUso(id.email())) return vai(paginaDeLogin(e) + p + "=email-em-uso");
             req.getSession(true).setAttribute(chavePendente(p), new Pendente(id.id(), id.nome(), id.usuario(), id.email(), id.foto(), e.convite(),
                     Instant.now().plus(PRAZO_CONTA)));
-            return vai(PAGINA_LOGIN + p + "=novo" + (e.convite() == null ? "" : "&convite=" + e.convite()));
+            return vai(paginaDeLogin(e) + p + "=novo" + (e.convite() == null ? "" : "&convite=" + e.convite()));
         }
-        if (!u.isAtivo()) return vai(PAGINA_LOGIN + p + "=desativada");
+        if (!u.isAtivo()) return vai(paginaDeLogin(e) + p + "=desativada");
+        if (u.estaBloqueada()) {
+            br.com.grimorio.security.Bloqueio.lembra(req, u.getId());
+            return vai(paginaDeLogin(e) + "bloqueio=1");
+        }
         usuarios.atualizarFora(p, u.getId(), id.nome(), id.email());
         if (u.temDuasEtapas()) {
             etapa.guarda(req, u.getId(), p, destino);
-            return vai(PAGINA_LOGIN + "etapa=codigo");
+            return vai(paginaDeLogin(e) + "etapa=codigo");
         }
         login.entra(u, p, req, res);
         return vai(destino);

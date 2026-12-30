@@ -9,17 +9,38 @@ const espera = (ms: number) =>
     setTimeout(r, ms)
   })
 
-function quebra(el: HTMLElement, texto: string): HTMLSpanElement[] {
+function quebra(el: HTMLElement, texto: string): HTMLElement[] {
   el.setAttribute('aria-label', texto)
   el.textContent = ''
+  let palavra: HTMLElement | null = null
   return [...texto].map((ch) => {
-    const s = document.createElement('span')
+    const s = document.createElement('rv-letra')
     s.className = 'rvch'
     s.setAttribute('aria-hidden', 'true')
     s.textContent = ch
-    el.appendChild(s)
+    if (ch === ' ') {
+      palavra = null
+      el.appendChild(s)
+      return s
+    }
+    if (!palavra) {
+      palavra = document.createElement('rv-palavra')
+      el.appendChild(palavra)
+    }
+    palavra.appendChild(s)
     return s
   })
+}
+
+function prendeTamanho(el: HTMLElement): () => void {
+  const { minWidth, minHeight } = el.style
+  const r = getComputedStyle(el)
+  el.style.minWidth = r.width
+  el.style.minHeight = r.height
+  return () => {
+    el.style.minWidth = minWidth
+    el.style.minHeight = minHeight
+  }
 }
 
 function devolve(el: HTMLElement, texto: string): void {
@@ -32,7 +53,7 @@ async function porLetra(
   el: HTMLElement,
   texto: string,
   total: number,
-  quadro: (s: HTMLSpanElement, i: number) => Keyframe[],
+  quadro: (s: HTMLElement, i: number) => Keyframe[],
   dur: number,
 ): Promise<void> {
   const ss = quebra(el, texto)
@@ -46,6 +67,12 @@ async function porLetra(
 async function sorteando(el: HTMLElement, texto: string, total: number, alfabeto: string): Promise<void> {
   const ss = quebra(el, texto)
   const chars = [...texto]
+  const largos = ss.map((s) => s.offsetWidth)
+  ss.forEach((s, i) => {
+    if (chars[i] === ' ') return
+    s.style.width = (largos[i] ?? 0) + 'px'
+    s.classList.add('rvfixa')
+  })
   const fim = ss.map((_, i) => (i / Math.max(1, ss.length)) * total * 0.7 + total * 0.3 * Math.random())
   const t0 = performance.now()
   await new Promise<void>((resolve) => {
@@ -71,17 +98,19 @@ async function sorteando(el: HTMLElement, texto: string, total: number, alfabeto
 }
 
 async function datilografa(el: HTMLElement, texto: string, total: number): Promise<void> {
+  const solta = prendeTamanho(el)
   const ss = quebra(el, texto)
   ss.forEach((s) => {
-    s.style.visibility = 'hidden'
+    s.style.display = 'none'
   })
   const passo = Math.max(18, Math.min(70, total / Math.max(1, ss.length)))
   for (const s of ss) {
     if (!el.isConnected) break
-    s.style.visibility = ''
+    s.style.display = ''
     s.classList.add('rvbate')
     await espera(passo * (s.textContent === ' ' ? 0.4 : 0.7 + Math.random() * 0.6))
   }
+  solta()
 }
 
 export async function revelaTexto(el: HTMLElement, modo: RevelaTexto, ms = 900): Promise<void> {

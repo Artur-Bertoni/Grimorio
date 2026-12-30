@@ -87,6 +87,11 @@ public class ContaEventos {
         for (Inscrito i : l) entregar(l, i, () -> i.em().send(SseEmitter.event().name(NOME).data(dados)));
     }
 
+    public void derruba(long uid) {
+        List<Inscrito> l = porConta.get(uid);
+        if (l != null) for (Inscrito i : l) encerrar(l, i);
+    }
+
     private interface Envio { void run() throws IOException; }
 
     private void entregar(List<Inscrito> l, Inscrito i, Envio e) {

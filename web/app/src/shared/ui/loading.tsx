@@ -1,15 +1,19 @@
+import { t } from '@/shared/i18n/i18n'
 import { useState } from 'react'
 import { dicaDoTema } from '@/immersion'
 import { useManifesto } from '@/immersion/registry'
+import { Logo } from './Logo'
 
-const LINHAS = ['l1', 'l2', 'l3', 'l4', 'l5', 'l6']
-
-export function CarregandoLista({ linhas = 3, rotulo = 'Carregando' }: Readonly<{ linhas?: number; rotulo?: string }>) {
+export function CarregandoLista({
+  linhas = 3,
+  rotulo = t('Carregando'),
+}: Readonly<{ linhas?: number; rotulo?: string }>) {
   return (
-    <div className="esqlista" role="status" aria-label={rotulo}>
-      {LINHAS.slice(0, linhas).map((id) => (
-        <span key={id} className="esqueleto esqlinha" aria-hidden="true" />
-      ))}
+    <div className={'dadocarrega' + (linhas < 3 ? ' p' : '')} role="status" aria-label={rotulo}>
+      <span className="dcdado" aria-hidden="true">
+        <Logo solta />
+      </span>
+      <span className="dcsombra" aria-hidden="true" />
     </div>
   )
 }

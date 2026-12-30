@@ -27,16 +27,17 @@ const naoUsados = {
 const APP = 'web/app/src'
 
 const PUBLICOS = {
-  campaigns: ['CampaignList.tsx', 'CampaignHome.tsx', 'PendingScreen.tsx', 'package.ts', 'discover-window.tsx'],
-  cast: ['Cast.tsx', 'cast-state.ts', 'cast-forms.tsx', 'viewer.tsx'],
+  campaigns: ['CampaignList.tsx', 'CampaignHome.tsx', 'PendingScreen.tsx', 'package.ts', 'discover-window.tsx', 'discover-data.ts', 'campaign-parts.tsx', 'share-window.tsx'],
+  cast: ['Cast.tsx', 'cast-state.ts', 'cast-forms.tsx', 'cast-people.ts', 'open-item.ts', 'story.tsx', 'viewer.tsx'],
   dice: ['dice.ts', 'dice-window.tsx'],
   library: ['Library.tsx', 'BookIndex.tsx', 'open-book.ts', 'pdf.ts', 'refs.ts', 'search.ts', 'search-window.tsx'],
-  map: ['Map.tsx', 'map-turn.ts', 'map-templates-gallery.tsx'],
+  map: ['Map.tsx', 'map-turn.ts', 'map-templates-gallery.tsx', 'map-templates.ts', 'map-image.ts', 'templates/plan.ts'],
+  schedule: ['Schedule.tsx', 'ScheduleNotice.tsx', 'schedule-state.ts'],
   sessions: ['Sessions.tsx', 'Session.tsx', 'session-state.ts', 'session-list.ts', 'session-forms.tsx', 'summaries.ts', 'initiative.tsx', 'scene-window.tsx'],
   settings: ['Settings.tsx'],
-  sheets: ['SheetList.tsx', 'sheets.ts', 'sheet.tsx'],
+  sheets: ['SheetList.tsx', 'sheets.ts', 'sheet.tsx', 'sheet-window.tsx', 'sheet-create.ts', 'sheet-model.tsx', 'sheet-owner.tsx'],
   install: ['install.ts', 'install-window.tsx', 'InstallNotice.tsx'],
-  social: ['social-state.ts', 'profile-window.tsx', 'social-panel.tsx', 'push.ts', 'PendingNotice.tsx', 'photo.ts', 'achievements.tsx'],
+  social: ['social-state.ts', 'profile-window.tsx', 'social-panel.tsx', 'push.ts', 'PendingNotice.tsx', 'photo.ts', 'achievements.tsx', 'achievements-state.ts'],
   soundtrack: ['player.ts', 'soundtrack.tsx'],
   support: ['support.tsx', 'storage-full.tsx'],
   table: ['Table.tsx', 'release.tsx', 'add-players.tsx'],
@@ -98,7 +99,7 @@ export default defineConfig(
   {
     files: ['web/site/js/**/*.js'],
     extends: [js.configs.recommended],
-    languageOptions: { sourceType: 'script', globals: globals.browser },
+    languageOptions: { sourceType: 'script', globals: { ...globals.browser, T: 'readonly', daApi: 'readonly' } },
     rules: { ...comuns, 'no-unused-vars': ['error', naoUsados] },
   },
   {
