@@ -114,7 +114,7 @@ export function Contas() {
                   <td data-rot={t('Criada')}>{u.criadaEm ? dataCurta(u.criadaEm) : '—'}</td>
                   <td data-rot={t('Acesso')}>
                     {u.admin && <span className="chip g">admin</span>}
-                    {!u.ativo && <span className="chip b">{t('desativada')}</span>}
+                    {!u.ativo && <span className="chip b">{t('Desativada')}</span>}
                     {u.bloqueada && (
                       <span
                         className="chip b"
@@ -124,7 +124,7 @@ export function Contas() {
                         }
                       >
                         {u.bloqueadaAte
-                          ? t('bloqueada até {{dataCurta}}', { dataCurta: dataCurta(u.bloqueadaAte) })
+                          ? t('Bloqueada até {{dataCurta}}', { dataCurta: dataCurta(u.bloqueadaAte) })
                           : t('bloqueada')}
                       </span>
                     )}
@@ -134,7 +134,7 @@ export function Contas() {
                       </span>
                     )}
                     {!u.admin && u.ativo && !u.bloqueada && !u.denuncias && (
-                      <span className="muted sm">{t('comum')}</span>
+                      <span className="muted sm">{t('Comum')}</span>
                     )}
                   </td>
                   <td data-rot={t('Apoiador')}>

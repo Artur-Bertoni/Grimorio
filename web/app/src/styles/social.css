@@ -170,7 +170,7 @@
   border-radius: 0;
   border-width: 0 0 0 1px;
 }
-.sheet.lateral .sbody {
+.sheet.lateral .sbodyscroll {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -418,6 +418,77 @@
   min-width: 0;
   resize: none;
   max-height: 8rem;
+}
+
+/* ---------- EMOJIS DA CONVERSA ---------- */
+.scltexto.soemoji {
+  font-size: var(--fs-7);
+  line-height: 1.25;
+}
+#sclEmoji svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.sclemo {
+  flex: 0 1 auto;
+  min-height: 9rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4) 0;
+  border-top: 1px solid var(--line);
+}
+.sclemoabas {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+}
+.sclemoaba,
+.sclemoji {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rb);
+  background: none;
+  color: var(--fg);
+  line-height: 1;
+  cursor: var(--cursor-ponteiro, pointer);
+  --cursor-leitura: var(--cursor-ponteiro);
+  transition: background var(--dur-1) var(--ease);
+}
+.sclemoaba {
+  flex: 1;
+  font-size: var(--fs-4);
+}
+.sclemoji {
+  font-size: var(--fs-6);
+}
+.sclemoaba[aria-pressed='true'],
+.sclemoji:hover,
+.sclemoaba:hover {
+  background: var(--bg4);
+}
+.sclemograde {
+  height: 12.5rem;
+  min-height: 5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+  align-content: start;
+}
+.sclemonada {
+  height: 12.5rem;
+  min-height: 5rem;
+  display: grid;
+  place-items: center;
 }
 
 /* ---------- PERFIL ---------- */

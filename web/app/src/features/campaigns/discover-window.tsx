@@ -70,13 +70,13 @@ export function CorpoDoCartao({ c, capa }: Readonly<{ c: DadosDoCartao; capa: Re
       {capa}
       <span className="ccb">
         <b>{c.nome}</b>
-        <span className="ccsis">{c.sistema || t('sem sistema definido')}</span>
+        <span className="ccsis">{c.sistema || t('Sem sistema definido')}</span>
         {c.resumo && <span className="dcres">{c.resumo}</span>}
         <span className="ccft">
           <span className={'chip' + (c.lotada ? '' : ' g')}>{textoDasVagas(c)}</span>
           {c.frequencia && <span className="chip">{c.frequencia}</span>}
-          {c.situacao === 'pedido' && <span className="chip">{t('pedido enviado')}</span>}
-          {c.situacao === 'membro' && <span className="chip">{t('você está nela')}</span>}
+          {c.situacao === 'pedido' && <span className="chip">{t('Pedido enviado')}</span>}
+          {c.situacao === 'membro' && <span className="chip">{t('Você está nela')}</span>}
         </span>
         {c.mestre && (
           <span className="dcmini">
@@ -285,7 +285,7 @@ function Corpo({
       <FundoDoMundo tema={c.tema} />
       <CapaPublica c={c} mini={false} />
       <div className="dcinfo">
-        <p className="eyebrow m0">{c.sistema || t('sem sistema definido')}</p>
+        <p className="eyebrow m0">{c.sistema || t('Sem sistema definido')}</p>
         <h3 className="dcnome">{c.nome}</h3>
         <ul className="chips">
           <li className={'chip' + (c.lotada ? '' : ' g')}>{textoDasVagas(c)}</li>

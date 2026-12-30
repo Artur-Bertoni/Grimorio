@@ -77,7 +77,7 @@ export default async function areaMesa() {
   await pg.locator('#mNotas').fill('Desconfio do padeiro.');
   await pg.locator('#mNotaSave').click();
   await espera(500);
-  ok(await pg.locator('#mNotaSt').innerText() === 'salvo', 'a anotacao e salva');
+  ok(await pg.locator('#mNotaSt').innerText() === 'Salvo', 'a anotacao e salva');
   ok((await (await ctx.request.get(B + '/api/c/1/notas')).json()).texto === 'Desconfio do padeiro.', 'e chega a conta');
   await parte('mural');
   await pg.locator('#mPost').fill('Alguem viu o gato?');

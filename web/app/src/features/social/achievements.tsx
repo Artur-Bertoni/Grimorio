@@ -34,7 +34,7 @@ function andamento(c: Conquista): { texto: string; pc: number } {
     texto: t('{{NUM}} de {{proximo}} · {{x}} para {{x2}}', {
       NUM: NUM().format(c.valor),
       proximo: NUM().format(proximo),
-      x: falta === 1 ? t('falta 1') : t('faltam {{falta}}', { falta: NUM().format(falta) }),
+      x: falta === 1 ? t('Falta 1') : t('Faltam {{falta}}', { falta: NUM().format(falta) }),
       x2: nomeDoNivel(c.nivel + 1).toLowerCase(),
     }),
     pc,
@@ -68,7 +68,7 @@ function Item({
       <div className="cqtx">
         <b className="cqnome">
           {info.nome}
-          {nova && <span className="chip cqnova">{t('nova')}</span>}
+          {nova && <span className="chip cqnova">{t('Nova')}</span>}
         </b>
         <span className="muted sm">{info.oque}</span>
         <span className="cqnivel">

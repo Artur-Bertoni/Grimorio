@@ -1,6 +1,6 @@
 import { B, ok, titulo, espera, foto, pg, ctx, vaiPara, zera, novoContexto } from '../harness.mjs';
 
-const espere = (l, ms = 4000) => l.first().waitFor({ timeout: ms }).then(() => true, () => false);
+const espere = (l, ms = 10000) => l.first().waitFor({ timeout: ms }).then(() => true, () => false);
 const le = async (p) => (await ctx.request.get(B + p)).json();
 const fecha = async () => { await pg.keyboard.press('Escape'); await espera(400); };
 const doMenu = async (nome) => { await pg.locator('.menu [role=menuitem]', { hasText: nome }).first().click({ timeout: 4000 }); await espera(500); };

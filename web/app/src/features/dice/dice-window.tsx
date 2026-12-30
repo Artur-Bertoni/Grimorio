@@ -149,7 +149,7 @@ function FeedRolagens({ id }: Readonly<{ id: string }>) {
               {quem(r)}
               {r.rotulo && <em>{r.rotulo}</em>}
               {r.mestre && <i>{vmin('mestre')}</i>}
-              {!r.publica && <i>{traduz('fechada')}</i>}
+              {!r.publica && <i>{traduz('Fechada')}</i>}
             </span>
             <span className="ddd">{r.formula}</span>
             <b className={extremoDe(r) || undefined}>{r.valor}</b>
@@ -171,7 +171,7 @@ function legenda(r: Rolagem): string {
   let extra = ''
   if (r.extremo > 0) extra = ' · ' + traduz('máximo')
   else if (r.extremo < 0) extra = ' · ' + traduz('mínimo')
-  return (r.rotulo ? r.rotulo + ' · ' : '') + r.formula + extra + (r.publica ? '' : ' · ' + traduz('fechada'))
+  return (r.rotulo ? r.rotulo + ' · ' : '') + r.formula + extra + (r.publica ? '' : ' · ' + traduz('Fechada'))
 }
 
 function JanelaDados({ o }: Readonly<{ o: OpcoesDados }>) {
@@ -457,7 +457,7 @@ function chegou(r: Rolagem, avisa: boolean): void {
     const oQue = r.rotulo ? r.rotulo + ' (' + r.formula + ')' : r.formula
     avisoRolagem(
       traduz('{{autor}} rolou {{oQue}}', { autor: r.autor, oQue }),
-      r.valor + (r.publica ? '' : ' · ' + traduz('fechada')),
+      r.valor + (r.publica ? '' : ' · ' + traduz('Fechada')),
     )
   }
   if (r.publica) telaCritica(r.extremo, false)

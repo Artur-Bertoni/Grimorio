@@ -154,12 +154,14 @@ async function login(pg) {
   ok(await pg.locator('#f').isVisible() && await pg.locator('#fCod').isHidden(), 'voltar para entrar sai da tela do codigo');
   await pg.locator('#login').fill('mestre');
   await pg.locator('#senha').fill('errada');
+  await pg.locator('#senha').evaluate((c) => c.addEventListener('animationstart', (e) => { globalThis.__tremeu = e.animationName; }, { once: true }));
   await pg.locator('#b').click();
   await pg.locator('#senhaErro:not(:empty)').waitFor({ timeout: 4000 }).catch(() => {});
   const msgs = await pg.evaluate(() => [...document.querySelectorAll('.erro, #aviso')].filter((e) => e.offsetParent && e.textContent.trim()).map((e) => e.textContent.trim()));
   ok(msgs.length === 1 && msgs[0] === 'Login ou senha inválidos.', 'senha errada mostra uma mensagem so, embaixo do campo', msgs);
-  const campo = await pg.locator('#senha').evaluate((c) => ({ invalido: c.getAttribute('aria-invalid'), treme: c.classList.contains('treme'), anim: getComputedStyle(c).animationName, vazio: !c.value, foco: document.activeElement === c }));
-  ok(campo.invalido === 'true' && campo.treme && campo.anim === 'treme' && campo.vazio && campo.foco, 'o campo da senha treme, fica vazio e com o foco', campo);
+  await pg.waitForFunction(() => globalThis.__tremeu, null, { timeout: 4000 }).catch(() => {});
+  const campo = await pg.locator('#senha').evaluate((c) => ({ invalido: c.getAttribute('aria-invalid'), anim: globalThis.__tremeu, vazio: !c.value, foco: document.activeElement === c }));
+  ok(campo.invalido === 'true' && campo.anim === 'treme' && campo.vazio && campo.foco, 'o campo da senha treme, fica vazio e com o foco', campo);
   await pausa(600, pg);
   await foto('63-login-senha-errada', pg);
   ok(!(await pg.locator('#senha').evaluate((c) => c.classList.contains('treme'))), 'o tremor acaba sozinho');

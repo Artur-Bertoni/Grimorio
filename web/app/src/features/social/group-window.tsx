@@ -339,7 +339,7 @@ function Pessoas({ d, eu, recarrega }: Readonly<{ d: Detalhe; eu: number; recarr
             </button>
             <span className="sclnome">
               <b>{p.id === eu ? t('Você') : p.nome}</b>
-              <span className="muted sm">{p.id === d.dono ? t('administra') : '@' + (p.login ?? '')}</span>
+              <span className="muted sm">{p.id === d.dono ? t('Administra') : '@' + (p.login ?? '')}</span>
             </span>
             {admin && p.id !== eu && (
               <span className="sclacs">

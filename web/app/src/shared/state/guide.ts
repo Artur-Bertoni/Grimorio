@@ -78,7 +78,8 @@ export function useGuia<S>(seletor: (e: Estado) => S): S {
 
 /* ---------- FORMATO ---------- */
 
-const MSG_FORMATO_ANTIGO = () => t('esta campanha está num formato antigo e não pode ser aberta. Nada foi perdido.')
+export const MSG_FORMATO_ANTIGO = () =>
+  t('Esta campanha está num formato antigo e não pode ser aberta. Nada foi perdido.')
 
 type Bruto = Record<string, unknown>
 
@@ -166,7 +167,7 @@ function aceita(json: string | undefined, base: { nome: string; sistema?: string
   try {
     v = JSON.parse(json || '{}')
   } catch {
-    return t('a campanha veio incompleta')
+    return t('A campanha veio incompleta')
   }
   const b = objeto(v)
   if (b.campanha && (Number(b.versao) || 0) < FORMATO_GUIA) return MSG_FORMATO_ANTIGO()
@@ -274,7 +275,7 @@ export async function carregaGuia(cid: number, base: { nome: string; sistema?: s
     if (carga === minha)
       lojaGuia.set({
         fase: 'erro',
-        erro: t('não consegui ler o guia: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }),
+        erro: t('Não consegui ler o guia: {{mensagemDeErro}}', { mensagemDeErro: mensagemDeErro(e) }),
       })
   }
 }

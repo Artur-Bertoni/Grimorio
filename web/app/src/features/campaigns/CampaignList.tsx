@@ -98,7 +98,7 @@ function Cartao({ c }: Readonly<{ c: Campanha }>) {
       <span className="ccb">
         <span className="sr-only">{t('Abrir')} </span>
         <b>{c.nome}</b>
-        <span className="ccsis">{c.sistema || t('sem sistema definido')}</span>
+        <span className="ccsis">{c.sistema || t('Sem sistema definido')}</span>
         {sessao && <span className="ccses">{sessao}</span>}
         {quando && (
           <span className="agdata">
@@ -106,8 +106,8 @@ function Cartao({ c }: Readonly<{ c: Campanha }>) {
           </span>
         )}
         <span className="ccft">
-          <span className={'chip' + (mestre ? ' g' : '')}>{mestre ? t('você mestra') : t('você joga')}</span>
-          {c.arquivada && <span className="chip">{t('arquivada')}</span>}
+          <span className={'chip' + (mestre ? ' g' : '')}>{mestre ? t('Você mestra') : t('Você joga')}</span>
+          {c.arquivada && <span className="chip">{t('Arquivada')}</span>}
         </span>
       </span>
     </button>

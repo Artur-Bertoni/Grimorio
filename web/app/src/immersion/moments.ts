@@ -179,7 +179,7 @@ export function menuImersao(ancora: HTMLElement): void {
   menu(
     ancora,
     t('Imersão'),
-    ORDEM.map((i) => ({ valor: i, rotulo: ROTULO_INTENSIDADE[i], dica: i === agora ? t('agora') : undefined })),
+    ORDEM.map((i) => ({ valor: i, rotulo: ROTULO_INTENSIDADE[i], dica: i === agora ? t('Agora') : undefined })),
     (v) => {
       escolherIntensidade(v as Intensidade)
       aviso(t('Imersão: {{x}}', { x: ROTULO_INTENSIDADE[v as Intensidade] }), 'ok')

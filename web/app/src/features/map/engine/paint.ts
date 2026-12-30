@@ -297,7 +297,7 @@ function textoDaMedida(a: Medida, g0: Grade): { texto: string; passa: boolean } 
       passa = !ve
     }
   }
-  if (a.semCaminho) return { texto: traduz('sem caminho: há parede'), passa: true }
+  if (a.semCaminho) return { texto: traduz('Sem caminho: há parede'), passa: true }
   if (a.contorno) texto += ' · ' + traduz('contornando a parede')
   return { texto, passa }
 }

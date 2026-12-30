@@ -152,13 +152,13 @@ function Campanhas({ p, fechar }: Readonly<{ p: Perfil; fechar: () => void }>) {
             onClick={(e) => abreCampanha(c, fechar, e.currentTarget)}
           >
             <b>{c.nome}</b>
-            <span className="muted sm">{c.sistema || t('sem sistema definido')}</span>
+            <span className="muted sm">{c.sistema || t('Sem sistema definido')}</span>
             <span className="chips">
               <span className={'chip' + (c.papel === 'MESTRE' ? ' g' : '')}>
-                {c.papel === 'MESTRE' ? t('mestra') : t('joga')}
+                {c.papel === 'MESTRE' ? t('Mestra') : t('Joga')}
               </span>
-              {c.comum && <span className="chip">{t('em comum')}</span>}
-              {c.publica && !c.comum && <span className="chip">{t('aberta a jogadores')}</span>}
+              {c.comum && <span className="chip">{t('Em comum')}</span>}
+              {c.publica && !c.comum && <span className="chip">{t('Aberta a jogadores')}</span>}
             </span>
           </button>
         </li>

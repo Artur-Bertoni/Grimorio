@@ -14,6 +14,10 @@
   };
   function semRegex(s){ return s.replace(/[$()*+.?[\\\]^{|}]/g,String.raw`\$&`); }
   globalThis.daApi=function(msg){
+    var s=traduzida(msg);
+    return s?s.charAt(0).toUpperCase()+s.slice(1):s;
+  };
+  function traduzida(msg){
     var d=globalThis.GRIM_TEXTOS?.[lingua()];
     if(!d||!msg)return msg;
     if(d[msg])return d[msg];
@@ -23,7 +27,7 @@
       if(m)return d[k].replace(/\{\{(\d)\}\}/g,function(x,n){ return m[n]||""; }); // NOSONAR
     }
     return msg;
-  };
+  }
   globalThis.marcaIdioma=function(){
     try{
       var m=/^\/(pt|en|es)(?=\/|$)/.exec(location.pathname);

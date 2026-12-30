@@ -202,8 +202,13 @@ jobs:
         run: npm run i18n:site -- --confere
 
   tela:
+    name: tela (${{ matrix.parte }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [campanha, sessao, mapa, ajustes, site]
     defaults:
       run:
         working-directory: scripts/ui-test
@@ -229,7 +234,15 @@ jobs:
           done
           echo "o stub nao subiu"; cat "$RUNNER_TEMP/stub.log"; exit 1
       - name: Teste de tela
-        run: NAVEGADOR=$(command -v google-chrome) node test.mjs
+        env:
+          PARTE: ${{ matrix.parte }}
+          DEBUG: pw:browser
+        run: NAVEGADOR=$(command -v google-chrome) node test.mjs 2> "$RUNNER_TEMP/navegador.log"
+      - name: O que o navegador disse
+        if: failure()
+        run: |
+          grep -vE "gcm|dbus" "$RUNNER_TEMP/navegador.log" | tail -60 || true
+          sudo dmesg | tail -20 || true
 
   acessibilidade:
     runs-on: ubuntu-latest

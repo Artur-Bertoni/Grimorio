@@ -1,5 +1,6 @@
 import { createInstance, type TOptions } from 'i18next'
 import { criaLoja, gravarLocal, lerLocal, useLoja } from '@/shared/state/store'
+import { comMaiuscula } from '@/shared/lib/sentence'
 
 /* ---------- IDIOMAS ---------- */
 
@@ -122,7 +123,9 @@ function padroesDe(idioma: Idioma): Padrao[] {
   return l
 }
 
-export function traduzDaApi(mensagem: string): string {
+export const traduzDaApi = (mensagem: string): string => comMaiuscula(traduzida(mensagem))
+
+function traduzida(mensagem: string): string {
   const idioma = idiomaAgora()
   if (idioma === 'pt' || !mensagem) return mensagem
   if (motor.exists(mensagem)) return t(mensagem)

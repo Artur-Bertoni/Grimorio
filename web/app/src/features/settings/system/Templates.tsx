@@ -138,12 +138,12 @@ function ItemModelo({ m, versao, depois }: Readonly<{ m: Modelo; versao: number;
   return (
     <li className="sis-mod">
       <span className="sis-modcapa" aria-hidden="true">
-        {capa ? <img src={capa} alt="" loading="lazy" /> : <span className="sis-modsem">{t('sem capa')}</span>}
+        {capa ? <img src={capa} alt="" loading="lazy" /> : <span className="sis-modsem">{t('Sem capa')}</span>}
       </span>
       <div className="sis-modtx">
         <b>{m.nome}</b>
         <span className="sis-sub">
-          {m.sistema || t('sem sistema')} · {mb(m.tamanho ?? 0)}
+          {m.sistema || t('Sem sistema')} · {mb(m.tamanho ?? 0)}
         </span>
         {m.descricao && <p className="sm muted m0">{m.descricao}</p>}
       </div>

@@ -145,7 +145,7 @@ function Servicos({ e, recarrega }: Readonly<{ e: Estado; recarrega: () => void 
         <article className="sis-svc">
           <header>
             <b>web</b>
-            <span className="chip ok">{t('no ar')}</span>
+            <span className="chip ok">{t('No ar')}</span>
           </header>
           <p className="sm muted m0">{t('Entrega as páginas do site.')}</p>
           <dl className="sis-dl">
@@ -157,14 +157,14 @@ function Servicos({ e, recarrega }: Readonly<{ e: Estado; recarrega: () => void 
                 </a>
               </dd>
             ) : (
-              <dd className="perigo-tx">{t('não configurado')}</dd>
+              <dd className="perigo-tx">{t('Não configurado')}</dd>
             )}
           </dl>
         </article>
         <article className="sis-svc">
           <header>
             <b>{d.servico || 'api'}</b>
-            <span className="chip ok">{t('no ar')}</span>
+            <span className="chip ok">{t('No ar')}</span>
           </header>
           <p className="sm muted m0">{t('Contas, campanhas, arquivos e tempo real.')}</p>
           <dl className="sis-dl">
@@ -206,7 +206,7 @@ function Servicos({ e, recarrega }: Readonly<{ e: Estado; recarrega: () => void 
         <article className="sis-svc">
           <header>
             <b>{t('Banco')}</b>
-            <span className="chip ok">{t('no ar')}</span>
+            <span className="chip ok">{t('No ar')}</span>
           </header>
           <p className="sm muted m0">{t('Contas, campanhas, guia, mesa, fichas e mapas.')}</p>
           <dl className="sis-dl">
@@ -254,7 +254,7 @@ function Servicos({ e, recarrega }: Readonly<{ e: Estado; recarrega: () => void 
           <header>
             <b>{t('Volume')}</b>
             <span className={'chip' + (volPc >= 90 ? ' b' : ' ok')}>
-              {(a.total ?? 0) > 0 ? t('{{volPc}}% usado', { volPc }) : t('sem medida')}
+              {(a.total ?? 0) > 0 ? t('{{volPc}}% usado', { volPc }) : t('Sem medida')}
             </span>
           </header>
           <p className="sm muted m0">{t('Índice de busca, miniaturas e cache.')}</p>

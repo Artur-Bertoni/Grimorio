@@ -107,8 +107,9 @@ async function painelDoQuadro() {
   await pausa(500);
   ok((await escala()) > z0 * 1.05, 'ctrl + scroll aproxima o quadro');
   await pg.locator('[data-z="0"]').click();
-  await pausa(700);
-  ok(Math.abs((await escala()) - z0) < 0.02, 'enquadrar volta ao zoom de tudo');
+  await pg.waitForFunction((z) => Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('#cv')).transform).a - z) < 0.02, z0, { timeout: 5000 }).catch(() => {});
+  const zf = await escala();
+  ok(Math.abs(zf - z0) < 0.02, 'enquadrar volta ao zoom de tudo', { z0, zf });
 
   const outro = await novoContexto();
   await outro.ctx.addInitScript(() => localStorage.setItem('grim_fx', '0'));

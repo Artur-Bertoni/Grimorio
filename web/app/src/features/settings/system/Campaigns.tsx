@@ -120,7 +120,7 @@ export function CampanhasDoSistema() {
                     <td data-rot="">
                       <b>{c.nome}</b>
                       <span className="sis-sub">
-                        {c.sistema || t('sem sistema')}
+                        {c.sistema || t('Sem sistema')}
                         {c.arquivada && ' · ' + t('arquivada')}
                       </span>
                     </td>
@@ -128,7 +128,7 @@ export function CampanhasDoSistema() {
                       {mestres.length ? (
                         juntaLista(mestres)
                       ) : (
-                        <span className="chip b">{t('sem {{mestre}}', { mestre: vmin('mestre') })}</span>
+                        <span className="chip b">{t('Sem {{mestre}}', { mestre: vmin('mestre') })}</span>
                       )}
                     </td>
                     <td className="num" data-rot={Vm('jogadores')}>

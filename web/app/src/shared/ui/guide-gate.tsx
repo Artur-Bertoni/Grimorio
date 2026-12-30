@@ -3,7 +3,7 @@ import { useIsPresent } from 'motion/react'
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react'
 import type { Direcao } from '@/shared/navigation/routes'
 import { Troca } from './stage'
-import { carregaGuia, useGuia, type Guia } from '@/shared/state/guide'
+import { MSG_FORMATO_ANTIGO, carregaGuia, useGuia, type Guia } from '@/shared/state/guide'
 import { carregaCatalogo } from '@/shared/state/catalog'
 import { campanhaAtual, useApp } from '@/shared/state/state'
 import { focar } from '@/shared/layers/focus'
@@ -13,7 +13,7 @@ import { Cabeca } from './page'
 const PARADA: Direcao = { tipo: 'nenhuma' }
 
 function Falhou({ erro, cid }: Readonly<{ erro: string; cid: number }>) {
-  const antigo = erro.includes('formato antigo')
+  const antigo = erro === MSG_FORMATO_ANTIGO()
   function tenta(): void {
     const c = campanhaAtual()
     carregaGuia(cid, { nome: c?.nome ?? '', sistema: c?.sistema ?? '' }).catch(() => undefined)

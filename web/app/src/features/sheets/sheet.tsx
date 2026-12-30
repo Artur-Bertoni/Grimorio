@@ -473,7 +473,7 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: CtxFicha; toks: TokenDaFicha
       l.map((m) => ({
         id: m.id,
         nome: m.nome,
-        sub: m.ativo ? traduz('os {{jogadores}} veem agora', { jogadores: vmin('jogadores') }) : '',
+        sub: m.ativo ? traduz('Os {{jogadores}} veem agora', { jogadores: vmin('jogadores') }) : '',
       })),
       '',
     )
@@ -502,8 +502,8 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: CtxFicha; toks: TokenDaFicha
       const itens = ts.map((e) => {
         const d = e.dados ?? {}
         let sub = ''
-        if (mestre && d.fichaId != null) sub = traduz('ligado a outra {{ficha}}', { ficha: vmin('ficha') })
-        else if (e.visivel === false) sub = traduz('oculto')
+        if (mestre && d.fichaId != null) sub = traduz('Ligado a outra {{ficha}}', { ficha: vmin('ficha') })
+        else if (e.visivel === false) sub = traduz('Oculto')
         return { id: e.id, nome: d.nome || Vm('token'), sub, img: d.img ? IMG(d.img, 'mini') : '' }
       })
       const vazio = mestre
@@ -563,8 +563,8 @@ function Tokens({ x, toks, carrega }: Readonly<{ x: CtxFicha; toks: TokenDaFicha
               <span className="cresce">
                 <b>{nome}</b>
                 <span className="muted sm"> · {onde}</span>{' '}
-                {mestre && !t.visivel && <span className="chip">{traduz('oculto')}</span>}{' '}
-                {!t.vinculo && <span className="chip">{traduz('não segue a ficha')}</span>}
+                {mestre && !t.visivel && <span className="chip">{traduz('Oculto')}</span>}{' '}
+                {!t.vinculo && <span className="chip">{traduz('Não segue a ficha')}</span>}
               </span>
               {t.podeSoltar && (
                 <button
@@ -884,7 +884,7 @@ function escolheTipo(
   const itens: ItemMenu[] = FICHA_TIPOS().map(([valor, rotulo]) => ({
     valor,
     rotulo,
-    dica: valor === atual ? traduz('o tipo de agora') : undefined,
+    dica: valor === atual ? traduz('O tipo de agora') : undefined,
     desligado: valor === atual,
   }))
   if (remover) itens.push({ valor: 'rm', rotulo: traduz('Remover o campo'), perigo: true })

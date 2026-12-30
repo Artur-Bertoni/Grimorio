@@ -30,7 +30,7 @@ function Item({ tp, x, daSessao }: Readonly<{ tp: TipoElenco; x: ItemElenco; daS
         {on ? '✓' : ''}
       </span>
       <span className="cresce">{x.nome}</span>
-      {daSessao && <span className="mini">{t('nesta {{sessao}}', { sessao: vmin('sessao') })}</span>}
+      {daSessao && <span className="mini">{t('Nesta {{sessao}}', { sessao: vmin('sessao') })}</span>}
     </button>
   )
 }

@@ -193,11 +193,18 @@ export default async function areaBiblioteca() {
   await espera(1500);
   ok((await pg.locator('#pCanvas canvas').count()) === 1, 'o leitor desenha a pagina');
   ok((await pg.locator('#pTot').innerText()) === '3', 'o leitor sabe quantas paginas tem');
+  await pg.evaluate(() => {
+    const palco = document.querySelector('#pCanvas');
+    const v = (globalThis.__virada = { juntas: 0, dir: '' });
+    new MutationObserver(() => {
+      const n = palco.querySelectorAll('canvas').length;
+      if (n > v.juntas) Object.assign(v, { juntas: n, dir: palco.dataset.dir });
+    }).observe(palco, { childList: true, subtree: true, attributes: true });
+  });
   await pg.locator('#pNext').click();
-  await pausa(150);
-  ok((await pg.locator('#pCanvas canvas').count()) === 2 && (await pg.locator('#pCanvas').getAttribute('data-dir')) === 'f',
-    'virar a pagina mantem a velha durante a animacao e sabe a direcao');
-  await pausa(900);
+  await pg.waitForFunction(() => globalThis.__virada.juntas > 1 && document.querySelectorAll('#pCanvas canvas').length === 1, null, { timeout: 8000 }).catch(() => {});
+  const virada = await pg.evaluate(() => globalThis.__virada);
+  ok(virada.juntas === 2 && virada.dir === 'f', 'virar a pagina mantem a velha durante a animacao e sabe a direcao', virada);
   ok((await pg.locator('#pCanvas canvas').count()) === 1 && (await pg.locator('#pNum').inputValue()) === '2', 'depois da virada sobra so a pagina nova');
   await pg.keyboard.press('ArrowLeft');
   await pausa(900);

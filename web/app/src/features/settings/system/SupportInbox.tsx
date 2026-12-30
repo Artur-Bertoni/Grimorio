@@ -127,9 +127,9 @@ export function MensagensDeSuporte() {
                 {x.autor} · {dataHora(x.em)}
               </span>
               <span className={'chip' + (x.enviado ? ' ok' : '')}>
-                {x.enviado ? traduz('enviado') : traduz('só registrado')}
+                {x.enviado ? traduz('Enviado') : traduz('Só registrado')}
               </span>
-              {x.resolvido && <span className="chip">{traduz('resolvida')}</span>}
+              {x.resolvido && <span className="chip">{traduz('Resolvida')}</span>}
             </header>
             {x.contato && <p className="sm">{traduz('Responder para: {{contato}}', { contato: x.contato })}</p>}
             <p>{x.mensagem}</p>

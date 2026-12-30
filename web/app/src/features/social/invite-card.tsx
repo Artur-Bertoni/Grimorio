@@ -54,7 +54,7 @@ export function CartaoDoConvite({ c, minha }: Readonly<{ c: ConviteNaConversa; m
       {c.capa && <img className="sclcvimg" src={'/api/descobrir/' + c.id + '/capa?mini=1'} alt="" loading="lazy" />}
       <span className="eyebrow m0">{minha ? t('Você convidou para') : t('Convite para jogar')}</span>
       <b className="sclcvnome">{c.nome}</b>
-      <span className="muted sm">{c.sistema || t('sem sistema definido')}</span>
+      <span className="muted sm">{c.sistema || t('Sem sistema definido')}</span>
       {!minha && (
         <span className="linha">
           <button

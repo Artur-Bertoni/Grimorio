@@ -191,7 +191,7 @@ function Cabecalho({ s, modo, troca }: Readonly<{ s: SessaoGuia; modo: Modo; tro
       <h1 tabIndex={-1}>{s.titulo}</h1>
       <BotaoGuia />
       <Progresso s={s} />
-      {s.status === 'encerrada' && <span className="chip enc">{t('encerrada')}</span>}
+      {s.status === 'encerrada' && <span className="chip enc">{t('Encerrada')}</span>}
       <span className="esp" />
       <div className="bbacoes">
         {modo === 'canvas' && (

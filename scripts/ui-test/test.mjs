@@ -22,7 +22,26 @@ import languages from './areas/languages.mjs';
 
 const AREAS = { quality, campaigns, campaignHome, cast, table, sheets, library, session, map, settings, system, social, install, visitor, schedule, moderation, languages, guides, site, shell };
 
-const so = (process.env.AREAS || '').split(',').filter(Boolean);
+/* ---------- AS PARTES DO CI (PARTE=mapa) ---------- */
+
+const PARTES = {
+  campanha: ['quality', 'campaigns', 'campaignHome', 'cast', 'table', 'sheets'],
+  sessao: ['library', 'session'],
+  mapa: ['map', 'shell'],
+  ajustes: ['settings', 'system', 'social', 'install', 'visitor'],
+  site: ['schedule', 'moderation', 'languages', 'guides', 'site'],
+};
+
+const { PARTE } = process.env;
+const nasPartes = new Set(Object.values(PARTES).flat());
+const semParte = Object.keys(AREAS).filter((a) => !nasPartes.has(a));
+const so = PARTE ? PARTES[PARTE] : (process.env.AREAS || '').split(',').filter(Boolean);
+const semNome = (so || [PARTE]).filter((a) => !AREAS[a]);
+if (semParte.length || semNome.length) {
+  console.error('Area fora de PARTES: ' + (semParte.join(', ') || 'nenhuma') + '. Area ou parte que nao existe: ' + (semNome.join(', ') || 'nenhuma') + '.');
+  process.exit(2);
+}
+
 for (const [nome, roda] of Object.entries(AREAS)) {
   if (so.length && !so.includes(nome)) continue;
   await roda(); // NOSONAR

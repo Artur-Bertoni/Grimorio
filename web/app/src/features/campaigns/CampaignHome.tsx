@@ -134,7 +134,7 @@ function Cabecalho({ c, cid }: Readonly<{ c: CampanhaGuia; cid: number }>) {
                 muda={(v) => muda({ sistema: v })}
               />
             ) : (
-              c.sistema || traduz('sistema não definido')
+              c.sistema || traduz('Sistema não definido')
             )}
           </p>
           <div className="titlinha">
@@ -445,7 +445,7 @@ function Secao({ s, i, origem, ordem, cabeca, alca }: Readonly<PropsSecao>) {
   const raiz = useRef<HTMLElement>(null)
   const nivel = useNivel()
   const k = 'sec:' + s.id
-  const titulo = s.titulo || traduz('sem título')
+  const titulo = s.titulo || traduz('Sem título')
 
   const ed = useBloco(k, raiz, {
     abre: () => {
@@ -633,7 +633,7 @@ function Esqueleto({ cid }: Readonly<{ cid: number }>) {
   const c = useApp((e) => e.campanhas.find((x) => x.id === cid))
   return (
     <>
-      <Cabeca eyebrow={c?.sistema || traduz('sistema não definido')} titulo={c?.nome || traduz('Sem título')} />
+      <Cabeca eyebrow={c?.sistema || traduz('Sistema não definido')} titulo={c?.nome || traduz('Sem título')} />
       <CarregandoLista />
     </>
   )

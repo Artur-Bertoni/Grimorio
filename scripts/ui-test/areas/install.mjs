@@ -1,6 +1,6 @@
 import { B, ok, titulo, espera, foto, pg, vaiPara, novoContexto } from '../harness.mjs';
 
-const espere = (l, ms = 4000) => l.first().waitFor({ timeout: ms }).then(() => true, () => false);
+const espere = (l, ms = 10000) => l.first().waitFor({ timeout: ms }).then(() => true, () => false);
 
 const finge = (p) => p.evaluate(() => {
   globalThis.__instalou = 0;

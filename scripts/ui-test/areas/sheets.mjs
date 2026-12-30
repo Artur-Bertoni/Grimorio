@@ -224,8 +224,8 @@ async function dadosERolagens() {
   await espera(1800);
   r = await rolagens();
   await mostrou('#ddN', r[0]?.valor);
-  await pg.waitForFunction(() => /fechada/.test(document.querySelector('#ddLeg')?.textContent ?? '') && /=/.test(document.querySelector('#ddDet')?.textContent ?? ''), null, { timeout: 9000 }).catch(() => {});
-  ok(r[0]?.formula === '2d6+3' && r[0].publica === false && /fechada/.test(await pg.locator('#ddLeg').innerText()), 'so eu vejo rola fechada', r[0]);
+  await pg.waitForFunction(() => /fechada/i.test(document.querySelector('#ddLeg')?.textContent ?? '') && /=/.test(document.querySelector('#ddDet')?.textContent ?? ''), null, { timeout: 9000 }).catch(() => {});
+  ok(r[0]?.formula === '2d6+3' && r[0].publica === false && /fechada/i.test(await pg.locator('#ddLeg').innerText()), 'so eu vejo rola fechada', r[0]);
   ok(/=/.test(await pg.locator('#ddDet').innerText()), 'mostra os dados que sairam');
   await pg.locator('[data-vis="1"]').click();
   await ctx.request.post(B + '/__rolagem-de-outro/1');

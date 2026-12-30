@@ -323,7 +323,7 @@ function Lista() {
                   key={a.id}
                   p={a}
                   abre={() => void abreConversa(a.id)}
-                  rotulo={a.online ? traduz('online agora') : undefined}
+                  rotulo={a.online ? traduz('Online agora') : undefined}
                 />
               ))}
             </ul>

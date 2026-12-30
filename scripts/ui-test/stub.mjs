@@ -1058,7 +1058,7 @@ function conversaStub(c) {
   if (a) a.naoLidas = 0;
   const o = ST.social.outras.find(x => x.id === Number(c.m[1]));
   if (o) o.naoLidas = 0;
-  envia(c.res, 200, { mensagens: [...l].reverse(), mais: false, podeEscrever: !o || o.podeEscrever });
+  envia(c.res, 200, { mensagens: l, mais: false, podeEscrever: !o || o.podeEscrever });
 }
 function mandaMensagemStub(c) {
   const id = Number(c.m[1]);

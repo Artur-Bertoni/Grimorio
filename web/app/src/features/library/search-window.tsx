@@ -308,7 +308,7 @@ function Conteudo({
               fonte={traduz('Regra')}
               classe="reg"
               titulo={r.t}
-              sub={traduz('resumo de mesa')}
+              sub={traduz('Resumo de mesa')}
               trecho={r.x}
               q={q}
               faz={fazDe(base + i)}
@@ -362,7 +362,7 @@ function Conteudo({
             fonte={refDoc(x.ab, x.p)}
             classe={x.canon ? 'canon' : ''}
             titulo={x.s || traduz('(sem seção)')}
-            sub={x.canon ? traduz('página canônica desse termo') : traduz('ler a página')}
+            sub={x.canon ? traduz('Página canônica desse termo') : traduz('Ler a página')}
             trecho={x.sn}
             q={q}
             faz={fazDe(baseLivros + i)}

@@ -322,7 +322,7 @@ function BlocoParado({ b, mestre }: Readonly<{ b: BlocoCena; mestre: boolean }>)
           {itensDe<ItemAvancar>(b).map((a, j) => (
             <li key={j} /* NOSONAR */>
               {a.tipo && a.tipo !== 'nota' && (
-                <span className={'tag ' + a.tipo}>{a.tipo === 'forcado' ? traduz('obrigatório') : a.tipo}</span>
+                <span className={'tag ' + a.tipo}>{a.tipo === 'forcado' ? traduz('Obrigatório') : a.tipo}</span>
               )}
               {a.t}
               {!!a.sub?.length && (
@@ -959,7 +959,7 @@ export function CamposCena({ s, c }: Readonly<{ s: SessaoGuia; c: CenaGuia }>) {
           muda({ forcado: !c.forcado })
         }}
       >
-        {traduz('obrigatória')}
+        {traduz('Obrigatória')}
       </button>
     </>
   )
@@ -972,7 +972,7 @@ export function MarcasCena({ s, c }: Readonly<{ s: SessaoGuia; c: CenaGuia }>) {
       <span className="mini" style={{ borderColor: terr.cor, ['--cor' as string]: terr.cor }}>
         {terr.nome}
       </span>
-      {!!c.forcado && <span className="mini f">{traduz('obrigatória')}</span>}
+      {!!c.forcado && <span className="mini f">{traduz('Obrigatória')}</span>}
     </>
   )
 }

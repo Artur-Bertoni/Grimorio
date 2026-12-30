@@ -342,7 +342,7 @@ export function IniciativaMestre({ s }: Readonly<{ s: SessaoGuia }>) {
           >
             <b>{semValor(x.v) ? '–' : x.v}</b>
             <span>{x.nome}</span>
-            {x.oc && <i>{traduz('oculto')}</i>}
+            {x.oc && <i>{traduz('Oculto')}</i>}
           </button>
         ))}
         {!ordem.length && <span className="muted sm">{traduz('Ninguém na ordem ainda.')}</span>}

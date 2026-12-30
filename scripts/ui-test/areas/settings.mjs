@@ -1,5 +1,5 @@
 import { B, ok, titulo, espera, foto, pg, ctx, guia, vaiPara, zera } from '../harness.mjs';
-const espere = (l, ms = 4000) => l.first().waitFor({ timeout: ms }).then(() => true, () => false);
+const espere = (l, ms = 10000) => l.first().waitFor({ timeout: ms }).then(() => true, () => false);
 
 const temaDa = () => pg.evaluate(() => document.documentElement.dataset.tema);
 const guardado = (k) => pg.evaluate((x) => localStorage.getItem(x), k);

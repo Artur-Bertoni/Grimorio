@@ -124,7 +124,7 @@ function Importar({ fechar }: Readonly<{ fechar: () => void }>) {
         }}
       >
         {mapa ? <img src={mapa.url} alt="" /> : <b>{lendo ? t('Lendo o arquivo…') : t('Escolher o arquivo')}</b>}
-        <span>{mapa ? t('Trocar o arquivo') : t('ou solte ele aqui: .dd2vtt ou .uvtt')}</span>
+        <span>{mapa ? t('Trocar o arquivo') : t('Ou solte ele aqui: .dd2vtt ou .uvtt')}</span>
       </button>
       <input
         ref={campo}

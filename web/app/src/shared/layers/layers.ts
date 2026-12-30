@@ -1,6 +1,7 @@
 import { emite } from '@/immersion/bus'
 import type { ReactNode } from 'react'
 import { criaLoja, useLoja } from '@/shared/state/store'
+import { comMaiuscula } from '@/shared/lib/sentence'
 
 export type OpcoesJanela = {
   larga?: boolean
@@ -170,7 +171,7 @@ export function anunciar(texto: string, urgente = false): void {
 }
 
 export function aviso(msg: string, tipo?: Aviso['tipo']): void {
-  const m = String(msg ?? '')
+  const m = comMaiuscula(String(msg ?? ''))
   const t = tipo ?? tipoDoAviso(m)
   poeAviso({ id: ++proximo, msg: m, tipo: t, duracao: duracaoAviso(m) })
   if (t === 'erro') {
@@ -188,7 +189,7 @@ export function avisoAcao(
   lojaAvisos.set((e) => ({ lista: e.lista.filter((x) => !x.acao) }))
   poeAviso({
     id: ++proximo,
-    msg,
+    msg: comMaiuscula(msg),
     tipo: o.tipo ?? '',
     duracao: o.duracao ?? duracaoAviso(msg, 8000),
     acao: { rotulo, faz },

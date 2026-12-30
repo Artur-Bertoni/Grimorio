@@ -47,9 +47,9 @@ export function CartaoTema({
       {situacao && <span className="tsit">{situacao}</span>}
       {algumaEtiqueta && (
         <span className="tetqs">
-          {etiquetas.escolhido && <span className="tesc">{traduz('escolhido')}</span>}
-          {etiquetas.sugerido && <span className="tsug">{traduz('sugerido')}</span>}
-          {etiquetas.seu && <span className="tseu">{traduz('seu tema')}</span>}
+          {etiquetas.escolhido && <span className="tesc">{traduz('Escolhido')}</span>}
+          {etiquetas.sugerido && <span className="tsug">{traduz('Sugerido')}</span>}
+          {etiquetas.seu && <span className="tseu">{traduz('Seu tema')}</span>}
         </span>
       )}
     </>

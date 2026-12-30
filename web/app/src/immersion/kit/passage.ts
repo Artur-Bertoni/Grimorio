@@ -28,14 +28,28 @@ export type Passagem = {
 
 type Passa = (dt: number, w: number, h: number, t: number) => void
 
-const RITMO = { normal: 0.78, combate: 1, descanso: 0.65, luto: 0.6 } as const
-const ESPERA = [40, 95] as const
+const RITMO = { normal: 0.5, combate: 0.64, descanso: 0.42, luto: 0.38 } as const
+const LENTO = 0.64
+const ESPERA = [110, 240] as const
+const PRIMEIRA = [50, 110] as const
+const APAGA = 0.42
 const FORCA = { epico: 0.55, equilibrado: 0.42 } as const
 
 /* ---------- NAO PASSA NADA COM A PESSOA OCUPADA ---------- */
 
 function ocupada(): boolean {
   return !!document.querySelector('.ov, dialog[open]') || !!document.activeElement?.matches('input,textarea,select')
+}
+
+/* ---------- AS CORES DELAS, MAIS APAGADAS QUE AS DO TEMA ---------- */
+
+export function apaga(cor: string, quanto = APAGA): string {
+  const n = cor.match(/[\d.]+/g)?.map(Number) ?? []
+  const [r, g, b, a] = n
+  if (!cor.startsWith('rgb') || r === undefined || g === undefined || b === undefined) return cor
+  const cinza = r * 0.3 + g * 0.59 + b * 0.11
+  const [x, y, z] = [r, g, b].map((v) => Math.round(v + (cinza - v) * quanto))
+  return `rgb(${x} ${y} ${z} / ${a ?? 1})`
 }
 
 /* ---------- CHAMAR AGORA (BESTIARIO) ---------- */
@@ -71,9 +85,10 @@ function toca(o: Passagem, antes: number, agora: number): void {
 /* ---------- UMA, OU VARIAS QUE SE REVEZAM ---------- */
 
 export function passagem(c: ContextoAmbiente, ...lista: [Passagem, ...Passagem[]]): Passa {
-  const [de, ate] = lista[0].primeira ?? [14, 30]
+  const [de, ate] = lista[0].primeira ?? PRIMEIRA
   let falta = sorte(de, ate)
   let andou = -1
+  let relogio = 0
   let lado: 1 | -1 = 1
   let sorteio = 0
   let vistas = chamadas
@@ -88,7 +103,7 @@ export function passagem(c: ContextoAmbiente, ...lista: [Passagem, ...Passagem[]
     o.comeca?.(w, h)
   }
 
-  return (dt, w, h, t) => {
+  return (dt, w, h) => {
     if (c.intensidade === 'minimo' || c.densidade <= 0 || w < Math.min(480, innerWidth * 0.8)) return
     if (vistas !== chamadas) {
       vistas = chamadas
@@ -106,6 +121,8 @@ export function passagem(c: ContextoAmbiente, ...lista: [Passagem, ...Passagem[]
       return
     }
     const o = lista[qual] ?? lista[0]
+    const devagar = dt * LENTO
+    relogio += devagar
     const antes = andou / o.dura || -1
     andou += dt * RITMO[c.clima()]
     const p = andou / o.dura
@@ -126,7 +143,7 @@ export function passagem(c: ContextoAmbiente, ...lista: [Passagem, ...Passagem[]
     g.setTransform(c.dpr, 0, 0, c.dpr, 0, 0)
     g.clearRect(0, 0, w, h)
     g.save()
-    o.desenha({ ctx: g, w, h, t, dt, p, lado, sorteio })
+    o.desenha({ ctx: g, w, h, t: relogio, dt: devagar, p, lado, sorteio })
     g.restore()
     c.ctx.save()
     c.ctx.globalAlpha = o.forca?.(p) ?? (c.intensidade === 'epico' ? FORCA.epico : FORCA.equilibrado)
@@ -146,7 +163,7 @@ export function comPassagem(
   return (c) => {
     const pintor = fabrica(c)
     if (c.densidade <= 0 || c.intensidade === 'minimo') return pintor
-    const passa = monta(c)
+    const passa = monta({ ...c, cor: (token, a) => apaga(c.cor(token, a)) })
     let w = c.w
     let h = c.h
     return {

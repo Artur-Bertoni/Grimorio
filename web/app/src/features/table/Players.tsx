@@ -75,7 +75,7 @@ export function Jogadores({ cid }: Readonly<{ cid: number }>) {
                   <span className={'chip' + (m.papel === 'MESTRE' ? ' g' : '')}>
                     {m.papel === 'MESTRE' ? vmin('mestre') : vmin('jogador')}
                   </span>
-                  {m.usuarioId === eu && <span className="chip">{t('você')}</span>}
+                  {m.usuarioId === eu && <span className="chip">{t('Você')}</span>}
                 </span>
               </span>
             </button>

@@ -166,7 +166,7 @@ function TemaSugerido() {
         value={tema}
         onChange={(e) => escolheTema(e.target.value)}
       >
-        <option value="">{t('sem sugestão')}</option>
+        <option value="">{t('Sem sugestão')}</option>
         {gruposDeTemas(nomeDosFestivos()).map(({ id: grupo, nome, ks }) => (
           <optgroup key={grupo} label={nome}>
             {opcoes

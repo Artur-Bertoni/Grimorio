@@ -644,6 +644,9 @@ públicas mandam `site:{pagina}` por `POST /api/publico/visita` (sem conta, a ú
   `nota` opcional. O perfil de outra pessoa tem a caixa *Mandar uma mensagem* (`#pfConversa`), que abre a conversa. A barra
   Amigos também abre nas páginas públicas (o `#btnAmigos` do topo do site, `js/site-social.js` e `/app/social.js`): o CSS
   do app entra escopado em `#sclSite` (`styles/site-social.css`, pelo plugin `painelDoSite` do `vite.config.ts`).
+- **Emojis e rolagem da conversa** (30/12/2026): a lista de mensagens é quem rola (`.sclmsgs`), abre no fim e fica nele enquanto a pessoa não
+  sobe (`useFimDaConversa`, em `chat-view.tsx`). Os emojis são os do próprio aparelho, sem biblioteca: `emojis.ts` tem os grupos, com o nome
+  nos três idiomas (a busca e o leitor de tela usam), e os últimos usados ficam em `grim_emojis`.
 - **Conversa cifrada** (28/12/2026): o texto de `mensagem_chat` e `mensagem_grupo` passa por `TextoCifrado` (conversor JPA
   com o `CifraDeConfig`, a mesma `CHAVE_CONFIG` dos segredos), e `CifraDasConversas` cifra no boot o que estiver em claro.
   Sem a chave (na máquina), fica em claro; trocar a chave deixa as conversas antigas ilegíveis.
@@ -1173,6 +1176,8 @@ imagem passa por esse orçamento.
   por `substring(0, n)`/`slice(0, n)`, que partiam o emoji no limite e deixavam meia letra; a primeira letra de um nome é
   `primeiraLetra`, não `charAt(0)`. **Ordem por papel é a do enum, em Java**: no banco o papel é texto e `JOGADOR` vinha
   antes de `MESTRE`. **Limite "guardar as N mais novas" conta dentro da campanha**, nunca pelo id, que é global.
+- **Toda frase que aparece na tela começa em maiúscula** (pedido do dono, 30/12/2026): etiqueta e estado inclusive. A mensagem da api, o aviso e o
+  `ErroAoCarregar` passam por `comMaiuscula` (`shared/lib/sentence.ts`; no site, pelo `daApi`), então o Java pode continuar em minúscula.
 - **Texto novo nasce nos três idiomas, no mesmo trabalho** (pedido do dono, 29/12/2026): no app, nas páginas públicas, nos e-mails e
   avisos, nos guias e na nota de Novidades. Data, número, hora e medida nunca se formatam à mão (ver "Idiomas").
 - **Nada de texto fixo de nenhum sistema de RPG.** O app é
@@ -1382,11 +1387,12 @@ estão em `docs/immersion/CONTRACT.md`; o mapa e o passo a passo de tema ou efei
   guardada, para o ambiente. Figura nova nunca é desenho chapado.
 - **A imersão é um extra e nunca atrapalha o uso** (decisão do dono, 30/12/2026): fundo com pequenos achados, devagar, pouco
   saturado e pouco volumoso; nada que tome a tela, roube a atenção ou deixe o texto difícil de ler. Os freios são centrais:
-  `FORCA`, `RITMO` e `ESPERA` em `kit/passage.ts`, `FORCA`, `RITMO` e `DEMORA` em `block-scene.ts`, e `discreto()` no shader.
+  `FORCA`, `RITMO`, `LENTO`, `ESPERA` e `APAGA` (a saturação) em `kit/passage.ts`, `FORCA`, `RITMO` e `DEMORA` em `block-scene.ts`, e `discreto()` no shader.
   Efeito novo se confere com a tela cheia de conteúdo, não só com o fundo vazio.
 - **Todos os temas são igualmente imersivos** (decisão do dono, 30/12/2026): a régua é céu, cenário na borda ou no pé, três
   passagens que se revezam e efeito ao passar o mouse; só os festivos podem ir além, com figura em 3D no cenário.
-- **Passagens** (`kit/passage.ts`): de tempos em tempos (40 a 95 s) algo cruza o fundo, três por tema, em
+- **Passagens** (`kit/passage.ts`): de tempos em tempos (110 a 240 s; a primeira, 50 a 110 s; mais raras, lentas e apagadas
+  desde 30/12/2026, pedido do dono) algo cruza o fundo, três por tema, em
   `themes/{pasta}/passes.ts` (`comPassagem` liga ao ambiente). Só no Épico e no Equilibrado, na tela inteira, nunca nas prévias, e nenhuma
   começa com um campo em foco ou uma janela aberta. O que ela desenha vai para uma folha à parte, posta no fundo com menos força.
   Cada uma pode ter um som bem baixo, que só toca com a trilha do mundo tocando. Figura atrás de texto solto se apaga
@@ -1751,7 +1757,11 @@ isso `/api/admin` e `/midia` davam 500 e o app compilava e subia normal).
 
 **CI** (`.github/workflows/tests.yml`): a cada push na `main` o teste de API roda pela imagem do web
 contra H2 e contra Postgres (container de serviço), falha se o boot deixar erro de DDL no log ou se a api subir com a
-configuração pela metade, e o teste de tela roda no Chrome do runner, depois de construir o app. O job `varredura` roda
+configuração pela metade, e o teste de tela roda no Chrome do runner, depois de construir o app, dividido em cinco partes
+paralelas (`PARTES`, em `test.mjs`; `PARTE=mapa node test.mjs` roda uma): em sequência passava dos 20 minutos do job no Chrome do runner,
+que desenha sem placa de vídeo. Área nova entra numa parte, senão o roteiro nem começa. Em 29 e 30/12/2026 a página também caiu lá
+("Page crashed", na troca de tema de `settings`), sem causa achada: não se repete no mesmo Chrome 159 em container, com a memória
+estável. Se voltar, o passo "O que o navegador disse" mostra o log do Chrome e o do sistema. O job `varredura` roda
 gitleaks (histórico inteiro; falso positivo, como um id inventado num teste, entra pela digital em `.github/gitleaksignore`,
 porque o histórico não muda), osv-scanner (falha com nota 7 ou mais) e semgrep (`p/default`, falha com ERROR, com o
 `web/Dockerfile`; o da api fica fora porque a imagem começa como root de propósito, e o passo `Containers sem root` do job

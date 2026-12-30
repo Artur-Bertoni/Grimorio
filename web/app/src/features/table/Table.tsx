@@ -419,7 +419,7 @@ function Evidencias({ cid, mestre }: Readonly<{ cid: number; mestre: boolean }>)
                     <img src={IMG(x.img, 'mini')} alt="" loading="lazy" />
                   </button>
                 ) : (
-                  <div className="evno">{t('sem imagem')}</div>
+                  <div className="evno">{t('Sem imagem')}</div>
                 )}
                 <figcaption>
                   <b>{x.nome}</b>
@@ -486,7 +486,7 @@ function QuemEQuem() {
                   <img src={IMG(x.img, 'mini')} alt="" loading="lazy" />
                 </button>
               ) : (
-                <div className="ci">{t('sem imagem')}</div>
+                <div className="ci">{t('Sem imagem')}</div>
               )}
               <div className="cb">
                 <b>{x.nome}</b>
@@ -710,10 +710,10 @@ function Notas({ cid }: Readonly<{ cid: number }>) {
       .then((r) => {
         if (!vivo) return
         if (typeof r?.texto === 'string' && !mexeu.current) setTexto(r.texto)
-        setEstado(t('na sua conta'))
+        setEstado(t('Na sua conta'))
       })
       .catch(() => {
-        if (vivo) setEstado(t('guardado só neste aparelho'))
+        if (vivo) setEstado(t('Guardado só neste aparelho'))
       })
     return () => {
       vivo = false
@@ -733,10 +733,10 @@ function Notas({ cid }: Readonly<{ cid: number }>) {
 
   function salva(): void {
     gravarLocal(chave, texto)
-    setEstado(t('salvando…'))
+    setEstado(t('Salvando…'))
     api('/api/c/' + cid + '/notas', { method: 'PUT', body: { texto } })
-      .then(() => setEstado('salvo'))
-      .catch(() => setEstado(t('não consegui salvar na conta, ficou neste aparelho')))
+      .then(() => setEstado(t('Salvo')))
+      .catch(() => setEstado(t('Não consegui salvar na conta, ficou neste aparelho')))
   }
 
   function padrao(): void {

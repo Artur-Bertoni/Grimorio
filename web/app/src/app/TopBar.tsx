@@ -283,7 +283,7 @@ export function Topo() {
 
   function abreMaisAcoes(e: MouseEvent<HTMLButtonElement>): void {
     const itens: { valor: string; rotulo: string; dica?: string }[] = [
-      { valor: 'trilha', rotulo: t('Trilha sonora'), dica: tocando ? t('tocando') : undefined },
+      { valor: 'trilha', rotulo: t('Trilha sonora'), dica: tocando ? t('Tocando') : undefined },
       { valor: 'dados', rotulo: t('Dados e rolagens') },
       { valor: 'imersao', rotulo: t('Imersão'), dica: ROTULO_INTENSIDADE[intensidadeAgora()] },
       { valor: 'idioma', rotulo: t('Idioma'), dica: NOMES_DOS_IDIOMAS[idiomaAgora()] },

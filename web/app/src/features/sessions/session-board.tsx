@@ -261,7 +261,7 @@ function Cartao({ sid, c, arrastando }: Readonly<{ sid: string; c: CenaGuia; arr
           rotulo={traduz('Marcar a {{cena}} {{titulo}} como feita', { cena: vmin('cena'), titulo })}
         />
         <span className="cn">{n}</span>
-        {!!c.forcado && <span className="mini f">{traduz('obrigatória')}</span>}
+        {!!c.forcado && <span className="mini f">{traduz('Obrigatória')}</span>}
       </div>
       <div className="ct">
         <button

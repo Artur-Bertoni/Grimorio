@@ -155,6 +155,23 @@ export function IconeConversa() {
   )
 }
 
+export function IconeEmoji() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M8.3 14.2a4.4 4.4 0 0 0 7.4 0M9.2 9.7v.2M14.8 9.7v.2" />
+    </svg>
+  )
+}
+
 export function IconeAlerta() {
   return (
     <svg

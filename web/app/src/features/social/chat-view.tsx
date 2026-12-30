@@ -3,10 +3,15 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { CarregandoLista } from '@/shared/ui/loading'
 import { ErroAoCarregar } from '@/shared/ui/load-error'
 import { BotaoMais } from '@/shared/ui/item-menu'
+import { IconeEmoji } from '@/shared/ui/icons'
 import { cobreOfensas, cobrindoOfensas } from '@/shared/lib/profanity'
 import { t, porIdioma } from '@/shared/i18n/i18n'
+import { EscolheEmoji } from './emoji-picker'
+import { soEmoji } from './emojis'
 
 const PRAZO_DE_EDICAO = 15 * 60 * 1000
+const MAX_TEXTO = 2000
+const PERTO_DO_FIM = 80
 
 const DIA = porIdioma((l) => new Intl.DateTimeFormat(l, { day: '2-digit', month: 'short' }))
 
@@ -36,6 +41,48 @@ type Props = {
   especial?: (m: Msg, minha: boolean) => ReactNode
 }
 
+/* ---------- A LISTA ABRE E FICA NAS MAIS RECENTES ---------- */
+
+function useFimDaConversa(chave: number, primeira: number | undefined, ultima: number | undefined) {
+  const rolo = useRef<HTMLOListElement>(null)
+  const noFim = useRef(true)
+  const antes = useRef<{ chave: number; primeira?: number; ultima?: number; altura: number }>({ chave, altura: 0 })
+
+  useLayoutEffect(() => {
+    const r = rolo.current
+    if (!r) return
+    const a = antes.current
+    if (a.chave === chave && a.ultima === ultima && a.primeira !== primeira) r.scrollTop += r.scrollHeight - a.altura
+    else {
+      r.scrollTop = r.scrollHeight
+      noFim.current = true
+    }
+    antes.current = { chave, primeira, ultima, altura: r.scrollHeight }
+  }, [chave, primeira, ultima])
+
+  useEffect(() => {
+    const r = rolo.current
+    if (!r) return
+    const ve = new ResizeObserver(() => {
+      if (noFim.current) r.scrollTop = r.scrollHeight
+      antes.current.altura = r.scrollHeight
+    })
+    ve.observe(r)
+    for (const li of r.children) ve.observe(li)
+    return () => ve.disconnect()
+  }, [chave, primeira, ultima])
+
+  return {
+    rolo,
+    aoRolar: () => {
+      const r = rolo.current
+      if (r) noFim.current = r.scrollHeight - r.scrollTop - r.clientHeight < PERTO_DO_FIM
+    },
+  }
+}
+
+/* ---------- A CONVERSA ---------- */
+
 export function Chat({
   chave,
   titulo,
@@ -56,21 +103,31 @@ export function Chat({
   const [texto, setTexto] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [editando, setEditando] = useState<number | null>(null)
+  const [emojis, setEmojis] = useState(false)
   const cobre = cobrindoOfensas()
-  const rolo = useRef<HTMLOListElement>(null)
   const campo = useRef<HTMLTextAreaElement>(null)
   const total = c?.mensagens.length ?? 0
-  const ultima = c?.mensagens[total - 1]?.id
-
-  useLayoutEffect(() => {
-    const r = rolo.current
-    if (r) r.scrollTop = r.scrollHeight
-  }, [ultima])
+  const { rolo, aoRolar } = useFimDaConversa(chave, c?.mensagens[0]?.id, c?.mensagens[total - 1]?.id)
 
   useEffect(() => {
     setEditando(null)
+    setEmojis(false)
     campo.current?.focus()
   }, [chave])
+
+  function abreEmojis(): void {
+    if (!emojis && matchMedia('(hover: none)').matches) campo.current?.blur()
+    setEmojis(!emojis)
+  }
+
+  function poeEmoji(simbolo: string): void {
+    const de = campo.current?.selectionStart ?? texto.length
+    const ate = campo.current?.selectionEnd ?? de
+    const novo = texto.slice(0, de) + simbolo + texto.slice(ate)
+    if (novo.length > MAX_TEXTO) return
+    setTexto(novo)
+    requestAnimationFrame(() => campo.current?.setSelectionRange(de + simbolo.length, de + simbolo.length))
+  }
 
   function comecaAEditar(m: Msg): void {
     setEditando(m.id)
@@ -94,6 +151,7 @@ export function Chat({
         if (!ok) return
         setTexto('')
         setEditando(null)
+        setEmojis(false)
       })
       .catch(() => undefined)
       .finally(() => {
@@ -125,7 +183,13 @@ export function Chat({
       {!c || (c.carregando && !total) ? (
         <CarregandoLista linhas={3} rotulo={t('Carregando a conversa')} />
       ) : (
-        <ol className="sclmsgs" ref={rolo} aria-label={t('Mensagens de {{titulo}}', { titulo })} aria-live="polite">
+        <ol
+          className="sclmsgs"
+          ref={rolo}
+          onScroll={aoRolar}
+          aria-label={t('Mensagens de {{titulo}}', { titulo })}
+          aria-live="polite"
+        >
           {total === 0 && <li className="muted sm sclvazio">{vazio}</li>}
           {c.mensagens.map((m, i) => {
             const minha = m.de === eu
@@ -146,7 +210,9 @@ export function Chat({
                   {minha ? t('Você') : (m.nome ?? titulo)}
                   {mostraNome ? '' : ': '}
                 </span>
-                <span className="scltexto">{cobre ? cobreOfensas(m.texto) : m.texto}</span>
+                <span className={'scltexto' + (soEmoji(m.texto) ? ' soemoji' : '')}>
+                  {cobre ? cobreOfensas(m.texto) : m.texto}
+                </span>
                 <span className="sclpe">
                   <BotaoMais
                     nome={t('mensagem de {{quando}}', { quando: quando(m.em) })}
@@ -163,7 +229,7 @@ export function Chat({
                     ]}
                   />
                   <time className="sclhora" dateTime={new Date(m.em).toISOString()}>
-                    {(m.editada ? t('editada') + ' · ' : '') + quando(m.em)}
+                    {(m.editada ? t('Editada') + ' · ' : '') + quando(m.em)}
                   </time>
                 </span>
               </li>
@@ -172,6 +238,15 @@ export function Chat({
         </ol>
       )}
       {!podeEscrever && <p className="muted sm sclsemescrever">{semEscrever}</p>}
+      {emojis && podeEscrever && (
+        <EscolheEmoji
+          usa={poeEmoji}
+          fecha={() => {
+            setEmojis(false)
+            campo.current?.focus()
+          }}
+        />
+      )}
       <form
         hidden={!podeEscrever}
         className="sclcompor"
@@ -181,12 +256,12 @@ export function Chat({
         }}
       >
         {editando !== null && (
-          <div className="scleditando" role="status">
+          <output className="scleditando">
             <span>{t('Editando a mensagem')}</span>
             <button type="button" className="btn fant p" id="sclNaoEdita" onClick={deixaDeEditar}>
               {t('Cancelar')}
             </button>
-          </div>
+          </output>
         )}
         <label className="sr-only" htmlFor="sclTexto">
           {t('Mensagem para {{titulo}}', { titulo })}
@@ -196,12 +271,25 @@ export function Chat({
           ref={campo}
           className="inp"
           rows={2}
-          maxLength={2000}
+          maxLength={MAX_TEXTO}
           value={texto}
           placeholder={t('Escreva uma mensagem')}
           onChange={(e) => setTexto(e.target.value)}
           onKeyDown={tecla}
         />
+        <button
+          type="button"
+          className="btn fant m ico"
+          id="sclEmoji"
+          aria-label={t('Emojis')}
+          title={t('Emojis')}
+          aria-expanded={emojis}
+          aria-controls={emojis ? 'sclEmojis' : undefined}
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={abreEmojis}
+        >
+          <IconeEmoji />
+        </button>
         <button type="submit" className="btn m" disabled={enviando || !texto.trim()}>
           {editando === null ? t('Enviar') : t('Salvar')}
         </button>

@@ -249,7 +249,7 @@ export function Conta({ cid, mestre }: Readonly<{ cid: number | null; mestre: bo
         {eu?.email && !trocaEmail && eu.envioEmail && (
           <p className="sm m0 cnconfirma" id="cnConfirma">
             {eu.emailConfirmado ? (
-              <span className="chip g">{t('confirmado')}</span>
+              <span className="chip g">{t('Confirmado')}</span>
             ) : (
               <>
                 {frase(t('<1>falta confirmar</1> Abra o link que mandamos para esse e-mail.'), [

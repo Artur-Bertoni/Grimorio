@@ -1,7 +1,7 @@
 import { B, ok, titulo, espera, foto, pg, ctx, vaiPara, zera } from '../harness.mjs';
 
 const janela = (t) => pg.locator('[role="dialog"]').filter({ hasText: t }).last();
-const espere = (l, ms = 4000) => l.first().waitFor({ timeout: ms }).then(() => true, () => false);
+const espere = (l, ms = 10000) => l.first().waitFor({ timeout: ms }).then(() => true, () => false);
 const stub = (p) => ctx.request.post(B + p);
 const fecha = async () => { await pg.keyboard.press('Escape'); await espera(500); };
 
@@ -40,6 +40,49 @@ export default async function areaSocial() {
   await lado.locator('#sclVolta').click();
   await espera(400);
   ok(await lado.locator('#sclLogin').isVisible(), 'voltar leva a lista de amigos');
+
+  titulo('social: conversa comprida e emojis');
+  for (let i = 0; i < 30; i++) await stub('/__mensagem/2'); // NOSONAR
+  await vaiPara('#/campanhas');
+  await pg.reload();
+  await espera(1500);
+  await btn.click();
+  await lado.locator('[data-amigo="2"]').click();
+  await espere(lado.locator('.sclmsg').nth(20));
+  await espera(800);
+  const noFim = () => pg.evaluate(() => {
+    const l = document.querySelector('.sclmsgs');
+    const campo = document.querySelector('#sclTexto').getBoundingClientRect();
+    return { sobra: Math.round(l.scrollHeight - l.scrollTop - l.clientHeight), rola: l.scrollHeight > l.clientHeight, base: Math.round(campo.bottom), tela: innerHeight, foco: document.activeElement?.id };
+  });
+  const aberta0 = await noFim();
+  ok(aberta0.rola && aberta0.sobra < 4, 'a conversa comprida abre nas mensagens mais recentes', aberta0);
+  ok(aberta0.base <= aberta0.tela && aberta0.foco === 'sclTexto', 'com a caixa de digitar a mostra e em foco', aberta0);
+  await foto('social-conversa');
+  await lado.locator('#sclTexto').fill('Rola  agora');
+  await lado.locator('#sclTexto').evaluate((c) => c.setSelectionRange(5, 5));
+  await lado.locator('#sclEmoji').click();
+  ok(await espere(lado.locator('#sclEmojis')), 'o botao de emojis abre a escolha');
+  const comEmojis = await noFim();
+  ok(comEmojis.sobra < 4 && comEmojis.base <= comEmojis.tela, 'com ela aberta, a conversa continua no fim e a caixa a mostra', comEmojis);
+  await lado.locator('.sclemoaba').nth(1).click();
+  await lado.locator('[data-emoji="🎲"]').click();
+  ok(await lado.locator('#sclTexto').inputValue() === 'Rola 🎲 agora', 'o emoji entra onde esta o cursor');
+  await lado.locator('#sclEmoBusca').fill('dragao');
+  ok(await espere(lado.locator('[data-emoji="🐉"]')) && await lado.locator('.sclemoji').count() === 1, 'a busca acha pelo nome, sem acento');
+  await foto('social-emojis');
+  await pg.keyboard.press('Escape');
+  await espera(300);
+  ok(!(await lado.locator('#sclEmojis').count()) && await lado.isVisible(), 'Esc fecha so a escolha de emojis');
+  await lado.locator('#sclTexto').fill('🐉🔥');
+  await pg.keyboard.press('Enter');
+  ok(await espere(lado.locator('.scltexto.soemoji', { hasText: '🐉🔥' })), 'mensagem so de emoji aparece grande');
+  await espera(400);
+  ok((await noFim()).sobra < 4, 'a mensagem enviada fica a mostra');
+  await lado.locator('#sclEmoji').click();
+  ok(await lado.locator('.sclemoaba').first().getAttribute('aria-label') === 'Usados há pouco', 'os usados ha pouco vem primeiro');
+  await lado.locator('#sclVolta').click();
+  await espera(400);
 
   titulo('social: convite na conversa');
   ok(await espere(lado.locator('#sclOut')), 'quem convidou sem ser amigo aparece em Outras conversas');

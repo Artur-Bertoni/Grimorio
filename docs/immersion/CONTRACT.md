@@ -79,7 +79,7 @@ const manifesto: Manifesto = {
   cartão do tema na Aparência (canvas pequeno, mesma API): se faltar, usa-se `fundo`.
 - `bloco` é a cena do bloco sob o mouse (`FabricaBloco`, um canvas atrás do conteúdo dele): desenha nas bordas, nunca
   atrapalha o texto, e usa `q.p` (0 a 1) para nascer e sumir.
-- As passagens entram com `comPassagem(fabrica, (c) => passagem(c, a, b, d))`: três por tema, 40 a 95 s entre elas, sem mexer em `FORCA` nem `RITMO`. Só a criatura do Abismo (`themes/abyss/devourer.ts`, um shader de volume) usa `forca`, a força própria de uma passagem, porque ela escurece o fundo ao engolir a tela.
+- As passagens entram com `comPassagem(fabrica, (c) => passagem(c, a, b, d))`: três por tema, 110 a 240 s entre elas, sem mexer em `FORCA` nem `RITMO`. Só a criatura do Abismo (`themes/abyss/devourer.ts`, um shader de volume) usa `forca`, a força própria de uma passagem, porque ela escurece o fundo ao engolir a tela.
 - A imersão é um extra: devagar, pouco saturada, nas bordas e no pé. Se chama mais atenção que o conteúdo, está forte demais.
 - **Orçamento**: no máximo 60 partículas vivas × `densidade` somando fundo e frente (Equilibrado ≤ 60, Épico ≤ 132),
   nenhuma alocação por quadro (pré-aloque arrays), sem `filter` nem `shadowBlur` no canvas (brilho é gradiente radial
